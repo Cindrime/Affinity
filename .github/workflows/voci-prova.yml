@@ -23,7 +23,7 @@ jobs:
             pacchetti: '"libra-tts[onnx] @ https://github.com/ekambrar100/Libra-TTS/archive/refs/heads/main.zip" soundfile "tokenizers<1"'
             comando: python strumenti/voci_prova/voce_libra.py
           - nome: pocket
-            pacchetti: pocket-tts soundfile tokenizers<1
+            pacchetti: 'pocket-tts soundfile "tokenizers<1"'
             comando: python strumenti/voci_prova/voce_pocket.py
           # già registrate il 19/12: voxcpm2 (SOLO=1,2,5,7,9), kokoro, piper, qwen3 1.7B e 0.6B, chatterbox
     name: ${{ matrix.nome }}
