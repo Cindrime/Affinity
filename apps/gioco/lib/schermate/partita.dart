@@ -574,6 +574,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     }
     final prossimo = await mostraFineGioco(context, _p, widget.gioco, r, uscita: widget.etichettaUscita, continua: widget.etichettaContinua,
         commento: widget.classica ? VociClassica.finale(_p) : null, percorsoSolo: widget.percorsoSolo, unoSolo: widget.unoSolo,
+        senzaDomande: widget.limite != null || widget.onFine != null || widget.onMossa != null || widget.duelloConcluso != null,
         senzaPremi: widget.pistaAllenamento != null || widget.allenamentoOffline,
         stelle: widget.stelleDi?.call(_p), regolaStelle: widget.regolaStelle,
         salvaRivincita: !widget.allenamentoOffline && widget.pistaAllenamento == null &&

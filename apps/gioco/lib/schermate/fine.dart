@@ -52,9 +52,11 @@ String? _statisticheDifficolta(Map<String, dynamic>? dati) {
 
 /// Fine partita nello stile del gioco web: la parola, la definizione (resta leggibile
 /// finché non si va avanti), stelle e punti. Restituisce true per il prossimo enigma.
-Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompensa r, {String? uscita, String? continua, Commento? commento, bool percorsoSolo = false, bool salvaRivincita = false, bool senzaPremi = false, bool unoSolo = false, int? stelle, String? regolaStelle}) async {
+Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompensa r, {String? uscita, String? continua, Commento? commento, bool percorsoSolo = false, bool salvaRivincita = false, bool senzaPremi = false, bool unoSolo = false, bool senzaDomande = false, int? stelle, String? regolaStelle}) async {
   // «Ti piace Allusive?»: una volta sola, dalla quinta partita, in fondo alla fine partita
-  final invito = !senzaPremi && Parere.invitoDaMostrare(g.prefs, g.progressi.partite);
+  // 18/12: nelle partite a tempo con altri (stanze, duelli, tornei) niente domande: la partita va avanti
+  // sugli altri telefoni. Si chiede alla prossima partita normale.
+  final invito = !senzaPremi && !senzaDomande && Parere.invitoDaMostrare(g.prefs, g.progressi.partite);
   if (invito) await Parere.invitoVisto(g.prefs);
   if (!context.mounted) return false;
   final esito = await showModalBottomSheet<bool>(
@@ -68,7 +70,7 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
   );
   // fascia d'età (13/12/2026): una volta sola dalla terza partita, se l'admin l'ha accesa; mai insieme
   // all'invito a dare un parere né alla finestra della recensione. Altrimenti manda ciò che è rimasto indietro.
-  final domandaEta = !senzaPremi && !invito && context.mounted && Eta.daChiedere(g.prefs, g.progressi.partite);
+  final domandaEta = !senzaPremi && !senzaDomande && !invito && context.mounted && Eta.daChiedere(g.prefs, g.progressi.partite);
   if (domandaEta) {
     await Eta.chiedi(context, g);
   } else {

@@ -131,12 +131,15 @@ class _SchermataStanzeState extends State<SchermataStanze> {
         sopra: _BarraStanza(gioco: g, codice: codice.toString()),
         onMossa: (p) => g.account.accOnline('stanza-mossa', {
           'codice': codice,
+          // il server conta la mossa solo nel round in cui è stata fatta (18/12)
+          'round': round,
           'best': p.tentativi.isEmpty ? 0 : p.tentativi.map((t) => t.percentuale).reduce(math.max),
           'risolta': p.risolta,
           if (p.risolta && p.tentativi.isNotEmpty) 'parola': p.tentativi.last.parola,
         }),
         onFine: (p) => g.account.accOnline('stanza-mossa', {
           'codice': codice,
+          'round': round,
           'best': p.tentativi.isEmpty ? 0 : p.tentativi.map((t) => t.percentuale).reduce(math.max),
           'risolta': p.risolta,
           // il server controlla la parola prima di contare la vittoria per le monete (QA 7/12)
