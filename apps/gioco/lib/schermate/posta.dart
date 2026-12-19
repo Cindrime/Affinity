@@ -81,12 +81,14 @@ class _SchermataPostaState extends State<SchermataPosta> {
           child: Column(children: [
             TestataScena(arte: 'atlante', child: Row(children: [
               IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-              Expanded(child: Text(tr('Posta'), style: serif(24))),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Semantics(header: true, child: Text(tr('Posta'), style: serif(24))),
+                Text(tr('Inviti, regali e avvisi'), style: const TextStyle(color: kSmorto, fontSize: 13)),
+              ])),
+              const Padding(padding: EdgeInsets.symmetric(horizontal: 10),
+                  child: IconaAffinity(Icons.mark_email_unread_outlined, lato: 32)),
             ])),
-            Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
-              child: Text(tr('Inviti, regali e avvisi'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
-            ),
+            const SizedBox(height: 8),
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
@@ -166,30 +168,50 @@ class _CartaAccesso extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          color: const Color(0x33E9C88D),
+          gradient: const RadialGradient(
+            center: Alignment.topCenter, radius: 1.15,
+            colors: [Color(0xFF453861), Color(0xFF1E1A3B), Color(0xFF101127)]),
+          boxShadow: [BoxShadow(color: kOro.withValues(alpha: .10), blurRadius: 18)],
           border: Border.all(color: kOro),
         ),
         child: Column(children: [
-          Text(giorno == 7 ? tr('Il forziere ti aspetta!') : tr('Premio del giorno'), style: serif(20)),
+          Text(giorno == 7 ? tr('Il forziere ti aspetta!') : tr('Premio del giorno'), textAlign: TextAlign.center, style: serif(22)),
           const SizedBox(height: 2),
-          Text(tr('Giorno {giorno} di 7 · torna domani per il premio dopo', {'giorno': giorno}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+          Text(tr('Giorno {giorno} di 7 · torna domani per il premio dopo', {'giorno': giorno}), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13)),
           const SizedBox(height: 10),
-          Wrap(alignment: WrapAlignment.center, spacing: 5, runSpacing: 5, children: [
-            for (var i = 1; i <= 7; i++)
-              Container(
-                width: 44,
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  color: i == giorno ? const Color(0x55E9C88D) : (i < giorno ? const Color(0x2266E9AE) : const Color(0xFF1B1738)),
-                  border: Border.all(color: i == giorno ? kOro : (i < giorno ? const Color(0x997BE0A0) : const Color(0xFF3F3578))),
-                ),
-                child: Column(children: [
-                  Text(i == 7 ? '🎁' : '$i', style: serif(14, spacing: 0)),
-                  Text('${Obiettivi.premiAccesso[i - 1]}', style: const TextStyle(color: kOroChiaro, fontSize: Scala.minima)),
-                ]),
-              ),
-          ]),
+          LayoutBuilder(builder: (context, spazio) {
+            // Sette tappe in una riga, oppure quattro e tre a caratteri grandi.
+            final min = MediaQuery.textScalerOf(context).scale(32);
+            final colonne = spazio.maxWidth >= min * 7 + 24 ? 7 : 4;
+            final lato = ((spazio.maxWidth + 4) / colonne - 4).clamp(0.0, 62.0).toDouble();
+            return Wrap(alignment: WrapAlignment.center, spacing: 4, runSpacing: 6, children: [
+              for (var i = 1; i <= 7; i++)
+                Semantics(selected: i == giorno, excludeSemantics: true,
+                  label: "$i/7 · ${trN(Obiettivi.premiAccesso[i - 1], '{n} moneta', '{n} monete')}",
+                  child: Container(
+                    width: lato,
+                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(13),
+                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                        colors: i == giorno ? const [Color(0xFFFFEDB9), Color(0xFFE7B46E)]
+                          : i < giorno ? const [Color(0xFF25424B), Color(0xFF122536)]
+                          : const [Color(0xFF262342), Color(0xFF111327)]),
+                      boxShadow: i == giorno ? [BoxShadow(color: kOro.withValues(alpha: .36), blurRadius: 12)] : null,
+                      border: Border.all(color: i == giorno ? kOroChiaro : i < giorno ? kCiano : kBordoTasto),
+                    ),
+                    child: Column(children: [
+                      SizedBox(height: MediaQuery.textScalerOf(context).scale(21),
+                        child: Center(child: i < giorno
+                          ? const Icon(Icons.check_rounded, color: kCiano, size: 18)
+                          : i == 7 ? const IconaRicompensa(Bottino.regalo, ripiego: Icons.redeem, colore: kOro, lato: 17)
+                          : Text('$i', style: serif(16, color: i == giorno ? kInchiostro : kSmorto, spacing: 0)))),
+                      FittedBox(fit: BoxFit.scaleDown, child: Text('${Obiettivi.premiAccesso[i - 1]}',
+                        style: TextStyle(color: i == giorno ? kInchiostro : kOroChiaro, fontSize: 13, fontWeight: FontWeight.w700))),
+                    ]),
+                  )),
+            ]);
+          }),
           const SizedBox(height: 12),
           Text(trN(Obiettivi.premiAccesso[giorno - 1], '{n} moneta', '{n} monete'),
               textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.bold)),

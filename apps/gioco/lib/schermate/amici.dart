@@ -333,7 +333,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
                   Expanded(child: Text(tr('Amici e sfide'), style: serif(24))),
                 ])),
                 if (!g.account.registrato && !_prova)
-                  Expanded(child: InvitoAccount(g, tr('Accedi per aggiungere amici, invitarli e sfidarli.')))
+                  Expanded(child: InvitoAccount(g, tr('Accedi per aggiungere amici, invitarli e sfidarli.'), arte: 'lanterne'))
                 else ...[
                   TabBar(
                     indicatorSize: TabBarIndicatorSize.tab,
@@ -360,20 +360,26 @@ class _SchermataAmiciState extends State<SchermataAmici> {
         ),
       );
 
-  Widget _codiceMio(String? codice) => Pannello(
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('Il tuo codice amico'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
-              Text(codice ?? '…', style: serif(22, spacing: .08)),
-            ]),
-          ),
+  Widget _codiceMio(String? codice) => TestataScena(
+        arte: 'orizzonte',
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          child: SizedBox(width: double.infinity, child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr('Il tuo codice amico'), style: const TextStyle(color: kSmorto, fontSize: 13)),
+            FittedBox(fit: BoxFit.scaleDown,
+              child: Text(codice ?? '…', style: serif(23, spacing: .05, color: kOroChiaro))),
+          ]),
+          Wrap(children: [
           IconButton(
+            style: IconButton.styleFrom(minimumSize: const Size.square(48)),
             tooltip: tr('Mostra il codice QR'),
             icon: const Icon(Icons.qr_code_2, color: kOroChiaro),
             onPressed: codice == null ? null : () => mostraQrAmico(context, codice: codice, nick: g.account.nick),
           ),
           IconButton(
+            style: IconButton.styleFrom(minimumSize: const Size.square(48)),
             tooltip: tr('Copia il codice'),
             icon: const Icon(Icons.copy, color: kOroChiaro),
             onPressed: codice == null
@@ -385,6 +391,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
           ),
           Builder(
             builder: (b) => IconButton(
+            style: IconButton.styleFrom(minimumSize: const Size.square(48)),
               tooltip: tr('Condividi'),
               icon: const Icon(Icons.share, color: kOroChiaro),
               onPressed: codice == null
@@ -392,14 +399,25 @@ class _SchermataAmiciState extends State<SchermataAmici> {
                   : () => condividi(b, tr('Gioca con me ad Allusive! Quando crei l\'account inserisci il mio codice {codice}: dopo 5 partite riceviamo 100 monete a testa.', {'codice': codice})),
             ),
           ),
+          ]),
         ]),
-      );
+      )));
 
   Future<void> _giocaCondiviso() async {
     if (g.percorsoBloccato) return _messaggio(Gioco.avvisoPercorsoSolo);
     var t = _enigmaCondiviso.text.trim();
     final i = t.indexOf('/e/');
-    if (i >= 0) t = Uri.decodeComponent(t.substring(i + 3).split(RegExp(r'[?#\s]')).first);
+    if (i >= 0) {
+      // Un link troncato può contenere una sequenza percentuale incompleta.
+      final id = t.substring(i + 3).split(RegExp(r'[?#\s]')).first;
+      try {
+        t = Uri.decodeComponent(id);
+      } on FormatException {
+        t = '';
+      } on ArgumentError {
+        t = '';
+      }
+    }
     final e = g.catalogo.perId(t);
     if (e == null) {
       _messaggio(tr('Non trovo questo enigma: forse il tuo amico ha una versione più nuova del gioco.'), errore: true);
@@ -525,7 +543,11 @@ class _SchermataAmiciState extends State<SchermataAmici> {
                       ),
                     ),
                   ),
-                  Text(tr('Livello {livello} · livello onesto {elo}', {'livello': a['livello'], 'elo': a['elo']}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+                  if (a['livello'] != null)
+                    Text(a['elo'] == null
+                        ? tr('Liv. {livello}', {'livello': a['livello']})
+                        : tr('Livello {livello} · livello onesto {elo}', {'livello': a['livello'], 'elo': a['elo']}),
+                      style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ]),
               ),
               SizedBox(width: 96, child: PulsanteOro(tr('Sfida'), altezza: 48, dimensione: 14, onTap: () => _sfida(a['nick'].toString()))),

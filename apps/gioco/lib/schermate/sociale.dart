@@ -1,3 +1,4 @@
+import '../widget/scena_destinazione.dart';
 import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
 import 'ripresa_lettura.dart';
@@ -140,13 +141,15 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                       ? ErrorePagina(_errore!, riprova: _carica)
                       : Scheletro(descrizione: '@${widget.nick}'))
                   : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-                      Center(
-                        child: AvatarCornice(
+                      ScenaDestinazione(
+                        arte: kImgArte(d['simulato'] == true ? 'arena' : 'orizzonte'),
+                        accento: d['simulato'] == true ? kOro : kCiano,
+                        altezzaArte: 142,
+                        simbolo: AvatarCornice(
                             cornice: (d['cornice'] ?? '').toString().isEmpty ? 'nessuna' : d['cornice'].toString(),
                             ritratto: (d['ritratto'] ?? '').toString().isEmpty && d['simulato'] == true ? ritrattoRivale(d['id'].toString()) : (d['ritratto'] ?? '').toString().isEmpty ? 'avatar' : d['ritratto'].toString(),
-                            dimensione: 110),
-                      ),
-                      const SizedBox(height: 8),
+                            dimensione: 100),
+                        child: Column(children: [
                       Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text('@${d['nick']}', style: serif(26)))),
                       if (_stato != null) Text(_stato!, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
                       if ((d['titolo'] ?? '').toString().isNotEmpty)
@@ -164,6 +167,8 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                       ]),
                       if ((d['club'] ?? '').toString().isNotEmpty)
                         Center(child: Text(tr('🛡 Club «{club}»', {'club': d['club']}), style: const TextStyle(color: kCiano))),
+                        ]),
+                      ),
                       const SizedBox(height: 14),
                       Pannello(
                         child: Column(children: [
@@ -227,7 +232,7 @@ class _SchermataAttivitaState extends State<SchermataAttivita> with RipresaLettu
     if (!mounted) return null;
     setState(() {
       _errore = e;
-      _l = [for (final x in j?['attivita'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+      if (e == null || _l == null) _l = [for (final x in j?['attivita'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     });
     return e;
   });
@@ -240,7 +245,7 @@ class _SchermataAttivitaState extends State<SchermataAttivita> with RipresaLettu
               Intestazione(gioco: widget.gioco, titolo: tr('Cosa fanno gli amici')),
               Expanded(
                 child: !widget.gioco.account.registrato
-                    ? InvitoAccount(widget.gioco, tr('Accedi per seguire le attività dei tuoi amici.'))
+                    ? InvitoAccount(widget.gioco, tr('Accedi per seguire le attività dei tuoi amici.'), arte: 'cittadella')
                     : _l == null
                     ? Scheletro(descrizione: tr('Cosa fanno gli amici'))
                     : RefreshIndicator(
@@ -256,8 +261,11 @@ class _SchermataAttivitaState extends State<SchermataAttivita> with RipresaLettu
                               frase: tr('Ancora niente: quando i tuoi amici trovano parole, vincono duelli o entrano in un club, lo vedi qui.')),
                           ],
                           for (final x in _l!)
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
+                            Material(type: MaterialType.transparency, child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              shape: const Border(bottom: BorderSide(color: Color(0x424F729D))),
+                              tileColor: const Color(0xC70E1125),
+                              trailing: const Icon(Icons.chevron_right, color: kOroChiaro, size: 18),
                               leading: const IconaAffinity(Icons.bolt_rounded, lato: 32),
                               title: Text.rich(TextSpan(children: [
                                 TextSpan(text: '@${x['nick']} ', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
@@ -266,7 +274,7 @@ class _SchermataAttivitaState extends State<SchermataAttivita> with RipresaLettu
                               subtitle: Text(_quando(x['t'].toString()), style: const TextStyle(color: kSmorto, fontSize: 12)),
                               onTap: () => Navigator.of(context).push(MaterialPageRoute(
                                   builder: (_) => SchermataProfiloPubblico(gioco: widget.gioco, nick: x['nick'].toString()))),
-                            ),
+                            )),
                         ]),
                       ),
               ),

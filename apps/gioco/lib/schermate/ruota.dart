@@ -230,7 +230,8 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
           accento: const Color(0xFF9B64E9),
           child: SafeArea(
             child: LayoutBuilder(builder: (context, constraints) {
-              final lato = math.min(constraints.maxWidth - 28, constraints.maxHeight * .53).clamp(280.0, 390.0).toDouble();
+              final altezza = (constraints.maxHeight * .53).clamp(220.0, 390.0);
+              final lato = math.min(math.max(0.0, constraints.maxWidth - 28), altezza).toDouble();
               return SingleChildScrollView(child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
@@ -243,15 +244,28 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                     Monete(_p.monete, dimensione: 16),
                   ]),
                 ),
-                Text(tr('Ruota delle stelle'), textAlign: TextAlign.center, style: serif(38, spacing: .015)),
-                Text(_conVideo ? (_gratisOggi ? tr('Giro con video disponibile') : tr('Prossimo giro con video domani'))
+                Semantics(header: true, child: Text(tr('Ruota delle stelle'),
+                  textAlign: TextAlign.center, style: serif(constraints.maxWidth < 360 ? 30 : 36,
+                    spacing: .015, color: kOroChiaro))),
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                  decoration: BoxDecoration(color: const Color(0xD710112B),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: _gratisOggi ? const Color(0x665DF4FF) : kBordoOro)),
+                  child: Text(_conVideo ? (_gratisOggi ? tr('Giro con video disponibile') : tr('Prossimo giro con video domani'))
                     : (_gratisOggi ? tr('Giro gratuito disponibile') : tr('Prossimo giro gratuito domani')),
-                  textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontSize: 13)),
+                  textAlign: TextAlign.center, style: TextStyle(color: _gratisOggi ? kCiano : kOroChiaro, fontSize: 13, fontWeight: FontWeight.w600))),
                 SizedBox(height: lato + 38,
                   child: Center(
                     child: SizedBox(
                       width: lato + 20, height: lato + 38,
-                      child: Stack(alignment: Alignment.topCenter, children: [
+                      child: RepaintBoundary(child: Stack(alignment: Alignment.topCenter, children: [
+                        Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+                          shape: BoxShape.circle, gradient: RadialGradient(
+                            colors: [Colors.transparent, _vinto != null ? const Color(0x88FFBE5A)
+                              : const Color(0x736D54D3), Colors.transparent],
+                            stops: const [.72, .89, 1])))),
                         Positioned(
                           top: 20,
                           child: AnimatedBuilder(
@@ -280,7 +294,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                                 ? math.sin(angolo * premiRuota.length) * .19 * (1 - _c.value) : 0.0;
                             return Transform.rotate(angle: scatto, alignment: const Alignment(0, -.62), child: child);
                           }),
-                      ]),
+                      ])),
                     ),
                   ),
                 ),
@@ -475,6 +489,7 @@ class _Ruota extends CustomPainter {
       canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(8)),
         Paint()..color = const Color(0xCA140D25));
       label.paint(canvas, Offset(-label.width / 2, -label.height / 2));
+      label.dispose();
       canvas.restore();
     }
   }
@@ -492,14 +507,16 @@ class _ScintilleRuota extends CustomPainter {
     if (t <= 0) return;
     final centro = size.center(Offset.zero);
     final intensita = math.sin(math.pi * t).clamp(0, 1).toDouble();
+    final penna = Paint();
     for (var i = 0; i < 32; i++) {
       final angolo = i * 2.39996 + t * 9;
-      final distanza = 137 + (i * 17 % 42) + 10 * math.sin(t * 18 + i);
+      final distanza = size.shortestSide * (.39 + (i * 17 % 42) / 420 + .025 * math.sin(t * 18 + i));
       final p = Offset(centro.dx + distanza * math.cos(angolo), centro.dy + distanza * math.sin(angolo));
       final r = (i % 5 == 0 ? 3.4 : 1.7) * intensita;
-      canvas.drawCircle(p, r * 2.5, Paint()..color = (i.isEven ? kOroChiaro : kCiano).withValues(alpha: .12 * intensita)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
-      canvas.drawCircle(p, r, Paint()..color = (i.isEven ? kOroChiaro : kCiano).withValues(alpha: .9 * intensita));
+      final tinta = i.isEven ? kOroChiaro : kCiano;
+      canvas.drawCircle(p, r * 2.8, penna..color = tinta.withValues(alpha: .07 * intensita));
+      canvas.drawCircle(p, r * 1.7, penna..color = tinta.withValues(alpha: .18 * intensita));
+      canvas.drawCircle(p, r, penna..color = tinta.withValues(alpha: .9 * intensita));
     }
   }
   @override

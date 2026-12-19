@@ -396,7 +396,9 @@ class _SchermataClubState extends State<SchermataClub> {
 
   Widget _riga(IconData i, String t, {String? destra, Color colore = kOro, VoidCallback? onTap, Widget? fine, Bottino? bottino}) => InkWell(
         onTap: onTap,
-        child: Padding(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: onTap == null ? 0 : 48),
+          child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 7),
           child: Row(children: [
             bottino != null ? IconaRicompensa(bottino, ripiego: i, colore: colore, lato: 21) : Icon(i, color: colore, size: 21),
@@ -405,7 +407,7 @@ class _SchermataClubState extends State<SchermataClub> {
             if (destra != null) Flexible(child: Text(destra, textAlign: TextAlign.end, style: const TextStyle(color: kOroChiaro, fontSize: 13.5))),
             if (fine != null) fine,
           ]),
-        ),
+        )),
       );
 
   Widget _badgeLega(int l) => Container(
@@ -420,26 +422,18 @@ class _SchermataClubState extends State<SchermataClub> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: ScenaDestinazione(arte: kImgArte('castello'), accento: kCiano,
-        altezzaArte: 45,
+        altezzaArte: 100,
+        simbolo: Stemma(dati: c['stemma'] as Map?, dimensione: 62,
+          animato: !MediaQuery.disableAnimationsOf(context) && acq.contains('stemma_animato')),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(width: 62, height: 62, alignment: Alignment.center, decoration: BoxDecoration(
-            shape: BoxShape.circle, border: Border.all(color: kOro),
-            image: DecorationImage(image: AssetImage(kImgArte('castello')), fit: BoxFit.cover,
-              colorFilter: const ColorFilter.mode(Color(0x66301645), BlendMode.srcATop))),
-            child: Stemma(dati: c['stemma'] as Map?, dimensione: 46, animato: !MediaQuery.disableAnimationsOf(context) && acq.contains('stemma_animato'))),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(c['nome'].toString(), style: serif(25, spacing: .02)),
-              Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Center(child: Column(children: [
+              Text(c['nome'].toString(), textAlign: TextAlign.center, style: serif(26, spacing: .02)),
+              Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 Text('[${c['sigla']}]', style: TextStyle(color: acq.contains('sigla_oro') ? kOro : kCiano, fontWeight: FontWeight.w800)),
                 _badgeLega((c['lega'] as num).toInt()),
                 Text(tr('{posizione}° tra i club', {'posizione': c['posizione']}), style: const TextStyle(color: kTesto, fontSize: 12)),
               ]),
-            ]),
-          ),
-        ]),
+        ])),
         const SizedBox(height: 10),
         Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Text(tr('Livello {liv}', {'liv': liv}), style: serif(15, color: kOroChiaro)),
@@ -1078,7 +1072,7 @@ class _SchermataClubState extends State<SchermataClub> {
               ),
             Expanded(
               child: widget.prova == null && !g.account.registrato
-                  ? InvitoAccount(g, tr('Accedi per trovare un club, crearne uno o raggiungere i tuoi compagni.'))
+                  ? InvitoAccount(g, tr('Accedi per trovare un club, crearne uno o raggiungere i tuoi compagni.'), arte: 'castello')
                   : _d == null
                   ? (_errore != null ? ErrorePagina(_errore!, riprova: _carica) : const Scheletro())
                   : ApparizioneCosmica(
@@ -1139,7 +1133,7 @@ class _TitoloClub extends StatelessWidget {
         tr('Costellazione del club'): Icons.hub_rounded,
         tr('Obiettivo della settimana'): Icons.flag_rounded,
       }[titolo] ?? Icons.shield_moon_rounded, color: kCiano, size: 19),
-      Text(titolo, style: serif(19, spacing: .03)),
+      Semantics(header: true, child: Text(titolo, style: serif(19, spacing: .03))),
       if (destra != null) destra!,
     ]),
   );

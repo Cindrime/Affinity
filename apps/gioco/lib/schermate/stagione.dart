@@ -57,21 +57,39 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                 label: Text(tr('Archivio'), style: TextStyle(color: kOroChiaro)),
               ),
             ])),
+            const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                gradient: LinearGradient(colors: [colore.withValues(alpha: .28), const Color(0xFF1B1738)]),
-                border: Border.all(color: colore),
+                image: DecorationImage(image: AssetImage(kImgArte('carta_diario')),
+                  fit: BoxFit.cover, alignment: const Alignment(0, -.3),
+                  colorFilter: const ColorFilter.mode(Color(0xB413112D), BlendMode.srcATop)),
+                color: kInchiostro,
+                border: Border.all(color: colore.withValues(alpha: .75)),
               ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s?.titolo ?? tr('Una storia nuova'), style: serif(22, color: colore)),
-                const SizedBox(height: 4),
-                Text(trN(restanti, 'Settimana {sett} di 4 · finisce tra {giorniRimasti} giorno', 'Settimana {sett} di 4 · finisce tra {giorniRimasti} giorni', {'sett': sett, 'giorniRimasti': restanti}), style: const TextStyle(color: kSmorto, fontSize: 13)),
+              child: Column(children: [
+                Semantics(header: true, child: Text(s?.titolo ?? tr('Una storia nuova'),
+                  textAlign: TextAlign.center, style: serif(25, color: kOroChiaro))),
+                const SizedBox(height: 10),
+                ExcludeSemantics(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  for (int i = 1; i <= 4; i++) ...[
+                    if (i > 1) Flexible(child: Container(
+                      constraints: const BoxConstraints(maxWidth: 42),
+                      height: 1, color: i <= sett ? colore : const Color(0x607F8FAE))),
+                    Icon(i <= sett ? Icons.auto_awesome : Icons.star_outline_rounded,
+                      size: i == sett ? 24 : 16,
+                      color: i == sett ? kOroChiaro : i < sett ? colore : kSmorto,
+                      shadows: i == sett ? [Shadow(color: colore, blurRadius: 12)] : null),
+                  ],
+                ])),
+                const SizedBox(height: 8),
+                Text(trN(restanti, 'Settimana {sett} di 4 · finisce tra {giorniRimasti} giorno', 'Settimana {sett} di 4 · finisce tra {giorniRimasti} giorni', {'sett': sett, 'giorniRimasti': restanti}),
+                    textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 13)),
               ]),
             ),
             const SizedBox(height: 14),
-            Text(tr('Missioni della settimana'), style: serif(18)),
+            Text(tr('Missioni della settimana'), style: serif(21, color: kOroChiaro)),
             const SizedBox(height: 4),
             Text(tr('Capitolo {sett}{testo} · +{premio} punti stagione l\'una', {'sett': sett, 'testo': s != null && sett <= s.capitoli.length ? ' · ${s.capitoli[sett - 1].titolo}' : '', 'premio': MissioniStagione.premio}),
                 style: const TextStyle(color: kSmorto, fontSize: 12.5)),
@@ -88,12 +106,23 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                 child: Row(children: [
                   Icon(m.completa ? Icons.check_circle : Icons.flag_outlined, color: m.completa ? const Color(0xFF7BE0A0) : colore),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(m.testo, style: const TextStyle(color: kTesto, fontSize: 14.5))),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Text(m.testo, style: const TextStyle(color: kTesto, fontSize: 14.5)),
+                    if (m.serve > 0) ...[
+                      const SizedBox(height: 8),
+                      ExcludeSemantics(child: LinearProgressIndicator(
+                        value: m.fatto.clamp(0, m.serve) / m.serve,
+                        minHeight: 3, borderRadius: BorderRadius.circular(3),
+                        color: m.completa ? const Color(0xFF7BE0A0) : colore,
+                        backgroundColor: const Color(0x28FFFFFF))),
+                    ],
+                  ])),
+                  const SizedBox(width: 10),
                   Text('${m.fatto.clamp(0, m.serve)}/${m.serve}', style: TextStyle(color: m.completa ? const Color(0xFF7BE0A0) : kOroChiaro, fontWeight: FontWeight.w700)),
                 ]),
               ),
             const SizedBox(height: 14),
-            Text(tr('Il mistero di Surrexi'), style: serif(18)),
+            Text(tr('Il mistero di Surrexi'), style: serif(21, color: kOroChiaro)),
             const SizedBox(height: 8),
             for (var i = 0; i < (s?.capitoli.length ?? 0); i++)
               Container(

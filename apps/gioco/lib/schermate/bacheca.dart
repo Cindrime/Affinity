@@ -128,9 +128,25 @@ BoxDecoration tecaPremio(bool vinto, Color accento) => BoxDecoration(
   border: Border.all(color: vinto ? accento.withValues(alpha: .75) : const Color(0xFF3A365A)),
 );
 
+/// Il sigillo lascia libera la parte centrale delle illustrazioni.
+class _SigilloPremio extends StatelessWidget {
+  final bool vinto;
+  const _SigilloPremio(this.vinto);
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(child: Container(
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      color: const Color(0xF5101127), shape: BoxShape.circle,
+      border: Border.all(color: vinto ? kOro : kBordoTasto),
+    ),
+    child: Icon(vinto ? Icons.check_rounded : Icons.lock_outline,
+      color: vinto ? kOroChiaro : kSmorto, size: 15),
+  ));
+}
+
 /// In ombra (grigio e trasparente) i premi non ancora vinti.
 Widget _ombra(Widget img) => Opacity(
-      opacity: .48,
+      opacity: .66,
       child: ColorFiltered(
         colorFilter: const ColorFilter.matrix([
           .3, .5, .1, 0, 0, //
@@ -187,7 +203,7 @@ class _TesseraNuova extends StatelessWidget {
             Expanded(
               child: Stack(alignment: Alignment.center, children: [
                 img(86),
-                if (!vinto) const Icon(Icons.lock_outline, color: kSmorto, size: 20),
+                Positioned(bottom: 0, right: 0, child: _SigilloPremio(vinto)),
               ]),
             ),
             Text(
@@ -195,7 +211,7 @@ class _TesseraNuova extends StatelessWidget {
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5),
+              style: TextStyle(color: vinto ? kOroChiaro : kTesto, fontWeight: FontWeight.w700, fontSize: 13),
             ),
             const SizedBox(height: 4),
             Text(
@@ -244,10 +260,10 @@ class _Tessera extends StatelessWidget {
             Expanded(
               child: Stack(alignment: Alignment.center, children: [
                 ImmaginePremio(x: x, vinto: vinto, dimensione: 86),
-                if (!vinto) const Icon(Icons.lock_outline, color: kSmorto, size: 20),
+                Positioned(bottom: 0, right: 0, child: _SigilloPremio(vinto)),
               ]),
             ),
-            Text(x.nome, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5)),
+            Text(x.nome, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(color: vinto ? kOroChiaro : kTesto, fontWeight: FontWeight.w700, fontSize: 13)),
             const SizedBox(height: 4),
             if (vinto)
               FittedBox(fit: BoxFit.scaleDown, child: Text(x.raritaNome, maxLines: 1, style: TextStyle(color: x.colore, fontSize: Scala.minima, fontWeight: FontWeight.w700)))

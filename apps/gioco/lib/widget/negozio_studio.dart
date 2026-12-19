@@ -1,4 +1,5 @@
 import 'pc_largo.dart';
+import 'movimento.dart' show SuperficieTattile;
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
@@ -139,7 +140,11 @@ class _CartaBundle extends StatelessWidget {
             if (b.descrizione.isNotEmpty) Text(b.descrizione, style: const TextStyle(color: kTesto, fontSize: 13, height: 1.3)),
             const SizedBox(height: 4),
             for (final r in b.righe(nomeOggettoStudio))
-              Text('• $r', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+              Padding(padding: const EdgeInsets.only(top: 3), child: Row(children: [
+                const Icon(Icons.diamond_outlined, color: kOro, size: 12),
+                const SizedBox(width: 6),
+                Expanded(child: Text(r, style: const TextStyle(color: kTesto, fontSize: 13))),
+              ])),
             if (fine != null || sconto != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -440,9 +445,10 @@ class _CartaStudio extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
       button: true,
       selected: attivo,
-      child: GestureDetector(
+      child: SuperficieTattile(
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
-        child: Container(
+        child: Ink(
           padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
           decoration: tecaVetrina(x.colore, attivo),
           child: Column(children: [

@@ -89,7 +89,12 @@ class _RivaliClassicaState extends State<RivaliClassica> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
-              Semantics(header: true, child: Text(tr('Circuito dei rivali'), style: serif(23, color: kOroChiaro))),
+              TestataScena(arte: 'anfiteatro', child: Row(children: [
+                const IconaAffinity(Icons.emoji_events_outlined, lato: 34),
+                const SizedBox(width: 10),
+                Expanded(child: Semantics(header: true, child: Text(tr('Circuito dei rivali'),
+                    style: serif(22, color: kOroChiaro)))),
+              ])),
               if (errore != null) ErroreCaricamento(errore!, riprova: carica),
               const SizedBox(height: 6),
               Text(tr('{attivi} rivali simulati attivi. Una vittoria nel circuito vale 3 punti, un pareggio 1.', {'attivi': attivi}),
@@ -131,7 +136,7 @@ class _RivaliClassicaState extends State<RivaliClassica> {
                                 onPressed: () => modifica(p))
                             : null)),
               const SizedBox(height: 12),
-              Text(tr('Ultime sfide'), style: serif(19)),
+              Semantics(header: true, child: Text(tr('Ultime sfide'), style: serif(20))),
               if (recenti.isEmpty)
                 Text(tr('Il primo risultato apparirà al termine della prossima sfida.'),
                     style: TextStyle(color: kSmorto)),

@@ -57,7 +57,11 @@ class CostellazionePersonale extends StatelessWidget {
       if (temi.isNotEmpty) SizedBox(height: 146, child: ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: 14), itemCount: temi.length, itemBuilder: (context, i) {
           final nome = temi[i]; final parole = gruppi[nome]!;
-          return ListTile(leading: IconaAffinity(Icons.auto_awesome, colore: _colore(i), lato: 30), title: Text(nomeCategoria(nome), maxLines: 2, overflow: TextOverflow.ellipsis),
+          return Material(type: MaterialType.transparency, child: ListTile(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: _colore(i).withValues(alpha: .32))),
+            tileColor: const Color(0xE011142E),
+            leading: IconaAffinity(Icons.auto_awesome, colore: _colore(i), lato: 30), title: Text(nomeCategoria(nome), maxLines: 2, overflow: TextOverflow.ellipsis),
             subtitle: Text(trN(parole.length, '{n} stella', '{n} stelle')), trailing: const Icon(Icons.chevron_right),
             onTap: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true,
               sheetAnimationStyle: MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null,
@@ -78,7 +82,7 @@ class CostellazionePersonale extends StatelessWidget {
                   onTap: enigma == null ? null : () => _dettaglio(context, enigma),
                 );
               })),
-            ]))));
+            ])))));
         },
       )),
     ]))));
@@ -150,6 +154,17 @@ class _Universo extends CustomPainter {
         p.shader = RadialGradient(colors: [col.withValues(alpha: count >= 20 ? .28 : .13), col.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: c, radius: r * 2));
         canvas.drawCircle(c, r * 2, p); p.shader = null;
       }
+      // Gli aloni si leggono anche quando la prima scoperta è ancora sola.
+      if (temi.length <= 16) {
+        final orbita = Rect.fromCenter(center: c, width: r * 2.85, height: r * 2.15);
+        canvas.save();
+        canvas.translate(c.dx, c.dy);
+        canvas.rotate(-.27 + (i % 5) * .11);
+        canvas.translate(-c.dx, -c.dy);
+        canvas.drawArc(orbita, i.toDouble(), math.pi * 1.76, false,
+          Paint()..style = PaintingStyle.stroke..strokeWidth = .7..color = col.withValues(alpha: .38));
+        canvas.restore();
+      }
       Offset? last;
       // Su cataloghi molto grandi si aggregano le stelle solo nella vista; il dettaglio resta completo.
       final punti = posizioni(size, i, temi.length, count);
@@ -158,6 +173,21 @@ class _Universo extends CustomPainter {
         if (last != null && j < 18) { p..color = col.withValues(alpha: .38)..strokeWidth = .75; canvas.drawLine(last, pos, p); }
         if (j % 8 == 0) {
           p.color = col.withValues(alpha: .18);
+          if (j == 0) {
+            final lunghezza = count == 1 ? 10.0 : 6.0;
+            final raggi = Path()
+              ..moveTo(pos.dx, pos.dy - lunghezza)
+              ..lineTo(pos.dx + 1.3, pos.dy - 1.3)
+              ..lineTo(pos.dx + lunghezza * .72, pos.dy)
+              ..lineTo(pos.dx + 1.3, pos.dy + 1.3)
+              ..lineTo(pos.dx, pos.dy + lunghezza)
+              ..lineTo(pos.dx - 1.3, pos.dy + 1.3)
+              ..lineTo(pos.dx - lunghezza * .72, pos.dy)
+              ..lineTo(pos.dx - 1.3, pos.dy - 1.3)
+              ..close();
+            canvas.drawCircle(pos, lunghezza, p);
+            canvas.drawPath(raggi, Paint()..color = col);
+          }
           canvas.drawCircle(pos, 4, p);
           p.color = Color.lerp(col, Colors.white, .65)!;
           canvas.drawCircle(pos, 1.9, p);

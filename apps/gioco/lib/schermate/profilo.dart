@@ -251,7 +251,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                                   Row(children: [
                                     Flexible(
                                         child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
-                                            overflow: TextOverflow.ellipsis, style: serif(24, spacing: .02))),
+                                            maxLines: 2, overflow: TextOverflow.ellipsis, style: serif(25, spacing: .02))),
                                     const SizedBox(width: 6),
                                     Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 16, color: kSmorto),
                                   ]),
@@ -298,18 +298,18 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(99),
                       child: LinearProgressIndicator(
-                        value: pr.progressoLivello,
+                        value: pr.livello >= 99 ? 1.0 : pr.progressoLivello,
                         semanticsLabel: '${Lingua.numero(pr.punti)} XP',
-                        minHeight: 9,
-                        color: kCiano,
+                        minHeight: 7,
+                        color: pr.livello >= 99 ? kOro : kCiano,
                         backgroundColor: const Color(0x22FFFFFF),
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Wrap(alignment: WrapAlignment.spaceBetween, spacing: 16, runSpacing: 4, children: [
-                      Text('${Lingua.numero(pr.punti)} XP', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-                      Text(tr('{puntiAlProssimo} XP al livello {livello}', {'puntiAlProssimo': pr.puntiAlProssimo, 'livello': pr.livello + 1}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-                    ]),
+                    SizedBox(width: double.infinity, child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 12, runSpacing: 4, children: [
+                      Text('${Lingua.numero(pr.punti)} XP', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13)),
+                      if (pr.livello < 99) Text(tr('{puntiAlProssimo} XP al livello {livello}', {'puntiAlProssimo': pr.puntiAlProssimo, 'livello': pr.livello + 1}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+                    ])),
                     if (_scheda == 1) ...[
                     const SizedBox(height: 12),
                     Row(children: [

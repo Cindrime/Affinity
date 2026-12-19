@@ -157,8 +157,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(nome, style: serif(23)),
-            Text(tr('Anteprima'), style: TextStyle(color: kCiano)),
+            Text(tr('Anteprima'), textAlign: TextAlign.center, style: const TextStyle(
+              color: kCiano, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 5),
+            Semantics(header: true, child: Text(nome, textAlign: TextAlign.center, style: serif(25))),
             const SizedBox(height: 12),
             IgnorePointer(child: scena),
             const SizedBox(height: 12),
@@ -177,20 +179,30 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     if (mounted && scelta == true) await usa();
   }
 
-  Widget _provaAvatar({required String cornice, required String ritratto}) => Pannello(
-        opaco: true,
-        child: Row(children: [
-          Builder(builder: (c) => AvatarCornice(cornice: cornice, ritratto: ritratto, dimensione: 86,
-              vivo: !MediaQuery.disableAnimationsOf(c))),
-          const SizedBox(width: 14),
-          Expanded(child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'), style: serif(21))),
-        ]),
-      );
+  Widget _palco(Widget oggetto) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: kBordoOro),
+      image: DecorationImage(image: AssetImage(kImgArte('affinity_universo')), fit: BoxFit.cover,
+        colorFilter: const ColorFilter.mode(Color(0x68120C2C), BlendMode.srcATop)),
+    ),
+    child: Padding(padding: const EdgeInsets.all(18), child: Center(child: oggetto)),
+  );
 
-  Widget _provaOrbe(SkinOrbe skin) => Pannello(
-        opaco: true,
-        child: Center(child: OrbGioca(dimensione: 125, trama: skin.trama, titolo: tr('CLASSICA'), sotto: tr('ONLINE · 1 CONTRO 1'), onTap: null)),
-      );
+  Widget _provaAvatar({required String cornice, required String ritratto}) => _palco(
+    Column(mainAxisSize: MainAxisSize.min, children: [
+      Builder(builder: (c) => AvatarCornice(cornice: cornice, ritratto: ritratto, dimensione: 132,
+          vivo: !MediaQuery.disableAnimationsOf(c))),
+      const SizedBox(height: 10),
+      Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
+        style: serif(21, color: kOroChiaro), textAlign: TextAlign.center),
+    ]),
+  );
+
+  Widget _provaOrbe(SkinOrbe skin) => _palco(
+    FittedBox(fit: BoxFit.scaleDown, child: OrbGioca(dimensione: 178, trama: skin.trama,
+      titolo: tr('CLASSICA'), sotto: tr('ONLINE · 1 CONTRO 1'), onTap: null)),
+  );
 
   Widget _provaSfondo(SfondoGioco sfondo) => ClipRRect(
         borderRadius: BorderRadius.circular(14),
@@ -457,58 +469,71 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
               child: ListView(key: PageStorageKey(_reparto), padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
                 if (_reparto == 0) ...[
                 if (_offertaDelGiorno case (final c, final prezzo)) ...[
-                  _sezione(tr('Offerta del giorno')),
+                  const SizedBox(height: 10),
                   ApparizioneCosmica(
-                    child: GestureDetector(
-                      onTap: () => _provaCosmetico(
-                        nome: tr('Cornice {nome}', {'nome': c.nome}),
-                        scena: _provaAvatar(cornice: c.id, ritratto: pr.ritratto),
-                        prezzo: prezzo,
-                        usa: () => _compraOfferta(c, prezzo),
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: kOroChiaro, width: 1.4),
-                          image: immagineNebulosa(tinta: const Color(0x8A211543)),
-                          boxShadow: const [BoxShadow(color: Color(0x66E9C88D), blurRadius: 19)],
+                    child: Semantics(button: true, hint: tr('Anteprima'),
+                      child: SuperficieTattile(
+                        borderRadius: BorderRadius.circular(22),
+                        onTap: () => _provaCosmetico(
+                          nome: tr('Cornice {nome}', {'nome': c.nome}),
+                          scena: _provaAvatar(cornice: c.id, ritratto: pr.ritratto),
+                          prezzo: prezzo,
+                          usa: () => _compraOfferta(c, prezzo),
                         ),
-                        child: Row(children: [
-                          Expanded(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(tr('Cornice {nome}', {'nome': c.nome}), style: serif(22, spacing: .02)),
-                              const SizedBox(height: 4),
-                              Text(tr('{rarita} · 40% di sconto', {'rarita': tr(c.rarita)}), style: const TextStyle(color: kTesto, fontSize: 13)),
-                              const SizedBox(height: 10),
-                              Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                                Text('${c.prezzo}',
-                                    style: const TextStyle(color: kSmorto, decoration: TextDecoration.lineThrough, fontSize: 14)),
-                                DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    gradient: const LinearGradient(colors: [Color(0xAA704B30), Color(0xAA523744)]),
-                                    border: Border.all(color: kOro),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                    child: Monete(prezzo, dimensione: 17),
-                                  ),
-                                ),
-                              ]),
+                        child: Ink(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: kOroChiaro, width: 1.4),
+                            color: kInchiostro,
+                            image: DecorationImage(image: AssetImage(kImgArte('emporio')), fit: BoxFit.cover,
+                              colorFilter: const ColorFilter.mode(Color(0xBA101027), BlendMode.srcATop)),
+                            boxShadow: const [BoxShadow(color: Color(0x2AE9C88D), blurRadius: 19)],
+                          ),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                            Row(children: [
+                              const Icon(Icons.auto_awesome, color: kOro, size: 18),
+                              const SizedBox(width: 8),
+                              Expanded(child: Text(tr('Offerta del giorno'), style: serif(20, color: kOroChiaro))),
+                              const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
                             ]),
-                          ),
-                          const SizedBox(width: 10),
-                          DecoratedBox(
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: [BoxShadow(color: Color(0xA6A28BFF), blurRadius: 22, spreadRadius: 4)],
-                            ),
-                            child: AvatarCornice(cornice: c.id, ritratto: pr.ritratto, dimensione: 88),
-                          ),
+                            const Divider(height: 22, color: kBordoOro),
+                            Row(children: [
+                              Expanded(
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Text(tr('Cornice {nome}', {'nome': c.nome}), style: serif(22, spacing: .02)),
+                                  const SizedBox(height: 4),
+                                  Text(tr('{rarita} · 40% di sconto', {'rarita': tr(c.rarita)}), style: const TextStyle(color: kTesto, fontSize: 13)),
+                                  const SizedBox(height: 10),
+                                  Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                                    Text('${c.prezzo}',
+                                        style: const TextStyle(color: kSmorto, decoration: TextDecoration.lineThrough, fontSize: 14)),
+                                    DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        gradient: const LinearGradient(colors: [Color(0xAA704B30), Color(0xAA523744)]),
+                                        border: Border.all(color: kOro),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                        child: Monete(prezzo, dimensione: 17),
+                                      ),
+                                    ),
+                                  ]),
+                                ]),
+                              ),
+                              const SizedBox(width: 10),
+                              DecoratedBox(
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  boxShadow: [BoxShadow(color: Color(0xA6A28BFF), blurRadius: 22, spreadRadius: 4)],
+                                ),
+                                child: AvatarCornice(cornice: c.id, ritratto: pr.ritratto, dimensione: MediaQuery.sizeOf(context).width < 370 ? 76 : 105),
+                              ),
+                            ]),
                         ]),
-                      ),
-                    ),
+                        ),
+                    )),
                   ),
                 ],
                 // dal pannello admin (catalogo Studio): bundle e premi in vendita a monete

@@ -44,27 +44,49 @@ class _StatoEvento extends State<SchermataEvento> {
     final e = widget.evento;
     final minuti =
         (tempoEvento(e, DateTime.now()).inMilliseconds / 60000).ceil();
+    final attivo = minuti > 0;
     return Scaffold(
-        appBar: AppBar(),
-        body: SafeArea(
-            child: ListView(padding: const EdgeInsets.all(20), children: [
-          Text(e.titolo, style: serif(28, color: kOroChiaro)),
-          const SizedBox(height: 16),
-          if (e.descrizione != null) Text(e.descrizione!),
-          Text(tr('Fino al {data}', {
-            'data': MaterialLocalizations.of(context).formatMediumDate(e.fine)
-          })),
-          if (e.premio != null)
-            Text(tr('Premio simbolico · {valore}', {'valore': e.premio!})),
-          const SizedBox(height: 16),
-          Text(minuti <= 0
-              ? tr('Evento concluso')
-              : tr('Tempo rimasto · {ore} h {minuti} min',
-                  {'ore': minuti ~/ 60, 'minuti': minuti % 60})),
-          if (minuti > 0 && e.modo != null && widget.disponibile)
-            FilledButton(
-                onPressed: () => Navigator.pop(context, e.modo),
-                child: Text(tr('Apri {modo}', {'modo': e.modo!}))),
-        ])));
+      backgroundColor: kInchiostro,
+      body: Cosmo(scena: 'lanterne', sfondoAnimato: false,
+        child: SafeArea(child: Center(child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: ListView(padding: const EdgeInsets.all(16), children: [
+            const Align(alignment: Alignment.centerLeft, child: BackButton(color: kOroChiaro)),
+            const SizedBox(height: 28),
+            Pannello(opaco: true, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Icon(attivo ? Icons.auto_awesome : Icons.event_available_rounded,
+                  size: 36, color: kOroChiaro),
+              const SizedBox(height: 12),
+              Semantics(header: true, child: Text(e.titolo, textAlign: TextAlign.center, style: serif(28, color: kOroChiaro))),
+              const SizedBox(height: 10),
+              Text(tr('Fino al {data}', {
+                'data': MaterialLocalizations.of(context).formatMediumDate(e.fine)
+              }), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
+              const Divider(height: 30, color: kBordoOro),
+              if (e.descrizione != null) Text(e.descrizione!, style: const TextStyle(color: kTesto, height: 1.5)),
+              if (e.premio != null) Padding(padding: const EdgeInsets.only(top: 16),
+                child: Row(children: [
+                  const Icon(Icons.card_giftcard_rounded, color: kOro),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(tr('Premio simbolico · {valore}', {'valore': e.premio!}),
+                    style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
+                ])),
+              const SizedBox(height: 20),
+              Text(!attivo ? tr('Evento concluso') : tr('Tempo rimasto · {ore} h {minuti} min',
+                {'ore': minuti ~/ 60, 'minuti': minuti % 60}),
+                textAlign: TextAlign.center, style: TextStyle(color: attivo ? kCiano : kSmorto)),
+              if (attivo && e.modo != null && widget.disponibile) ...[
+                const SizedBox(height: 16),
+                FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: kOroChiaro, foregroundColor: kInchiostro,
+                    minimumSize: const Size(0, 50)),
+                  onPressed: () => Navigator.pop(context, e.modo),
+                  child: Text(tr('Apri {modo}', {'modo': e.modo!}), textAlign: TextAlign.center)),
+              ],
+            ])),
+          ]),
+        ))),
+      ),
+    );
   }
 }
