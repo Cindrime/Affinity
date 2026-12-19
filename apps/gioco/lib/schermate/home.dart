@@ -149,7 +149,6 @@ class _SchermataHomeState extends State<SchermataHome> {
       if (valore == g.account.codice) return;
       final (_, e) = await g.account.acc('amico-aggiungi', {'codice': valore});
       _avvisa(e ?? tr('Amicizia fatta! Lo trovi in Amici.'));
-      _contaSfide();
     } else if (tipo == 'enigma') {
       final link = richiestaSfida(u);
       final e = link == null ? null : g.catalogo.perId(link.pathSegments.last);
@@ -297,16 +296,6 @@ class _SchermataHomeState extends State<SchermataHome> {
     });
   }
 
-  int _sfideDaGiocare = 0;
-
-  Future<void> _contaSfide() async {
-    if (!g.account.registrato) return;
-    final (j, e) = await g.account.acc('sfide');
-    if (e != null || j == null || !mounted) return;
-    setState(() => _sfideDaGiocare = (j['sfide'] as List? ?? const []).where((x) => x is Map && x['mio'] == null).length);
-  }
-
-  /// Idea 92: calendario di 7 giorni con premi crescenti, forziere al 7°.
   /// Idea 18: il lunedì (o alla prima apertura della settimana) il riassunto della settimana passata.
   Future<void> _riepilogo() async {
     final oggi = DateTime.now();
@@ -346,13 +335,6 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _ritiraMissione(String id) async {
-    final n = await Obiettivi.ritira(g.progressi, id);
-    if (!mounted || n == 0) return;
-    setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: const Color(0xFF1E3A2C), content: Text(tr('Missione completata: +{n} monete', {'n': n}))));
-  }
-
   Map? _torneoDaRiprendere;
 
   Future<void> _aggiornaTorneo() async {
@@ -370,7 +352,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (_torneoDaRiprendere?['id'] != t?['id']) setState(() => _torneoDaRiprendere = t);
   }
 
-  Widget? _riprendiSolo() {
+  Widget? _riprendiSolo({BuildContext? foglio}) {
     final dati = g.prefs.getStringList(g.chiaveRivincitaSolo);
     if (dati == null || dati.length != 4) return null;
     final enigma = g.catalogo.perId(dati[0]);
@@ -382,9 +364,18 @@ class _SchermataHomeState extends State<SchermataHome> {
       title: Text(DateTime.now().isBefore(da) ? tr('Rivincita pronta domani') : tr('Riprendi il tuo enigma')),
       subtitle: Text(tr('Da superare · {dati} · {pct}', {'dati': dati[1], 'pct': formattaPct(pct)})),
       onTap: DateTime.now().isBefore(da) ? null : () async {
+        final pista = Tentativo(dati[1], pct, 0);
+        // Solo l'enigma corrente può far avanzare il percorso. Il foglio
+        // va chiuso perché «Home» e lo sblocco ritornino alla schermata giusta.
+        if (g.percorsoBloccato && g.prossimoSolo?.id == enigma.id) {
+          if (foglio == null || ModalRoute.isCurrentOf(foglio) != true) return;
+          Navigator.pop(foglio);
+          await _soloIniziale(rivincita: pista);
+          return;
+        }
         await Navigator.of(context).push(MaterialPageRoute<bool>(
           builder: (_) => SchermataPartita(unoSolo: true, gioco:g,enigma:enigma,modo:Modo.classic,
-            titolo:tr('ALLENAMENTO'),pistaAllenamento:Tentativo(dati[1],pct,0)),
+            titolo:tr('ALLENAMENTO'),pistaAllenamento:pista),
         ));
         if (mounted) setState(() {});
       },
@@ -500,7 +491,6 @@ class _SchermataHomeState extends State<SchermataHome> {
       await g.scaricaEvento();
       if (mounted) setState(() {});
     });
-    _contaSfide();
     g.dailyDiOggi().then((_) {
       if (mounted) setState(() {});
     });
@@ -650,14 +640,16 @@ class _SchermataHomeState extends State<SchermataHome> {
     );
   }
 
-  Future<void> _soloIniziale({IngressoOrbe? ingresso}) async {
+  Future<void> _soloIniziale({IngressoOrbe? ingresso, Tentativo? rivincita}) async {
+    final idRivincita = rivincita == null ? null : g.prossimoSolo?.id;
     while (mounted && g.prossimoSolo != null) {
       final e = g.prossimoSolo!;
       final numero = g.soloRisolti + 1;
       final altro = await Navigator.of(context).push<bool>(MaterialPageRoute(
         settings: ingresso,
         builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, classica: true,
-          percorsoSolo: true, titolo: 'SOLO · $numero/10')));
+          percorsoSolo: true, pistaAllenamento: e.id == idRivincita ? rivincita : null,
+          titolo: 'SOLO · $numero/${g.catalogo.solo.length}')));
       if (!mounted) return;
       setState(() {});
       ingresso = null;
@@ -708,7 +700,6 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (!mounted) return;
     _sbloccaInHome();
     setState(() {});
-    _contaSfide();
     if (pagina is! SchermataPosta) _prendiRegali();
   }
 
@@ -792,7 +783,7 @@ class _SchermataHomeState extends State<SchermataHome> {
             // Al rientro da una partita aggiorna progressi e inviti.
             ModalRoute.isCurrentOf(ctx);
             final iniziale = g.percorsoBloccato;
-            final riprendiSolo = _riprendiSolo();
+            final riprendiSolo = _riprendiSolo(foglio: ctx);
             final completata = g.progressi.dailyFatta(g.oggiDaily);
             final prima = <Widget>[
                   if (SchermataDuello.salvato(g) case final duello?)
@@ -1361,11 +1352,16 @@ class _HeroState extends State<_Hero> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               _ModalitaHomeChip(testo: tr('Classica'), icona: Icons.public_rounded,
                 selezionata: !classificata, onTap: () => setState(() => _preferisceClassificata = false)),
-              _ModalitaHomeChip(classificata: true, testo: widget.vittorie >= 10 ? tr('Classificata') : tr('Classificata · {vittorie}/10', {'vittorie': widget.vittorie}),
+              _ModalitaHomeChip(classificata: true, testo: widget.vittorie >= 10 || !widget.gioco.account.registrato ? tr('Classificata') : tr('Classificata · {vittorie}/10', {'vittorie': widget.vittorie}),
                 icona: widget.vittorie >= 10 ? Icons.emoji_events_rounded : Icons.lock_outline,
                 selezionata: classificata, onTap: () {
                   if (widget.vittorie >= 10) { setState(() => _preferisceClassificata = true); return; }
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Vinci 10 partite in Classica 1v1 per sbloccare la Classificata.'))));
+                  final testo = widget.gioco.account.registrato
+                      ? tr('Vinci 10 partite in Classica 1v1 per sbloccare la Classificata.')
+                      : tr('Accedi e vinci 10 partite in Classica 1v1 per sbloccare la Classificata.');
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(SnackBar(content: Text(testo)));
                 }),
             ])))))),
         ])),
@@ -1707,37 +1703,6 @@ class _SezioneState extends State<_Sezione> with TickerProviderStateMixin {
       ),
     );
   }
-}
-
-/// Pulsante piccolo dei giri del giorno (Per te, Ruota, Rivincita/Amici): acceso quando c'è qualcosa da fare.
-class _Rapido extends StatelessWidget {
-  final IconData icona;
-  final String titolo;
-  final bool acceso;
-  final VoidCallback onTap;
-  const _Rapido({required this.icona, required this.titolo, required this.acceso, required this.onTap});
-  @override
-  Widget build(BuildContext context) => Material(
-        color: acceso ? const Color(0xFF254572) : const Color(0xFF35275F),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: acceso ? kCiano : kViola.withValues(alpha: .7))),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: SizedBox(
-            height: 48,
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(icona, color: acceso ? kCiano : kSmorto, size: 20),
-              const SizedBox(width: 6),
-              Flexible(
-                  child: Text(titolo,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: acceso ? kTesto : kSmorto, fontWeight: FontWeight.w600, fontSize: 14))),
-              if (acceso) ...[const SizedBox(width: 4), Container(width: 7, height: 7, decoration: const BoxDecoration(color: kCiano, shape: BoxShape.circle))],
-            ]),
-          ),
-        ),
-      );
 }
 
 /// Icona di una voce del menu in alto su PC: le stesse icone dorate della barra del telefono.

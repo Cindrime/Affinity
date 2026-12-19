@@ -604,6 +604,9 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     _codaCommenti.clear();
     final sbloccata = widget.percorsoSolo && _p.risolta &&
         await widget.gioco.risoltoInSolo(_p.enigma, _p.tentativi.last.parola, tentativi: _p.tentativi);
+    if (widget.pistaAllenamento != null && !widget.percorsoSolo && _p.risolta) {
+      await widget.gioco.archiviaRivincitaSolo(_p.enigma.id);
+    }
     final r = widget.pistaAllenamento != null || widget.allenamentoOffline ? const Ricompensa() : await widget.gioco.fine(_p, avventura: widget.avventura);
     widget.onFine?.call(_p);
     if (!_p.risolta) Effetti.suono('persa');
@@ -636,7 +639,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
           specialista: Personaggio.specialista(widget.gioco.temaDi(widget.enigma), prima.risolti));
       if (!mounted) return;
     }
-    final prossimo = await mostraFineGioco(context, _p, widget.gioco, r, uscita: widget.etichettaUscita, continua: widget.etichettaContinua,
+    final prossimo = await mostraFineGioco(context, _p, widget.gioco, r, uscita: widget.etichettaUscita,
+        continua: widget.percorsoSolo && !_p.risolta ? tr('Riprova') : widget.etichettaContinua,
         commento: widget.classica ? VociClassica.finale(_p) : null, percorsoSolo: widget.percorsoSolo, unoSolo: widget.unoSolo,
         senzaPremi: widget.pistaAllenamento != null || widget.allenamentoOffline,
         stelle: widget.stelleDi?.call(_p), regolaStelle: widget.regolaStelle,
@@ -1036,7 +1040,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         onCerca: () => _chiudi(true),
         onHome: () => _chiudi(false),
         onRiepilogo: () async {
-          final cerca = await mostraFineGioco(context, _p, g, premio, continua: tr('Cerca un avversario'), percorsoSolo: true);
+          final cerca = await mostraFineGioco(context, _p, g, premio, continua: tr('Cerca un avversario'),
+              percorsoSolo: true, senzaPremi: widget.pistaAllenamento != null);
           if (mounted) await _chiudi(cerca);
         },
       );
@@ -1212,7 +1217,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                                   onTap: !_p.finita ? _extra : null)),
                       const SizedBox(width: 6),
                       Expanded(child: _Azione(icona: duello ? Icons.logout_rounded : Icons.visibility_outlined, testo: duello ? tr('Abbandona') : tr('Rivela'), onTap: _p.finita ? null : _rivela)),
-                      if (widget.modo != Modo.daily && !duello) ...[
+                      // I dieci enigmi iniziali sono in ordine obbligato.
+                      if (widget.modo != Modo.daily && !duello && !widget.percorsoSolo && widget.pistaAllenamento == null) ...[
                         const SizedBox(width: 6),
                         Expanded(child: _Azione(icona: Icons.skip_next_outlined, testo: tr('Salta'), onTap: _p.finita ? null : _salta)),
                       ],

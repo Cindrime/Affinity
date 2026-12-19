@@ -64,22 +64,27 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
       _premio = confermato['premio'] == true;
       if (widget.gioco.account.registrato) _sincronizza();
       final riassunto = _puntataPrecedente();
-      if (riassunto != null || widget.riprendi) WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (!mounted) return;
-        if (riassunto != null) await _scena(tr('Nella puntata precedente…'), riassunto);
-        if (!mounted || !widget.riprendi) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+        if (riassunto != null && !await _scena(tr('Nella puntata precedente…'), riassunto)) return;
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+        _segnaVisita();
+        if (!widget.riprendi) return;
         final i = _tappe.indexWhere((t) => !_esplorate.contains(t['enigma']));
         if (i >= 0) _gioca(i, diretta: true);
       });
     }
   }
 
+  // Chi chiude il riepilogo senza continuare potrà rileggerlo alla riapertura.
+  void _segnaVisita() => widget.gioco.prefs.setString(
+      '$_chiave:visita', DateTime.now().toIso8601String());
+
   /// «Nella puntata precedente…» (dicembre 2026): se riapri una storia lasciata a metà da
   /// almeno 2 giorni, Surrexi ricorda dove eri arrivato con il finale dell'ultima tappa.
   String? _puntataPrecedente() {
     final prefs = widget.gioco.prefs, k = '$_chiave:visita', ora = DateTime.now();
     final prima = DateTime.tryParse(prefs.getString(k) ?? '');
-    prefs.setString(k, ora.toIso8601String());
     if (prima == null || ora.difference(prima).inDays < 2) return null;
     final fatte = [for (final t in _tappe) if (_esplorate.contains(t['enigma'])) t];
     if (fatte.isEmpty || fatte.length == _tappe.length) return null;
@@ -114,8 +119,8 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
     }
   }
 
-  Future<void> _scena(String titolo, String testo) async {
-    await showDialog<void>(
+  Future<bool> _scena(String titolo, String testo) async {
+    final continua = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
                 scrollable: true,
@@ -123,9 +128,10 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                 content: Text(testo, style: const TextStyle(height: 1.6)),
                 actions: [
                   TextButton(
-                      onPressed: () => Navigator.pop(c),
+                      onPressed: () => Navigator.pop(c, true),
                       child: Text(tr('Continua')))
                 ]));
+    return continua == true;
   }
 
   Future<void> _gioca(int indice, {bool diretta = false}) async {
@@ -134,9 +140,15 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
     final e = widget.enigmi.where((e) => e.id == t['enigma']).firstOrNull;
     if (e == null) return;
     setState(() => _occupato = true);
-    if (!widget.anteprima) SegnalibroStorie.tocca(widget.gioco, widget.pacchetto['id'].toString());
-    if (!diretta) await _scena(t['titolo'].toString(), t['prima'].toString());
+    if (!diretta && !await _scena(t['titolo'].toString(), t['prima'].toString())) {
+      if (mounted) setState(() => _occupato = false);
+      return;
+    }
     if (!mounted) return;
+    if (!widget.anteprima) {
+      _segnaVisita();
+      SegnalibroStorie.tocca(widget.gioco, widget.pacchetto['id'].toString());
+    }
     Partita? partita;
     bool visitata = false;
     final prossimo = widget.anteprima
@@ -183,9 +195,13 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
         await _sincronizza();
       }
       if (!mounted) return;
-      await _scena(tr('La storia continua'), t['dopo'].toString());
+      final continua = await _scena(tr('La storia continua'), t['dopo'].toString());
       if (!mounted) return;
-      if (_esplorate.length == _tappe.length) {
+      if (!continua) {
+        setState(() => _occupato = false);
+        return;
+      }
+      if (indice == _tappe.length - 1 && _esplorate.length == _tappe.length) {
         await _scena(tr('Epilogo'), _storia['epilogo'].toString());
       }
     }
