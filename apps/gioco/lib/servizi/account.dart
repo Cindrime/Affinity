@@ -9,6 +9,7 @@ import 'dati.dart';
 import 'dati_account.dart';
 import 'posta.dart';
 import 'lingua.dart';
+import 'messaggio_servizio.dart';
 
 // Client ID OAuth di Google per il gioco Allusive (progetto Google Cloud/Firebase, bundle
 // com.affinityla.affinity), tenuti volutamente separati da quelli di Aethra Lab.
@@ -340,7 +341,7 @@ class Account {
         return (null, tr('Sessione scaduta: accedi di nuovo.'));
       }
       if (j['serveAccount'] == true || j['spento'] == true) ospitiSpenti = true;
-      if (r.statusCode >= 400 || j['errore'] != null) return (null, (j['errore'] ?? tr('Errore del server.')).toString());
+      if (r.statusCode >= 400 || j['errore'] != null) return (null, messaggioServizio(j['errore']));
       return (j, null);
     } catch (e) {
       // Il corpo della risposta può contenere dati privati. Conserviamo

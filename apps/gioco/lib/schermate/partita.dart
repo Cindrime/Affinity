@@ -1,4 +1,3 @@
-import 'dart:ui' show FontFeature;
 import '../widget/pc_largo.dart';
 import '../servizi/disponibilita_aethra.dart';
 import 'dart:async';
@@ -11,6 +10,7 @@ import '../servizi/regia_surrexi.dart';
 import '../servizi/coach.dart';
 import '../widget/cosmetici.dart';
 import '../widget/costellazione_tentativi.dart';
+import '../widget/partita/aurora.dart';
 import '../widget/scia_record.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/aehtra_gioco.dart';
@@ -1157,22 +1157,29 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                       ]),
                       if (widget.sopra != null) widget.sopra!,
                       const SizedBox(height: 6),
-                      RiquadroAffinita(
-                        diametro: diametroOrbe,
-                        tentativi: _p.tentativi,
-                        impulso: _ultimoInScena,
-                        salto: _saltoRecord,
-                        ancoraRecord: _stellaRecord,
-                        risolta: _p.risolta,
-                        orbe: Stack(alignment:Alignment.center,children:[
-                          OrbAffinita(percentuale: migliore?.percentuale ?? 0, parola: migliore?.parola,
-                            ultimoTentativo: ultimo?.ordine, affinitaTentativo: ultimo?.percentuale,
-                            dimensione: diametroOrbe, evento: _eventoVfx, sequenza: _sequenzaVfx,
-                            nucleoAnimato: false),
-                          if (_saltoRecord case final delta?)
-                            Positioned(bottom: 1, child: _Variazione(key: ValueKey(_recordInScena), delta: delta)),
-                        ]),
-                      ),
+                      Stack(children: [
+                        if (migliore != null && ultimo != null)
+                          Positioned.fill(child: AuroraTentativo(
+                            record: migliore.percentuale, ultimo: ultimo.percentuale,
+                            diametro: diametroOrbe, impulso: _ultimoInScena, risolta: _p.risolta,
+                          )),
+                        RiquadroAffinita(
+                          diametro: diametroOrbe,
+                          tentativi: _p.tentativi,
+                          impulso: _ultimoInScena,
+                          salto: _saltoRecord,
+                          ancoraRecord: _stellaRecord,
+                          risolta: _p.risolta,
+                          orbe: Stack(alignment:Alignment.center,children:[
+                            OrbAffinita(percentuale: migliore?.percentuale ?? 0, parola: migliore?.parola,
+                              ultimoTentativo: ultimo?.ordine, affinitaTentativo: ultimo?.percentuale,
+                              dimensione: diametroOrbe, evento: _eventoVfx, sequenza: _sequenzaVfx,
+                              nucleoAnimato: false),
+                            if (_saltoRecord case final delta?)
+                              Positioned(bottom: 1, child: _Variazione(key: ValueKey(_recordInScena), delta: delta)),
+                          ]),
+                        ),
+                      ]),
                       if (migliore != null) _CaldoFreddo(motivo: _motivoRecord, migliore: migliore, apri: () => _mostraTentativi(evidenzia: migliore)),
                       if (widget.pistaAllenamento case final pista?)
                         Text(tr('☆ Da superare · {testo} · {percentuale}', {'testo': pista.parola.isEmpty ? tr('Prima prova') : pista.parola, 'percentuale': formattaPct(pista.percentuale)}),

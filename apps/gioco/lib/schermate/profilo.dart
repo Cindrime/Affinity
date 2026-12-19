@@ -1,3 +1,4 @@
+import '../widget/progresso_sociale.dart';
 import '../widget/fondale_insegna.dart';
 import '../widget/pc_largo.dart';
 import '../servizi/account.dart' show frasiProfilo, impostaStato;
@@ -299,15 +300,12 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       ),
                     ]),
                     const SizedBox(height: 14),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(99),
-                      child: LinearProgressIndicator(
-                        value: pr.livello >= 99 ? 1.0 : pr.progressoLivello,
-                        semanticsLabel: '${Lingua.numero(pr.punti)} XP',
-                        minHeight: 5,
-                        color: pr.livello >= 99 ? kOro : kCiano,
-                        backgroundColor: const Color(0x22FFFFFF),
-                      ),
+                    ProgressoSociale(
+                      valore: pr.livello >= 99 ? 1.0 : pr.progressoLivello,
+                      etichetta: '${Lingua.numero(pr.punti)} XP',
+                      altezza: 5,
+                      colore: pr.livello >= 99 ? kOro : kCiano,
+                      fondo: const Color(0x22FFFFFF),
                     ),
                     const SizedBox(height: 6),
                     SizedBox(width: double.infinity, child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 12, runSpacing: 4, children: [

@@ -131,11 +131,23 @@ class _SchermataMappaState extends State<SchermataMappa> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _centra());
   }
 
+  Size? _dimensioni;
+
   void _centra() {
     if (!mounted) return;
     final schermo = _areaMappa.currentContext?.size;
     if (schermo == null) return;
-    final scala = (schermo.width / lato) * 1.6;
+    final prima = _dimensioni;
+    _dimensioni = schermo;
+    if (prima != null) {
+      // La rotazione conserva la stella al centro e lo zoom scelto.
+      final delta = schermo.center(Offset.zero) - prima.center(Offset.zero);
+      if (delta != Offset.zero) {
+        _vista.value = Matrix4.translationValues(delta.dx, delta.dy, 0)..multiply(_vista.value);
+      }
+      return;
+    }
+    final scala = ((schermo.width / lato) * 1.6).clamp(.2, 3.0).toDouble();
     _vista.value = Matrix4.identity()
       ..translate(schermo.width / 2 - lato / 2 * scala, schermo.height / 2 - lato / 2 * scala)
       ..scale(scala);
@@ -326,7 +338,12 @@ class _SchermataMappaState extends State<SchermataMappa> {
                       const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
                         gradient: RadialGradient(radius: .88,
                           colors: [Color(0xB0061027), Color(0x990A1028), Color(0x48060920)])))),
-                      InteractiveViewer(
+                      NotificationListener<SizeChangedLayoutNotification>(
+                        onNotification: (_) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) => _centra());
+                          return true;
+                        },
+                        child: SizeChangedLayoutNotifier(child: InteractiveViewer(
                         key: _areaMappa,
                         transformationController: _vista,
                         constrained: false,
@@ -353,12 +370,12 @@ class _SchermataMappaState extends State<SchermataMappa> {
                             )),
                           ])),
                         )),
-                      ),
+                      ))),
                       Positioned(
                         left: 16,
                         right: 16,
                         bottom: 14,
-                        child: Container(
+                        child: IgnorePointer(child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
                             color: const Color(0xCC110E26),
@@ -372,7 +389,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
                             textAlign: TextAlign.center,
                             style: const TextStyle(color: kSmorto, fontSize: 12.5),
                           ),
-                        ),
+                        )),
                       ),
                     ]),
             ),

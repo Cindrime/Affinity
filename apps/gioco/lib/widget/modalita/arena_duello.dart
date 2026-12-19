@@ -201,24 +201,57 @@ class _ConfrontoDuello extends StatelessWidget {
     final rivale = stato['avversario'] as Map?;
     final prima = io?['ratingPrima'];
     final dopo = io?['ratingDopo'];
-    Widget lato(Map giocatore, String nome, Color colore) {
-      final vince = giocatore['nick'] == esito;
+    final animato = movimentoArena(context);
+    // Stessa scala sui due lati. La corona segue il verdetto del server,
+    // anche quando il rivale in vantaggio si è ritirato.
+    Widget lato(Map giocatore, String nome, Color colore, {bool inversa = false}) {
+      final vince = giocatore['nick']?.toString().toLowerCase() == esito.toLowerCase();
       final best = giocatore['best'] as num;
       return Expanded(child: Column(children: [
-        Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: colore, fontWeight: FontWeight.w700, fontSize: 13)),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          if (vince) const Padding(padding: EdgeInsets.only(right: 3),
+            child: Icon(Icons.workspace_premium_rounded, color: kOroChiaro, size: 14)),
+          Flexible(child: Tooltip(message: nome, excludeFromSemantics: true,
+            child: Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: colore, fontWeight: FontWeight.w700, fontSize: 13)))),
+        ]),
         FittedBox(fit: BoxFit.scaleDown, child: Text(formattaPct(best.toDouble()),
           style: TextStyle(color: kTesto, fontWeight: vince ? FontWeight.w900 : FontWeight.w500,
             fontFeatures: const [FontFeature.tabularFigures()]))),
+        const SizedBox(height: 3),
+        RepaintBoundary(child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: animato ? 0 : 1, end: 1),
+          duration: animato ? const Duration(milliseconds: 650) : Duration.zero,
+          curve: Curves.easeOutCubic,
+          builder: (_, v, __) => Container(
+            height: 3,
+            decoration: BoxDecoration(color: colore.withAlpha(40), borderRadius: BorderRadius.circular(4)),
+            alignment: inversa ? Alignment.centerRight : Alignment.centerLeft,
+            child: Transform.scale(
+              scaleX: v * best.clamp(0, 100) / 100,
+              alignment: inversa ? Alignment.centerRight : Alignment.centerLeft,
+              child: DecoratedBox(decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4),
+                gradient: LinearGradient(
+                  begin: inversa ? Alignment.centerRight : Alignment.centerLeft,
+                  end: inversa ? Alignment.centerLeft : Alignment.centerRight,
+                  colors: [colore.withAlpha(130), colore, Colors.white],
+                  stops: const [0, .94, 1],
+                ),
+                boxShadow: vince ? [BoxShadow(color: colore.withAlpha(100), blurRadius: 5)] : null,
+              ), child: const SizedBox(width: 350, height: 3)),
+            ),
+          ),
+        )),
       ]));
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       if (io?['best'] is num && rivale?['best'] is num && rivale?['nick'] is String) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: 2),
         Row(children: [
           lato(io!, tr('Tu'), kOroChiaro),
           const Icon(Icons.auto_awesome, color: kOro, size: 15),
-          lato(rivale!, '@${rivale['nick']}', kCiano),
+          lato(rivale!, '@${rivale['nick']}', kCiano, inversa: true),
         ]),
       ],
       if (classificata && prima is int && dopo is int) ...[

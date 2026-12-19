@@ -8,9 +8,12 @@ import '../servizi/dati.dart';
 import '../tema.dart';
 
 import '../widget/figura_atlante.dart';
+import '../widget/luce_racconto.dart';
 import 'allenamento.dart';
 import 'partita.dart';
 import '../servizi/lingua.dart';
+
+export '../widget/luce_racconto.dart' show LuceRacconto;
 
 /// Il racconto completo arriva dal server solo al proprietario o all'admin.
 class SchermataAvventuraEspansione extends StatefulWidget {
@@ -119,13 +122,38 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
     }
   }
 
-  Future<bool> _scena(String titolo, String testo) async {
+  Future<bool> _scena(String titolo, String testo, {bool finale = false}) async {
     final continua = await showDialog<bool>(
         context: context,
+        animationStyle: movimentoRidotto(context) ? AnimationStyle.noAnimation : null,
         builder: (c) => AlertDialog(
                 scrollable: true,
-                title: Text(titolo, style: serif(24)),
-                content: Text(testo, style: const TextStyle(height: 1.6)),
+                clipBehavior: Clip.antiAlias,
+                surfaceTintColor: Colors.transparent,
+                backgroundColor: const Color(0xFF17162E),
+                insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                  side: BorderSide(color: finale ? kOro : kBordoOro),
+                ),
+                titlePadding: EdgeInsets.zero,
+                title: Stack(children: [
+                  Positioned.fill(child: Image.asset(kImgScena(_storia['scena'].toString()),
+                      fit: BoxFit.cover, excludeFromSemantics: true)),
+                  const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                      colors: [Color(0x4417162E), Color(0xCA17162E), Color(0xFF17162E)])))),
+                  Positioned.fill(child: LuceRacconto(tinta: finale ? kOroChiaro : kCiano)),
+                  Padding(padding: const EdgeInsets.fromLTRB(22, 24, 22, 0),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Icon(finale ? Icons.auto_awesome : Icons.auto_stories_outlined,
+                          color: kOroChiaro, size: 19),
+                      const SizedBox(height: 6),
+                      Semantics(header: true, child: Text(titolo, style: serif(23, color: kOroTitolo))),
+                    ])),
+                ]),
+                contentPadding: const EdgeInsets.fromLTRB(22, 12, 22, 8),
+                content: Text(testo, style: const TextStyle(color: kTesto, height: 1.55)),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(c, true),
@@ -202,7 +230,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
         return;
       }
       if (indice == _tappe.length - 1 && _esplorate.length == _tappe.length) {
-        await _scena(tr('Epilogo'), _storia['epilogo'].toString());
+        await _scena(tr('Epilogo'), _storia['epilogo'].toString(), finale: true);
       }
     }
     if (!mounted) return;
@@ -255,6 +283,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                                 duration: animazione,
                                 color: Colors.black
                                     .withValues(alpha: .64 - .47 * frazione)),
+                            const LuceRacconto(tinta: kOroChiaro),
                             AnimatedOpacity(
                                 duration: animazione,
                                 opacity: .3 + .7 * frazione,
@@ -365,7 +394,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                 if (frazione == 1)
                   TextButton(
                       onPressed: () =>
-                          _scena(tr('Epilogo'), _storia['epilogo'].toString()),
+                          _scena(tr('Epilogo'), _storia['epilogo'].toString(), finale: true),
                       child: Text(tr('Rileggi il finale'))),
                 if (!widget.anteprima)
                   TextButton(

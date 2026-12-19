@@ -1,5 +1,6 @@
 import '../widget/movimento.dart' show movimentoRidotto;
 import 'package:flutter/material.dart';
+import '../widget/filigrana_premio.dart';
 import '../servizi/listino.dart';
 
 import '../servizi/contenuti_lingua.dart' show nomeTema;
@@ -87,12 +88,12 @@ Future<void> controllaCostellazioni(BuildContext context, Gioco g) async {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF14102C),
-        icon: Container(
+        icon: FiligranaPremio(completa: true, child: Container(
           height: 98,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             image: DecorationImage(image: AssetImage(kImgArte('carta_raccolta')), fit: BoxFit.cover),
-            border: Border.all(color: kBordoOro))),
+            border: Border.all(color: kBordoOro)))),
         scrollable: true,
         title: Text(
           tr('Costellazione completa: {t}', {'t': nomeTema(t)}),

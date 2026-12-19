@@ -679,8 +679,11 @@ class _TavoloStellare extends StatelessWidget {
               decoration: BoxDecoration(shape: BoxShape.circle, color: kInchiostro,
                 border: Border.all(color: _tintaPosto(i)),
                 boxShadow: [if (i < giocatori.length) BoxShadow(color: _tintaPosto(i).withAlpha(145), blurRadius: 8)]),
-              child: Icon(i < giocatori.length ? Icons.star_rounded : Icons.star_border_rounded,
-                color: _tintaPosto(i), size: 18))))),
+              child: i < giocatori.length && (giocatori[i]['nick'] as String?)?.isNotEmpty == true
+                  ? FittedBox(fit: BoxFit.scaleDown, child: Text(
+                      (giocatori[i]['nick'] as String).characters.first.toUpperCase(),
+                      style: TextStyle(color: _tintaPosto(i), fontWeight: FontWeight.w800, fontSize: 14)))
+                  : Icon(Icons.star_border_rounded, color: _tintaPosto(i), size: 18))))),
   ]));
 }
 
@@ -711,8 +714,22 @@ class BarraStanza extends StatelessWidget {
     final rivali = altri.where((x) => x != compagno).toList();
     final resta = (stanza['resta'] as num?)?.toInt();
 
+    // Battaglia può avere nove avversari. I più vicini alla soluzione
+    // restano visibili nel primo gruppo anche sui telefoni piccoli.
+    // In 2v2 le corsie restano fisse per riconoscere subito i compagni.
+    num distanzaPercorsa(Map x) => x['uscito'] == true ? -1
+        : x['risolta'] == true ? 100 : x['best'] as num? ?? 0;
+    if (!due) {
+      rivali.sort((a, b) {
+        final confronto = distanzaPercorsa(b).compareTo(distanzaPercorsa(a));
+        return confronto != 0 ? confronto : giocatori.indexOf(a).compareTo(giocatori.indexOf(b));
+      });
+    }
+    final massimo = giocatori.fold<num>(0, (v, x) => math.max(v, distanzaPercorsa(x)));
+
     Widget scheda(Map x, Color colore) {
       final risolta = x['risolta'] == true && x['uscito'] != true;
+      final testa = massimo > 0 && distanzaPercorsa(x) == massimo;
       final valore = x['uscito'] == true ? '–' : x['risolta'] == true ? '✓'
           : formattaPct((x['best'] as num? ?? 0).toDouble());
       final nick = x['nick'].toString();
@@ -721,19 +738,23 @@ class BarraStanza extends StatelessWidget {
       final descrizione = "@$nick · ${x['uscito'] == true ? tr('uscito') : risolta ? tr('trovata') : valore}";
       return Semantics(key: ValueKey(nick), label: descrizione, excludeSemantics: true, child: Tooltip(
         message: descrizione,
-        child: Container(
+        child: AnimatedContainer(
+          duration: movimentoArena(context) ? const Duration(milliseconds: 280) : Duration.zero,
           margin: const EdgeInsets.all(2),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
           decoration: BoxDecoration(
             gradient: LinearGradient(colors: [
-              Color.alphaBlend(colore.withAlpha(risolta ? 68 : 30), const Color(0xFF15122C)),
+              Color.alphaBlend(colore.withAlpha(risolta ? 68 : testa ? 56 : 30), const Color(0xFF15122C)),
               const Color(0xFF15122C),
             ]),
-            border: Border.all(color: colore.withAlpha(risolta ? 200 : 64)), borderRadius: BorderRadius.circular(10)),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            border: Border.all(color: colore.withAlpha(testa ? 200 : 64)), borderRadius: BorderRadius.circular(10)),
+          child: Stack(children: [
+            if (testa) Positioned.fill(child: BaglioreArena(tinta: colore)),
+            Column(mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
               Expanded(child: Text(nick, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: kTesto, fontSize: 12))),
+                style: TextStyle(color: kTesto, fontSize: 12,
+                  fontWeight: testa ? FontWeight.w700 : FontWeight.w500))),
               const SizedBox(width: 4),
               CambioArena(valore: valore,
                 child: Text(valore, style: TextStyle(color: colore, fontWeight: FontWeight.w700, fontSize: 12,
@@ -741,6 +762,7 @@ class BarraStanza extends StatelessWidget {
             ]),
             const SizedBox(height: 1),
             _TracciaArena(valore: progresso, tinta: colore),
+            ]),
           ]),
         ),
       ));
@@ -769,6 +791,7 @@ class BarraStanza extends StatelessWidget {
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: MediaQuery.textScalerOf(context).scale(64)),
             child: SingleChildScrollView(
+              key: ValueKey((stanza['codice'], round)),
               primary: false,
               child: Wrap(children: [
                 for (final x in rivali)

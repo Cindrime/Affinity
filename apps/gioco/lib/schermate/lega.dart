@@ -1,3 +1,4 @@
+import '../widget/lustro_premi.dart';
 import 'ripresa_lettura.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import '../widget/scena_destinazione.dart';
@@ -88,8 +89,16 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                 const SizedBox(height: 14),
                 ScenaDestinazione(arte: kImgArte('trofei'), accento: kCiano,
                   altezzaArte: 90,
-                  simbolo: Image.asset('assets/grafica/coppe/coppa_lega_$metallo.webp',
-                    width: 52, height: 52, excludeFromSemantics: true),
+                  simbolo: LustroPremio(
+                    colore: switch (metallo) {
+                      'bronzo' => LustroPremio.metallo(3),
+                      'argento' => LustroPremio.metallo(2),
+                      'oro' => kOro,
+                      _ => kViola,
+                    },
+                    child: Image.asset('assets/grafica/coppe/coppa_lega_$metallo.webp',
+                      width: 52, height: 52, excludeFromSemantics: true)),
+
                   child: Column(children: [
                     Text(tr('Divisione {divisione}', {'divisione': divisione}), style: serif(21, color: kOroChiaro), textAlign: TextAlign.center),
                     Text(membri.isEmpty ? tr('Gioca una partita per entrare in una lega') : tr('Lega {lega} · sei {posizione}° su {membri}', {'lega': d['lega'], 'posizione': d['posizione'], 'membri': membri.length}),
@@ -115,7 +124,7 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                       Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 12, runSpacing: 8, children: [
                         for (var i = 0; i < premi.length; i++)
                           Column(mainAxisSize: MainAxisSize.min, children: [
-                            if (i < 3) MedagliaPodio(i + 1, lato: 32)
+                            if (i < 3) LustroPremio(colore: LustroPremio.metallo(i + 1), child: MedagliaPodio(i + 1, lato: 32))
                             else Text(etichettaPosizione(i + 1, Lingua.codice.value), style: serif(16)),
                             const SizedBox(height: 4),
                             Monete(premi[i], dimensione: 15),
@@ -124,7 +133,22 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                     ],
                   ]),
                 ),
-                const SizedBox(height: 12),
+                if (membri.length > 1)
+                  ExcludeSemantics(child: SizedBox(height: 12, child: Row(children: [
+                    for (var i = 0; i < membri.length; i++)
+                      Expanded(child: Center(child: Container(
+                        height: membri[i]['io'] == true ? 6 : 2,
+                        margin: const EdgeInsets.symmetric(horizontal: 1),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(3),
+                          color: membri[i]['io'] == true ? kCiano : i < salgono
+                              ? const Color(0xFF7BE0A0)
+                              : i >= attivi - scendono && i < attivi ? const Color(0xFFFF8A8A)
+                              : const Color(0xFF695E91),
+                        ),
+                      ))),
+                  ])))
+                else const SizedBox(height: 12),
                 for (var i = 0; i < membri.length; i++)
                   Container(
                     margin: const EdgeInsets.only(bottom: 6),

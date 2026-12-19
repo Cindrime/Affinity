@@ -1,3 +1,4 @@
+import '../widget/lustro_premi.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
@@ -183,7 +184,7 @@ class _TesseraNuova extends StatelessWidget {
               raggio: 22,
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
               child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                img(170),
+                LustroPremio(attivo: vinto, colore: kOro, child: img(170)),
                 const SizedBox(height: 8),
                 Text(t.nome, textAlign: TextAlign.center, style: serif(24)),
                 const SizedBox(height: 10),
@@ -297,7 +298,7 @@ void mostraPremio(BuildContext context, Progressi p, PremioStudio x) {
         raggio: 22,
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
         child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ImmaginePremio(x: x, vinto: vinto, dimensione: 170),
+          LustroPremio(attivo: vinto, colore: x.colore, child: ImmaginePremio(x: x, vinto: vinto, dimensione: 170)),
           const SizedBox(height: 8),
           Text(x.nome, textAlign: TextAlign.center, style: serif(24)),
           const SizedBox(height: 4),

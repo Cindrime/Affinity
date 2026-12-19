@@ -195,6 +195,8 @@ class Effetti {
 
   static Future<void> suono(String nome) => switch (nome) {
     'tocco' => _riproduci(2, 'tocco_3', .48),
+    'risposta_guida' => _riproduci(4, nome, .29),
+    'grado' || 'raro' => _esito(nome, .58),
     'moneta' => _riproduci(4, nome, .55),
     'trovata' || 'primo_colpo' => _esito(nome, .73),
     'persa' => _esito(nome, .49),

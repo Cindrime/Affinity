@@ -262,6 +262,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
     }
     final m = _mondi[_aperto];
     final apertoOk = _sbloccato(_aperto);
+    final prossima = apertoOk ? m.livelli.indexWhere((e) => (_stelle[e.id] ?? 0) == 0) : -1;
     final scalaTesto = MediaQuery.textScalerOf(context);
     final larghezzaMondo = math.max(
       108.0,
@@ -333,6 +334,17 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                     child: Stack(children: [
                       Positioned.fill(child: RepaintBoundary(child: CustomPaint(
                         painter: _Sentiero([for (final e in m.livelli) apertoOk && (_stelle[e.id] ?? 0) > 0], passo)))),
+                      if (prossima > 0 && !movimentoRidotto(context))
+                        Positioned.fill(child: IgnorePointer(child: RepaintBoundary(
+                          child: TweenAnimationBuilder<double>(
+                            key: ValueKey((_aperto, prossima)),
+                            duration: const Duration(milliseconds: 960),
+                            tween: Tween(begin: 0, end: 1),
+                            curve: Curves.easeInOutCubic,
+                            builder: (_, fase, __) => CustomPaint(painter: _SciaTappa(
+                              livello: prossima, quanti: m.livelli.length, passo: passo, fase: fase)),
+                          ),
+                        ))),
                       for (var k = 0; k < m.livelli.length; k++)
                         Positioned(
                           // il sentiero sale a zig-zag dal basso
@@ -364,6 +376,42 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
   }
 }
 
+Path _tratto(int k, int quanti, double passo, double larghezza) {
+  Offset centro(int i) => Offset(larghezza / 2 + math.sin(i * 1.1) * (larghezza * .28),
+      passo * (quanti - 1 - i) + 42);
+  final a = centro(k - 1), b = centro(k);
+  final y = (a.dy + b.dy) / 2;
+  return Path()..moveTo(a.dx, a.dy)..cubicTo(a.dx, y, b.dx, y, b.dx, b.dy);
+}
+
+class _SciaTappa extends CustomPainter {
+  final int livello, quanti;
+  final double passo, fase;
+  _SciaTappa({required this.livello, required this.quanti, required this.passo, required this.fase});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (fase <= 0 || fase >= 1) return;
+    final arco = _tratto(livello, quanti, passo, size.width).computeMetrics().first;
+    final punta = fase * arco.length;
+    final p = arco.getTangentForOffset(punta)?.position;
+    if (p == null) return;
+    final scia = Paint()..style = PaintingStyle.stroke..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 6; i++) {
+      final fine = punta - i * 5;
+      if (fine <= 0) break;
+      canvas.drawPath(arco.extractPath(math.max(0.0, fine - 5), fine),
+          scia..strokeWidth = 3.2 - .4 * i..color = kCiano.withValues(alpha: .92 - i * .15));
+    }
+    canvas.drawCircle(p, 9, Paint()..color = kCiano.withValues(alpha: .28));
+    canvas.drawCircle(p, 3.5, Paint()..color = kOroChiaro);
+  }
+
+  @override
+  bool shouldRepaint(_SciaTappa old) => fase != old.fase || livello != old.livello ||
+      quanti != old.quanti || passo != old.passo;
+}
+
 class _Sentiero extends CustomPainter {
   final List<bool> risolti;
   final double passo;
@@ -371,14 +419,11 @@ class _Sentiero extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    Offset centro(int k) => Offset(size.width / 2 + math.sin(k * 1.1) * (size.width * .28),
-        passo * (risolti.length - 1 - k) + 42);
     final pennello = Paint()..style = PaintingStyle.stroke;
     for (var k = 1; k < risolti.length; k++) {
-      final a = centro(k - 1), b = centro(k);
-      final meta = (a + b) / 2;
-      final tinta = risolti[k - 1] ? kOroChiaro : const Color(0xFFA8BDF3);
-      final arco = Path()..moveTo(a.dx, a.dy)..cubicTo(a.dx, meta.dy, b.dx, meta.dy, b.dx, b.dy);
+      final tinta = risolti[k] ? kOroChiaro : risolti[k - 1] ? kCiano : const Color(0xFFA8BDF3);
+      final arco = _tratto(k, risolti.length, passo, size.width);
+      final meta = arco.getBounds().center;
       canvas.drawPath(arco, pennello..strokeWidth = 6..color = tinta.withValues(alpha: .13));
       canvas.drawPath(arco, pennello..strokeWidth = 1.4..color = tinta.withValues(alpha: .78));
       canvas.drawPath(Path()..moveTo(meta.dx, meta.dy - 6)

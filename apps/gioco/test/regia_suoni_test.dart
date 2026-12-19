@@ -58,6 +58,9 @@ void main() {
     for (final nome in [
       'indizio',
       'primo_colpo',
+      'risposta_guida',
+      'grado',
+      'raro',
       for (int i = 1; i <= 6; i++) 'scia_$i'
     ]) {
       final audio = await rootBundle.load('assets/suoni/$nome.mp3');

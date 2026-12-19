@@ -191,9 +191,11 @@ class _PistaDuelloState extends State<PistaDuello> {
             ingresso: !mostraScia,
           )),
       ]),
-      Semantics(liveRegion: true, child: AnimatedSwitcher(
-        duration: animato ? const Duration(milliseconds: 260) : Duration.zero,
-        child: Row(key: ValueKey((leader, vicino)), mainAxisSize: MainAxisSize.min, children: [
+      // Se due sorpassi arrivano vicini si legge soltanto lo stato attuale,
+      // anche con lo screen reader. Il bagliore segnala la direzione.
+      Semantics(liveRegion: true, child: CambioArena(
+        valore: leader,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (leader != 0) ...[
             Icon(leader > 0 ? Icons.trending_up_rounded : vicino ? Icons.local_fire_department_rounded : Icons.bolt,
                 color: leader > 0 ? kOroChiaro : tintaRivale, size: 15),

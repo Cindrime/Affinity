@@ -18,6 +18,7 @@ import '../servizi/premi.dart' show cosmetico;
 import '../widget/effetto_vittoria.dart';
 import '../widget/cosmetici.dart';
 import '../widget/costellazione_tentativi.dart';
+import '../widget/partita/aurora.dart';
 import '../tema.dart';
 import '../widget/collezione.dart' show annunciaTrofei;
 import 'minigiochi.dart' show apriForziere;
@@ -358,18 +359,23 @@ class _QuadroEsito extends StatelessWidget {
           Text(p.risolta ? tr('Hai trovato la parola') : tr('La parola era'),
             textAlign: TextAlign.center, style: serif(17, color: kTesto, spacing: 0)),
           const SizedBox(height: 4),
-          FaseEsito(
-            inizio: .05, fine: .24,
-            builder: (_, fase, child) {
-              final luce = Curves.easeOutCubic.transform(fase);
-              return Opacity(opacity: .32 + .68 * luce,
-                child: Transform.translate(offset: Offset(0, 4 * (1 - luce)), child: child));
-            },
-            child: Semantics(header: true, child: p.risolta
-              ? TitoloVittoria(testo: parola, stile: stile,
-                  vittoria: anima ? sceltaCosmetica(g.progressi, 'vittorie') : null)
-              : Text(parola, textAlign: TextAlign.center, style: stile)),
-          ),
+          Stack(alignment: Alignment.center, children: [
+            if (p.risolta) const Positioned.fill(child: AuroraEsito()),
+            SizedBox(width: double.infinity, child:
+              FaseEsito(
+                inizio: .05, fine: .24,
+                builder: (_, fase, child) {
+                  final luce = Curves.easeOutCubic.transform(fase);
+                  return Opacity(opacity: .32 + .68 * luce,
+                    child: Transform.translate(offset: Offset(0, 4 * (1 - luce)), child: child));
+                },
+                child: Semantics(header: true, child: p.risolta
+                  ? TitoloVittoria(testo: parola, stile: stile,
+                      vittoria: anima ? sceltaCosmetica(g.progressi, 'vittorie') : null)
+                  : Text(parola, textAlign: TextAlign.center, style: stile)),
+              ),
+            ),
+          ]),
           if (p.risolta) ...[
             _StelleVittoria(stelle: stelle, anima: anima),
             if (regola != null)

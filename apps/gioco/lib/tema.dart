@@ -6,6 +6,7 @@ import 'widget/vfx_cosmici.dart';
 import 'widget/movimento.dart';
 import 'widget/pc_largo.dart' show TransizionePc;
 import 'servizi/lingua.dart';
+import 'servizi/messaggio_servizio.dart';
 import 'servizi/qualita_vfx.dart';
 import 'servizi/grafica_nuova.dart';
 
@@ -390,7 +391,7 @@ class Cosmo extends StatelessWidget {
           stops: const [0, .56, 1]))),
         if (intensitaNebulosa > 0)
           CustomPaint(painter: _Stelle(intensitaNebulosa.clamp(0, 1).toDouble() * .5)),
-        if (sfondoAnimato) NebulosaViva(accento: accento),
+        if (sfondoAnimato) NebulosaViva(accento: accento, scena: scena),
         if (lettura) const DecoratedBox(decoration: BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
             colors: [Color(0x19161131), Color(0x80110F29), Color(0x80100E21), Color(0x40131128)],
@@ -690,16 +691,9 @@ class ErroreCaricamento extends StatelessWidget {
   const ErroreCaricamento(this.messaggio, {super.key, required this.riprova});
 
   // Il dettaglio di Account resta disponibile alla diagnostica e a RipresaLettura.
-  String get _testo {
-    final rete = tr('Nessuna connessione con il server. Riprova tra poco.');
-    if (messaggio.trim().isEmpty) return rete;
-    if (messaggio.startsWith('$rete\n[')) return rete;
-    if (RegExp(r'^\s*(?:HTTP\s+\d{3}\b|\w*(?:Exception|Error):|\d{3}\s*$|<!DOCTYPE|<html)', caseSensitive: false)
-        .hasMatch(messaggio)) {
-      return tr('Errore del server.');
-    }
-    return messaggio;
-  }
+  String get _testo => messaggio.trim().isEmpty
+      ? tr('Nessuna connessione con il server. Riprova tra poco.')
+      : messaggioServizio(messaggio);
 
   @override
   Widget build(BuildContext context) => MessaggioScena(

@@ -1,3 +1,4 @@
+import '../widget/progresso_sociale.dart';
 import '../widget/fondale_insegna.dart';
 import '../widget/scelta_affinity.dart';
 import '../widget/scheletro.dart';
@@ -390,10 +391,8 @@ class _SchermataClubState extends State<SchermataClub> {
     return sezioni;
   }
 
-  Widget _barra(double v, {Color colore = kOro, double altezza = 8}) => ClipRRect(
-        borderRadius: BorderRadius.circular(99),
-        child: LinearProgressIndicator(value: v.clamp(0, 1).toDouble(), minHeight: altezza, backgroundColor: const Color(0xFF2A2350), color: colore),
-      );
+  Widget _barra(double v, {Color colore = kOro, double altezza = 8}) =>
+      ProgressoSociale(valore: v, colore: colore, altezza: altezza);
 
   Widget _riga(IconData i, String t, {String? destra, Color colore = kOro, VoidCallback? onTap, Widget? fine, Bottino? bottino}) => InkWell(
         onTap: onTap,
@@ -643,6 +642,7 @@ class _SchermataClubState extends State<SchermataClub> {
               Expanded(child: Text(c['annuncio'].toString(), style: const TextStyle(color: kTesto, height: 1.35))),
             ]),
           ),
+        if (((c['aethra'] as Map?)?['motto'] ?? '').toString().trim().isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 10),
           child: Text.rich(TextSpan(children: [
@@ -659,11 +659,30 @@ class _SchermataClubState extends State<SchermataClub> {
       for (final (i, m) in membri.indexed)
         InkWell(
           onTap: () => _azioniMembro(m),
-          child: Padding(
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(vertical: 5),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              gradient: m['io'] == true || i < 3
+                  ? LinearGradient(colors: [
+                      (m['io'] == true ? kCiano : medaglie[i]).withValues(alpha: .15),
+                      Colors.transparent,
+                    ])
+                  : null,
+            ),
             child: Row(children: [
-              SizedBox(width: 26, child: i < 3 ? (medagliaPodio(i) != null ? Image.asset(medagliaPodio(i)!, width: 26, height: 26) : Icon(Icons.military_tech, color: medaglie[i], size: 22)) : Text('${i + 1}', style: const TextStyle(color: kSmorto))),
-              AvatarCornice(cornice: m['cornice'].toString(), ritratto: m['ritratto'].toString().isEmpty ? 'avatar' : m['ritratto'].toString(), dimensione: 36),
+              Semantics(
+                label: '${i + 1}°',
+                excludeSemantics: true,
+                child: SizedBox(width: 26, child: i < 3
+                    ? (medagliaPodio(i) != null ? Image.asset(medagliaPodio(i)!, width: 26, height: 26)
+                        : Icon(Icons.military_tech, color: medaglie[i], size: 22))
+                    : Text('${i + 1}', style: const TextStyle(color: kSmorto))),
+              ),
+              AvatarCornice(cornice: (m['cornice'] ?? 'nessuna').toString(),
+                  ritratto: (m['ritratto'] ?? '').toString().isEmpty ? 'avatar' : m['ritratto'].toString(), dimensione: 36),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -683,7 +702,9 @@ class _SchermataClubState extends State<SchermataClub> {
                       style: TextStyle(color: m['inattivo'] == true ? const Color(0xFFFF8A8A) : kSmorto, fontSize: 11.5)),
                 ]),
               ),
-              Text('${_sempre ? m['sempre'] : m['punti']}', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+              Text(Lingua.numero(((_sempre ? m['sempre'] : m['punti']) as num? ?? 0).toInt()),
+                  style: TextStyle(color: m['io'] == true ? kCiano : kOroChiaro,
+                      fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()])),
             ]),
           ),
         ),

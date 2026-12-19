@@ -1,6 +1,7 @@
 import '../widget/pc_largo.dart';
 import '../widget/movimento.dart' show SuperficieTattile, movimentoRidotto;
 import '../widget/piedistallo.dart';
+import '../widget/filigrana_premio.dart';
 import '../servizi/listino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../servizi/disponibilita_aethra.dart';
@@ -78,8 +79,26 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   Gioco get g => widget.gioco;
   Progressi get pr => g.progressi;
 
-  void _avviso(String t) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(t), backgroundColor: const Color(0xFF241C3A), behavior: SnackBarBehavior.floating));
+  void _avviso(String t, {Color? sblocco}) {
+    if (!mounted) return;
+    if (sblocco != null) {
+      Effetti.suono('moneta');
+      Effetti.vibra(2);
+    }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      backgroundColor: const Color(0xFF241C3A),
+      behavior: SnackBarBehavior.floating,
+      shape: sblocco == null ? null : RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: sblocco.withValues(alpha: .8)),
+      ),
+      content: sblocco == null ? Text(t) : Row(children: [
+        ExcludeSemantics(child: Icon(Icons.auto_awesome, color: Color.lerp(sblocco, kOroChiaro, .45), size: 20)),
+        const SizedBox(width: 10),
+        Expanded(child: Text(t, style: const TextStyle(color: kTesto))),
+      ]),
+    ));
+  }
 
   Future<void> _video() async {
     if (_occupato || !g.videoDisponibile) return;
@@ -148,7 +167,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     required Future<void> Function() usa,
     int? prezzo,
     String? requisito,
+    String? rarita,
+    Color tinta = kCiano,
   }) async {
+    if (_occupato) return;
     final scelta = await showModalBottomSheet<bool>(
       context: context,
       useSafeArea: true,
@@ -158,8 +180,9 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(tr('Anteprima'), textAlign: TextAlign.center, style: const TextStyle(
-              color: kCiano, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+            Text([tr('Anteprima'), if (rarita != null) tr(rarita)].join(' · '),
+              textAlign: TextAlign.center, style: TextStyle(
+                color: Color.lerp(tinta, kTesto, .3), letterSpacing: 1.1, fontWeight: FontWeight.w700)),
             const SizedBox(height: 5),
             Semantics(header: true, child: Text(nome, textAlign: TextAlign.center, style: serif(23))),
             const SizedBox(height: 12),
@@ -177,17 +200,26 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         ),
       ),
     );
-    if (mounted && scelta == true) await usa();
+    if (!mounted || scelta != true || _occupato) return;
+    _occupato = true;
+    try {
+      await usa();
+    } finally {
+      if (mounted) setState(() => _occupato = false);
+    }
   }
 
-  Widget _palco(Widget oggetto) => DecoratedBox(
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: kBordoOro),
-      image: DecorationImage(image: AssetImage(kImgArte('affinity_universo')), fit: BoxFit.cover,
-        colorFilter: const ColorFilter.mode(Color(0x68120C2C), BlendMode.srcATop)),
+  Widget _palco(Widget oggetto, Color tinta) => FiligranaPremio(
+    tinta: tinta,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Color.lerp(tinta, kOro, .4)!.withValues(alpha: .68)),
+        image: DecorationImage(image: AssetImage(kImgArte('affinity_universo')), fit: BoxFit.cover,
+          colorFilter: const ColorFilter.mode(Color(0x68120C2C), BlendMode.srcATop)),
+      ),
+      child: Padding(padding: const EdgeInsets.all(18), child: Center(child: oggetto)),
     ),
-    child: Padding(padding: const EdgeInsets.all(18), child: Center(child: oggetto)),
   );
 
   Widget _provaAvatar({required String cornice, required String ritratto, Color? tinta}) => _palco(
@@ -202,6 +234,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
         style: serif(21, color: kOroChiaro), textAlign: TextAlign.center),
     ]),
+    tinta ?? Cornice.per(cornice).coloreRarita,
   );
 
   Widget _provaOrbe(SkinOrbe skin) => _palco(
@@ -209,6 +242,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       tinta: kViola, anteprima: true,
       child: OrbGioca(dimensione: 148, trama: skin.trama,
         titolo: tr('CLASSICA'), sotto: tr('ONLINE · 1 CONTRO 1'), onTap: null))),
+    kViola,
   );
 
   Widget _provaSfondo(SfondoGioco sfondo) => ClipRRect(
@@ -221,6 +255,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       );
 
   Future<void> _cornice(Cornice c) async {
+    final pr = widget.gioco.progressi;
     if (pr.posseduti.contains(c.id) || c.prezzo == 0) {
       pr.cornice = c.id;
       await pr.salva();
@@ -228,15 +263,15 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       pr.posseduti.add(c.id);
       pr.cornice = c.id;
       await pr.salva();
-      _avviso(tr('Cornice «{nome}» sbloccata', {'nome': c.nome}));
+      _avviso(tr('Cornice «{nome}» sbloccata', {'nome': c.nome}), sblocco: c.coloreRarita);
     } else {
       _avviso(tr('Ti servono {monete} monete in più', {'monete': c.prezzo - pr.monete}));
     }
-    setState(() {});
   }
 
   /// Cornici e ritratti Studio: tuoi col livello; i meno rari si possono anche comprare prima.
   Future<void> _studio(PremioStudio x, {required bool cornice}) async {
+    final pr = widget.gioco.progressi;
     void usa() {
       if (cornice) {
         pr.cornice = x.id;
@@ -253,14 +288,13 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         pr.posseduti.add(x.id);
         usa();
         await pr.salva();
-        _avviso(tr('«{nome}» sbloccato', {'nome': x.nome}));
+        _avviso(tr('«{nome}» sbloccato', {'nome': x.nome}), sblocco: x.colore);
       } else {
         _avviso(tr('Ti servono {monete} monete in più, o arriva al livello {soglia}', {'monete': prezzo - pr.monete, 'soglia': x.soglia}));
       }
     } else {
       _avviso(x.comeFisso != null ? x.come : tr('{rarita}: si sblocca solo al livello {soglia}', {'rarita': x.raritaNome, 'soglia': x.soglia}));
     }
-    setState(() {});
   }
 
   String _statoStudio(PremioStudio x, bool inUso) {
@@ -278,6 +312,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   bool _ritrattoTuo(Ritratto r) => pr.posseduti.contains(r.id) || (StudioRemoto.premio(r.id)?.vinto(pr) ?? false);
 
   Future<void> _ritratto(Ritratto r) async {
+    final pr = widget.gioco.progressi;
     final remoto = StudioRemoto.premio(r.id);
     if (remoto != null && !_ritrattoTuo(r) && (r.prezzo == 0 || !remoto.inPeriodo())) {
       _avviso(tr('{come} per avere questo ritratto', {'come': remoto.come}));
@@ -290,28 +325,27 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       pr.posseduti.add(r.id);
       pr.ritratto = r.id;
       await pr.salva();
-      _avviso(tr('Ritratto {nome} sbloccato', {'nome': r.nome}));
+      _avviso(tr('Ritratto {nome} sbloccato', {'nome': r.nome}), sblocco: kViola);
     } else {
       _avviso(tr('Ti servono {monete} monete in più', {'monete': r.prezzo - pr.monete}));
     }
-    setState(() {});
   }
 
   /// Skin dell'orbe e sfondi: si comprano una volta, poi si scelgono quando si vuole.
-  Future<void> _aspetto(String id, int prezzo, String nome, void Function() usa) async {
-    if (prezzo == 0 || pr.posseduti.contains(id)) {
-      usa();
-    } else if (await pr.spendi(prezzo)) {
+  Future<void> _aspetto(String id, int prezzo, String nome, void Function(Progressi) usa) async {
+    final pr = widget.gioco.progressi;
+    final nuovo = prezzo > 0 && !pr.posseduti.contains(id);
+    if (nuovo) {
+      if (!await pr.spendi(prezzo)) {
+        _avviso(tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
+        return;
+      }
       pr.posseduti.add(id);
-      usa();
-      _avviso('$nome sbloccato');
-    } else {
-      _avviso(tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
-      return;
     }
+    usa(pr);
     applicaAspetto(pr);
     await pr.salva();
-    if (mounted) setState(() {});
+    if (nuovo) _avviso(tr('«{nome}» sbloccato', {'nome': nome}), sblocco: kViola);
   }
 
   Widget _riga<T>(List<T> elementi, Widget Function(T) crea) => SizedBox(
@@ -387,17 +421,15 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   }
 
   Future<void> _compraOfferta(Cornice c, int prezzo) async {
+    final pr = widget.gioco.progressi;
     if (await pr.spendi(prezzo)) {
       pr.posseduti.add(c.id);
       pr.cornice = c.id;
       await pr.salva();
-      Effetti.vibra(2);
-    Effetti.suono('moneta');
-      _avviso(tr('Cornice «{nome}» sbloccata a {prezzo} monete', {'nome': c.nome, 'prezzo': prezzo}));
+      _avviso(tr('Cornice «{nome}» sbloccata a {prezzo} monete', {'nome': c.nome, 'prezzo': prezzo}), sblocco: c.coloreRarita);
     } else {
       _avviso(tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
     }
-    setState(() {});
   }
 
   Widget _rigaAiuto({required IconData icona, required List<Color> colori, required String titolo, required String testo, required int prezzo, required VoidCallback onTap, String? immagine}) =>
@@ -482,6 +514,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       child: SuperficieTattile(
                         borderRadius: BorderRadius.circular(22),
                         onTap: () => _provaCosmetico(
+                          rarita: c.rarita, tinta: c.coloreRarita,
                           nome: tr('Cornice {nome}', {'nome': c.nome}),
                           scena: _provaAvatar(cornice: c.id, ritratto: pr.ritratto),
                           prezzo: prezzo,
@@ -650,7 +683,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       onTap: () => _provaCosmetico(
                         nome: tr('Orbe {nome}', {'nome': k.nome}), scena: _provaOrbe(k),
                         prezzo: k.prezzo > 0 && !pr.posseduti.contains(k.id) ? k.prezzo : null,
-                        usa: () => _aspetto(k.id, k.prezzo, tr('Skin {nome}', {'nome': k.nome}), () => pr.skin = k.id),
+                        usa: () => _aspetto(k.id, k.prezzo, tr('Skin {nome}', {'nome': k.nome}), (pr) => pr.skin = k.id),
                       ),
                     )),
                 _sezione(tr('Sfondi')),
@@ -664,7 +697,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       onTap: () => _provaCosmetico(
                         nome: tr('Sfondo {nome}', {'nome': f.nome}), scena: _provaSfondo(f),
                         prezzo: f.prezzo > 0 && !pr.posseduti.contains(f.id) ? f.prezzo : null,
-                        usa: () => _aspetto(f.id, f.prezzo, tr('Sfondo {nome}', {'nome': f.nome}), () => pr.sfondo = f.id),
+                        usa: () => _aspetto(f.id, f.prezzo, tr('Sfondo {nome}', {'nome': f.nome}), (pr) => pr.sfondo = f.id),
                       ),
                     )),
                 _sezione(tr('Cornici avatar')),
@@ -690,6 +723,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                         prezzo: !pr.posseduti.contains(c.id) && c.prezzo > 0,
                         attivo: pr.cornice == c.id,
                         onTap: () => _provaCosmetico(
+                          rarita: c.rarita, tinta: c.coloreRarita,
                           nome: tr('Cornice {nome}', {'nome': c.nome}), scena: _provaAvatar(cornice: c.id, ritratto: pr.ritratto),
                           prezzo: c.prezzo > 0 && !pr.posseduti.contains(c.id) ? c.prezzo : null,
                           usa: () => _cornice(c),
@@ -713,7 +747,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                           prezzo: !premioPosseduto(pr, x) && prezzoPremio(x) != null,
                           attivo: pr.cornice == x.id,
                           onTap: () => _provaCosmetico(
-                            nome: x.nome, scena: _provaAvatar(cornice: x.id, ritratto: pr.ritratto),
+                            rarita: x.rarita, tinta: x.colore,
+                            nome: x.nome, scena: _provaAvatar(cornice: x.id, ritratto: pr.ritratto, tinta: x.colore),
                             prezzo: premioPosseduto(pr, x) ? null : prezzoPremio(x),
                             requisito: !premioPosseduto(pr, x) && prezzoPremio(x) == null ? requisitoPremio(x) : null,
                             usa: () => _studio(x, cornice: true),
@@ -738,6 +773,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                           prezzo: !premioPosseduto(pr, x) && prezzoPremio(x) != null,
                           attivo: pr.ritratto == x.id,
                           onTap: () => _provaCosmetico(
+                            rarita: x.rarita, tinta: x.colore,
                             nome: x.nome, scena: _provaAvatar(cornice: pr.cornice, ritratto: x.id, tinta: x.colore),
                             prezzo: premioPosseduto(pr, x) ? null : prezzoPremio(x),
                             requisito: !premioPosseduto(pr, x) && prezzoPremio(x) == null ? requisitoPremio(x) : null,
@@ -774,6 +810,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                           onTap: () => _provaCosmetico(
                             nome: r.nome, scena: _provaAvatar(cornice: pr.cornice, ritratto: r.id),
                             prezzo: r.prezzo > 0 && !_ritrattoTuo(r) ? r.prezzo : null,
+                            requisito: !_ritrattoTuo(r) && r.prezzo == 0 ? StudioRemoto.premio(r.id)?.come : null,
                             usa: () => _ritratto(r),
                           ),
                         ),

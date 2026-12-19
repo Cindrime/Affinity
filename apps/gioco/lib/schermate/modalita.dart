@@ -544,8 +544,17 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     if (_bloccato) return;
     _erroreRete = null;
     setState(() => _occupato = true);
-    var enigma = g.enigmaDuello(classificata: ritorno == null && !widget.amichevole, online: true).id;
-    if (enigma == precedente) enigma = g.catalogo.classica.firstWhere((id) => id != precedente);
+    final classificata = ritorno == null && !widget.amichevole;
+    // Anche la rivincita rispetta gli enigmi sospesi e le lingue online.
+    final alternativa = g.poolDuello(classificata: classificata, online: true)
+        .where((e) => e.id != precedente).firstOrNull;
+    if (alternativa == null) {
+      setState(() => _occupato = false);
+      _avviso(context, tr('Duello temporaneamente non disponibile.'), errore: true);
+      return;
+    }
+    final scelto = g.enigmaDuello(classificata: classificata, online: true).id;
+    final enigma = scelto == precedente ? alternativa.id : scelto;
     final account = g.account;
     final (j, err) = await account.accOnline(ritorno == null ? 'duello-invita' : 'duello-rivincita', {
       'nick': nick, 'enigma': enigma, if (ritorno != null) 'codice': ritorno, if (widget.amichevole) 'amichevole': true});
@@ -853,7 +862,15 @@ class _SchermataDuelloState extends State<SchermataDuello> {
         if (nuovaRicerca)
           TextButton(onPressed:()=>_scegliFine(c, _Fine.lobby),child:Text(tr('Torna alla lobby'),style:TextStyle(color:kSmorto))),
         if (rivincita)
-          TextButton(onPressed:()=>_scegliFine(c, _Fine.rivincita),child:Text(tr('Rivincita amichevole'))),
+          OutlinedButton.icon(
+            onPressed: () => _scegliFine(c, _Fine.rivincita),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: kCiano, side: BorderSide(color: kCiano.withAlpha(120)),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+            ),
+            icon: const Icon(Icons.replay_rounded, size: 17),
+            label: Text(tr('Rivincita amichevole'), textAlign: TextAlign.center),
+          ),
         if (nuovaRicerca)
           FilledButton.icon(
             onPressed: () => _scegliFine(c, _Fine.continua),

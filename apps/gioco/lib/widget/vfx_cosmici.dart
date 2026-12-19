@@ -32,20 +32,22 @@ class ApparizioneCosmica extends StatelessWidget {
 /// Fondo animato dietro al contenuto. Nessuna intercettazione dei tocchi.
 class NebulosaViva extends StatelessWidget {
   final Color? accento;
-  const NebulosaViva({super.key, this.accento});
+  final String scena;
+  const NebulosaViva({super.key, this.accento, this.scena = ''});
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<QualitaVfx>(
     valueListenable: GraficaVfx.qualita,
     builder: (context, q, _) => q == QualitaVfx.eco || (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
         (MediaQuery.maybeAccessibleNavigationOf(context) ?? false)
       ? const SizedBox.shrink()
-      : IgnorePointer(child: RepaintBoundary(child: _Nebulosa(qualita: q, accento: accento))),
+      : IgnorePointer(child: RepaintBoundary(child: _Nebulosa(qualita: q, accento: accento, scena: scena))),
   );
 }
 class _Nebulosa extends StatefulWidget {
   final QualitaVfx qualita;
   final Color? accento;
-  const _Nebulosa({required this.qualita, this.accento});
+  final String scena;
+  const _Nebulosa({required this.qualita, this.accento, required this.scena});
   @override
   State<_Nebulosa> createState() => _NebulosaState();
 }
@@ -57,7 +59,7 @@ class _NebulosaState extends State<_Nebulosa> {
   @override
   Widget build(BuildContext context) {
     _a.fpsMassimi = widget.qualita == QualitaVfx.standard ? 10 : 20;
-    return CustomPaint(painter: _Cielo(TickerMode.of(context) ? _a : kAlwaysDismissedAnimation, widget.qualita, widget.accento), size: Size.infinite);
+    return CustomPaint(painter: _Cielo(TickerMode.of(context) ? _a : kAlwaysDismissedAnimation, widget.qualita, widget.accento, widget.scena), size: Size.infinite);
   }
 }
 class _Cielo extends CustomPainter {
@@ -72,10 +74,13 @@ class _Cielo extends CustomPainter {
         (_) => (r.nextDouble(), r.nextDouble(), r.nextDouble() * 2 * math.pi));
   }
 
-  _Cielo(this.a, this.q, this.accento): super(repaint: a);
+  final String scena;
+  _Cielo(this.a, this.q, this.accento, this.scena): super(repaint: a);
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
     final t = a.value * math.pi * 2;
+    _luceScena(canvas, size, t);
     final p = Paint();
     for (var i = 0; i < 2; i++) {
       final c = Offset(size.width * (.5 + .31 * math.sin(t + i * 2.8)), size.height * (.36 + .23 * math.cos(t + i * 2.1)));
@@ -119,8 +124,44 @@ class _Cielo extends CustomPainter {
       canvas.drawLine(pos, end, p);
     }
   }
+
+  // Lo stesso orologio delle stelle guida le sorgenti laterali. Il centro
+  // resta libero per il testo, senza aggiungere filtri o livelli fuori schermo.
+  void _luceScena(Canvas canvas, Size size, double t) {
+    final (colore, quota, altezza) = switch (scena) {
+      'lanterne' || 'cittadella' || 'castello' => (const Color(0xFFFFAB54), .53, .25),
+      'emporio' || 'profilo' || 'passaporto' => (const Color(0xFFFFD682), .22, .39),
+      'lega' || 'torneo' || 'anfiteatro' || 'party' => (const Color(0xFF75E2FF), .14, .45),
+      'atlante' || 'avventura' || 'stagione' => (const Color(0xFF96ABFF), .27, .18),
+      _ => (null, 0.0, 0.0),
+    };
+    if (colore == null) return;
+    final pennello = Paint();
+    for (final lato in [-1, 1]) {
+      final fase = t + lato * 1.7;
+      final fiamma = scena == 'lanterne' || scena == 'cittadella' || scena == 'castello';
+      final intensita = fiamma
+          ? .115 + .024 * math.sin(31 * fase) + .018 * math.sin(49 * fase)
+          : .09 + .045 * math.sin(3 * fase);
+      final x = size.width * (.5 + lato * (.46 + .045 * math.sin(fase)));
+      final y = size.height * (quota + (fiamma ? .005 : .065) * math.cos(2 * fase));
+      final area = Rect.fromCenter(center: Offset(x, y), width: size.shortestSide * .76, height: size.height * altezza * 2);
+      pennello.shader = ui.Gradient.radial(area.center, area.shortestSide / 2, [
+        colore.withValues(alpha: intensita), colore.withValues(alpha: 0),
+      ]);
+      canvas.drawRect(area, pennello);
+      if (fiamma) {
+        for (var i = 0; i < 6; i++) {
+          final u = (a.value * (6 + i) + .38 * i) % 1;
+          final pos = Offset(x + 14 * math.sin(4 * u + i * 7), y - size.height * .18 * u);
+          pennello..shader = null..color = const Color(0xFFFFDE97).withValues(alpha: .44 * math.sin(math.pi * u));
+          canvas.drawCircle(pos, .7 + .25 * (i % 3), pennello);
+        }
+      }
+    }
+  }
   @override
-  bool shouldRepaint(covariant _Cielo oldDelegate) => oldDelegate.q != q || oldDelegate.a != a || oldDelegate.accento != accento;
+  bool shouldRepaint(covariant _Cielo oldDelegate) => oldDelegate.q != q || oldDelegate.a != a || oldDelegate.accento != accento || oldDelegate.scena != scena;
 }
 
 /// Anello energetico GPU (runtime shader Flutter) con fallback al disegno 2D.

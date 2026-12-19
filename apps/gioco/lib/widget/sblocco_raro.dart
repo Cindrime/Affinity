@@ -2,6 +2,7 @@ import 'dart:async' show Timer;
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../servizi/premi.dart';
+import '../servizi/effetti.dart';
 import '../tema.dart';
 import 'effetto_vittoria.dart';
 import 'portale_premio.dart';
@@ -15,6 +16,7 @@ import '../servizi/ritmo.dart';
 Future<void> mostraSbloccoRaro(BuildContext context, PremioStudio x) async {
   final fermo = MediaQuery.disableAnimationsOf(context) ||
       MediaQuery.accessibleNavigationOf(context) || GraficaVfx.qualita.value == QualitaVfx.eco;
+  if (ModalRoute.of(context)?.isCurrent == true) Effetti.suono('raro');
   await showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,

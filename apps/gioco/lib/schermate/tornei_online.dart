@@ -1,3 +1,4 @@
+import '../widget/lustro_premi.dart';
 import 'stanze.dart' show CodiceInvito;
 import '../widget/scheletro.dart';
 import 'benvenuto.dart' show InvitoAccount;
@@ -1083,7 +1084,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
         Semantics(liveRegion: true, child: Text(trN(posti, '{n} iscritto su {capienza}', '{n} iscritti su {capienza}', {'capienza': capienza}),
           style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600))),
         const SizedBox(height: 8),
-        TracciaCeleste(capienza > 0 ? posti / capienza : 0),
+        TraguardoPremio(capienza > 0 ? posti / capienza : 0),
         const SizedBox(height: 10),
         Text(_speciale(t)
             ? tr('Inizio del torneo · {t}', {'t': _dataFinale(t['iscrizioniFino'])})
@@ -1118,11 +1119,12 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(14),
             gradient: LinearGradient(colors: [
-              (r['nick'] == io ? kCiano : kOro).withValues(alpha: .14), const Color(0x10122035)
+              (r['nick'] == io ? kCiano : LustroPremio.metallo((r['posizione'] as num?)?.toInt() ?? 1)).withValues(alpha: .14), const Color(0x10122035)
             ])),
           child: Row(children: [
             if (r['posizione'] is int && r['posizione'] >= 1 && r['posizione'] <= 3)
-              MedagliaPodio(r['posizione'], lato: 34)
+              LustroPremio(colore: LustroPremio.metallo(r['posizione']),
+                child: MedagliaPodio(r['posizione'], lato: 34))
             else Text('${r['posizione'] ?? '—'}', style: const TextStyle(color: kOroChiaro)),
             const SizedBox(width: 10),
             Expanded(child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 10, children: [

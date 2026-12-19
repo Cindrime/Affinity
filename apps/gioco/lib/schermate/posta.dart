@@ -21,6 +21,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
   Gioco get g => widget.gioco;
   late final List<Lettera> _lettere;
   late final Set<String> _nuove;
+  bool _ritiroInCorso = false;
 
   @override
   void initState() {
@@ -31,11 +32,15 @@ class _SchermataPostaState extends State<SchermataPosta> {
   }
 
   Future<void> _ritiraAccesso(int giorno) async {
-    final (monete, oggetto) = await Obiettivi.ritiraAccesso(g.progressi, giorno);
-    if (!mounted) return;
-    setState(() {});
-    if (monete == 0) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('+{monete} monete{testo}', {'monete': monete, 'testo': oggetto != null ? ' · $oggetto' : ''}))));
+    if (_ritiroInCorso || giorno != Obiettivi.accessoDiOggi(g.progressi)) return;
+    setState(() => _ritiroInCorso = true);
+    try {
+      final (monete, oggetto) = await Obiettivi.ritiraAccesso(g.progressi, giorno);
+      if (!mounted || monete == 0) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('+{monete} monete{testo}', {'monete': monete, 'testo': oggetto != null ? ' · $oggetto' : ''}))));
+    } finally {
+      if (mounted) setState(() => _ritiroInCorso = false);
+    }
   }
 
   Future<void> _elimina(Lettera lettera) async {
@@ -95,7 +100,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
                 itemCount: (_lettere.isEmpty ? 1 : _lettere.length) + (giorno == null ? 0 : 1),
                 itemBuilder: (context, indice) {
                   if (giorno != null && indice == 0) {
-                    return _CartaAccesso(giorno: giorno, onRitira: () => _ritiraAccesso(giorno));
+                    return _CartaAccesso(giorno: giorno, onRitira: _ritiroInCorso ? null : () => _ritiraAccesso(giorno));
                   }
                   if (_lettere.isEmpty) {
                     return StatoVuoto(arte: 'carta_bacheca', frase: tr('Nessun messaggio per ora.'),
@@ -160,7 +165,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
 /// Il premio di accesso del giorno: si ritira dalla Posta, quando si vuole.
 class _CartaAccesso extends StatelessWidget {
   final int giorno;
-  final VoidCallback onRitira;
+  final VoidCallback? onRitira;
   const _CartaAccesso({required this.giorno, required this.onRitira});
   @override
   Widget build(BuildContext context) => Container(

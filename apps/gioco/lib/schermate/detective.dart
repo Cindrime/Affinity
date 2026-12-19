@@ -1,5 +1,6 @@
 import '../widget/modalita/campo_parola.dart';
 import '../widget/stato_vuoto.dart';
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../servizi/caso_settimana.dart';
 import '../widget/frase_giorno.dart';
 import 'dart:typed_data';
@@ -317,7 +318,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     _valutando = true;
     final a = await g.valutaEnigma(e, t);
     _valutando = false;
-    if (!mounted || _trovata || _c.parola != e.parola) return;
+    if (!mounted || _caso == null || _fase != _Fase.lettura || _trovata || _c.parola != e.parola) return;
     if (a.datiMancanti) { setState(() => _avviso = tr('Percentuali non disponibili. Riprova tra poco.')); return; }
     setState(() => _scritto = '');
     if (a.esatta) {
@@ -454,13 +455,19 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               Expanded(
                   child: _caso == null
                       ? _scelta()
-                      : switch (_fase) {
-                          _Fase.lettura => _lettura(),
-                          _Fase.grandeIndizio => _grandeIndizio(),
-                          _Fase.accusa => _accusaVista(),
-                          _Fase.movente => _moventeVista(),
-                          _Fase.esito => _esito(),
-                        }),
+                      : TweenAnimationBuilder<double>(
+                          key: ValueKey((_fase, _capitolo)),
+                          tween: Tween(begin: .68, end: 1),
+                          duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 280),
+                          curve: Curves.easeOutCubic,
+                          builder: (_, valore, pagina) => Opacity(opacity: valore, child: pagina),
+                          child: switch (_fase) {
+                            _Fase.lettura => _lettura(),
+                            _Fase.grandeIndizio => _grandeIndizio(),
+                            _Fase.accusa => _accusaVista(),
+                            _Fase.movente => _moventeVista(),
+                            _Fase.esito => _esito(),
+                          })),
               if (_tastiera) ...[
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
@@ -624,6 +631,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
         ]),
       ]);
 
+  Widget _introduzione() => Text(_caso!.intro,
+      style: const TextStyle(color: kTesto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.4));
+
   Widget _lettura() => ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), children: [
         if (_copertina != null && _capitolo == 0) ...[
           Center(child: Container(
@@ -634,14 +644,27 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               child: AspectRatio(aspectRatio: 3 / 4, child: Image.memory(_copertina!, fit: BoxFit.cover, gaplessPlayback: true))))),
           const SizedBox(height: 12),
         ],
-        Text(_caso!.intro, style: const TextStyle(color: kTesto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.4)),
+        if (_capitolo == 0)
+          _introduzione()
+        else
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            expansionAnimationStyle: movimentoRidotto(context) ? AnimationStyle.noAnimation : null,
+            leading: const Icon(Icons.history_edu_outlined, color: kOroChiaro, size: 20),
+            title: Text(tr('Nella puntata precedente…'), style: serif(17, color: kOroTitolo)),
+            children: [
+              _introduzione(),
+              for (var i = 0; i < _capitolo; i++)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(_caso!.capitoli[i].svelato,
+                    style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.45)),
+                ),
+            ],
+          ),
         const SizedBox(height: 12),
         if (_caso!.sospettati.isNotEmpty) ...[_sospettati(), const SizedBox(height: 14)],
-        for (var i = 0; i < _capitolo; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(_caso!.capitoli[i].svelato, style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.45)),
-          ),
         if (!_trovata) ..._parolaNascosta() else ..._indiziCapitolo(),
       ]);
 

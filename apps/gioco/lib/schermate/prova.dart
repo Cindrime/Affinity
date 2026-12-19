@@ -95,7 +95,10 @@ class _SchermataProvaState extends State<SchermataProva> {
       pr.gradoIndice++;
       pr.provaRitento = null;
       await pr.aggiungiMonete(SchermataProva.premio, 'prova');
-      Effetti.vibra(3);
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        Effetti.suono('grado');
+        Effetti.vibra(3);
+      }
     } else {
       pr.provaRitento = Progressi.giorno(DateTime.now().add(const Duration(days: 1)));
       await pr.salva();

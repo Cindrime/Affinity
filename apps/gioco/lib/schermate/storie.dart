@@ -266,6 +266,7 @@ class _CopertinaStoria extends StatelessWidget {
             gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
               colors: [Color(0x0017162E), Color(0xB017162E), Color(0xFF17162E)],
               stops: [0, .35, 1])))),
+          Positioned.fill(child: LuceRacconto(tinta: fascicolo ? kOroChiaro : kCiano)),
           if (identitaAlbum != null)
             Positioned(top: 8, right: 12, width: 130, height: 70,
               child: ExcludeSemantics(child: fascicolo ? _ProveFascicolo(progresso?.esplorate.length ?? -1) : FiguraAtlante(

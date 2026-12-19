@@ -1,6 +1,7 @@
 import '../servizi/disponibilita_aethra.dart';
 import 'package:flutter/material.dart';
 import '../servizi/account.dart';
+import '../servizi/effetti.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../versione.dart' show firmaSurrexi;
@@ -20,6 +21,8 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
   Map<String, dynamic>? _stato;
   String? _errore;
   bool _occupato = false;
+  int _richiestaStato = 0;
+  String? _fallito, _chiaveFallita;
   final _chat = <Map<String, String>>[];
   final _testo = TextEditingController();
   final _scorri = ScrollController();
@@ -65,12 +68,13 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
   }
 
   Future<void> _carica() async {
+    final richiesta = ++_richiestaStato;
     if (!_account.registrato) {
       setState(() => _errore = tr('Accedi al profilo per parlare con Surrexi.'));
       return;
     }
     final (j, e) = await _account.acc('aethra-stato');
-    if (!mounted) return;
+    if (!mounted || richiesta != _richiestaStato) return;
     setState(() {
       _errore = e;
       if (j != null) _stato = j;
@@ -103,17 +107,20 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
     _carica();
   }
 
-  Future<void> _manda() async {
-    final t = _testo.text.trim();
+  Future<void> _manda({bool riprova = false}) async {
+    final t = riprova ? (_fallito ?? '') : _testo.text.trim();
     if (t.isEmpty || _occupato) return;
+    final chiave = t == _fallito ? (_chiaveFallita ?? Account.nuovaChiave()) : Account.nuovaChiave();
+    // Una lettura dello stato partita prima dell'invio non deve ripristinare il saldo precedente.
+    ++_richiestaStato;
     setState(() {
       _occupato = true;
       _chat.add({'role': 'user', 'content': t});
-      _testo.clear();
+      if (!riprova) _testo.clear();
     });
     _giu();
     final (j, e) = await _account.richiestaLibera('/api/aethra-gioco/parla', {
-      'chiave': Account.nuovaChiave(),
+      'chiave': chiave,
       'messaggi': [
         for (final m in (_chat.length > 12 ? _chat.sublist(_chat.length - 12) : _chat))
           if (m['pronta'] == null) {'role': m['role'], 'content': m['content']}
@@ -122,13 +129,17 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
     if (!mounted) return;
     setState(() {
       _occupato = false;
-      if (j != null && j['risposta'] != null) {
+      if (j != null && j['risposta'] is String && (j['risposta'] as String).trim().isNotEmpty) {
+        if (ModalRoute.of(context)?.isCurrent == true) Effetti.suono('risposta_guida');
+        _fallito = _chiaveFallita = null;
         _chat.add({'role': 'assistant', 'content': testoDellaGuida(j['risposta'].toString()), if (j['pronta'] == true) 'pronta': '1'});
         final a = j['accesso'];
         if (a is Map && _stato != null) _stato = {..._stato!, ...Map<String, dynamic>.from(a)};
       } else {
         _chat.removeLast();
-        _testo.text = t;
+        _fallito = t;
+        _chiaveFallita = chiave;
+        if (_testo.text.isEmpty) _testo.value = TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
         _avvisa(e ?? tr('Surrexi ora non risponde.'));
       }
     });
@@ -233,7 +244,17 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         flexibleSpace: Image.asset(kImgArte('osservatorio'), fit: BoxFit.cover, color: const Color(0xB814122D), colorBlendMode: BlendMode.srcATop),
-        title: Text(firmaSurrexi, style: serif(22)),
+        title: Row(children: [
+          if (parla) ...[
+            SizedBox.square(dimension: 32, child: RitrattoVivo(
+              id: 'aehtra', battuta: _chat.length,
+              stato: _occupato ? StatoVivo.pensa : _fallito != null ? StatoVivo.errore
+                  : _chat.isNotEmpty ? StatoVivo.parla : StatoVivo.riposo,
+            )),
+            const SizedBox(width: 6),
+          ],
+          Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(firmaSurrexi, style: serif(22)))),
+        ]),
         actions: [
           if (parla)
             TextButton(
@@ -295,6 +316,17 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                             child: Text(m['content'] ?? '',
                                 style: TextStyle(color: m['pronta'] != null ? kSmorto : kTesto, height: 1.5, fontStyle: m['pronta'] != null ? FontStyle.italic : FontStyle.normal)),
                           ),
+                        ),
+                      if (_fallito != null && !_occupato)
+                        ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _testo,
+                          builder: (context, bozza, _) => bozza.text.trim() == _fallito
+                              ? const SizedBox.shrink()
+                              : ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(_fallito!, maxLines: 2, overflow: TextOverflow.ellipsis),
+                                  trailing: TextButton(onPressed: () => _manda(riprova: true), child: Text(tr('Riprova'))),
+                                ),
                         ),
                       if (_occupato) Align(alignment: Alignment.centerRight, child: Semantics(liveRegion: true, child: Text(tr('Surrexi sta scrivendo…'), style: const TextStyle(color: kSmorto)))),
                     ]),

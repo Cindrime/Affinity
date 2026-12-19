@@ -19,7 +19,7 @@ String _quando(String iso) {
   final d = DateTime.tryParse(iso);
   if (d == null) return '';
   final m = DateTime.now().difference(d).inMinutes;
-  if (m < 2) return 'adesso';
+  if (m < 2) return tr('adesso');
   if (m < 60) return tr('{m} min fa', {'m': m});
   if (m < 60 * 24) return tr('{m} h fa', {'m': m ~/ 60});
   return tr('{m} g fa', {'m': m ~/ (60 * 24)});
@@ -134,6 +134,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
     final d = _d;
     final sfondo = kImgArte(d?['simulato'] == true ? 'arena' : 'orizzonte');
     final accento = d?['simulato'] == true ? kOro : kCiano;
+    final grado = (d?['gradoIndice'] as num? ?? 0).toInt().clamp(0, Progressi.gradi.length - 1);
     return Scaffold(
       body: Cosmo(scena: 'lanterne', 
         child: SafeArea(
@@ -153,7 +154,8 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                         simbolo: AvatarCornice(
                             cornice: (d['cornice'] ?? '').toString().isEmpty ? 'nessuna' : d['cornice'].toString(),
                             ritratto: (d['ritratto'] ?? '').toString().isEmpty && d['simulato'] == true ? ritrattoRivale(d['id'].toString()) : (d['ritratto'] ?? '').toString().isEmpty ? 'avatar' : d['ritratto'].toString(),
-                            dimensione: 84),
+                            dimensione: 84,
+                            vivo: !MediaQuery.disableAnimationsOf(context)),
                         child: Column(children: [
                       Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text('@${d['nick']}', style: serif(23, spacing: .02)))),
                       if (_stato != null) Text(_stato!, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
@@ -165,9 +167,9 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                         Text(d['bio'].toString(),textAlign:TextAlign.center,style:const TextStyle(color:kSmorto)),
                       ] else
                       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Image.asset(kImgEmblema((d['gradoIndice'] as num? ?? 0).toInt()), height: 26),
+                        Image.asset(kImgEmblema(grado), height: 26),
                         const SizedBox(width: 6),
-                        Flexible(child: Text(Progressi.gradi[(d['gradoIndice'] as num? ?? 0).toInt().clamp(0, Progressi.gradi.length - 1)].$2,
+                        Flexible(child: Text(Progressi.gradi[grado].$2,
                             style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700))),
                       ]),
                       if ((d['club'] ?? '').toString().isNotEmpty)
@@ -276,7 +278,7 @@ class _SchermataAttivitaState extends State<SchermataAttivita> with RipresaLettu
                               shape: const Border(bottom: BorderSide(color: Color(0x424F729D))),
                               tileColor: const Color(0xC70E1125),
                               trailing: const Icon(Icons.chevron_right, color: kOroChiaro, size: 18),
-                              leading: const IconaAffinity(Icons.bolt_rounded, lato: 32),
+                              leading: _SigilloAmico(x['nick']?.toString() ?? ''),
                               title: Text.rich(TextSpan(children: [
                                 TextSpan(text: '@${x['nick']} ', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
                                 TextSpan(text: x['testo'].toString(), style: const TextStyle(color: kTesto)),
@@ -294,3 +296,36 @@ class _SchermataAttivitaState extends State<SchermataAttivita> with RipresaLettu
       );
 }
 
+
+/// Il feed espone solo il soprannome. Mantiene lo stesso sigillo per ogni
+/// autore senza scaricare un profilo per ciascuna voce della cronaca.
+class _SigilloAmico extends StatelessWidget {
+  final String nick;
+  const _SigilloAmico(this.nick);
+
+  @override
+  Widget build(BuildContext context) {
+    const tinte = [kOroChiaro, kCiano, Color(0xFFEAB2E8), Color(0xFFB8B8FF)];
+    final lettera = nick.trim().characters.take(1).toString().toUpperCase();
+    final tinta = tinte[nick.toLowerCase().codeUnits.fold(0, (a, b) => a + b) % tinte.length];
+    return ExcludeSemantics(
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            center: const Alignment(-.35, -.5),
+            radius: .9,
+            colors: [tinta.withValues(alpha: .28), kInchiostro],
+          ),
+          border: Border.all(color: tinta.withValues(alpha: .72)),
+        ),
+        child: Stack(alignment: Alignment.center, children: [
+          FittedBox(fit: BoxFit.scaleDown, child: Text(lettera, style: serif(17, color: tinta))),
+          Positioned(right: 0, bottom: 1, child: Icon(Icons.auto_awesome, size: 10, color: tinta)),
+        ]),
+      ),
+    );
+  }
+}

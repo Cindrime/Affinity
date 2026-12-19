@@ -211,7 +211,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       account.applicaSaldo(server['saldo']);
     }
     await _p.salva();
-    Effetti.suono(premio.raro ? 'trovata' : 'moneta');
+    Effetti.suono(premio.raro ? 'raro' : 'moneta');
     Effetti.vibra(premio.raro ? 3 : 2);
     if (!mounted) return;
     setState(() {
