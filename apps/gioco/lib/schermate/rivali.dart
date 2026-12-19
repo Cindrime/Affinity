@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
+import '../widget/scheletro.dart';
 import 'sociale.dart';
 import '../servizi/lingua.dart';
 
@@ -37,14 +38,23 @@ class _RivaliClassicaState extends State<RivaliClassica> {
     carica();
   }
 
+  bool _inLettura = false;
+
   Future<void> carica() async {
+    if (_inLettura) return;
+    _inLettura = true;
     if (errore != null) setState(() => errore = null);
     final (j, e) = await widget.gioco.account.acc(widget.admin ? 'rivali-calibra' : 'rivali-circuito');
-    if (mounted)
-      setState(() {
+    _inLettura = false;
+    if (!mounted) return;
+    setState(() {
+      if (j?['rivali'] is List) {
         dati = j;
-        errore = e;
-      });
+        errore = null;
+      } else {
+        errore = e ?? tr('Errore del server.');
+      }
+    });
   }
 
   Future<void> modifica([Map? p]) async {
@@ -66,8 +76,8 @@ class _RivaliClassicaState extends State<RivaliClassica> {
 
   @override
   Widget build(BuildContext context) {
-    if (errore != null) return ErroreCaricamento(errore!, riprova: carica);
-    if (dati == null) return Center(child: CircularProgressIndicator(semanticsLabel: tr('Circuito dei rivali')));
+    if (dati == null && errore != null) return ErroreCaricamento(errore!, riprova: carica);
+    if (dati == null) return const Scheletro();
     final rivali = (dati!['rivali'] as List).whereType<Map>();
     final attivi = rivali.where((p) => p['attivo'] != false).length;
     final gruppo = rivali.where((p) => (p['attivo'] == false) == archiviati);
@@ -79,7 +89,8 @@ class _RivaliClassicaState extends State<RivaliClassica> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
-              Text(tr('Circuito dei rivali'), style: serif(23, color: kOroChiaro)),
+              Semantics(header: true, child: Text(tr('Circuito dei rivali'), style: serif(23, color: kOroChiaro))),
+              if (errore != null) ErroreCaricamento(errore!, riprova: carica),
               const SizedBox(height: 6),
               Text(tr('{attivi} rivali simulati attivi. Una vittoria nel circuito vale 3 punti, un pareggio 1.', {'attivi': attivi}),
                   style: const TextStyle(color: kSmorto)),

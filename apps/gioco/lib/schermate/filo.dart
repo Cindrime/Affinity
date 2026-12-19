@@ -1,3 +1,5 @@
+import '../widget/stato_vuoto.dart';
+import '../widget/movimento.dart' show movimentoRidotto;
 import 'package:flutter/material.dart';
 import '../servizi/effetti.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -86,7 +88,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
     if (f == null || !f.puoIndovinare) return;
     final scelta = await showModalBottomSheet<String>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null,
+      sheetAnimationStyle: movimentoRidotto(context) ? AnimationStyle.noAnimation : null,
       backgroundColor: Colors.transparent,
       builder: (c) => Padding(
         padding: const EdgeInsets.all(10),
@@ -151,7 +153,9 @@ class _SchermataFiloState extends State<SchermataFilo> {
             Intestazione(gioco: g, titolo: tr('Filo tematico')),
             Expanded(
               child: f == null
-                  ? MessaggioScena(child: Text(tr('Non ci sono abbastanza enigmi per un filo.'), style: TextStyle(color: kSmorto)))
+                  ? ListView(padding: const EdgeInsets.all(16), children: [
+                      StatoVuoto.informativo(arte: 'carta_filo', frase: tr('Non ci sono abbastanza enigmi per un filo.')),
+                    ])
                   : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
                       Pannello(
                         padding: const EdgeInsets.all(16),

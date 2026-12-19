@@ -55,7 +55,7 @@ class _ManutenzioneState extends State<Manutenzione> {
     final m = manutenzione.value;
     final testi = MaterialLocalizations.of(context);
     return Stack(fit: StackFit.expand, children: [
-      Offstage(offstage: m != null || _verifica, child: widget.child),
+      Offstage(offstage: m != null || _verifica, child: TickerMode(enabled: m == null && !_verifica, child: widget.child)),
       if (m == null && !_verifica) const AvvisoSolaLettura(),
       if (m != null || _verifica)
         Scaffold(
@@ -64,21 +64,28 @@ class _ManutenzioneState extends State<Manutenzione> {
               child: Center(
                   child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  if (m != null) ...[
-                    Text(m.testo,
-                        style: serif(22), textAlign: TextAlign.center),
-                    const SizedBox(height: 16),
-                    Text(
-                        tr('Fine prevista: {data} · {ora}', {
-                          'data': testi.formatMediumDate(m.fine),
-                          'ora': TimeOfDay.fromDateTime(m.fine).format(context),
-                        }),
-                        style: const TextStyle(fontSize: 16, color: kTesto),
-                        textAlign: TextAlign.center),
-                  ] else
-                    const CircularProgressIndicator(),
-                ]),
+                child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 460),
+                    child: Pannello(
+                        padding: const EdgeInsets.all(24),
+                        child: Semantics(
+                            liveRegion: true,
+                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              if (m != null) ...[
+                                const Icon(Icons.schedule_rounded, color: kOroChiaro, size: 42),
+                                const SizedBox(height: 12),
+                                Text(m.testo, style: serif(22), textAlign: TextAlign.center),
+                                const SizedBox(height: 16),
+                                Text(
+                                    tr('Fine prevista: {data} · {ora}', {
+                                      'data': testi.formatMediumDate(m.fine),
+                                      'ora': TimeOfDay.fromDateTime(m.fine).format(context),
+                                    }),
+                                    style: const TextStyle(fontSize: 16, color: kTesto),
+                                    textAlign: TextAlign.center),
+                              ] else
+                                const CircularProgressIndicator(color: kOro),
+                            ])))),
               )),
             )),
     ]);

@@ -181,6 +181,8 @@ class _Fine extends StatelessWidget {
           if (p.risolta) ...[
             const SizedBox(height: 4),
             _StelleVittoria(stelle: _stelle, anima: anima),
+            if (regolaStelle case final regola?)
+              Text(regola, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: kSmorto)),
             const SizedBox(height: 4),
           ],
           Wrap(alignment: WrapAlignment.center, spacing: 28, runSpacing: 4, children: [
@@ -331,6 +333,7 @@ class _Fine extends StatelessWidget {
 /// Le stelle si accendono in sequenza sul ritmo della vittoria.
 /// Il risultato è letto per intero anche durante l'animazione.
 class _StelleVittoria extends StatelessWidget {
+  static const _ritardi = [0, 225, 360];
   final int stelle;
   final bool anima;
   const _StelleVittoria({required this.stelle, required this.anima});
@@ -343,8 +346,8 @@ class _StelleVittoria extends StatelessWidget {
       for (var i = 0; i < 3; i++)
         TweenAnimationBuilder<double>(
           tween: Tween(begin: anima && i < stelle ? 0.0 : 1.0, end: 1.0),
-          duration: anima ? Duration(milliseconds: 370 + 140 * i) : Duration.zero,
-          curve: Interval(140 * i / (370 + 140 * i), 1, curve: Curves.easeOutBack),
+          duration: anima && i < stelle ? Duration(milliseconds: 290 + _ritardi[i]) : Duration.zero,
+          curve: Interval(_ritardi[i] / (290 + _ritardi[i]), 1, curve: Curves.easeOutBack),
           builder: (_, t, child) => Transform.scale(scale: .55 + .45 * t, child: child),
           child: IconaRicompensa(Bottino.stella, lato: i == 1 ? 40 : 34, spenta: i >= stelle,
               ripiego: i < stelle ? Icons.star_rounded : Icons.star_outline_rounded, colore: kOro),
@@ -573,10 +576,14 @@ class _Dato extends StatelessWidget {
   final String etichetta, valore;
   const _Dato(this.etichetta, this.valore);
   @override
-  Widget build(BuildContext context) => Column(children: [
-        Text(valore, style: serif(21, color: kOroTitolo, spacing: 0)),
-        Text(etichetta, style: const TextStyle(fontSize: 12, color: kSmorto)),
-      ]);
+  Widget build(BuildContext context) => Semantics(
+    label: '$etichetta, $valore',
+    excludeSemantics: true,
+    child: Column(children: [
+      Text(valore, style: serif(21, color: kOroTitolo, spacing: 0)),
+      Text(etichetta, style: const TextStyle(fontSize: 12, color: kSmorto)),
+    ]),
+  );
 }
 
 /// Idea 9: due righe su come hai ragionato. Subito quelle del gioco, poi (se il pod è acceso)

@@ -1,3 +1,4 @@
+import '../widget/scheletro.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import 'dart:async';
 import 'dart:convert';
@@ -642,8 +643,14 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     super.initState();
     final salvato = widget.gioco.prefs.getString(_chiaveInvio);
     if (salvato != null) {
-      try { _inSospeso = Map<String,dynamic>.from(jsonDecode(salvato) as Map); }
-      on FormatException { widget.gioco.prefs.remove(_chiaveInvio); }
+      try {
+        final dati = jsonDecode(salvato);
+        if (dati is Map<String, dynamic> && dati['id'] == widget.id && dati['azione'] is String) {
+          _inSospeso = dati;
+        } else {
+          widget.gioco.prefs.remove(_chiaveInvio);
+        }
+      } on FormatException { widget.gioco.prefs.remove(_chiaveInvio); }
     }
     _aggiorna();
     _timer = Timer.periodic(const Duration(seconds: 4), (_) { if (Ritmo.inPrimoPiano && ModalRoute.isCurrentOf(context) == true) _aggiorna(); });
@@ -703,17 +710,23 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     };
     _versioneRichiesta++;
     setState(() { _occupato = true; _inSospeso = dati; });
-    await widget.gioco.prefs.setString(_chiaveInvio, jsonEncode(dati));
-    final (j, e) = await widget.gioco.account.acc('torneo-mossa', dati);
-    if (j != null) await widget.gioco.prefs.remove(_chiaveInvio);
+    final gioco = widget.gioco;
+    final chiave = _chiaveInvio;
+    await gioco.prefs.setString(chiave, jsonEncode(dati));
+    final (j, e) = await gioco.account.acc('torneo-mossa', dati);
+    final torneo = j?['torneo'];
+    final confermata = torneo is Map && torneo['stato'] is String;
+    if (confermata) await gioco.prefs.remove(chiave);
     if (!mounted) return;
     setState(() {
       _occupato = false;
-      if (j != null) {
-        _inSospeso = null;
-        _t = Map<String, dynamic>.from(j['torneo'] as Map);
-        if (dati['azione'] == 'prova') _parola.clear();
+      if (!confermata) {
+        _esito = e ?? tr('Errore del server.');
+        return;
       }
+      _inSospeso = null;
+      _t = Map<String, dynamic>.from(torneo);
+      if (dati['azione'] == 'prova') _parola.clear();
       final percentuale = j?['percentuale'] as num?;
       _esito = e ?? (j?['giusta'] == true ? tr('Esatto! 100,00%') : percentuale != null
           ? '«${dati['parola']}» · ${formattaPct(percentuale.toDouble())}' : null);
@@ -786,7 +799,14 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
       Text(tr("Al meglio di {limite} · {vinteA}–{vinteB}", {'limite': serie['limite'], 'vinteA': serie['vinteA'], 'vinteB': serie['vinteB']})),
       if ((sala['pausaDopo'] as num) > 0)
         Text(tr("Pausa dopo l’enigma {pausaDopo}", {'pausaDopo': sala['pausaDopo']})),
-      Text(sala['rivalePronto'] == true ? tr('Avversario presente') : tr('In attesa della conferma dell’avversario')),
+      const SizedBox(height: 8),
+      Semantics(liveRegion: true, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(sala['rivalePronto'] == true ? Icons.check_circle_rounded : Icons.schedule_rounded,
+          size: 19, color: sala['rivalePronto'] == true ? kCiano : kOroChiaro),
+        const SizedBox(width: 8),
+        Flexible(child: Text(sala['rivalePronto'] == true ? tr('Avversario presente') : tr('In attesa della conferma dell’avversario'),
+          style: const TextStyle(color: kTesto, height: 1.35))),
+      ])),
       if (sala['pronto'] != true) TextButton(onPressed:_occupato || _inSospeso != null ? null : () => _mossa('pronto'),child:Text(tr('Ci sono')))
       else Text(tr('Presenza confermata'),style:TextStyle(color:kCiano)),
       if (sala['decisiva'] == true) Text(tr('Puoi chiudere la serie con questo enigma'),style:serif(17,color:kOroChiaro)),
@@ -1000,13 +1020,18 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
       for (final serie in _mieSerie(t))
         if (serie['vincitore'] == null && attuale != null) _sala(serie)
         else if (t['mondiale'] == true && serie['limite'] == 10 && serie['vinteA'] == 5 && serie['vinteB'] == 5 && serie['totaliA'] is Map) _verdetto(serie),
-      if (_inSospeso != null)
+      if (_inSospeso != null && _occupato)
+        Pannello(child: Semantics(liveRegion: true, child: Text(tr('Caricamento…'),
+          textAlign: TextAlign.center, style: const TextStyle(color: kCiano))))
+      else if (_inSospeso != null)
         Pannello(child: Column(children: [
-          Text(_esito ?? tr('Una mossa è in attesa di conferma.')),
+          Semantics(liveRegion: true, child: Text(_esito ?? tr('Una mossa è in attesa di conferma.'),
+            textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro))),
+          const SizedBox(height: 10),
           PulsanteOro(tr('Recupera invio'), onTap: _occupato ? null : () => _mossa('')),
           TextButton(onPressed: _occupato ? null : () async {
             await widget.gioco.prefs.remove(_chiaveInvio);
-            if (mounted) { setState(() => _inSospeso = null); await _aggiorna(); }
+            if (mounted) { setState(() { _inSospeso = null; _esito = null; }); await _aggiorna(); }
           }, child: Text(tr('Torna allo stato del server'))),
         ]))
       else if (attuale != null) _gioco(attuale, indice),
@@ -1026,10 +1051,10 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
         Text(tr('I tuoi punti'), style: const TextStyle(color: kSmorto)),
         Text('${mio['punti'] ?? 0}', style: serif(28, color: kOroChiaro)),
       ])),
-      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+      Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Text(tr('Risolti'), style: const TextStyle(color: kSmorto)),
         Text(totali == null ? '${mio['risolti'] ?? 0}' : tr('{risolti} su {totali}', {'risolti': mio['risolti'] ?? 0, 'totali': totali}), style: serif(28)),
-      ]),
+      ])),
     ]));
   }
 
@@ -1041,10 +1066,11 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
       Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(tr('In attesa di giocatori'), style: serif(22, color: kOroChiaro)),
         const SizedBox(height: 4),
-        Text(trN(posti, '{n} iscritto su {capienza}', '{n} iscritti su {capienza}', {'capienza': capienza}), style: const TextStyle(color: kTesto)),
+        Semantics(liveRegion: true, child: Text(trN(posti, '{n} iscritto su {capienza}', '{n} iscritti su {capienza}', {'capienza': capienza}),
+          style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600))),
         const SizedBox(height: 8),
-        ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(
-          value: posti / capienza, minHeight: 8, backgroundColor: Colors.white.withValues(alpha: .1), color: kCiano)),
+        ExcludeSemantics(child: ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(
+          value: posti / capienza, minHeight: 8, backgroundColor: Colors.white.withValues(alpha: .1), color: kCiano))),
         const SizedBox(height: 10),
         Text(_speciale(t)
             ? tr('Inizio del torneo · {t}', {'t': _dataFinale(t['iscrizioniFino'])})
@@ -1359,7 +1385,7 @@ class _SchermataSpettatoreTorneoState extends State<_SchermataSpettatoreTorneo> 
   void initState() {
     super.initState();
     _carica();
-    _poll = Timer.periodic(const Duration(seconds: 3), (_) { if (Ritmo.inPrimoPiano) _carica(); });
+    _poll = Timer.periodic(const Duration(seconds: 3), (_) { if (mounted && Ritmo.inPrimoPiano && ModalRoute.isCurrentOf(context) == true) _carica(); });
   }
 
   @override
@@ -1396,7 +1422,7 @@ class _SchermataSpettatoreTorneoState extends State<_SchermataSpettatoreTorneo> 
             const Padding(padding: EdgeInsets.only(right: 16), child: _IndicatoreLive()),
         ])),
         Expanded(child: _dati == null
-          ? (_errore != null ? ErroreCaricamento(_errore!, riprova: _carica) : const Center(child: CircularProgressIndicator(color: kOro)))
+          ? (_errore != null ? ErroreCaricamento(_errore!, riprova: _carica) : const Scheletro())
           : ListView(padding: const EdgeInsets.all(16), children: [
               if (_errore != null) ErroreCaricamento(_errore!, riprova: _carica),
               Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1432,7 +1458,10 @@ class _CieloDuello extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final giocatori = (duello['giocatori'] as List).cast<Map>();
+    final giocatori = (duello['giocatori'] as List? ?? const []).whereType<Map>().toList();
+    if (giocatori.length < 2 || giocatori.any((g) => g['migliore'] is! num || g['tentativi'] is! int)) {
+      return Pannello(child: Text(tr('In attesa di giocatori'), style: const TextStyle(color: kSmorto)));
+    }
     final primo = giocatori.first, secondo = giocatori.last;
     final delta = ((primo['migliore'] as num) - (secondo['migliore'] as num));
     final nome = delta > 0 ? primo['nick'] : secondo['nick'];

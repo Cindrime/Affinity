@@ -1,3 +1,4 @@
+import '../widget/stato_vuoto.dart';
 import '../servizi/lingua.dart';
 import '../servizi/listino.dart';
 import '../servizi/categorie_nomi.dart';
@@ -90,16 +91,16 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
             TestataScena(arte: 'atlante', child: Row(children: [
               IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-              Expanded(child: Text(tr('Categorie'), style: serif(24))),
+              Expanded(child: Semantics(header: true, child: Text(tr('Categorie'), style: serif(24)))),
             ])),
             if (disponibili.isEmpty)
-              Text(tr('Catalogo non disponibile.'), textAlign: TextAlign.center)
+              StatoVuoto.informativo(arte: 'atlante', frase: tr('Catalogo non disponibile.'))
             else ...[
             Padding(
-              padding: EdgeInsets.fromLTRB(4, 0, 4, 12),
-              child: Text(tr('Scegli un argomento: gli enigmi arrivano solo da lì, sempre al tuo livello.'), style: TextStyle(color: kSmorto, fontSize: 13.5)),
+              padding: EdgeInsets.fromLTRB(4, 10, 4, 14),
+              child: Text(tr('Scegli un argomento: gli enigmi arrivano solo da lì, sempre al tuo livello.'), style: TextStyle(color: kSmorto, fontSize: 14, height: 1.4)),
             ),
-            PulsanteOro(tr('Sorprendimi'), altezza: 46, dimensione: 16, onTap: _sorprendimi),
+            PulsanteOro(tr('Sorprendimi'), altezza: 50, dimensione: 16, onTap: _sorprendimi),
             const SizedBox(height: 14),
             // niente «in arrivo»: le categorie e gli argomenti senza enigmi non si mostrano finché non ce ne sono
             for (final c in disponibili) _categoria(c, cat[c]!),
@@ -123,11 +124,11 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
             child: Row(children: [
-              Icon(Categorie.icona(c), color: kOro, size: 26),
+              IconaAffinity(Categorie.icona(c), colore: aperta ? kCiano : kOroChiaro, lato: 36),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(nomeCategoria(c), style: serif(17)),
+                  Text(nomeCategoria(c), style: serif(18)),
                   Text(tot == 0 ? tr('in arrivo') : trN(tot, '{n} enigma · {liberi} da risolvere', '{n} enigmi · {liberi} da risolvere', {'liberi': liberi}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ]),
               ),
@@ -141,7 +142,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
             child: Row(children: [
               Expanded(child: ClipRRect(
                 borderRadius: BorderRadius.circular(99),
-                child: LinearProgressIndicator(value: (tot - liberi) / tot, minHeight: 6, color: liberi == 0 ? kOro : kCiano, backgroundColor: const Color(0x22FFFFFF)),
+                child: LinearProgressIndicator(semanticsLabel: nomeCategoria(c), value: (tot - liberi) / tot, minHeight: 6, color: liberi == 0 ? kOro : kCiano, backgroundColor: const Color(0x22FFFFFF)),
               )),
               const SizedBox(width: 8),
               Text('${(100 * (tot - liberi) / tot).round()}%', style: const TextStyle(color: kSmorto, fontSize: 11.5)),

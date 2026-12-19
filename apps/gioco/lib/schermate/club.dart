@@ -1,3 +1,5 @@
+import '../widget/scelta_affinity.dart';
+import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
 import '../servizi/disponibilita_aethra.dart';
 import 'benvenuto.dart' show InvitoAccount;
@@ -1038,16 +1040,11 @@ class _SchermataClubState extends State<SchermataClub> {
                     final (titolo, icona) = sezioni[i];
                     final selezionata = s == i;
                     return Center(
-                      child: ChoiceChip(
-                        avatar: Icon(icona, size: 18, color: selezionata ? kInchiostro : kCiano),
-                        label: Text(tr(titolo), style: const TextStyle(fontFamily: 'AffinitySans')),
-                        selected: selezionata,
-                        showCheckmark: false,
-                        selectedColor: kOro,
-                        labelStyle: TextStyle(color: selezionata ? kInchiostro : kTesto, fontWeight: FontWeight.w700),
-                        backgroundColor: const Color(0xFF362762),
-                        side: BorderSide(color: selezionata ? kOroChiaro : kViola.withValues(alpha: .7)),
-                        onSelected: (_) => setState(() => _sezione = i),
+                      child: SceltaAffinity(
+                        icona: icona,
+                        testo: tr(titolo),
+                        attiva: selezionata,
+                        onTap: () => setState(() => _sezione = i),
                       ),
                     );
                   },
@@ -1057,10 +1054,12 @@ class _SchermataClubState extends State<SchermataClub> {
               child: widget.prova == null && !g.account.registrato
                   ? InvitoAccount(g, tr('Accedi per trovare un club, crearne uno o raggiungere i tuoi compagni.'))
                   : _d == null
-                  ? Center(child: _errore != null ? ErroreCaricamento(_errore!, riprova: _carica) : const CircularProgressIndicator(color: kOro))
+                  ? (_errore != null ? ErrorePagina(_errore!, riprova: _carica) : const Scheletro())
                   : ApparizioneCosmica(
                       key: ValueKey((c != null, s)),
                       child: RefreshIndicator(
+                        color: kOro,
+                        backgroundColor: kInchiostro,
                         onRefresh: _carica,
                         child: ListView(
                           physics: const AlwaysScrollableScrollPhysics(),
@@ -1127,7 +1126,12 @@ class _Costellazione extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (stelle.isEmpty) {
-      return Text(tr('Ogni parola trovata dai membri questa settimana accende una stella qui.'), style: TextStyle(color: kSmorto, fontSize: 12.5));
+      return Row(children: [
+        const IconaAffinity(Icons.auto_awesome_rounded, colore: kCiano, lato: 32),
+        const SizedBox(width: 10),
+        Expanded(child: Text(tr('Ogni parola trovata dai membri questa settimana accende una stella qui.'),
+          style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.4))),
+      ]);
     }
     final parole = [for (final stella in stelle) stella['p'].toString()];
     final membri = {for (final stella in stelle) if ((stella['n'] ?? '').toString().isNotEmpty) stella['n'].toString().toLowerCase()};

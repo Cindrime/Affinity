@@ -23,6 +23,7 @@ import '../servizi/dati.dart';
 import '../servizi/studio_remoto.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
+import '../widget/scheletro.dart';
 
 part 'admin_revisione.dart';
 part 'admin_interruttori.dart';
@@ -302,7 +303,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: accento.withValues(alpha: .45))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          InkWell(
+          Semantics(button: true, expanded: aperta, child: InkWell(
             key: ValueKey('sezione-$titolo'),
             onTap: () => setState(() => aperta ? _aperte.remove(titolo) : _aperte.add(titolo)),
             child: Padding(
@@ -318,7 +319,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
                 Icon(aperta ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: kOroChiaro),
               ]),
             ),
-          ),
+          )),
           if (aperta)
             Padding(padding: const EdgeInsets.fromLTRB(10, 0, 10, 4), child: Column(children: [for (final v in voci) _voceHome(v)])),
         ]),
@@ -345,7 +346,8 @@ class _SchermataAdminState extends State<SchermataAdmin> {
                   Icon(icona, color: accento, size: 24),
                   const SizedBox(width: 10),
                   Expanded(child: Text(titolo, style: serif(22))),
-                  if (tasto != null) Text(tasto, style: TextStyle(color: accento, fontWeight: FontWeight.w700, fontSize: 13)),
+                  if (tasto != null) Text(tasto, textAlign: TextAlign.end,
+                    style: TextStyle(color: accento, fontWeight: FontWeight.w700, fontSize: 13)),
                   if (onTap != null) Icon(Icons.chevron_right_rounded, color: accento),
                 ]),
                 const SizedBox(height: 8),
@@ -425,7 +427,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
         onTap: () => _apri(6),
         tasto: 'Dettagli',
         figli: imb == null
-            ? [Text(_num == null ? 'Carico i numeri…' : 'Ancora nessun dato.', style: piccolo)]
+            ? [Text(_erroreNumeri ? 'Numeri non arrivati.' : _num == null ? 'Carico i numeri…' : 'Ancora nessun dato.', style: piccolo)]
             : [
                 Text('Ultimi ${i(imb['giorni'])} giorni: dove si fermano i nuovi', style: piccolo),
                 const SizedBox(height: 8),
@@ -445,7 +447,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
         tasto: 'Apri',
         figli: [
           if (_num == null)
-            const Text('Carico i numeri…', style: piccolo)
+            Text(_erroreNumeri ? 'Numeri non arrivati.' : 'Carico i numeri…', style: piccolo)
           else ...[
             Text(problemi + errori == 0 ? 'Nessun problema o errore nuovo.' : '${problemi == 1 ? '1 problema segnalato' : '$problemi problemi segnalati'} · ${errori == 1 ? '1 errore nuovo' : '$errori errori nuovi'} dell’app',
                 style: testo),
@@ -478,7 +480,9 @@ class _SchermataAdminState extends State<SchermataAdmin> {
         if (widget.dettaglio)
           Expanded(child: _pagine[indice])
         else
-          Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+          Expanded(child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.only(bottom: 24), children: [
             const SizedBox(height: 8),
             if (_erroreNumeri)
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Row(children: [
@@ -491,6 +495,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
               child: TextField(
                 controller: _cercaHome,
+                textInputAction: TextInputAction.search,
                 onChanged: (_) => setState(() {}),
                 style: const TextStyle(color: kTesto),
                 decoration: InputDecoration(
@@ -1443,7 +1448,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
         ),
       Expanded(
         child: _carica
-            ? const Center(child: CircularProgressIndicator(color: kOro))
+            ? const Scheletro()
             : _errore != null
                 ? _Messaggio(icona: Icons.wifi_off, testo: _errore!, onRiprova: _aggiorna)
                 : _enigmi.isEmpty
@@ -1758,7 +1763,7 @@ class _CatalogoState extends State<_Catalogo> with AutomaticKeepAliveClientMixin
       ),
       Expanded(
         child: _carica
-            ? const Center(child: CircularProgressIndicator(color: kOro))
+            ? const Scheletro()
             : _errore != null
                 ? _Messaggio(icona: Icons.wifi_off, testo: _errore!, onRiprova: _aggiorna)
                 : lista.isEmpty
@@ -2273,25 +2278,32 @@ class _Bottone extends StatelessWidget {
   const _Bottone({required this.testo, required this.icona, required this.colore, required this.attivo, required this.onTap});
   @override
   Widget build(BuildContext context) => Opacity(
-        opacity: attivo ? 1 : .35,
+        opacity: attivo ? 1 : .60,
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: attivo ? onTap : null,
-            child: Ink(
-              height: 46,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Ink(padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
                 color: colore.withValues(alpha: .14),
                 border: Border.all(color: colore.withValues(alpha: .8), width: 1.3),
               ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(icona, color: colore, size: 20),
-                const SizedBox(width: 4),
-                Flexible(child: Text(testo, maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: TextStyle(color: colore, fontSize: 15, fontWeight: FontWeight.w800))),
-              ]),
-            ),
+              child: LayoutBuilder(builder: (context, limiti) {
+                final compatto = limiti.maxWidth < MediaQuery.textScalerOf(context).scale(112);
+                final simbolo = Icon(icona, color: colore, size: 20);
+                final etichetta = ParoleIntere(testo, stile: TextStyle(
+                  color: colore, fontSize: 15, fontWeight: FontWeight.w800, height: 1.2));
+                return compatto
+                    ? Column(mainAxisSize: MainAxisSize.min, children: [simbolo, const SizedBox(height: 4), etichetta])
+                    : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        simbolo, const SizedBox(width: 6), Flexible(child: etichetta),
+                      ]);
+              }),
+            )),
           ),
         ),
       );
@@ -2304,17 +2316,19 @@ class _Messaggio extends StatelessWidget {
   const _Messaggio({required this.icona, required this.testo, required this.onRiprova});
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icona, color: kSmorto, size: 42),
-            const SizedBox(height: 12),
-            Text(testo, textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 15, height: 1.4)),
-            const SizedBox(height: 14),
-            TextButton(onPressed: onRiprova, child: const Text('Aggiorna', style: TextStyle(color: kOroChiaro, fontSize: 15))),
-          ]),
-        ),
-      );
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: MessaggioScena(icona: icona, child: Column(
+        mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(liveRegion: true, child: Text(testo,
+            style: const TextStyle(color: kTesto, fontSize: 15, height: 1.4))),
+          TextButton.icon(onPressed: onRiprova, icon: const Icon(Icons.refresh),
+            label: const Text('Aggiorna')),
+        ],
+      )),
+    ),
+  );
 }
 
 // ---------------------------------------------------------------- giocatori e regali

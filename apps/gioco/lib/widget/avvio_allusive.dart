@@ -60,7 +60,7 @@ class _AvvioAllusiveState extends State<AvvioAllusive> with SingleTickerProvider
     return ColoredBox(
       color: const Color(0xFF0D1020),
       child: Stack(fit: StackFit.expand, children: [
-        if (conSfondo) Image.asset(AvvioAllusive.sfondo, fit: BoxFit.fill, gaplessPlayback: true) else const Cosmo(child: SizedBox.expand()),
+        if (conSfondo) Image.asset(AvvioAllusive.sfondo, fit: BoxFit.fill, gaplessPlayback: true, excludeFromSemantics: true) else const Cosmo(child: SizedBox.expand()),
         AnimatedBuilder(
           animation: _c,
           child: RepaintBoundary(
@@ -121,8 +121,9 @@ class _AvvioAllusiveState extends State<AvvioAllusive> with SingleTickerProvider
                         const SizedBox(height: 10),
                         Opacity(
                           opacity: cento,
-                          child: Text(tr('{cento}% Allusive', {'cento': (100 * cento).round()}),
-                            style: const TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: 1.4)),
+                          child: ExcludeSemantics(child: Text(tr('{cento}% Allusive', {'cento': (100 * cento).round()}),
+                            style: const TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: 1.4,
+                              fontFeatures: [FontFeature.tabularFigures()]))),
                         ),
                       ])),
                     ),
@@ -137,7 +138,7 @@ class _AvvioAllusiveState extends State<AvvioAllusive> with SingleTickerProvider
           future: _consiglio,
           builder: (context, risposta) {
             final testo = risposta.data;
-            if (testo == null) return const SizedBox.shrink();
+            if (testo == null || testo.trim().isEmpty) return const SizedBox.shrink();
             return LayoutBuilder(builder: (context, spazio) {
               final margine = MediaQuery.paddingOf(context).bottom + 8;
               final inizio = spazio.maxHeight / 2 + 264;
@@ -147,10 +148,12 @@ class _AvvioAllusiveState extends State<AvvioAllusive> with SingleTickerProvider
                 padding: EdgeInsets.fromLTRB(24, inizio, 24, margine),
                 child: FadeTransition(
                   opacity: ridotto ? const AlwaysStoppedAnimation(1.0) : _c.drive(CurveTween(curve: const Interval(.62, 1))),
-                  child: Text(testo, textAlign: TextAlign.center, maxLines: 2,
+                  child: Align(alignment: Alignment.topCenter, child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 450),
+                    child: Text(testo, textAlign: TextAlign.center, maxLines: altezza >= 72 ? 3 : 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 14, color: kTesto, height: 1.36,
-                      shadows: [Shadow(color: kInchiostro, blurRadius: 5)])),
+                      shadows: [Shadow(color: kInchiostro, blurRadius: 5)])))),
                 ),
               );
             });

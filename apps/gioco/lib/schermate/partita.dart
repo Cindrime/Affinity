@@ -112,6 +112,11 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   );
   /// Parola sconosciuta: «Forse intendevi…?» con le parole vicine da toccare (mai la soluzione).
   final _suggerimenti = ValueNotifier<List<String>>(const []);
+  // Solo il campo segue l'attesa della risposta, senza ridisegnare l'orbe
+  // e la tastiera. I tentativi istantanei non fanno lampeggiare l'indicatore.
+  final _attesaRisposta = ValueNotifier<bool>(false);
+  Timer? _timerRisposta;
+  final _cronologia = ScrollController(keepScrollOffset: false);
   final _parolaRecord = GlobalKey();
   final _stellaRecord = GlobalKey();
   final _campoPartita = GlobalKey();
@@ -128,7 +133,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       if (!mounted || !_scorrimentoCompatto.hasClients) return;
       final fine = _scorrimentoCompatto.position.maxScrollExtent;
       if (_scorrimentoCompatto.offset == fine) return;
-      if (MediaQuery.disableAnimationsOf(context)) {
+      if (MediaQuery.disableAnimationsOf(context) || MediaQuery.accessibleNavigationOf(context) ||
+          GraficaVfx.qualita.value == QualitaVfx.eco) {
         _scorrimentoCompatto.jumpTo(fine);
       } else {
         _scorrimentoCompatto.animateTo(fine,
@@ -270,6 +276,9 @@ class _SchermataPartitaState extends State<SchermataPartita> {
 
   @override
   void dispose() {
+    _timerRisposta?.cancel();
+    _attesaRisposta.dispose();
+    _cronologia.dispose();
     _timerRecord?.cancel();
     widget.duelloConcluso?.removeListener(_esitoRemoto);
     widget.fineRound?.removeListener(_esitoRemoto);
@@ -321,6 +330,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     });
     if (t != null) {
       // L'indizio richiesto precede sempre i commenti automatici.
+      _riscontroIndizio(t);
       _codaCommenti.clear();
       _visualizzaCommento(Commento(Personaggio.aehtra, t), indizio: true);
       await pr.salva();
@@ -496,8 +506,17 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     final t = inviato.testo.trim();
     if (t.isEmpty || _valutando || _p.finita) return;
     _valutando = true;
-    final a = await _valutaTentativo(t);
-    _valutando = false;
+    _timerRisposta = Timer(const Duration(milliseconds: 220), () {
+      if (mounted && !_p.finita) _attesaRisposta.value = true;
+    });
+    final Affinita a;
+    try {
+      a = await _valutaTentativo(t);
+    } finally {
+      _timerRisposta?.cancel();
+      _valutando = false;
+      if (mounted) _attesaRisposta.value = false;
+    }
     if (!mounted || _p.finita) return;
     if (a.datiMancanti) {
       if (_input.value == inviato) _avvisaInput(tr('Percentuali non disponibili per questa parola. Riprova tra poco.'));
@@ -522,6 +541,9 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     }
     if (e.tentativo case final tentativo? when e.tipo == TipoEsito.valido || e.tipo == TipoEsito.risolto) {
       final delta = recordPrima == null ? null : tentativo.percentuale - recordPrima;
+      // Anche dopo essere scorsi indietro, il nuovo tentativo e la partenza
+      // della scia devono essere visibili subito.
+      if (_cronologia.hasClients && _cronologia.offset != 0) _cronologia.jumpTo(0);
       _timerRecord?.cancel();
       setState(() {
         _saltoRecord = delta != null && delta > 0 ? delta : null;
@@ -646,6 +668,12 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     return tr('Se trovi la parola al prossimo tentativo, il premio base passa da {punti} a {punti2} punti e da {monete} a {monete2} monete.', {'punti': prima.punti, 'punti2': dopo.punti, 'monete': prima.monete, 'monete2': dopo.monete});
   }
 
+  void _riscontroIndizio(String testo) {
+    Effetti.vibra(1);
+    Effetti.suono('tocco');
+    _annuncia(testo);
+  }
+
   Future<void> _indizio() async {
     if (!_p.altriIndizi || _p.finita || _sbloccoInCorso) return;
     if (widget.classica) {
@@ -658,7 +686,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         _impulso(EventoVfx.indizio);
       });
       if (widget.duelloConcluso != null) _mostraInput();
-      Effetti.suono('tocco');
+      _riscontroIndizio(widget.enigma.indizi[_p.indiziVisibili - 1]);
       return;
     }
     if (!_confermato('indizio')) return;
@@ -670,7 +698,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         _impulso(EventoVfx.indizio);
       });
       if (widget.duelloConcluso != null) _mostraInput();
-      Effetti.suono('tocco');
+      _riscontroIndizio(widget.enigma.indizi[_p.indiziVisibili - 1]);
       _codaCommenti.clear();
       _mostra(_regista.indizio(_p.indiziVisibili));
       _ponteDalTentativo();
@@ -687,6 +715,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       return true;
     }
     setState(() => _armato = quale);
+    Effetti.vibra(0);
     Effetti.suono('tocco');
     _timerArmato = Timer(_attesaConferma, () {
       if (mounted) setState(() => _armato = null);
@@ -849,8 +878,10 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     if (ok && mounted && _p.altriExtra) {
       setState(() {
         _p.mostraExtra();
+        _impulso(EventoVfx.indizio);
         widget.salvaDuello?.call(_p);
       });
+      _riscontroIndizio(_p.indiziExtra[_p.extraSvelati - 1]);
     }
     } finally {
       _sbloccoInCorso = false;
@@ -1022,6 +1053,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     ];
     final schermo = MediaQuery.sizeOf(context);
     final compatta = schermo.height < 700;
+    final anima = !MediaQuery.disableAnimationsOf(context) &&
+        !MediaQuery.accessibleNavigationOf(context) && GraficaVfx.qualita.value != QualitaVfx.eco;
     final misure = SchermataPartita.misurePartita(schermo.height - MediaQuery.paddingOf(context).vertical, ultimo != null);
     final diametroOrbe = math.min(compatta || schermo.width < 365 ? 82.0 : 112.0, misure.$1);
     final duello = widget.duelloConcluso != null;
@@ -1062,7 +1095,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         // PC largo: la tastiera sta sotto la colonna del gioco, a destra le parole provate
         bottomNavigationBar: largo ? null : tastiera,
         body: ScieDito(
-          scia: MediaQuery.disableAnimationsOf(context) ? null : sceltaCosmetica(pr, 'scie'),
+          scia: anima ? sceltaCosmetica(pr, 'scie') : null,
           child: Stack(key: _campoPartita, fit: StackFit.expand, children: [
             Cosmo(scena: widget.modo == Modo.daily ? 'daily' : 'osservatorio', lettura: true, intensitaNebulosa: .1, sfondoAnimato: false,
               child: SafeArea(
@@ -1187,6 +1220,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                       if (ultimo != null)
                         Row(children: [
                           Expanded(child: SizedBox(height: 40, child: ListView.separated(
+                            controller: _cronologia,
                             scrollDirection: Axis.horizontal,
                             itemCount: _p.tentativi.length,
                             separatorBuilder: (_, __) => const SizedBox(width: 6),
@@ -1225,7 +1259,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                             icon: const Icon(Icons.history, color: kOroChiaro)),
                         ]),
                       ListenableBuilder(
-                        listenable: Listenable.merge([_input, _suggerimenti]),
+                        listenable: Listenable.merge([_input, _suggerimenti, _attesaRisposta]),
                         builder: (context, _) {
                           final (:testo, :avviso, :correzione, :sconosciuta) = _input.value;
                           final suggerimenti = testo.isEmpty ? _suggerimenti.value : const <String>[];
@@ -1271,6 +1305,14 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                                           ),
                                         ),
                             ))),
+                            if (_attesaRisposta.value && !_p.finita)
+                              Semantics(liveRegion: true, label: tr('Controllo…'), child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                child: anima
+                                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(
+                                      color: kCiano, strokeWidth: 2))
+                                  : const Icon(Icons.hourglass_top_rounded, color: kCiano, size: 18),
+                              )),
                             if (sconosciuta != null)
                               IconButton(
                                 tooltip: tr('Segnala parola sconosciuta'),
@@ -1302,7 +1344,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                 key: ValueKey(_recordInScena), campo: _campoPartita,
                 parola: _parolaRecord, stella: _stellaRecord, salto: _saltoRecord!,
               )),
-            if (_p.tentativi.isEmpty && !MediaQuery.disableAnimationsOf(context))
+            if (_p.tentativi.isEmpty && anima)
               IngressoCosmetico(ingresso: sceltaCosmetica(pr, 'ingressi')),
           ]),
         ),
@@ -1381,7 +1423,7 @@ class _Ponte extends StatelessWidget {
           border: Border.all(color: kCiano.withValues(alpha: .6)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text('SUGGERIMENTO · DA «${tentativo.toUpperCase()}»', style: const TextStyle(color: kCiano, fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
+          Text('${tr('Suggerimenti raccolti')} · «${tentativo.toUpperCase()}»', style: const TextStyle(color: kCiano, fontSize: 12, fontWeight: FontWeight.w700)),
           const SizedBox(height: 3),
           Row(children: [
             Expanded(child: Text(frase, textAlign: TextAlign.right, style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.3, fontStyle: FontStyle.italic))),
@@ -1621,13 +1663,13 @@ class _Variazione extends StatelessWidget {
     );
     if (MediaQuery.disableAnimationsOf(context) || MediaQuery.accessibleNavigationOf(context) ||
         GraficaVfx.qualita.value == QualitaVfx.eco) return etichetta;
+    // L'etichetta prende luce all'arrivo della scia. Il timer del record
+    // la toglie dopo tre secondi senza animare tutti i frame intermedi.
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 1.0, end: 0.0),
-      duration: const Duration(seconds: 3),
-      builder: (_, v, child) => v == 0 ? const SizedBox.shrink() : Opacity(
-        opacity: (v * 6).clamp(0, 1).toDouble(),
-        child: child,
-      ),
+      tween: Tween(begin: .84, end: 1.0),
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutBack,
+      builder: (_, v, child) => Transform.scale(scale: v, child: child),
       child: etichetta,
     );
   }
@@ -1653,7 +1695,10 @@ class _Azione extends StatelessWidget {
             child: Ink(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFF236580), Color(0xFF353060)]),
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                  colors: evidenziato
+                    ? const [Color(0xFF295979), Color(0xFF263559)]
+                    : const [Color(0xFF30365B), Color(0xFF1E2340)]),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: evidenziato ? kOro : const Color(0xFF4E4392), width: evidenziato ? 1.4 : 1),
               ),
@@ -1664,7 +1709,7 @@ class _Azione extends StatelessWidget {
                 Flexible(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   // la parola del comando si stringe invece di diventare «Reve…» (320 punti, testo grande)
                   FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(testo, maxLines: 1,
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: evidenziato ? kOroChiaro : const Color(0xFFD7D0F5)))),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: evidenziato ? kOroChiaro : const Color(0xFFE9E6FC)))),
                   if (dettaglio != null)
                     Text(dettaglio!, style: const TextStyle(fontSize: 11, height: 1.1, color: kTesto)),
                 ])),

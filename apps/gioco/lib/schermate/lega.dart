@@ -39,8 +39,8 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
     final (j, e) = await g.account.acc('lega');
     if (!mounted) return null;
     setState(() {
-      _d = j;
-      _errore = e;
+      _d = j ?? _d;
+      _errore = e ?? (j == null ? tr('Errore del server.') : null);
     });
     return e;
   });
@@ -51,7 +51,8 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
     final membri = [for (final x in d?['membri'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final premi = [for (final x in d?['premi'] as List? ?? const []) (x as num).toInt()];
     final fine = DateTime.tryParse('${d?['fine']}');
-    final giorni = fine == null ? null : fine.difference(DateTime.now()).inDays + 1;
+    final residuo = fine?.difference(DateTime.now());
+    final giorni = residuo == null || residuo <= Duration.zero ? null : (residuo.inMilliseconds / Duration.millisecondsPerDay).ceil();
     final divisione = tr('${d?['divisione'] ?? 'Bronzo'}');
     final salgono = (d?['salgono'] as num?)?.toInt() ?? 0, scendono = (d?['scendono'] as num?)?.toInt() ?? 0;
     final attivi = membri.where((m) => ((m['punti'] as num?) ?? 0) > 0).length;
@@ -62,7 +63,7 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
             color: kOro,
             backgroundColor: kInchiostro,
             onRefresh: _aggiorna,
-            child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
+            child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'anfiteatro', child: Row(children: [
                 IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                 Expanded(child: Text(tr('Lega della settimana'), style: serif(24))),
@@ -77,6 +78,7 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                       })
                     : const Scheletro.inLinea(righe: 6)
               else ...[
+                if (_errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
                 const SizedBox(height: 14),
                 ScenaDestinazione(arte: kImgArte('trofei'), accento: kCiano,
                   altezzaArte: 100,
@@ -118,7 +120,7 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                     margin: const EdgeInsets.only(bottom: 6),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: membri[i]['io'] == true ? const Color(0x33E9C88D) : const Color(0xFF1B1738),
+                      color: membri[i]['io'] == true ? const Color(0xFF382E44) : const Color(0xFF1B1738),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: membri[i]['io'] == true ? kOro : (i < 3 ? const Color(0x997BE0A0) : const Color(0xFF3F3578))),
                     ),
@@ -129,7 +131,11 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                         Tooltip(message: tr('Zona retrocessione'), child: Icon(Icons.arrow_downward_rounded, size: 16, color: Color(0xFFFF8A8A)))
                       else
                         const SizedBox(width: 16),
-                      SizedBox(width: 34, child: Text('${i + 1}', style: serif(17, spacing: 0))),
+                      SizedBox(width: 34, child: i < 3
+                          ? MedagliaPodio(i + 1, lato: 30)
+                          : Text('${i + 1}', semanticsLabel: etichettaPosizione(i + 1, Lingua.codice.value),
+                              textAlign: TextAlign.center, style: serif(17, spacing: 0))),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text('@${membri[i]['nick']}',

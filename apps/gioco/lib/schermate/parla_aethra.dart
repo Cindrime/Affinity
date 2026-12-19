@@ -137,7 +137,13 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
   }
 
   void _giu() => WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scorri.hasClients) _scorri.animateTo(_scorri.position.maxScrollExtent, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+        if (!mounted || !_scorri.hasClients) return;
+        final fine = _scorri.position.maxScrollExtent;
+        if (MediaQuery.disableAnimationsOf(context) || MediaQuery.accessibleNavigationOf(context)) {
+          _scorri.jumpTo(fine);
+        } else {
+          _scorri.animateTo(fine, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+        }
       });
 
   Widget _offerte() {
@@ -246,7 +252,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                   const SizedBox(height: 8),
                   if (_errore == null) const CircularProgressIndicator(color: kOro)
                   else ...[
-                    Text(testoDellaGuida(_errore!), textAlign: TextAlign.center, style: const TextStyle(color: kTesto)),
+                    Semantics(liveRegion: true, child: Text(testoDellaGuida(_errore!), textAlign: TextAlign.center, style: const TextStyle(color: kTesto))),
                     const SizedBox(height: 14),
                     if (_account.registrato)
                       PulsanteOro(tr('Riprova'), onTap: _carica)
@@ -285,7 +291,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                                 style: TextStyle(color: m['pronta'] != null ? kSmorto : kTesto, height: 1.35, fontStyle: m['pronta'] != null ? FontStyle.italic : FontStyle.normal)),
                           ),
                         ),
-                      if (_occupato) Align(alignment: Alignment.centerRight, child: Text(tr('Surrexi sta scrivendo…'), style: TextStyle(color: kSmorto))),
+                      if (_occupato) Align(alignment: Alignment.centerRight, child: Semantics(liveRegion: true, child: Text(tr('Surrexi sta scrivendo…'), style: const TextStyle(color: kSmorto)))),
                     ]),
                   ),
                   SafeArea(

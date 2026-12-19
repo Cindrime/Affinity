@@ -42,7 +42,7 @@ class _FinaleDemo extends StatelessWidget {
                 style: const TextStyle(color: kSmorto)),
           const SizedBox(height: 14),
           FilledButton(
-              style: FilledButton.styleFrom(textStyle: const TextStyle(fontFamily: 'AffinitySans', fontSize: 15, fontWeight: FontWeight.w800)),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 48), textStyle: const TextStyle(fontFamily: 'AffinitySans', fontSize: 15, fontWeight: FontWeight.w800)),
               onPressed: () => Navigator.pop(context, true),
               child: Text(
                   tr('Sblocca le altre {altre} tappe · {prezzoMonete} monete', {'altre': altre, 'prezzoMonete': p['prezzoMonete']}),
@@ -207,9 +207,8 @@ extension _PaginaStorie on _EspansioniNegozioState {
                                       label: Text(
                                           tr('Biblioteca non disponibile. Riprova'))))
                             else if (mie.isEmpty && !_caricamento)
-                              Pannello(
-                                  child: Text(
-                                      tr('Le espansioni che acquisti compariranno qui.'))),
+                              StatoVuoto.informativo(arte: 'carta_diario',
+                                  frase: tr('Le espansioni che acquisti compariranno qui.')),
                             for (final p in (widget.soloBiblioteca ? mie : mie.take(3)))
                               _Volume(
                                   p: p,
@@ -222,7 +221,7 @@ extension _PaginaStorie on _EspansioniNegozioState {
                                           lette[p['id']]?.completo != true)),
                             if (account && widget.soloBiblioteca && daScoprire.isNotEmpty) ...[
                               const SizedBox(height: 18),
-                              Text(tr('Espansioni da scoprire'), style: serif(23)),
+                              Semantics(header: true, child: Text(tr('Espansioni da scoprire'), style: serif(23))),
                               const SizedBox(height: 8),
                               for (final p in daScoprire)
                                 _Volume(
@@ -261,7 +260,7 @@ class _CopertinaStoria extends StatelessWidget {
           border: Border.all(color: kBordoOro)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Stack(alignment: Alignment.bottomLeft, children: [
-          Positioned.fill(child: sfondo ?? Image.asset(kImgArte(arte), fit: BoxFit.cover)),
+          Positioned.fill(child: sfondo ?? Image.asset(kImgArte(arte), excludeFromSemantics: true, fit: BoxFit.cover)),
           if (identitaAlbum != null)
             Positioned(top: 6, right: 12, width: 130, height: 70,
               child: ExcludeSemantics(child: fascicolo ? _ProveFascicolo(progresso?.esplorate.length ?? -1) : FiguraAtlante(
@@ -273,12 +272,12 @@ class _CopertinaStoria extends StatelessWidget {
               ))),
           const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
             gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-              colors: [Color(0x0017162E), Color(0x5017162E), Color(0xFF17162E)],
+              colors: [Color(0x0017162E), Color(0xB017162E), Color(0xFF17162E)],
               stops: [0, .35, 1])))),
           Padding(padding: const EdgeInsets.fromLTRB(17, 74, 17, 4),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(riga, style: const TextStyle(color: kOroChiaro, fontSize: 13, fontWeight: FontWeight.w700)),
-              Text(titolo, style: serif(28)),
+              Semantics(header: true, child: Text(titolo, style: serif(28))),
             ])),
         ]),
         Padding(
@@ -290,16 +289,22 @@ class _CopertinaStoria extends StatelessWidget {
                     Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(descrizione!,
-                            style: const TextStyle(height: 1.35))),
+                            style: const TextStyle(color: kTesto, fontSize: 15, height: 1.45))),
                   if (progresso case final t?) ...[
-                    const SizedBox(height: 7),
+                    const SizedBox(height: 10),
+                    if (t.tappe.isNotEmpty) ...[
+                      ExcludeSemantics(child: LinearProgressIndicator(
+                        value: (t.esplorate.length / t.tappe.length).clamp(0.0, 1.0),
+                        color: kCiano, borderRadius: BorderRadius.circular(8), minHeight: 5)),
+                      const SizedBox(height: 6),
+                    ],
                     Text(
                         tr('{esplorate} di {tappe} tappe esplorate', {'esplorate': t.esplorate.length, 'tappe': t.tappe.length}),
                         style: const TextStyle(color: kSmorto, fontSize: 12))
                   ],
                   const SizedBox(height: 8),
                   FilledButton(
-              style: FilledButton.styleFrom(textStyle: const TextStyle(fontFamily: 'AffinitySans', fontSize: 15, fontWeight: FontWeight.w800)),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 48), textStyle: const TextStyle(fontFamily: 'AffinitySans', fontSize: 15, fontWeight: FontWeight.w800)),
                       onPressed: onTap,
                       child: Text(azione, textAlign: TextAlign.center)),
                 ])),
@@ -444,7 +449,7 @@ class _Volume extends StatelessWidget {
           side: BorderSide(color: tinta.withValues(alpha: .5))),
         child: Semantics(button: true, enabled: onTap != null, child: InkWell(onTap: onTap, child: Row(children: [
           ExcludeSemantics(child: Container(
-            margin: const EdgeInsets.all(8), width: accese.isEmpty ? 58 : 90, height: 76,
+            margin: const EdgeInsets.all(8), width: accese.isEmpty || MediaQuery.sizeOf(context).width < 365 ? 58 : 90, height: 76,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(5),
@@ -467,7 +472,7 @@ class _Volume extends StatelessWidget {
                     semanticsLabel: tr('Tappe esplorate, {fatte} di {accese}', {'fatte': fatte, 'accese': accese.length}),
                   )),
             ]))),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 6),
+          if (onTap != null) Padding(padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Icon(Icons.chevron_right, color: tinta)),
         ]))),
       ),

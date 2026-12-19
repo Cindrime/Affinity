@@ -37,8 +37,8 @@ class _ArenaDuello extends StatelessWidget {
                 Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                   Expanded(child: _Duellante(emblema: Emblema.scudo, nome: tr('TU'), colore: kOroChiaro)),
                   TweenAnimationBuilder<double>(
-                    tween: Tween(begin: MediaQuery.disableAnimationsOf(context) ? 1.0 : .5, end: 1),
-                    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 900),
+                    tween: Tween(begin: movimentoRidotto(context) ? 1.0 : .5, end: 1),
+                    duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 900),
                     builder: (_, v, child) => Transform.scale(scale: v, child: child),
                     child: Container(
                       width: 58,

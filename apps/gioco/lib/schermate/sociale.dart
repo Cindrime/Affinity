@@ -1,3 +1,5 @@
+import '../widget/scheletro.dart';
+import '../widget/stato_vuoto.dart';
 import 'ripresa_lettura.dart';
 import '../servizi/account.dart' show frasiProfilo;
 import 'benvenuto.dart' show InvitoAccount;
@@ -103,7 +105,8 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
 
   Widget _dato(String v, String t) => Expanded(
         child: Column(children: [
-          Text(v, style: serif(21, color: kOro)),
+          FittedBox(fit: BoxFit.scaleDown, child: Text(v, style: serif(21, color: kOroChiaro))),
+          const SizedBox(height: 3),
           ParoleIntere(t, stile: const TextStyle(color: kSmorto, fontSize: 11.5)),
         ]),
       );
@@ -118,10 +121,9 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
             Intestazione(gioco: widget.gioco, titolo: '@${d?['nick'] ?? widget.nick}'),
             Expanded(
               child: d == null
-                  ? Center(
-                      child: _errore != null
-                          ? ErroreCaricamento(_errore!, riprova: _carica)
-                          : CircularProgressIndicator(color: kOro, semanticsLabel: '@${widget.nick}'))
+                  ? (_errore != null
+                      ? ErrorePagina(_errore!, riprova: _carica)
+                      : Scheletro(descrizione: '@${widget.nick}'))
                   : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
                       Center(
                         child: AvatarCornice(
@@ -130,7 +132,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                             dimensione: 110),
                       ),
                       const SizedBox(height: 8),
-                      Center(child: Text('@${d['nick']}', style: serif(26))),
+                      Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text('@${d['nick']}', style: serif(26)))),
                       if (_stato != null) Text(_stato!, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
                       if ((d['titolo'] ?? '').toString().isNotEmpty)
                         Center(child: Text(d['titolo'].toString(), style: const TextStyle(color: kOroChiaro, fontStyle: FontStyle.italic))),
@@ -142,8 +144,8 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Image.asset(kImgEmblema((d['gradoIndice'] as num? ?? 0).toInt()), height: 34),
                         const SizedBox(width: 6),
-                        Text(Progressi.gradi[(d['gradoIndice'] as num? ?? 0).toInt().clamp(0, Progressi.gradi.length - 1)].$2,
-                            style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
+                        Flexible(child: Text(Progressi.gradi[(d['gradoIndice'] as num? ?? 0).toInt().clamp(0, Progressi.gradi.length - 1)].$2,
+                            style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700))),
                       ]),
                       if ((d['club'] ?? '').toString().isNotEmpty)
                         Center(child: Text(tr('🛡 Club «{club}»', {'club': d['club']}), style: const TextStyle(color: kCiano))),
@@ -225,22 +227,23 @@ class _SchermataAttivitaState extends State<SchermataAttivita> with RipresaLettu
                 child: !widget.gioco.account.registrato
                     ? InvitoAccount(widget.gioco, tr('Accedi per seguire le attività dei tuoi amici.'))
                     : _l == null
-                    ? Center(child: CircularProgressIndicator(color: kOro, semanticsLabel: tr('Cosa fanno gli amici')))
+                    ? Scheletro(descrizione: tr('Cosa fanno gli amici'))
                     : RefreshIndicator(
                         color: kOro,
+                        backgroundColor: kInchiostro,
                         onRefresh: _carica,
                         child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 6, 16, 20), children: [
                           if (_errore != null) ErroreCaricamento(_errore!, riprova: _carica),
                           if (_l!.isEmpty && _errore == null) ...[
-                            Text(tr('Ancora niente: quando i tuoi amici trovano parole, vincono duelli o entrano in un club, lo vedi qui.'),
-                                style: TextStyle(color: kSmorto)),
+                            Text(tr('Trascina verso il basso per aggiornare.'), textAlign: TextAlign.center, style: const TextStyle(color: kTesto)),
                             const SizedBox(height: 12),
-                            Text(tr('Trascina verso il basso per aggiornare.'), style: const TextStyle(color: kTesto)),
+                            StatoVuoto.informativo(arte: 'lanterne',
+                              frase: tr('Ancora niente: quando i tuoi amici trovano parole, vincono duelli o entrano in un club, lo vedi qui.')),
                           ],
                           for (final x in _l!)
                             ListTile(
                               contentPadding: EdgeInsets.zero,
-                              leading: const Icon(Icons.bolt, color: kOro),
+                              leading: const IconaAffinity(Icons.bolt_rounded, lato: 32),
                               title: Text.rich(TextSpan(children: [
                                 TextSpan(text: '@${x['nick']} ', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
                                 TextSpan(text: x['testo'].toString(), style: const TextStyle(color: kTesto)),

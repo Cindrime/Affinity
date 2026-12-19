@@ -326,10 +326,16 @@ class _SchermataAmiciState extends State<SchermataAmici> {
                   Expanded(child: InvitoAccount(g, tr('Accedi per aggiungere amici, invitarli e sfidarli.')))
                 else ...[
                   TabBar(
-                    indicatorColor: kOro,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicatorPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 3),
+                    indicator: BoxDecoration(
+                      color: kOro.withValues(alpha: .12),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: kOro.withValues(alpha: .52)),
+                    ),
                     labelColor: kOroChiaro,
                     unselectedLabelColor: kSmorto,
-                    dividerColor: Color(0x45D5AF6A),
+                    dividerColor: Colors.transparent,
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
                     tabs: [Tab(text: tr('Amici')), Tab(text: tr('Sfide')), Tab(text: tr('Invita'))],
@@ -399,7 +405,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
   Widget _schedaAmici() {
     if (_amici == null) {
       return _erroreAmici != null
-          ? ErroreCaricamento(_erroreAmici!, riprova: _aggiorna)
+          ? ErrorePagina(_erroreAmici!, riprova: _aggiorna)
           : const Scheletro();
     }
     final l = _amici!['amici'] as List? ?? const [];
@@ -475,6 +481,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
     ];
     return RefreshIndicator(
       color: kOro,
+      backgroundColor: kInchiostro,
       onRefresh: _aggiorna,
       child: ListView.builder(
         padding: const EdgeInsets.all(14),
@@ -486,9 +493,9 @@ class _SchermataAmiciState extends State<SchermataAmici> {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
             decoration: BoxDecoration(
-              color: const Color(0xFF1B1738),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFF3F3578)),
+              gradient: const LinearGradient(colors: [Color(0xFF202C48), Color(0xFF12142D)]),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: kBordoTasto),
             ),
             child: Row(children: [
               Expanded(
@@ -530,11 +537,13 @@ class _SchermataAmiciState extends State<SchermataAmici> {
 
   Widget _schedaSfide() {
     final l = [for (final x in _sfide?['sfide'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
-    if (_erroreSfide != null) return ErroreCaricamento(_erroreSfide!, riprova: _aggiorna);
+    if (_erroreSfide != null) return ErrorePagina(_erroreSfide!, riprova: _aggiorna);
     if (_sfide == null) return const Scheletro();
     if (l.isEmpty) {
-      return Center(
-          child: Text(tr('Nessuna sfida. Sfida un amico dalla scheda Amici!'), style: TextStyle(color: kSmorto), textAlign: TextAlign.center));
+      return Center(child: SingleChildScrollView(
+        primary: false,
+        child: StatoVuoto.informativo(arte: 'anfiteatro', frase: tr('Nessuna sfida. Sfida un amico dalla scheda Amici!')),
+      ));
     }
     String riga(Map? e, bool filo) => e == null
         ? tr('deve ancora giocare')
@@ -547,6 +556,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
                     : tr('non trovata');
     return RefreshIndicator(
       color: kOro,
+      backgroundColor: kInchiostro,
       onRefresh: _aggiorna,
       child: ListView(padding: const EdgeInsets.all(14), children: [
         for (final s in l)
@@ -604,7 +614,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
   }
 
   Widget _schedaInviti() {
-    if (_erroreInviti != null) return ErroreCaricamento(_erroreInviti!, riprova: _aggiorna);
+    if (_erroreInviti != null) return ErrorePagina(_erroreInviti!, riprova: _aggiorna);
     if (_inviti == null) return const Scheletro();
     final l = [for (final x in _inviti?['invitati'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     return ListView(padding: const EdgeInsets.all(14), children: [
@@ -617,7 +627,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
       const SizedBox(height: 14),
       for (final x in l)
         ListTile(
-          tileColor: const Color(0xFF1B1738),
+          tileColor: kPannello,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           leading: Icon(x['premiato'] == true ? Icons.check_circle : Icons.hourglass_top,
               color: x['premiato'] == true ? const Color(0xFF7BE0A0) : kSmorto),

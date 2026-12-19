@@ -565,11 +565,7 @@ class _CartaTrofeo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1B1738),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: vinto ? kBordoOro : const Color(0xFF2E2860)),
-        ),
+        decoration: tecaPremio(vinto, kOro),
         child: Column(children: [
           Expanded(
             child: Opacity(
@@ -601,15 +597,11 @@ class _Medaglia extends StatelessWidget {
     final presa = trovate >= soglia;
     return Container(
       padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1B1738),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: presa ? kBordoOro : const Color(0xFF2E2860)),
-      ),
+      decoration: tecaPremio(presa, kOro),
       child: Column(children: [
         Expanded(
           child: Opacity(
-            opacity: presa ? 1 : .28,
+            opacity: presa ? 1 : .48,
             child: ColorFiltered(
               colorFilter: presa
                   ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
@@ -619,7 +611,7 @@ class _Medaglia extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: presa ? kTesto : kSmorto, fontSize: 11.5)),
+        Text(nome, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(color: presa ? kTesto : kSmorto, fontSize: 11.5)),
         Text(presa ? tr('ottenuta') : '$trovate/$soglia', style: TextStyle(color: presa ? kOro : const Color(0xFFA39DC6), fontSize: 11)),
       ]),
     );
@@ -634,11 +626,7 @@ class _CartaPersonaggio extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 96,
         padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1B1738),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: sbloccato ? kBordoOro : const Color(0xFF2E2860)),
-        ),
+        decoration: tecaPremio(sbloccato, kOro),
         child: Column(children: [
           Expanded(
             child: Stack(alignment: Alignment.center, children: [

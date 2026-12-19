@@ -204,20 +204,12 @@ class _AvatarCorniceState extends State<AvatarCornice> {
     if (v != null) return RitrattoVivo(id: v, cerchio: lato);
     return Image.asset(Ritratto.per(widget.ritratto).immagine, fit: BoxFit.cover);
   }
-  bool get _muove => _c.immagine == null && _c.animata || _c.decoro == Decoro.scintille || _c.decoro == Decoro.orbita;
-
-  @override
-  void initState() {
-    super.initState();
-    if (_muove) _a.repeat();
-  }
-
-  @override
-  void didUpdateWidget(covariant AvatarCornice old) {
-    super.didUpdateWidget(old);
-    if (_muove && !_a.isAnimating) _a.repeat();
-    if (!_muove && _a.isAnimating) _a.stop();
-  }
+  // Le cornici ferme non devono registrarsi al ritmo di ogni fotogramma.
+  bool _muove(BuildContext context, Cornice c) =>
+      (c.animata || c.decoro == Decoro.scintille || c.decoro == Decoro.orbita) &&
+      TickerMode.of(context) &&
+      !(MediaQuery.maybeDisableAnimationsOf(context) ?? false) &&
+      !(MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
 
   @override
   void dispose() {
@@ -251,13 +243,14 @@ class _AvatarCorniceState extends State<AvatarCornice> {
     }
     final spessore = switch (c.rarita) { 'Leggendaria' => .085, 'Epica' => .075, 'Rara' => .065, _ => .055 };
     final dentro = d * (1 - 2 * spessore) - d * .025;
+    final movimento = _muove(context, c) ? _a : kAlwaysDismissedAnimation;
     return SizedBox(
       width: d,
       height: d,
       child: AnimatedBuilder(
-        animation: TickerMode.of(context) ? _a : kAlwaysDismissedAnimation,
-        builder: (_, figlio) => CustomPaint(
-          painter: _PittoreCornice(c, _a.value, spessore),
+        animation: movimento,
+        builder: (context, figlio) => CustomPaint(
+          painter: _PittoreCornice(c, movimento.value, spessore),
           child: figlio,
         ),
         child: Center(

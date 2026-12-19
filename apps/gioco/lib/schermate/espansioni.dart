@@ -1,3 +1,5 @@
+import '../widget/stato_vuoto.dart';
+import '../widget/movimento.dart' show movimentoRidotto;
 import 'avventura.dart' show SchermataAvventura;
 import 'detective.dart';
 import 'benvenuto.dart' show InvitoAccount, rottaBenvenuto;
@@ -260,7 +262,7 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
       _avvisa(tr('Contenuti non ancora scaricati. Riprova quando sei online.'));
       return;
     }
-    final riduci = MediaQuery.disableAnimationsOf(context);
+    final riduci = movimentoRidotto(context);
     await Navigator.of(context).push(PageRouteBuilder<void>(
       transitionDuration: riduci ? Duration.zero : const Duration(milliseconds: 460),
       reverseTransitionDuration: riduci ? Duration.zero : const Duration(milliseconds: 220),
@@ -301,7 +303,7 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
                       _Frontespizio(taglia, altezza: 64),
                       const SizedBox(height: 4),
                       Text(switch (taglia) { 'piccolo' => tr('piccolo'), 'medio' => tr('medio'), _ => tr('grande') },
-                        maxLines: 1, style: const TextStyle(color: kOroChiaro, fontSize: 13)),
+                        textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontSize: 13)),
                     ]))),
               ]),
               const SizedBox(height: 12),

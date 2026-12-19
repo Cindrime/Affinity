@@ -1,3 +1,4 @@
+import '../widget/modalita/campo_parola.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
 import '../tema.dart';
 import '../widget/tastiera.dart';
+import '../widget/stato_vuoto.dart';
 import 'partita.dart';
 import 'avventura.dart' show SchermataSvela;
 import 'filo.dart';
@@ -36,6 +38,13 @@ Future<bool> _salvaRecord(Gioco g, String gioco, int punti) async {
 
 /// Monete di una partita a un minigioco: un decimo dei punti (al massimo 60), doppie se è il minigioco del giorno.
 int moneteMinigioco(String gioco, int punti) => math.min(60, punti ~/ 10) * MinigiocoDelGiorno.moltiplicatore(gioco);
+
+Widget _catalogoVuoto(Gioco gioco, String titolo, String arte) => Scaffold(
+  body: Cosmo(scena: 'lanterne', child: SafeArea(child: ListView(children: [
+    Intestazione(gioco: gioco, titolo: titolo),
+    StatoVuoto.informativo(arte: arte, frase: tr('Catalogo non disponibile.')),
+  ]))),
+);
 
 class _Fine extends StatelessWidget {
   final String titolo, testo;
@@ -83,18 +92,7 @@ class _ScriviState extends State<_Scrivi> {
   String _t = '';
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          constraints: const BoxConstraints(minHeight: 50),
-          width: double.infinity,
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-              color: const Color(0xFF110E26), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF8A7049))),
-          child: _t.isEmpty
-              ? Text(widget.suggerimento, style: const TextStyle(color: Color(0xFFBCB7D6), fontSize: 18))
-              : SingleChildScrollView(scrollDirection: Axis.horizontal, reverse: true,
-                  child: Text(_t, style: const TextStyle(color: kTesto, fontSize: 18))),
-        ),
+        CampoParola(parola: _t, invito: widget.suggerimento),
         const SizedBox(height: 8),
         Tastiera(
           onLettera: (l) => setState(() {
@@ -133,6 +131,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
   String? _msg;
   bool _fine = false, _record = false;
 
+  bool _disponibile = true;
   Gioco get g => widget.gioco;
 
   @override
@@ -165,6 +164,10 @@ class _SchermataCatenaState extends State<SchermataCatena> {
 
   void _nuova() {
     final p = _parole(g);
+    if (p.isEmpty) {
+      _disponibile = false;
+      return;
+    }
     final libere = [for (final x in p) x.$1]..shuffle(_rnd);
     _catena = [(_delGiorno
         ? parolaDelGiorno(p, DateTime.now(), buona: (w) => _buonaPartenza(p, w))
@@ -221,7 +224,9 @@ class _SchermataCatenaState extends State<SchermataCatena> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => !_disponibile
+      ? _catalogoVuoto(g, tr('Catena'), 'carta_catena')
+      : Scaffold(
         body: Cosmo(scena: 'lanterne', 
           child: SafeArea(
             child: _fine
@@ -248,9 +253,8 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                     Intestazione(gioco: g, titolo: _delGiorno ? tr('Catena del giorno') : tr('Catena')),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(children: [
+                      child: SizedBox(width: double.infinity, child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8, children: [
                         Text('⏱ $_resta s', style: TextStyle(color: _resta <= 10 ? const Color(0xFFFF7A7A) : kOroChiaro, fontWeight: FontWeight.w800, fontSize: 18)),
-                        const Spacer(),
                         Text(
                           trN(_punti, '{n} punto', '{n} punti'),
                           style: const TextStyle(
@@ -260,7 +264,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                             color: kOro,
                           ),
                         ),
-                      ]),
+                      ])),
                     ),
                     Padding(
                       padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
@@ -275,9 +279,12 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                             padding: const EdgeInsets.symmetric(vertical: 3),
                             child: Row(children: [
                               Text(i == 0 ? '◆ ' : '↳ ', style: const TextStyle(color: kOro)),
-                              Text(x.$1, style: TextStyle(color: i == _catena.length - 1 ? kOroTitolo : kTesto, fontSize: i == _catena.length - 1 ? 22 : 16)),
-                              const Spacer(),
-                              if (i > 0) Text(_pct(x.$2), style: const TextStyle(color: kSmorto)),
+                              Expanded(child: Text(x.$1, style: TextStyle(
+                                color: i == _catena.length - 1 ? kOroTitolo : kTesto,
+                                fontWeight: i == _catena.length - 1 ? FontWeight.w700 : FontWeight.w500,
+                                fontSize: i == _catena.length - 1 ? 22 : 16))),
+                              const SizedBox(width: 8),
+                              if (i > 0) Text(_pct(x.$2), style: TextStyle(color: i == _catena.length - 1 ? kCiano : kSmorto)),
                             ]),
                           ),
                       ]),
@@ -380,8 +387,10 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
   Widget build(BuildContext context) => !_pronto
       ? Scaffold(body: Cosmo(scena: 'lanterne', child: SafeArea(child: Column(children: [
           Intestazione(gioco: g, titolo: tr('Intruso')),
-          Expanded(child: Center(child: Padding(padding: const EdgeInsets.all(24),
-            child: Text(tr('Intruso non è ancora pronto in questa lingua. Riprova tra poco.'), textAlign: TextAlign.center, style: const TextStyle(color: kTesto))))),
+          Expanded(child: ListView(padding: const EdgeInsets.all(16), children: [
+            StatoVuoto.informativo(arte: 'carta_intruso',
+              frase: tr('Intruso non è ancora pronto in questa lingua. Riprova tra poco.')),
+          ])),
         ]))))
       : Scaffold(
         body: Cosmo(scena: 'lanterne', 
@@ -400,13 +409,14 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                         }))
                 : Column(children: [
                     Intestazione(gioco: g, titolo: tr('Intruso')),
-                    Text(tr('Manche {manche} di 10 · {punti} punti', {'manche': _manche + 1, 'punti': _punti}), style: const TextStyle(color: kOroChiaro)),
+                    Expanded(child: ListView(key: ValueKey(_manche), padding: const EdgeInsets.fromLTRB(18, 8, 18, 16), children: [
+                    Text(tr('Manche {manche} di 10 · {punti} punti', {'manche': _manche + 1, 'punti': _punti}), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
-                    Text(tr('Quale parola non c\'entra con le altre?'), style: TextStyle(color: kSmorto)),
+                    Text(tr('Quale parola non c\'entra con le altre?'), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
                     const SizedBox(height: 16),
                     for (final w in _scelte)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
+                        padding: const EdgeInsets.only(bottom: 10),
                         child: Material(
                           color: _scelta == null
                               ? const Color(0xFF1B1738)
@@ -418,12 +428,23 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: kBordoOro)),
                           child: InkWell(
                             borderRadius: BorderRadius.circular(16),
-                            onTap: () => _scegli(w),
-                            child: SizedBox(height: 58, child: Center(child: Text(w, style: serif(21, color: kOroTitolo)))),
+                            onTap: _scelta == null ? () => _scegli(w) : null,
+                            child: Container(
+                              constraints: const BoxConstraints(minHeight: 58),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              child: Row(children: [
+                                const SizedBox(width: 24),
+                                Expanded(child: Text(w, textAlign: TextAlign.center, style: serif(21, color: kOroTitolo))),
+                                SizedBox(width: 24, child: _scelta == null ? null
+                                    : w == _intruso ? const Icon(Icons.check_circle_rounded, color: Color(0xFFA8FFCA))
+                                    : w == _scelta ? const Icon(Icons.cancel_rounded, color: Color(0xFFFFB9AA)) : null),
+                              ]),
+                            ),
                           ),
                         ),
                       ),
-                    if (_scelta != null) Text(tr('Le altre erano di «{tema}»', {'tema': nomeCategoria(_tema)}), style: const TextStyle(color: kCiano)),
+                    if (_scelta != null) Text(tr('Le altre erano di «{tema}»', {'tema': nomeCategoria(_tema)}), textAlign: TextAlign.center, style: const TextStyle(color: kCiano)),
+                    ])),
                   ]),
           ),
         ),
@@ -447,6 +468,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
   String? _msg, _aehtra;
   double _migliore = 0;
   bool _fine = false, _record = false, _chiusa = false;
+  bool _disponibile = true;
   Gioco get g => widget.gioco;
 
   @override
@@ -482,15 +504,28 @@ class _SchermataPonteState extends State<SchermataPonte> {
 
   void _prossima() {
     final p = _parole(g);
+    if (p.length < 2) {
+      _disponibile = false;
+      return;
+    }
     final c = _coppiaConPonte(p);
     if (c != null) {
       _a = c.$1;
       _b = c.$2;
     } else {
-      do {
-        _a = p[_rnd.nextInt(p.length)].$1;
-        _b = p[_rnd.nextInt(p.length)].$1;
-      } while (_a == _b || _sim(g, _a, _b) > 40);
+      // Una lingua con poche parole può non offrire alcuna coppia valida.
+      // Evita di cercarla all'infinito senza modificare la soglia del gioco.
+      final ordine = [for (final x in p) x.$1]..shuffle(_rnd);
+      _disponibile = false;
+      for (final a in ordine) {
+        final b = ordine.where((w) => w != a && _sim(g, a, w) <= 40).firstOrNull;
+        if (b == null) continue;
+        _a = a;
+        _b = b;
+        _disponibile = true;
+        break;
+      }
+      if (!_disponibile) return;
     }
     _usate..add(_a)..add(_b);
     _tentativi = 0;
@@ -537,7 +572,9 @@ class _SchermataPonteState extends State<SchermataPonte> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => !_disponibile
+      ? _catalogoVuoto(g, tr('Ponte'), 'carta_ponte')
+      : Scaffold(
         body: Cosmo(scena: 'lanterne', 
           child: SafeArea(
             child: _fine
@@ -554,22 +591,20 @@ class _SchermataPonteState extends State<SchermataPonte> {
                         }))
                 : Column(children: [
                     Intestazione(gioco: g, titolo: tr('Ponte')),
+                    Expanded(child: ListView(key: ValueKey(_manche), padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), children: [
                     Text(tr('Ponte {manche} di 5 · {punti} punti · tentativo {tentativi}/3', {'manche': _manche + 1, 'punti': _punti, 'tentativi': math.min(3, _tentativi + 1)}),
-                        style: const TextStyle(color: kOroChiaro)),
+                        textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
                     const SizedBox(height: 18),
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text(_a, style: serif(24, color: kOroTitolo)),
+                      Flexible(child: Text(_a, textAlign: TextAlign.center, style: serif(24, color: kOroTitolo))),
                       const Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('⟷', style: TextStyle(color: kOro, fontSize: 26))),
-                      Text(_b, style: serif(24, color: kOroTitolo)),
+                      Flexible(child: Text(_b, textAlign: TextAlign.center, style: serif(24, color: kOroTitolo))),
                     ]),
                     const SizedBox(height: 8),
                     Text(tr('Trova una parola vicina a tutte e due: vale la più bassa delle due percentuali.'),
                         textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 13)),
                     const SizedBox(height: 14),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 18),
-                        child: Column(children: [
+                    Column(children: [
                           if (_msg != null) TestoAnnunciato(_msg!, textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
                           const SizedBox(height: 8),
                           if (_migliore > 0) Text(tr('Il tuo ponte migliore: {migliore}', {'migliore': _pct(_migliore)}), style: const TextStyle(color: kOro)),
@@ -580,11 +615,11 @@ class _SchermataPonteState extends State<SchermataPonte> {
                                 style: TextStyle(color: _migliore >= _ponteAehtra ? const Color(0xFF7BE0A0) : kSmorto, fontSize: 13)),
                           ],
                         ]),
-                      ),
-                    ),
+                    ])),
                     if (!_chiusa && _tentativi > 0)
                       TextButton(onPressed: _chiudi, child: Text(tr('Mi basta questo ponte'), style: TextStyle(color: kOroChiaro))),
-                    Padding(padding: const EdgeInsets.fromLTRB(10, 0, 10, 8), child: _Scrivi(suggerimento: tr('La parola ponte…'), onInvio: _invia)),
+                    if (!_chiusa)
+                      Padding(padding: const EdgeInsets.fromLTRB(10, 0, 10, 8), child: _Scrivi(suggerimento: tr('La parola ponte…'), onInvio: _invia)),
                   ]),
           ),
         ),
@@ -608,6 +643,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
   late List<String> _parole5, _giusto;
   late Map<String, double> _vic;
   bool _controllato = false, _fine = false, _record = false;
+  bool _disponibile = true;
   Gioco get g => widget.gioco;
 
   @override
@@ -622,6 +658,10 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
 
   void _prossima() {
     final p = _parole(g);
+    if (p.map((x) => x.$1).toSet().length < 6) {
+      _disponibile = false;
+      return;
+    }
     for (var tent = 0; tent < 30; tent++) {
       _centro = p[_rnd.nextInt(p.length)].$1;
       // 5 parole a distanze ben diverse: una vicina, alcune medie, una lontana
@@ -681,7 +721,9 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => !_disponibile
+      ? _catalogoVuoto(g, tr('Ordina'), 'carta_ordina')
+      : Scaffold(
         body: Cosmo(scena: 'lanterne', 
           child: SafeArea(
             child: _fine
@@ -700,8 +742,8 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                     Intestazione(gioco: g, titolo: tr('Ordina')),
                     Text(tr('Manche {manche} di 5 · {punti} punti', {'manche': _manche + 1, 'punti': _punti}), style: const TextStyle(color: kOroChiaro)),
                     const SizedBox(height: 10),
-                    Text(_centro.toUpperCase(), style: serif(30)),
-                    Text(MediaQuery.accessibleNavigationOf(context) ? tr('Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.') : tr('Trascina: dalla più vicina (in alto) alla più lontana.'), style: TextStyle(color: kSmorto, fontSize: 13)),
+                    Semantics(header: true, child: Text(_centro.toUpperCase(), textAlign: TextAlign.center, style: serif(30))),
+                    Text(MediaQuery.accessibleNavigationOf(context) ? tr('Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.') : tr('Trascina: dalla più vicina (in alto) alla più lontana.'), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13)),
                     const SizedBox(height: 10),
                     Expanded(
                       child: ReorderableListView(
@@ -716,8 +758,8 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                             Container(
                               key: ValueKey(w),
                               margin: const EdgeInsets.only(bottom: 8),
-                              height: 56,
-                              padding: const EdgeInsets.symmetric(horizontal: 14),
+                              constraints: const BoxConstraints(minHeight: 56),
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(14),
                                 color: !_controllato
@@ -731,7 +773,10 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                                 Text('${i + 1}.', style: const TextStyle(color: kOro, fontWeight: FontWeight.w800)),
                                 const SizedBox(width: 10),
                                 Expanded(child: Text(w, style: const TextStyle(color: kTesto, fontSize: 18))),
-                                if (_controllato) Text(_pct(_vic[w]!), style: const TextStyle(color: kOroChiaro)),
+                                if (_controllato) ...[
+                                  const SizedBox(width: 6),
+                                  Text(_pct(_vic[w]!), style: const TextStyle(color: kOroChiaro)),
+                                ],
                                 if (!_controllato) const Icon(Icons.drag_handle, color: kSmorto),
                               ]),
                             ),
@@ -936,7 +981,7 @@ class _AmiciCatena extends StatelessWidget {
             for (final (i, x) in righe.take(8).indexed)
               Row(children: [
                 SizedBox(width: 24, child: Text('${i + 1}.', style: const TextStyle(color: kSmorto))),
-                Expanded(child: Text(x['io'] == true ? 'Tu' : '@${x['nick']}', style: TextStyle(color: x['io'] == true ? kOroChiaro : kTesto))),
+                Expanded(child: Text(x['io'] == true ? tr('Tu') : '@${x['nick']}', style: TextStyle(color: x['io'] == true ? kOroChiaro : kTesto))),
                 Text('${x['record']}', style: const TextStyle(color: kTesto)),
               ]),
           ]),

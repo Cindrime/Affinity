@@ -367,9 +367,12 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         margin: const EdgeInsets.symmetric(vertical: 5),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF1B1738),
+          gradient: LinearGradient(colors: [
+            Color.alphaBlend(colori.first.withValues(alpha: .18), kPannello),
+            kInchiostro,
+          ]),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF3F3578)),
+          border: Border.all(color: kBordoTasto),
         ),
         child: Row(children: [
           if (immagine != null && GraficaNuova.c(immagine))
@@ -395,14 +398,14 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
             child: GestureDetector(
               onTap: onTap,
               child: Container(
-                constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+                constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  color: const Color(0xFF2A2260),
-                  border: Border.all(color: const Color(0xFF4E4392)),
+                  color: kPannello,
+                  border: Border.all(color: kBordoOro),
                 ),
-                child: Monete(prezzo, dimensione: 14),
+                child: Center(widthFactor: 1, child: Monete(prezzo, dimensione: 14)),
               ),
             ),
           ),

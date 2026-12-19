@@ -91,9 +91,9 @@ class _SchermataDiarioState extends State<SchermataDiario> {
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'atlante', child: Row(children: [
                 IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Text(tr('Il diario di Surrexi'), style: serif(24))),
+                Expanded(child: Semantics(header: true, child: Text(tr('Il diario di Surrexi'), style: serif(24)))),
               ])),
-              Center(child: Image.asset(kImgPersonaggio('aehtra', 'posa2'), height: 150)),
+              Center(child: Image.asset(kImgPersonaggio('aehtra', 'posa2'), height: 150, excludeFromSemantics: true)),
               const SizedBox(height: 8),
               if (_pagine == null)
                 Padding(
@@ -103,19 +103,21 @@ class _SchermataDiarioState extends State<SchermataDiario> {
                       : const Center(child: CircularProgressIndicator(color: kOro)),
                 )
               else if (_pagine!.isEmpty) ...[
-                Text(tr('Nessuna pagina per ora.'), textAlign: TextAlign.center, style: serif(19)),
-                Padding(
-                  padding: EdgeInsets.all(30),
-                  child: Text(tr('Il diario di Surrexi raccoglie una pagina per ogni settimana di gioco.'),
-                      textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
-                ),
+                Pannello(opaco: true, raggio: 20, child: Column(children: [
+                  Semantics(header: true, child: Text(tr('Nessuna pagina per ora.'),
+                    textAlign: TextAlign.center, style: serif(21))),
+                  const SizedBox(height: 10),
+                  Text(tr('Il diario di Surrexi raccoglie una pagina per ogni settimana di gioco.'),
+                      textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, height: 1.45)),
+                ])),
               ],
               for (final p in _pagine ?? const <Map<String, dynamic>>[])
                 Pannello(
+                  opaco: true, raggio: 20,
                   margin: const EdgeInsets.only(bottom: 12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     if (_data(p['quando']?.toString()) case final data when data.isNotEmpty)
-                      Text(data.toUpperCase(), style: const TextStyle(color: kSmorto, fontSize: 12, letterSpacing: 2)),
+                      Text(data.toUpperCase(), style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 12, letterSpacing: 1.2)),
                     if (_altraLingua(p) case final nome?)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
@@ -123,10 +125,10 @@ class _SchermataDiarioState extends State<SchermataDiario> {
                       ),
                     if ('${p['titolo'] ?? ''}'.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      Text(testoDellaGuida(p['titolo'].toString()), style: serif(19)),
+                      Semantics(header: true, child: Text(testoDellaGuida(p['titolo'].toString()), style: serif(21))),
                     ],
                     const SizedBox(height: 8),
-                    Text(testoDellaGuida(p['testo'].toString()), style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.5, fontStyle: FontStyle.italic)),
+                    Text(testoDellaGuida(p['testo'].toString()), style: const TextStyle(color: kTesto, fontSize: 16, height: 1.5)),
                   ]),
                 ),
             ]),

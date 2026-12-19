@@ -115,7 +115,7 @@ class _Griglia extends StatelessWidget {
   );
 }
 
-BoxDecoration _teca(bool vinto, Color accento) => BoxDecoration(
+BoxDecoration tecaPremio(bool vinto, Color accento) => BoxDecoration(
   borderRadius: BorderRadius.circular(16),
   gradient: RadialGradient(
     center: const Alignment(0, -.38),
@@ -182,7 +182,7 @@ class _TesseraNuova extends StatelessWidget {
         ),
         child: Container(
           padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-          decoration: _teca(vinto, kOro),
+          decoration: tecaPremio(vinto, kOro),
           child: Column(children: [
             Expanded(
               child: Stack(alignment: Alignment.center, children: [
@@ -236,7 +236,7 @@ class _Tessera extends StatelessWidget {
         onTap: () => mostraPremio(context, p, x),
         child: Container(
           padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-          decoration: _teca(vinto, x.colore),
+          decoration: tecaPremio(vinto, x.colore),
           child: Column(children: [
             Expanded(
               child: Stack(alignment: Alignment.center, children: [

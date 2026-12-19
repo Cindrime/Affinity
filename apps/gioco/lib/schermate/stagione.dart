@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../servizi/grafica_nuova.dart';
 import '../widget/icona_ricompensa.dart';
+import '../widget/scheletro.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
 import '../servizi/stagioni.dart';
@@ -128,6 +129,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
             ClipRRect(
               borderRadius: BorderRadius.circular(99),
               child: LinearProgressIndicator(
+                semanticsLabel: tr('Pass di stagione'),
                 value: liv >= 20 ? 1 : (pr.stagionePS % Stagioni.puntiPerLivello) / Stagioni.puntiPerLivello,
                 minHeight: 8,
                 color: colore,
@@ -280,7 +282,7 @@ class _ArchivioState extends State<SchermataArchivio> {
               Expanded(child: ParoleIntere(tr('Archivio delle stagioni'), righe: 2, allineamento: TextAlign.start, stile: serif(22))),
             ]));
               if (i == fine) {
-                if (_attesa) return const Center(child: CircularProgressIndicator(color: kOro));
+                if (_attesa) return const Scheletro.inLinea(righe: 2);
                 if (_errore) return ErroreCaricamento(tr('Errore del server.'), riprova: _carica);
                 if (_ancora) return TextButton(onPressed: _carica, child: Text(tr('Avanti')));
                 if (fine == 1) {

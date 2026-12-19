@@ -58,7 +58,20 @@ class _TorneoSeraleState extends State<TorneoSerale> {
     }
   }
 
+  bool _inPartita = false;
+
   Future<void> _gioca(int i, Enigma e) async {
+    if (_inPartita || ModalRoute.isCurrentOf(context) == false) return;
+    setState(() => _inPartita = true);
+    try {
+      await _partita(i, e);
+    } finally {
+      if (mounted) setState(() => _inPartita = false);
+    }
+  }
+
+  Future<void> _partita(int i, Enigma e) async {
+    final account = g.account;
     final sera = _d!['sera'].toString();
     Partita? fatta;
     await Navigator.of(context).push(MaterialPageRoute(
@@ -72,7 +85,7 @@ class _TorneoSeraleState extends State<TorneoSerale> {
     ));
     final p = fatta;
     if (p != null) {
-      final (j, errore) = await g.account.acc('serale-esito', {
+      final (j, errore) = await account.acc('serale-esito', {
         'sera': sera, 'enigma': e.id, if (p.risolta) 'parola': p.tentativi.last.parola,
         'indice': i, 'risolta': p.risolta, 'indizi': p.indiziUsati, 'secondi': p.durata.inSeconds,
       });
@@ -99,7 +112,7 @@ class _TorneoSeraleState extends State<TorneoSerale> {
     }
 
     return Material(type: MaterialType.transparency, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(tr('Torneo serale'), style: serif(21, color: kOroTitolo)),
+      Semantics(header: true, child: Text(tr('Torneo serale'), style: serif(21, color: kOroTitolo))),
       const SizedBox(height: 8),
       Pannello(
         child: Column(children: [
@@ -123,7 +136,7 @@ class _TorneoSeraleState extends State<TorneoSerale> {
           ),
         ]),
       ),
-      if (_attesa) Text(tr('Caricamento…'), style: const TextStyle(color: kTesto)),
+      if (_attesa || _inPartita) Semantics(liveRegion: true, child: Text(tr('Caricamento…'), style: const TextStyle(color: kCiano))),
       if (d == null && _errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
       const SizedBox(height: 10),
       for (var i = 0; i < enigmi.length; i++)
@@ -133,22 +146,22 @@ class _TorneoSeraleState extends State<TorneoSerale> {
             color: const Color(0xFF1B1738),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: fatti.contains(i) ? kBordoOro : const Color(0xFF3F3578))),
             child: ListTile(
-              enabled: attivo && !fatti.contains(i) && enigmi[i] != null,
+              enabled: attivo && !_inPartita && !fatti.contains(i) && enigmi[i] != null,
               leading: Text('${i + 1}', style: serif(22, color: kOro)),
               title: Text(fatti.contains(i) || finito ? (enigmi[i]?.parola.toUpperCase() ?? tr('Enigma {i}', {'i': i + 1})) : tr('Enigma {i}', {'i': i + 1}),
                   style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
               subtitle: Text(fatti.contains(i) ? tr('Giocato')
                   : attivo && enigmi[i] == null ? tr('Enigma non disponibile su questo telefono: aggiorna l\'app.')
-                  : (attivo ? tr('tocca per giocare') : tr('Concluso')),
+                  : (attivo ? tr('tocca per giocare') : finito ? tr('Concluso') : stato()),
                   style: const TextStyle(color: kSmorto)),
-              trailing: Icon(fatti.contains(i) ? Icons.check_circle : Icons.play_circle_outline,
-                  color: fatti.contains(i) ? const Color(0xFF7BE0A0) : kOroChiaro),
+              trailing: Icon(fatti.contains(i) ? Icons.check_circle : attivo && enigmi[i] != null ? Icons.play_circle_outline : Icons.lock_outline_rounded,
+                  color: fatti.contains(i) ? const Color(0xFF7BE0A0) : attivo && enigmi[i] != null ? kOroChiaro : kSmorto),
               onTap: enigmi[i] == null ? null : () => _gioca(i, enigmi[i]!),
             ),
           ),
         ),
       if (lista.isNotEmpty) ...[
-        Text(finito ? tr('Classifica di stasera') : tr('Classifica in diretta'), style: serif(18)),
+        Semantics(header: true, child: Text(finito ? tr('Classifica di stasera') : tr('Classifica in diretta'), style: serif(18))),
         const SizedBox(height: 6),
         for (var k = 0; k < lista.length && k < 10; k++)
           Padding(

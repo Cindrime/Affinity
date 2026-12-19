@@ -128,6 +128,17 @@ final temaAffinity = ThemeData(
     outline: Color(0xFF9396B9), error: Color(0xFFFFAC9F),
   ),
   useMaterial3: true,
+  focusColor: const Color(0x5071E1F4),
+  hoverColor: const Color(0x1DFFE4AF),
+  highlightColor: const Color(0x21FFE4AF),
+  disabledColor: const Color(0xFF9695AC),
+  scrollbarTheme: ScrollbarThemeData(
+    radius: const Radius.circular(8),
+    thickness: const WidgetStatePropertyAll(4),
+    thumbColor: WidgetStateProperty.resolveWith((stati) =>
+      stati.contains(WidgetState.dragged) || stati.contains(WidgetState.hovered)
+          ? kOroChiaro : const Color(0x99BCB8DE)),
+  ),
   dividerTheme: const DividerThemeData(color: Color(0x668D79C8), thickness: 1),
   pageTransitionsTheme: const PageTransitionsTheme(
     builders: {
@@ -140,7 +151,12 @@ final temaAffinity = ThemeData(
     },
   ),
   textSelectionTheme: const TextSelectionThemeData(cursorColor: kCiano, selectionColor: Color(0x6671E1F4), selectionHandleColor: kCiano),
-  snackBarTheme: const SnackBarThemeData(backgroundColor: Color(0xFF202841),
+  snackBarTheme: const SnackBarThemeData(
+    backgroundColor: Color(0xFF202841), elevation: 8,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      side: BorderSide(color: Color(0x668D90B5)),
+    ),
     actionTextColor: kCiano, contentTextStyle: TextStyle(fontFamily: 'AffinitySans', color: kTesto, height: 1.35)),
   dialogTheme: DialogThemeData(
     backgroundColor: const Color(0xFF141C34), surfaceTintColor: Colors.transparent,
@@ -154,7 +170,9 @@ final temaAffinity = ThemeData(
     textStyle: const TextStyle(fontFamily: 'AffinitySans', color: kTesto, fontSize: 13)),
   bottomSheetTheme: const BottomSheetThemeData(
     backgroundColor: kPannello, surfaceTintColor: Colors.transparent,
-    dragHandleColor: kBordoOro,
+    dragHandleColor: Color(0xFFE0C999),
+    modalBarrierColor: Color(0xB2080A1B),
+    dragHandleSize: Size(40, 4),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       side: BorderSide(color: Color(0x808E846F)))),
 
@@ -179,6 +197,9 @@ final temaAffinity = ThemeData(
     foregroundColor: kOroChiaro,
     surfaceTintColor: Colors.transparent,
     elevation: 0,
+    scrolledUnderElevation: 0,
+    titleTextStyle: TextStyle(fontFamily: 'AffinitySerif', fontSize: 23,
+      fontWeight: FontWeight.w700, color: kOroTitolo),
     iconTheme: IconThemeData(color: kOroChiaro),
     actionsIconTheme: IconThemeData(color: kOroChiaro),
   ),
@@ -196,6 +217,8 @@ final temaAffinity = ThemeData(
     style: FilledButton.styleFrom(
       backgroundColor: Color(0xFFFFD98A),
       foregroundColor: Color(0xFF21132A),
+      disabledBackgroundColor: const Color(0xFF343651),
+      disabledForegroundColor: const Color(0xFFC9C6DA),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(15))),
       side: const BorderSide(color: Color(0xFFFFEEC0), width: 1),
@@ -218,7 +241,17 @@ final temaAffinity = ThemeData(
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
     fillColor: const Color(0xE50D1227),
+    floatingLabelStyle: WidgetStateTextStyle.resolveWith((stati) => TextStyle(
+      fontFamily: 'AffinitySans', fontWeight: FontWeight.w700,
+      color: stati.contains(WidgetState.error) ? const Color(0xFFFFAC9F)
+          : stati.contains(WidgetState.focused) ? kCiano : kSmorto)),
     labelStyle: const TextStyle(color: kSmorto),
+    errorMaxLines: 5,
+    errorStyle: const TextStyle(color: Color(0xFFFFBCAC), fontWeight: FontWeight.w600, height: 1.35),
+    errorBorder: OutlineInputBorder(borderRadius: _angoliComando,
+      borderSide: const BorderSide(color: Color(0xFFE38E86))),
+    focusedErrorBorder: OutlineInputBorder(borderRadius: _angoliComando,
+      borderSide: const BorderSide(color: Color(0xFFFFBCAC), width: 1.5)),
     hintStyle: const TextStyle(color: Color(0xFFB7B6CC)),
     contentPadding: const EdgeInsets.symmetric(horizontal: _spazioPannello, vertical: 12),
     border: OutlineInputBorder(borderRadius: _angoliComando, borderSide: const BorderSide(color: kBordoTasto)),

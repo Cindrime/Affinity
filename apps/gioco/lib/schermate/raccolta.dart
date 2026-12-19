@@ -1,3 +1,4 @@
+import '../widget/movimento.dart' show movimentoRidotto;
 import 'package:flutter/material.dart';
 import '../servizi/listino.dart';
 
@@ -43,7 +44,7 @@ class _SchermataRaccoltaState extends State<SchermataRaccolta> {
         TickerMode(enabled: _scheda == 2, child: SchermataParole(gioco: g)),
       ]),
       bottomNavigationBar: NavigationBar(
-        animationDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : null,
+        animationDuration: movimentoRidotto(context) ? Duration.zero : null,
         backgroundColor: const Color(0xFF14102C),
         indicatorColor: const Color(0x55E9C88D),
         selectedIndex: _scheda,

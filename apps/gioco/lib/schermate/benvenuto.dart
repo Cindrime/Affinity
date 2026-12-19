@@ -74,7 +74,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _giro?.cancel();
-    if (_sceneOk.length > 1 && !MediaQuery.disableAnimationsOf(context) && TickerMode.valuesOf(context).enabled) {
+    if (_sceneOk.length > 1 && !movimentoRidotto(context) && TickerMode.valuesOf(context).enabled) {
       _giro = Timer.periodic(const Duration(seconds: 7), _cambiaScena);
     }
   }
@@ -92,6 +92,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
 
   void _vai(_Fase f) => setState(() {
         _fase = f;
+        _vedi = false;
         _errore = null;
       });
 
@@ -408,7 +409,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           if (_erroreGoogle != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_erroreGoogle!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFF8A8A), fontSize: 13)),
+              child: Semantics(liveRegion: true, child: Text(_erroreGoogle!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFA6A6), fontSize: 14))),
             ),
         ],
         if (accesso) ...[
@@ -467,6 +468,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         controller: _password,
         textInputAction: crea ? TextInputAction.next : TextInputAction.done,
         obscureText: !_vedi,
+        enableSuggestions: false,
+        autocorrect: false,
         style: const TextStyle(color: kTesto, fontSize: 16),
         onEditingComplete: crea ? _focusInvito.requestFocus : null,
         onSubmitted: crea ? null : (_) => _invia(),
@@ -502,7 +505,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         ),
       if (_errore != null) ...[
         const SizedBox(height: 12),
-        Text(_errore!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFF9B9B), fontSize: 14)),
+        Semantics(liveRegion: true, child: Text(_errore!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFA6A6), fontSize: 14))),
       ],
       const SizedBox(height: 18),
       if (crea) AvvisoGenitori(prefs: g.prefs),
@@ -514,12 +517,12 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           padding: const EdgeInsets.only(top: 8),
           child: Wrap(alignment: WrapAlignment.center, children: [
             Text(tr('Creando l\'account accetti i '), style: TextStyle(color: kSmorto, fontSize: 12.5)),
-            GestureDetector(
+            InkWell(
               onTap: () => apriPaginaLegale('termini'),
               child: Text(tr('termini d\'uso'), style: TextStyle(color: kCiano, fontSize: 12.5, decoration: TextDecoration.underline)),
             ),
             Text(tr(' e leggi l\''), style: TextStyle(color: kSmorto, fontSize: 12.5)),
-            GestureDetector(
+            InkWell(
               onTap: () => apriPaginaLegale('privacy'),
               child: Text(tr('informativa privacy'), style: TextStyle(color: kCiano, fontSize: 12.5, decoration: TextDecoration.underline)),
             ),
@@ -548,7 +551,10 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           child: SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: MediaQuery.sizeOf(context).width < 365
+                    ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12)
+                    : const EdgeInsets.fromLTRB(22, 20, 22, 24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 440),
                   child: Column(children: [
@@ -556,14 +562,12 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
                       const Align(alignment: Alignment.centerLeft, child: BackButton()),
                     if (_fase == _Fase.scelta) ...[_logo(), const SizedBox(height: 20)] else const SizedBox(height: 8),
                     Pannello(
-                      padding: const EdgeInsets.all(20),
+                      padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 365 ? 15 : 20),
                       raggio: 22,
-                      child: movimentoRidotto(context)
-                          ? (_fase == _Fase.scelta ? _scelta() : _modulo())
-                          : AnimatedSize(
-                        duration: const Duration(milliseconds: 250),
-                        child: _fase == _Fase.scelta ? _scelta() : _modulo(),
-                      ),
+                      // Il modulo deve occupare subito tutta la sua altezza: i suggerimenti
+                      // del nickname cambiano durante la digitazione e il pulsante deve
+                      // restare raggiungibile anche mentre la tastiera si apre.
+                      child: _fase == _Fase.scelta ? _scelta() : _modulo(),
                     ),
                   ]),
                 ),

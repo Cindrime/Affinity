@@ -118,7 +118,7 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
     final accesi = attivi.where((v) => v['acceso'] == true).length;
     final cambiati = attivi.where((v) => v['cambiato'] == true).length;
     final arrivo = _voci.length - attivi.length;
-    Widget numero(String n, String etichetta, Color c) => Expanded(child: Column(children: [
+    Widget numero(String n, String etichetta, Color c) => MergeSemantics(child: Column(children: [
           Text(n, style: serif(26, color: c)),
           Text(etichetta, textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 11.5)),
         ]));
@@ -127,18 +127,26 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
       const SizedBox(height: 4),
       const Text('Ogni modifica vale per tutti i giocatori e finisce nel Registro azioni.', style: TextStyle(color: kSmorto, fontSize: 12.5, height: 1.35)),
       const SizedBox(height: 12),
-      Row(children: [
+      LayoutBuilder(builder: (context, box) {
+        final colonne = box.maxWidth < MediaQuery.textScalerOf(context).scale(arrivo > 0 ? 340 : 260)
+            ? 2 : (arrivo > 0 ? 4 : 3);
+        final dati = [
         numero('$accesi', 'accese', const Color(0xFF8FE5BE)),
         numero('${attivi.length - accesi}', 'spente', kSmorto),
         numero('$cambiati', 'diverse dal\npredefinito', kArancio),
         if (arrivo > 0) numero('$arrivo', 'in arrivo', kViola),
-      ]),
+        ];
+        return Wrap(runSpacing: 12, alignment: WrapAlignment.center, children: [
+          for (final valore in dati) SizedBox(width: box.maxWidth / colonne, child: valore),
+        ]);
+      }),
     ]));
   }
 
   Widget _barraRicerca() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         TextField(
           controller: _cerca,
+          textInputAction: TextInputAction.search,
           onChanged: (_) => setState(() {}),
           style: const TextStyle(color: kTesto),
           decoration: InputDecoration(
@@ -267,7 +275,7 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_caricato) return const Center(child: CircularProgressIndicator());
+    if (!_caricato) return const Scheletro();
     if (_errore != null && _voci.isEmpty) return ListView(padding: const EdgeInsets.all(16), children: [ErroreCaricamento(_errore!, riprova: _carica)]);
     final gruppi = [
       for (final s in _sezioni) (s, [for (final v in _voci) if (v['sezione'] == s['id'] && _passa(v)) v]),
@@ -275,7 +283,7 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
     return RefreshIndicator(
       color: kOro,
       onRefresh: _carica,
-      child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(14, 12, 14, 28), children: [
+      child: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(14, 12, 14, 28), children: [
         _riepilogo(),
         const SizedBox(height: 12),
         _barraRicerca(),

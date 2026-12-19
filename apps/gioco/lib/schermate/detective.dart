@@ -1,3 +1,4 @@
+import '../widget/modalita/campo_parola.dart';
 import '../widget/stato_vuoto.dart';
 import '../servizi/caso_settimana.dart';
 import '../widget/frase_giorno.dart';
@@ -450,17 +451,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               if (_tastiera) ...[
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
-                  child: Container(
-                    height: 48,
-                    alignment: Alignment.centerLeft,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF15122C),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFF4E4392)),
-                    ),
-                    child: Text(_scritto.isEmpty ? tr('La parola nascosta…') : _scritto, style: TextStyle(color: _scritto.isEmpty ? kSmorto : kTesto, fontSize: 18)),
-                  ),
+                  child: CampoParola(parola: _scritto, invito: tr('La parola nascosta…')),
                 ),
                 Tastiera(
                   onLettera: (l) => setState(() => _scritto += l),

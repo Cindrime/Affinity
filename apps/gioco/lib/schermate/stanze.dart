@@ -128,6 +128,10 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
 
   Future<void> _crea(String modo) => _esegui(() async {
     final base = [...g.catalogo.liberi.where((e) => !e.parola.contains(' '))]..shuffle(math.Random());
+    if (base.isEmpty) {
+      setState(() => _errore = tr('Catalogo non disponibile.'));
+      return;
+    }
     final ord = base.take(40).toList()
       ..sort((a, b) => Progressi.valoreDifficolta(g.difficoltaDi(a)).compareTo(Progressi.valoreDifficolta(g.difficoltaDi(b))));
     final quanti = modo == 'battaglia' ? 5 : 3;
@@ -142,6 +146,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
       setState(() => _errore = tr('Il codice ha 5 cifre.'));
       return;
     }
+    FocusScope.of(context).unfocus();
     await _apri('stanza-entra', {'codice': c});
   });
 
@@ -239,11 +244,15 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
           arte: kImgArte('arena'), icona: Icons.military_tech_rounded,
           azione: tr('Crea la battaglia'), onTap: () => _crea('battaglia')),
         ] else ...[
-        Text(tr('Codice della stanza'), style: serif(18)),
+        Semantics(header: true, child: Text(tr('Codice della stanza'), style: serif(18))),
         const SizedBox(height: 6),
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             TextField(
               controller: _codice,
+              textAlign: TextAlign.center,
+              textInputAction: TextInputAction.go,
+              autocorrect: false,
+              enableSuggestions: false,
               onChanged: (_) { if (_errore != null) setState(() => _errore = null); },
               onSubmitted: (_) => _entra(),
               keyboardType: TextInputType.number,
@@ -252,6 +261,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
               style: const TextStyle(color: kTesto, fontSize: 20, letterSpacing: 6),
               decoration: InputDecoration(
                 hintText: '00000',
+                prefixIcon: const Icon(Icons.key_rounded, color: kOroChiaro),
+                suffixIcon: const SizedBox.square(dimension: 48),
                 filled: true,
                 fillColor: const Color(0xFF15122C),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -533,8 +544,9 @@ class BarraStanza extends StatelessWidget {
       final valore = x['uscito'] == true ? '–' : x['risolta'] == true ? '✓'
           : formattaPct((x['best'] as num? ?? 0).toDouble());
       final nick = x['nick'].toString();
-      return Tooltip(
-        message: "@$nick · ${risolta ? tr('trovata') : valore}",
+      final descrizione = "@$nick · ${x['uscito'] == true ? tr('uscito') : risolta ? tr('trovata') : valore}";
+      return Semantics(label: descrizione, excludeSemantics: true, child: Tooltip(
+        message: descrizione,
         child: Container(
           margin: const EdgeInsets.all(2),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -552,7 +564,7 @@ class BarraStanza extends StatelessWidget {
               child: Text(valore, style: TextStyle(color: colore, fontWeight: FontWeight.w700, fontSize: 12))),
           ]),
         ),
-      );
+      ));
     }
 
     return LayoutBuilder(builder: (context, box) {

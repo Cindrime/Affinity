@@ -71,6 +71,7 @@ class _PannelloConfermaEmailState extends State<PannelloConfermaEmail> {
       final si = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
+          scrollable: true,
           backgroundColor: const Color(0xFF1C1838),
           title: Text('Accendere l\'obbligo?', style: serif(20)),
           content: const Text(
@@ -92,7 +93,11 @@ class _PannelloConfermaEmailState extends State<PannelloConfermaEmail> {
     final d = _dati;
     return Pannello(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('✉️  Conferma dell\'email', style: serif(19)),
+        Row(children: [
+          const Icon(Icons.mark_email_read_outlined, color: kOroChiaro),
+          const SizedBox(width: 8),
+          Expanded(child: Semantics(header: true, child: Text("Conferma dell'email", style: serif(19)))),
+        ]),
         const SizedBox(height: 6),
         const Text('Dopo la registrazione arriva un codice di 6 cifre per email (15 minuti). Chi conferma riceve il premio una volta sola, nella Posta.',
             style: TextStyle(color: kSmorto, fontSize: 13, height: 1.35)),
@@ -103,8 +108,9 @@ class _PannelloConfermaEmailState extends State<PannelloConfermaEmail> {
           Text('Confermate: ${d['confermati'] ?? 0} su ${d['account'] ?? 0} account con email (Apple e Google contano già come confermati).',
               style: const TextStyle(color: kTesto, fontSize: 13.5)),
           const SizedBox(height: 12),
-          Row(children: [
-            Expanded(
+          Flex(direction: MediaQuery.sizeOf(context).width < 480 || MediaQuery.textScalerOf(context).scale(16) > 20
+              ? Axis.vertical : Axis.horizontal, mainAxisSize: MainAxisSize.min, children: [
+            Flexible(
               child: TextField(
                 key: const ValueKey('admin-premio-email'),
                 controller: _premio,
@@ -120,10 +126,10 @@ class _PannelloConfermaEmailState extends State<PannelloConfermaEmail> {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 10, height: 10),
             SizedBox(
               width: 110,
-              child: PulsanteOro('Salva', altezza: 46, dimensione: 15,
+              child: PulsanteOro('Salva', altezza: 48, dimensione: 15,
                   onTap: _occupato ? null : () => _salva({'premio': int.tryParse(_premio.text.trim()) ?? -1})),
             ),
           ]),

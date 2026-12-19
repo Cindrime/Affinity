@@ -1,3 +1,4 @@
+import '../widget/movimento.dart';
 import '../widget/effetto_vittoria.dart';
 import '../widget/pc_largo.dart' show ColonnaPc;
 import 'dart:async' show unawaited;
@@ -77,7 +78,7 @@ class _SchermataIntroState extends State<SchermataIntro> {
     }
     if (!mounted) return;
     final dopo = widget.dopo;
-    Navigator.of(context).pushReplacement<void, void>(MediaQuery.disableAnimationsOf(context)
+    Navigator.of(context).pushReplacement<void, void>(movimentoRidotto(context)
         ? PageRouteBuilder<void>(transitionDuration: Duration.zero, pageBuilder: (_, __, ___) => dopo)
         : MaterialPageRoute<void>(builder: (_) => dopo));
   }
@@ -101,12 +102,17 @@ class _SchermataIntroState extends State<SchermataIntro> {
             if (_esito == 'vinta' && SchermataTutorial.daMostrare(widget.gioco))
               Padding(
                   padding: const EdgeInsets.only(bottom: 14),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0xE6271C36), borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: kBordoOro)),
+                    child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                     const Icon(Icons.stars_rounded, color: kOro, size: 23),
                     const SizedBox(width: 8),
                     Flexible(child: Semantics(liveRegion: true, child: Text(tr('+20 monete di benvenuto'),
                       textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w700)))),
-                  ])),
+                  ])))),
             if (_esito == 'svelata')
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -124,7 +130,7 @@ class _Soluzione extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final animata = !MediaQuery.disableAnimationsOf(context) && !MediaQuery.accessibleNavigationOf(context);
+    final animata = !movimentoRidotto(context);
     final titolo = FittedBox(
       fit: BoxFit.scaleDown,
       child: Text(

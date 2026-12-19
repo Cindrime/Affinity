@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'dart:async';
 import '../servizi/effetti.dart';
+import '../servizi/qualita_vfx.dart';
 import '../servizi/voce.dart';
 import '../servizi/lingua.dart';
 import 'package:motore_gioco/motore_gioco.dart' show senzaAccenti;
@@ -317,11 +318,13 @@ class _TastoState extends State<_Tasto> with WidgetsBindingObserver {
     if (overlay == null || box == null || !box.hasSize || lettera == null) return;
     final origine = box.localToGlobal(Offset.zero, ancestor: overlay.context.findRenderObject());
     final w = box.size.width - 4, h = box.size.height - 7;
-    final fermo = MediaQuery.disableAnimationsOf(context) || MediaQuery.accessibleNavigationOf(context);
+    final fermo = MediaQuery.disableAnimationsOf(context) || MediaQuery.accessibleNavigationOf(context) ||
+        GraficaVfx.qualita.value == QualitaVfx.eco;
     final alto = math.max(0.0, origine.dy - h * 1.15 - 5);
     final schermo = (overlay.context.findRenderObject() as RenderBox).size.width;
     final voci = _aperte ? widget.varianti : [lettera];
-    _largoVariante = math.max(w, 34);
+    // Conserva sia il bordo che le lettere nella finestra su schermi stretti.
+    _largoVariante = math.min(math.max(w, 34.0), math.max(1.0, schermo - 12) / voci.length);
     final larga = _aperte ? _largoVariante * voci.length + 8 : w * 1.5;
     _xBolla = (origine.dx + box.size.width / 2 - larga / 2).clamp(2.0, math.max(2.0, schermo - larga - 2));
     _bolla = OverlayEntry(builder: (_) => Positioned(
@@ -422,7 +425,8 @@ class _TastoState extends State<_Tasto> with WidgetsBindingObserver {
     final codice = widget.invio ? 'enter' : widget.ripeti ? 'backspace' : widget.spazio ? ' ' : widget.lettera;
     final fisico = codice == null ? null : InheritedModel.inheritFrom<_TastoFisico>(context, aspect: codice)?.acceso;
     final acceso = _giu || (fisico != null && fisico == codice);
-    final movimento = !MediaQuery.disableAnimationsOf(context) && !MediaQuery.accessibleNavigationOf(context);
+    final movimento = !MediaQuery.disableAnimationsOf(context) && !MediaQuery.accessibleNavigationOf(context) &&
+        GraficaVfx.qualita.value != QualitaVfx.eco;
     return Listener(
         behavior: HitTestBehavior.opaque,
         onPointerDown: widget.attiva
@@ -464,7 +468,7 @@ class _TastoState extends State<_Tasto> with WidgetsBindingObserver {
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3.5),
         child: AnimatedScale(
         scale: acceso && movimento ? (widget.invio ? .97 : .93) : 1,
-        duration: Duration(milliseconds: acceso ? 45 : 95),
+        duration: movimento ? Duration(milliseconds: acceso ? 45 : 95) : Duration.zero,
         curve: Curves.easeOutCubic,
         child: Container(
           decoration: BoxDecoration(
@@ -478,13 +482,15 @@ class _TastoState extends State<_Tasto> with WidgetsBindingObserver {
                     : const [Color(0xFF3E5073), Color(0xFF293452)])
                 : null),
             border: Border.all(color: widget.sfondo == null ? (acceso ? const Color(0xFFFFF0C7) : const Color(0x557D71B7)) : const Color(0x88FFF0C7), width: acceso ? 1.2 : .6),
-            boxShadow: acceso
+            boxShadow: acceso && movimento
                 ? [BoxShadow(color: widget.invio ? const Color(0x8AFFCE70) : const Color(0x665BC8FF), blurRadius: 9)]
                 : const [BoxShadow(color: Color(0xCC05060F), offset: Offset(0, 1.6))],
           ),
-          foregroundDecoration: acceso && widget.sfondo != null
-              ? BoxDecoration(borderRadius: BorderRadius.circular(8), color: widget.ripeti ? const Color(0x66F0878F) : const Color(0x55FFFFFF))
-              : null,
+          foregroundDecoration: !widget.attiva
+              ? BoxDecoration(borderRadius: BorderRadius.circular(8), color: const Color(0x8010142A))
+              : acceso && widget.sfondo != null
+                ? BoxDecoration(borderRadius: BorderRadius.circular(8), color: widget.ripeti ? const Color(0x66F0878F) : const Color(0x33FFFFFF))
+                : null,
           alignment: Alignment.center,
           child: widget.child,
         ),

@@ -1,3 +1,4 @@
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../servizi/modalita_settimana.dart';
 import '../widget/frase_giorno.dart';
 import '../servizi/aspetto_remoto.dart';
@@ -65,13 +66,21 @@ class _SchermataModalitaState extends State<SchermataModalita> {
     }
   }
 
+  bool _caricaDaily = false;
   Future<void> _daily() async {
-    final e = await g.dailyDiOggi();
-    if (!mounted) return;
-    if (e == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Daily non disponibile in questo momento. Riprova tra poco.'))));
+    if (_caricaDaily) return;
+    setState(() => _caricaDaily = true);
+    final Enigma e;
+    try {
+      e = await g.dailyDiOggi();
+    } on StateError {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr('Daily non disponibile in questo momento. Riprova tra poco.'))));
       return;
+    } finally {
+      if (mounted) setState(() => _caricaDaily = false);
     }
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     if (g.progressi.dailyFatta(g.oggiDaily)) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('La Daily di oggi è già completata.'))));
       return;
@@ -120,11 +129,11 @@ class _SchermataModalitaState extends State<SchermataModalita> {
         Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-            child: evidenziaCarta(scelta, 'daily', Semantics(button: true, enabled: !dailyFatta, child: Material(
+            child: evidenziaCarta(scelta, 'daily', Semantics(button: true, enabled: !dailyFatta && !_caricaDaily, child: Material(
               type: MaterialType.transparency,
               child: InkWell(
                 borderRadius: BorderRadius.circular(21),
-                onTap: dailyFatta ? null : _daily,
+                onTap: dailyFatta || _caricaDaily ? null : _daily,
               child: Ink(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(21),
@@ -143,7 +152,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                     const SizedBox(width: 13),
                     Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('DAILY', style: serif(22, color: kOroChiaro, spacing: .12)),
-                      Text(dailyFatta ? trN(g.progressi.serieDaily, 'Completata · serie di {serieDaily} giorno', 'Completata · serie di {serieDaily} giorni', {'serieDaily': g.progressi.serieDaily}) : tr('La stessa parola per tutta la community'),
+                      Text(_caricaDaily ? tr('Caricamento…') : dailyFatta ? trN(g.progressi.serieDaily, 'Completata · serie di {serieDaily} giorno', 'Completata · serie di {serieDaily} giorni', {'serieDaily': g.progressi.serieDaily}) : tr('La stessa parola per tutta la community'),
                         style: const TextStyle(color: kTesto, fontSize: 12.5)),
                     ])),
                     Icon(dailyFatta ? Icons.check_circle : Icons.play_circle_fill_rounded,
@@ -269,7 +278,7 @@ class _SezioneApribileState extends State<_SezioneApribile> {
         borderRadius: BorderRadius.circular(16),
         onTap: () => setState(() => _aperta = !_aperta),
         child: AnimatedContainer(
-          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+          duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           decoration: BoxDecoration(
             color: _aperta ? const Color(0xEE15263F) : const Color(0xDC15162F),
@@ -285,7 +294,7 @@ class _SezioneApribileState extends State<_SezioneApribile> {
             const SizedBox(width: 8),
             ConstrainedBox(constraints: const BoxConstraints(maxWidth: 94), child: Text(_aperta ? tr('Chiudi') : tr('Apri'),
               style: TextStyle(color: _aperta ? kCiano : kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13))),
-            AnimatedRotation(turns: _aperta ? .5 : 0, duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+            AnimatedRotation(turns: _aperta ? .5 : 0, duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 200),
               child: const Icon(Icons.expand_more_rounded, color: kOroChiaro)),
           ]),
         ),

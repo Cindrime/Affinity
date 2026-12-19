@@ -1,3 +1,6 @@
+import '../widget/modalita/campo_parola.dart';
+import '../widget/stato_vuoto.dart';
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../servizi/segnalibro_storie.dart';
 import '../servizi/listino.dart';
 import 'dart:math' as math;
@@ -232,7 +235,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
       return Scaffold(body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano,
         child: SafeArea(child: ListView(children: [
           Intestazione(gioco: widget.gioco, titolo: tr('Avventura')),
-          Padding(padding: const EdgeInsets.all(24), child: Text(tr('Catalogo non disponibile.'), textAlign: TextAlign.center)),
+          StatoVuoto.informativo(arte: 'avventura', frase: tr('Catalogo non disponibile.')),
         ]))));
     }
     final m = _mondi[_aperto];
@@ -256,7 +259,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                 itemBuilder: (_, i) {
                   final ok = _sbloccato(i);
                   final tema = nomeTema(_mondi[i].tema);
-                  return GestureDetector(
+                  return Semantics(button: true, selected: i == _aperto, child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
                     onTap: () => setState(() => _aperto = i),
                     child: Container(
                       constraints: BoxConstraints(minWidth: 108, maxWidth: larghezzaMondo),
@@ -264,7 +268,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
-                        color: i == _aperto ? const Color(0x44E9C88D) : const Color(0xFF1B1738),
+                        color: i == _aperto ? const Color(0xFF392D45) : const Color(0xFF1B1738),
                         border: Border.all(color: i == _aperto ? kOro : const Color(0xFF3F3578)),
                       ),
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -276,7 +280,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                         Text(ok ? '★ ${_stelleMondo(_mondi[i])}/30' : '🔒', style: const TextStyle(color: kOro, fontSize: 12.5)),
                       ]),
                     ),
-                  );
+                  ));
                 },
               ),
             ),
@@ -674,13 +678,19 @@ class _SchermataSvelaState extends State<SchermataSvela> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => _parole.isEmpty
+      ? Scaffold(body: Cosmo(scena: 'avventura', child: SafeArea(child: ListView(children: [
+          Intestazione(gioco: g, titolo: tr('Svela')),
+          StatoVuoto.informativo(arte: 'carta_svela', frase: tr('Catalogo non disponibile.')),
+        ]))))
+      : Scaffold(
         body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano,
           child: SafeArea(
             child: Column(children: [
               Intestazione(gioco: g, titolo: tr('Svela')),
+              Expanded(child: ListView(key: ValueKey(_indice), children: [
               Text(tr('Immagine {indice} di {parole} · {punti} punti · tentativi {tentativi}/{maxTentativi}', {'indice': _indice + 1, 'parole': _parole.length, 'punti': _punti, 'tentativi': _tentativi, 'maxTentativi': _maxTentativi}),
-                  style: const TextStyle(color: kOroChiaro)),
+                  textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -697,13 +707,14 @@ class _SchermataSvelaState extends State<SchermataSvela> {
                     child: Stack(fit: StackFit.expand, children: [
                       Image.asset(immaginiSvela[_immagine]!, fit: BoxFit.cover),
                       GridView.count(
+                        primary: false,
                         crossAxisCount: _lato,
                         childAspectRatio: 1.35,
                         physics: const NeverScrollableScrollPhysics(),
                         children: [
                           for (var i = 0; i < _lato * _lato; i++)
                             AnimatedOpacity(
-                              duration: const Duration(milliseconds: 400),
+                              duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 320),
                               opacity: _aperte.contains(i) ? 0 : 1,
                               child: Container(
                                   decoration: BoxDecoration(
@@ -717,25 +728,21 @@ class _SchermataSvelaState extends State<SchermataSvela> {
               )))),
               const SizedBox(height: 6),
               if (_msg != null) TestoAnnunciato(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 16)),
-              Expanded(
-                child: ListView(padding: const EdgeInsets.symmetric(horizontal: 24), children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(children: [
                   if (indovinelloSvela(_immagine, Lingua.codice.value) case final versi?) _Indovinello(versi: versi),
                   for (final (w, p) in _provate.take(4))
                     Text('$w · ${p.toStringAsFixed(0)}%', textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
                 ]),
               ),
+              ])),
               if (_risolta)
                 Padding(padding: const EdgeInsets.all(16), child: PulsanteOro(_indice + 1 >= _parole.length ? tr('Fine') : tr('Prossima immagine'), onTap: _avanti))
               else ...[
-                Container(
-                  height: 48,
-                  margin: const EdgeInsets.symmetric(horizontal: 12),
-                  alignment: Alignment.centerLeft,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                      color: const Color(0xFF110E26), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF8A7049))),
-                  child: Text(_scritto.isEmpty ? tr('Cosa c\'è nell\'immagine?') : _scritto,
-                      style: TextStyle(color: _scritto.isEmpty ? const Color(0xFF8D86AB) : kTesto, fontSize: 18)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: CampoParola(parola: _scritto, invito: tr('Cosa c\'è nell\'immagine?')),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),

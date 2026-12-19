@@ -32,7 +32,7 @@ class SchermataCrediti extends StatelessWidget {
             const BackButton(),
             Expanded(child: Semantics(header: true, child: Text(tr('Crediti e licenze'), style: serif(21)))),
           ]),
-          Expanded(child: ListView(padding: const EdgeInsets.all(16), children: [
+          Expanded(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 680), child: ListView(padding: const EdgeInsets.all(16), children: [
           Text(firmaAllusive, style: serif(24)),
           const SizedBox(height: 8),
           Text(tr("Gli autori e le licenze dei dati, dei modelli, delle immagini e della musica usati nel gioco."),
@@ -50,7 +50,7 @@ class SchermataCrediti extends StatelessWidget {
                     Expanded(child: Semantics(header: true, child: Text(titolo, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800)))),
                   ]),
                   const SizedBox(height: 5),
-                  Text(testo, style: const TextStyle(color: kTesto, height: 1.4)),
+                  Text(testo, style: const TextStyle(color: kTesto, fontSize: 15, height: 1.48)),
                 ]),
               ),
             ),
@@ -63,7 +63,7 @@ class SchermataCrediti extends StatelessWidget {
             },
             child: Text(tr('Licenze dei componenti dell\'app')),
           ),
-          ])),
+          ])))),
         ]))),
       );
 }

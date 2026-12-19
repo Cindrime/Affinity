@@ -46,7 +46,7 @@ class _Indizio extends StatelessWidget {
         child: InkWell(
           onTap: onVoto == null ? null : () => _valuta(context),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 11),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               // Il lettore vocale ha già ricevuto il numero nel titolo.
               ExcludeSemantics(child: Container(

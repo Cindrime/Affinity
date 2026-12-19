@@ -115,6 +115,7 @@ class _CartaBundle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sconto = b.sconto;
+    final lato = MediaQuery.sizeOf(context).width < 380 || MediaQuery.textScalerOf(context).scale(12) > 15 ? 60.0 : 96.0;
     final fine = b.al?.toLocal().subtract(const Duration(minutes: 1));
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -123,13 +124,13 @@ class _CartaBundle extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: kOroChiaro, width: 1.2),
         image: immagineNebulosa(tinta: const Color(0x8A211543)),
-        boxShadow: const [BoxShadow(color: Color(0x55E9C88D), blurRadius: 16)],
+        color: kInchiostro,
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(14),
-          child: Image.asset(b.immagine, width: 96, height: 96, fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => const SizedBox(width: 96, height: 96, child: Icon(Icons.card_giftcard_rounded, color: kOro, size: 48))),
+          child: Image.asset(b.immagine, width: lato, height: lato, fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => SizedBox(width: lato, height: lato, child: const Icon(Icons.card_giftcard_rounded, color: kOro, size: 48))),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -154,7 +155,7 @@ class _CartaBundle extends StatelessWidget {
               Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 if (b.valore != null && sconto != null)
                   Text('${b.valore}', style: const TextStyle(color: kSmorto, decoration: TextDecoration.lineThrough, fontSize: 14)),
-                SizedBox(width: 130, child: PulsanteOro(tr('Compra · {prezzo}', {'prezzo': b.prezzo}), altezza: 40, dimensione: 14, onTap: onTap)),
+                SizedBox(width: 130, child: PulsanteOro(tr('Compra · {prezzo}', {'prezzo': b.prezzo}), altezza: 48, dimensione: 14, onTap: onTap)),
               ]),
           ]),
         ),

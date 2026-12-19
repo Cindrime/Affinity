@@ -118,7 +118,7 @@ class _SchermataPartyState extends State<SchermataParty> {
   void _inizia() {
     _imp.giocatori = [
       for (var i = 0; i < _nomi.length; i++)
-        GiocatoreParty(_nomi[i].text.trim().isEmpty ? tr('Giocatore {i}', {'i': i + 1}) : _nomi[i].text.trim().substring(0, math.min(14, _nomi[i].text.trim().length)),
+        GiocatoreParty(_nomi[i].text.trim().isEmpty ? tr('Giocatore {i}', {'i': i + 1}) : _nomi[i].text.trim().characters.take(14).toString(),
             _ritratti[i]),
     ];
     // a squadre i giocatori si alternano (Sole, Luna, Sole...): così anche i turni si alternano
@@ -475,14 +475,15 @@ class _Passa extends StatelessWidget {
   const _Passa({required this.a, required this.onPronto, this.nota});
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
+        child: SingleChildScrollView(
+          primary: false,
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(tr('PASSA IL TELEFONO A'), style: TextStyle(color: kSmorto, letterSpacing: 2, fontSize: 12)),
             const SizedBox(height: 14),
             AvatarCornice(cornice: 'nessuna', ritratto: a.ritratto, dimensione: 110),
             const SizedBox(height: 10),
-            Text(a.nome, style: serif(32)),
+            Semantics(header: true, child: Text(a.nome, style: serif(32), textAlign: TextAlign.center)),
             if (nota != null) ...[
               const SizedBox(height: 8),
               Text(nota!, textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, height: 1.35)),
@@ -535,6 +536,8 @@ class _TempoState extends State<_Tempo> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: LinearProgressIndicator(
+                  semanticsLabel: tr('Tempo per turno'),
+                  semanticsValue: '${math.max(0, _resta)} s',
                   value: (_resta / widget.secondi).clamp(0, 1).toDouble(),
                   minHeight: 8,
                   color: _resta <= 5 ? const Color(0xFFFF7A7A) : kOro,
@@ -817,7 +820,7 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
       setState(() => _errore = tr('Non conosco «{p}»: prova un’altra parola', {'p': p}));
       return;
     }
-    _valutando = true;
+    setState(() { _valutando = true; _errore = null; });
     final g = widget.gioco;
     final punti = <GiocatoreParty, double>{};
     for (final precedente in _risposte.entries) {
@@ -896,8 +899,9 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
             child: Text(_tema, textAlign: TextAlign.center, style: serif(24, color: kOroTitolo)),
           ),
         ),
-        if (_errore != null) Text(_errore!, style: const TextStyle(color: kArancio)),
-        _Scrivi(suggerimento: tr('La prima parola che pensi…'), onInvio: _risposta),
+        if (_errore != null) Semantics(liveRegion: true, child: Text(_errore!, style: const TextStyle(color: kArancio))),
+        if (_valutando) Semantics(liveRegion: true, child: Text(tr('Caricamento…'), style: const TextStyle(color: kCiano))),
+        AbsorbPointer(absorbing: _valutando, child: _Scrivi(suggerimento: tr('La prima parola che pensi…'), onInvio: _risposta)),
       ]),
     );
   }
@@ -1181,7 +1185,7 @@ class _RoundImpostoreState extends State<_RoundImpostore> {
             Text(tr('{nome}, la tua associazione', {'nome': chi.nome}), style: serif(20)),
             const SizedBox(height: 8),
             Expanded(child: SingleChildScrollView(child: _elencoAssociazioni())),
-            if (_errore != null) Text(_errore!, style: const TextStyle(color: kArancio)),
+            if (_errore != null) Semantics(liveRegion: true, child: Text(_errore!, style: const TextStyle(color: kArancio))),
             _Scrivi(suggerimento: tr('Una parola…'), onInvio: _associa),
           ]),
         );

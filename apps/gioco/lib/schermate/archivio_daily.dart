@@ -91,12 +91,12 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
       body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
         TestataScena(arte: 'atlante', child: Row(children: [
           IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
-          Expanded(child: Text(tr('Archivio Daily'), style: serif(23, color: kOroTitolo))),
+          Expanded(child: Semantics(header: true, child: Text(tr('Archivio Daily'), style: serif(23, color: kOroTitolo)))),
         ])),
         Expanded(child: CustomScrollView(slivers: [
         SliverToBoxAdapter(child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
-          child: Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Pannello(opaco: true, raggio: 20, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             ContenutoDelGiorno<String>(
               carica: (lingua, _) => parolaSettimana((via) async {
                 final r = await g.server.get(via, attesa: const Duration(seconds: 6));
@@ -117,7 +117,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                   : mancanti == 0
                       ? tr('Nessun Daily saltato. Puoi giocare anche quelli dei giorni prima: valgono per la serie, ma senza bonus del Daily e senza classifica.')
                       : tr('Hai saltato {mancanti} Daily: recuperali per tenere viva la serie. Valgono per la serie, ma senza bonus del Daily e senza classifica.', {'mancanti': mancanti}),
-              style: const TextStyle(color: kSmorto, fontSize: 12.5),
+              style: const TextStyle(color: kSmorto, fontSize: 14, height: 1.4),
             ),
           ])),
         )),
@@ -136,7 +136,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                   final (giorno, e) = giorni[i];
                   final fatto = pr.dailyGiocato(giorno);
                   return Material(
-                    color: const Color(0xCC15122C),
+                    color: fatto ? const Color(0xED14182C) : const Color(0xFF242044),
                     borderRadius: BorderRadius.circular(14),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(14),
@@ -153,7 +153,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                           const SizedBox(width: 12),
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(_data(context, giorno, lunga: true), style: TextStyle(color: fatto ? kSmorto : kTesto, fontSize: 15, fontWeight: FontWeight.w700)),
-                            Text(fatto ? tr('Giocato') : tr('Da recuperare'), style: const TextStyle(color: kSmorto, fontSize: 12)),
+                            Text(fatto ? tr('Giocato') : tr('Da recuperare'), style: TextStyle(color: fatto ? const Color(0xFF8EE6B0) : kOroChiaro, fontSize: 13)),
                           ])),
                           if (!fatto) Tooltip(message: tr('Gioca'),
                             child: const Icon(Icons.play_circle_fill_rounded, color: kOroChiaro, size: 26)),

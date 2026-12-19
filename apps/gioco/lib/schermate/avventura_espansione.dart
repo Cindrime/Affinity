@@ -1,3 +1,4 @@
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../servizi/diagnostica.dart' show Diagnostica;
 import '../servizi/segnalibro_storie.dart';
 import 'dart:convert';
@@ -5,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
-import '../servizi/qualita_vfx.dart';
+
 import '../widget/figura_atlante.dart';
 import 'allenamento.dart';
 import 'partita.dart';
@@ -205,8 +206,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
     }
     final frazione = _esplorate.length / _tappe.length;
     final scena = _storia['scena'].toString();
-    final animazione = (MediaQuery.disableAnimationsOf(context) ||
-            GraficaVfx.qualita.value == QualitaVfx.eco)
+    final animazione = movimentoRidotto(context)
         ? Duration.zero
         : const Duration(milliseconds: 900);
     return Scaffold(

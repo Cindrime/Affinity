@@ -1,3 +1,4 @@
+import '../servizi/qualita_vfx.dart';
 import '../widget/sigillo_stellare.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -64,6 +65,9 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
   bool _errore = false;
   final _rnd = math.Random();
 
+  bool get _riduci => MediaQuery.disableAnimationsOf(context) ||
+      MediaQuery.accessibleNavigationOf(context) || GraficaVfx.qualita.value == QualitaVfx.eco;
+
   Progressi get _p => widget.gioco.progressi;
   /// Con «Guadagni» acceso il giro del giorno si sblocca con un video; spento, è gratis e basta.
   bool get _conVideo => widget.gioco.pubblicita.regole.value.guadagni;
@@ -81,14 +85,25 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
   Future<void> _caricaImmagini() async {
     final trovate = <String, ui.Image>{};
     for (final p in _Ruota.percorsi) {
+      if (!mounted) break;
       if (!GraficaNuova.c(p)) continue;
       try {
         final dati = await rootBundle.load(p);
         final codec = await ui.instantiateImageCodec(dati.buffer.asUint8List());
-        trovate[p] = (await codec.getNextFrame()).image;
+        try {
+          trovate[p] = (await codec.getNextFrame()).image;
+        } finally {
+          codec.dispose();
+        }
       } catch (_) {/* resta il disegno di prima */}
     }
-    if (mounted && trovate.isNotEmpty) setState(() => _immagini = trovate);
+    if (!mounted) {
+      for (final immagine in trovate.values) {
+        immagine.dispose();
+      }
+    } else if (trovate.isNotEmpty) {
+      setState(() => _immagini = trovate);
+    }
   }
 
   @override
@@ -171,7 +186,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       delta += 2 * math.pi;
     }
     // «Riduci movimento» del telefono: un solo giro breve invece di cinque
-    final riduci = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final riduci = _riduci;
     _c.duration = riduci ? const Duration(milliseconds: 700) : const Duration(milliseconds: 4200);
     setState(() {
       _gira = true;
@@ -249,7 +264,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                             },
                           ),
                         ),
-                        Positioned.fill(
+                        if (!_riduci) Positioned.fill(
                           child: IgnorePointer(
                             child: AnimatedBuilder(
                               animation: _c,
@@ -261,7 +276,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                           child: const CustomPaint(size: Size(40, 50), painter: _PuntaRuota()),
                           builder: (context, child) {
                             final angolo = _da + (_a - _da) * Curves.easeOutCubic.transform(_c.value);
-                            final scatto = _gira && !MediaQuery.disableAnimationsOf(context)
+                            final scatto = _gira && !_riduci
                                 ? math.sin(angolo * premiRuota.length) * .19 * (1 - _c.value) : 0.0;
                             return Transform.rotate(angle: scatto, alignment: const Alignment(0, -.62), child: child);
                           }),
@@ -270,7 +285,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                   ),
                 ),
                 AnimatedSwitcher(
-                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 320),
+                  duration: _riduci ? Duration.zero : const Duration(milliseconds: 320),
                   child: _esito == null
                     ? Container(
                         key: const ValueKey('invito'),
@@ -283,8 +298,8 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
                         decoration: BoxDecoration(borderRadius: BorderRadius.circular(24),
                           color: const Color(0xCC2B2049), border: Border.all(color: kOroChiaro),
-                          boxShadow: const [BoxShadow(color: Color(0x77FFC95D), blurRadius: 20)]),
-                        child: Text(_errore ? '$_esito' : tr('HAI VINTO  {esito}', {'esito': _esito}), textAlign: TextAlign.center, style: serif(_errore ? 15 : 19, color: const Color(0xFFFFE7A8))),
+                          boxShadow: _riduci || _errore ? null : const [BoxShadow(color: Color(0x44FFC95D), blurRadius: 16)]),
+                        child: Semantics(liveRegion: true, child: Text(_errore ? '$_esito' : tr('HAI VINTO  {esito}', {'esito': _esito}), textAlign: TextAlign.center, style: serif(_errore ? 15 : 19, color: const Color(0xFFFFE7A8)))),
                       ),
                 ),
                 const SizedBox(height: 14),
@@ -334,7 +349,7 @@ class _AzioneRuota extends StatelessWidget {
   const _AzioneRuota({required this.icona, required this.titolo, required this.dettaglio, required this.evidenza, this.onTap});
   @override
   Widget build(BuildContext context) => Opacity(
-    opacity: onTap == null ? .5 : 1,
+    opacity: onTap == null ? .72 : 1,
     child: Material(
       color: evidenza ? const Color(0xFF49386F) : const Color(0xFF242139),
       borderRadius: BorderRadius.circular(18),
@@ -348,10 +363,12 @@ class _AzioneRuota extends StatelessWidget {
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
               colors: evidenza ? const [Color(0xFF55428D), Color(0xFF2A2455), Color(0xFF352249)] : const [Color(0xFF303049), Color(0xFF202037)]),
             border: Border.all(color: evidenza ? const Color(0xFFFFD978) : const Color(0xFF5C4E8B)),
-            boxShadow: evidenza && onTap != null ? const [BoxShadow(color: Color(0x55FFC95D), blurRadius: 15)] : null),
+            boxShadow: evidenza && onTap != null && GraficaVfx.qualita.value != QualitaVfx.eco ? const [BoxShadow(color: Color(0x55FFC95D), blurRadius: 15)] : null),
           child: Row(children: [
-            Icon(icona, color: evidenza ? const Color(0xFFFFDA83) : kCiano, size: 27),
-            const SizedBox(width: 8),
+            if (MediaQuery.sizeOf(context).width > 370 && MediaQuery.textScalerOf(context).scale(12) < 15) ...[
+              Icon(icona, color: evidenza ? const Color(0xFFFFDA83) : kCiano, size: 27),
+              const SizedBox(width: 8),
+            ],
             Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(titolo, style: const TextStyle(color: kTesto, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .5)),
               const SizedBox(height: 2),

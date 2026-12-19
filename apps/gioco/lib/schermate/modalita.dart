@@ -1,3 +1,5 @@
+import '../widget/modalita/campo_parola.dart';
+import '../widget/movimento.dart' show movimentoRidotto;
 import 'benvenuto.dart' show InvitoAccount;
 import '../widget/pista_duello.dart';
 import '../widget/costellazione_tentativi.dart';
@@ -263,17 +265,8 @@ class _SchermataContrarioState extends State<SchermataContrario> {
               if (!_finita) ...[
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 52),
-                    width: double.infinity,
-                    alignment: Alignment.centerLeft,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(
-                        color: const Color(0xFF110E26), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF8A7049))),
-                    child: Text(_errore ?? (_scritto.isEmpty ? tr('Indizio {giri} di {massimo}…', {'giri': _giri.length + 1, 'massimo': massimo}) : _scritto),
-                        style: TextStyle(
-                            color: _errore != null ? kArancio : (_scritto.isEmpty ? const Color(0xFFBDB5D6) : kTesto), fontSize: 18)),
-                  ),
+                  child: CampoParola(parola: _scritto, errore: _errore,
+                    invito: tr('Indizio {giri} di {massimo}…', {'giri': _giri.length + 1, 'massimo': massimo})),
                 ),
                 const SizedBox(height: 8),
                 Padding(
@@ -1211,7 +1204,7 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
                     ? InvitoAccount(widget.gioco, tr('Accedi per seguire la revisione dei tuoi enigmi.'))
                     : _lista == null
                     ? Center(child: _errore != null ? SingleChildScrollView(child: ErroreCaricamento(_errore!, riprova: _carica))
-                        : MediaQuery.disableAnimationsOf(context)
+                        : movimentoRidotto(context)
                             ? Text(tr('Caricamento…'), style: const TextStyle(color: kTesto))
                             : CircularProgressIndicator(color: kOro, semanticsLabel: tr('Caricamento…')))
                     : RefreshIndicator(

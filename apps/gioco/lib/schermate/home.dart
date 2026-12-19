@@ -12,6 +12,7 @@ import '../servizi/ritmo.dart';
 import '../servizi/qualita_vfx.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../servizi/effetti.dart';
+import '../widget/movimento.dart' show IngressoOrbe, movimentoRidotto;
 import 'espansioni.dart' show SchermataStorie;
 import '../widget/marchio.dart';
 import 'dart:async';
@@ -633,15 +634,33 @@ class _SchermataHomeState extends State<SchermataHome> {
     return w == null ? const [] : [w, const SizedBox(height: 10)];
   }
 
-  Future<void> _soloIniziale() async {
+  final _eroe = GlobalKey<_HeroState>();
+
+  IngressoOrbe? _ingressoOrbe() {
+    unawaited(Effetti.suono('tocco'));
+    Effetti.vibra(1);
+    if (movimentoRidotto(context)) return null;
+    final sfera = _eroe.currentState?._centro.currentContext?.findRenderObject();
+    final area = Navigator.of(context).overlay?.context.findRenderObject();
+    if (sfera is! RenderBox || area is! RenderBox || !sfera.hasSize || !area.hasSize || area.size.isEmpty) return null;
+    final centro = sfera.localToGlobal(sfera.size.center(Offset.zero), ancestor: area);
+    return IngressoOrbe(
+      Alignment(2 * centro.dx / area.size.width - 1, 2 * centro.dy / area.size.height - 1),
+      sfera.size.height / 2.24 / area.size.shortestSide,
+    );
+  }
+
+  Future<void> _soloIniziale({IngressoOrbe? ingresso}) async {
     while (mounted && g.prossimoSolo != null) {
       final e = g.prossimoSolo!;
       final numero = g.soloRisolti + 1;
       final altro = await Navigator.of(context).push<bool>(MaterialPageRoute(
+        settings: ingresso,
         builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, classica: true,
           percorsoSolo: true, titolo: 'SOLO · $numero/10')));
       if (!mounted) return;
       setState(() {});
+      ingresso = null;
       if (altro != true) break;
       if (g.prossimoSolo == null && e.id == g.catalogo.solo.last) {
         // 15/12/2026: anche chi non ha un account va subito al duello online, da ospite (Andrei: «non voglio
@@ -679,9 +698,9 @@ class _SchermataHomeState extends State<SchermataHome> {
     }
   }
 
-  Future<void> _apri(Widget pagina) async {
+  Future<void> _apri(Widget pagina, {IngressoOrbe? ingresso}) async {
     Diagnostica.usa(pagina.runtimeType.toString().replaceFirst(tr('Schermata'), ''));
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => pagina));
+    await Navigator.of(context).push(MaterialPageRoute(settings: ingresso, builder: (_) => pagina));
     if (!mounted) return;
     _sbloccaInHome();
     setState(() {});
@@ -1019,17 +1038,17 @@ class _SchermataHomeState extends State<SchermataHome> {
 );
     Widget eroe({double diametroMassimo = 326}) => ApparizioneCosmica(
                     key: const ValueKey('home-gioca'),
-                    child: _Hero(gioco: g, diametroMassimo: diametroMassimo,
+                    child: _Hero(key: _eroe, gioco: g, diametroMassimo: diametroMassimo,
                       vittorie: g.vittorieClassiche,
                       percorso: _percorsoInScena == g.scenaClassificataInAttesa ? _percorsoInScena : null,
                       inAttesa: g.scenaClassificataInAttesa != null,
                       concludi: _concludiSblocco,
                       enigmiSoloRisolti: iniziale ? g.soloRisolti : null,
                       totaleSolo: g.catalogo.solo.length,
-                      onClassificata: () => _apri(SchermataDuello(gioco: g, cercaSubito: true)),
-                      onClassica: () => _apri(SchermataDuello(gioco: g, cercaSubito: true, classificata: false)),
+                      onClassificata: () => _apri(SchermataDuello(gioco: g, cercaSubito: true), ingresso: _ingressoOrbe()),
+                      onClassica: () => _apri(SchermataDuello(gioco: g, cercaSubito: true, classificata: false), ingresso: _ingressoOrbe()),
                       onStorie: () => _apri(SchermataStorie(gioco: g)),
-                      onSolo: iniziale ? _soloIniziale : () => _apri(SchermataModalita(gioco: g, soloFocus: true)),
+                      onSolo: iniziale ? () => _soloIniziale(ingresso: _ingressoOrbe()) : () => _apri(SchermataModalita(gioco: g, soloFocus: true)),
                       onRuota: () => _apri(SchermataRuota(gioco: g)),
                       ruotaPronta: !iniziale && pr.ruotaGiorno != Progressi.giorno(DateTime.now()),
                     ),
@@ -1263,7 +1282,7 @@ class _Hero extends StatefulWidget {
   final int? enigmiSoloRisolti;
   final Gioco gioco;
   final double diametroMassimo;
-  const _Hero({required this.gioco, required this.diametroMassimo,
+  const _Hero({super.key, required this.gioco, required this.diametroMassimo,
     required this.vittorie, required this.percorso, required this.inAttesa, required this.concludi,
     required this.enigmiSoloRisolti,
     required this.totaleSolo,
@@ -1281,7 +1300,6 @@ class _Hero extends StatefulWidget {
 class _HeroState extends State<_Hero> {
   bool _preferisceClassificata = true;
   final _campo = GlobalKey(), _centro = GlobalKey(), _titoloOrbe = GlobalKey();
-  final _sedi = List.generate(3, (_) => GlobalKey());
   @override
   void didUpdateWidget(_Hero old) {
     super.didUpdateWidget(old);
@@ -1337,7 +1355,7 @@ class _HeroState extends State<_Hero> {
             child: _iniziale
               ? _PrimaCostellazione(risolti: widget.enigmiSoloRisolti!, totale: widget.totaleSolo)
               : FittedBox(fit: BoxFit.scaleDown, child:
-          IgnorePointer(ignoring: trasformando, child: Opacity(opacity: 1 - .93 * faseOrbita(t, 0, 1.1) * (1 - faseOrbita(t, 13, 14.7)), child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(
+          IgnorePointer(ignoring: trasformando, child: Opacity(opacity: 1 - faseOrbita(t, 0, .85) * (1 - faseOrbita(t, 13, 14.7)), child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(
             color: const Color(0xF6100D26), borderRadius: BorderRadius.circular(20),
             border: Border.all(color: classificata ? kBordoOro : const Color(0x707EAACD))),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1351,14 +1369,11 @@ class _HeroState extends State<_Hero> {
                 }),
             ])))))),
         ])),
-        // Origini delle tre scie durante la trasformazione della Classificata.
-        if (trasformando)
-          Positioned(left: 0, right: 0, bottom: 20, child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [for (final sede in _sedi) SizedBox.square(key: sede, dimension: 52)])),
+        // Solo pittura: i satelliti non occupano spazio e non intercettano il tocco.
         if (trasformando) Positioned.fill(child: IgnorePointer(child: RepaintBoundary(child: CustomPaint(
-          painter: OrbiteClassificate(t, _campo, _centro, _sedi, _titoloOrbe))))),
-        Positioned(top: 4, left: 12, child: SizedBox(width: spazio.maxWidth * .42, height: 48, child: FittedBox(alignment: Alignment.centerLeft, fit: BoxFit.scaleDown, child: OutlinedButton.icon(
+          painter: OrbiteClassificate(t, _campo, _centro, _titoloOrbe))))),
+        if (!trasformando)
+          Positioned(top: 4, left: 12, child: SizedBox(width: spazio.maxWidth * .42, height: 48, child: FittedBox(alignment: Alignment.centerLeft, fit: BoxFit.scaleDown, child: OutlinedButton.icon(
           style: OutlinedButton.styleFrom(backgroundColor: const Color(0xE321183C),
             foregroundColor: kOroChiaro, side: const BorderSide(color: kBordoOro),
             minimumSize: const Size(88, 44)),

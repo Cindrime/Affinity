@@ -1,3 +1,4 @@
+import '../widget/stato_vuoto.dart';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
@@ -211,8 +212,8 @@ class _AllenamentoState extends State<Allenamento> {
   Widget build(BuildContext context) {
     if (widget.enigma.indizi.isEmpty) {
       return Scaffold(body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
-        Text(tr("Enigma non disponibile su questo telefono: aggiorna l'app.")),
-        TextButton(onPressed: widget.esci, child: Text(tr('Salta'))),
+        StatoVuoto(arte: 'atlante', frase: tr("Enigma non disponibile su questo telefono: aggiorna l'app."),
+          azione: tr('Salta'), onTap: widget.esci),
       ])));
     }
     final fine = partita.risolta || svelata;

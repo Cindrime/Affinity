@@ -106,13 +106,13 @@ class _SchermataPostaState extends State<SchermataPosta> {
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      gradient: LinearGradient(colors: _nuove.contains(x.id) ? const [Color(0xFF36334F), Color(0xFF1C2038)] : const [Color(0xFF22263B), Color(0xFF191B31)]),
+                      gradient: LinearGradient(colors: _nuove.contains(x.id) ? const [Color(0xFF2C3B5E), Color(0xFF151B34)] : const [Color(0xFF1B233D), Color(0xFF111529)]),
                       border: Border.all(color: _nuove.contains(x.id) ? kOro : const Color(0xFF3F3578)),
                     ),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       switch (x.tipo) {
                         'regalo' || 'premio' => IconaRicompensa(Bottino.regalo, ripiego: _icona(x.tipo), colore: kOro, lato: 26),
-                        _ => Icon(_icona(x.tipo), color: kOro, size: 26),
+                        _ => IconaAffinity(_icona(x.tipo), lato: 28),
                       },
                       const SizedBox(width: 12),
                       Expanded(
@@ -123,7 +123,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
                             spacing: 8,
                             runSpacing: 4,
                             children: [
-                              Text(x.titolo, style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700)),
+                              Semantics(header: true, child: Text(x.titolo, style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700))),
                               if (_nuove.contains(x.id))
                                 Text(tr('NUOVA'), style: TextStyle(color: kCiano, fontSize: Scala.minima, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
                             ],
@@ -132,7 +132,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
                           Text(x.testo, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                           const SizedBox(height: 6),
                           Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                            if (x.monete > 0) Monete(x.monete, dimensione: 14),
+                            if (x.monete > 0) FittedBox(fit: BoxFit.scaleDown, child: Monete(x.monete, dimensione: 14)),
                             Text(_data(x.quando), style: TextStyle(color: kSmorto, fontSize: 12)),
                           ]),
                         ]),

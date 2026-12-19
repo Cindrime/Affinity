@@ -40,7 +40,10 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
     _aggiorna();
   }
 
+  int _richiesta = 0;
+
   Future<void> _aggiorna() async {
+    final richiesta = ++_richiesta;
     setState(() {
       _carica = true;
       _errore = null;
@@ -55,10 +58,10 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
       return;
     }
     final (j, e) = await widget.gioco.account.acc('classifica', {'tipo': _tipo, 'ambito': _ambito});
-    if (!mounted || tipo != _tipo || ambito != _ambito) return;
+    if (!mounted || richiesta != _richiesta || tipo != _tipo || ambito != _ambito) return;
     setState(() {
       _carica = false;
-      _errore = e;
+      _errore = e ?? (j == null ? tr('Errore del server.') : null);
       _d = j;
     });
   }
@@ -69,6 +72,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
           testo: testo,
           attiva: attuale == valore,
           onTap: () {
+            if (attuale == valore && _carica) return;
             cambia(valore);
             _aggiorna();
           },
@@ -133,6 +137,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                 backgroundColor: kInchiostro,
                                 onRefresh: _aggiorna,
                                 child: ListView.builder(
+                                  physics: const AlwaysScrollableScrollPhysics(),
                                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
                                   itemCount: lista.length + (mia == null ? 0 : 1),
                                   itemBuilder: (context, indice) {
@@ -238,7 +243,11 @@ class _RigaClassifica extends StatelessWidget {
           ])),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 50),
-            child: onTap == null ? contenuto : Semantics(button: true, child: InkWell(onTap: onTap, child: contenuto)),
+            child: Semantics(
+              selected: personale,
+              button: onTap != null,
+              child: onTap == null ? contenuto : InkWell(onTap: onTap, child: contenuto),
+            ),
           ),
         ),
       ),
@@ -280,11 +289,24 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
     if (!mounted) return;
     setState(() {
       _d = j;
-      _errore = e;
+      _errore = e ?? (j == null ? tr('Errore del server.') : null);
     });
   }
 
+  bool _inPartita = false;
+
   Future<void> _gioca(int i, Enigma e) async {
+    if (_inPartita || ModalRoute.isCurrentOf(context) == false) return;
+    setState(() => _inPartita = true);
+    try {
+      await _partita(i, e);
+    } finally {
+      if (mounted) setState(() => _inPartita = false);
+    }
+  }
+
+  Future<void> _partita(int i, Enigma e) async {
+    final account = g.account;
     final weekend = _d!['weekend'].toString();
     Partita? fatta;
     await Navigator.of(context).push(MaterialPageRoute(
@@ -298,7 +320,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
     ));
     final p = fatta;
     if (p != null) {
-      final (j, errore) = await g.account.acc('torneo-esito', {
+      final (j, errore) = await account.acc('torneo-esito', {
         'weekend': weekend, 'enigma': e.id, if (p.risolta) 'parola': p.tentativi.last.parola,
         'indice': i,
         'risolta': p.risolta,
@@ -309,7 +331,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
       if (errore != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errore)));
       if (j != null) setState(() => _d = j);
     }
-    _aggiorna();
+    if (mounted) await _aggiorna();
   }
 
   @override
@@ -345,17 +367,19 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                                 Text(attivo ? tr('Il torneo è aperto!') : tr('Il torneo apre sabato'), style: serif(21)),
                                 const SizedBox(height: 4),
                                 Text(
-                                    tr('5 enigmi uguali per tutti, si gioca sabato e domenica. Ogni enigma una volta sola: meno indizi usi, più punti fai. Ai primi 3: {d} monete e la coppa del torneo.', {'d': (d['premi'] as List).join(' · ')}),
+                                    tr('5 enigmi uguali per tutti, si gioca sabato e domenica. Ogni enigma una volta sola: meno indizi usi, più punti fai. Ai primi 3: {d} monete e la coppa del torneo.', {'d': (d['premi'] as List? ?? const []).join(' · ')}),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
-                                if ((d['mio'] as Map)['punti'] != null && fatti.isNotEmpty) ...[
+                                if ((d['mio'] as Map?)?['punti'] != null && fatti.isNotEmpty) ...[
                                   const SizedBox(height: 8),
-                                  Text(tr('I tuoi punti: {punti}{testo}', {'punti': (d['mio'] as Map)['punti'], 'testo': (d['posizione'] as num? ?? 0) > 0 ? tr(' · {posizione}° posto', {'posizione': d['posizione']}) : ''}),
+                                  Text(tr('I tuoi punti: {punti}{testo}', {'punti': (d['mio'] as Map?)?['punti'], 'testo': (d['posizione'] as num? ?? 0) > 0 ? tr(' · {posizione}° posto', {'posizione': d['posizione']}) : ''}),
                                       style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 15)),
                                 ],
                               ]),
                             ),
                             const SizedBox(height: 12),
+                            if (_inPartita)
+                              Semantics(liveRegion: true, child: Text(tr('Caricamento…'), textAlign: TextAlign.center, style: const TextStyle(color: kCiano))),
                             for (var i = 0; i < enigmi.length; i++)
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 8),
@@ -364,14 +388,14 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                                   shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(14), side: BorderSide(color: fatti.contains(i) ? kBordoOro : const Color(0xFF3F3578))),
                                   child: ListTile(
-                                    enabled: attivo && !fatti.contains(i) && enigmi[i] != null,
+                                    enabled: attivo && !_inPartita && !fatti.contains(i) && enigmi[i] != null,
                                     leading: Text('${i + 1}', style: serif(22, color: kOro)),
                                     title: Text(fatti.contains(i) && enigmi[i] != null ? enigmi[i]!.parola.toUpperCase() : tr('Enigma {i}', {'i': i + 1}),
                                         style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                                     subtitle: Text(fatti.contains(i) ? tr('Già giocato') : enigmi[i] == null ? tr('Questo enigma richiede un catalogo aggiornato') : (attivo ? tr('tocca per giocare') : tr('apre sabato')),
                                         style: const TextStyle(color: kSmorto)),
-                                    trailing: Icon(fatti.contains(i) ? Icons.check_circle : Icons.play_circle_outline,
-                                        color: fatti.contains(i) ? const Color(0xFF7BE0A0) : kOroChiaro),
+                                    trailing: Icon(fatti.contains(i) ? Icons.check_circle : attivo && enigmi[i] != null ? Icons.play_circle_outline : Icons.lock_outline_rounded,
+                                        color: fatti.contains(i) ? const Color(0xFF7BE0A0) : attivo && enigmi[i] != null ? kOroChiaro : kSmorto),
                                     onTap: enigmi[i] == null ? null : () => _gioca(i, enigmi[i]!),
                                   ),
                                 ),

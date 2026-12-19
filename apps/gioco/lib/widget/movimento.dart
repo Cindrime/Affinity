@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../servizi/qualita_vfx.dart';
 
@@ -21,6 +22,20 @@ class TransizioneScena extends PageTransitionsBuilder {
   Widget buildTransitions<T>(PageRoute<T> route, BuildContext context,
       Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
     if (movimentoRidotto(context)) return child;
+    if (route.settings case IngressoOrbe origine) {
+      final curva = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+      return FadeTransition(
+        opacity: animation.drive(CurveTween(curve: const Interval(0, .68, curve: Curves.easeOut))),
+        child: ClipPath(
+          clipper: _AperturaOrbe(origine, curva),
+          child: ScaleTransition(
+            alignment: origine.centro,
+            scale: curva.drive(Tween(begin: .91, end: 1.0)),
+            child: child,
+          ),
+        ),
+      );
+    }
     final fase = animation.drive(CurveTween(curve: Curves.easeOutCubic));
     return FadeTransition(
       opacity: animation.drive(CurveTween(curve: const Interval(0, .84, curve: Curves.easeOut))),
@@ -31,6 +46,36 @@ class TransizioneScena extends PageTransitionsBuilder {
       ),
     );
   }
+}
+
+/// Geometria relativa all'area del navigatore, valida anche dopo una rotazione.
+/// Solo la partita avviata direttamente dall'orbe usa questo passaggio.
+class IngressoOrbe extends RouteSettings {
+  final Alignment centro;
+  final double raggio;
+  const IngressoOrbe(this.centro, this.raggio);
+}
+
+class _AperturaOrbe extends CustomClipper<Path> {
+  final IngressoOrbe origine;
+  final Animation<double> fase;
+  _AperturaOrbe(this.origine, this.fase) : super(reclip: fase);
+
+  @override
+  Path getClip(Size size) {
+    if (fase.value == 1) return Path()..addRect(Offset.zero & size);
+    final centro = origine.centro.alongSize(size);
+    final dx = math.max(centro.dx, size.width - centro.dx);
+    final dy = math.max(centro.dy, size.height - centro.dy);
+    final fine = math.sqrt(dx * dx + dy * dy) + 1;
+    final r = origine.raggio * size.shortestSide;
+    return Path()..addOval(Rect.fromCircle(
+      center: centro, radius: r + (fine - r) * fase.value,
+    ));
+  }
+
+  @override
+  bool shouldReclip(_AperturaOrbe old) => origine != old.origine || fase != old.fase;
 }
 
 /// Scala solo la superficie disegnata, lasciando invariata la zona di tocco.

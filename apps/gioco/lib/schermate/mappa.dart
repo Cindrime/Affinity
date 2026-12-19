@@ -1,3 +1,5 @@
+import '../widget/stato_vuoto.dart';
+import '../widget/movimento.dart' show movimentoRidotto;
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../servizi/ritmo.dart';
@@ -36,7 +38,7 @@ class SchermataMappa extends StatefulWidget {
 
 class _SchermataMappaState extends State<SchermataMappa> {
   static const lato = 1700.0;
-  late final CicloRitmo _battito = CicloRitmo(1.8)..repeat();
+  late final CicloRitmo _battito = CicloRitmo(1.8, fpsMassimi: 24)..repeat();
   final _areaMappa = GlobalKey();
   final _vista = TransformationController();
   List<_Stella> _stelle = [];
@@ -166,7 +168,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
     }
     final futuro = s.accesa && widget.prova == null ? g.parolaMappa(s.chiave) : null;
     await showModalBottomSheet<void>(
-      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null,
+      sheetAnimationStyle: movimentoRidotto(context) ? AnimationStyle.noAnimation : null,
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -275,7 +277,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
   @override
   Widget build(BuildContext context) {
     final accese = _stelle.where((s) => s.accesa).length;
-    final calde = _stelle.where(_calda).length;
+    final calde = [for (final stella in _stelle) if (_calda(stella)) stella.pos];
     return Scaffold(
       backgroundColor: kInchiostro,
       body: Cosmo(scena: 'atlante', 
@@ -305,7 +307,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
                         backgroundColor: const Color(0x22FFFFFF)),
                   ),
                   const SizedBox(height: 6),
-                  Text(tr('Parole trovate da tutti i giocatori insieme · ✦ {accese} accese su {stelle} · {calde} calde', {'accese': accese, 'stelle': _stelle.length, 'calde': calde}),
+                  Text(tr('Parole trovate da tutti i giocatori insieme · ✦ {accese} accese su {stelle} · {calde} calde', {'accese': accese, 'stelle': _stelle.length, 'calde': calde.length}),
                       style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ]),
               ),
@@ -314,7 +316,9 @@ class _SchermataMappaState extends State<SchermataMappa> {
               child: _carica
                   ? const Center(child: CircularProgressIndicator(color: kOro))
                   : _stelle.isEmpty
-                      ? Center(child: Text(tr('Catalogo non disponibile.'), textAlign: TextAlign.center))
+                      ? ListView(padding: const EdgeInsets.all(16), children: [
+                          StatoVuoto.informativo(arte: 'carta_mappa', frase: tr('Catalogo non disponibile.')),
+                        ])
                   : Stack(children: [
                       InteractiveViewer(
                         key: _areaMappa,
@@ -327,20 +331,21 @@ class _SchermataMappaState extends State<SchermataMappa> {
                           label: tr('Mappa delle parole trovate da tutti: pizzica per ingrandire, tocca una stella'),
                           child: GestureDetector(
                           onTapUp: (d) => _tocca(d.localPosition),
-                          child: ValueListenableBuilder<QualitaVfx>(
-                            valueListenable: GraficaVfx.qualita,
-                            builder: (context, qualita, _) {
-                              final anima = qualita != QualitaVfx.eco &&
-                                  TickerMode.of(context) && !MediaQuery.disableAnimationsOf(context);
-                              return AnimatedBuilder(
-                                animation: anima ? _battito : kAlwaysDismissedAnimation,
-                                builder: (_, __) => CustomPaint(
-                                  size: const Size(lato, lato),
-                                  painter: _PittoreMappa(_stelle, _linee, _battito.value, _soglia),
-                                ),
-                              );
-                            },
-                          ),
+                          // L'animazione interessa solo gli aloni. Le etichette delle stelle
+                          // e i collegamenti restano su un livello separato durante il battito.
+                          child: SizedBox.square(dimension: lato, child: Stack(fit: StackFit.expand, children: [
+                            if (calde.isNotEmpty)
+                              ValueListenableBuilder<QualitaVfx>(
+                                valueListenable: GraficaVfx.qualita,
+                                builder: (context, _, __) => RepaintBoundary(child: CustomPaint(
+                                  painter: AloniMappa(calde,
+                                    TickerMode.of(context) && !movimentoRidotto(context) ? _battito : null),
+                                )),
+                              ),
+                            RepaintBoundary(child: CustomPaint(
+                              painter: _PittoreMappa(_stelle, _linee, _soglia),
+                            )),
+                          ])),
                         )),
                       ),
                       Positioned(
@@ -372,12 +377,31 @@ class _SchermataMappaState extends State<SchermataMappa> {
   }
 }
 
+class AloniMappa extends CustomPainter {
+  final List<Offset> punti;
+  final Animation<double>? battito;
+  AloniMappa(this.punti, this.battito) : super(repaint: battito);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pennello = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+    for (final punto in punti) {
+      final fase = battito?.value;
+      final pulsa = fase == null ? .5 : .5 + .5 * math.sin((fase + (punto.dx % 1)) * 2 * math.pi);
+      canvas.drawCircle(punto, 9 + 5 * pulsa,
+          pennello..color = Color.fromRGBO(255, 158, 64, .25 + .3 * pulsa));
+    }
+  }
+
+  @override
+  bool shouldRepaint(AloniMappa o) => o.punti != punti || o.battito != battito;
+}
+
 class _PittoreMappa extends CustomPainter {
   final List<_Stella> stelle;
   final List<(Offset, Offset)> linee;
-  final double t;
   final int soglia;
-  _PittoreMappa(this.stelle, this.linee, this.t, this.soglia);
+  _PittoreMappa(this.stelle, this.linee, this.soglia);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -405,17 +429,13 @@ class _PittoreMappa extends CustomPainter {
       }
       final frazione = (s.conta / soglia).clamp(0.0, 1.0);
       final calda = s.conta > 0 && s.conta >= soglia - 2;
-      if (calda) {
-        final pulsa = .5 + .5 * math.sin((t + (s.pos.dx % 1)) * 2 * math.pi);
-        canvas.drawCircle(s.pos, 9 + 5 * pulsa,
-            Paint()..color = Color.fromRGBO(255, 158, 64, .25 + .3 * pulsa)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
-      }
       canvas.drawCircle(s.pos, calda ? 4.5 : 3, Paint()..color = calda ? const Color(0xFFFFC46B) : const Color(0x99C0BBDA));
       if (frazione > 0) {
         canvas.drawArc(Rect.fromCircle(center: s.pos, radius: 8), -math.pi / 2, 2 * math.pi * frazione, false,
             Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = calda ? const Color(0xFFFFB566) : const Color(0xCC71E1F4));
       }
     }
+    testo.dispose();
   }
 
   void _stella(Canvas canvas, Offset p, double l, Color c) {
@@ -430,5 +450,5 @@ class _PittoreMappa extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _PittoreMappa o) => true;
+  bool shouldRepaint(covariant _PittoreMappa o) => o.stelle != stelle || o.linee != linee || o.soglia != soglia;
 }

@@ -115,7 +115,7 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
             Intestazione(gioco: g, titolo: tr('Allenamento')),
             Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
               Pannello(raggio: 20, child: Row(children: [
-                Image.asset(kImgPersonaggio('aehtra', 'parla'), height: 84),
+                Image.asset(kImgPersonaggio('aehtra', 'parla'), width: 66, height: 84, excludeFromSemantics: true),
                 const SizedBox(width: 12),
                 Expanded(child: Text(
                   tema == null
@@ -209,8 +209,8 @@ class BarraAllenamento extends StatelessWidget {
         Text(
           s == null || s.partite == 0
               ? tr('Ancora nessuna partita di allenamento su questo tema.')
-              : tr('{pct}% trovate in {partite} {testo} · {mediaIndizi} indizi in media{testo2}', {'pct': pct, 'partite': s.partite, 'testo': trN(s.partite, 'partita', 'partite'), 'mediaIndizi': s.mediaIndizi.toStringAsFixed(1), 'testo2': prima == null ? '' : tr(' · prima {prima}%', {'prima': prima})}),
-          style: const TextStyle(color: kSmorto, fontSize: 12.5),
+              : tr('{pct}% trovate in {partite} {testo} · {mediaIndizi} indizi in media{testo2}', {'pct': pct, 'partite': s.partite, 'testo': trN(s.partite, 'partita', 'partite'), 'mediaIndizi': Lingua.decimale(s.mediaIndizi, 1), 'testo2': prima == null ? '' : tr(' · prima {prima}%', {'prima': prima})}),
+          style: const TextStyle(color: kSmorto, fontSize: 13, height: 1.35),
         ),
       ]),
     );

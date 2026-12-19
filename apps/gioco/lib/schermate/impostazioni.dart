@@ -1,3 +1,4 @@
+import '../widget/movimento.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:share_plus/share_plus.dart';
@@ -100,7 +101,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
           activeTrackColor: kOro,
           secondary: _spazioRidotto ? null : IconaAffinity(icona, colore: valore ? kOro : kSmorto, lato: 30),
           title: Text(titolo, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-          subtitle: Text(testo, style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+          subtitle: Text(testo, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
           ),
         ),
       );
@@ -119,7 +120,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
             Text(Lingua.nomi[Lingua.codice.value]!, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w600)),
             Text(
               Lingua.sceltaAMano ? tr('Menu, enigmi e parole in questa lingua') : tr('Come il telefono: menu, enigmi e parole in questa lingua'),
-              style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+              style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
           ]),
           trailing: const Icon(Icons.chevron_right, color: kSmorto),
           onTap: _scegliLingua,
@@ -129,7 +130,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
   Future<void> _scegliLingua() async {
     final scelta = await showModalBottomSheet<String>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null,
+      sheetAnimationStyle: movimentoRidotto(context) ? AnimationStyle.noAnimation : null,
       backgroundColor: const Color(0xFF15122E),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (c) => SafeArea(
@@ -143,8 +144,9 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
           for (final l in Lingua.supportate)
             ListTile(
               selected: l == Lingua.codice.value,
+              selectedTileColor: const Color(0x1CFFD890),
               title: Text(Lingua.nomi[l]!, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-              subtitle: Lingua.beta.contains(l) ? const Text('beta', style: TextStyle(color: kSmorto, fontSize: 12)) : null,
+              subtitle: Lingua.beta.contains(l) ? const Text('beta', style: TextStyle(color: kSmorto, fontSize: 13, height: 1.35)) : null,
               trailing: l == Lingua.codice.value ? const Icon(Icons.check, color: kOro) : null,
               onTap: () => Navigator.pop(c, l),
             ),
@@ -162,10 +164,12 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
         body: Cosmo(scena: 'carte',
           intensitaNebulosa: .14,
           child: SafeArea(
-            child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
+            child: Center(child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 660),
+              child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'osservatorio', child: Row(children: [
                 IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Text(tr('Impostazioni'), style: serif(24))),
+                Expanded(child: Semantics(header: true, child: Text(tr('Impostazioni'), style: serif(24)))),
               ])),
               const SizedBox(height: 6),
               _lingua(),
@@ -184,7 +188,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 _titoloPreferenza(tr('Qualità grafica'), Icons.auto_awesome_outlined),
                 const SizedBox(height: 6),
-                Text(tr('Standard (consigliata): animazioni leggere a 30 fotogrammi al secondo. Eco: niente effetti animati, il telefono resta più fresco e la batteria dura di più (si accende da sola col Risparmio energetico o col telefono caldo). Ultra e Cinematic: 60 fotogrammi e più particelle, scaldano di più. Rispetta Riduci movimento del dispositivo.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                Text(tr('Standard (consigliata): animazioni leggere a 30 fotogrammi al secondo. Eco: niente effetti animati, il telefono resta più fresco e la batteria dura di più (si accende da sola col Risparmio energetico o col telefono caldo). Ultra e Cinematic: 60 fotogrammi e più particelle, scaldano di più. Rispetta Riduci movimento del dispositivo.'), style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                 const SizedBox(height: 8),
                 ValueListenableBuilder<QualitaVfx>(
                   valueListenable: GraficaVfx.scelta,
@@ -221,7 +225,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   builder: (context, motivo, _) => motivo == null ? const SizedBox.shrink() : Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(tr('Adesso Allusive usa la grafica Eco perché {motivo}: torna alla tua scelta appena passa.', {'motivo': motivo}),
-                      style: const TextStyle(color: kOroChiaro, fontSize: 12.5)),
+                      style: const TextStyle(color: kOroChiaro, fontSize: 13.5, height: 1.35)),
                   ),
                 ),
               ])),
@@ -243,7 +247,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   Expanded(
                     child: Text(
                       tr('Se non senti nulla: sul telefono controlla «Feedback aptico» nelle impostazioni di sistema e spegni il risparmio energetico.'),
-                      style: const TextStyle(color: kSmorto, fontSize: 12),
+                      style: const TextStyle(color: kSmorto, fontSize: 13, height: 1.35),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -278,7 +282,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   ]),
                   Padding(
                     padding: EdgeInsets.only(left: 38, top: 2, bottom: 8),
-                    child: Text(tr('Colori più caldi e meno luce blu, per giocare a letto'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                    child: Text(tr('Colori più caldi e meno luce blu, per giocare a letto'), style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                   ),
                   Padding(
                     padding: EdgeInsets.only(left: _spazioRidotto ? 0 : 38),
@@ -305,6 +309,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 borderRadius: BorderRadius.circular(16),
                 child: ListTile(
                   leading: const Icon(Icons.school_outlined, color: kOro),
+                  trailing: _spazioRidotto ? null : const Icon(Icons.chevron_right, color: kOroChiaro),
                   title: Text(tr('Rivedi il tutorial con Surrexi'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataTutorial(gioco: widget.gioco))),
                 ),
@@ -319,7 +324,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                     key: const ValueKey('impostazioni-eta'),
                     leading: const Icon(Icons.cake_outlined, color: kOro),
                     title: Text(tr('La tua età'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                    subtitle: Text(Eta.fascia(widget.gioco.prefs).nome, style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                    subtitle: Text(Eta.fascia(widget.gioco.prefs).nome, style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     trailing: const Icon(Icons.chevron_right, color: kSmorto),
                     onTap: () async {
                       await Eta.chiedi(context, widget.gioco, daImpostazioni: true);
@@ -336,7 +341,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   if (widget.gioco.pubblicita.regole.value.guadagni) ListTile(
                     leading: const Icon(Icons.campaign_outlined, color: kOro),
                     title: Text(tr('Preferenze sulla pubblicità'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                    subtitle: Text(tr('Il consenso per i video con premio'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                    subtitle: Text(tr('Il consenso per i video con premio'), style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     onTap: () async {
                       final p = widget.gioco.pubblicita;
                       if (await p.puoiCambiareConsenso()) {
@@ -369,13 +374,13 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                     key: const ValueKey('impostazioni-parere'),
                     leading: const Icon(Icons.rate_review_outlined, color: kOro),
                     title: Text(tr('Invia un parere'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                    subtitle: Text(tr('Stelle, due parole e, se vuoi, una foto della schermata'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                    subtitle: Text(tr('Stelle, due parole e, se vuoi, una foto della schermata'), style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     onTap: () => Parere.apri(context, widget.gioco, dove: 'Impostazioni'),
                   ),
                   ListTile(
                     leading: const Icon(Icons.bug_report_outlined, color: kOro),
                     title: Text(tr('Segnala un problema'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                    subtitle: Text(tr('Arriva direttamente agli sviluppatori'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                    subtitle: Text(tr('Arriva direttamente agli sviluppatori'), style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     onTap: () => segnalaProblema(context, widget.gioco, dove: 'Impostazioni'),
                   ),
                   ListTile(
@@ -391,12 +396,12 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   ListTile(
                     leading: const Icon(Icons.copyright_outlined, color: kOro),
                     title: Text(tr('Crediti e licenze'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                    subtitle: Text(tr('Dati, modelli e componenti usati da Allusive'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                    subtitle: Text(tr('Dati, modelli e componenti usati da Allusive'), style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SchermataCrediti())),
                   ),
                 ]),
               ),
-            ]),
+            ]))),
           ),
         ),
       );
