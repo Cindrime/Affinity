@@ -517,14 +517,22 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
           child: Text(tr('Gli avversari hanno lasciato la partita.'),
               textAlign: TextAlign.center, style: TextStyle(color: kOroChiaro)),
         ),
-      if (due && round >= 0 && !fine)
-        CambioArena(valore: risultato,
-          child: Text(risultato, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro))),
-      if (due && compagno != null)
-        Padding(padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Text("${tr('Compagno')} · @${compagno['nick']}", textAlign: TextAlign.center,
-            style: TextStyle(color: _tintaSquadra(compagno['squadra']), fontWeight: FontWeight.w700,
-              shadows: const [Shadow(color: kInchiostro, blurRadius: 5)]))),
+      if (due && (compagno != null || (round >= 0 && !fine)))
+        Pannello(
+          opaco: true,
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          child: Column(children: [
+            if (round >= 0 && !fine)
+              CambioArena(valore: risultato,
+                child: Text(risultato, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro))),
+            if (compagno != null) ...[
+              if (round >= 0 && !fine) const SizedBox(height: 6),
+              Text("${tr('Compagno')} · @${compagno['nick']}", textAlign: TextAlign.center,
+                style: TextStyle(color: _tintaSquadra(compagno['squadra']), fontWeight: FontWeight.w700)),
+            ],
+          ]),
+        ),
       if (round < 0) _TavoloStellare(giocatori: presenti, posti: due ? 4 : 10),
       Semantics(header: true, child: Text(round < 0 ? tr('Nella stanza') : tr('Classifica'), style: serif(19))),
       const SizedBox(height: 6),

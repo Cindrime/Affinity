@@ -43,7 +43,7 @@ class _RegistroAzioniState extends State<_RegistroAzioni> {
     return RefreshIndicator(
       onRefresh: _carica,
       color: kOro,
-      child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+      child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
         TextField(
           style: const TextStyle(color: kTesto),
           decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded, color: kSmorto), hintText: 'Cerca (es. regalo, approvato, @nome)'),
@@ -51,7 +51,7 @@ class _RegistroAzioniState extends State<_RegistroAzioni> {
         ),
         const SizedBox(height: 8),
         if (lista.isEmpty)
-          const Padding(padding: EdgeInsets.all(16), child: Text('Ancora nessuna azione registrata.', style: TextStyle(color: kSmorto))),
+          Pannello(opaco: true, child: Text(q.isEmpty ? 'Ancora nessuna azione registrata.' : 'Nessuna azione corrisponde alla ricerca.', style: const TextStyle(color: kTesto))),
         for (final a in lista) ...() {
           final t = DateTime.fromMillisecondsSinceEpoch((a['quando'] as num? ?? 0).toInt()).toLocal();
           final giorno = '${t.day}/${t.month}/${t.year}';
@@ -64,16 +64,19 @@ class _RegistroAzioniState extends State<_RegistroAzioni> {
             if (intestazione)
               Padding(padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
                   child: Semantics(header: true, child: Text(_titoloGiorno(t), style: serif(19, color: kOroChiaro)))),
-            ListTile(
+            Padding(padding: const EdgeInsets.only(bottom: 5), child: Material(
+              color: grave ? const Color(0xFF351D30) : const Color(0xF5111731),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: grave ? kArancio : kBordoTasto)),
+              child: ListTile(
               dense: true,
-              visualDensity: VisualDensity.standard,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
               leading: Icon(grave ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded,
                   color: grave ? kArancio : const Color(0xFF8FE5BE), size: 20),
               title: Text(testo, style: const TextStyle(color: kTesto)),
               subtitle: Text('${chi.isEmpty ? 'sistema' : '@$chi'} · ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
                   style: const TextStyle(color: kSmorto, fontSize: 13)),
-            ),
+            ))),
           ];
         }(),
       ]),

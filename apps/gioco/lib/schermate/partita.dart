@@ -1353,9 +1353,15 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                     ];
                     // Su display bassi o con testo molto ingrandito anche i comandi scorrono.
                     if (box.maxHeight < 460 || MediaQuery.textScalerOf(context).scale(14) > 21) {
-                      return SingleChildScrollView(
+                      return RawScrollbar(
                         controller: _scorrimentoCompatto,
-                        child: Column(children: [...campi, ...comandi]),
+                        thumbVisibility: true, interactive: false,
+                        thumbColor: kOroChiaro.withValues(alpha: .8),
+                        thickness: 3, radius: const Radius.circular(3),
+                        child: SingleChildScrollView(
+                          controller: _scorrimentoCompatto,
+                          child: Column(children: [...campi, ...comandi]),
+                        ),
                       );
                     }
                     return Column(children: [
