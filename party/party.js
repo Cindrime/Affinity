@@ -98,6 +98,33 @@ function disegna(html) {
   if (id) { const el = document.getElementById(id); if (el) { el.focus(); if (val != null && el.value === val && sel != null) try { el.setSelectionRange(sel, sel); } catch {} } }
 }
 
+// ------------------------------------------------------------ schermo intero e schermo sempre acceso
+const daHome = () => navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
+const iPhone = () => /iPhone|iPod/.test(navigator.userAgent);
+const puoSchermoIntero = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+function schermoIntero() {
+  const el = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  (el.requestFullscreen?.({ navigationUI: "hide" }) || el.webkitRequestFullscreen?.())?.catch?.(() => {});
+}
+// lo schermo non si spegne durante la serata (dove il browser lo permette); si richiede di nuovo quando si torna sulla pagina
+let blocco = null;
+async function tieniAcceso() { try { if (!blocco && navigator.wakeLock && document.visibilityState === "visible") { blocco = await navigator.wakeLock.request("screen"); blocco.addEventListener("release", () => { blocco = null; }); } } catch {} }
+document.addEventListener("visibilitychange", tieniAcceso);
+document.addEventListener("pointerdown", tieniAcceso, { once: false, passive: true });
+// niente zoom con due dita o doppio tocco su iPhone (Safari ignora user-scalable=no)
+document.addEventListener("gesturestart", (e) => e.preventDefault());
+let ultimoTocco = 0;
+document.addEventListener("touchend", (e) => { const t = Date.now(); if (t - ultimoTocco < 300 && !e.target.closest("input")) e.preventDefault(); ultimoTocco = t; }, { passive: false });
+
+// invito sul telefono, una volta entrati: iPhone → «Aggiungi alla schermata Home»; Android → tasto schermo intero
+function invitoSchermo() {
+  if (daHome() || leggi("party-invito-chiuso")) return "";
+  if (iPhone()) return `<div class="pan invito"><div style="flex:1">📲 <b>Schermo intero:</b> tocca <b>Condividi</b> (il quadrato con la freccia ⬆️) in basso e poi <b>«Aggiungi alla schermata Home»</b>. Riapri la serata dall'icona: niente più barra di Safari.</div><button data-az="chiudi-invito" aria-label="Chiudi">✕</button></div>`;
+  if (puoSchermoIntero()) return `<div class="pan invito"><div style="flex:1">📲 Gioca a <b>schermo intero</b>, senza la barra del browser.</div><button data-az="schermo-intero" class="chip su" style="font-size:14px;color:#1b1230">Attiva</button></div>`;
+  return "";
+}
+
 // ------------------------------------------------------------ HOME
 async function home() {
   sfondo("lanterne");
@@ -154,11 +181,14 @@ function tv() {
   if (!dati?.codice) { location.href = "/party/"; return; }
   colleg = new Collegamento(dati.codice, () => ({ ruolo: "tv", chiave: dati.tv }), (st, err) => st ? disegnaTv(st) : disegna(`<div class="tel"><p>${esc(err)}</p><a class="btn" href="/party/">Nuova serata</a></div>`));
   colleg.parti();
+  // la TV va a schermo intero al primo clic/tasto (i browser lo permettono solo dopo un gesto) e col tasto F
+  document.addEventListener("pointerdown", schermoIntero, { once: true });
+  document.addEventListener("keydown", (e) => { if (e.key === "f" || e.key === "F" || e.key === "Enter") schermoIntero(); });
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-az]");
     if (!b) return;
     if (b.dataset.az === "nuova") { localStorage.removeItem("party-tv"); location.href = "/party/"; return; }
-    if (b.dataset.az === "schermo") { document.documentElement.requestFullscreen?.(); return; }
+    if (b.dataset.az === "schermo") { schermoIntero(); return; }
     const az = { t: b.dataset.az }; if (b.dataset.id) az.id = b.dataset.id; if (b.dataset.acceso) az.acceso = b.dataset.acceso === "1";
     await colleg.manda(az);
   });
@@ -308,6 +338,8 @@ function telefono(codice) {
     if (!b) return;
     const az = b.dataset.az;
     if (az === "avatar") { avatar = b.dataset.id; return disegnaTel(); }
+    if (az === "chiudi-invito") { scrivi("party-invito-chiuso", true); return disegnaTel(); }
+    if (az === "schermo-intero") { schermoIntero(); scrivi("party-invito-chiuso", true); return disegnaTel(); }
     if (az === "entra") {
       const nome = document.getElementById("nome").value.trim();
       if (!nome) return mostraErrore({ errore: "Scrivi il tuo nome." });
@@ -369,9 +401,10 @@ function telefono(codice) {
         <div class="tag">Scegli la serata</div>${(st.serate || []).map((x) => `<button class="pan scelta ${x.id === st.serata.id ? "su" : ""}" data-az="serata" data-id="${esc(x.id)}">
           <div><div class="s" style="font-size:20px">${esc(x.nome)}</div><div class="smo" style="font-size:13px">${esc(x.descrizione || "")} · ${esc(x.durata || "")}</div></div></button>`).join("")}
         ${(st.opzioni || []).map((o) => `<button class="chip ${o.acceso ? "su" : ""}" data-az="opzione" data-id="${esc(o.id)}" data-acceso="${o.acceso ? 0 : 1}">${esc(o.nome)} ${o.acceso ? "✓" : "✗"}</button>`).join("")}
-        <p class="smo">${st.giocatori.length} giocatori dentro.</p>
+        <p class="smo">${st.giocatori.length === 1 ? "Per ora ci sei solo tu." : st.giocatori.length + " giocatori dentro."}</p>
         <button class="btn" data-az="avvia" ${st.giocatori.length < 2 ? "disabled" : ""}>${st.giocatori.length < 2 ? "Aspetta almeno un altro giocatore" : "Via!"}</button>`
         : `<div class="s" style="font-size:26px">Sei dentro! 🎉</div><p class="smo">Guarda la TV. Si comincia quando ${esc(st.giocatori.find((g) => g.capo)?.nome || "il capo")} preme «Via!».</p>`;
+      corpo = invitoSchermo() + corpo;
     } else if (st.fase === "presenta") {
       corpo = `<div class="tag">Round ${st.indice + 1} di ${st.totale}</div><div class="s grande">${esc(R.titolo)}</div><p style="line-height:1.5">${esc(R.testo)}</p><p class="smo">📺 Guarda la TV…</p>`;
     } else if (st.fase === "classifica" || st.fase === "svela") {

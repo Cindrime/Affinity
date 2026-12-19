@@ -1,0 +1,14 @@
+{
+  "name": "Allusive Party",
+  "short_name": "Party",
+  "description": "Giochi di parole per serate tra amici: la TV fa da tabellone, ognuno gioca dal suo telefono.",
+  "scope": "/party/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09091A",
+  "theme_color": "#09091A",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
