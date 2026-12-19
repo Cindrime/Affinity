@@ -190,17 +190,17 @@ export async function miraHttp(req, env, percorso) {
   // righe = "\nparola\tcentesimi…" dal più alto, oppure null se Mira non ha punteggi per quell'enigma
   const en = /^\/api\/affinita\/mira\/([a-z]{2})\/enigma\/([^/]{1,120})$/.exec(percorso);
   if (en) {
-    if (!LINGUE_MIRA.includes(en[1])) return new Response('non trovato', { status: 404 });
+    if (!LINGUE_MIRA.includes(en[1])) return new Response('lingua sconosciuta', { status: 404 });
     if (!acceso || !(await regolaAccesa(env, CHIAVE_DAL_SERVER))) return new Response('spento', { status: 404, headers: { 'cache-control': 'no-store' } });
     let id; try { id = decodeURIComponent(en[2]); } catch { return new Response('id non valido', { status: 400 }); }
     const t = await testaMira(env, en[1]);
-    if (!t) return new Response('non trovato', { status: 404 });
+    if (!t) return new Response('punteggi di Mira mancanti', { status: 404, headers: { 'cache-control': 'no-store' } });
     const righe = await righeEnigmaMira(env, en[1], id);
     return Response.json({ formato: 1, versione: t.versione, lingua: en[1], id, scala: t.scala, tetto: t.tetto, righe },
       { headers: { 'cache-control': 'public, max-age=300' } });
   }
   const x = /^\/api\/affinita\/mira\/([a-z]{2})$/.exec(percorso);
-  if (!x || !LINGUE_MIRA.includes(x[1])) return new Response('non trovato', { status: 404 });
+  if (!x || !LINGUE_MIRA.includes(x[1])) return new Response('non trovato: ' + percorso.slice(0, 160), { status: 404 });
   if (!acceso) return new Response('spento', { status: 404 });
   // il file dell'app passa così com'è, compresso: il Worker non lo legge (sarebbe troppo grande per la sua memoria)
   const r = await env.ASSETS.fetch(new Request('https://affinity.invalid/data/affinita/mira-' + x[1] + '.json.gz'));

@@ -25,7 +25,10 @@ P
 done
 echo "== legami dal server, enigma per enigma (19/12: tutti, anche i deboli che il file del telefono non ha)"
 for x in it/gen-8107c3ece10fdb221371 it/gen-0743d2ce2c51e1a524e3 en/gen-0081176623181d6a7881; do
-  curl -s --compressed -m 30 -o /tmp/e.json -w "$x HTTP %{http_code} %{size_download} byte in %{time_total}s\n" "https://cindrime.eu/api/affinita/mira/$x"
+  for b in https://affinity.sascau1607.workers.dev https://cindrime.eu; do
+    curl -s --compressed -m 30 -D /tmp/h.txt -o /tmp/e.json -w "$b $x HTTP %{http_code} %{size_download} byte in %{time_total}s\n" "$b/api/affinita/mira/$x"
+    grep -i "^cf-cache-status\|^cache-control\|^age" /tmp/h.txt; head -c 120 /tmp/e.json; echo
+  done
   L=${x%%/*} python3 -c "
 import json,os
 e=json.load(open('/tmp/e.json')); d=json.load(open('/tmp/'+os.environ['L']+'.json')); app=d['soluzioni'].get(e['id'],{})
