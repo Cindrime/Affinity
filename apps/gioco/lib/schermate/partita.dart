@@ -570,9 +570,9 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     }
     if (e.tipo == TipoEsito.risolto) {
       Effetti.vibraSoluzione();
-      Effetti.suono('trovata');
+      Effetti.suono(_p.tentativi.length == 1 && _p.indiziUsati == 1 ? 'primo_colpo' : 'trovata');
     } else if (e.tipo == TipoEsito.valido) {
-      Effetti.tentativo(e.tentativo!.percentuale);
+      Effetti.tentativo(e.tentativo!.percentuale, record: _saltoRecord != null);
     }
     if (_p.classifica.isNotEmpty) Effetti.vicinanza(_p.classifica.first.percentuale);
     if (widget.classica) {
@@ -674,7 +674,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
 
   void _riscontroIndizio(String testo) {
     Effetti.vibra(1);
-    Effetti.suono('tocco');
+    Effetti.suono('indizio');
     _annuncia(testo);
   }
 

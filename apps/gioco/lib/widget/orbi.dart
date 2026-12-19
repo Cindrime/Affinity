@@ -375,8 +375,8 @@ enum _Energia {
   viola(0xFFBC9AFF, 9, 2, .28),
   ambra(0xFFFFC45E, 12, 3, .46),
   fiamma(0xFFFF873D, 18, 4, .64),
-  brace(0xFFFF554B, 24, 5, .82),
-  soluzione(0xFF66E9AE, 12, 6, 1);
+  brace(0xFFFF554B, 24, 3, .82),
+  soluzione(0xFF66E9AE, 12, 2, 1);
 
   final int tinta, battiti, scie;
   final double intensita;
@@ -461,6 +461,7 @@ class OrbAffinita extends StatelessWidget {
           ),
           Positioned.fill(child: IgnorePointer(child: _CoronaEnergia(
             energia: energia, movimento: movimento, diametro: d,
+            tensione: ((percentuale - 90) / 10).clamp(0.0, 1.0),
             attiva: parola != null, tentativo: ultimoTentativo ?? parola,
           ))),
           SizedBox.square(dimension: d - 2,
@@ -524,11 +525,11 @@ class OrbAffinita extends StatelessWidget {
 class _CoronaEnergia extends StatefulWidget {
   final _Energia energia;
   final bool movimento;
-  final double diametro;
+  final double diametro, tensione;
   final bool attiva;
   final Object? tentativo;
   const _CoronaEnergia({required this.energia, required this.movimento, required this.diametro,
-    required this.attiva, required this.tentativo});
+    required this.attiva, required this.tentativo, required this.tensione});
 
   @override
   State<_CoronaEnergia> createState() => _CoronaEnergiaState();
@@ -561,7 +562,7 @@ class _CoronaEnergiaState extends State<_CoronaEnergia> {
         final anima = widget.movimento && qualita != QualitaVfx.eco && TickerMode.of(context);
         return RepaintBoundary(child: CustomPaint(
           painter: _ScieEnergia(widget.energia, widget.diametro, anima ? _tempo : null,
-            widget.attiva, _impatto),
+            widget.attiva, _impatto, widget.tensione),
         ));
       },
     ),
@@ -574,7 +575,8 @@ class _ScieEnergia extends CustomPainter {
   final Animation<double>? tempo;
   final bool attiva;
   final double? impatto;
-  _ScieEnergia(this.energia, this.diametro, this.tempo, this.attiva, this.impatto) : super(repaint: tempo);
+  final double tensione;
+  _ScieEnergia(this.energia, this.diametro, this.tempo, this.attiva, this.impatto, this.tensione) : super(repaint: tempo);
 
   // Il cielo della skin resta dietro la lente. Le nubi scorrono a due
   // velocità e l'onda di pressione deforma solo la luce, mai le cifre.
@@ -620,10 +622,21 @@ class _ScieEnergia extends CustomPainter {
     canvas.restore();
     // Pancia scura per il testo, bordo rifrangente e luce radente.
     p.shader = RadialGradient(colors: [
-      const Color(0xB009091A), const Color(0x8F09091A), const Color(0x0809091A),
+      const Color(0xD409091A), const Color(0xB009091A), const Color(0x2809091A),
       tinta.withValues(alpha: .24 + .16 * impulso), const Color(0x70070518),
     ], stops: const [0, .48, .74, .94, 1]).createShader(disco);
     canvas.drawOval(disco, p);
+    // Un secondo bordo di vetro sul lato in ombra. Il centro resta opaco
+    // e le due luci si muovono in direzioni opposte.
+    canvas.rotate(.16 * math.sin(fase * 2));
+    p..style = PaintingStyle.stroke..strokeWidth = r * .07
+      ..shader = const SweepGradient(
+        colors: [Color(0x00FFFFFF), Color(0x70DEFBFF), Color(0x00FFFFFF),
+          Color(0x00FFFFFF), Color(0x52FFF0C1), Color(0x00FFFFFF)],
+        stops: [0, .13, .27, .45, .55, 1],
+      ).createShader(disco);
+    canvas.drawOval(disco.deflate(r * .13), p);
+    p.style = PaintingStyle.fill;
     canvas.rotate(-.53 + .06 * math.sin(fase * 3) + .11 * onda);
     final riflesso = Rect.fromCenter(center: Offset(0, -.74 * r), width: 1.06 * r, height: .36 * r);
     p.shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
@@ -637,12 +650,68 @@ class _ScieEnergia extends CustomPainter {
     canvas.restore();
   }
 
+  // La fascia laterale (1/4 del diametro) è libera anche sugli orbi
+  // da 82 punti. La polvere si raccoglie lungo l'arco fino all'anello.
+  // Al 100% inverte il moto e apre i due raggi della stella.
+  void _attrazione(Canvas canvas, Offset centro, double fase, double u, double battito) {
+    final vittoria = energia == _Energia.soluzione;
+    final calore = energia == _Energia.brace;
+    if (!vittoria && !calore && (tempo == null || u >= 1)) return;
+    final r = diametro / 2;
+    final tinta = vittoria ? kOroChiaro : energia.colore;
+    final p = Paint()..strokeCap = StrokeCap.round;
+    final apertura = vittoria ? Curves.easeOutCubic.transform(u) : .65 + .25 * tensione;
+    final intensita = vittoria ? .8 + .2 * battito : .44 + .34 * tensione + .2 * battito;
+    canvas.save();
+    canvas.translate(centro.dx, centro.dy);
+    // Incrocia l'orbita e lascia libera la coppia orizzontale del primo colpo.
+    if (vittoria) canvas.rotate(.22 * apertura);
+    for (var lato = 0; lato < 2; lato++) {
+      if (calore || vittoria) {
+        final x = r * (1.07 + .24 * apertura);
+        final y = r * (.05 + .12 * apertura) * intensita;
+        final sigillo = Path()
+          ..moveTo(r * .99, 0)
+          ..quadraticBezierTo(x, -y * .08, x, -y)
+          ..quadraticBezierTo(x, -y * .08, x + .15 * r, 0)
+          ..quadraticBezierTo(x, y * .08, x, y)
+          ..quadraticBezierTo(x, y * .08, r * .99, 0);
+        canvas.drawCircle(Offset(x, 0), .13 * r,
+            p..color = tinta.withValues(alpha: .18 * intensita));
+        canvas.drawPath(sigillo, p..color = kOroChiaro.withValues(alpha: intensita));
+      }
+      if (tempo != null) {
+        final n = vittoria ? 7 : calore ? 5 : 3;
+        for (var i = 0; i < n; i++) {
+          final t = vittoria ? u : calore
+              ? (fase * 26 / (2 * math.pi) + i * .618) % 1 : u;
+          if (t >= 1) continue;
+          final luce = math.sin(math.pi * t);
+          final corsa = vittoria ? apertura : 1 - t * t;
+          final y = (i - (n - 1) * .5) * .15;
+          final punto = Offset(r * (.98 + (.42 - .42 * y.abs()) * corsa),
+              r * (y * (.6 + corsa) + .09 * luce));
+          final coda = punto + Offset(vittoria ? -1 : 1, vittoria ? -y : y) * (r * .14 * luce);
+          p..strokeWidth = 1.4..color = tinta.withValues(alpha: .7 * luce);
+          canvas.drawLine(coda, punto, p);
+          canvas.drawCircle(punto, 1.1, p..color = Colors.white.withValues(alpha: luce));
+        }
+      }
+      canvas.rotate(math.pi);
+    }
+    canvas.restore();
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty || diametro <= 0) return;
     final centro = size.center(Offset.zero);
     final fase = (tempo?.value ?? 0) * 2 * math.pi;
-    final impulso = .5 + .5 * math.sin(fase * energia.battiti);
+    final base = .5 + .5 * math.sin(fase * energia.battiti);
+    // Al 99% il secondo battito diventa quasi forte quanto il primo.
+    final impulso = energia == _Energia.brace
+        ? base * (1 - .6 * tensione) + .6 * tensione * (.5 + .5 * math.sin(fase * 48))
+        : base;
     final forza = energia.intensita;
     final u = impatto == null || tempo == null ? 1.0 :
         ((Ritmo.secondi - impatto!) / .72).clamp(0.0, 1.0).toDouble();
@@ -652,6 +721,7 @@ class _ScieEnergia extends CustomPainter {
       _interno(canvas, centro, raggio, fase, impulso, onda);
     }
     if (!attiva) return;
+    _attrazione(canvas, centro, fase, u, impulso);
     // Ellisse appena allungata ai lati per non invadere il testo sotto.
     final rx = diametro * (.535 + forza * (.026 + .024 * impulso) + onda * .041);
     final ry = diametro * (.508 - onda * .014);
@@ -680,7 +750,7 @@ class _ScieEnergia extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ScieEnergia old) =>
       old.tempo != tempo || old.energia != energia || old.diametro != diametro ||
-      old.attiva != attiva || old.impatto != impatto;
+      old.attiva != attiva || old.impatto != impatto || old.tensione != tensione;
 }
 
 /// Anello di avanzamento attorno all'orbe (il conic-gradient del web).
@@ -722,15 +792,16 @@ class _Anello extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = const Color(0x55FFF0C7));
+    final tacca = Paint();
     for (var i = 0; i < 12; i++) {
       final a = -math.pi / 2 + i * math.pi / 6;
       final punto = Offset(centro.dx + (s.width / 2 - 7) * math.cos(a), centro.dy + (s.width / 2 - 7) * math.sin(a));
       final acceso = i / 12 <= p;
       final raggio = i % 3 == 0 ? 2.2 : 1.25;
-      canvas.drawCircle(punto, raggio * 2, Paint()
-        ..color = (acceso ? colore : const Color(0xFFB8C5F5)).withValues(alpha: .48)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
-      canvas.drawCircle(punto, raggio, Paint()
+      // Una velatura locale evita dodici sfocature per fotogramma.
+      canvas.drawCircle(punto, raggio * 2, tacca
+        ..color = (acceso ? colore : const Color(0xFFB8C5F5)).withValues(alpha: .20));
+      canvas.drawCircle(punto, raggio, tacca
         ..color = acceso ? const Color(0xFFFFF3C9) : const Color(0xFFA8B5DC).withValues(alpha: .68));
     }
     // La punta segue l'anello già animato. Resta leggibile anche senza

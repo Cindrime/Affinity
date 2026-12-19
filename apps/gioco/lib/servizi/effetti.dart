@@ -25,9 +25,9 @@ class Effetti {
   static final _voci = List.generate(6, (_) => _Voce());
   static int _timbro = 0;
   static final _tempoTasti = Stopwatch();
-  static Timer? _eco, _finale;
+  static Timer? _eco, _finale, _invio;
   static final _provaAptica = <Timer>[];
-  static int _generazione = 0, _sequenzaAptica = 0;
+  static int _generazione = 0;
   static final _casuale = math.Random();
   static AudioPlayer? _calma, _calda;
   static Future<void> _operazioneMusica = Future.value();
@@ -95,7 +95,7 @@ class Effetti {
   static int forzaTentativo(double percentuale) => percentuale >= sogliaCaldo ? 2 : 1;
 
   static void _annullaEco() {
-    ++_sequenzaAptica;
+    _invio?.cancel();
     _eco?.cancel();
     _finale?.cancel();
     for (final timer in _provaAptica) {
@@ -116,7 +116,7 @@ class Effetti {
 
   /// Sei gradi nella stessa tonalità delle due basi musicali. Più la
   /// soluzione è vicina, più il secondo impulso si avvicina al primo.
-  static void tentativo(double percentuale) {
+  static void tentativo(double percentuale, {bool record = false}) {
     _annullaEco();
     final forza = forzaTentativo(percentuale);
     vibra(forza);
@@ -126,7 +126,10 @@ class Effetti {
       _eco = Timer(Duration(milliseconds: intervallo), () => vibra(2));
     }
     const note = ['freddo', 'freddo_2', 'freddo_3', 'vicino', 'vicino_2', 'vicino_3'];
-    unawaited(_riproduci(3, note[grado], .46 + .045 * grado));
+    // La terza nota del record coincide con l’arrivo della scia a 240 ms.
+    // L’accordo è già mixato nel campione, anche su telefoni lenti.
+    final timbro = record ? 'scia_${grado + 1}' : note[grado];
+    unawaited(_riproduci(3, timbro, .46 + .045 * grado));
   }
 
   /// I tre accenti cadono sul basso, sulla quinta e sulla risoluzione.
@@ -180,12 +183,10 @@ class Effetti {
     // discreto quando si tiene premuto, senza vibrare a ogni ripetizione.
     final i = invio ? 2 : cancella ? 0 : (_timbro++ % 2);
     if (invio && vibrazioni) {
-      // Un responso sincrono produce già il proprio impulso. Evita due
-      // richieste aptiche nello stesso istante, senza ritardare il tasto.
-      final id = _sequenzaAptica;
-      scheduleMicrotask(() {
-        if (id == _sequenzaAptica) vibra(1);
-      });
+      // Anche una risposta locale attende un Future. Lascia al risultato
+      // due fotogrammi per sostituire il tocco, senza ritardare il suono.
+      _invio?.cancel();
+      _invio = Timer(const Duration(milliseconds: 36), () => vibra(1));
     } else if (!ripetuto) {
       vibra(cancella ? 1 : 0);
     }
@@ -195,13 +196,47 @@ class Effetti {
   static Future<void> suono(String nome) => switch (nome) {
     'tocco' => _riproduci(2, 'tocco_3', .48),
     'moneta' => _riproduci(4, nome, .55),
-    'trovata' => _riproduci(5, nome, .73),
-    'persa' => _riproduci(5, nome, .49),
+    'trovata' || 'primo_colpo' => _esito(nome, .73),
+    'persa' => _esito(nome, .49),
+    'indizio' => _riproduci(3, nome, .43),
     'vicino' => _riproduci(3, nome, .61),
     _ => _riproduci(3, nome, .47),
   };
 
+  // L’esito prende il posto dell’ultimo tentativo. Il tappeto musicale
+  // si abbassa per il primo accordo e risale durante la coda del riverbero.
+  static double _sottofondo = 1;
+  static Timer? _rientro;
+
+  static Future<void> _esito(String nome, double livello) {
+    if (nome == 'persa') _annullaEco();
+    if (!suoni || _prova || !_inVista) return Future.value();
+    _voci[3].ferma();
+    if (musica && _musicaAccesa && _visibile && !_sbloccoInPrimoPiano) {
+      final sconfitta = nome == 'persa';
+      final base = sconfitta ? .78 : .58;
+      _rientro?.cancel();
+      _sfondo(base);
+      _rientro = Timer.periodic(Duration(milliseconds: sconfitta ? 70 : 110), (timer) {
+        if (timer.tick <= 4) return;
+        final t = ((timer.tick - 4) / 8).clamp(0.0, 1.0);
+        _sfondo(base + (1 - base) * t * t * (3 - 2 * t));
+        if (t == 1) timer.cancel();
+      });
+    }
+    return _riproduci(5, nome, livello);
+  }
+
+  static void _sfondo(double livello) {
+    _sottofondo = livello;
+    if (_musicaAccesa && musica && _visibile) {
+      unawaited(_regolaVolumi().catchError((Object _) {}));
+    }
+  }
+
   static void _fermaEffetti() {
+    _rientro?.cancel();
+    if (_sottofondo != 1) _sfondo(1);
     ++_generazione;
     for (final voce in _voci) {
       voce.ferma();
@@ -234,7 +269,10 @@ class Effetti {
       _osservaVisibilita();
       await _contestoAudio();
       if (!_remotoFallito && await MusicaRemota.haPronti()) {
-        if (await _avviaRemota()) return;
+        if (await _avviaRemota()) {
+          _sorvegliaRiposo();
+          return;
+        }
         _remotoFallito = true; // file rotto o lettore che non parte: per questa volta resta la musica dell'app
       }
       _modoRemoto = false;
@@ -432,7 +470,7 @@ class Effetti {
     _operazioneMusica = _operazioneMusica.then((_) async {
       if (!_musicaAccesa) return;
       try {
-        if (_visibile && musica && _mix != _obiettivo) {
+        if (_visibile && musica) {
           _mix = _obiettivo;
           await _volumi();
         }
@@ -472,6 +510,7 @@ class Effetti {
   static Future<void> fermaMusica({bool sfuma = false}) {
     ++_transizione;
     ++_giro;
+    _rientro?.cancel();
     _orologio?.cancel();
     _orologio = null;
     return _operazioneMusica = _operazioneMusica.then((_) async {
@@ -484,13 +523,14 @@ class Effetti {
             if (remoto) {
               for (var i = 0; i < 2; i++) { await _piatti[i]?.setVolume(_volumeRemoto() * prima[i] * k); }
             } else {
-              await _calma?.setVolume(.58 * (1 - .20 * mix) * k);
-              await _calda?.setVolume(.49 * mix * k);
+              await _calma?.setVolume(_gain * .58 * (1 - .20 * mix) * k);
+              await _calda?.setVolume(_gain * .49 * mix * k);
             }
           } catch (_) { /* La sessione audio può essere già chiusa. */ }
           await Future<void>.delayed(const Duration(milliseconds: 100));
         }
       }
+      _sottofondo = 1;
       _musicaAccesa = false;
       _modoRemoto = false;
       _livelli[0] = _livelli[1] = 0;
@@ -499,10 +539,12 @@ class Effetti {
     });
   }
 
-  /// Volume dei brani del server: un po' più su quando sei vicino alla parola.
-  static double _volumeRemoto() => _sbloccoInPrimoPiano ? 0 : (.55 * (1 + .15 * _mix)).clamp(0.0, 1.0);
+  static double get _gain => _sbloccoInPrimoPiano ? 0 : _sottofondo;
 
-  static Future<void> _volumi() async {
+  /// Volume dei brani del server: un po' più su quando sei vicino alla parola.
+  static double _volumeRemoto() => _gain * (.55 * (1 + .15 * _mix)).clamp(0.0, 1.0);
+
+  static Future<void> _regolaVolumi() async {
     if (_modoRemoto) {
       final v = _volumeRemoto();
       await Future.wait([
@@ -511,9 +553,14 @@ class Effetti {
       return;
     }
     await Future.wait([
-      _calma!.setVolume(_sbloccoInPrimoPiano ? 0 : .58 * (1 - .20 * _mix)),
-      _calda!.setVolume(_sbloccoInPrimoPiano ? 0 : .49 * _mix),
+      _calma!.setVolume(_gain * .58 * (1 - .20 * _mix)),
+      _calda!.setVolume(_gain * .49 * _mix),
     ]);
+  }
+
+  static Future<void> _volumi() async {
+    await _regolaVolumi();
+    if (_modoRemoto) return;
     // lo strato caldo si ferma quando non si sente e riparte allineato a quello calmo quando serve
     if (!_musicaAccesa) return;
     if (_mix <= 0 && !_caldaSospesa) {
