@@ -137,12 +137,12 @@ class _SchermataModalitaState extends State<SchermataModalita> {
               child: Ink(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(21),
-                  border: Border.all(color: dailyFatta ? const Color(0xFF7169A3) : kOroChiaro, width: 1.3),
+                  border: Border.all(color: dailyFatta ? const Color(0xFF7169A3) : kOroChiaro, width: 1),
                   image: const DecorationImage(image: AssetImage('assets/grafica/arte/orizzonte.webp'), fit: BoxFit.cover),
-                  boxShadow: const [BoxShadow(color: Color(0x665946A8), blurRadius: 18, offset: Offset(0, 7))],
+                  boxShadow: const [BoxShadow(color: Color(0x405946A8), blurRadius: 18, offset: Offset(0, 7))],
                 ),
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 126),
+                  constraints: const BoxConstraints(minHeight: 102),
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(21),
                     gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
@@ -155,7 +155,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                         color: dailyFatta ? const Color(0xFF8EE6B0) : kOroChiaro, size: 34),
                     const SizedBox(width: 13),
                     Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('DAILY', style: serif(22, color: kOroChiaro, spacing: .12)),
+                      Text('DAILY', style: serif(20, color: kOroChiaro, spacing: .075)),
                       Text(_caricaDaily ? tr('Caricamento…') : dailyFatta ? trN(g.progressi.serieDaily, 'Completata · serie di {serieDaily} giorno', 'Completata · serie di {serieDaily} giorni', {'serieDaily': g.progressi.serieDaily}) : tr('La stessa parola per tutta la community'),
                         style: const TextStyle(color: kTesto, fontSize: 12.5)),
                     ])),
@@ -282,17 +282,17 @@ class _SezioneApribileState extends State<_SezioneApribile> {
         onTap: () => setState(() => _aperta = !_aperta),
         child: AnimatedContainer(
           duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             gradient: LinearGradient(colors: _aperta
                 ? const [Color(0xFF173650), Color(0xFF171D3C)]
-                : const [Color(0xFF292043), Color(0xFF101632)]),
+                : const [Color(0xE5221C3C), Color(0xED101632)]),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: _aperta ? kCiano.withValues(alpha: .6) : kBordoOro),
           ),
           child: Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Semantics(header: true, child: Text('${widget.titolo} · ${widget.figli.length}', style: serif(20, color: _aperta ? kCiano : kOroTitolo))),
+              Semantics(header: true, child: Text('${widget.titolo} · ${widget.figli.length}', style: serif(18, spacing: .025, color: _aperta ? kCiano : kOroTitolo))),
               const SizedBox(height: 2),
               Text(widget.descrizione, style: const TextStyle(color: kSmorto, fontSize: 13, height: 1.35)),
             ])),

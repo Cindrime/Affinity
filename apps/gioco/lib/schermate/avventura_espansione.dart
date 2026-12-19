@@ -234,8 +234,8 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
               Row(children: [
                 const BackButton(),
                 Expanded(
-                    child: Text(widget.pacchetto['titolo'].toString(),
-                        style: serif(25)))
+                    child: Semantics(header: true, child: Text(widget.pacchetto['titolo'].toString(),
+                        style: serif(23, spacing: .025))))
               ]),
               if (widget.anteprima)
                 Pannello(
@@ -278,13 +278,13 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                                     tr('{esplorate}/{tappe} tappe · {risolte} enigmi risolti', {'esplorate': _esplorate.length, 'tappe': _tappe.length, 'risolte': _risolte.length}),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w800))),
+                                        color: kTesto, fontFeatures: [FontFeature.tabularFigures()],
+                                        fontWeight: FontWeight.w600))),
                           ])))),
               const SizedBox(height: 16),
               Text(_storia['prologo'].toString(),
                   style: const TextStyle(
-                      color: kTesto, height: 1.6, fontSize: 16)),
+                      color: kTesto, height: 1.55, fontSize: 15)),
               const SizedBox(height: 14),
               for (final c in (_storia['capitoli'] as List).cast<Map>()) ...[
                 Pannello(
@@ -292,7 +292,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                       Semantics(header: true, child: Text(c['titolo'].toString(),
-                          style: serif(24, color: kOroChiaro))),
+                          style: serif(19, color: kOroChiaro, spacing: .025))),
                       const SizedBox(height: 6),
                       if ((c['introduzione'] ?? '').toString().isNotEmpty)
                         Text(c['introduzione'].toString(), style: const TextStyle(color: kTesto, height: 1.5)),
@@ -309,7 +309,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14),
                                 side: prossima ? const BorderSide(color: Color(0x7029D2FF)) : BorderSide.none),
                               contentPadding:
-                                  const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                  const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               leading: Icon(
                                   risolta
                                       ? Icons.star_rounded

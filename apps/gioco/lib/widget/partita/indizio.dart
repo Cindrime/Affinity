@@ -43,7 +43,7 @@ class _Indizio extends StatelessWidget {
       color: const Color(0xFF191D32),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: extra ? kBordoOro : recente ? const Color(0xAD82E4EE) : const Color(0x775E6782))),
+        side: BorderSide(color: extra ? kBordoOro : recente ? const Color(0x8082E4EE) : const Color(0x775E6782))),
       borderOnForeground: true,
       child: Semantics(
         label: extra ? tr('Indizio extra {numero}', {'numero': numero}) : tr('Indizio {numero}', {'numero': numero}),
@@ -55,7 +55,7 @@ class _Indizio extends StatelessWidget {
               gradient: LinearGradient(colors: extra
                   ? const [Color(0xFF453445), Color(0xFF221B38), Color(0xFF30213D)]
                   : recente
-                      ? const [Color(0xFF20415A), Color(0xFF142643), Color(0xFF202347)]
+                      ? const [Color(0xFF1E3D56), Color(0xFF16233F), Color(0xFF1C1C3B)]
                       : const [Color(0xFF202942), Color(0xFF191D32), Color(0xFF191B34)],
                   stops: const [0, .35, 1]),
             ),
@@ -67,18 +67,19 @@ class _Indizio extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: const Color(0x8010152D),
-                  border: Border.all(color: extra ? kBordoOro : const Color(0x7780EFFD)),
+                  border: Border.all(color: extra ? kBordoOro : const Color(0x4480EFFD)),
                   borderRadius: const BorderRadius.only(topLeft: Radius.circular(9),
                       bottomRight: Radius.circular(9), topRight: Radius.circular(3), bottomLeft: Radius.circular(3)),
                 ),
                 child: FittedBox(fit: BoxFit.scaleDown,
                   child: Text(extra ? '+' : numero.toString().padLeft(2, '0'),
-                    style: TextStyle(color: extra ? kOroChiaro : kCiano, fontWeight: FontWeight.w800, fontSize: 13))),
+                    style: TextStyle(color: extra ? kOroChiaro : kCiano, fontWeight: FontWeight.w700, fontSize: 13,
+                      fontFeatures: const [FontFeature.tabularFigures()]))),
               )),
               const SizedBox(width: 8),
               Expanded(child: Text(testo, style: TextStyle(
                 fontSize: 16, height: 1.34,
-                color: recente ? Colors.white : const Color(0xFFE2E2F2),
+                color: recente ? kTesto : const Color(0xFFE2E2F2),
                 fontWeight: recente ? FontWeight.w600 : FontWeight.w400))),
               if (onVoto != null) ...[
                 const SizedBox(width: 6),

@@ -375,8 +375,8 @@ class _SchermataClubState extends State<SchermataClub> {
     void chiudi() {
       if (gruppo.isEmpty) return;
       sezioni.add(Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: Pannello(opaco: true,
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Pannello(opaco: true, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: gruppo)),
       ));
       gruppo = [];
@@ -461,12 +461,12 @@ class _SchermataClubState extends State<SchermataClub> {
       _titolo(tr('Enigma del club')),
       Text(en?['bonus'] == true ? (en?['chiusaDaMe'] == true ? tr('La tua stella ha completato la figura') : tr('Costellazione completata'))
           : servono == 0 ? tr('Gioca insieme al club') : mancano == 1 ? tr('Manca una stella') : tr('Mancano {mancano} stelle', {'mancano': mancano}), style: serif(20, color: kOroChiaro)),
-      FiguraAtlante(identita: '${c['nome']} · ${en?['giorno'] ?? en?['id'] ?? ''}', altezza: 100,
+      if (quanti > 0) FiguraAtlante(identita: '${c['nome']} · ${en?['giorno'] ?? en?['id'] ?? ''}', altezza: 100,
         accese: [for (var i = 0; i < quanti; i++) i < risolti], chiusa: en?['bonus'] == true,
         animaChiusura: !MediaQuery.disableAnimationsOf(context) && en?['chiusaDaMe'] == true && _chiusuraAppenaVista != null && _chiusuraAppenaVista == en?['giorno'],
         etichette: List.generate(quanti, etichetta),
         toccaStella: (i) => _avviso(context, etichetta(i))),
-      Text(tr("{testo} · Obiettivo {servono}", {'testo': risolti == 1 ? tr('1 contributo') : '$risolti contributi', 'servono': servono}), style: const TextStyle(color: kSmorto)),
+      if (servono > 0) Text(tr("{testo} · Obiettivo {servono}", {'testo': risolti == 1 ? tr('1 contributo') : '$risolti contributi', 'servono': servono}), style: const TextStyle(color: kSmorto)),
       const SizedBox(height: 8),
       if (en?['fatto'] == true)
         Text(tr('Completato ✓'), style: TextStyle(color: kCiano))
@@ -1125,7 +1125,7 @@ class _TitoloClub extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 5, bottom: 8),
+    padding: const EdgeInsets.only(top: 1, bottom: 7),
     child: Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
       Icon({
         tr('Enigma del club'): Icons.extension_rounded,
@@ -1133,7 +1133,7 @@ class _TitoloClub extends StatelessWidget {
         tr('Costellazione del club'): Icons.hub_rounded,
         tr('Obiettivo della settimana'): Icons.flag_rounded,
       }[titolo] ?? Icons.shield_moon_rounded, color: kCiano, size: 19),
-      Semantics(header: true, child: Text(titolo, style: serif(19, spacing: .03))),
+      Semantics(header: true, child: Text(titolo, style: serif(18, spacing: .02))),
       if (destra != null) destra!,
     ]),
   );

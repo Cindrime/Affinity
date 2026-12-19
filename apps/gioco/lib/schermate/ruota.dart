@@ -245,7 +245,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                   ]),
                 ),
                 Semantics(header: true, child: Text(tr('Ruota delle stelle'),
-                  textAlign: TextAlign.center, style: serif(constraints.maxWidth < 360 ? 30 : 36,
+                  textAlign: TextAlign.center, style: serif(constraints.maxWidth < 360 ? 22 : 24,
                     spacing: .015, color: kOroChiaro))),
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -371,20 +371,20 @@ class _AzioneRuota extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 68),
+          constraints: const BoxConstraints(minHeight: 60),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(18),
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
               colors: evidenza ? const [Color(0xFF55428D), Color(0xFF2A2455), Color(0xFF352249)] : const [Color(0xFF303049), Color(0xFF202037)]),
             border: Border.all(color: evidenza ? const Color(0xFFFFD978) : const Color(0xFF5C4E8B)),
-            boxShadow: evidenza && onTap != null && GraficaVfx.qualita.value != QualitaVfx.eco ? const [BoxShadow(color: Color(0x55FFC95D), blurRadius: 15)] : null),
+            boxShadow: evidenza && onTap != null && GraficaVfx.qualita.value != QualitaVfx.eco ? const [BoxShadow(color: Color(0x35FFC95D), blurRadius: 11)] : null),
           child: Row(children: [
             if (MediaQuery.sizeOf(context).width > 370 && MediaQuery.textScalerOf(context).scale(12) < 15) ...[
               Icon(icona, color: evidenza ? const Color(0xFFFFDA83) : kCiano, size: 27),
               const SizedBox(width: 8),
             ],
             Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(titolo, style: const TextStyle(color: kTesto, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .5)),
+                Text(titolo, style: const TextStyle(color: kTesto, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .3)),
               const SizedBox(height: 2),
               Text(dettaglio,
                 style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),

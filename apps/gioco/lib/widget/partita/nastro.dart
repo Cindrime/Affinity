@@ -34,7 +34,7 @@ class _Nastro extends StatelessWidget {
       'echo' => const Color(0xFF91E0BB), _ => kOro,
     };
     return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: compatto ? 57 : 70),
+      constraints: BoxConstraints(minHeight: compatto ? 56 : 64),
       child: AnimatedSwitcher(
         layoutBuilder: (corrente, _) => corrente ?? const SizedBox.shrink(),
         duration: riduciMovimento ? Duration.zero : const Duration(milliseconds: 260),
@@ -60,10 +60,9 @@ class _Nastro extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 gradient: LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft,
                   colors: isAethra
-                    ? const [Color(0xDD46346D), Color(0xEE17152E)]
-                    : const [Color(0xDD26385A), Color(0xEE17152E)]),
-                border: Border.all(color: accento.withValues(alpha: .8), width: isAethra ? 1.2 : .8),
-                boxShadow: [BoxShadow(color: accento.withValues(alpha: .14), blurRadius: 12)],
+                    ? const [Color(0xD946346D), Color(0xD417152E)]
+                    : const [Color(0xD926385A), Color(0xD417152E)]),
+                border: Border.all(color: accento.withValues(alpha: isAethra ? .48 : .32), width: .8),
               ),
               child: Row(children: [
               Expanded(
@@ -73,12 +72,12 @@ class _Nastro extends StatelessWidget {
                   children: [
                     Text('${commento.chi.nome} · ${tr(commento.chi.campo)}',
                       textAlign: TextAlign.right,
-                      style: TextStyle(fontSize: 11, color: accento, fontWeight: FontWeight.w800)),
+                      style: TextStyle(fontSize: 11, color: accento, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 3),
                     Text(
                       '«${commento.frase}»',
                       textAlign: TextAlign.right,
-                      style: TextStyle(fontSize: compatto ? 14 : 16, height: 1.2, color: kTesto, fontStyle: FontStyle.italic),
+                      style: TextStyle(fontSize: compatto ? 14 : 15, height: 1.25, color: kTesto, fontStyle: FontStyle.italic),
                     ),
                   ],
                 )),
@@ -87,8 +86,8 @@ class _Nastro extends StatelessWidget {
               Container(
                 decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accento.withValues(alpha: .8), width: 1.2)),
                 child: ExcludeSemantics(child: riduciMovimento
-                    ? ClipOval(child: Image.asset(kImgPersonaggio(commento.chi.id, 'base'), fit: BoxFit.cover, width: compatto ? 43 : 54, height: compatto ? 43 : 54))
-                    : RitrattoVivo(id: commento.chi.id, cerchio: compatto ? 43 : 54, stato: umore,
+                    ? ClipOval(child: Image.asset(kImgPersonaggio(commento.chi.id, 'base'), fit: BoxFit.cover, width: compatto ? 42 : 48, height: compatto ? 42 : 48))
+                    : RitrattoVivo(id: commento.chi.id, cerchio: compatto ? 42 : 48, stato: umore,
                         parlaPer: RegiaSurrexi.letturaMs(commento.frase) / 1000, battuta: chiave + 1)),
               ),
               ]),

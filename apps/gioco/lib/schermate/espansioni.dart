@@ -264,13 +264,13 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
     }
     final riduci = movimentoRidotto(context);
     await Navigator.of(context).push(PageRouteBuilder<void>(
-      transitionDuration: riduci ? Duration.zero : const Duration(milliseconds: 460),
+      transitionDuration: riduci ? Duration.zero : const Duration(milliseconds: 340),
       reverseTransitionDuration: riduci ? Duration.zero : const Duration(milliseconds: 220),
       pageBuilder: (_, __, ___) => pacchetto['avventura'] is Map
         ? SchermataAvventuraEspansione(gioco: widget.gioco, pacchetto: pacchetto, enigmi: enigmi, riprendi: riprendi)
         : _AlbumEspansione(gioco: widget.gioco, pacchetto: pacchetto, enigmi: enigmi, riprendi: riprendi),
       transitionsBuilder: (_, animation, __, child) => FadeTransition(opacity: animation,
-        child: ScaleTransition(scale: Tween(begin: .93, end: 1.0).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)), child: child)),
+        child: ScaleTransition(scale: Tween(begin: .975, end: 1.0).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)), child: child)),
     ));
     if (mounted) await _carica();
   }
@@ -278,9 +278,9 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
   @override
   Widget build(BuildContext context) => widget.storie ? _paginaStorie(context) : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(2, 20, 2, 8),
+          padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
           child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text(tr('Espansioni di Surrexi'), style: serif(21, color: kOroTitolo)),
+            Semantics(header: true, child: Text(tr('Espansioni di Surrexi'), style: serif(19, color: kOroTitolo, spacing: .025))),
             TextButton.icon(icon: const Icon(Icons.auto_stories_outlined, size: 18), label: Text(tr('Apri Storie')), onPressed: () async {
               await Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataStorie(gioco: widget.gioco)));
               if (mounted) await _carica();
@@ -431,10 +431,10 @@ class _AlbumEspansioneState extends State<_AlbumEspansione> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
-                  tileColor: const Color(0xFF211A45),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: kViola)),
+                  tileColor: const Color(0xE0191938),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0x804F5082))),
                   leading: Icon(widget.gioco.progressi.risolti.contains(widget.enigmi[i].id) ? Icons.star_rounded : Icons.auto_awesome_outlined, color: kOro),
-                  title: Text(widget.gioco.progressi.risolti.contains(widget.enigmi[i].id) ? widget.enigmi[i].parola : 'Enigma ' + (i + 1).toString(),
+                  title: Text(widget.gioco.progressi.risolti.contains(widget.enigmi[i].id) ? widget.enigmi[i].parola : tr('Enigma {i}', {'i': i + 1}),
                       style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
                   subtitle: Text(widget.gioco.progressi.risolti.contains(widget.enigmi[i].id) ? tr('Completato · rigiocabile') : tr('Da scoprire'),
                       style: const TextStyle(color: kSmorto)),

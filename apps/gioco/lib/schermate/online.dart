@@ -225,12 +225,12 @@ class _RigaClassifica extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     ));
     final contenuto = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: Row(children: [
         SizedBox(
-          width: 38,
+          width: 34,
           child: metallo != null && posto is int
-              ? MedagliaPodio(posto as int, lato: 36)
+              ? MedagliaPodio(posto as int, lato: 32)
               : FittedBox(fit: BoxFit.scaleDown, child: Text('$posto°', style: const TextStyle(color: kOroChiaro))),
         ),
         const SizedBox(width: 8),
@@ -244,21 +244,21 @@ class _RigaClassifica extends StatelessWidget {
       ]),
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.only(bottom: 5),
       child: Material(
         color: kInchiostro,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),
-          side: BorderSide(color: personale ? kOro : accento?.withValues(alpha: .6) ?? kBordoTasto, width: personale ? 1.6 : 1),
+          side: BorderSide(color: personale ? kOro : accento?.withValues(alpha: .45) ?? Colors.transparent, width: 1),
         ),
         clipBehavior: Clip.antiAlias,
         child: Ink(
           decoration: BoxDecoration(gradient: LinearGradient(colors: [
-            (accento ?? kCiano).withValues(alpha: accento == null ? .08 : .21),
+            (accento ?? kCiano).withValues(alpha: accento == null ? .04 : .16),
             const Color(0xFF141931),
           ])),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 50),
+            constraints: const BoxConstraints(minHeight: 48),
             child: Semantics(
               selected: personale,
               button: onTap != null,
@@ -506,16 +506,17 @@ class _BarraLokiState extends State<_BarraLoki> {
       margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0x33FF7A7A),
+        color: const Color(0xDE23182D),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0x88FF7A7A)),
+        border: Border.all(color: const Color(0x55FF7A7A)),
       ),
       child: Row(children: [
         const Icon(Icons.bolt, color: Color(0xFFFF9B9B), size: 20),
         const SizedBox(width: 6),
         Expanded(
           child: Text(fatto ? tr('🏆 LOKI ha trovato la parola') : 'LOKI: ${formattaPct(pct)}',
-              style: const TextStyle(color: kTesto, fontSize: 14, fontWeight: FontWeight.w600)),
+              style: const TextStyle(color: kTesto, fontSize: 14, fontWeight: FontWeight.w600,
+                fontFeatures: [FontFeature.tabularFigures()])),
         ),
         SizedBox(
           width: 70,

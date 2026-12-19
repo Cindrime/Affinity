@@ -120,11 +120,12 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
   }
 
   Widget _dato(String v, String t) => Expanded(
-        child: Column(children: [
-          FittedBox(fit: BoxFit.scaleDown, child: Text(v, style: serif(21, color: kOroChiaro))),
+        child: MergeSemantics(child: Column(children: [
+          FittedBox(fit: BoxFit.scaleDown, child: Text(v, style: serif(19, color: kOroChiaro)
+              .copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
           const SizedBox(height: 3),
           ParoleIntere(t, stile: const TextStyle(color: kSmorto, fontSize: 11.5)),
-        ]),
+        ])),
       );
 
   @override
@@ -144,13 +145,13 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                       ScenaDestinazione(
                         arte: kImgArte(d['simulato'] == true ? 'arena' : 'orizzonte'),
                         accento: d['simulato'] == true ? kOro : kCiano,
-                        altezzaArte: 142,
+                        altezzaArte: 116,
                         simbolo: AvatarCornice(
                             cornice: (d['cornice'] ?? '').toString().isEmpty ? 'nessuna' : d['cornice'].toString(),
                             ritratto: (d['ritratto'] ?? '').toString().isEmpty && d['simulato'] == true ? ritrattoRivale(d['id'].toString()) : (d['ritratto'] ?? '').toString().isEmpty ? 'avatar' : d['ritratto'].toString(),
-                            dimensione: 100),
+                            dimensione: 84),
                         child: Column(children: [
-                      Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text('@${d['nick']}', style: serif(26)))),
+                      Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text('@${d['nick']}', style: serif(23, spacing: .02)))),
                       if (_stato != null) Text(_stato!, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
                       if ((d['titolo'] ?? '').toString().isNotEmpty)
                         Center(child: Text(d['titolo'].toString(), style: const TextStyle(color: kOroChiaro, fontStyle: FontStyle.italic))),
@@ -160,13 +161,18 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                         Text(d['bio'].toString(),textAlign:TextAlign.center,style:const TextStyle(color:kSmorto)),
                       ] else
                       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Image.asset(kImgEmblema((d['gradoIndice'] as num? ?? 0).toInt()), height: 34),
+                        Image.asset(kImgEmblema((d['gradoIndice'] as num? ?? 0).toInt()), height: 26),
                         const SizedBox(width: 6),
                         Flexible(child: Text(Progressi.gradi[(d['gradoIndice'] as num? ?? 0).toInt().clamp(0, Progressi.gradi.length - 1)].$2,
                             style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700))),
                       ]),
                       if ((d['club'] ?? '').toString().isNotEmpty)
-                        Center(child: Text(tr('🛡 Club «{club}»', {'club': d['club']}), style: const TextStyle(color: kCiano))),
+                        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          const Icon(Icons.shield_outlined, size: 15, color: kCiano),
+                          const SizedBox(width: 4),
+                          Flexible(child: Text(tr('🛡 Club «{club}»', {'club': d['club']}).replaceFirst('🛡', '').trim(),
+                              textAlign: TextAlign.center, style: const TextStyle(color: kCiano))),
+                        ]),
                         ]),
                       ),
                       const SizedBox(height: 14),
@@ -198,7 +204,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                         ]),
                       ),
                       const SizedBox(height: 16),
-                      if (d['amico'] == true) PulsanteOro(tr('🎁 Regala monete'), onTap: _invioRegalo ? null : _regala),
+                      if (d['amico'] == true) PulsanteOro(tr('🎁 Regala monete').replaceFirst('🎁', '').trim(), altezza: 48, dimensione: 16, onTap: _invioRegalo ? null : _regala),
                     ]),
             ),
           ]),

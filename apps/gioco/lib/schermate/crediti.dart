@@ -34,21 +34,18 @@ class SchermataCrediti extends StatelessWidget {
             Expanded(child: Semantics(header: true, child: Text(tr('Crediti e licenze'), style: serif(21)))),
           ]),
           Expanded(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 680), child: ListView(padding: const EdgeInsets.all(16), children: [
-          ScenaDestinazione(arte: kImgArte('atlante'), altezzaArte: 104,
+          ScenaDestinazione(arte: kImgArte('atlante'), altezzaArte: 64,
             child: Column(children: [
-          Text(firmaAllusive, style: serif(24), textAlign: TextAlign.center),
-          const SizedBox(height: 8),
+          Text(firmaAllusive, style: serif(21, spacing: .025), textAlign: TextAlign.center),
+          const SizedBox(height: 5),
           Text(tr("Gli autori e le licenze dei dati, dei modelli, delle immagini e della musica usati nel gioco."),
-              textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
+              textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 14, height: 1.4)),
           ])),
           const SizedBox(height: 12),
-          for (final (i, (titolo, testo)) in voci.indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: Pannello(
-                opaco: true,
-                padding: const EdgeInsets.all(14),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Pannello(opaco: true, padding: const EdgeInsets.all(14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (final (i, (titolo, testo)) in voci.indexed) ...[
+                  if (i != 0) const Divider(height: 24, color: kBordoOro),
                   Row(children: [
                     Icon(switch (i) {
                       0 || 1 => Icons.music_note_rounded,
@@ -58,15 +55,15 @@ class SchermataCrediti extends StatelessWidget {
                       7 => Icons.record_voice_over_rounded,
                       8 || 9 => Icons.palette_outlined,
                       _ => Icons.code_rounded,
-                    }, color: kOro, size: 20),
+                    }, color: kOro, size: 17),
                     const SizedBox(width: 7),
-                    Expanded(child: Semantics(header: true, child: Text(titolo, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800)))),
+                    Expanded(child: Semantics(header: true, child: Text(titolo, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)))),
                   ]),
                   const SizedBox(height: 5),
-                  Text(testo, style: const TextStyle(color: kTesto, fontSize: 15, height: 1.48)),
-                ]),
-              ),
-            ),
+                  Text(testo, style: const TextStyle(color: kTesto, fontSize: 14, height: 1.48)),
+              ],
+            ]),
+          ),
           const SizedBox(height: 6),
           OutlinedButton(
             onPressed: () async {

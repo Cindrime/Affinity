@@ -484,7 +484,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: kOroChiaro, width: 1.4),
+                            border: Border.all(color: kOro.withValues(alpha: .74)),
                             color: kInchiostro,
                             image: DecorationImage(image: AssetImage(kImgArte('emporio')), fit: BoxFit.cover,
                               colorFilter: const ColorFilter.mode(Color(0xBA101027), BlendMode.srcATop)),
@@ -501,7 +501,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                             Row(children: [
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text(tr('Cornice {nome}', {'nome': c.nome}), style: serif(20, spacing: .02)),
+                                  Text(tr('Cornice {nome}', {'nome': c.nome}), style: serif(19, spacing: .02)),
                                   const SizedBox(height: 4),
                                   Text(tr('{rarita} · 40% di sconto', {'rarita': tr(c.rarita)}), style: const TextStyle(color: kTesto, fontSize: 13)),
                                   const SizedBox(height: 10),
@@ -558,7 +558,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(tr('Monete gratis'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: kTesto)),
+                        Text(tr('Monete gratis'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: kTesto)),
                         Text(tr('Guarda un video: +{premioVideo} monete · {videoRimasti} su {videoAlGiorno} oggi', {'premioVideo': premioVideo, 'videoRimasti': pr.videoRimasti, 'videoAlGiorno': Progressi.videoAlGiorno}),
                             style: const TextStyle(fontSize: 13, color: kSmorto)),
                       ]),
@@ -935,7 +935,7 @@ class _CartaPacchetto extends StatelessWidget {
             else
               const SizedBox.square(dimension: 40, child: CustomPaint(painter: MonetaCosmica())),
             const SizedBox(height: 4),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(Lingua.numero(p.monete), style: serif(24, spacing: 0))),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(Lingua.numero(p.monete), style: serif(21, spacing: 0).copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
             FittedBox(fit: BoxFit.scaleDown, child: Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': Lingua.numero(p.bonus)}) : tr('monete'),
                 style: const TextStyle(color: kSmorto, fontSize: 12))),
             const Spacer(),
@@ -993,7 +993,7 @@ class _Oggetto extends StatelessWidget {
               Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: anteprima)),
               if (rarita != null)
                 FittedBox(fit: BoxFit.scaleDown, child: Text(tr(rarita!).toUpperCase(), maxLines: 1,
-                    style: TextStyle(color: coloreRarita, fontSize: Scala.minima, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
+                    style: TextStyle(color: coloreRarita, fontSize: Scala.minima, letterSpacing: .7, fontWeight: FontWeight.w700))),
               Text(nome, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 13)),
               const SizedBox(height: 4),
               FittedBox(fit: BoxFit.scaleDown, child: prezzo

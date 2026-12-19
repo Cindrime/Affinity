@@ -149,7 +149,7 @@ extension _PaginaStorie on _EspansioniNegozioState {
                     Expanded(
                         child: Semantics(header: true, child: Text(
                             widget.soloBiblioteca ? tr('Espansioni') : tr('Storie'),
-                            style: serif(27))))
+                            style: serif(23))))
                   ])),
               Expanded(
                   child: RefreshIndicator(
@@ -193,9 +193,9 @@ extension _PaginaStorie on _EspansioniNegozioState {
                                       soloBiblioteca: true,
                                       catalogoProva: widget.catalogoProva))),
                             ],
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 18),
                             Semantics(header: true, child: Text(tr('La mia biblioteca'),
-                                style: serif(25, color: kOroChiaro))),
+                                style: serif(19, color: kOroChiaro))),
                             const SizedBox(height: 8),
                             if (!account)
                               InvitoAccount(g, tr('Accedi per ritrovare le espansioni del tuo account.'))
@@ -221,7 +221,7 @@ extension _PaginaStorie on _EspansioniNegozioState {
                                           lette[p['id']]?.completo != true)),
                             if (account && widget.soloBiblioteca && daScoprire.isNotEmpty) ...[
                               const SizedBox(height: 18),
-                              Semantics(header: true, child: Text(tr('Espansioni da scoprire'), style: serif(23))),
+                              Semantics(header: true, child: Text(tr('Espansioni da scoprire'), style: serif(19))),
                               const SizedBox(height: 8),
                               for (final p in daScoprire)
                                 _Volume(
@@ -278,7 +278,7 @@ class _CopertinaStoria extends StatelessWidget {
           Padding(padding: const EdgeInsets.fromLTRB(17, 88, 17, 4),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(riga, style: const TextStyle(color: kOroChiaro, fontSize: 13, fontWeight: FontWeight.w700)),
-              Semantics(header: true, child: Text(titolo, style: serif(28))),
+              Semantics(header: true, child: Text(titolo, style: serif(24, spacing: .025))),
             ])),
         ]),
         Padding(
@@ -360,7 +360,7 @@ class _IngressoRacconto extends StatelessWidget {
                     children: [
                       ExcludeSemantics(
                           child: SizedBox(
-                              height: 140,
+                              height: 120,
                               child: Stack(fit: StackFit.expand, children: [
                                 copertina != null && gioco != null
                                   ? ImmagineCaso(gioco: gioco!, id: copertina.id, alignment: const Alignment(0, -.35),
@@ -384,12 +384,12 @@ class _IngressoRacconto extends StatelessWidget {
                                       shadows: const [Shadow(color: Colors.black87, blurRadius: 6)])),
                               ]))),
                       Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 8, 10, 11),
+                          padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(detective ? tr('Detective') : tr('Avventura'),
-                                    style: serif(22, color: tinta)),
+                                    style: serif(19, color: tinta)),
                                 const SizedBox(height: 4),
                                 Text(
                                     detective
@@ -561,7 +561,7 @@ class _Scaffale extends StatelessWidget {
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                      Text(tr('Espansioni'), style: serif(22, color: kOroChiaro)),
+                      Text(tr('Espansioni'), style: serif(19, color: kOroChiaro)),
                       Text(tr('Sfoglia tutti gli episodi'),
                           style: TextStyle(fontSize: 13))
                     ])),

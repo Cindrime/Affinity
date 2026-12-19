@@ -395,7 +395,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
           };
     return Container(
       key: ValueKey(giocatore['nick']),
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
       margin: const EdgeInsets.symmetric(vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
@@ -408,13 +408,14 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
       child: Row(children: [
         if (_s!['modo'] == '2v2' || posizione != null) ...[
           Container(
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
             padding: const EdgeInsets.symmetric(horizontal: 4),
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(8),
               color: colore.withAlpha(30)),
             child: Center(child: CambioArena(valore: -(posizione ?? 0),
               child: Text(posizione == null ? '$squadra' : '$posizione',
-                style: TextStyle(color: colore, fontWeight: FontWeight.w800)))),
+                style: TextStyle(color: colore, fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()])))),
           ),
           const SizedBox(width: 8),
         ],
@@ -436,7 +437,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
           ),
           const SizedBox(width: 6),
           CambioArena(valore: giocatore['punti'] ?? 0,
-            child: Text("${giocatore['punti']} pt", style: TextStyle(color: colore, fontWeight: FontWeight.w700))),
+            child: Text("${giocatore['punti']} pt", style: TextStyle(color: colore, fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()]))),
         ],
       ]),
     );
@@ -481,10 +483,10 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
                           ? tr('Enigma {v} di {totale} tra {attesa} s…', {'v': round + 1, 'totale': s['totale'], 'attesa': s['attesa']})
                           : tr('Enigma {v} di {totale} in corso · {resta} s', {'v': round + 1, 'totale': s['totale'], 'resta': s['resta']}),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: kSmorto)),
+              style: const TextStyle(color: kSmorto, fontFeatures: [FontFeature.tabularFigures()])),
         ]),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 8),
       if (fine)
         TestataEsito(
           vittoria: vittoria,
@@ -524,7 +526,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
           child: Column(children: [
             if (round >= 0 && !fine)
               CambioArena(valore: risultato,
-                child: Text(risultato, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro))),
+                child: Text(risultato, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro,
+                  fontFeatures: [FontFeature.tabularFigures()]))),
             if (compagno != null) ...[
               if (round >= 0 && !fine) const SizedBox(height: 3),
               Text("${tr('Compagno')} · @${compagno['nick']}", textAlign: TextAlign.center,
@@ -700,14 +703,15 @@ class BarraStanza extends StatelessWidget {
               Color.alphaBlend(colore.withAlpha(risolta ? 68 : 30), const Color(0xFF15122C)),
               const Color(0xFF15122C),
             ]),
-            border: Border.all(color: colore.withAlpha(risolta ? 220 : 110)), borderRadius: BorderRadius.circular(10)),
+            border: Border.all(color: colore.withAlpha(risolta ? 200 : 64)), borderRadius: BorderRadius.circular(10)),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
               Expanded(child: Text(nick, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: kTesto, fontSize: 12))),
               const SizedBox(width: 4),
               CambioArena(valore: valore,
-                child: Text(valore, style: TextStyle(color: colore, fontWeight: FontWeight.w700, fontSize: 12))),
+                child: Text(valore, style: TextStyle(color: colore, fontWeight: FontWeight.w700, fontSize: 12,
+                  fontFeatures: const [FontFeature.tabularFigures()]))),
             ]),
             const SizedBox(height: 1),
             _TracciaArena(valore: progresso, tinta: colore),

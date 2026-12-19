@@ -298,22 +298,22 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     final n = voci.fold<int>(0, (t, v) => t + _numerino(v.$1));
     final allarme = voci.any((v) => v.$1 == 15) && _backupVecchio;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Material(
         color: const Color(0xFF131A2E),
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: accento.withValues(alpha: .45))),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: accento.withValues(alpha: aperta ? .64 : .30))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Semantics(button: true, expanded: aperta, child: InkWell(
             key: ValueKey('sezione-$titolo'),
             onTap: () => setState(() => aperta ? _aperte.remove(titolo) : _aperte.add(titolo)),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+              padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
               child: Row(children: [
-                Icon(icona, color: accento, size: 26),
+                Icon(icona, color: accento, size: 22),
                 const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(titolo, style: serif(22)),
+                  Text(titolo, style: serif(19, spacing: .025)),
                   Text(nota, style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ])),
                 if (n > 0 || allarme) Numerino(allarme && n == 0 ? '!' : (n > 99 ? '99+' : '$n')),
@@ -328,30 +328,30 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     );
   }
 
-  // ---- riquadri grandi in cima (numeri da /api/gestione/numerini, anche «imbuto»)
+  // ---- riquadri in cima (numeri da /api/gestione/numerini, anche «imbuto»)
   Widget _riquadro({required Key key, required String titolo, required IconData icona, required Color accento,
           required List<Widget> figli, VoidCallback? onTap, String? tasto}) =>
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         child: Material(
           key: key,
           color: const Color(0xFF172036),
           clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: accento.withValues(alpha: .6), width: 1.3)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: accento.withValues(alpha: .42))),
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Icon(icona, color: accento, size: 24),
+                  Icon(icona, color: accento, size: 20),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(titolo, style: serif(22))),
+                  Expanded(child: Text(titolo, style: serif(19, spacing: .025))),
                   if (tasto != null) Text(tasto, textAlign: TextAlign.end,
                     style: TextStyle(color: accento, fontWeight: FontWeight.w700, fontSize: 13)),
                   if (onTap != null) Icon(Icons.chevron_right_rounded, color: accento),
                 ]),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 ...figli,
               ]),
             ),
@@ -386,7 +386,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
           Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(
             value: q, minHeight: 12, color: colore, backgroundColor: const Color(0xFF26304B)))),
           SizedBox(width: 74, child: Text(su == 0 ? '$quanti' : '$quanti · ${(q * 100).round()}%', textAlign: TextAlign.right,
-              style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13))),
+              style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: [FontFeature.tabularFigures()]))),
         ]),
       );
     }
@@ -485,10 +485,10 @@ class _SchermataAdminState extends State<SchermataAdmin> {
           padding: const EdgeInsets.fromLTRB(8, 3, 16, 6),
           child: TestataScena(arte: arte, child: Row(children: [
             IconButton(tooltip: 'Indietro', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
-            if (MediaQuery.sizeOf(context).width > 345) Icon(simbolo, color: kOro, size: 22),
+            if (MediaQuery.sizeOf(context).width > MediaQuery.textScalerOf(context).scale(345)) Icon(simbolo, color: kOro, size: 19),
             const SizedBox(width: 8),
-            Expanded(child: Semantics(header: true, child: Text(widget.dettaglio ? _nomi[indice] : 'Centro di controllo', style: serif(21, color: kOroTitolo)))),
-            if (!widget.dettaglio)
+            Expanded(child: Semantics(header: true, child: Text(widget.dettaglio ? _nomi[indice] : 'Centro di controllo', style: serif(21, color: kOroTitolo, spacing: .025)))),
+            if (!widget.dettaglio && MediaQuery.sizeOf(context).width >= MediaQuery.textScalerOf(context).scale(360))
               const Padding(padding: EdgeInsets.only(right: 4), child: Text('ADMIN', style: TextStyle(color: kCiano, letterSpacing: 1.5, fontSize: Scala.minima, fontWeight: FontWeight.w900))),
           ])),
         ),
@@ -4043,7 +4043,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
   static const _rosso = Color(0xFFFF8A8A);
   static const _giorniScelta = [3, 7, 14, 30, 60, 90];
   /// Numeri "normali" nel carattere serif (senza, lo zero sembra una «o»).
-  static const _cifre = [FontFeature.liningFigures()];
+  static const _cifre = [FontFeature.liningFigures(), FontFeature.tabularFigures()];
 
   @override
   bool get wantKeepAlive => true;
@@ -4175,7 +4175,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
           decoration: BoxDecoration(color: const Color(0xFF1B1738), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF3F3578))),
           child: Row(children: [
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(_dati?['media'] == null ? '–' : '${_dati!['media']}'.replaceAll('.', ','), style: serif(34).copyWith(fontFeatures: _cifre)),
+              Text(_dati?['media'] == null ? '–' : '${_dati!['media']}'.replaceAll('.', ','), style: serif(26).copyWith(fontFeatures: _cifre)),
               _stelle(((_dati?['media'] as num?) ?? 0).round(), dim: 18),
               const SizedBox(height: 2),
               Text('${_plurale(votati, 'voto', 'voti')} · ${_plurale(totale, 'parere', 'pareri')}', style: const TextStyle(color: kSmorto, fontSize: 12)),

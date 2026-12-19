@@ -113,9 +113,9 @@ class _Fine extends StatelessWidget {
                 const IconaAffinity(Icons.emoji_events_rounded, lato: 46),
                 const SizedBox(height: 10),
               ],
-              Semantics(header: true, child: Text(titolo, textAlign: TextAlign.center, style: serif(26))),
+              Semantics(header: true, child: Text(titolo, textAlign: TextAlign.center, style: serif(23))),
               const SizedBox(height: 8),
-              Text(trN(punti, '{n} punto', '{n} punti'), textAlign: TextAlign.center, style: serif(34, color: kOro)),
+              Text(trN(punti, '{n} punto', '{n} punti'), textAlign: TextAlign.center, style: serif(28, color: kOro)),
               if (record) Text(tr('Nuovo record!'), textAlign: TextAlign.center, style: TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
               Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco(gioco, punti), 'testo': MinigiocoDelGiorno.e(gioco) ? tr(' · ×2 minigioco del giorno') : ''}), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
               const SizedBox(height: 10),
@@ -317,7 +317,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                                 color: _resta <= 10 ? const Color(0xFFFF9999) : kOroChiaro,
                                 fontFeatures: const [FontFeature.tabularFigures()], fontSize: 18)),
                             ]),
-                            Text(trN(_punti, '{n} punto', '{n} punti'), style: const TextStyle(fontSize: 18)),
+                            Text(trN(_punti, '{n} punto', '{n} punti'), style: const TextStyle(fontSize: 17, fontFeatures: [FontFeature.tabularFigures()])),
                           ],
                         )),
                         istruzioni: tr('Scrivi una parola legata all\'ultima (almeno 25%). Ogni anello dà +3 secondi.'),
@@ -995,7 +995,7 @@ class SchermataMinigiochi extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 8),
           child: Material(
             clipBehavior: Clip.antiAlias,
-            color: oggi ? const Color(0xFF30223C) : const Color(0xFF181A34),
+            color: oggi ? const Color(0xF030223C) : const Color(0xE9181A34),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19),
                 side: BorderSide(color: oggi ? kOro : const Color(0xFF484E7C))),
             child: ListTile(
@@ -1016,7 +1016,7 @@ class SchermataMinigiochi extends StatelessWidget {
               trailing: MediaQuery.sizeOf(context).width >= 380 && MediaQuery.textScalerOf(context).scale(13) < 16
                   ? const Icon(Icons.chevron_right_rounded, color: kOroChiaro) : null,
               title: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Text(titolo, style: serif(19, color: oggi ? kOroChiaro : kTesto)),
+                Text(titolo, style: serif(18, spacing: .03, color: oggi ? kOroChiaro : kTesto)),
                 if (oggi) ...[
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),

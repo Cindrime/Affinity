@@ -70,7 +70,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
               ),
               child: Column(children: [
                 Semantics(header: true, child: Text(s?.titolo ?? tr('Una storia nuova'),
-                  textAlign: TextAlign.center, style: serif(25, color: kOroChiaro))),
+                  textAlign: TextAlign.center, style: serif(22, color: kOroChiaro))),
                 const SizedBox(height: 10),
                 ExcludeSemantics(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   for (int i = 1; i <= 4; i++) ...[
@@ -89,7 +89,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
               ]),
             ),
             const SizedBox(height: 14),
-            Text(tr('Missioni della settimana'), style: serif(21, color: kOroChiaro)),
+            Text(tr('Missioni della settimana'), style: serif(19, color: kOroChiaro)),
             const SizedBox(height: 4),
             Text(tr('Capitolo {sett}{testo} · +{premio} punti stagione l\'una', {'sett': sett, 'testo': s != null && sett <= s.capitoli.length ? ' · ${s.capitoli[sett - 1].titolo}' : '', 'premio': MissioniStagione.premio}),
                 style: const TextStyle(color: kSmorto, fontSize: 12.5)),
@@ -97,9 +97,9 @@ class _SchermataStagioneState extends State<SchermataStagione> {
             for (final m in MissioniStagione.di(g))
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1B1738),
+                  color: const Color(0xF21B1738),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: m.completa ? colore.withValues(alpha: .8) : const Color(0xFF3F3578)),
                 ),
@@ -118,18 +118,18 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                     ],
                   ])),
                   const SizedBox(width: 10),
-                  Text('${m.fatto.clamp(0, m.serve)}/${m.serve}', style: TextStyle(color: m.completa ? const Color(0xFF7BE0A0) : kOroChiaro, fontWeight: FontWeight.w700)),
+                  Text('${m.fatto.clamp(0, m.serve)}/${m.serve}', style: TextStyle(color: m.completa ? const Color(0xFF7BE0A0) : kOroChiaro, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()])),
                 ]),
               ),
             const SizedBox(height: 14),
-            Text(tr('Il mistero di Surrexi'), style: serif(21, color: kOroChiaro)),
+            Text(tr('Il mistero di Surrexi'), style: serif(19, color: kOroChiaro)),
             const SizedBox(height: 8),
             for (var i = 0; i < (s?.capitoli.length ?? 0); i++)
               Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1B1738),
+                  color: const Color(0xF21B1738),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: i < sett ? colore.withValues(alpha: .7) : const Color(0xFF3F3578)),
                 ),
@@ -325,7 +325,7 @@ class _ArchivioState extends State<SchermataArchivio> {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Material(
-                  color: const Color(0xFF1B1738),
+                  color: const Color(0xF21B1738),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF3F3578))),
                   clipBehavior: Clip.antiAlias,
                   child: ExpansionTile(

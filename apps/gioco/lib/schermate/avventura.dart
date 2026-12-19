@@ -216,10 +216,10 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
             borderRadius: BorderRadius.circular(14),
             onTap: onTap,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
-                color: onTap != null ? const Color(0x44E9C88D) : const Color(0xCC15122C),
+                color: onTap != null ? const Color(0xE237263B) : const Color(0xCC15122C),
                 border: Border.all(color: onTap != null ? kOro : const Color(0xFF3F3578)),
               ),
               child: Row(children: [
@@ -228,9 +228,9 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                     : Icon(icona, color: colore, size: 26),
                 const SizedBox(width: 8),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(titolo, style: serif(14.5)),
+                  Text(titolo, style: serif(14.5, spacing: .02)),
                   if (testo.contains('★')) _didascalia(testo)
-                  else Text(testo, maxLines: 2, style: const TextStyle(color: kSmorto, fontSize: 11.5)),
+                  else Text(testo, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kSmorto, fontSize: 11.5, fontFeatures: [FontFeature.tabularFigures()])),
                 ])),
               ]),
             ),
@@ -299,12 +299,12 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                         Text(tr('Mondo {i}', {'i': i + 1}), style: const TextStyle(color: kSmorto, fontSize: 11)),
                         Tooltip(
                           message: tema,
-                          child: Text(tema, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: serif(14)),
+                          child: Text(tema, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: serif(14, spacing: .02)),
                         ),
                         if (ok)
                           Row(mainAxisSize: MainAxisSize.min, children: [
                             const Icon(Icons.star_rounded, color: kOro, size: 16),
-                            Text(' ${_stelleMondo(_mondi[i])}/30', style: const TextStyle(color: kOro, fontSize: 12.5)),
+                            Text(' ${_stelleMondo(_mondi[i])}/30', style: const TextStyle(color: kOro, fontSize: 12.5, fontFeatures: [FontFeature.tabularFigures()])),
                           ])
                         else
                           const Icon(Icons.lock_outline_rounded, color: kSmorto, size: 16),

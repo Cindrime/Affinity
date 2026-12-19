@@ -22,10 +22,10 @@ class SchermataCompetizioni extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_rounded)),
         Expanded(child: Semantics(header: true, child: Text(tr('Competizioni'), style: serif(23)))),
       ])),
-      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 24), children: [
         TorneiOnline(gioco: gioco, esplora: () => Navigator.push(context, MaterialPageRoute(
             builder: (_) => SchermataTorneo(gioco: gioco)))),
-        const SizedBox(height: 20),
+        const SizedBox(height: 14),
         CartaDestinazione(titolo: tr('Lega settimanale'), descrizione: tr('Ogni enigma contribuisce alla tua corsa verso il podio.'),
           arte: kImgArte('trofei'), icona: Icons.military_tech_rounded,
           accento: kCiano, azione: tr('La tua lega'),

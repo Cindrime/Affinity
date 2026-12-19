@@ -119,11 +119,11 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
     final cambiati = attivi.where((v) => v['cambiato'] == true).length;
     final arrivo = _voci.length - attivi.length;
     Widget numero(String n, String etichetta, Color c) => MergeSemantics(child: Column(children: [
-          Text(n, style: serif(26, color: c)),
+          Text(n, style: serif(22, color: c, spacing: 0).copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
           Text(etichetta, textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 11.5)),
         ]));
     return Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('Tutte le funzioni accendibili', style: serif(21)),
+      Semantics(header: true, child: Text('Tutte le funzioni accendibili', style: serif(19, spacing: .025))),
       const SizedBox(height: 4),
       const Text('Ogni modifica vale per tutti i giocatori e finisce nel Registro azioni.', style: TextStyle(color: kSmorto, fontSize: 12.5, height: 1.35)),
       const SizedBox(height: 12),

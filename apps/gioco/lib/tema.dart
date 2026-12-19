@@ -108,14 +108,14 @@ const _sceneNuove = <String, (String, String)>{
 String kImgPersonaggio(String id, String posa) => 'assets/grafica/personaggi/${id}_$posa.png';
 
 /// Titoli incisi su fondali illustrati.
-TextStyle serif(double size, {Color color = kOroTitolo, double spacing = .06, FontWeight weight = FontWeight.w600}) => TextStyle(
+TextStyle serif(double size, {Color color = kOroTitolo, double spacing = .035, FontWeight weight = FontWeight.w600}) => TextStyle(
       fontFamily: 'AffinitySerif',
       fontFamilyFallback: ['Times New Roman', 'serif'],
       fontSize: size,
       fontWeight: weight,
       color: color,
       letterSpacing: spacing.abs() > .3 ? spacing : size * spacing,
-      shadows: const [Shadow(color: Color(0xD5070918), blurRadius: 5, offset: Offset(0, 2))],
+      shadows: const [Shadow(color: Color(0xD5070918), blurRadius: 4, offset: Offset(0, 1))],
     );
 
 /// La modanatura viene disegnata sopra il materiale, senza sovrapporre
@@ -193,7 +193,7 @@ final temaAffinity = ThemeData(
     barrierColor: const Color(0xB2080A1B),
     actionsPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
     shape: const _CorniceAstrale(borderRadius: BorderRadius.all(Radius.circular(22)), side: BorderSide(color: kBordoOro)),
-    titleTextStyle: serif(23, color: kOroChiaro), contentTextStyle: const TextStyle(fontSize: 16, fontFamily: 'AffinitySans', color: kTesto, height: 1.4)),
+    titleTextStyle: serif(22, color: kOroChiaro), contentTextStyle: const TextStyle(fontSize: 15, fontFamily: 'AffinitySans', color: kTesto, height: 1.4)),
   tooltipTheme: TooltipThemeData(decoration: BoxDecoration(color: const Color(0xFF22263D),
     borderRadius: BorderRadius.circular(8), border: Border.all(color: kBordoOro)),
     textStyle: const TextStyle(fontFamily: 'AffinitySans', color: kTesto, fontSize: 13)),
@@ -431,16 +431,16 @@ class Pannello extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(raggio),
-        border: Border.all(color: contrasto ? kOro : const Color(0x99CBB58F)),
+        border: Border.all(color: contrasto ? kOro : const Color(0x66CBB58F)),
         gradient: LinearGradient(
           begin: Alignment.topLeft, end: Alignment.bottomRight,
           colors: opaco || contrasto
               ? const [Color(0xFF212942), Color(0xFF13192F), Color(0xFF14132C)]
-              : const [Color(0xF7293657), Color(0xEB121C37), Color(0xF2191532)],
+              : const [Color(0xE2202A46), Color(0xD910182F), Color(0xE316132D)],
           stops: const [0, .52, 1],
         ),
         boxShadow: fermo ? null : const [
-          BoxShadow(color: Color(0x66020616), blurRadius: 12, offset: Offset(0, 5)),
+          BoxShadow(color: Color(0x49020616), blurRadius: 12, offset: Offset(0, 5)),
         ],
       ),
       child: CustomPaint(
@@ -450,7 +450,7 @@ class Pannello extends StatelessWidget {
     );
     if (fermo) return scheda;
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 5, end: 0),
+      tween: Tween(begin: 3, end: 0),
       duration: _durataIngressoPannello,
       curve: Curves.easeOutCubic,
       builder: (_, y, child) => Transform.translate(offset: Offset(0, y), child: child),
@@ -464,7 +464,7 @@ class _Incisione extends CustomPainter {
   const _Incisione();
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.width < 94 || size.height < 48) return;
+    if (size.width < 94 || size.height < 88) return;
     final x = size.width / 2;
     final r = math.min(100.0, x * .78);
     final pennello = Paint()
@@ -487,7 +487,7 @@ class PulsanteOro extends StatelessWidget {
   final VoidCallback? onTap;
   final double altezza;
   final double dimensione;
-  const PulsanteOro(this.testo, {super.key, this.onTap, this.altezza = 50, this.dimensione = 18});
+  const PulsanteOro(this.testo, {super.key, this.onTap, this.altezza = 48, this.dimensione = 15});
   @override
   Widget build(BuildContext context) => Opacity(
         opacity: onTap == null ? .5 : 1,
@@ -503,9 +503,9 @@ class PulsanteOro extends StatelessWidget {
                 borderRadius: _angoliComando,
                 border: Border.all(color: const Color(0xFFFFEDB7)),
                 gradient: const LinearGradient(
-                    begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFEEC0), Color(0xFFFFDB93), Color(0xFFF1BC6B), Color(0xFFE0A05D)],
+                    begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFEEC0), Color(0xFFF9DCAB), Color(0xFFEAC080), Color(0xFFD8A266)],
                     stops: [0, .16, .78, 1]),
-                boxShadow: const [BoxShadow(color: Color(0x2CD7A663), blurRadius: 13, offset: Offset(0, 4))],
+                boxShadow: const [BoxShadow(color: Color(0x20D7A663), blurRadius: 13, offset: Offset(0, 4))],
               ),
               // una riga sola: con lingue lunghe o testo grande la scritta si stringe invece di andare a capo
               child: Center(
@@ -580,7 +580,7 @@ class PulsanteScuro extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
                   colors: evidenziato ? const [Color(0xFF334F66), Color(0xFF282347)]
-                    : const [Color(0xFF263B59), Color(0xFF1D203E)]),
+                    : const [Color(0xFF212F4B), Color(0xFF181B34)]),
                 borderRadius: _angoliScheda,
                 border: Border.all(color: evidenziato ? kOro : const Color(0xFF61759D), width: evidenziato ? 1.5 : 1),
               ),
@@ -637,17 +637,17 @@ class TestataScena extends StatelessWidget {
   // Il velo scuro copre tutta la fascia: prima stava 6 punti più dentro e la striscia d'immagine rimasta
   // intorno sembrava una seconda cornice dorata, spessa e fuori misura (Solo Mode, build 682).
   Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 65),
+    constraints: const BoxConstraints(minHeight: 56),
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(15),
-      border: Border.all(color: const Color(0xAAAC8C61)),
+      border: Border.all(color: const Color(0x78AC8C61)),
       image: DecorationImage(image: AssetImage(kImgScena(arte)), fit: BoxFit.cover,
         alignment: const Alignment(.55, -.2))),
     child: DecoratedBox(decoration: const BoxDecoration(
-      gradient: LinearGradient(colors: [Color(0xF3111225), Color(0xD014172A), Color(0xA5181428)])),
-      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 63), child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      gradient: LinearGradient(colors: [Color(0xF3111225), Color(0xD014172A), Color(0xB5181428)])),
+      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 54), child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         child: Align(alignment: Alignment.centerLeft, heightFactor: 1, child: child)))),
   );
 }

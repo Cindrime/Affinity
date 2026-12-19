@@ -87,7 +87,7 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
           IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
           Expanded(child: Semantics(header: true, child: Text(tr('Modalità'), style: serif(23, color: kOroTitolo)))),
         ])),
-        Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
+        Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 28), children: [
           AccessiModalita(gioco: g, onSolo: _solo,
             onCompetizioni: () => _apri(SchermataCompetizioni(gioco: g)),
             onParty: () => _apri(SchermataPartyHub(gioco: g))),
@@ -101,11 +101,11 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
                 child: CircularProgressIndicator(color: kOroChiaro, strokeWidth: 2)) : null,
             azione: _inAttesa ? tr('Caricamento…') : iniziale ? tr('Dopo il Solo') : completata ? tr('Completata') : tr('Gioca il Daily'),
             onTap: iniziale || completata || _inAttesa ? null : _daily),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           CartaDestinazione(titolo: tr('Storie'), descrizione: tr('Detective, Avventura e la tua biblioteca di espansioni.'),
             arte: kImgArte('avventura'), icona: Icons.auto_stories_rounded, azione: tr('Apri Storie'),
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataStorie(gioco: g)))),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           CartaDestinazione(titolo: tr('Minigiochi'), descrizione: iniziale ? Gioco.avvisoPercorsoSolo : tr('Catena, Intruso, Ponte, Ordina e Svela. Scegli la tua prossima sfida.'),
             arte: kImgArte('lanterne'), icona: Icons.sports_esports_rounded,
             accento: kCiano, azione: iniziale ? tr('Dopo il Solo') : tr('Scegli un minigioco'),

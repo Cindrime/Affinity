@@ -165,17 +165,17 @@ class _CartaAccesso extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(bottom: 14),
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
           gradient: const RadialGradient(
             center: Alignment.topCenter, radius: 1.15,
             colors: [Color(0xFF453861), Color(0xFF1E1A3B), Color(0xFF101127)]),
           boxShadow: [BoxShadow(color: kOro.withValues(alpha: .10), blurRadius: 18)],
-          border: Border.all(color: kOro),
+          border: Border.all(color: kOro.withValues(alpha: .64)),
         ),
         child: Column(children: [
-          Text(giorno == 7 ? tr('Il forziere ti aspetta!') : tr('Premio del giorno'), textAlign: TextAlign.center, style: serif(22)),
+          Text(giorno == 7 ? tr('Il forziere ti aspetta!') : tr('Premio del giorno'), textAlign: TextAlign.center, style: serif(19)),
           const SizedBox(height: 2),
           Text(tr('Giorno {giorno} di 7 · torna domani per il premio dopo', {'giorno': giorno}), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13)),
           const SizedBox(height: 10),
@@ -190,7 +190,7 @@ class _CartaAccesso extends StatelessWidget {
                   label: "$i/7 · ${trN(Obiettivi.premiAccesso[i - 1], '{n} moneta', '{n} monete')}",
                   child: Container(
                     width: lato,
-                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    padding: const EdgeInsets.symmetric(vertical: 5),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(13),
                       gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
@@ -205,9 +205,9 @@ class _CartaAccesso extends StatelessWidget {
                         child: Center(child: i < giorno
                           ? const Icon(Icons.check_rounded, color: kCiano, size: 18)
                           : i == 7 ? const IconaRicompensa(Bottino.regalo, ripiego: Icons.redeem, colore: kOro, lato: 17)
-                          : Text('$i', style: serif(16, color: i == giorno ? kInchiostro : kSmorto, spacing: 0)))),
+                          : Text('$i', style: serif(15, color: i == giorno ? kInchiostro : kSmorto, spacing: 0)))),
                       FittedBox(fit: BoxFit.scaleDown, child: Text('${Obiettivi.premiAccesso[i - 1]}',
-                        style: TextStyle(color: i == giorno ? kInchiostro : kOroChiaro, fontSize: 13, fontWeight: FontWeight.w700))),
+                        style: TextStyle(color: i == giorno ? kInchiostro : kOroChiaro, fontSize: 13, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()]))),
                     ]),
                   )),
             ]);

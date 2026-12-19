@@ -251,7 +251,7 @@ class _EditorAvvisoState extends State<_EditorAvviso> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(flexibleSpace: const FasciaStudio('atlante'),title: Text(widget.id == null ? 'Nuovo avviso' : 'Modifica avviso'), actions: [
+        appBar: AppBar(flexibleSpace: const FasciaStudio('atlante'),title: Text(widget.id == null ? 'Nuovo avviso' : 'Modifica avviso', style: serif(20, spacing: .025)), actions: [
           if (widget.id != null)
             IconButton(
               tooltip: 'Elimina',
@@ -399,7 +399,7 @@ class _EditorPaginaState extends State<_EditorPagina> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(flexibleSpace: const FasciaStudio('atlante'),title: Text(widget.id == null ? 'Nuova pagina' : 'Modifica pagina'), actions: [
+        appBar: AppBar(flexibleSpace: const FasciaStudio('atlante'),title: Text(widget.id == null ? 'Nuova pagina' : 'Modifica pagina', style: serif(20, spacing: .025)), actions: [
           if (widget.id != null)
             IconButton(
               tooltip: 'Elimina',

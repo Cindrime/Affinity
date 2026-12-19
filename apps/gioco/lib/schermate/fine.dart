@@ -128,7 +128,7 @@ class _Fine extends StatelessWidget {
       }
     }
     final azioni = unoSolo
-        ? PulsanteOro(uscita ?? tr('Continua'), onTap: () => chiudi(false), dimensione: 16)
+        ? PulsanteOro(uscita ?? tr('Continua'), onTap: () => chiudi(false), dimensione: 15)
         : Row(children: [
             Expanded(
               child: OutlinedButton(
@@ -139,7 +139,7 @@ class _Fine extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 15),
                 ),
                 onPressed: () => chiudi(false),
-                child: Text(uscita ?? tr('Home'), style: TextStyle(fontSize: 16)),
+                child: Text(uscita ?? tr('Home'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15)),
               ),
             ),
             if (p.modo != Modo.daily) ...[
@@ -147,7 +147,7 @@ class _Fine extends StatelessWidget {
               Expanded(
                   flex: 2,
                   child: PulsanteOro(continua ?? (p.modo == Modo.filo ? tr('Continua il filo') : tr('Prossimo enigma')),
-                      onTap: () => chiudi(true), dimensione: 16)),
+                      onTap: () => chiudi(true), dimensione: 15)),
             ],
           ]);
     return SizedBox(
@@ -168,7 +168,7 @@ class _Fine extends StatelessWidget {
           child: Stack(children: [
         SingleChildScrollView(
           child: Pannello(
-        padding: compatto ? const EdgeInsets.fromLTRB(12, 10, 12, 12) : const EdgeInsets.fromLTRB(20, 20, 20, 16),
+        padding: compatto ? const EdgeInsets.fromLTRB(12, 10, 12, 12) : const EdgeInsets.fromLTRB(16, 14, 16, 16),
         raggio: 22,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           _QuadroEsito(
@@ -192,11 +192,10 @@ class _Fine extends StatelessWidget {
           if (r.totale > 0) ...[
             const SizedBox(height: 10),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(99),
-                color: const Color(0x33E9C88D),
-                border: Border.all(color: kBordoOro),
+                color: const Color(0x20E9C88D),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 MoneteEsito(r.totale, anima: anima),
@@ -221,15 +220,10 @@ class _Fine extends StatelessWidget {
           if (p.modo == Modo.daily && p.risolta && !senzaPremi && r.monete + r.bonusDaily > 0) _DoppioDaily(gioco: g, monete: r.monete + r.bonusDaily),
           if (e.definizione.trim().isNotEmpty) ...[
           const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              gradient: const LinearGradient(colors: [Color(0xFF242047), Color(0xFF18152D)]),
-              border: Border.all(color: kBordoTasto),
-            ),
-            child: Text(e.definizione, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, height: 1.4, color: kTesto)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Text(e.definizione, textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 15, height: 1.4, color: kTesto, fontStyle: FontStyle.italic)),
           ),
           ],
           if (e.spiegazioni.isNotEmpty) PercheIndizi(enigma: e, usati: p.indiziUsati, aperto: !p.risolta),
@@ -333,7 +327,7 @@ class _QuadroEsito extends StatelessWidget {
   Widget build(BuildContext context) {
     final parola = p.enigma.parola.toUpperCase();
     final accento = p.risolta ? kOroChiaro : const Color(0xFFB7EBFF);
-    final stile = serif(34, color: accento).copyWith(
+    final stile = serif(31, color: accento).copyWith(
       shadows: const [Shadow(color: kInchiostro, blurRadius: 8)]);
     final dati = [
       _Dato(tr('Tentativi'), '${p.tentativi.length}'),
@@ -343,7 +337,7 @@ class _QuadroEsito extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: p.risolta ? kBordoOro : const Color(0xAA70B3D4)),
+        border: Border.all(color: p.risolta ? kBordoOro : const Color(0x7070B3D4)),
         image: DecorationImage(
           image: AssetImage(kImgScena(p.risolta ? 'anfiteatro' : 'atlante')),
           fit: BoxFit.cover, alignment: const Alignment(0, -.25),
@@ -356,13 +350,13 @@ class _QuadroEsito extends StatelessWidget {
           borderRadius: BorderRadius.circular(15),
           gradient: const LinearGradient(
             begin: Alignment.topCenter, end: Alignment.bottomCenter,
-            colors: [Color(0xD0111026), Color(0xAA111026), Color(0xF40D1025), Color(0xFF0D1025)],
+            colors: [Color(0xBC111026), Color(0x98111026), Color(0xF40D1025), Color(0xFF0D1025)],
             stops: [0, .34, .73, 1],
           ),
         ),
         child: Column(children: [
           Text(p.risolta ? tr('Hai trovato la parola') : tr('La parola era'),
-            textAlign: TextAlign.center, style: serif(19, color: kTesto, spacing: 0)),
+            textAlign: TextAlign.center, style: serif(17, color: kTesto, spacing: 0)),
           const SizedBox(height: 4),
           Semantics(header: true, child: p.risolta
             ? TitoloVittoria(testo: parola, stile: stile,
@@ -679,7 +673,8 @@ class _Dato extends StatelessWidget {
     label: '$etichetta, $valore',
     excludeSemantics: true,
     child: Column(children: [
-      Text(valore, style: serif(21, color: kOroTitolo, spacing: 0)),
+      Text(valore, style: serif(19, color: kOroTitolo, spacing: 0).copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()])),
       Text(etichetta, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kSmorto)),
     ]),
   );

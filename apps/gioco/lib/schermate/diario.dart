@@ -91,10 +91,10 @@ class _SchermataDiarioState extends State<SchermataDiario> {
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'carta_diario', child: Row(children: [
                 IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Semantics(header: true, child: Text(tr('Il diario di Surrexi'), style: serif(24)))),
+                Expanded(child: Semantics(header: true, child: Text(tr('Il diario di Surrexi'), style: serif(23)))),
               ])),
               Center(child: Container(
-                height: 150, width: 220,
+                height: MediaQuery.sizeOf(context).height < 680 ? 88 : 124, width: 220,
                 decoration: const BoxDecoration(gradient: RadialGradient(
                   colors: [Color(0x806873CF), Color(0x006873CF)])),
                 child: ShaderMask(
@@ -115,7 +115,7 @@ class _SchermataDiarioState extends State<SchermataDiario> {
               else if (_pagine!.isEmpty) ...[
                 Pannello(opaco: true, raggio: 20, child: Column(children: [
                   Semantics(header: true, child: Text(tr('Nessuna pagina per ora.'),
-                    textAlign: TextAlign.center, style: serif(21))),
+                    textAlign: TextAlign.center, style: serif(19, spacing: .025))),
                   const SizedBox(height: 10),
                   Text(tr('Il diario di Surrexi raccoglie una pagina per ogni settimana di gioco.'),
                       textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, height: 1.45)),
@@ -123,15 +123,15 @@ class _SchermataDiarioState extends State<SchermataDiario> {
               ],
               for (final p in _pagine ?? const <Map<String, dynamic>>[])
                 Pannello(
-                  opaco: true, raggio: 20,
+                  raggio: 16, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   margin: const EdgeInsets.only(bottom: 12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     if (_data(p['quando']?.toString()) case final data when data.isNotEmpty)
                       Row(children: [
                         const Icon(Icons.history_edu_rounded, color: kOro, size: 20),
                         const SizedBox(width: 8),
-                        Flexible(child: Text(data.toUpperCase(), style: const TextStyle(
-                          color: kCiano, fontWeight: FontWeight.w700, fontSize: 12, letterSpacing: 1.2))),
+                        Flexible(child: Text(data, style: const TextStyle(
+                          color: kCiano, fontWeight: FontWeight.w700, fontSize: 12, letterSpacing: .35, fontFeatures: [FontFeature.tabularFigures()]))),
                       ]),
                     if (_altraLingua(p) case final nome?)
                       Padding(
@@ -140,10 +140,10 @@ class _SchermataDiarioState extends State<SchermataDiario> {
                       ),
                     if ('${p['titolo'] ?? ''}'.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      Semantics(header: true, child: Text(testoDellaGuida(p['titolo'].toString()), style: serif(21))),
+                      Semantics(header: true, child: Text(testoDellaGuida(p['titolo'].toString()), style: serif(19, spacing: .025))),
                     ],
                     const SizedBox(height: 8),
-                    Text(testoDellaGuida(p['testo'].toString()), style: const TextStyle(color: kTesto, fontSize: 16, height: 1.5)),
+                    Text(testoDellaGuida(p['testo'].toString()), style: const TextStyle(color: kTesto, fontSize: 15, height: 1.55)),
                   ]),
                 ),
             ]),

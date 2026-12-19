@@ -27,10 +27,10 @@ class ScenaDestinazione extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(26),
-      border: Border.all(color: accento.withValues(alpha: .65)),
+      border: Border.all(color: accento.withValues(alpha: .46)),
       gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
         colors: [Color(0xFF13192E), Color(0xFF13192E), Color(0xFF0E1125)], stops: [0, .52, 1]),
-      boxShadow: [BoxShadow(color: accento.withValues(alpha: .12),
+      boxShadow: [BoxShadow(color: accento.withValues(alpha: .08),
         blurRadius: 28, offset: const Offset(0, 8))],
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -49,7 +49,7 @@ class ScenaDestinazione extends StatelessWidget {
               boxShadow: [BoxShadow(color: accento.withValues(alpha: .25), blurRadius: 25)]),
             child: simbolo)),
       ])),
-      Padding(padding: const EdgeInsets.fromLTRB(18, 12, 18, 20), child: child),
+      Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 16), child: child),
     ]),
   ));
 }
@@ -77,11 +77,11 @@ class CartaDestinazione extends StatelessWidget {
           Icon(icona, color: tinta, size: 23),
           const SizedBox(width: 10),
         ],
-        Expanded(child: Text(titolo, style: serif(principale ? 27 : 21, spacing: .01))),
+        Expanded(child: Text(titolo, style: serif(principale ? 23 : 19, spacing: .01))),
       ]),
-      const SizedBox(height: 8),
+      const SizedBox(height: 6),
       Text(descrizione, style: const TextStyle(color: Color(0xFFCFD2E8), height: 1.4, fontSize: 14)),
-      const SizedBox(height: 15),
+      const SizedBox(height: 10),
       if (principale)
         PulsanteOro(tr(azione), onTap: onTap, dimensione: 15)
       else
@@ -92,7 +92,7 @@ class CartaDestinazione extends StatelessWidget {
         ]),
     ]);
     if (principale) {
-      return ScenaDestinazione(arte: arte, accento: accento, altezzaArte: 140,
+      return ScenaDestinazione(arte: arte, accento: accento, altezzaArte: 112,
         simbolo: sigillo ?? Icon(icona, color: accento, size: 30),
         child: contenuto);
     }
@@ -115,7 +115,7 @@ class CartaDestinazione extends StatelessWidget {
           Material(type: MaterialType.transparency, child: InkWell(
             onTap: onTap,
             splashColor: tinta.withValues(alpha: .15),
-            child: Padding(padding: EdgeInsets.fromLTRB(16, 16, larghezza * (compatta ? .25 : .56), 16),
+            child: Padding(padding: EdgeInsets.fromLTRB(14, 12, larghezza * (compatta ? .25 : .56), 12),
               child: contenuto),
           )),
         ]),

@@ -1258,7 +1258,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                                   color: t == migliore ? const Color(0xFF3B3046) : const Color(0xFF1B1932),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),
                                     side: BorderSide(color: t == migliore ? kOro : t == ultimo ? temperaturaAffinita(t.percentuale).$2 : coloreAffinita(t.percentuale),
-                                      width: t == ultimo ? 1.5 : .8)),
+                                      width: t == ultimo ? 1 : .6)),
                                   child: InkWell(
                                     borderRadius: BorderRadius.circular(12),
                                     onTap: () => _mostraTentativi(evidenzia: t),
@@ -1396,16 +1396,15 @@ class _Indietro extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Ink(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFF8A7049)),
-              color: const Color(0x55241C3A),
+              color: const Color(0x88100F25),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.arrow_back, color: kOroChiaro, size: 18),
               SizedBox(width: 6),
-              Flexible(child: Text(tr('Indietro'), style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w600))),
+              Flexible(child: Text(tr('Indietro'), style: const TextStyle(color: kOroChiaro, fontSize: 14, fontWeight: FontWeight.w600))),
             ]),
           ),
         ),
@@ -1747,10 +1746,10 @@ class _Azione extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
                   colors: evidenziato
-                    ? const [Color(0xFF295979), Color(0xFF263559)]
-                    : const [Color(0xFF30365B), Color(0xFF1E2340)]),
+                    ? const [Color(0xEC24486A), Color(0xF41B294A)]
+                    : const [Color(0xE6272B4B), Color(0xF4171934)]),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: evidenziato ? kOro : const Color(0xFF4E4392), width: evidenziato ? 1.4 : 1),
+                border: Border.all(color: evidenziato ? kBordoOro : const Color(0x806D689A), width: .9),
               ),
               // Ink non ha «constraints»: l'altezza minima (46/52 meno i 4+4 di padding) sta sul contenuto
               child: ConstrainedBox(constraints: BoxConstraints(minHeight: dettaglio == null ? 38 : 44), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -1761,7 +1760,8 @@ class _Azione extends StatelessWidget {
                   FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(testo, maxLines: 1,
                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: evidenziato ? kOroChiaro : const Color(0xFFE9E6FC)))),
                   if (dettaglio != null)
-                    Text(dettaglio!, style: const TextStyle(fontSize: 11, height: 1.1, color: kTesto)),
+                    Text(dettaglio!, style: const TextStyle(fontSize: 11, height: 1.1, color: Color(0xFFD8DEEE),
+                      fontFeatures: [FontFeature.tabularFigures()])),
                 ])),
               ])),
             ),

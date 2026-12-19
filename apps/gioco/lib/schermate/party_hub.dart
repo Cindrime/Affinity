@@ -75,12 +75,12 @@ class _SceltaParty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     clipBehavior: Clip.antiAlias, borderRadius: BorderRadius.circular(20), child: Ink(
-      decoration: BoxDecoration(border: Border.all(color: tinta.withValues(alpha: .7)),
+      decoration: BoxDecoration(border: Border.all(color: tinta.withValues(alpha: .5)),
         borderRadius: BorderRadius.circular(20),
         image: DecorationImage(image: AssetImage(kImgArte(scena)), fit: BoxFit.cover)),
       child: Semantics(button: true, child: InkWell(onTap: onTap, child: Container(
-        constraints: const BoxConstraints(minHeight: 128),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        constraints: const BoxConstraints(minHeight: 110),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(gradient: LinearGradient(
           begin: Alignment.bottomLeft, end: Alignment.topRight,
           stops: const [0, .66, 1],
@@ -96,7 +96,7 @@ class _SceltaParty extends StatelessWidget {
             const SizedBox(width: 12),
           ],
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(titolo, style: serif(22, color: kOroChiaro)),
+            Text(titolo, style: serif(20, color: kOroChiaro, spacing: .015)),
             if (modalita != null) ...[
               const SizedBox(height: 4),
               Text(modalita!, style: TextStyle(color: tinta, fontSize: 13, fontWeight: FontWeight.w700)),

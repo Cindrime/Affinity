@@ -216,7 +216,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
                 ScenaDestinazione(
-                  arte: _sfondoStudio?.immagine ?? _sfondoProfilo.immagine, accento: kViola, altezzaArte: 126,
+                  arte: _sfondoStudio?.immagine ?? _sfondoProfilo.immagine, accento: kViola, altezzaArte: 116,
                   arteViva: _sfondoStudio?.video == null || MediaQuery.disableAnimationsOf(context)
                       ? null
                       : SfondoAnimato(
@@ -251,7 +251,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                                   Row(children: [
                                     Flexible(
                                         child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
-                                            maxLines: 2, overflow: TextOverflow.ellipsis, style: serif(25, spacing: .02))),
+                                            maxLines: 2, overflow: TextOverflow.ellipsis, style: serif(23, spacing: .02))),
                                     const SizedBox(width: 6),
                                     Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 16, color: kSmorto),
                                   ]),
@@ -300,7 +300,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       child: LinearProgressIndicator(
                         value: pr.livello >= 99 ? 1.0 : pr.progressoLivello,
                         semanticsLabel: '${Lingua.numero(pr.punti)} XP',
-                        minHeight: 7,
+                        minHeight: 5,
                         color: pr.livello >= 99 ? kOro : kCiano,
                         backgroundColor: const Color(0x22FFFFFF),
                       ),

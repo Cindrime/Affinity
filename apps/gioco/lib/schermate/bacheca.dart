@@ -51,7 +51,7 @@ class SchermataBacheca extends StatelessWidget {
                     constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .32),
                     child: FittedBox(fit: BoxFit.scaleDown, child: Column(children: [
                       Text(tr('Premi'), style: const TextStyle(color: kSmorto, fontSize: 12)),
-                      Text(rapportoBacheca(p, nuovi), style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700)),
+                      Text(rapportoBacheca(p, nuovi), style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
                     ])),
                   ),
                 ),
@@ -121,11 +121,11 @@ BoxDecoration tecaPremio(bool vinto, Color accento) => BoxDecoration(
     center: const Alignment(0, -.38),
     radius: .96,
     colors: [
-      vinto ? Color.alphaBlend(accento.withValues(alpha: .22), kInchiostro) : const Color(0xFF282447),
-      const Color(0xFF12122B),
+      vinto ? Color.alphaBlend(accento.withValues(alpha: .22), kInchiostro) : const Color(0xE2242041),
+      const Color(0xF212122B),
     ],
   ),
-  border: Border.all(color: vinto ? accento.withValues(alpha: .75) : const Color(0xFF3A365A)),
+  border: Border.all(color: vinto ? accento.withValues(alpha: .65) : const Color(0xFF3A365A)),
 );
 
 /// Il sigillo lascia libera la parte centrale delle illustrazioni.
@@ -272,7 +272,7 @@ class _Tessera extends StatelessWidget {
                 borderRadius: BorderRadius.circular(9),
                 child: LinearProgressIndicator(
                   value: x.avanzamento(p),
-                  minHeight: 5,
+                  minHeight: 4,
                   backgroundColor: const Color(0xFF2A2450),
                   color: x.colore,
                 ),

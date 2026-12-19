@@ -170,7 +170,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 Padding(padding: const EdgeInsets.fromLTRB(14, 4, 14, 6), child:
               TestataScena(arte: 'osservatorio', child: Row(children: [
                 IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Semantics(header: true, child: Text(tr('Impostazioni'), style: serif(24)))),
+                Expanded(child: Semantics(header: true, child: Text(tr('Impostazioni'), style: serif(22, spacing: .025)))),
               ]))),
                 Expanded(child: ListView(
                   keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -208,16 +208,22 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                       final scelto = q == valore;
                       return Expanded(child: Semantics(selected: scelto, button: true, child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: scelto ? kOroChiaro : null,
-                          foregroundColor: scelto ? kInchiostro : kOroChiaro,
-                          side: BorderSide(color: scelto ? kOro : kBordoTasto, width: scelto ? 1.6 : 1),
+                          backgroundColor: scelto ? const Color(0xFF413246) : null,
+                          foregroundColor: scelto ? kOroChiaro : kTesto,
+                          side: BorderSide(color: scelto ? kOro : kBordoTasto, width: scelto ? 1.25 : 1),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           minimumSize: const Size(0, 48),
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                         ),
                         onPressed: () => GraficaVfx.imposta(valore),
-                        child: FittedBox(fit: BoxFit.scaleDown, child: Text(titolo, maxLines: 1,
-                          style: TextStyle(fontFamily: 'AffinitySans', fontWeight: scelto ? FontWeight.w700 : FontWeight.w500))),
+                        child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          if (scelto && !_spazioRidotto) ...[
+                            const Icon(Icons.check_rounded, color: kOro, size: 16),
+                            const SizedBox(width: 4),
+                          ],
+                          Text(titolo, maxLines: 1,
+                          style: TextStyle(fontFamily: 'AffinitySans', fontWeight: scelto ? FontWeight.w700 : FontWeight.w500)),
+                        ])),
                       )));
                     }
                     return Column(children: [
@@ -396,6 +402,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                     subtitle: Text(tr('Arriva direttamente agli sviluppatori'), style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     onTap: () => segnalaProblema(context, widget.gioco, dove: 'Impostazioni'),
                   ),
+                  const Divider(height: 10, indent: 16, endIndent: 16, color: kBordoOro),
                   ListTile(
                     leading: const Icon(Icons.privacy_tip_outlined, color: kOro),
                     title: Text(tr('Informativa privacy'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
@@ -499,10 +506,8 @@ class _PreferenzeNotificheState extends State<_PreferenzeNotifiche> with Widgets
 Widget _titoloPreferenza(String testo, IconData icona) => Semantics(
   header: true,
   child: Row(children: [
-    IconaAffinity(icona, lato: 28),
+    IconaAffinity(icona, lato: 24),
     const SizedBox(width: 8),
-    Expanded(child: Text(testo, style: serif(20))),
-    const SizedBox(width: 12),
-    const SizedBox(width: 30, child: Divider(color: kBordoOro)),
+    Expanded(child: Text(testo, style: serif(18, spacing: .025))),
   ]),
 );

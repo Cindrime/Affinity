@@ -436,8 +436,11 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
                     IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: _dentroCaso ? tr('Torna ai casi') : tr('Indietro'),
                         onPressed: () => _dentroCaso ? _lascia() : Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                     Expanded(child: Semantics(header: true, child: Text(_caso?.titolo ?? tr('Detective'),
-                      style: serif(22), maxLines: 2, overflow: TextOverflow.ellipsis))),
-                    if (_caso != null && _fase == _Fase.lettura) Text('${_capitolo + 1}/${_caso!.capitoli.length}  ', style: const TextStyle(color: kSmorto)),
+                      style: serif(22, spacing: .025), maxLines: 2, overflow: TextOverflow.ellipsis))),
+                    if (_caso != null && _fase == _Fase.lettura) Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text('${_capitolo + 1}/${_caso!.capitoli.length}', style: const TextStyle(
+                        color: kCiano, fontWeight: FontWeight.w600, fontSize: 13, fontFeatures: [FontFeature.tabularFigures()]))),
                   ])),
               if (_caso != null && _fase == _Fase.lettura && _caso!.capitoli.isNotEmpty)
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
@@ -603,7 +606,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
                   decoration: BoxDecoration(
                     color: const Color(0xFF1B1738),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: _scartati.contains(s.nome) ? const Color(0xFF4A4370) : kOro.withValues(alpha: .6)),
+                    border: Border.all(color: _scartati.contains(s.nome) ? const Color(0xFF4A4370) : kOro.withValues(alpha: .4)),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     Text(s.nome,
@@ -631,7 +634,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               child: AspectRatio(aspectRatio: 3 / 4, child: Image.memory(_copertina!, fit: BoxFit.cover, gaplessPlayback: true))))),
           const SizedBox(height: 12),
         ],
-        Text(_caso!.intro, style: const TextStyle(color: kSmorto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.4)),
+        Text(_caso!.intro, style: const TextStyle(color: kTesto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.4)),
         const SizedBox(height: 12),
         if (_caso!.sospettati.isNotEmpty) ...[_sospettati(), const SizedBox(height: 14)],
         for (var i = 0; i < _capitolo; i++)
@@ -710,7 +713,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           Row(children: [
             const Icon(Icons.search_rounded, color: kOroChiaro, size: 18),
             const SizedBox(width: 6),
-            Text(tr('Indizi del capitolo'), style: serif(17, color: kOroTitolo)),
+            Expanded(child: Semantics(header: true, child: Text(tr('Indizi del capitolo'), style: serif(17, color: kOroTitolo)))),
           ]),
           Text(tr('Tieni gli indizi che portano alla verità, scarta le piste false.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
           const SizedBox(height: 8),
@@ -803,7 +806,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       ]);
 
   Widget _misteroVista() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
-        Text(_caso!.domanda.isNotEmpty ? _caso!.domanda : tr('Qual è la spiegazione giusta?'), style: serif(22, color: kOroTitolo)),
+        Text(_caso!.domanda.isNotEmpty ? _caso!.domanda : tr('Qual è la spiegazione giusta?'), style: serif(19, color: kOroTitolo, spacing: .025)),
         const SizedBox(height: 4),
         Text(tr('Hai una sola scelta.'), style: TextStyle(color: kSmorto)),
         const SizedBox(height: 12),
@@ -822,7 +825,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       ]);
 
   Widget _accusaVista() => _caso!.mistero ? _misteroVista() : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
-        Text(tr('Chi è il colpevole?'), style: serif(22, color: kOroTitolo)),
+        Text(tr('Chi è il colpevole?'), style: serif(19, color: kOroTitolo, spacing: .025)),
         const SizedBox(height: 4),
         Text(tr('Hai una sola accusa.'), style: TextStyle(color: kSmorto)),
         const SizedBox(height: 12),
@@ -846,7 +849,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       ]);
 
   Widget _moventeVista() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
-        Text(tr('Perché l\'ha fatto?'), style: serif(22, color: kOroTitolo)),
+        Text(tr('Perché l\'ha fatto?'), style: serif(19, color: kOroTitolo, spacing: .025)),
         const SizedBox(height: 4),
         Text(tr('Hai accusato {accusato}. Ora scegli il movente.', {'accusato': _accusato}), style: const TextStyle(color: kSmorto)),
         const SizedBox(height: 12),

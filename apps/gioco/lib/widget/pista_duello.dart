@@ -40,11 +40,11 @@ class _CambioArenaState extends State<CambioArena> {
     return RepaintBoundary(child: TweenAnimationBuilder<double>(
       key: ValueKey('arena-$cambio'),
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 320),
+      duration: const Duration(milliseconds: 240),
       curve: Curves.easeOutCubic,
       builder: (_, v, child) => Transform.translate(
-        offset: Offset(0, direzione * 5 * (1 - v)),
-        child: Transform.scale(scale: 1 + .06 * (1 - v), child: child),
+        offset: Offset(0, direzione * 3 * (1 - v)),
+        child: child,
       ),
       child: widget.child,
     ));
@@ -110,7 +110,7 @@ class _PistaDuelloState extends State<PistaDuello> {
           _Stemma(attivo: leader > 0, tinta: kOroChiaro, vittorie: widget.vinteIo),
           const SizedBox(width: 6),
           Expanded(child: _Corsia(tr('TU'), widget.mio, kOroChiaro, false)),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(child: _Corsia(widget.rivale, widget.altro, tintaRivale, true)),
           const SizedBox(width: 6),
           _Stemma(attivo: leader < 0, tinta: tintaRivale, vittorie: widget.vinteRivale),
@@ -158,8 +158,8 @@ class _Stemma extends StatelessWidget {
       color: kInchiostro,
       boxShadow: [if (attivo) BoxShadow(color: tinta.withAlpha(90), blurRadius: 10)],
       border: Border.all(color: attivo ? tinta : tinta.withValues(alpha: .3),
-        width: 1.5)),
-    child: Padding(padding: const EdgeInsets.all(4), child: SigilloStellare(Emblema.scudo, tinta, 23)),
+        width: 1)),
+    child: Padding(padding: const EdgeInsets.all(3), child: SigilloStellare(Emblema.scudo, tinta, 20)),
   ), if (vittorie != null) Semantics(label: tr('{vittorie} vittorie nella serie', {'vittorie': vittorie}),
     child: Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(vittorie! > 0 ? Icons.star_rounded : Icons.star_outline_rounded, size: 14,
@@ -185,15 +185,15 @@ class _Corsia extends StatelessWidget {
         crossAxisAlignment:
             inversa ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
-          Text(nome,
+          Tooltip(message: nome, excludeFromSemantics: true, child: Text(nome,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: colore, fontWeight: FontWeight.w700)),
+              style: TextStyle(color: colore, fontSize: 13, height: 1.15, fontWeight: FontWeight.w600))),
           FittedBox(fit: BoxFit.scaleDown, child: CambioArena(valore: valore ?? -1, child: Text(testo,
               style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700,
-                fontFeatures: [FontFeature.tabularFigures()], fontSize: 13)))),
+                fontFeatures: [FontFeature.tabularFigures()], fontSize: 13, height: 1.25)))),
           SizedBox(
-              height: 12,
+              height: 9,
               child: LayoutBuilder(
                   builder: (_, box) => TweenAnimationBuilder<double>(
                       tween: Tween(end: (valore ?? 0).clamp(0, 100) / 100),

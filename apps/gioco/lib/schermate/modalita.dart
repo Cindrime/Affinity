@@ -896,8 +896,8 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                       child: Column(children: [
                         Text(tr('DAI QUESTO CODICE AL TUO AVVERSARIO'), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, letterSpacing: 1.6, fontSize: 11)),
                         const SizedBox(height: 8),
-                        CodiceInvito(_d!['codice'].toString(), dimensione: 42),
-                        const SizedBox(height: 10),
+                        CodiceInvito(_d!['codice'].toString(), dimensione: 32),
+                        const SizedBox(height: 6),
                         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                           const Icon(Icons.hourglass_top_rounded, color: kOro, size: 18),
                           SizedBox(width: 10),
@@ -910,11 +910,11 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                     ),
                   ] else ...[
                     _ArenaDuello(amichevole: widget.amichevole, classificata: widget.classificata, abilita: g.account.ratingServer ?? 1000),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 12),
                     Pannello(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         if (!widget.amichevole) ...[
-                          Text(widget.classificata ? tr('Sfida classificata') : tr('Sfida classica'), style: serif(21)),
+                          Text(widget.classificata ? tr('Sfida classificata') : tr('Sfida classica'), style: serif(19)),
                           const SizedBox(height: 6),
                           Text(widget.classificata ? tr('Cerchiamo un avversario del tuo livello. Il risultato conta per il rating di entrambi.') : tr('Cerchiamo un avversario per te.'),
                               style: TextStyle(color: kSmorto, height: 1.35)),
@@ -1050,17 +1050,18 @@ class _BarraDuelloState extends State<_BarraDuello> with WidgetsBindingObserver 
     final a = _d?['avversario'] as Map?;
     final vincitore = (_d?['vincitore'] ?? '').toString();
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFF37263A), Color(0xFF17162F), Color(0xFF163544)]),
-        borderRadius: BorderRadius.circular(14), border: Border.all(color: kBordoOro)),
+        gradient: const LinearGradient(colors: [Color(0xEB33263B), Color(0xF3111228), Color(0xEB133246)]),
+        borderRadius: BorderRadius.circular(12), border: Border.all(color: kOro.withValues(alpha: .3))),
       child: Column(children: [
         InkWell(onTap: a == null ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => SchermataProfiloPubblico(gioco: widget.gioco, nick: a['nick'].toString()))),
-          child: PistaDuello(mio: ((_d?['io'] as Map?)?['best'] as num?)?.toDouble() ?? 0,
+          child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48),
+            child: PistaDuello(mio: ((_d?['io'] as Map?)?['best'] as num?)?.toDouble() ?? 0,
           vinteIo: ((_d?['serie'] as Map?)?['io'] as num?)?.toInt(),
           vinteRivale: ((_d?['serie'] as Map?)?['rivale'] as num?)?.toInt(),
-          altro: (a?['best'] as num?)?.toDouble(), rivale: a == null ? tr('In attesa…') : '@${a['nick']}')),
+          altro: (a?['best'] as num?)?.toDouble(), rivale: a == null ? tr('In attesa…') : '@${a['nick']}'))),
         if (_erroreRete != null)
           Semantics(liveRegion: true, child: Text(_erroreRete!, textAlign: TextAlign.center,
             style: const TextStyle(color: kArancio, fontSize: 13))),

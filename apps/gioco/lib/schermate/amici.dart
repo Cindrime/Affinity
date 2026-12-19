@@ -369,7 +369,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
           Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(tr('Il tuo codice amico'), style: const TextStyle(color: kSmorto, fontSize: 13)),
             FittedBox(fit: BoxFit.scaleDown,
-              child: Text(codice ?? '…', style: serif(23, spacing: .05, color: kOroChiaro))),
+              child: Text(codice ?? '…', style: serif(21, spacing: .035, color: kOroChiaro))),
           ]),
           Wrap(children: [
           IconButton(
@@ -523,32 +523,36 @@ class _SchermataAmiciState extends State<SchermataAmici> {
           final a = l[indice - testata.length] as Map;
           return Container(
             margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+            padding: const EdgeInsets.fromLTRB(14, 7, 8, 7),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF202C48), Color(0xFF12142D)]),
+              gradient: const LinearGradient(colors: [Color(0xE9202C48), Color(0xF512142D)]),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: kBordoTasto),
             ),
             child: Row(children: [
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Semantics(
-                    button: true,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataProfiloPubblico(gioco: widget.gioco, nick: a['nick'].toString()))),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        child: Align(alignment: Alignment.centerLeft, child: Text('@${a['nick']} ›', style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700))),
-                      ),
+                child: Semantics(
+                  button: true,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) =>
+                        SchermataProfiloPubblico(gioco: widget.gioco, nick: a['nick'].toString()))),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('@${a['nick']} ›', style: const TextStyle(color: kTesto, fontSize: 15, fontWeight: FontWeight.w600)),
+                        if (a['livello'] != null) ...[
+                          const SizedBox(height: 3),
+                          Text(a['elo'] == null
+                              ? tr('Liv. {livello}', {'livello': a['livello']})
+                              : tr('Livello {livello} · livello onesto {elo}', {'livello': a['livello'], 'elo': a['elo']}),
+                            style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+                        ],
+                      ]),
                     ),
                   ),
-                  if (a['livello'] != null)
-                    Text(a['elo'] == null
-                        ? tr('Liv. {livello}', {'livello': a['livello']})
-                        : tr('Livello {livello} · livello onesto {elo}', {'livello': a['livello'], 'elo': a['elo']}),
-                      style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-                ]),
+                ),
               ),
               SizedBox(width: 96, child: PulsanteOro(tr('Sfida'), altezza: 48, dimensione: 14, onTap: () => _sfida(a['nick'].toString()))),
               PopupMenuButton<String>(
