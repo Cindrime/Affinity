@@ -82,16 +82,29 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   Future<void> _video() async {
     if (_occupato || !g.videoDisponibile) return;
     setState(() => _occupato = true);
-    final ok = await g.guardaVideoPremio();
-    if (ok) {
-      await pr.aggiungiMonete(premioVideo, 'video');
-      Effetti.vibra(2);
-    Effetti.suono('moneta');
-      _avviso(tr('+{premioVideo} monete!', {'premioVideo': premioVideo}));
-    } else {
-      _avviso(tr('Nessun video disponibile in questo momento, riprova tra poco.'));
+    final gioco = g;
+    final sessione = gioco.account.token;
+    final premio = premioVideo;
+    try {
+      var visto = false;
+      try {
+        visto = await gioco.guardaVideoPremio();
+      } catch (_) {
+        // Anche un errore del lettore permette di riprovare.
+      }
+      if (gioco.account.token != sessione) return;
+      if (visto) {
+        await gioco.progressi.aggiungiMonete(premio, 'video');
+        if (!mounted || gioco.account.token != sessione) return;
+        Effetti.vibra(2);
+        Effetti.suono('moneta');
+        _avviso(tr('+{premioVideo} monete!', {'premioVideo': premio}));
+      } else if (mounted) {
+        _avviso(tr('Nessun video disponibile in questo momento, riprova tra poco.'));
+      }
+    } finally {
+      if (mounted) setState(() => _occupato = false);
     }
-    if (mounted) setState(() => _occupato = false);
   }
 
   Future<void> _compra(Pacchetto p) async {

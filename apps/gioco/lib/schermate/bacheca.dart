@@ -105,7 +105,7 @@ class _Griglia extends StatelessWidget {
         crossAxisCount: colonne,
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
-        mainAxisExtent: 96 + scala.scale(68),
+        mainAxisExtent: 96 + scala.scale(88),
         children: [
           for (final t in nuovi) _TesseraNuova(p: p, t: t),
           for (final x in premi) _Tessera(p: p, x: x),
@@ -198,9 +198,12 @@ class _TesseraNuova extends StatelessWidget {
               style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5),
             ),
             const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(vinto ? tr('Vinto') : t.come, maxLines: 1, style: TextStyle(color: vinto ? kOro : kSmorto, fontSize: Scala.minima)),
+            Text(
+              vinto ? tr('Vinto') : t.come,
+              maxLines: 3,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: vinto ? kOro : kSmorto, fontSize: 12, height: 1.2),
             ),
           ]),
         ),

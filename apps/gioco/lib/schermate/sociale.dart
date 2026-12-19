@@ -72,13 +72,28 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
     return e;
   });
 
+  bool _invioRegalo = false;
+
   Future<void> _regala() async {
+    if (_invioRegalo) return;
+    setState(() => _invioRegalo = true);
+    try {
+      await _scegliEInviaRegalo();
+    } finally {
+      if (mounted) setState(() => _invioRegalo = false);
+    }
+  }
+
+  Future<void> _scegliEInviaRegalo() async {
     final pr = widget.gioco.progressi;
+    final account = widget.gioco.account;
+    final sessione = account.token;
+    final nick = widget.nick;
     final quante = await showDialog<int>(
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF1C1838),
-        title: Text(tr('Regala monete a @{nick}', {'nick': widget.nick}), style: serif(19)),
+        title: Text(tr('Regala monete a @{nick}', {'nick': nick}), style: serif(19)),
         content: Text(tr('Ne hai {monete}. Fino a 300 al giorno.', {'monete': pr.monete}), style: const TextStyle(color: kSmorto)),
         actions: [
           for (final n in [20, 50, 100])
@@ -89,18 +104,18 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
         ],
       ),
     );
-    if (quante == null) return;
-    final (_, e) = await widget.gioco.account.acc('regala-monete', {'nick': widget.nick, 'monete': quante});
-    if (!mounted) return;
+    if (quante == null || !mounted || account.token != sessione) return;
+    final (_, e) = await account.acc('regala-monete', {'nick': nick, 'monete': quante});
+    if (account.token != sessione) return;
     if (e != null) {
-      _avviso(context, e);
+      if (mounted) _avviso(context, e);
       return;
     }
+    // Il server ha confermato il regalo anche se il profilo è stato chiuso.
     pr.monete -= quante;
     await pr.salva();
-    if (!mounted) return;
-    _avviso(context, tr('🎁 {quante} monete inviate a @{nick}', {'quante': quante, 'nick': widget.nick}));
-    setState(() {});
+    if (!mounted || account.token != sessione) return;
+    _avviso(context, tr('🎁 {quante} monete inviate a @{nick}', {'quante': quante, 'nick': nick}));
   }
 
   Widget _dato(String v, String t) => Expanded(
@@ -178,7 +193,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                         ]),
                       ),
                       const SizedBox(height: 16),
-                      if (d['amico'] == true) PulsanteOro(tr('🎁 Regala monete'), onTap: _regala),
+                      if (d['amico'] == true) PulsanteOro(tr('🎁 Regala monete'), onTap: _invioRegalo ? null : _regala),
                     ]),
             ),
           ]),
