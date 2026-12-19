@@ -1,0 +1,26 @@
+name: Controllo indizi SCIMMIA (temporaneo)
+# Solo letture pubbliche dal server (sì di Andrei 19/12): cerca l'indizio «Ogni sera mi prendo con la cena.» e l'enigma SCIMMIA.
+on:
+  push:
+    branches: ['claude/project-thread-l626pe']
+    paths: ['.github/workflows/controlla-indizi-scimmia.yml']
+permissions:
+  contents: read
+jobs:
+  cerca:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://affinity.sascau1607.workers.dev
+          curl -s -m 90 "$B/api/enigmi?approvati=1" -o approvati.json -w "approvati HTTP %{http_code}\n"
+          curl -s -m 90 "$B/api/enigmi" -o pubblico.json -w "pubblico HTTP %{http_code}\n"
+          python3 - <<'P'
+          import json
+          for f in ['approvati.json','pubblico.json']:
+              a=json.load(open(f))['enigmi']
+              print('==', f, len(a))
+              for e in a:
+                  s=json.dumps(e,ensure_ascii=False)
+                  if ('cena' in s.lower() and 'prend' in s.lower()) or e.get('parola','').lower() in ('scimmia','forchetta'):
+                      print(json.dumps(e,ensure_ascii=False)[:4000]); print('--')
+          P
