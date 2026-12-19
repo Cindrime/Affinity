@@ -15,7 +15,15 @@ Prepara, sul computer di lavoro (servono i dati privati del progetto), gli elenc
                       e diventano «parole nuove» (applica.mjs --vicine); vanno anche in testa all'elenco della loro soluzione.
   soluzioni.json      {lingua: [soluzioni]}
 Uso (dalla radice della repo): python3 strumenti/affinita_mira/piu_parole/prepara.py N cartella_uscita [server.json] [traduzioni.json]
-  N = parole per soluzione (indizi compresi). P = dati privati (DATI_PRIVATI, predefinito /mnt/project-files/allusive-affinita-mira)."""
+  N = parole per soluzione (indizi compresi). P = dati privati (DATI_PRIVATI, predefinito /mnt/project-files/allusive-affinita-mira).
+Giri successivi (19/12, Andrei: «si potevano fare molte di più»): GIA=elenco1.json.xz,… = elenchi già mandati nei giri prima
+(quelle parole non tornano), NUOVE_FATTE=out_nuove.jsonl.xz,… = parole sconosciute già controllate, VICINE=k = in testa le k
+parole più vicine alla soluzione (vettori del gioco) mai mandate, ZERI=k = tra le parole più vicine, fino a k già mandate ma
+senza punteggio (tuono/pioggia): Mira le rigiudica dando un numero a ognuna (zeri.json.gz, PROMPT=tutte, va nel --triage);
+RIG=0 = niente nuova lista di sospetti (già rigiudicati nel giro prima).
+CODA=1 (secondo giro, 19/12): al posto delle parole più usate, coda_<lingua>.npy = per ogni soluzione (ordine di soluzioni.json)
+quali parole del vocabolario si possono ancora mandare (mai mandate, senza punteggio, non in testa); espandi.py sul pod le mette
+in fila dalla più vicina alla soluzione e scrive l'elenco completo (troppo grande per passarlo come file)."""
 import json, gzip, re, os, sys, unicodedata
 import numpy as np
 N, OUT = int(sys.argv[1]), sys.argv[2].rstrip('/') + '/'
@@ -70,6 +78,10 @@ conosciute['it'] |= set(norm(x) for x in json.load(open('data/affinita/extra.jso
 provate = set()
 if os.path.exists(P + 'vicine_finale.jsonl'):
     for r in open(P + 'vicine_finale.jsonl'): d = json.loads(r); provate.add((d['l'], norm(d['w'])))
+import lzma
+for f in filter(None, os.environ.get('NUOVE_FATTE', '').split(',')):
+    for r in lzma.open(f, 'rt', encoding='utf8'): d = json.loads(r); provate.add((d['l'], norm(d['w'])))
+VICINE, ZERI, RIG = int(os.environ.get('VICINE', 0)), int(os.environ.get('ZERI', 0)), os.environ.get('RIG', '1') != '0'
 SOLO_LETTERE = re.compile(r"[a-zàâäçéèêëíìîïñóòôöúùûüœß'-]{3,30}")
 genera_fuori = {l: {} for l in L}  # lingua -> soluzione -> parole generate fuori dal vocabolario
 genera_note = {l: {} for l in L}  # lingua -> soluzione -> parole generate che il gioco conosce (se ancora senza punteggio: di nuovo)
@@ -80,6 +92,9 @@ for src in [RC + 'elenco_base.json.gz', P + 'elenco_ext_4000.json.gz']:
     if os.path.exists(src):
         for l, d in json.load(gzip.open(src, 'rt', encoding='utf8')).items():
             for s, ws in d.items(): aggiungi(l, s, ws)
+for f in filter(None, os.environ.get('GIA', '').split(',')):
+    for l, d in json.load(lzma.open(f, 'rt', encoding='utf8')).items():
+        for s, ws in d.items(): aggiungi(l, s, ws)
 for r in gzip.open(RC + 'genera.jsonl.gz', 'rt', encoding='utf8'):
     d = json.loads(r); aggiungi(d['l'], d['s'], d['g'])
     for w in d['g']:
@@ -111,7 +126,27 @@ for l in L[1:]:
     O = json.load(gzip.open(f'data/affinita/mira-{l}.origine.json.gz'))['origine']
     for id, x in enigmi.items():
         if l in x and id in O: origine[l].setdefault(x[l]['s'], {}).update(O[id])
-elenco, rig, sol, stat = {}, {}, {}, {}
+# ZERI_LINGUE=k (19/12): parole senza punteggio in una lingua il cui equivalente (dizionario traduzioni_finale) ha ≥ 60 nella
+# stessa soluzione in un'altra lingua (thunder/rain 74 ma tuono/pioggia senza numero): fino a k per soluzione, rigiudicate come gli zeri.
+ZL = int(os.environ.get('ZERI_LINGUE', 0)); incrocio = {l: {} for l in L}
+if ZL:
+    dz = json.load(open(P + 'traduzioni_finale.json'))
+    inv = {l: {} for l in dz}
+    for l, d in dz.items():
+        for a, b in d.items(): inv[l].setdefault(norm(b), set()).add(norm(a))
+    for id, x in enigmi.items():
+        if 'it' not in x: continue
+        for l in L[1:]:
+            if l not in x: continue
+            si, sl = x['it']['s'], x[l]['s']; pi, pl = punti['it'].get(si, {}), punti[l].get(sl, {})
+            for w, v in pl.items():  # forte nella lingua straniera -> parola italiana
+                if v >= 6000:
+                    for a in inv[l].get(w, ()):
+                        if a not in pi: incrocio['it'].setdefault(si, {}).setdefault(a, v)
+            for w, v in pi.items():  # forte in italiano -> parola straniera
+                b = norm(dz[l].get(w, '')) if v >= 6000 else ''
+                if b and b not in pl: incrocio[l].setdefault(sl, {}).setdefault(b, v)
+elenco, rig, sol, stat, zeri = {}, {}, {}, {}, {}
 mancanti = {l: set() for l in L}
 for l in L:
     voc, idx, V = vocabolario(l)
@@ -119,7 +154,12 @@ for l in L:
     per = {}
     for id, x in enigmi.items():
         if l in x: per.setdefault(x[l]['s'], []).extend(x[l]['testi'])
-    elenco[l], rig[l] = {}, {}; ni = nc = nr = nf = ng = 0
+    elenco[l], rig[l], zeri[l] = {}, {}, {}; ni = nc = nr = nf = ng = nv = nz = 0
+    ok = np.array([bool(PAROLA.fullmatch(w)) and w not in stop for w in voc])
+    CODA = os.environ.get('CODA') == '1'; maschere = []
+    if CODA:
+        pref = {}
+        for j, w in enumerate(voc): pref.setdefault(w[:4], []).append(j)
     for s, testi in sorted(per.items()):
         pt = punti[l].get(s, {}); g = gia[l].get(s, set()); radice = s[:4]
         lst, visti = [], {s}
@@ -132,24 +172,49 @@ for l in L:
             if w not in visti and w not in pt and w not in stop: visti.add(w); lst.append(w); ng += 1
         for w in genera_fuori[l].get(s, []):  # parole fuori dal vocabolario elencate da Mira per questa soluzione
             if w not in visti: visti.add(w); lst.append(w); nf += 1; mancanti[l].add(w)
-        for w in comuni:  # parole più usate mai mandate a Mira per questa soluzione
+        sv = vec(idx, V, s)
+        if sv is not None and (VICINE or ZERI):  # le più vicine per significato (vettori del gioco)
+            cs = V @ sv; cs[~ok] = -9; z, nv0 = [], 0
+            for j in np.argsort(-cs)[:max(VICINE, ZERI) * 3]:
+                w = voc[j]
+                if w in visti or w.startswith(radice) or w in pt: continue
+                if w in g:
+                    if len(z) < ZERI: z.append(w)
+                elif nv0 < VICINE and len(lst) < N: visti.add(w); lst.append(w); nv += 1; nv0 += 1
+            if z: zeri[l][s] = z; nz += len(z)
+        if ZL:  # dall'incrocio tra lingue, dal più forte; solo parole che il gioco conosce
+            z = zeri[l].get(s, []); dentro = set(z)
+            for w, _ in sorted(incrocio[l].get(s, {}).items(), key=lambda t: -t[1])[:ZL]:
+                if w not in dentro and w in idx and w != s and w not in visti: z.append(w); dentro.add(w); nz += 1; visti.add(w)
+            if z: zeri[l][s] = z
+        if CODA:
+            m = ok.copy(); m[pref.get(radice, [])] = False
+            for w in (g | set(pt) | visti):
+                j = idx.get(w)
+                if j is not None: m[j] = False
+            maschere.append(m); nc += int(m.sum())
+        for w in ([] if CODA else comuni):  # parole più usate mai mandate a Mira per questa soluzione
             if len(lst) >= N: break
             if w in visti or w in g or w in pt or w in stop: continue
             visti.add(w); lst.append(w); nc += 1
         elenco[l][s] = lst
-        sv = vec(idx, V, s); og = origine[l].get(s, {}); sosp = set()
-        for w, v in pt.items():
+        og = origine[l].get(s, {}); sosp = set()
+        for w, v in (pt.items() if RIG else []):
             if v < 5000: continue
             if sv is not None and w in idx and float(V[idx[w]] @ sv) < 0.15: sosp.add(w); continue
             if l != 'it' and og.get(w): sosp.add(w); continue  # numero arrivato dalla traduzione
             veloce = (s, w) not in coppie_it if l == 'it' else not og.get(w)
             if veloce and (l, s, w) in q4 and (l, s, w) not in fp8: sosp.add(w)
         if sosp: rig[l][s] = sorted(sosp); nr += len(sosp)
-    sol[l] = sorted(elenco[l]); stat[l] = {'soluzioni': len(sol[l]), 'indizi': ni, 'generate': ng, 'nuove': nf, 'comuni': nc, 'rigiudica': nr}
+    sol[l] = sorted(elenco[l])
+    if CODA:  # stesso ordine di sol[l] (le soluzioni sono state percorse in ordine alfabetico)
+        assert list(elenco[l]) == sol[l]; np.save(OUT + f'coda_{l}.npy', np.packbits(np.array(maschere), axis=1))
+    stat[l] = {'soluzioni': len(sol[l]), 'indizi': ni, 'generate': ng, 'nuove': nf, 'vicine': nv, 'comuni': nc, 'rigiudica': nr, 'zeri': nz}
     print(l, stat[l], flush=True)
 json.dump(elenco, gzip.open(OUT + 'elenco_piu.json.gz', 'wt', encoding='utf8'), ensure_ascii=False)
 json.dump(rig, gzip.open(OUT + 'rigiudica.json.gz', 'wt', encoding='utf8'), ensure_ascii=False)
 json.dump(sol, open(OUT + 'soluzioni.json', 'w'), ensure_ascii=False)
+json.dump(zeri, gzip.open(OUT + 'zeri.json.gz', 'wt', encoding='utf8'), ensure_ascii=False)
 json.dump({l: sorted(v) for l, v in mancanti.items()}, open(OUT + 'mancanti.json', 'w'), ensure_ascii=False)
 json.dump(stat, open(OUT + 'stat.json', 'w'))
-print('totale', sum(v['indizi'] + v['generate'] + v['nuove'] + v['comuni'] for v in stat.values()), 'rigiudica', sum(v['rigiudica'] for v in stat.values()))
+print('totale', sum(v['indizi'] + v['generate'] + v['nuove'] + v['vicine'] + v['comuni'] for v in stat.values()), 'rigiudica', sum(v['rigiudica'] for v in stat.values()), 'zeri', sum(v['zeri'] for v in stat.values()))
