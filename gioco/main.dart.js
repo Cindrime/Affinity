@@ -13365,12 +13365,12 @@ q=a.h(0,"v")
 p=a.h(0,"i")
 if(J.h(a.h(0,"provvisorio"),!0)||typeof r!="number"||!isFinite(r)||r<=0||typeof q!="number"||!isFinite(q)||q<0||q>r||typeof p!="number"||!isFinite(p)||p<0)return A.b("Difficolt\xe0 stimata \xb7 {livello}",A.k(["livello",s],t.N,t.X))
 return A.b("Difficolt\xe0 {livello} \xb7 La trova il {percentuale}% dei giocatori, in media con {replaceAll} indizi",A.k(["livello",s,"percentuale",B.d.al(q/r*100),"replaceAll",A.ds(p,1)],t.N,t.X))},
-Mu(a,b,c,d,e,f,g,h,i,j,a0,a1,a2){var s=0,r=A.o(t.y),q,p,o,n,m,l,k
-var $async$Mu=A.p(function(a3,a4){if(a3===1)return A.l(a4,r)
-for(;;)switch(s){case 0:l=!j
+Mu(a,b,c,d,e,f,g,h,i,j,a0,a1,a2,a3){var s=0,r=A.o(t.y),q,p,o,n,m,l,k
+var $async$Mu=A.p(function(a4,a5){if(a4===1)return A.l(a5,r)
+for(;;)switch(s){case 0:l=!a0
 k=!1
-if(l)if(c.r.r>=5){p=A.eD(c.z.a.h(0,"parere-invito-visto"))
-p=p!==!0
+if(l)if(!j){if(c.r.r>=5){p=A.eD(c.z.a.h(0,"parere-invito-visto"))
+p=p!==!0}else p=k
 k=p}s=k?3:4
 break
 case 3:s=5
@@ -13379,15 +13379,16 @@ case 5:case 4:if(a.e==null){q=!1
 s=1
 break}p=t.y
 s=6
-return A.f(A.fA(B.P,null,new A.c5F(k,a1,b,c,d,a2,f,e,g,i,j,a0,h),a,!1,!1,!0,null,null,null,!0,p),$async$Mu)
-case 6:o=a4
+return A.f(A.fA(B.P,null,new A.c5F(k,a2,b,c,d,a3,f,e,g,i,a0,a1,h),a,!1,!1,!0,null,null,null,!0,p),$async$Mu)
+case 6:o=a5
 n=!1
-if(l)if(!k){if(a.e!=null){m=c.r.r
+if(l)if(!j){if(!k)if(a.e!=null){m=c.r.r
 p=A.bS("funzioni.domanda_eta",!1,p)
 if(p)if(m>=3){p=c.z.a
 m=A.eD(p.h(0,"allusive-eta-chiesta"))
 p=m!==!0&&!p.ai("allusive-fascia-eta")}else p=n
 else p=n}else p=n
+else p=n
 n=p}s=n?7:9
 break
 case 7:s=10
@@ -16201,11 +16202,13 @@ _.b=b
 _.c=c
 _.d=d
 _.e=e},
-bTB:function bTB(a,b){this.a=a
-this.b=b},
+bTB:function bTB(a,b,c){this.a=a
+this.b=b
+this.c=c},
 bTy:function bTy(){},
-bTA:function bTA(a,b){this.a=a
-this.b=b},
+bTA:function bTA(a,b,c){this.a=a
+this.b=b
+this.c=c},
 bTz:function bTz(){},
 bTG:function bTG(a,b){this.a=a
 this.b=b},
@@ -98426,8 +98429,8 @@ case 6:case 5:case 1:return A.m(q,r)}})
 return A.n($async$z_,r)},
 ot(a){return this.aN1(a)},
 a2i(){return this.ot(!0)},
-aN1(a1){var s=0,r=A.o(t.H),q,p=this,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0
-var $async$ot=A.p(function(a2,a3){if(a2===1)return A.l(a3,r)
+aN1(a2){var s=0,r=A.o(t.H),q,p=this,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1
+var $async$ot=A.p(function(a3,a4){if(a3===1)return A.l(a4,r)
 for(;;)switch(s){case 0:if(p.ry){s=1
 break}p.ry=!0
 o=p.p3
@@ -98442,24 +98445,24 @@ break
 case 5:m=o.e
 s=7
 return A.f(p.a.c.xt(o.a,B.b.gaq(m).a,m),$async$ot)
-case 7:m=a3
+case 7:m=a4
 n=m
 case 6:case 4:o=p.a
 s=o.e!=null||o.f?8:10
 break
-case 8:a3=B.c4E
+case 8:a4=B.c4E
 s=9
 break
 case 10:s=11
 return A.f(o.c.EM(p.geT(),p.a.Q),$async$ot)
-case 11:case 9:l=a3
+case 11:case 9:l=a4
 o=p.a.ax
 if(o!=null)o.$1(p.geT())
 o=p.geT()
 if(!o.w)A.ez("persa")
 A.Gh(0)
 if(p.c==null){s=1
-break}s=!a1||p.a.dy!=null?12:13
+break}s=!a2||p.a.dy!=null?12:13
 break
 case 12:s=14
 return A.f(p.tT(!0),$async$ot)
@@ -98488,14 +98491,15 @@ j=j.as?A.clm(o):null
 f=p.a
 e=f.d
 d=f.at
-c=f.e!=null||f.f
+c=f.CW!=null||f.ax!=null||f.cx!=null||f.dy!=null
+b=f.e!=null||f.f
 f=f.ay
 f=f==null?null:f.$1(o)
-b=p.a
-a=b.ch
+a=p.a
+a0=a.ch
 s=19
-return A.f(A.Mu(m,o,i,l,j,g,e,a,!b.f&&b.e==null&&b.w===B.bS&&b.ax==null,c,f,d,h),$async$ot)
-case 19:a0=a3
+return A.f(A.Mu(m,o,i,l,j,g,e,a0,!a.f&&a.e==null&&a.w===B.bS&&a.ax==null,c,b,f,d,h),$async$ot)
+case 19:a1=a4
 if(p.c==null){s=1
 break}o=p.a
 s=o.w!==B.d1&&o.ax==null&&o.cx==null&&o.dy==null&&o.dx==null&&o.db==null&&o.e==null&&!o.f?20:21
@@ -98504,7 +98508,7 @@ case 20:s=22
 return A.f(o.c.gja().a61(),$async$ot)
 case 22:case 21:if(p.c==null){s=1
 break}s=23
-return A.f(p.tT(a0),$async$ot)
+return A.f(p.tT(a1),$async$ot)
 case 23:case 1:return A.m(q,r)}})
 return A.n($async$ot,r)},
 a1g(){var s=0,r=A.o(t.H),q,p=[],o=this,n,m
@@ -99114,7 +99118,7 @@ $0(){var s=0,r=A.o(t.H),q=this,p,o
 var $async$$0=A.p(function(a,b){if(a===1)return A.l(b,r)
 for(;;)switch(s){case 0:p=q.a
 s=2
-return A.f(A.Mu(q.b,p.geT(),q.c,q.d,null,A.b("Cerca un avversario",null),!0,null,!1,!1,null,!1,null),$async$$0)
+return A.f(A.Mu(q.b,p.geT(),q.c,q.d,null,A.b("Cerca un avversario",null),!0,null,!1,!1,!1,null,!1,null),$async$$0)
 case 2:o=b
 s=p.c!=null?3:4
 break
@@ -104584,12 +104588,13 @@ A.bTC.prototype={
 $1(a){return a.a===this.a.h(0,"enigma")},
 $S:8}
 A.bTD.prototype={
-$1(a){var s=this,r=null,q=s.a,p=q.a.c,o=s.c,n=J.h(o.h(0,"modo"),"2v2")?"2 CONTRO 2":"BATTAGLIA",m=A.q(o.h(0,"totale")),l=s.e
-return A.ft(!1,!1,!1,r,s.b,r,r,p,A.cH(0,0,0,0,0,Math.max(10,B.d.a7(A.aZ(o.h(0,"resta"))))),B.bS,new A.bTA(q,l),new A.bTB(q,l),!1,r,r,r,r,new A.WG(q.a.c,J.J(l),r),r,n+" \xb7 "+(s.d+1)+"/"+m,!0)},
+$1(a){var s=this,r=null,q=s.a,p=q.a.c,o=s.c,n=J.h(o.h(0,"modo"),"2v2")?"2 CONTRO 2":"BATTAGLIA",m=s.d,l=A.q(o.h(0,"totale")),k=s.e
+return A.ft(!1,!1,!1,r,s.b,r,r,p,A.cH(0,0,0,0,0,Math.max(10,B.d.a7(A.aZ(o.h(0,"resta"))))),B.bS,new A.bTA(q,k,m),new A.bTB(q,k,m),!1,r,r,r,r,new A.WG(q.a.c,J.J(k),r),r,n+" \xb7 "+(m+1)+"/"+l,!0)},
 $S:19}
 A.bTB.prototype={
 $1(a){var s,r=this.a.a.c,q=A.y(t.N,t.z)
 q.j(0,"codice",this.b)
+q.j(0,"round",this.c)
 s=a.e
 q.j(0,"best",s.length===0?0:new A.av(s,new A.bTy(),A.Y(s).i("av<1,O>")).hE(0,B.j6))
 q.j(0,"risolta",a.w)
@@ -104602,6 +104607,7 @@ $S:138}
 A.bTA.prototype={
 $1(a){var s,r=this.a.a.c,q=A.y(t.N,t.z)
 q.j(0,"codice",this.b)
+q.j(0,"round",this.c)
 s=a.e
 q.j(0,"best",s.length===0?0:new A.av(s,new A.bTz(),A.Y(s).i("av<1,O>")).hE(0,B.j6))
 q.j(0,"risolta",a.w)
