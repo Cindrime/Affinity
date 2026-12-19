@@ -1,0 +1,42 @@
+name: Voci di prova per Mira (solo processore)
+# Registra le stesse frasi con più voci open su un runner senza GPU e misura i
+# tempi. L'audio esce nel log (righe VOCE|...) perché lo si legge da fuori.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-oqxlc5']
+    paths: ['strumenti/voci_prova/**', '.github/workflows/voci-prova.yml']
+permissions:
+  contents: read
+jobs:
+  voce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: kokoro
+            pacchetti: kokoro-onnx soundfile
+            comando: python strumenti/voci_prova/kokoro.py if_sara im_nicola af_heart
+          - nome: piper
+            pacchetti: piper-tts soundfile huggingface_hub
+            comando: python strumenti/voci_prova/piper.py
+          - nome: qwen3-17
+            pacchetti: qwen-tts soundfile
+            comando: python strumenti/voci_prova/qwen3.py 1.7B
+          - nome: qwen3-06
+            pacchetti: qwen-tts soundfile
+            comando: python strumenti/voci_prova/qwen3.py 0.6B
+          - nome: chatterbox
+            pacchetti: chatterbox-tts soundfile
+            comando: python strumenti/voci_prova/chatterbox.py
+    name: ${{ matrix.nome }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg sox libsox-dev >/dev/null
+      - run: pip install -q --extra-index-url https://download.pytorch.org/whl/cpu ${{ matrix.pacchetti }}
+      - run: ${{ matrix.comando }}
