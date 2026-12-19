@@ -143,3 +143,6 @@ app_links, google_mobile_ads e aFileChooser incluso negli avvisi di image_picker
 
 Componenti del progetto
 motore_gioco e calore_telefono sono locali. aehtra_core proviene dal repository del progetto. Per questi tre componenti non è stato trovato un file LICENSE nella cartella principale del pacchetto risolto. Non viene attribuita una licenza per deduzione.
+
+Allusive Party (sito cindrime.eu/party)
+QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase, licenza MIT (party/qrcode.js). «QR Code» è un marchio registrato di DENSO WAVE INCORPORATED.

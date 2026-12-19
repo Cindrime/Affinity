@@ -52,6 +52,8 @@ import { copertineCasi, immagineCaso } from './copertine_casi.js';
 import { ricordaLingua } from './diario_lingue.js';
 export { Raccolta, Archivio, Verifica } from '../worker.js';
 export { Aspetto } from './aspetto.js';
+export { Party } from './party.js';
+import { rottaParty } from './party.js';
 
 const admin = new Map([
   ['/api/gestione/rapporto-monete', ['GET', 'rapporto-monete']],
@@ -183,6 +185,14 @@ export default {
   },
   async fetch(req, env, ctx) {
     if (new URL(req.url).pathname==='/api/admin/errori') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    // Allusive Party (19/12/2026, eco/party.js): serate con TV e telefoni. Prima di osserva/limiti, perché i
+    // WebSocket (101) e il giro di stato ogni secondo delle TV non devono passare dai controlli delle altre rotte.
+    {
+      const pu = new URL(req.url);
+      if (pu.pathname.startsWith('/api/party/') && !dominioSecondario(pu.hostname)) return rottaParty(req, env);
+      // cindrime.eu/party/12345 (il QR) = la stessa pagina /party/, che legge il codice dall'indirizzo
+      if (/^\/party\/(\d{5}|tv)\/?$/.test(pu.pathname) && env.ASSETS) return env.ASSETS.fetch(new Request(new URL('/party/', pu), req));
+    }
     return osserva(req,env,ctx,async()=>{
     const url = new URL(req.url);
     const limitePubblico = limitaPubbliche(req);

@@ -1,0 +1,465 @@
+// Allusive Party (19/12/2026): serata tra amici con la TV come tabellone e i telefoni come tastiere.
+// Questo file è il MOTORE: regole uguali per tutte le serate, senza rete né archivio (si prova da solo,
+// test/party.test.mjs). Le serate, i round, i testi, i tempi e i punti stanno in party/formati.json:
+// per inventare una serata nuova basta cambiare quel file (guida: party/LEGGIMI.md).
+//
+// Un round ha un «tipo», cioè uno dei mattoni qui sotto (TIPI). Ogni mattone ha le sue fasi:
+//   presenta → (fasi del tipo: gioco, vota, ultima, scelta…) → svela → classifica → round dopo … → fine
+// Il server chiama:  nuovaStanza → entra → azione(...) → scaduto(...) quando finisce il tempo,
+// e manda a ognuno vista(stanza, chi): la TV vede il tabellone, il telefono solo ciò che gli serve.
+
+export const MAX_GIOCATORI = 10;
+export const MIN_GIOCATORI = 2;
+const MAX_TESTO = 60;
+
+export const pulisci = (x, n = MAX_TESTO) => String(x ?? "").normalize("NFC").replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
+export const normalizza = (x) => pulisci(x).toLowerCase().replace(/[’`]/g, "'");
+const mescola = (a, rnd) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const scegli = (a, rnd) => a[Math.floor(rnd() * a.length)];
+const num = (x, d, min, max) => { const n = Number(x); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : d; };
+
+// {primo}, {ultimo}, {casuale}, {parola}… nei testi delle serate
+export function riempi(testo, valori) {
+  return String(testo ?? "").replace(/\{(\w+)\}/g, (t, k) => (valori[k] ?? t));
+}
+
+export function nuovaStanza({ codice, ora, formati, lingua = "it" }) {
+  return {
+    v: 1, codice, creata: ora, toccata: ora, lingua,
+    serata: formati.predefinita || formati.serate[0].id,
+    opzioni: {}, // interruttori della serata scelti dal capo (es. sfide: false)
+    fase: "attesa", indice: -1, scadenza: null, round: null,
+    giocatori: [], usati: [], storia: [], n: 0,
+  };
+}
+
+const presenti = (s) => s.giocatori.filter((g) => !g.uscito);
+const online = (s) => presenti(s).filter((g) => g.online !== false);
+export const definizioneSerata = (s, formati) => formati.serate.find((x) => x.id === s.serata) || formati.serate[0];
+const defRound = (s, formati) => definizioneSerata(s, formati).round[s.indice];
+
+// ordine per la classifica: punti, poi chi è entrato prima
+export const classifica = (s) => [...presenti(s)].sort((a, b) => b.punti - a.punti || a.ordine - b.ordine);
+
+function valoriTesto(s, rnd) {
+  const c = classifica(s), p = presenti(s);
+  return {
+    primo: c[0]?.nome ?? "", ultimo: c[c.length - 1]?.nome ?? "", casuale: p.length ? scegli(p, rnd).nome : "",
+    secondo: c[1]?.nome ?? "", capo: s.giocatori.find((g) => g.capo)?.nome ?? "",
+  };
+}
+
+// ---------------------------------------------------------------- giocatori
+export function entra(s, { id, chiave, nome, avatar, ora }) {
+  const gia = s.giocatori.find((g) => g.id === id);
+  if (gia) { gia.online = true; gia.uscito = false; return { ok: true, giocatore: gia }; }
+  if (s.fase !== "attesa") return { errore: "La serata è già cominciata: aspetta la prossima." };
+  if (presenti(s).length >= MAX_GIOCATORI) return { errore: "La serata è piena (massimo " + MAX_GIOCATORI + ")." };
+  let n = pulisci(nome, 16) || "Giocatore";
+  const nomi = new Set(presenti(s).map((g) => g.nome.toLowerCase()));
+  for (let i = 2; nomi.has(n.toLowerCase()); i++) n = pulisci(nome, 13) + " " + i;
+  const av = pulisci(avatar, 40);
+  const g = { id, chiave, nome: n, avatar: presenti(s).some((x) => x.avatar === av) ? "" : av, punti: 0, ultimiPunti: 0,
+    ordine: s.n++, capo: !presenti(s).some((x) => x.capo), online: true, stat: {}, entrato: ora };
+  s.giocatori.push(g);
+  return { ok: true, giocatore: g };
+}
+
+export function esci(s, id) {
+  const g = s.giocatori.find((x) => x.id === id);
+  if (!g) return;
+  if (s.fase === "attesa") s.giocatori = s.giocatori.filter((x) => x !== g);
+  else g.uscito = true;
+  if (g.capo) { g.capo = false; const altro = presenti(s).find((x) => x.online !== false) || presenti(s)[0]; if (altro) altro.capo = true; }
+}
+
+const stat = (g, k, v = 1) => { g.stat[k] = (g.stat[k] || 0) + v; };
+const statMax = (g, k, v, extra) => { if (!(k in g.stat) || v > g.stat[k]) { g.stat[k] = v; if (extra) Object.assign(g.stat, extra); } };
+
+// ---------------------------------------------------------------- flusso della serata
+export function avvia(s, { formati, ora, rnd, servizi }) {
+  if (s.fase !== "attesa") return { errore: "La serata è già cominciata." };
+  if (presenti(s).length < MIN_GIOCATORI) return { errore: "Servono almeno " + MIN_GIOCATORI + " giocatori." };
+  s.iniziata = ora;
+  return prossimoRound(s, { formati, ora, rnd, servizi });
+}
+
+async function prossimoRound(s, ctx) {
+  const serata = definizioneSerata(s, ctx.formati);
+  for (s.indice++; s.indice < serata.round.length; s.indice++) {
+    const d = serata.round[s.indice];
+    const tipo = TIPI[d.tipo];
+    if (!tipo) continue;
+    if (d.opzione && s.opzioni[d.opzione] === false) continue; // es. «sfide» spente dal capo
+    if ((d.minGiocatori || tipo.minGiocatori || 0) > presenti(s).length) continue;
+    s.round = { tipo: d.tipo, titolo: riempi(d.titolo, valoriTesto(s, ctx.rnd)), testo: riempi(d.testo, valoriTesto(s, ctx.rnd)), dati: {}, punti: {} };
+    const secondi = num(d.presentaSecondi, 8, 0, 60);
+    if (secondi > 0) { s.fase = "presenta"; s.scadenza = ctx.ora + secondi * 1000; return { ok: true }; }
+    return iniziaTipo(s, ctx);
+  }
+  s.fase = "fine"; s.scadenza = null; s.round = null; s.finita = ctx.ora;
+  return { ok: true };
+}
+
+async function iniziaTipo(s, ctx) {
+  const d = defRound(s, ctx.formati);
+  try {
+    await TIPI[d.tipo].inizia(s, d, ctx);
+  } catch (e) {
+    // un round che non riesce a partire (es. niente enigmi) non blocca la serata: si passa al prossimo
+    s.round.errore = String(e?.message || e);
+    return prossimoRound(s, ctx);
+  }
+  return { ok: true };
+}
+
+function chiudiRound(s, ctx) {
+  const d = defRound(s, ctx.formati);
+  const molt = num(d.moltiplicatore, 1, 0, 10);
+  for (const g of presenti(s)) {
+    const p = Math.round((s.round.punti[g.id] || 0) * molt);
+    g.ultimiPunti = p; g.punti += p;
+  }
+  s.storia.push({ tipo: s.round.tipo, titolo: s.round.titolo, punti: { ...s.round.punti } });
+  s.fase = "svela";
+  s.scadenza = ctx.ora + num(d.svelaSecondi, 14, 3, 120) * 1000;
+}
+
+// «avanti» del capo o della TV: salta l'attesa della fase in corso
+export async function avanti(s, ctx) {
+  if (s.fase === "attesa") return avvia(s, ctx);
+  if (s.fase === "fine") return { ok: true };
+  return scaduto(s, ctx, true);
+}
+
+// tempo finito (o «avanti»): chiude la fase in corso e prepara la prossima
+export async function scaduto(s, ctx, forzato = false) {
+  if (!forzato && (s.scadenza == null || ctx.ora < s.scadenza)) return { ok: true };
+  if (s.fase === "presenta") return iniziaTipo(s, ctx);
+  if (s.fase === "svela") {
+    const d = defRound(s, ctx.formati);
+    if (d.classifica === false) return prossimoRound(s, ctx);
+    s.fase = "classifica"; s.scadenza = ctx.ora + num(d.classificaSecondi, 10, 3, 120) * 1000;
+    return { ok: true };
+  }
+  if (s.fase === "classifica") return prossimoRound(s, ctx);
+  const d = defRound(s, ctx.formati);
+  const fine = await TIPI[s.round.tipo].fineFase(s, d, ctx);
+  if (fine) chiudiRound(s, ctx);
+  return { ok: true };
+}
+
+// risposta, voto o scelta dal telefono
+export async function azione(s, id, a, ctx) {
+  const g = s.giocatori.find((x) => x.id === id && !x.uscito);
+  if (!g) return { errore: "Non sei in questa serata." };
+  if (!s.round || !TIPI[s.round.tipo]) return { errore: "Adesso non si gioca." };
+  const d = defRound(s, ctx.formati);
+  const r = await TIPI[s.round.tipo].azione(s, d, g, a, ctx);
+  if (r?.errore) return r;
+  // tutti hanno fatto: non si aspetta il tempo
+  if (r?.fatto || TIPI[s.round.tipo].tuttiPronti?.(s, d)) {
+    const fine = await TIPI[s.round.tipo].fineFase(s, d, ctx);
+    if (fine) chiudiRound(s, ctx);
+  }
+  return r || { ok: true };
+}
+
+// ---------------------------------------------------------------- mattoni (tipi di round)
+const pronti = (s, campo) => online(s).every((g) => s.round.dati[campo]?.[g.id] != null);
+
+export const TIPI = {
+  // Indovina la parola segreta dagli indizi. Sulla TV si vede solo quanto ognuno è vicino.
+  indovina: {
+    async inizia(s, d, { ora, rnd, servizi }) {
+      const e = await servizi.enigma({ usati: s.usati, lingua: s.lingua, difficolta: d.difficolta, rnd });
+      if (!e) throw Error("Nessun enigma disponibile.");
+      s.usati.push(e.id);
+      const quanti = num(d.indizi, 3, 1, e.indizi.length);
+      Object.assign(s.round.dati, { enigma: e.id, parola: e.parola, indizi: e.indizi.slice(0, quanti), migliori: {}, tentativi: {}, trovate: [] ,
+        indiziOgni: num(d.indiziOgni, 0, 0, 120), partenza: ora });
+      s.fase = "gioco"; s.scadenza = ora + num(d.secondi, 90, 10, 600) * 1000;
+    },
+    async azione(s, d, g, a, { servizi, ora }) {
+      const r = s.round.dati;
+      if (s.fase !== "gioco") return { errore: "Il round è chiuso." };
+      if (r.trovate.includes(g.id)) return { errore: "L'hai già trovata!" };
+      const parola = normalizza(a.testo);
+      if (!parola) return { errore: "Scrivi una parola." };
+      const miei = (r.tentativi[g.id] ||= []);
+      if (miei.length >= num(d.maxTentativi, 60, 1, 500)) return { errore: "Hai finito i tentativi." };
+      if (miei.some((t) => t.parola === parola)) return { errore: "L'hai già provata." };
+      const v = await servizi.valuta({ enigma: r.enigma, parola, lingua: s.lingua });
+      if (v == null || v.pct == null) return { errore: "Non conosco «" + parola + "»: prova un'altra parola.", sconosciuta: true };
+      const pct = v.esatta ? 100 : Math.min(99.99, Math.max(0, v.pct));
+      miei.push({ parola, pct });
+      stat(g, "tentativi");
+      if (!r.migliori[g.id] || pct > r.migliori[g.id].pct) r.migliori[g.id] = { parola, pct };
+      statMax(g, "migliorePct", pct, { miglioreParola: parola });
+      if (v.esatta) { r.trovate.push(g.id); stat(g, "trovate"); g.stat.tempoTrovata = Math.min(g.stat.tempoTrovata ?? 1e9, ora - r.partenza); }
+      return { ok: true, pct, esatta: !!v.esatta };
+    },
+    tuttiPronti: (s) => online(s).every((g) => s.round.dati.trovate.includes(g.id)),
+    async fineFase(s, d) {
+      const r = s.round.dati, P = { trovata: 100, primo: 50, fattore: 1, ...(d.punti || {}) };
+      for (const g of presenti(s)) {
+        const pos = r.trovate.indexOf(g.id);
+        s.round.punti[g.id] = pos >= 0 ? P.trovata + (pos === 0 ? P.primo : 0) : Math.round((r.migliori[g.id]?.pct || 0) * P.fattore);
+      }
+      return true;
+    },
+    vista(s, chi, tv) {
+      const r = s.round.dati;
+      const svelato = s.fase !== "gioco";
+      const visibili = r.indiziOgni ? Math.min(r.indizi.length, 1 + Math.floor((Date.now() - r.partenza) / (r.indiziOgni * 1000))) : r.indizi.length;
+      const out = {
+        indizi: tv || svelato ? r.indizi.slice(0, svelato ? r.indizi.length : visibili) : null,
+        vicinanza: presenti(s).map((g) => ({ id: g.id, pct: r.migliori[g.id]?.pct ?? null, trovata: r.trovate.includes(g.id), tentativi: (r.tentativi[g.id] || []).length,
+          ...(svelato ? { parola: r.migliori[g.id]?.parola ?? null } : {}) })),
+        ...(svelato ? { soluzione: r.parola } : {}),
+      };
+      if (chi) out.miei = (r.tentativi[chi.id] || []).slice(-8).reverse(), out.trovata = r.trovate.includes(chi.id);
+      return out;
+    },
+  },
+
+  // Ognuno scrive di nascosto la prima parola su un tema: più le parole sono vicine, più punti.
+  telepatia: {
+    async inizia(s, d, { ora, rnd, formati }) {
+      const temi = (d.temi?.length ? d.temi : formati.temi) || [];
+      if (!temi.length) throw Error("Nessun tema.");
+      s.round.dati = { tema: riempi(scegli(temi, rnd), valoriTesto(s, rnd)), parole: {}, vicinanze: null };
+      s.fase = "gioco"; s.scadenza = ora + num(d.secondi, 40, 10, 300) * 1000;
+    },
+    async azione(s, d, g, a) {
+      if (s.fase !== "gioco") return { errore: "Il round è chiuso." };
+      const p = normalizza(a.testo);
+      if (!p) return { errore: "Scrivi una parola." };
+      s.round.dati.parole[g.id] = p;
+      return { ok: true };
+    },
+    tuttiPronti: (s) => pronti(s, "parole"),
+    async fineFase(s, d, { servizi }) {
+      const r = s.round.dati, P = { uguale: 100, fattore: 1, ...(d.punti || {}) };
+      const chi = presenti(s).filter((g) => r.parole[g.id]);
+      const coppie = [];
+      for (let i = 0; i < chi.length; i++) for (let j = i + 1; j < chi.length; j++) {
+        const a = r.parole[chi[i].id], b = r.parole[chi[j].id];
+        const pct = a === b ? 100 : ((await servizi.vicinanza({ a, b, lingua: s.lingua })) ?? 0);
+        coppie.push({ a: chi[i].id, b: chi[j].id, pct });
+      }
+      r.coppie = coppie;
+      for (const g of chi) {
+        const mie = coppie.filter((c) => c.a === g.id || c.b === g.id);
+        const media = mie.length ? mie.reduce((t, c) => t + (c.pct >= 100 ? P.uguale : c.pct * P.fattore), 0) / mie.length : 0;
+        s.round.punti[g.id] = Math.round(media);
+        stat(g, "telepatia", Math.round(media));
+      }
+      return true;
+    },
+    vista(s, chi) {
+      const r = s.round.dati, svelato = s.fase !== "gioco";
+      return {
+        tema: r.tema,
+        scritto: presenti(s).map((g) => ({ id: g.id, fatto: r.parole[g.id] != null, ...(svelato ? { parola: r.parole[g.id] ?? null } : {}) })),
+        ...(svelato ? { coppie: r.coppie } : {}),
+        ...(chi ? { mia: r.parole[chi.id] ?? null } : {}),
+      };
+    },
+  },
+
+  // Tutti conoscono la parola tranne uno. Ognuno scrive un'associazione, poi si vota chi finge.
+  impostore: {
+    minGiocatori: 3,
+    async inizia(s, d, { ora, rnd, servizi }) {
+      const e = await servizi.enigma({ usati: s.usati, lingua: s.lingua, difficolta: d.difficolta ?? "facile", rnd });
+      if (!e) throw Error("Nessun enigma disponibile.");
+      s.usati.push(e.id);
+      const imp = scegli(online(s).length ? online(s) : presenti(s), rnd);
+      s.round.dati = { parola: e.parola, forme: e.forme || [e.parola], impostore: imp.id, associazioni: {}, voti: {}, ultima: null };
+      s.fase = "gioco"; s.scadenza = ora + num(d.secondi, 45, 10, 300) * 1000;
+    },
+    async azione(s, d, g, a, { ora }) {
+      const r = s.round.dati;
+      if (s.fase === "gioco") {
+        const p = pulisci(a.testo, 30);
+        if (!p) return { errore: "Scrivi un'associazione." };
+        if (r.forme.some((f) => normalizza(f) === normalizza(p))) return { errore: "Non puoi scrivere la parola!" };
+        r.associazioni[g.id] = p;
+        return { ok: true };
+      }
+      if (s.fase === "vota") {
+        if (a.voto === g.id || !presenti(s).some((x) => x.id === a.voto)) return { errore: "Voto non valido." };
+        r.voti[g.id] = a.voto;
+        return { ok: true };
+      }
+      if (s.fase === "ultima") {
+        if (g.id !== r.impostore || r.ultima) return { errore: "Tocca all'impostore." };
+        const p = normalizza(a.testo);
+        if (!p) return { errore: "Scrivi la parola." };
+        r.ultima = { parola: p, giusta: r.forme.some((f) => normalizza(f) === p) };
+        return { ok: true, fatto: true };
+      }
+      return { errore: "Il round è chiuso." };
+    },
+    tuttiPronti(s) {
+      if (s.fase === "gioco") return pronti(s, "associazioni");
+      if (s.fase === "vota") return pronti(s, "voti");
+      return false;
+    },
+    async fineFase(s, d, { ora }) {
+      const r = s.round.dati, P = { scoperto: 50, franca: 150, indovinata: 100, ...(d.punti || {}) };
+      if (s.fase === "gioco") { s.fase = "vota"; s.scadenza = ora + num(d.secondiVoto, 30, 10, 300) * 1000; return false; }
+      if (s.fase === "vota") {
+        const conta = {};
+        for (const v of Object.values(r.voti)) conta[v] = (conta[v] || 0) + 1;
+        const max = Math.max(0, ...Object.values(conta));
+        const piuVotati = Object.keys(conta).filter((k) => conta[k] === max);
+        r.preso = max > 0 && piuVotati.length === 1 && piuVotati[0] === r.impostore;
+        r.conta = conta;
+        for (const [chi, v] of Object.entries(r.voti)) if (v === r.impostore && chi !== r.impostore) s.round.punti[chi] = (s.round.punti[chi] || 0) + P.scoperto;
+        const imp = s.giocatori.find((g) => g.id === r.impostore);
+        if (!r.preso) { s.round.punti[r.impostore] = (s.round.punti[r.impostore] || 0) + P.franca; if (imp) stat(imp, "fatteFranche"); return true; }
+        s.fase = "ultima"; s.scadenza = ora + num(d.secondiUltima, 25, 5, 120) * 1000;
+        return false;
+      }
+      if (s.fase === "ultima") {
+        if (r.ultima?.giusta) s.round.punti[r.impostore] = (s.round.punti[r.impostore] || 0) + P.indovinata;
+        return true;
+      }
+      return true;
+    },
+    vista(s, chi) {
+      const r = s.round.dati, svelato = s.fase === "svela" || s.fase === "classifica";
+      const out = {
+        associazioni: s.fase === "gioco"
+          ? presenti(s).map((g) => ({ id: g.id, fatto: r.associazioni[g.id] != null }))
+          : presenti(s).map((g) => ({ id: g.id, testo: r.associazioni[g.id] ?? null })),
+        votato: presenti(s).map((g) => ({ id: g.id, fatto: r.voti[g.id] != null })),
+      };
+      if (s.fase === "ultima") out.impostore = r.impostore;
+      if (svelato) Object.assign(out, { impostore: r.impostore, parola: r.parola, preso: r.preso, conta: r.conta || {}, ultima: r.ultima });
+      if (chi) {
+        out.ruolo = chi.id === r.impostore ? "impostore" : "sa";
+        if (chi.id !== r.impostore) out.parola = r.parola;
+        out.mia = r.associazioni[chi.id] ?? null; out.mioVoto = r.voti[chi.id] ?? null;
+      }
+      return out;
+    },
+  },
+
+  // Uno spunto (es. «Inventa il titolo di un film su {parola}»): ognuno scrive, poi si vota la risposta migliore.
+  scrivi_vota: {
+    async inizia(s, d, { ora, rnd, servizi, formati }) {
+      const spunti = d.spunti?.length ? d.spunti : formati.spunti || [];
+      if (!spunti.length) throw Error("Nessuno spunto.");
+      let spunto = scegli(spunti, rnd);
+      if (spunto.includes("{parola}")) { const e = await servizi.enigma({ usati: s.usati, lingua: s.lingua, difficolta: "facile", rnd }); if (e) spunto = spunto.replaceAll("{parola}", e.parola); }
+      s.round.dati = { spunto: riempi(spunto, valoriTesto(s, rnd)), risposte: {}, voti: {}, ordine: [] };
+      s.fase = "gioco"; s.scadenza = ora + num(d.secondi, 60, 10, 300) * 1000;
+    },
+    async azione(s, d, g, a) {
+      const r = s.round.dati;
+      if (s.fase === "gioco") {
+        const p = pulisci(a.testo, num(d.lunghezza, 60, 10, 120));
+        if (!p) return { errore: "Scrivi qualcosa." };
+        r.risposte[g.id] = p; return { ok: true };
+      }
+      if (s.fase === "vota") {
+        if (a.voto === g.id) return { errore: "Non puoi votare te stesso." };
+        if (!r.risposte[a.voto]) return { errore: "Voto non valido." };
+        r.voti[g.id] = a.voto; return { ok: true };
+      }
+      return { errore: "Il round è chiuso." };
+    },
+    tuttiPronti(s) {
+      if (s.fase === "gioco") return pronti(s, "risposte");
+      // vota solo chi può votare qualcun altro
+      if (s.fase === "vota") return online(s).every((g) => s.round.dati.voti[g.id] != null || !Object.keys(s.round.dati.risposte).some((k) => k !== g.id));
+      return false;
+    },
+    async fineFase(s, d, { ora, rnd }) {
+      const r = s.round.dati, P = { voto: 50, ...(d.punti || {}) };
+      if (s.fase === "gioco") {
+        r.ordine = mescola(Object.keys(r.risposte), rnd);
+        if (r.ordine.length < 2) return true;
+        s.fase = "vota"; s.scadenza = ora + num(d.secondiVoto, 30, 10, 300) * 1000; return false;
+      }
+      const conta = {};
+      for (const v of Object.values(r.voti)) conta[v] = (conta[v] || 0) + 1;
+      r.conta = conta;
+      for (const [id, n] of Object.entries(conta)) {
+        s.round.punti[id] = n * P.voto;
+        const g = s.giocatori.find((x) => x.id === id); if (g) stat(g, "votiRicevuti", n);
+      }
+      return true;
+    },
+    vista(s, chi) {
+      const r = s.round.dati, svelato = s.fase === "svela" || s.fase === "classifica";
+      const out = { spunto: r.spunto, scritto: presenti(s).map((g) => ({ id: g.id, fatto: r.risposte[g.id] != null, votato: r.voti[g.id] != null })) };
+      // in voto le risposte sono anonime (si vede chi l'ha scritta solo allo svelamento)
+      if (s.fase === "vota") out.risposte = r.ordine.map((id) => ({ id, testo: r.risposte[id] }));
+      if (svelato) out.risposte = Object.keys(r.risposte).map((id) => ({ id, testo: r.risposte[id], voti: r.conta?.[id] || 0 })).sort((a, b) => b.voti - a.voti);
+      if (chi) { out.mia = r.risposte[chi.id] ?? null; out.mioVoto = r.voti[chi.id] ?? null; }
+      return out;
+    },
+  },
+
+  // Un momento senza punti: una sfida, una domanda, un brindisi. Se c'è «sceglie», quel giocatore sceglie dal telefono.
+  momento: {
+    async inizia(s, d, { ora, rnd, formati }) {
+      const lista = d.testi?.length ? d.testi : (formati.momenti?.[d.lista] || []);
+      if (!lista.length) throw Error("Nessun momento.");
+      const val = valoriTesto(s, rnd);
+      const cls = classifica(s);
+      const scelto = d.sceglie === "primo" ? cls[0] : d.sceglie === "ultimo" ? cls[cls.length - 1] : d.sceglie === "capo" ? s.giocatori.find((g) => g.capo)
+        : d.sceglie === "casuale" ? scegli(presenti(s), rnd) : null;
+      const opzioni = mescola(lista, rnd).slice(0, num(d.opzioni, 3, 1, 6)).map((t) => riempi(t, val));
+      s.round.dati = { sceglie: scelto?.id ?? null, opzioni, scelta: scelto ? null : 0 };
+      if (!scelto) { s.round.dati.opzioni = opzioni.slice(0, 1); s.fase = "gioco"; s.scadenza = ora + num(d.secondi, 20, 3, 300) * 1000; return; }
+      s.fase = "scelta"; s.scadenza = ora + num(d.secondi, 25, 5, 300) * 1000;
+    },
+    async azione(s, d, g, a) {
+      const r = s.round.dati;
+      if (s.fase !== "scelta" || g.id !== r.sceglie) return { errore: "Non tocca a te scegliere." };
+      const i = Math.floor(Number(a.scelta));
+      if (!(i >= 0 && i < r.opzioni.length)) return { errore: "Scelta non valida." };
+      r.scelta = i; return { ok: true, fatto: true };
+    },
+    async fineFase(s) { s.round.dati.scelta ??= 0; return true; },
+    vista(s) {
+      const r = s.round.dati;
+      return { sceglie: r.sceglie, opzioni: r.opzioni, scelta: r.scelta };
+    },
+  },
+};
+
+// Titoli di fine serata da party/formati.json: [{nome, stat, testo}] → chi ha il valore più alto (sopra 0) di quella statistica
+export function titoli(s, formati) {
+  const out = [];
+  for (const t of formati.titoli || []) {
+    const c = presenti(s).filter((g) => (g.stat[t.stat] || 0) > 0).sort((a, b) => (b.stat[t.stat] || 0) - (a.stat[t.stat] || 0));
+    if (!c.length) continue;
+    const g = c[0];
+    out.push({ nome: t.nome, id: g.id, testo: riempi(t.testo, { valore: Math.round(g.stat[t.stat]), parola: g.stat.miglioreParola ?? "", nome: g.nome }) });
+  }
+  return out;
+}
+
+// Quello che vede ognuno. chi = giocatore (telefono) o null (TV).
+export function vista(s, chi, formati, ora) {
+  const serata = definizioneSerata(s, formati);
+  const d = s.indice >= 0 ? serata.round[s.indice] : null;
+  const giocatori = s.giocatori.filter((g) => !g.uscito).map((g) => ({ id: g.id, nome: g.nome, avatar: g.avatar, punti: g.punti, ultimiPunti: g.ultimiPunti, capo: !!g.capo, online: g.online !== false }));
+  const out = {
+    codice: s.codice, fase: s.fase, ora, scadenza: s.scadenza,
+    serata: { id: serata.id, nome: serata.nome, durata: serata.durata, round: serata.round.filter((r) => !(r.opzione && s.opzioni[r.opzione] === false)).map((r) => r.titolo) },
+    serate: s.fase === "attesa" ? formati.serate.map((x) => ({ id: x.id, nome: x.nome, descrizione: x.descrizione, durata: x.durata, minimo: x.minimo })) : undefined,
+    opzioni: s.fase === "attesa" ? (formati.opzioni || []).map((o) => ({ ...o, acceso: s.opzioni[o.id] !== false })) : undefined,
+    indice: s.indice, totale: serata.round.length, giocatori,
+    round: s.round ? { tipo: s.round.tipo, titolo: s.round.titolo, testo: s.round.testo, aspetto: d?.aspetto || s.round.tipo, ...(s.fase === "presenta" ? {} : TIPI[s.round.tipo].vista(s, chi, !chi)) } : null,
+  };
+  if (s.fase === "fine") out.titoli = titoli(s, formati), out.durataMinuti = Math.max(1, Math.round(((s.finita || ora) - (s.iniziata || ora)) / 60000));
+  if (chi) out.io = { id: chi.id, nome: chi.nome, capo: !!chi.capo, punti: chi.punti };
+  return out;
+}
