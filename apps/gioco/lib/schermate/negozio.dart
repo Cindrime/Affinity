@@ -1,5 +1,6 @@
 import '../widget/pc_largo.dart';
-import '../widget/movimento.dart' show SuperficieTattile;
+import '../widget/movimento.dart' show SuperficieTattile, movimentoRidotto;
+import '../widget/piedistallo.dart';
 import '../servizi/listino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../servizi/disponibilita_aethra.dart';
@@ -189,10 +190,14 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     child: Padding(padding: const EdgeInsets.all(18), child: Center(child: oggetto)),
   );
 
-  Widget _provaAvatar({required String cornice, required String ritratto}) => _palco(
+  Widget _provaAvatar({required String cornice, required String ritratto, Color? tinta}) => _palco(
     Column(mainAxisSize: MainAxisSize.min, children: [
-      Builder(builder: (c) => AvatarCornice(cornice: cornice, ritratto: ritratto, dimensione: 96,
-          vivo: !MediaQuery.disableAnimationsOf(c))),
+      Piedistallo(
+        tinta: tinta ?? Cornice.per(cornice).coloreRarita,
+        anteprima: true,
+        child: Builder(builder: (c) => AvatarCornice(cornice: cornice, ritratto: ritratto, dimensione: 96,
+          vivo: !movimentoRidotto(c))),
+      ),
       const SizedBox(height: 10),
       Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
         style: serif(21, color: kOroChiaro), textAlign: TextAlign.center),
@@ -200,8 +205,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   );
 
   Widget _provaOrbe(SkinOrbe skin) => _palco(
-    FittedBox(fit: BoxFit.scaleDown, child: OrbGioca(dimensione: 148, trama: skin.trama,
-      titolo: tr('CLASSICA'), sotto: tr('ONLINE · 1 CONTRO 1'), onTap: null)),
+    FittedBox(fit: BoxFit.scaleDown, child: Piedistallo(
+      tinta: kViola, anteprima: true,
+      child: OrbGioca(dimensione: 148, trama: skin.trama,
+        titolo: tr('CLASSICA'), sotto: tr('ONLINE · 1 CONTRO 1'), onTap: null))),
   );
 
   Widget _provaSfondo(SfondoGioco sfondo) => ClipRRect(
@@ -507,12 +514,12 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                                   const SizedBox(height: 10),
                                   Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                                     Text('${c.prezzo}',
-                                        style: const TextStyle(color: kSmorto, decoration: TextDecoration.lineThrough, fontSize: 14)),
+                                        style: const TextStyle(color: kSmorto, decoration: TextDecoration.lineThrough, decorationColor: kOro, fontSize: 14)),
                                     DecoratedBox(
                                       decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(10),
-                                        gradient: const LinearGradient(colors: [Color(0xAA704B30), Color(0xAA523744)]),
-                                        border: Border.all(color: kOro),
+                                        borderRadius: BorderRadius.circular(16),
+                                        gradient: const LinearGradient(colors: [Color(0xFF432C31), Color(0xFF281E36)]),
+                                        border: Border.all(color: kBordoOro),
                                       ),
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -523,11 +530,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                                 ]),
                               ),
                               const SizedBox(width: 10),
-                              DecoratedBox(
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  boxShadow: [BoxShadow(color: Color(0xA6A28BFF), blurRadius: 22, spreadRadius: 4)],
-                                ),
+                              Piedistallo(
+                                tinta: c.coloreRarita,
                                 child: AvatarCornice(cornice: c.id, ritratto: pr.ritratto, dimensione: MediaQuery.sizeOf(context).width < 370 ? 68 : 84),
                               ),
                             ]),
@@ -734,7 +738,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                           prezzo: !premioPosseduto(pr, x) && prezzoPremio(x) != null,
                           attivo: pr.ritratto == x.id,
                           onTap: () => _provaCosmetico(
-                            nome: x.nome, scena: _provaAvatar(cornice: pr.cornice, ritratto: x.id),
+                            nome: x.nome, scena: _provaAvatar(cornice: pr.cornice, ritratto: x.id, tinta: x.colore),
                             prezzo: premioPosseduto(pr, x) ? null : prezzoPremio(x),
                             requisito: !premioPosseduto(pr, x) && prezzoPremio(x) == null ? requisitoPremio(x) : null,
                             usa: () => _studio(x, cornice: false),
@@ -990,10 +994,11 @@ class _Oggetto extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
             decoration: tecaVetrina(coloreRarita ?? kViola, attivo),
             child: Column(children: [
-              Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: anteprima)),
+              Expanded(child: FittedBox(fit: BoxFit.scaleDown,
+                child: Piedistallo(tinta: coloreRarita ?? kViola, child: anteprima))),
               if (rarita != null)
                 FittedBox(fit: BoxFit.scaleDown, child: Text(tr(rarita!).toUpperCase(), maxLines: 1,
-                    style: TextStyle(color: coloreRarita, fontSize: Scala.minima, letterSpacing: .7, fontWeight: FontWeight.w700))),
+                    style: TextStyle(color: Color.lerp(coloreRarita ?? kViola, kTesto, .25), fontSize: Scala.minima, letterSpacing: .5, fontWeight: FontWeight.w700))),
               Text(nome, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 13)),
               const SizedBox(height: 4),
               FittedBox(fit: BoxFit.scaleDown, child: prezzo

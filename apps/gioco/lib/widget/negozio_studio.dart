@@ -1,4 +1,5 @@
 import 'pc_largo.dart';
+import 'piedistallo.dart';
 import 'movimento.dart' show SuperficieTattile;
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
@@ -426,11 +427,11 @@ BoxDecoration tecaVetrina(Color accento, bool attivo) => BoxDecoration(
     center: const Alignment(0, -.38),
     radius: 1.05,
     colors: [
-      Color.alphaBlend((attivo ? kOro : accento).withValues(alpha: .28), kInchiostro),
+      Color.alphaBlend((attivo ? kOro : accento).withValues(alpha: .18), kInchiostro),
       const Color(0xFF12122B),
     ],
   ),
-  border: Border.all(color: attivo ? kOro : accento.withValues(alpha: .64), width: attivo ? 2 : 1),
+  border: Border.all(color: attivo ? kOro : accento.withValues(alpha: .34), width: attivo ? 1.5 : 1),
 );
 
 class _CartaStudio extends StatelessWidget {
@@ -452,9 +453,10 @@ class _CartaStudio extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
           decoration: tecaVetrina(x.colore, attivo),
           child: Column(children: [
-            Expanded(child: Image.asset(x.immagine, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.auto_awesome, color: kOro))),
+            Expanded(child: SizedBox.expand(child: Piedistallo(tinta: x.colore,
+              child: Image.asset(x.immagine, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.auto_awesome, color: kOro))))),
             Text(x.nome, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 12.5)),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(x.raritaNome, style: TextStyle(color: x.colore, fontSize: 12, fontWeight: FontWeight.w600))),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(x.raritaNome, style: TextStyle(color: Color.lerp(x.colore, kTesto, .25), fontSize: 12, fontWeight: FontWeight.w600))),
             if (extra != null) Text(extra!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kCiano, fontSize: Scala.minima)),
             const SizedBox(height: 4),
             FittedBox(fit: BoxFit.scaleDown, child: sotto),

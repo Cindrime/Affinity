@@ -1,3 +1,4 @@
+import '../widget/fondale_insegna.dart';
 import '../widget/scelta_affinity.dart';
 import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
@@ -419,11 +420,15 @@ class _SchermataClubState extends State<SchermataClub> {
   Widget _intestazioneClub(Map<String, dynamic> c) {
     final acq = (c['acquisti'] as List? ?? const []);
     final liv = (c['livello'] as num).toInt(), xp = (c['xp'] as num).toInt(), prossimo = (c['xpProssimo'] as num).toInt(), base = 4 * (liv - 1) * (liv - 1);
+    final stemma = c['stemma'] as Map?;
+    final indice = (stemma?['c2'] as num?)?.toInt() ?? 5;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: ScenaDestinazione(arte: kImgArte('castello'), accento: kCiano,
         altezzaArte: 68,
-        simbolo: Stemma(dati: c['stemma'] as Map?, dimensione: 44,
+        arteViva: FondaleInsegna(arte: kImgArte('castello'), stendardi: true,
+          tinta: coloriStemma[indice % coloriStemma.length]),
+        simbolo: Stemma(dati: stemma, dimensione: 44,
           animato: !MediaQuery.disableAnimationsOf(context) && acq.contains('stemma_animato')),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Center(child: Column(children: [
@@ -1256,6 +1261,15 @@ class _PittoreCostellazione extends CustomPainter {
     for (var i = 1; i < punti.length; i++) {
       if ((punti[i] - punti[i - 1]).distance < size.width * .45) canvas.drawLine(punti[i - 1], punti[i], linea);
     }
+    if (punti.isNotEmpty) {
+      final ultima = punti.last;
+      canvas.drawCircle(ultima, 8, Paint()..style = PaintingStyle.stroke
+        ..strokeWidth = .8..color = kOro.withValues(alpha: .75));
+      canvas.drawLine(ultima - const Offset(0, 10), ultima + const Offset(0, 10),
+        Paint()..color = kOroChiaro..strokeWidth = .9);
+      canvas.drawLine(ultima - const Offset(6, 0), ultima + const Offset(6, 0),
+        Paint()..color = kOroChiaro..strokeWidth = .9);
+    }
     final testo = TextPainter(textDirection: TextDirection.ltr, maxLines: 1, ellipsis: '…');
     final etichette = <Rect>[];
     for (var i = punti.length - 1; i >= 0; i--) {
@@ -1279,6 +1293,8 @@ class _PittoreCostellazione extends CustomPainter {
         final area = posizione & testo.size;
         if (etichette.any(area.inflate(2).overlaps)) continue;
         etichette.add(area);
+        canvas.drawRRect(RRect.fromRectAndRadius(area.inflate(2), const Radius.circular(4)),
+          Paint()..color = const Color(0xBC101329));
         testo.paint(canvas, posizione);
       }
     }

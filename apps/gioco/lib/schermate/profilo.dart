@@ -1,3 +1,4 @@
+import '../widget/fondale_insegna.dart';
 import '../widget/pc_largo.dart';
 import '../servizi/account.dart' show frasiProfilo, impostaStato;
 import 'allenamento_temi.dart' show ProgressiAllenamento;
@@ -197,6 +198,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
   @override
   Widget build(BuildContext context) {
     final trovate = pr.risolti.length;
+    final sfondo = _sfondoStudio?.immagine ?? _sfondoProfilo.immagine;
     final statistiche = [
       [tr('Parole trovate'), '$trovate', Icons.auto_awesome],
       [tr('Partite giocate'), '${pr.partite}', Icons.sports_esports_outlined],
@@ -216,12 +218,14 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
                 ScenaDestinazione(
-                  arte: _sfondoStudio?.immagine ?? _sfondoProfilo.immagine, accento: kViola, altezzaArte: 116,
-                  arteViva: _sfondoStudio?.video == null || MediaQuery.disableAnimationsOf(context)
-                      ? null
-                      : SfondoAnimato(
-                          impronta: _sfondoStudio!.video,
-                          immagine: Image.asset(_sfondoStudio!.immagine, fit: BoxFit.cover, alignment: const Alignment(0, -.2))),
+                  arte: sfondo, accento: kViola, altezzaArte: 116,
+                  arteViva: FondaleInsegna(arte: sfondo, tinta: kViola,
+                    animazione: _sfondoStudio?.video == null || MediaQuery.disableAnimationsOf(context)
+                        ? null
+                        : SfondoAnimato(
+                            impronta: _sfondoStudio!.video,
+                            immagine: Image.asset(sfondo, fit: BoxFit.cover, alignment: const Alignment(0, -.2))),
+                  ),
                   simbolo: AuraCosmetica(
                         aura: MediaQuery.disableAnimationsOf(context) ? null : sceltaCosmetica(pr, 'aure'),
                         dimensione: 84,
@@ -425,14 +429,19 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                           borderRadius: BorderRadius.circular(15),
                           gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
                             colors: [Color(0xC9342A64), Color(0xF01B1738), Color(0xF20F102A)]),
-                          border: Border.all(color: const Color(0x88D8B978), width: .9),
+                          border: Border.all(color: const Color(0x55D8B978), width: .9),
                         ),
                         child: Row(children: [
-                          IconaAffinity(s[2] as IconData, colore: kCiano),
+                          IconaAffinity(s[2] as IconData, colore: switch (s[2]) {
+                            Icons.emoji_events_outlined || Icons.local_fire_department_outlined => kOro,
+                            Icons.auto_awesome || Icons.bolt => const Color(0xFFCAB5FF),
+                            _ => kCiano,
+                          }),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              FittedBox(fit: BoxFit.scaleDown, child: Text(s[1] as String, style: serif(18, color: kOroTitolo, spacing: 0))),
+                              FittedBox(fit: BoxFit.scaleDown, child: Text(s[1] as String, style: serif(18, color: kOroTitolo, spacing: 0)
+                                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
                               ParoleIntere(s[0] as String, righe: 2, allineamento: TextAlign.start, stile: const TextStyle(color: kSmorto, fontSize: 12)),
                             ]),
                           ),
@@ -610,7 +619,11 @@ class _Medaglia extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 4, child: Center(child: FractionallySizedBox(widthFactor: .72,
+          child: ExcludeSemantics(child: LinearProgressIndicator(
+            minHeight: 2, borderRadius: BorderRadius.circular(2),
+            value: presa ? 1 : trovate / soglia, color: presa ? kOro : kViola,
+            backgroundColor: const Color(0xFF393657)))))),
         Text(nome, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(color: presa ? kTesto : kSmorto, fontSize: 11.5)),
         Text(presa ? tr('ottenuta') : '$trovate/$soglia', style: TextStyle(color: presa ? kOro : const Color(0xFFA39DC6), fontSize: 11)),
       ]),

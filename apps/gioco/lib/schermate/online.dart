@@ -1,3 +1,4 @@
+import '../widget/podio_celeste.dart';
 import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
 import 'benvenuto.dart' show InvitoAccount;
@@ -16,9 +17,6 @@ import 'torneo_serale.dart';
 import '../servizi/lingua.dart';
 
 // ---------------------------------------------------------------- idee 13 e 5: classifica globale e tra amici
-
-/// Bandierina della lingua del giocatore nelle classifiche (classifica mondiale in 6 lingue).
-const _bandiere = {'it': '🇮🇹', 'en': '🇬🇧', 'es': '🇪🇸', 'pt': '🇧🇷', 'fr': '🇫🇷', 'de': '🇩🇪'};
 
 class SchermataClassifica extends StatefulWidget {
   final Gioco gioco;
@@ -91,6 +89,23 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
     final g = widget.gioco;
     final lista = _d?['classifica'] as List? ?? const [];
     final mia = _d?['mia'] as Map?;
+    final podio = lista.length >= 3 && lista[0]['pos'] == 1 && lista[1]['pos'] == 2 && lista[2]['pos'] == 3;
+    TextSpan nome(Map x) => TextSpan(children: [
+      if (Lingua.nomi[x['lingua']] != null)
+        TextSpan(text: "${x['lingua'].toString().toUpperCase()} ",
+          semanticsLabel: "${Lingua.nomi[x['lingua']]} ",
+          style: const TextStyle(fontSize: 11, color: kSmorto)),
+      if ((x['sigla'] ?? '').toString().isNotEmpty)
+        TextSpan(text: '[${x['sigla']}] ', style: const TextStyle(color: kCiano, fontSize: 13, fontWeight: FontWeight.w800)),
+      TextSpan(text: '@${x['nick']}'),
+    ]);
+    void apri(Map x) => Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => SchermataProfiloPubblico(gioco: g, nick: x['nick'].toString())));
+    Widget riga(Map x) => _RigaClassifica(
+      posto: x['pos'], personale: x['io'] == true, punti: _valore(x['valore'] as num),
+      onTap: () => apri(x),
+      nome: Text.rich(nome(x), style: const TextStyle(color: kTesto, fontSize: 15, fontWeight: FontWeight.w600)),
+    );
     return Scaffold(
       body: Cosmo(scena: 'anfiteatro', 
         child: SafeArea(
@@ -145,7 +160,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                 child: ListView.builder(
                                   physics: const AlwaysScrollableScrollPhysics(),
                                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                                  itemCount: lista.length + (mia == null ? 0 : 1) + (_errore == null ? 0 : 1),
+                                  itemCount: lista.length - (podio ? 2 : 0) + (mia == null ? 0 : 1) + (_errore == null ? 0 : 1),
                                   itemBuilder: (context, indice) {
                                     if (_errore != null) {
                                       if (indice == 0) return ErroreCaricamento(_errore!, riprova: _aggiorna);
@@ -171,24 +186,16 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                       ),
                                     )));
 
-                                    final x = lista[indice - (mia == null ? 0 : 1)] as Map;
-                                    return _RigaClassifica(
-                                      posto: x['pos'],
-                                      personale: x['io'] == true,
-                                      punti: _valore(x['valore'] as num),
-                                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                                        builder: (_) => SchermataProfiloPubblico(gioco: g, nick: x['nick'].toString()))),
-                                      nome: Text.rich(TextSpan(children: [
-                                        if (_bandiere[x['lingua']] != null)
-                                          TextSpan(
-                                              text: '${_bandiere[x['lingua']]} ',
-                                              semanticsLabel: '',
-                                              style: const TextStyle(fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'])),
-                                        if ((x['sigla'] ?? '').toString().isNotEmpty)
-                                          TextSpan(text: '[${x['sigla']}] ', style: const TextStyle(color: kCiano, fontSize: 13, fontWeight: FontWeight.w800)),
-                                        TextSpan(text: '@${x['nick']}'),
-                                          ]), style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w600)),
-                                    );
+                                    final posizione = indice - (mia == null ? 0 : 1);
+                                    if (podio && posizione == 0) {
+                                      final primi = lista.take(3).cast<Map>();
+                                      return PodioCeleste(
+                                        posti: [for (final x in primi)
+                                          (nome: nome(x), io: x['io'] == true, punti: _valore(x['valore'] as num), apri: () => apri(x))],
+                                        alternativa: Column(children: [for (final x in primi) riga(x)]),
+                                      );
+                                    }
+                                    return riga(lista[posizione + (podio ? 2 : 0)] as Map);
                                   },
                                 ),
                               ),
@@ -217,7 +224,7 @@ class _RigaClassifica extends StatelessWidget {
       3 => const Color(0xFFF2A87E),
       _ => null,
     };
-    final accento = personale ? kOro : metallo;
+    final accento = personale ? kCiano : metallo;
     final compatta = MediaQuery.sizeOf(context).width < 380 || MediaQuery.textScalerOf(context).scale(14) > 18;
     final valore = Text(punti, style: TextStyle(
       color: personale ? kOroChiaro : metallo ?? kCiano,
@@ -244,12 +251,15 @@ class _RigaClassifica extends StatelessWidget {
       ]),
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 5),
-      child: Material(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: DecoratedBox(
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(15),
+          boxShadow: personale ? const [BoxShadow(color: Color(0x4471E1F4), blurRadius: 12)] : null),
+        child: Material(
         color: kInchiostro,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),
-          side: BorderSide(color: personale ? kOro : accento?.withValues(alpha: .45) ?? Colors.transparent, width: 1),
+          side: BorderSide(color: personale ? kCiano : accento?.withValues(alpha: .45) ?? Colors.transparent, width: 1),
         ),
         clipBehavior: Clip.antiAlias,
         child: Ink(
@@ -266,7 +276,7 @@ class _RigaClassifica extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 }

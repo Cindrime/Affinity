@@ -1,3 +1,4 @@
+import '../widget/fondale_insegna.dart';
 import '../widget/scena_destinazione.dart';
 import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
@@ -131,6 +132,8 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
   @override
   Widget build(BuildContext context) {
     final d = _d;
+    final sfondo = kImgArte(d?['simulato'] == true ? 'arena' : 'orizzonte');
+    final accento = d?['simulato'] == true ? kOro : kCiano;
     return Scaffold(
       body: Cosmo(scena: 'lanterne', 
         child: SafeArea(
@@ -143,8 +146,9 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                       : Scheletro(descrizione: '@${widget.nick}'))
                   : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
                       ScenaDestinazione(
-                        arte: kImgArte(d['simulato'] == true ? 'arena' : 'orizzonte'),
-                        accento: d['simulato'] == true ? kOro : kCiano,
+                        arte: sfondo,
+                        accento: accento,
+                        arteViva: FondaleInsegna(arte: sfondo, tinta: accento),
                         altezzaArte: 116,
                         simbolo: AvatarCornice(
                             cornice: (d['cornice'] ?? '').toString().isEmpty ? 'nessuna' : d['cornice'].toString(),
@@ -180,7 +184,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                         child: Column(children: [
                           if (d['simulato']==true) ...[
                             Row(children:[_dato("${d['duello']}",tr('Elo duelli')),_dato("${d['vittorie']}",tr('vittorie')),_dato("${d['pareggi']}",tr('pareggi'))]),
-                            const SizedBox(height:12),
+                            const Divider(height: 12, thickness: .6),
                             Row(children:[_dato("${d['partiteCircuito']}",tr('duelli nel circuito')),_dato("${d['partiteControGiocatori']}",tr('duelli con giocatori')),_dato("${d['puntiCircuito']}",tr('punti circuito'))]),
                           ] else ...[
                           Row(children: [
@@ -188,13 +192,13 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                             _dato('${d['elo']}', tr('livello onesto')),
                             _dato('${d['duello']}', tr('Elo duelli')),
                           ]),
-                          const SizedBox(height: 12),
+                          const Divider(height: 12, thickness: .6),
                           Row(children: [
                             _dato('${d['partite']}', tr('partite')),
                             _dato('${d['vittorie']}', tr('vittorie')),
                             _dato('${d['serie']}', tr('serie record')),
                           ]),
-                          const SizedBox(height: 12),
+                          const Divider(height: 12, thickness: .6),
                           Row(children: [
                             _dato('${d['settimana']}', tr('punti settimana')),
                             _dato('${d['mese']}', tr('punti stagione')),
