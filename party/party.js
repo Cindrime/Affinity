@@ -8,7 +8,7 @@
 const G = "/gioco/assets/assets/grafica/";
 const AVATAR = ["bardo", "astronoma", "drago", "bibliotecaria", "detective", "alchimista", "cartografo", "cavaliere_lunare", "fenice",
   "gatta_astronauta", "giardiniera_lunare", "gufo", "lupo_argento", "maga_stelle", "monaco", "oracolo", "pilota", "pirata_cielo", "robot", "sirena", "viaggiatrice", "volpe"];
-const SFONDI = { chi_di_noi:"ruota_astrale", processo:"castello", mimo:"arena", intesa:"osservatorio", storia:"lanterne", non_ridere:"anfiteatro", disegno:"osservatorio", traditore:"carte", attesa: "lanterne", indovina: "osservatorio", telepatia: "ruota_astrale", impostore: "carte", scrivi_vota: "castello", momento: "arena", classifica: "anfiteatro", fine: "anfiteatro" };
+const SFONDI = { asta:"arena", chi_di_noi:"ruota_astrale", processo:"castello", mimo:"arena", intesa:"osservatorio", storia:"lanterne", non_ridere:"anfiteatro", disegno:"osservatorio", traditore:"carte", attesa: "lanterne", indovina: "osservatorio", telepatia: "ruota_astrale", impostore: "carte", scrivi_vota: "castello", momento: "arena", classifica: "anfiteatro", fine: "anfiteatro" };
 const LOGO = G + "marchio/a_allusive.png";
 const $app = document.getElementById("app");
 const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -315,7 +315,7 @@ function disegnaTv(st) {
     <div style="flex:1"></div><div class="tag">${sopra || ""}</div><div style="width:1.6vw"></div>${orologio(st)}</div>`;
   const comandi = `<div class="comandi">
     ${st.fase === "fine" ? `${st.missioni ? '<button class="btn chiaro" data-az="pagina">' + (paginaFinale ? "Podio" : "Missioni") + '</button>' : ""}<button class="btn" data-az="rivincita">Rivincita</button><button class="btn chiaro" data-az="nuova">Nuova serata</button>`
-      : st.fase === "attesa" ? `<button class="btn" data-az="avvia" ${st.giocatori.length < 2 ? "disabled" : ""}>Via!</button>` : `<button class="btn chiaro" data-az="avanti">Avanti ⏭</button>`}
+      : st.fase === "attesa" ? `<button class="btn" data-az="avvia" ${st.giocatori.length < 2 || window.astaParty.occorrono(st) ? "disabled" : ""}>Via!</button>` : window.astaParty.attiva(st) ? "" : `<button class="btn chiaro" data-az="avanti">Avanti ⏭</button>`}
     <button class="btn chiaro" data-az="schermo">⛶</button></div>`;
   let corpo = "";
   const R = st.round;
@@ -348,7 +348,7 @@ function disegnaTv(st) {
         <div class="s oro" style="font-size:2.4vw">${g.punti}</div></div>`).join("")}</div>
       <div class="smo" style="margin-top:1vw">${(st.numeroRound ?? st.indice + 1) < st.totale ? "Prossimo round tra poco…" : "Ultimo round finito: il podio!"}</div></div>`;
   } else if (st.fase === "fine") {
-    corpo = palco(st);
+    corpo = st.squadreAsta ? window.astaParty.vista(st, null, esc) : palco(st);
   } else {
     corpo = tvRound(st);
   }
@@ -360,6 +360,7 @@ function disegnaTv(st) {
 }
 
 function tvRound(st) {
+  if (st.round.tipo === "asta") return window.astaParty.vista(st, null, esc);
   if (st.round.tipo === "disegno") return window.disegnoParty.tv(st, esc);
   const extra = votoTraditore(st) || window.attivitaParty.tv(st, esc);
   if (extra) return extra;
@@ -460,11 +461,17 @@ function telefono(codice) {
       if (r.id) { io = { id: r.id, chiave: r.chiave, avatar }; scrivi(chiave, io); scrivi("party-nome", nome); colleg.manda({ t: "ciao" }); }
       return mostraErrore(r);
     }
+    if (az === "offerta") {
+      b.disabled = true;
+      const r = await colleg.manda({ t: "scelta", scelta: b.dataset.turno, testo: b.dataset.num });
+      b.disabled = false;
+      return mostraErrore(r);
+    }
     if (az === "manda") {
       const el = document.getElementById("testo"), testo = el.value.trim();
       if (!testo) return;
       b.disabled = true;
-      const r = await colleg.manda({ t: "risposta", testo });
+      const r = await colleg.manda({ t: "risposta", testo, scelta: b.dataset.turno });
       b.disabled = false;
       if (!r.errore) { const attuale = document.getElementById("testo"); if (attuale?.value.trim() === testo) attuale.value = ""; if (r.pct != null) navigator.vibrate?.(r.esatta ? [60, 40, 60] : 20); }
       return mostraErrore(r);
@@ -494,7 +501,7 @@ function telefono(codice) {
     const testa = me ? `<div class="testa"><img class="av" style="width:44px;height:44px" src="${imgAv(avDi(st, me.id))}" alt="">
       <div style="flex:1"><div style="font-weight:700">${esc(me.nome)}${me.capo ? " 👑" : ""}</div><div class="tag" style="font-size:11px">${st.round ? "Round " + (st.numeroRound ?? st.indice + 1) + " · " + esc(st.round.titolo) : "Serata " + st.codice}</div></div>
       ${st.fase !== "attesa" && st.fase !== "fine" ? orologio(st) : ""}</div>` : "";
-    const capoAvanti = me?.capo && !["attesa", "fine"].includes(st.fase) ? `<button class="btn chiaro" data-az="avanti" style="margin-top:auto">Avanti ⏭ (sei il capo)</button>` : "";
+    const capoAvanti = me?.capo && !window.astaParty.attiva(st) && !["attesa", "fine"].includes(st.fase) ? `<button class="btn chiaro" data-az="avanti" style="margin-top:auto">Avanti ⏭ (sei il capo)</button>` : "";
     if (!me) {
       if (st.fase !== "attesa") return disegna(`<div class="tel"><div class="s" style="font-size:24px">La serata è già cominciata</div><p class="smo">Aspetta la prossima, oppure chiedi al capo una rivincita.</p></div>`);
       const presi = new Set(st.giocatori.map((g) => g.avatar));
@@ -513,11 +520,17 @@ function telefono(codice) {
         ${catalogo(st)}
         <div class="smo">${st.serata.round.map(esc).join(" · ")}</div>
         <p class="smo">${st.giocatori.length === 1 ? "Per ora ci sei solo tu." : st.giocatori.length + " giocatori dentro."}</p>
-        <button class="btn" data-az="avvia" ${st.giocatori.length < 2 ? "disabled" : ""}>${st.giocatori.length < 2 ? "Aspetta almeno un altro giocatore" : "Via!"}</button>`
+        <button class="btn" data-az="avvia" ${st.giocatori.length < 2 || window.astaParty.occorrono(st) ? "disabled" : ""}>${window.astaParty.occorrono(st) ? "Servono quattro telefoni collegati" : st.giocatori.length < 2 ? "Aspetta almeno un altro giocatore" : "Via!"}</button>`
         : `<div class="s" style="font-size:26px">Sei dentro! 🎉</div><p class="smo">Guarda la TV. Si comincia quando ${esc(st.giocatori.find((g) => g.capo)?.nome || "il capo")} preme «Via!».</p>`;
       corpo = invitoSchermo() + corpo;
     } else if (st.fase === "presenta") {
       corpo = `<div class="tag">Round ${(st.numeroRound ?? st.indice + 1)} di ${st.totale}</div><div class="s grande">${esc(R.titolo)}</div><p style="line-height:1.5">${esc(R.testo)}</p><p class="smo">📺 Guarda la TV…</p>`;
+    } else if (st.squadreAsta && st.fase === "svela") {
+      corpo = telSvela(st, me) + `<b class="oro">Sole ${st.squadreAsta[0].punti} · Luna ${st.squadreAsta[1].punti}</b>`;
+    } else if (st.squadreAsta && st.fase === "fine") {
+      corpo = window.astaParty.vista(st, me, esc) +
+        (st.missioni ? `<details><summary>Rivela le missioni segrete</summary>${carteFinali(st)}</details>` : "") +
+        (me.capo ? `<button class="btn" data-az="rivincita">Rivincita</button>` : `<p class="smo">Il capo può lanciare la rivincita.</p>`);
     } else if (st.fase === "classifica" || st.fase === "svela") {
       const o = ordinati(st), pos = o.findIndex((g) => g.id === me.id), g = o[pos];
       corpo = `<div class="tag">${st.fase === "svela" ? "Fine round" : "Classifica"}</div><div class="s grande">${g?.ultimiPunti ? "+" + g.ultimiPunti + " punti" : "Nessun punto stavolta"}</div>
@@ -544,6 +557,7 @@ function telefono(codice) {
 function telSvela(st, me) {
   const R = st.round;
   if (!R || st.fase !== "svela") return "";
+  if (st.round.tipo === "asta") return window.astaParty.vista(st, me, esc);
   if (st.round.tipo === "disegno") return window.disegnoParty.tel(st, me, esc);
   const extra = votoTraditore(st, me) || window.attivitaParty.tel(st, me, esc);
   if (extra) return extra;
@@ -553,6 +567,7 @@ function telSvela(st, me) {
 }
 
 function telRound(st, me) {
+  if (st.round.tipo === "asta") return window.astaParty.vista(st, me, esc);
   if (st.round.tipo === "disegno") return window.disegnoParty.tel(st, me, esc);
   const extra = votoTraditore(st, me) || window.attivitaParty.tel(st, me, esc);
   if (extra) return extra;

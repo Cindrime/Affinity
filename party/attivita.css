@@ -65,3 +65,20 @@
 .tv .at-intesa.at-finale h2, .tv .at-storia h2 { font-size: 2.65vw; }
 .tv .at-intesa .at-elenco { font-size: 1.21vw; }
 .tv .at-intesa .at-elenco b:first-child { width: 23%; }
+
+/* Asta · plance Sole e Luna. */
+.at-asta .rilanci { display:flex; gap:7px; justify-content:center }
+.at-asta .rilanci .btn { flex:1; padding-inline:0; max-width:76px; min-height:48px; font-size:21px }
+.at-asta .piste { display:flex; justify-content:center; flex-wrap:wrap; gap:.4em }
+.at-asta .piste b { padding:.34em .72em; line-height:1.15; color:var(--oroc) }
+.at-asta .lati { display:grid; gap:1em }
+.at-asta .lato { --luce:var(--oroc); padding:.75em 1em; border-color:#a17242; background:linear-gradient(135deg,#573923ed,#1c1631f0) }
+.at-asta .lato+.lato { --luce:var(--ciano); background:linear-gradient(135deg,#124660ed,#161633f0); border-color:#38819f }
+.at-asta .lato.acceso { border-color:var(--luce); box-shadow:0 0 1.2em #ffdc802b,inset 0 0 .85em #fff2 }
+.at-asta .lato .s { font-size:1.58em; color:var(--luce); display:flex; justify-content:space-between; align-items:center; gap:1em; margin-bottom:.2em }
+.at-asta .lato .s b { font:700 .77em PSans,sans-serif }
+.at-asta .lato p { color:var(--smorto); margin-top:.15em }
+.tv .at-asta .lati { width:82vw; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.5vw; margin-top:.5vw }
+.tv .at-asta .lato { text-align:left; font-size:1.65vw; line-height:1.15 }
+.tv .at-asta .piste { max-width:86vw; font-size:2.2vw }
+.tv .at-asta h2 { font-size:4.7vw }

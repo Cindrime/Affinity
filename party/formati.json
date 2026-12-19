@@ -1,5 +1,5 @@
 {
-  "_leggimi": "Contenuti di Allusive Party. La guida è in party/LEGGIMI.md. I round disponibili sono indovina, telepatia, impostore, scrivi_vota, momento, chi_di_noi, processo, mimo, intesa, storia, non_ridere, disegno e traditore.",
+  "_leggimi": "Contenuti di Allusive Party. La guida è in party/LEGGIMI.md. I round disponibili sono indovina, telepatia, impostore, scrivi_vota, momento, chi_di_noi, processo, mimo, intesa, storia, non_ridere, disegno, traditore e asta.",
   "versione": 1,
   "predefinita": "classica",
   "opzioni": [
@@ -995,6 +995,18 @@
         },
         { "tipo": "traditore", "titolo": "Il traditore", "testo": "Chi ha provato a farvi cambiare idea? Votate in segreto. 50 punti a chi lo scopre.", "secondi": 30, "opzione": "missioni", "minGiocatori": 3, "classifica": false },
         { "tipo": "indovina", "titolo": "Buone vacanze", "testo": "Ultima parola da scoprire. Tre indizi sulla TV, uno alla volta. Punti doppi!", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
+      ]
+    },
+    {
+      "id": "asta",
+      "nome": "L’asta delle parole",
+      "descrizione": "Da 4 a 10. Entrate alternando Sole e Luna. In quanti indizi sapete far indovinare una parola?",
+      "durata": "circa 5 minuti",
+      "minimo": 4,
+      "round": [
+        { "tipo": "asta", "titolo": "Si apre l’asta", "testo": "Solo i capitani vedono la parola. Offrite sempre meno indizi. Chi passa lascia la sfida all’altra squadra.", "massimo": 5, "presentaSecondi": 10, "classifica": false },
+        { "tipo": "asta", "titolo": "Cambio al timone", "testo": "Nuovi capitani, quattro indizi al massimo. Una sola risposta della squadra. Se sbaglia, il punto va agli avversari.", "massimo": 4, "classifica": false },
+        { "tipo": "asta", "titolo": "L’ultimo rilancio", "testo": "Tre indizi, due oppure uno soltanto? Il portavoce raccoglie le idee del gruppo e manda la risposta.", "massimo": 3, "classifica": false }
       ]
     }
   ],

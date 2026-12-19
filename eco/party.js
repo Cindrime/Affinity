@@ -14,6 +14,9 @@ import { percentualeTorneo } from "./affinita.js";
 import { percentualeConMira, regolaAccesa } from "./affinita_mira.js";
 
 export const CHIAVE_PARTY = "funzioni.party_tv";
+const CHIAVE_ASTA = "funzioni.party_asta";
+const senzaAsta = { ...formati, serate: formati.serate.filter(x => x.id !== "asta") };
+const catalogo = acceso => acceso ? formati : senzaAsta;
 const SCADE = 6 * 3600 * 1000;       // una serata ferma da 6 ore si cancella
 const PRESENTE = 15000;              // chi usa l'HTTP è «presente» se si è fatto sentire negli ultimi 15 s
 const J = (x, status = 200) => Response.json(x, { status, headers: { "cache-control": "no-store" } });
@@ -54,7 +57,7 @@ export function servizi(env) {
 const create = new Map(); // ip → [istanti]: massimo 20 serate all'ora per indirizzo
 export async function rottaParty(req, env) {
   const url = new URL(req.url), p = url.pathname;
-  if (p === "/api/party/config") return J({ attivo: await regolaAccesa(env, CHIAVE_PARTY), serate: formati.serate.map((s) => ({ id: s.id, nome: s.nome, durata: s.durata })) });
+  if (p === "/api/party/config") return J({ attivo: await regolaAccesa(env, CHIAVE_PARTY), serate: catalogo(await regolaAccesa(env, CHIAVE_ASTA)).serate.map((s) => ({ id: s.id, nome: s.nome, durata: s.durata })) });
   if (p === "/api/party/crea" && req.method === "POST") {
     if (!(await regolaAccesa(env, CHIAVE_PARTY))) return J({ errore: "Allusive Party è in pausa. Riprova più tardi." }, 403);
     const ip = req.headers.get("cf-connecting-ip") || "?", ora = Date.now();
@@ -94,7 +97,7 @@ export class Party extends DurableObject {
     const prossima = s.scadenza != null && s.fase !== "fine" ? s.scadenza : s.toccata + SCADE;
     await this.ctx.storage.setAlarm(Math.min(prossima, s.toccata + SCADE));
   }
-  ctxMotore() { return { formati, ora: this.adesso(), rnd: Math.random, servizi: this.servizi }; }
+  ctxMotore() { return { formati: catalogo(this.s.astaAttiva !== false), ora: this.adesso(), rnd: Math.random, servizi: this.servizi }; }
   presenze() {
     const s = this.s, ora = this.adesso();
     const conWs = new Set(this.ctx.getWebSockets().map((w) => w.deserializeAttachment?.()?.id).filter(Boolean));
@@ -102,7 +105,7 @@ export class Party extends DurableObject {
   }
   vistaPer(id) {
     const g = id && this.s.giocatori.find((x) => x.id === id);
-    return M.vista(this.s, g || null, formati, this.adesso());
+    return M.vista(this.s, g || null, catalogo(this.s.astaAttiva !== false), this.adesso());
   }
   trasmetti() {
     for (const ws of this.ctx.getWebSockets()) {
@@ -120,6 +123,7 @@ export class Party extends DurableObject {
       const { codice } = await req.json();
       this.s = M.nuovaStanza({ codice, ora, formati });
       this.s.tv = casuale();
+      this.s.astaAttiva = await regolaAccesa(this.env, CHIAVE_ASTA);
       await this.salva();
       return J({ ok: true, codice, tv: this.s.tv });
     });
@@ -188,7 +192,7 @@ export class Party extends DurableObject {
       case "ciao": break;
       case "serata":
         if (!comanda || s.fase !== "attesa") return { errore: "Solo il capo sceglie la serata." };
-        if (!formati.serate.some((x) => x.id === a.id)) return { errore: "Serata sconosciuta." };
+        if (!ctx.formati.serate.some((x) => x.id === a.id)) return { errore: "Serata sconosciuta." };
         s.serata = a.id; break;
       case "opzione":
         if (!comanda || s.fase !== "attesa") return { errore: "Solo il capo cambia le opzioni." };
@@ -196,6 +200,10 @@ export class Party extends DurableObject {
         s.opzioni[a.id] = !!a.acceso; break;
       case "avvia": case "avanti":
         if (!comanda) return { errore: "Solo il capo può andare avanti." };
+        if (s.fase === "attesa" && s.serata === "asta" && s.giocatori.filter(x => !x.uscito && x.online).length < 4)
+          return { errore: "Per l’asta servono almeno quattro telefoni collegati." };
+        if (s.round?.tipo === "asta" && ["scelta", "gioco", "ultima"].includes(s.fase))
+          return { errore: "L’asta segue il tempo sul tabellone." };
         r = await M.avanti(s, ctx); break;
       case "espelli":
         if (!comanda) return { errore: "Solo il capo." };
@@ -206,7 +214,7 @@ export class Party extends DurableObject {
       case "rivincita":
         if (!comanda || s.fase !== "fine") return { errore: "Solo il capo, a fine serata." };
         s.giocatori = s.giocatori.filter((x) => !x.uscito).map((x) => ({ ...x, punti: 0, ultimiPunti: 0, stat: {} }));
-        Object.assign(s, { fase: "attesa", indice: -1, scadenza: null, round: null, storia: [], missioni: null, traditore: null, iniziata: null, finita: null });
+        Object.assign(s, { fase: "attesa", indice: -1, scadenza: null, round: null, storia: [], squadreAsta: null, missioni: null, traditore: null, iniziata: null, finita: null });
         break;
       case "missione":
         if (!g) return { errore: "Non sei in questa serata." };

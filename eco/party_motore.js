@@ -10,6 +10,7 @@
 
 import { assegna, mostraCarte, traditore } from "./party_missioni.js";
 import { creaAttivita } from "./party_attivita.js";
+import { asta } from "./party_asta.js";
 import { disegno } from "./party_disegno.js";
 
 export const MAX_GIOCATORI = 10;
@@ -124,6 +125,10 @@ function chiudiRound(s, ctx) {
   const d = defRound(s, ctx.formati);
   const prima = classifica(s);
   const molt = num(d.moltiplicatore, 1, 0, 10);
+  if (s.round.tipo === "asta" && s.round.dati.vince != null) {
+    const squadra = s.squadreAsta[s.round.dati.vince];
+    squadra.punti += Math.round(s.round.punti[squadra.membri[0]] * molt);
+  }
   for (const g of presenti(s)) {
     const p = Math.round((s.round.punti[g.id] || 0) * molt);
     g.ultimiPunti = p; g.punti += p;
@@ -184,6 +189,7 @@ const pronti = (s, campo) => online(s).every((g) => s.round.dati[campo]?.[g.id] 
 
 export const TIPI = {
   ...creaAttivita({ normalizza, pulisci }),
+  asta,
   disegno,
   traditore,
   // Indovina la parola segreta dagli indizi. Sulla TV si vede solo quanto ognuno è vicino.
@@ -495,6 +501,7 @@ export function vista(s, chi, formati, ora) {
   };
   if (s.fase === "fine") out.titoli = titoli(s, formati), out.durataMinuti = Math.max(1, Math.round(((s.finita || ora) - (s.iniziata || ora)) / 60000));
   if (chi) out.io = { id: chi.id, nome: chi.nome, capo: !!chi.capo, punti: chi.punti };
+  if (s.squadreAsta) out.squadreAsta = s.squadreAsta;
   mostraCarte(s, chi, out);
   return out;
 }

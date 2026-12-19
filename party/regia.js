@@ -8,6 +8,9 @@
     sala: ["Aprite la porta alle stelle.", "Scegliete il vostro posto nel cielo.", "La notte è vostra."],
     arrivo: ["C’è una nuova stella in sala!", "Fate spazio nella costellazione.", "Un applauso di benvenuto!", "Ecco un’altra mente da decifrare."],
     inizio: ["Io sono Surrexi. Si va in scena!", "Luci basse, menti accese. Si parte!", "Benvenuti nella mia costellazione.", "Dichiaro aperti i giochi!"],
+    astaIndizi: ["Aggiudicata! Adesso scegliete bene le parole."],
+    astaRisposta: ["Consultatevi, la risposta è una sola."],
+    asta: ["Quante parole vi bastano?", "Capitani, occhio al rilancio!", "Chi osa offrire di meno?"],
     indovina: ["Una parola sola. Quante strade per trovarla?", "L’indizio più piccolo può aprire la porta.", "Guardate tra le righe.", "Chi trova la parola nascosta?"],
     telepatia: ["Sintonizziamo i pensieri.", "Per un istante pensate come chi vi sta accanto.", "Niente suggerimenti, neanche con gli occhi!", "Vediamo chi vi legge nel pensiero."],
     impostore: ["Qualcuno dovrà inventarsi tutto.", "Fidatevi del vostro intuito.", "Chi avrà la faccia da poker?", "Qui persino il silenzio è sospetto."],
@@ -187,6 +190,11 @@
       }
       if ((st.numeroRound ?? indice + 1) === st.totale) return ["ultimo"];
       if (Object.hasOwn(copione, tipo)) return [tipo];
+    }
+    if (tipo === "asta") {
+      if (fase === "scelta") return ["asta"];
+      if (fase === "gioco") return ["astaIndizi"];
+      if (fase === "ultima") return ["astaRisposta"];
     }
     if (fase === "vota" || fase === "ultima") return [fase === "vota" ? "voto" : "ultima"];
     if (fase === "svela") {
