@@ -157,11 +157,13 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                 color: kOro,
                                 backgroundColor: kInchiostro,
                                 onRefresh: _aggiorna,
-                                child: ListView.builder(
+                                child: ListView.custom(
                                   physics: const AlwaysScrollableScrollPhysics(),
                                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                                  itemCount: lista.length - (podio ? 2 : 0) + (mia == null ? 0 : 1) + (_errore == null ? 0 : 1),
-                                  itemBuilder: (context, indice) {
+                                  // Il podio occupa una riga, ma contiene tre posizioni.
+                                  // Avvisi e riepilogo personale non sono concorrenti.
+                                  semanticChildCount: lista.length,
+                                  childrenDelegate: SliverChildBuilderDelegate((context, indice) {
                                     if (_errore != null) {
                                       if (indice == 0) return ErroreCaricamento(_errore!, riprova: _aggiorna);
                                       indice--;
@@ -192,11 +194,17 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                       return PodioCeleste(
                                         posti: [for (final x in primi)
                                           (nome: nome(x), io: x['io'] == true, punti: _valore(x['valore'] as num), apri: () => apri(x))],
-                                        alternativa: Column(children: [for (final x in primi) riga(x)]),
+                                        alternativa: Column(children: [
+                                          for (var i = 0; i < 3; i++)
+                                            IndexedSemantics(index: i, child: riga(lista[i] as Map)),
+                                        ]),
                                       );
                                     }
-                                    return riga(lista[posizione + (podio ? 2 : 0)] as Map);
-                                  },
+                                    final i = posizione + (podio ? 2 : 0);
+                                    return IndexedSemantics(index: i, child: riga(lista[i] as Map));
+                                  }, addSemanticIndexes: false,
+                                    childCount: lista.length - (podio ? 2 : 0) +
+                                        (mia == null ? 0 : 1) + (_errore == null ? 0 : 1)),
                                 ),
                               ),
               ),

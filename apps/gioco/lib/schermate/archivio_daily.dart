@@ -136,7 +136,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
           ])),
         )),
         if (giorni == null)
-          const SliverToBoxAdapter(child: Center(child: CircularProgressIndicator(color: kOroChiaro)))
+          const SliverToBoxAdapter(child: Center(child: AttesaCeleste(lato: 36, colore: kOroChiaro)))
         else if (giorni.isEmpty)
           SliverToBoxAdapter(child: StatoVuoto(arte: 'carta_diario', frase: tr('Nessun Daily in archivio.'),
             azione: tr('Riprova'), onTap: _carica))

@@ -73,10 +73,25 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    Ritmo.sveglio.addListener(_sincronizzaScene);
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _giro?.cancel();
-    if (_sceneOk.length > 1 && !movimentoRidotto(context) && TickerMode.valuesOf(context).enabled) {
+    _sincronizzaScene();
+  }
+
+  void _sincronizzaScene() {
+    final attiva = _sceneOk.length > 1 && Ritmo.sveglio.value &&
+        _fase == _Fase.scelta && !movimentoRidotto(context) &&
+        TickerMode.valuesOf(context).enabled;
+    if (!attiva) {
+      _giro?.cancel();
+      _giro = null;
+    } else if (_giro == null) {
       _giro = Timer.periodic(const Duration(seconds: 7), _cambiaScena);
     }
   }
@@ -84,6 +99,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   @override
   void dispose() {
     _giro?.cancel();
+    Ritmo.sveglio.removeListener(_sincronizzaScene);
     _nick.dispose();
     _email.dispose();
     _password.dispose();
@@ -94,6 +110,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
 
   void _vai(_Fase f) => setState(() {
         _fase = f;
+        _sincronizzaScene();
         _vedi = false;
         _errore = null;
       });

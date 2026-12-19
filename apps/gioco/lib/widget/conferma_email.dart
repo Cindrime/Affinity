@@ -163,7 +163,7 @@ class _FinestraConfermaEmailState extends State<FinestraConfermaEmail> {
               padding: const EdgeInsets.only(top: 4),
               child: Semantics(liveRegion: true, child: Text(_errore!, style: const TextStyle(color: Color(0xFFFF9B9B), fontSize: 14))),
             ),
-          if (_occupato) const Padding(padding: EdgeInsets.only(top: 10), child: Center(child: CircularProgressIndicator(color: kOro))),
+          if (_occupato) const Padding(padding: EdgeInsets.only(top: 10), child: Center(child: AttesaCeleste(lato: 36, colore: kOro))),
         ]),
       ),
       actions: [

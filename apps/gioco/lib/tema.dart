@@ -8,6 +8,7 @@ import 'widget/pc_largo.dart' show TransizionePc;
 import 'servizi/lingua.dart';
 import 'servizi/messaggio_servizio.dart';
 import 'servizi/qualita_vfx.dart';
+import 'servizi/ritmo.dart';
 import 'servizi/grafica_nuova.dart';
 
 part 'widget/comandi_celesti.dart';

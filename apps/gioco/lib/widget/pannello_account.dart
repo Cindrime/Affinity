@@ -259,7 +259,7 @@ class _PannelloAccountState extends State<PannelloAccount> {
         Row(children: [
           Expanded(child: _salvataggio
               ? SizedBox(height: 48, child: Center(child: SizedBox.square(dimension: 23,
-                  child: CircularProgressIndicator(semanticsLabel: tr('Salva ora'), strokeWidth: 2, color: kOro))))
+                  child: AttesaCeleste(etichetta: tr('Salva ora'), lato: 23, colore: kOro))))
               : PulsanteOro(tr('Salva ora'), altezza: 48, dimensione: 15, onTap: _salvaOra)),
           const SizedBox(width: 10),
           Expanded(

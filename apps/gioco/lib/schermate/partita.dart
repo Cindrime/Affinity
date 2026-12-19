@@ -182,7 +182,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   static int _partiteAperte = 0;
 
   /// Lampo: secondi rimasti (null se la partita non ha un limite).
-  int? _restano;
+  ValueNotifier<int>? _restano;
   Timer? _orologio;
 
   @override
@@ -204,18 +204,23 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     widget.duelloConcluso?.addListener(_esitoRemoto);
     widget.fineRound?.addListener(_esitoRemoto);
     if (widget.limite != null) {
-      _restano = widget.limite!.inSeconds;
+      final restano = _restano = ValueNotifier(widget.limite!.inSeconds);
       final scadenza = DateTime.now().add(widget.limite!);
       _orologio = Timer.periodic(const Duration(seconds: 1), (t) async {
         if (!mounted || _p.finita) {
           t.cancel();
           return;
         }
-        setState(() => _restano = widget.fineRound == null
-            ? _restano! - 1
-            : math.max(0, (scadenza.difference(DateTime.now()).inMilliseconds / 1000).ceil()));
-        if (_restano! <= 5 && _restano! > 0) Effetti.vibra(1);
-        if (_restano! <= 0) {
+        // Il conteggio cambia solo nella barra. La partita si ricostruisce
+        // allo scadere, quando vanno disattivati anche i comandi.
+        restano.value = widget.fineRound == null
+            ? restano.value - 1
+            : math.max(0, (scadenza.difference(DateTime.now()).inMilliseconds / 1000).ceil());
+        if (restano.value <= 5 && restano.value > 0 &&
+            WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+          Effetti.vibra(1);
+        }
+        if (restano.value <= 0) {
           t.cancel();
           _p.arrenditi();
           setState(() {});
@@ -233,6 +238,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     if (_profiloCoach case final profilo?) {
       // apertura per «momento» (primo giorno, ritorno, serie, tema debole/forte, ieri…); se non c'è niente di vero, silenzio
       Future<void>.delayed(const Duration(milliseconds: 1400), () async {
+        if (!mounted || _uscendo || _conclusioneAvviata || _p.tentativi.isNotEmpty) return;
         final f = await CoachGioco.apertura(widget.gioco, widget.enigma, profilo, specialista: _regista.specialista);
         if (f != null && mounted && _p.tentativi.isEmpty) unawaited(_mostraConPrioritaAethra(f));
       });
@@ -284,6 +290,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     widget.fineRound?.removeListener(_esitoRemoto);
     Effetti.vicinanza(0);
     _orologio?.cancel();
+    _restano?.dispose();
     _timerCommento?.cancel();
     _pausaIndizio?.cancel();
     _timerArmato?.cancel();
@@ -600,6 +607,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   Future<void> _concludi({bool mostraFine = true}) async {
     if (_conclusioneAvviata) return;
     _conclusioneAvviata = true;
+    _orologio?.cancel();
     _timerCommento?.cancel();
     _codaCommenti.clear();
     final sbloccata = widget.percorsoSolo && _p.risolta &&
@@ -934,6 +942,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   Future<void> _chiudi([Object? risultato]) async {
     if (!mounted || _uscendo) return;
     _uscendo = true;
+    _orologio?.cancel();
     setState(() {});
     await WidgetsBinding.instance.endOfFrame;
     if (mounted) Navigator.of(context).pop(risultato);
@@ -1143,15 +1152,20 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                                 child: Text(_titolo, style: serif(17, color: kOro), maxLines: 1))
                             : Text(_titolo, style: serif(17, color: kOro), maxLines: 2, overflow: TextOverflow.ellipsis)),
                         const SizedBox(width: 8),
-                        if (_restano != null)
-                          Row(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(Icons.timer_outlined, size: 17,
-                                color: _restano! <= 10 ? const Color(0xFFFF7A7A) : kOroChiaro),
-                            const SizedBox(width: 4),
-                            Text('${_restano! ~/ 60}:${(_restano! % 60).toString().padLeft(2, '0')}',
-                              style: TextStyle(color: _restano! <= 10 ? const Color(0xFFFF7A7A) : kOroChiaro,
-                                fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()])),
-                          ])
+                        if (_restano case final restano?)
+                          RepaintBoundary(child: ValueListenableBuilder<int>(
+                            valueListenable: restano,
+                            builder: (_, secondi, __) {
+                              final tinta = secondi <= 10 ? const Color(0xFFFF7A7A) : kOroChiaro;
+                              return Row(mainAxisSize: MainAxisSize.min, children: [
+                                Icon(Icons.timer_outlined, size: 17, color: tinta),
+                                const SizedBox(width: 4),
+                                Text('${secondi ~/ 60}:${(secondi % 60).toString().padLeft(2, '0')}',
+                                  style: TextStyle(color: tinta, fontWeight: FontWeight.w800,
+                                    fontFeatures: const [FontFeature.tabularFigures()])),
+                              ]);
+                            },
+                          ))
                         else
                           Monete(pr.monete, dimensione: 15),
                       ]),
@@ -1290,7 +1304,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                           IconButton(onPressed: _mostraTentativi, tooltip: tr('Tutte le parole usate'),
                             icon: const Icon(Icons.history, color: kOroChiaro)),
                         ]),
-                      ListenableBuilder(
+                      RepaintBoundary(child: ListenableBuilder(
                         listenable: Listenable.merge([_input, _suggerimenti, _attesaRisposta]),
                         builder: (context, _) {
                           final (:testo, :avviso, :correzione, :sconosciuta) = _input.value;
@@ -1343,8 +1357,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                               Semantics(liveRegion: true, label: tr('Controllo…'), child: Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 10),
                                 child: anima
-                                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(
-                                      color: kCiano, strokeWidth: 2))
+                                  ? const SizedBox.square(dimension: 18, child: AttesaCeleste(lato: 18, colore: kCiano))
                                   : const Icon(Icons.hourglass_top_rounded, color: kCiano, size: 18),
                               )),
                             if (sconosciuta != null)
@@ -1356,7 +1369,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                               ),
                           ]);
                         },
-                      ),
+                      )),
                     ];
                     // Su display bassi o con testo molto ingrandito anche i comandi scorrono.
                     if (box.maxHeight < 460 || MediaQuery.textScalerOf(context).scale(14) > 21) {

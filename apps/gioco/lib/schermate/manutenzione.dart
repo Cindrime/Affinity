@@ -85,7 +85,7 @@ class _ManutenzioneState extends State<Manutenzione> {
                                     style: const TextStyle(fontSize: 16, color: kTesto),
                                     textAlign: TextAlign.center),
                               ] else
-                                const CircularProgressIndicator(color: kOro),
+                                const AttesaCeleste(lato: 36, colore: kOro),
                             ])))),
               )),
             )),

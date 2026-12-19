@@ -27,9 +27,9 @@ class SfondoAnimato extends StatefulWidget {
   State<SfondoAnimato> createState() => _SfondoAnimatoState();
 }
 
-class _SfondoAnimatoState extends State<SfondoAnimato> with WidgetsBindingObserver {
+class _SfondoAnimatoState extends State<SfondoAnimato> {
   VideoPlayerController? _c;
-  bool _pronto = false, _attiva = true, _caricando = false;
+  bool _pronto = false, _attiva = false, _caricando = false;
   // 15/12/2026, bug segnalato nel secondo parere: initState e didChangeDependencies potevano avviare due
   // caricamenti insieme; il secondo lettore prendeva il posto del primo, che restava acceso in loop anche
   // dopo aver lasciato la pagina. Ora un solo caricamento alla volta, e uno superato si chiude da solo.
@@ -38,15 +38,9 @@ class _SfondoAnimatoState extends State<SfondoAnimato> with WidgetsBindingObserv
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     GraficaVfx.qualita.addListener(_aggiorna);
     Ritmo.sveglio.addListener(_aggiorna);
-    // tiene acceso l'orologio comune, che si accorge del riposo (il battito non ridisegna niente)
-    Ritmo.aggiungi(_battito);
-    _carica();
   }
-
-  static void _battito() {}
 
   @override
   void didUpdateWidget(SfondoAnimato vecchio) {
@@ -60,10 +54,10 @@ class _SfondoAnimatoState extends State<SfondoAnimato> with WidgetsBindingObserv
   bool get _eco => GraficaVfx.qualita.value == QualitaVfx.eco;
 
   Future<void> _carica() async {
-    if (_eco || _caricando || _c != null) return;
+    if (!_attiva || !Ritmo.sveglio.value || _eco || _caricando || _c != null) return;
     _caricando = true;
     final giro = _giro;
-    bool superato() => giro != _giro || !mounted || _eco;
+    bool superato() => giro != _giro || !mounted || _eco || !_attiva || !Ritmo.sveglio.value;
     try {
       final f = widget.file ?? (widget.impronta == null ? null : await AspettoRemoto.fileVideo(widget.impronta!));
       if (f == null || superato()) return;
@@ -103,7 +97,7 @@ class _SfondoAnimatoState extends State<SfondoAnimato> with WidgetsBindingObserv
     final c = _c;
     if (c == null || !_pronto) return;
     if (!mounted) return;
-    final suona = _attiva && Ritmo.sveglio.value && TickerMode.valuesOf(context).enabled;
+    final suona = _attiva && Ritmo.sveglio.value;
     if (suona && !c.value.isPlaying) c.play();
     if (!suona && c.value.isPlaying) c.pause();
   }
@@ -111,12 +105,15 @@ class _SfondoAnimatoState extends State<SfondoAnimato> with WidgetsBindingObserv
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _aggiorna();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState stato) {
-    _attiva = stato == AppLifecycleState.resumed;
+    final visibile = TickerMode.valuesOf(context).enabled;
+    if (visibile != _attiva) {
+      _attiva = visibile;
+      if (visibile) {
+        Ritmo.registraVideo();
+      } else {
+        Ritmo.rimuoviVideo();
+      }
+    }
     _aggiorna();
   }
 
@@ -131,10 +128,9 @@ class _SfondoAnimatoState extends State<SfondoAnimato> with WidgetsBindingObserv
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     GraficaVfx.qualita.removeListener(_aggiorna);
     Ritmo.sveglio.removeListener(_aggiorna);
-    Ritmo.togli(_battito);
+    if (_attiva) Ritmo.rimuoviVideo();
     _libera();
     super.dispose();
   }

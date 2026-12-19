@@ -35,7 +35,7 @@ class PodioCeleste extends StatelessWidget {
     Widget gradino(int posto, double dislivello) {
       final p = posti[posto - 1];
       final colore = const [kOroChiaro, Color(0xFFD8E6FF), Color(0xFFF3B48A)][posto - 1];
-      return Expanded(child: Padding(
+      return Expanded(child: IndexedSemantics(index: posto - 1, child: Padding(
         padding: EdgeInsets.fromLTRB(2, dislivello, 2, 0),
         child: Semantics(
           sortKey: OrdinalSortKey(posto.toDouble()),
@@ -57,7 +57,7 @@ class PodioCeleste extends StatelessWidget {
             )),
           ),
         ),
-      ));
+      )));
     }
 
     return Padding(padding: const EdgeInsets.only(bottom: 6),

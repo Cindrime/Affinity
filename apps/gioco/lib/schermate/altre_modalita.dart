@@ -98,7 +98,7 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
                 : completata ? Icons.check_circle_rounded : Icons.wb_twilight_rounded,
             accento: completata && !iniziale ? const Color(0xFF8EE6B0) : kOro,
             sigillo: _inAttesa ? const SizedBox.square(dimension: 28,
-                child: CircularProgressIndicator(color: kOroChiaro, strokeWidth: 2)) : null,
+                child: AttesaCeleste(lato: 28, colore: kOroChiaro)) : null,
             azione: _inAttesa ? tr('Caricamento…') : iniziale ? tr('Dopo il Solo') : completata ? tr('Completata') : tr('Gioca il Daily'),
             onTap: iniziale || completata || _inAttesa ? null : _daily),
           const SizedBox(height: 12),

@@ -149,7 +149,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                       colors: [Color(0xE70D0B24), Color(0xC60D0B24), Color(0x740D0B24)])),
                   child: Row(children: [
                     if (_caricaDaily)
-                      const SizedBox.square(dimension: 32, child: CircularProgressIndicator(strokeWidth: 2, color: kOroChiaro))
+                      const SizedBox.square(dimension: 32, child: AttesaCeleste(lato: 32, colore: kOroChiaro))
                     else
                       Icon(dailyFatta ? Icons.verified_rounded : Icons.wb_twilight_rounded,
                         color: dailyFatta ? const Color(0xFF8EE6B0) : kOroChiaro, size: 34),

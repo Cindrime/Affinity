@@ -491,7 +491,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     if (_carica) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const CircularProgressIndicator(color: kOro),
+          const AttesaCeleste(lato: 36, colore: kOro),
           const SizedBox(height: 12),
           Text(tr('Surrexi sta preparando il caso…'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
         ]),
@@ -565,7 +565,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           ),
         if (_vetrina == null && sospeso == null)
           Padding(padding: const EdgeInsets.only(top: 60), child: Column(children: [
-            const CircularProgressIndicator(color: kOro),
+            const AttesaCeleste(lato: 36, colore: kOro),
             const SizedBox(height: 12),
             Text(tr('Caricamento…'), style: const TextStyle(color: kSmorto)),
           ]))

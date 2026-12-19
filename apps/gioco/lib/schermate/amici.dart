@@ -1,5 +1,4 @@
 import '../widget/scheletro.dart';
-import '../servizi/ritmo.dart';
 import '../widget/stato_vuoto.dart';
 import '../servizi/account.dart' show rimuoviAmico, ReazioniSfide;
 import '../servizi/aspetto_remoto.dart';
@@ -32,7 +31,7 @@ class SchermataAmici extends StatefulWidget {
   State<SchermataAmici> createState() => _SchermataAmiciState();
 }
 
-class _SchermataAmiciState extends State<SchermataAmici> {
+class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObserver {
   Gioco get g => widget.gioco;
   Map<String, dynamic>? _amici, _sfide, _inviti;
   String? _erroreAmici, _erroreSfide, _erroreInviti;
@@ -71,27 +70,60 @@ class _SchermataAmiciState extends State<SchermataAmici> {
   @override
   void initState() {
     super.initState();
-    _aggiorna();
-    // le sfide cambiano mentre la schermata è aperta (l'amico gioca, io torno da una partita):
-    // prima restava «deve ancora giocare» finché non si ricaricava (QA 7/12, Filo condiviso)
-    if (!_prova) {
-      _giro = Timer.periodic(const Duration(seconds: 20), (_) {
-        if (mounted && Ritmo.inPrimoPiano && ModalRoute.of(context)?.isCurrent == true) _aggiorna();
-      });
-    }
+    WidgetsBinding.instance.addObserver(this);
+    if (_prova) _aggiorna();
   }
 
   Timer? _giro;
+  bool _visibile = false;
+  bool get _inPrimoPiano {
+    final stato = WidgetsBinding.instance.lifecycleState;
+    return _visibile && (stato == null || stato == AppLifecycleState.resumed);
+  }
+  int _giriParziali = 0;
+  DateTime? _prossimo;
+  static const _intervallo = Duration(seconds: 20);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _visibile = ModalRoute.isCurrentOf(context) ?? true;
+    _programma();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState stato) => _programma();
+
+  // Nessun risveglio a pagina coperta. Alla ripresa recuperiamo una sola
+  // lettura scaduta, anche dopo aver lasciato il telefono bloccato a lungo.
+  void _programma() {
+    if (_prova || !_inPrimoPiano || !g.account.registrato) {
+      _giro?.cancel();
+      _giro = null;
+      return;
+    }
+    if (_giro != null || _aggiornamento) return;
+    final attesa = _prossimo?.difference(DateTime.now());
+    if (attesa == null || attesa <= Duration.zero) {
+      _aggiorna();
+      return;
+    }
+    _giro = Timer(attesa > _intervallo ? _intervallo : attesa, () {
+      _giro = null;
+      _aggiorna(automatico: true);
+    });
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _giro?.cancel();
     _codice.dispose();
     _enigmaCondiviso.dispose();
     super.dispose();
   }
 
-  Future<void> _aggiorna() async {
+  Future<void> _aggiorna({bool automatico = false}) async {
     if (_prova) {
       setState(() {
         _amici = widget.amiciProva;
@@ -101,16 +133,26 @@ class _SchermataAmiciState extends State<SchermataAmici> {
       return;
     }
     if (!g.account.registrato || _aggiornamento) return;
+    _giro?.cancel();
+    _giro = null;
     _aggiornamento = true;
+    // Amici e sfide cambiano durante il gioco. Inviti e catalogo delle
+    // reazioni bastano una volta al minuto, salvo errori o gesto manuale.
+    final completa = !automatico || _giriParziali >= 2 ||
+        _erroreAmici != null || _erroreInviti != null;
+    _giriParziali = completa ? 0 : _giriParziali + 1;
     final revisione = _revisioneAmici;
     try {
       final sessione = g.account.token;
       final (amici, sfide, inviti) = await (
-        g.account.acc('amici'), g.account.acc('sfide'), g.account.acc('inviti'),
+        g.account.acc('amici'),
+        g.account.acc('sfide'),
+        completa ? g.account.acc('inviti') : Future.value(null),
       ).wait;
       if (!mounted || sessione != g.account.token) return;
       final lista = sfide.$1?['sfide'];
-      if (lista is List && lista.whereType<Map>().any((s) => s['esito'] != null)) {
+      if (_inPrimoPiano && (completa || _reazioni.testi.isEmpty) &&
+          lista is List && lista.whereType<Map>().any((s) => s['esito'] != null)) {
         _reazioni.carica(g.account.acc, Lingua.codice.value).then((_) {
           if (mounted && sessione == g.account.token) setState(() {});
         });
@@ -122,11 +164,17 @@ class _SchermataAmiciState extends State<SchermataAmici> {
         }
         _sfide = sfide.$1 ?? _sfide;
         _erroreSfide = sfide.$2;
-        _inviti = inviti.$1 ?? _inviti;
-        _erroreInviti = inviti.$2;
+        if (inviti != null) {
+          _inviti = inviti.$1 ?? _inviti;
+          _erroreInviti = inviti.$2;
+        }
       });
     } finally {
       _aggiornamento = false;
+      if (mounted) {
+        _prossimo = DateTime.now().add(_intervallo);
+        _programma();
+      }
     }
   }
 

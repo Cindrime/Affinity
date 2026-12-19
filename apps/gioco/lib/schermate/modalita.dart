@@ -1,4 +1,4 @@
-import 'stanze.dart' show CodiceInvito;
+import 'stanze.dart' show CodiceInvito, CicloMultiplayer;
 import '../widget/modalita/campo_parola.dart';
 import '../widget/modalita/fregi_mini.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
@@ -11,7 +11,6 @@ import 'dart:convert';
 import '../servizi/aspetto_remoto.dart';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
-import '../servizi/ritmo.dart';
 import '../servizi/qualita_vfx.dart';
 import '../servizi/aehtra_gioco.dart';
 import '../servizi/dati.dart';
@@ -257,7 +256,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                         ),
                       ]),
                     ),
-                  if (_pensa) const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator(color: kOro))),
+                  if (_pensa) const Padding(padding: EdgeInsets.all(12), child: Center(child: AttesaCeleste(lato: 36, colore: kOro))),
                   if (_finita)
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
@@ -347,7 +346,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
   final _codice = TextEditingController();
   final _nickAmico = TextEditingController();
   Map<String, dynamic>? _d;
-  Timer? _attesa;
+  CicloMultiplayer? _attesa;
   bool _occupato = false;
   String? _erroreRete;
   bool get _bloccato => !mounted || _occupato || _inArena || _cerca != null || _d != null;
@@ -401,7 +400,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
 
   /// Secondi passati da quando si cerca (solo per il timer a schermo).
   int _secondi = 0;
-  Timer? _orologio;
+  CicloMultiplayer? _orologio;
 
   Future<void> _cercaAvversario() async {
     if (_bloccato) return;
@@ -410,12 +409,12 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     final account = g.account;
     _orologio?.cancel();
     _secondi = 0;
-    _orologio = Timer.periodic(const Duration(seconds: 1), (t) {
+    _orologio = CicloMultiplayer(const Duration(seconds: 1), (t) {
       if (!mounted || _cerca == null) {
         t.cancel();
         return;
       }
-      if (Ritmo.inPrimoPiano) setState(() => _secondi = t.tick);
+      setState(() => _secondi = t.secondi);
     });
     setState(() => _cerca = 0);
     await g.sincronizzaPercorso();
@@ -442,12 +441,12 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     // 15/12/2026 (telefono bollente): la ricerca dell'avversario chiede al server ogni 2 s (prima 1 s in
     // Classica), regola rete.secondi_ricerca
     final intervallo = Duration(seconds: AspettoRemoto.regola<int>('rete.secondi_ricerca', 2).clamp(1, 10));
-    _attesa = Timer.periodic(intervallo, (t) async {
-      if (leggendo || !Ritmo.inPrimoPiano) return; // niente richieste al server in secondo piano
+    _attesa = CicloMultiplayer(intervallo, (t) async {
+      if (leggendo) return;
       leggendo = true;
       final (s, errore) = await account.accOnline('duello-stato', {'codice': d['codice']});
       leggendo = false;
-      if (!mounted || !t.isActive || ricerca != _ricercaId || _cerca == null) return;
+      if (!mounted || !t.attivo || ricerca != _ricercaId || _cerca == null) return;
       final x = s?['duello'];
       _rete(x is Map ? null : errore ?? tr('Duello temporaneamente non disponibile.'));
       if (x is Map && x['iniziato'] == true) {
@@ -514,14 +513,15 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     final trascorsi = _secondi;
     var leggendo = false;
     _attesa?.cancel();
-    _attesa = Timer.periodic(const Duration(seconds: 2), (t) async {
-      if (!mounted || leggendo || !Ritmo.inPrimoPiano) return;
-      if (invitato != null) setState(() => _secondi = trascorsi + 2 * t.tick);
+    _attesa = CicloMultiplayer(const Duration(seconds: 2), (t) async {
+      if (!mounted || leggendo) return;
+      if (invitato != null) setState(() => _secondi = trascorsi + t.secondi);
       leggendo = true;
       final (s, errore) = await g.account.accOnline('duello-stato', {'codice': codice});
       leggendo = false;
-      if (!mounted || !t.isActive || _d?['codice'] != codice || ModalRoute.of(context)?.isActive == false) return;
+      if (!mounted || !t.attivo || _d?['codice'] != codice || ModalRoute.of(context)?.isActive == false) return;
       final stato = s?['duello'];
+      t.risposta(stato is Map);
       _rete(stato is Map ? null : errore ?? tr('Duello temporaneamente non disponibile.'));
       if (stato is Map && stato['annullato'] == true) {
         t.cancel();
@@ -702,6 +702,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     _inArena = true;
     _daRicerca = daRicerca;
     _attesa?.cancel();
+    _orologio?.cancel();
     String? vincitore;
     var risolta = false;
     // Il ritorno è sempre amichevole, anche se proviene da una classificata.
@@ -905,6 +906,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                   else if (_cerca != null) ...[
                     _AttesaDuello(secondi: _secondi, onAnnulla: () {
                       _attesa?.cancel();
+                      _orologio?.cancel();
                       ++_ricercaId;
                       if (_d != null) g.account.accOnline('duello-annulla', {'codice': _d!['codice']});
                       setState(() {
@@ -969,7 +971,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                           Text(tr('Create il duello, giocate lo stesso enigma nello stesso momento e vedete in diretta quanto è vicino l\'altro.'),
                               style: TextStyle(color: kSmorto, height: 1.35)),
                           const SizedBox(height: 12),
-                          _occupato ? const Center(child: CircularProgressIndicator(color: kOro)) : PulsanteOro(tr('Crea un duello'), onTap: _crea),
+                          _occupato ? const Center(child: AttesaCeleste(lato: 36, colore: kOro)) : PulsanteOro(tr('Crea un duello'), onTap: _crea),
                         ],
                       ]),
                     ),
@@ -1021,23 +1023,24 @@ class _BarraDuello extends StatefulWidget {
   State<_BarraDuello> createState() => _BarraDuelloState();
 }
 
-class _BarraDuelloState extends State<_BarraDuello> with WidgetsBindingObserver {
+class _BarraDuelloState extends State<_BarraDuello> {
   String? _erroreRete;
-  Timer? _t;
+  CicloMultiplayer? _t;
   Map<String, dynamic>? _d;
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _d = widget.iniziale;
-    _leggi();
-    _t = Timer.periodic(const Duration(seconds: 2), (_) { if (Ritmo.inPrimoPiano) _leggi(); });
+    _t = CicloMultiplayer(const Duration(seconds: 2), (_) => _leggi(), subito: true);
   }
 
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _t?.isActive == true) _leggi();
-  }
+  // Solo i campi mostrati nella barra. I dati tecnici e gli altri campi
+  // della risposta non devono né ridisegnarla né generare stringhe JSON.
+  static Record _visibili(Map? d) => (
+    d?['io']?['best'], d?['serie']?['io'], d?['serie']?['rivale'],
+    d?['avversario']?['nick'], d?['avversario']?['best'],
+    d?['avversario']?['arreso'], d?['vincitore'],
+  );
 
   bool _legge = false;
   Future<void> _leggi() async {
@@ -1046,6 +1049,7 @@ class _BarraDuelloState extends State<_BarraDuello> with WidgetsBindingObserver 
     try {
       final (j, errore) = await widget.gioco.account.accOnline('duello-stato', {'codice':widget.codice});
       if (!mounted) return;
+      _t?.risposta(j?['duello'] is Map);
       if (j?['duello'] is! Map) {
         final avviso = errore ?? tr('Duello temporaneamente non disponibile.');
         if (_erroreRete != avviso) setState(() => _erroreRete = avviso);
@@ -1053,7 +1057,7 @@ class _BarraDuelloState extends State<_BarraDuello> with WidgetsBindingObserver 
       }
       final d = Map<String,dynamic>.from(j!['duello'] as Map);
       // stessi dati di prima: niente ridisegno (la barra legge ogni 2 s per tutta la partita)
-      if (_erroreRete != null || jsonEncode(d) != jsonEncode(_d)) {
+      if (_erroreRete != null || _visibili(d) != _visibili(_d)) {
         setState(() { _d = d; _erroreRete = null; });
       }
       if ((d['vincitore'] ?? '').toString().isNotEmpty) {
@@ -1064,7 +1068,6 @@ class _BarraDuelloState extends State<_BarraDuello> with WidgetsBindingObserver 
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _t?.cancel();
     super.dispose();
   }
@@ -1209,7 +1212,7 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
                         decoration: _stile(tr('Indizio {i}{testo}', {'i': i + 1, 'testo': i == 0 ? tr(' · il più difficile') : i == 4 ? tr(' · il più facile') : ''})),
                       ),
                     ),
-                  _invio ? const Center(child: CircularProgressIndicator(color: kOro)) : PulsanteOro(tr('Manda all\'admin'), onTap: _manda),
+                  _invio ? const Center(child: AttesaCeleste(lato: 36, colore: kOro)) : PulsanteOro(tr('Manda all\'admin'), onTap: _manda),
                   const SizedBox(height: 8),
                   if (widget.gioco.account.registrato)
                     TextButton.icon(
@@ -1288,7 +1291,7 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
                     ? Center(child: _errore != null ? SingleChildScrollView(child: ErroreCaricamento(_errore!, riprova: _carica))
                         : movimentoRidotto(context)
                             ? Text(tr('Caricamento…'), style: const TextStyle(color: kTesto))
-                            : CircularProgressIndicator(color: kOro, semanticsLabel: tr('Caricamento…')))
+                            : const AttesaCeleste(lato: 36, colore: kOro))
                     : RefreshIndicator(
                         color: kOro,
                         onRefresh: _carica,

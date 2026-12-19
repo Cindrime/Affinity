@@ -43,7 +43,7 @@ class _Copertura extends StatelessWidget {
                           child: Column(mainAxisSize: MainAxisSize.min, children: [
                             if (!errore)
                               const SizedBox(
-                                  width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: kOro)),
+                                  width: 34, height: 34, child: AttesaCeleste(lato: 34, colore: kOro)),
                             if (errore) const Icon(Icons.wifi_off_rounded, color: kOro, size: 38),
                             const SizedBox(height: 18),
                             Text(

@@ -71,6 +71,7 @@ class _SchermataClubState extends State<SchermataClub> {
   String? _chiusuraAppenaVista;
   int _ricerca = 0, _lettura = 0;
   bool _inRicerca = false;
+  ({String? sessione, String testo, bool aperti, bool posti, bool livello})? _ultimaQuery;
   String? _erroreRicerca;
   List<Map<String, dynamic>>? _risultati;
   final _nome = TextEditingController(), _sigla = TextEditingController(), _cerca = TextEditingController();
@@ -100,14 +101,15 @@ class _SchermataClubState extends State<SchermataClub> {
   void _ricorda() {
     final c = _c;
     if (c == null) {
-      g.prefs.remove('affinity-club');
+      if (g.prefs.containsKey('affinity-club')) g.prefs.remove('affinity-club');
       return;
     }
-    g.prefs.setString('affinity-club', jsonEncode({'nome': c['nome'], 'sigla': c['sigla'], 'stemma': c['stemma'], 'acquisti': c['acquisti'] ?? const []}));
+    final dati = jsonEncode({'nome': c['nome'], 'sigla': c['sigla'], 'stemma': c['stemma'], 'acquisti': c['acquisti'] ?? const []});
+    if (g.prefs.get('affinity-club') != dati) g.prefs.setString('affinity-club', dati);
   }
 
   Future<void> _carica() async {
-    if (!g.account.registrato) return;
+    if (!mounted || !g.account.registrato) return;
     final sessione = g.account.token;
     final lettura = ++_lettura;
     final (j, e) = await g.account.acc('club');
@@ -979,16 +981,23 @@ class _SchermataClubState extends State<SchermataClub> {
   }
 
   Future<void> _cercaClub() async {
-    final richiesta = ++_ricerca;
     final sessione = g.account.token;
+    final testo = _cerca.text.trim();
+    final query = (
+      sessione: sessione, testo: testo, aperti: _filtri.contains('aperti'),
+      posti: _filtri.contains('posti'), livello: _filtri.contains('livello'),
+    );
+    if (_inRicerca && _ultimaQuery == query) return;
+    _ultimaQuery = query;
+    final richiesta = ++_ricerca;
     setState(() {
       _erroreRicerca = null;
-      _inRicerca = _cerca.text.trim().isNotEmpty || _filtri.isNotEmpty;
+      _inRicerca = testo.isNotEmpty || _filtri.isNotEmpty;
       _risultati = _inRicerca ? [] : null;
     });
     if (!_inRicerca) return;
     final (j, e) = await g.account.acc('club-cerca',
-        {'testo': _cerca.text.trim(), 'aperti': _filtri.contains('aperti'), 'posti': _filtri.contains('posti'), if (_filtri.contains('livello')) 'livello': 5});
+        {'testo': testo, 'aperti': query.aperti, 'posti': query.posti, if (query.livello) 'livello': 5});
     if (!mounted || richiesta != _ricerca || sessione != g.account.token) return;
     setState(() {
       _inRicerca = false;

@@ -28,7 +28,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
     super.initState();
     _lettere = Posta.tutte(g.prefs);
     _nuove = {for (final x in _lettere) if (!x.letta) x.id};
-    Posta.segnaTutteLette(g.prefs);
+    if (_nuove.isNotEmpty) Posta.segnaTutteLette(g.prefs);
   }
 
   Future<void> _ritiraAccesso(int giorno) async {

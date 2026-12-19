@@ -170,7 +170,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
               const SizedBox(height: 18),
               if (_crea)
                 Column(children: [
-                  CircularProgressIndicator(color: kOro),
+                  AttesaCeleste(lato: 36, colore: kOro),
                   SizedBox(height: 10),
                   Text(tr('Surrexi sta scrivendo il tuo enigma…'), style: TextStyle(color: kSmorto)),
                 ])

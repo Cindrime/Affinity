@@ -329,7 +329,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
             ),
             Expanded(
               child: _carica
-                  ? const Center(child: CircularProgressIndicator(color: kOro))
+                  ? const Center(child: AttesaCeleste(lato: 36, colore: kOro))
                   : _stelle.isEmpty
                       ? ListView(padding: const EdgeInsets.all(16), children: [
                           StatoVuoto.informativo(arte: 'carta_mappa', frase: tr('Catalogo non disponibile.')),

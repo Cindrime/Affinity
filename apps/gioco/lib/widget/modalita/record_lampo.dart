@@ -31,7 +31,7 @@ class _FineLampo extends StatelessWidget {
               builder: (c, snap) {
                 final amici = [for (final x in snap.data?.$1?['amici'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
                 if (snap.connectionState != ConnectionState.done) {
-                  return const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2, color: kOro));
+                  return const SizedBox(height: 24, width: 24, child: AttesaCeleste(lato: 24, colore: kOro));
                 }
                 if (amici.isEmpty) return Text(tr('Quando i tuoi amici giocano a Lampo, qui vedi i loro record.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5));
                 final righe = [...amici, {'nick': 'Tu', 'record': migliore, 'io': true}]

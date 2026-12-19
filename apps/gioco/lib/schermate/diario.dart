@@ -110,7 +110,7 @@ class _SchermataDiarioState extends State<SchermataDiario> {
                   padding: const EdgeInsets.all(30),
                   child: _errore
                       ? ErroreCaricamento(tr('Il diario di Surrexi non è disponibile.'), riprova: _carica)
-                      : const Center(child: CircularProgressIndicator(color: kOro)),
+                      : const Center(child: AttesaCeleste(lato: 36, colore: kOro)),
                 )
               else if (_pagine!.isEmpty) ...[
                 Pannello(opaco: true, raggio: 20, child: Column(children: [

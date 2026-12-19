@@ -102,7 +102,7 @@ class _PannelloConfermaEmailState extends State<PannelloConfermaEmail> {
         const Text('Dopo la registrazione arriva un codice di 6 cifre per email (15 minuti). Chi conferma riceve il premio una volta sola, nella Posta.',
             style: TextStyle(color: kSmorto, fontSize: 13, height: 1.35)),
         if (_errore != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_errore!, style: const TextStyle(color: Color(0xFFFF9B9B)))),
-        if (d == null && _errore == null) const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator(color: kOro))),
+        if (d == null && _errore == null) const Padding(padding: EdgeInsets.all(12), child: Center(child: AttesaCeleste(lato: 36, colore: kOro))),
         if (d != null) ...[
           const SizedBox(height: 10),
           Text('Confermate: ${d['confermati'] ?? 0} su ${d['account'] ?? 0} account con email (Apple e Google contano già come confermati).',

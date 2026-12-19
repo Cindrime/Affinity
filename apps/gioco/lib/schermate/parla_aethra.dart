@@ -32,12 +32,17 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
   @override
   void initState() {
     super.initState();
+    // Il controllo ripristina subito la modalità locale mentre attende la rete.
+    final controllo = widget.gioco.aggiornaServiziSurrexi();
+    final iniziale = serviziSurrexi.value;
     if (aethraDisponibile) _carica();
     widget.gioco.acquistiPlus.addListener(_dopoAcquistoApple);
-    widget.gioco.aggiornaServiziSurrexi().then((_) {
-      if (!mounted) return;
+    controllo.then((_) {
+      final aggiornato = serviziSurrexi.value;
+      if (!mounted || aggiornato == iniziale) return;
       setState(() {});
-      if (aethraDisponibile) _carica();
+      // Lo stato è già in corso se il server conferma la modalità salvata.
+      if (aethraDisponibile && aggiornato.chat != iniziale.chat && !_occupato) _carica();
     });
   }
 
@@ -271,7 +276,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                 Pannello(opaco: true, child: Column(children: [
                   Text(tr('Parla con Surrexi'), textAlign: TextAlign.center, style: serif(27)),
                   const SizedBox(height: 8),
-                  if (_errore == null) const CircularProgressIndicator(color: kOro)
+                  if (_errore == null) const AttesaCeleste(lato: 36, colore: kOro)
                   else ...[
                     Semantics(liveRegion: true, child: Text(testoDellaGuida(_errore!), textAlign: TextAlign.center, style: const TextStyle(color: kTesto))),
                     const SizedBox(height: 14),

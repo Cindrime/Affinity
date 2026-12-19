@@ -43,6 +43,12 @@ class Effetti {
   static bool _musicaAccesa = false, _sbloccoInPrimoPiano = false;
   static AppLifecycleListener? _ciclo;
 
+  /// Nessuna traccia mostra una barra di avanzamento. Il lettore predefinito
+  /// chiederebbe un frame e la posizione nativa a ogni refresh dello schermo,
+  /// anche a scena immobile. Restano disponibili le letture esplicite per
+  /// sincronizzare gli strati e avviare le dissolvenze.
+  static AudioPlayer creaLettore() => AudioPlayer()..positionUpdater = null;
+
   static void carica(SharedPreferences p) {
     _p = p;
     suoni = p.getBool('affinity-suoni') ?? true;
@@ -279,7 +285,7 @@ class Effetti {
       }
       _modoRemoto = false;
       unawaited(_preparaRemota());
-      final calma = _calma ??= AudioPlayer(), calda = _calda ??= AudioPlayer();
+      final calma = _calma ??= creaLettore(), calda = _calda ??= creaLettore();
       try {
         await Future.wait([calma.setReleaseMode(ReleaseMode.loop), calda.setReleaseMode(ReleaseMode.loop)]);
         await Future.wait([
@@ -324,7 +330,15 @@ class Effetti {
   static void _ascoltaManifesto() {
     if (_ascolto) return;
     _ascolto = true;
-    AspettoRemoto.versione.addListener(() => unawaited(_preparaRemota()));
+    Ritmo.alTocco(() {
+      if (!_riposoLungo) return;
+      _riposoLungo = false;
+      _applicaPausa();
+    });
+    AspettoRemoto.versione.addListener(() {
+      _sorvegliaRiposo();
+      unawaited(_preparaRemota());
+    });
   }
 
   static Future<void> _preparaRemota() async {
@@ -341,7 +355,7 @@ class Effetti {
   static AudioPlayer _piatto(int i) {
     final p = _piatti[i];
     if (p != null) return p;
-    final nuovo = _piatti[i] = AudioPlayer();
+    final nuovo = _piatti[i] = creaLettore();
     nuovo.onPlayerComplete.listen((_) {
       // ripiego: se il brano finisce senza dissolvenza (es. durata non letta) parte il prossimo
       if (_modoRemoto && _musicaAccesa && i == _corrente && !_incrocio) unawaited(_passa(_giro));
@@ -361,9 +375,7 @@ class Effetti {
         _musicaAccesa = false;
         return false;
       }
-      _orologio?.cancel();
-      // ogni 2 secondi (prima ogni mezzo secondo, 13/12/2026: meno chiamate al lettore audio = telefono più fresco)
-      _orologio = Timer.periodic(_passoControllo, (_) => unawaited(_controlla(giro)));
+      _programmaControllo(giro);
       return true;
     } catch (_) {
       _modoRemoto = false;
@@ -406,6 +418,7 @@ class Effetti {
       } catch (_) {
         continue;
       }
+      if (giro != _giro || !_musicaAccesa) return false;
       _corrente = nuovo;
       await _dissolvi(giro, nuovo, vecchio, durata);
       return true;
@@ -418,6 +431,12 @@ class Effetti {
     final da = _livelli[esce];
     for (var passo = 1; passo <= passi; passo++) {
       if (giro != _giro || !_musicaAccesa) return;
+      // Se il sistema ci sospende, chiudi subito la dissolvenza. La pausa
+      // iniziale è in coda dietro questo Future e non deve attendere la musica.
+      if (!_visibile || !musica) {
+        _livelli[entra] = 1;
+        break;
+      }
       final t = passo / passi, liscio = t * t * (3 - 2 * t);
       _livelli[entra] = liscio;
       _livelli[esce] = da * (1 - liscio);
@@ -429,31 +448,65 @@ class Effetti {
     try { await _piatti[esce]?.stop(); } catch (_) { /* Il lettore uscente potrebbe essere già fermo. */ }
   }
 
-  /// Ogni 2 secondi: quando mancano 4-6 secondi alla fine del brano parte il prossimo in dissolvenza
-  /// (il margine di un passo fa sì che la dissolvenza di 4 secondi finisca prima che il brano si chiuda).
+  static bool _inAscolto(int giro) =>
+      giro == _giro && _modoRemoto && _musicaAccesa && musica && _visibile;
+
+  // Una lettura dopo l'avvio e una a ridosso della dissolvenza. Se il
+  // lettore non conosce ancora la durata, riprova dopo due secondi.
+  static void _programmaControllo(int giro, [Duration dopo = _passoControllo]) {
+    if (!_inAscolto(giro) || _incrocio) return;
+    _orologio?.cancel();
+    _orologio = Timer(dopo, () => unawaited(_controlla(giro)));
+  }
+
+  @visibleForTesting
+  static Duration attesaCambioBrano(Duration? posizione, Duration? durata) {
+    if (posizione == null || posizione < Duration.zero ||
+        durata == null || durata <= Duration.zero) {
+      return _passoControllo;
+    }
+    final resta = durata - posizione - _dissolvenza - _passoControllo;
+    if (resta <= Duration.zero) return Duration.zero;
+    // Evita risvegli ravvicinati se la posizione del lettore è arrotondata.
+    const minimo = Duration(milliseconds: 200);
+    return resta < minimo ? minimo : resta;
+  }
+
   static Future<void> _controlla(int giro) async {
-    if (giro != _giro || !_modoRemoto || !_musicaAccesa || _incrocio || !_visibile) return;
+    if (!_inAscolto(giro) || _incrocio) return;
+    final p = _piatti[_corrente];
+    if (p == null) return;
     try {
-      final p = _piatti[_corrente];
-      if (p == null) return;
       final pos = await p.getCurrentPosition(), dur = await p.getDuration();
-      if (pos == null || dur == null || dur.inMilliseconds <= 0) return;
-      if (dur - pos <= _dissolvenza + _passoControllo) await _passa(giro);
-    } catch (_) { /* La posizione sarà riletta al prossimo controllo. */ }
+      if (!_inAscolto(giro) || _incrocio || p != _piatti[_corrente]) return;
+      final attesa = attesaCambioBrano(pos, dur);
+      if (attesa == Duration.zero) {
+        await _passa(giro);
+      } else {
+        _programmaControllo(giro, attesa);
+      }
+    } catch (_) {
+      _programmaControllo(giro);
+    }
   }
 
   static Future<void> _passa(int giro) async {
-    if (_incrocio || giro != _giro) return;
+    if (_incrocio || !_inAscolto(giro)) return;
+    _orologio?.cancel();
     _incrocio = true;
     try {
       // a fine Natale (o se il server cambia l'elenco) i brani nuovi entrano al cambio di brano
-      if (!await _suonaProssimo(giro, _dissolvenza) && giro == _giro && _musicaAccesa) {
+      if (!await _suonaProssimo(giro, _dissolvenza) && _inAscolto(giro)) {
         final p = _piatti[_corrente];
-        if (p != null) { await p.seek(Duration.zero); await p.resume(); }
+        if (p != null) {
+          await p.seek(Duration.zero);
+          if (_inAscolto(giro)) await p.resume();
+        }
       }
     } catch (_) {
     } finally {
       _incrocio = false;
+      _programmaControllo(_giro);
     }
   }
 
@@ -469,44 +522,53 @@ class Effetti {
   }
 
   static void _applicaPausa() {
+    _orologio?.cancel();
+    _guardiaRiposo?.cancel();
     _operazioneMusica = _operazioneMusica.then((_) async {
       if (!_musicaAccesa) return;
-      try {
-        if (_visibile && musica) {
-          _mix = _obiettivo;
-          await _volumi();
-        }
-        final players = _modoRemoto
-            ? [for (var i = 0; i < 2; i++) if (_livelli[i] > 0 && _piatti[i] != null) _piatti[i]!]
-            // lo strato «caldo» a volume zero resta fermo: un lettore in meno che decodifica
-            : [_calma!, if (!_caldaSospesa) _calda!];
-        for (final player in players) {
-          if (_visibile && musica) {
+      final riprendi = _visibile && musica;
+      if (riprendi) {
+        _mix = _obiettivo;
+        try { await _volumi(); } catch (_) { /* Si riprova al prossimo cambio. */ }
+      }
+      final players = _modoRemoto
+          ? [
+              for (var i = 0; i < 2; i++)
+                if (_piatti[i] != null && (_livelli[i] > 0 || !riprendi))
+                  _piatti[i]!,
+            ]
+          // Lo strato caldo a volume zero resta fermo.
+          : [_calma!, if (!_caldaSospesa) _calda!];
+      for (final player in players) {
+        // Un secondo cambio di visibilità è già in coda.
+        if (riprendi != (_visibile && musica)) break;
+        try {
+          if (riprendi) {
             if (player.state != PlayerState.playing) await player.resume();
           } else {
             await player.pause();
           }
-        }
-      } catch (_) { /* I lettori potrebbero essere già sospesi dal sistema. */ }
+        } catch (_) { /* Un piatto vuoto non deve impedire la pausa dell'altro. */ }
+      }
+      _sorvegliaRiposo();
+      _programmaControllo(_giro);
     });
   }
 
-  /// Controlla ogni 15 s se il giocatore non tocca da troppo tempo (regola musica.pausa_riposo_secondi).
+  // L'unico risveglio coincide con il riposo previsto. Se nel frattempo
+  // qualcuno ha toccato lo schermo, si attende soltanto il tempo residuo.
   static void _sorvegliaRiposo() {
-    if (_guardiaRiposo != null) return;
-    Ritmo.alTocco(() {
-      if (!_riposoLungo) return;
-      _riposoLungo = false;
+    _guardiaRiposo?.cancel();
+    if (!_visibile || !_musicaAccesa || !musica) return;
+    final soglia = AspettoRemoto.regola<int>('musica.pausa_riposo_secondi', 180);
+    if (soglia <= 0) return;
+    final resta = Duration(seconds: soglia) - Ritmo.senzaTocchi;
+    if (resta > Duration.zero) {
+      _guardiaRiposo = Timer(resta, _sorvegliaRiposo);
+    } else {
+      _riposoLungo = true;
       _applicaPausa();
-    });
-    _guardiaRiposo = Timer.periodic(const Duration(seconds: 15), (_) {
-      final soglia = AspettoRemoto.regola<int>('musica.pausa_riposo_secondi', 180);
-      if (soglia <= 0 || _riposoLungo || !_musicaAccesa) return;
-      if (Ritmo.senzaTocchi.inSeconds >= soglia) {
-        _riposoLungo = true;
-        _applicaPausa();
-      }
-    });
+    }
   }
 
   static Future<void> fermaMusica({bool sfuma = false}) {
@@ -515,11 +577,12 @@ class Effetti {
     _rientro?.cancel();
     _orologio?.cancel();
     _orologio = null;
+    _guardiaRiposo?.cancel();
     return _operazioneMusica = _operazioneMusica.then((_) async {
       if (sfuma && _musicaAccesa) {
         // un secondo di dissolvenza prima di cambiare musica, niente stacchi
         final remoto = _modoRemoto, prima = [..._livelli], mix = _mix;
-        for (var passo = 1; passo <= 10; passo++) {
+        for (var passo = 1; passo <= 10 && _visibile && musica; passo++) {
           final k = 1 - passo / 10;
           try {
             if (remoto) {
@@ -622,7 +685,7 @@ class _Voce {
     return _coda = _coda.then((_) async {
       if (id != _richiesta) return;
       try {
-        final p = _player ??= AudioPlayer();
+        final p = _player ??= Effetti.creaLettore();
         if (_file == null) await p.setReleaseMode(ReleaseMode.stop);
         if (p.state == PlayerState.playing) await p.stop();
         if (_file != file) {

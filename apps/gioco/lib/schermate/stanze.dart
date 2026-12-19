@@ -93,6 +93,86 @@ Map<Object?, int> _posizioniPrecedenti(List<Map<String, dynamic>> giocatori, Lis
   return {for (final (posto, i) in indici.indexed) giocatori[i]['nick']: posto + 1};
 }
 
+/// Un solo timer per lettura. In pausa lo eliminiamo del tutto, al ritorno
+/// verifichiamo subito lo stato e ripartiamo con un intervallo intero.
+class CicloMultiplayer with WidgetsBindingObserver {
+  final Duration intervallo;
+  final void Function(CicloMultiplayer) aggiorna;
+  final _tempo = Stopwatch()..start();
+  Timer? _timer;
+  bool _chiuso = false;
+  int _trascorsi = 0, _errori = 0;
+
+  CicloMultiplayer(this.intervallo, this.aggiorna, {bool subito = false}) {
+    WidgetsBinding.instance.addObserver(this);
+    final stato = WidgetsBinding.instance.lifecycleState;
+    if (stato == null || stato == AppLifecycleState.resumed) {
+      _avvia();
+      if (subito) aggiorna(this);
+    }
+  }
+
+  bool get attivo => !_chiuso;
+  int get secondi => math.max(_trascorsi, _tempo.elapsed.inSeconds);
+
+  void _avvia() {
+    final prima = secondi;
+    final passo = intervallo * (_errori >= 2 ? 2 : 1);
+    _timer = Timer.periodic(passo, (t) {
+      _trascorsi = prima + passo.inSeconds * t.tick;
+      aggiorna(this);
+    });
+  }
+
+  // Dopo due errori consecutivi dimezziamo le richieste. Una risposta
+  // valida ripristina la frequenza originale, anche durante lo stesso round.
+  void risposta(bool valida) {
+    final lento = _errori >= 2;
+    _errori = valida ? 0 : _errori + 1;
+    if (_timer != null && lento != (_errori >= 2)) {
+      _timer!.cancel();
+      _avvia();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (_chiuso) return;
+    if (state != AppLifecycleState.resumed) {
+      _timer?.cancel();
+      _timer = null;
+    } else if (_timer == null) {
+      _errori = 0;
+      _avvia();
+      aggiorna(this);
+    }
+  }
+
+  void cancel() {
+    if (_chiuso) return;
+    _chiuso = true;
+    WidgetsBinding.instance.removeObserver(this);
+    _timer?.cancel();
+    _timer = null;
+    _tempo.stop();
+  }
+}
+
+// Confronto strutturale, senza serializzare due volte le risposte JSON.
+bool _uguali(Object? a, Object? b) {
+  if (a == b) return true;
+  if (a is List && b is List && a.length == b.length) {
+    for (var i = 0; i < a.length; i++) {
+      if (!_uguali(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  if (a is Map && b is Map && a.length == b.length) {
+    return a.keys.every((k) => b.containsKey(k) && _uguali(a[k], b[k]));
+  }
+  return false;
+}
+
 /// Idee 6 e 7: stanze online. «2 contro 2» (4 giocatori, 3 enigmi, un punto per enigma vinto)
 /// e «Battaglia» (da 3 a 10, 5 enigmi, punti per posizione). 2 minuti a enigma, tutti nello stesso momento.
 class SchermataStanze extends StatefulWidget {
@@ -107,11 +187,11 @@ class SchermataStanze extends StatefulWidget {
   State<SchermataStanze> createState() => _SchermataStanzeState();
 }
 
-class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingObserver {
+class _SchermataStanzeState extends State<SchermataStanze> {
   final _codice = TextEditingController();
   Map<String, dynamic>? _s;
   String? _errore;
-  Timer? _t;
+  CicloMultiplayer? _t;
   bool _inPartita = false, _conCodice = false;
   bool _occupato = false, _leggo = false;
   int _roundGiocato = -1;
@@ -127,7 +207,6 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _s = widget.prova;
     if (widget.prova == null && widget.codiceIniziale != null) {
       _codice.text = widget.codiceIniziale!;
@@ -139,7 +218,6 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _t?.cancel();
     _diretta.dispose();
     _codice.dispose();
@@ -148,15 +226,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
     super.dispose();
   }
 
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _t?.isActive == true) {
-      _aggiorna();
-    }
-  }
-
   Future<void> _aggiorna() async {
-    if (_leggo || _occupato || !mounted || _s?['finito'] == true) return;
+    if (_leggo || _occupato || !Ritmo.inPrimoPiano || !mounted || _s?['finito'] == true) return;
     _leggo = true;
     try {
       await _chiama('stanza-stato');
@@ -177,13 +248,16 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
 
   void _segui() {
     _t?.cancel();
-    _t = Timer.periodic(const Duration(seconds: 2), (_) { if (Ritmo.inPrimoPiano) _aggiorna(); });
+    if (_s?['finito'] != true) {
+      _t = CicloMultiplayer(const Duration(seconds: 2), (_) => _aggiorna());
+    }
   }
 
   Future<void> _chiama(String rotta, [Map<String, dynamic>? extra]) async {
     final richiesta = ++_richiesta;
     final (j, e) = await g.account.accOnline(rotta, {if (_s != null) 'codice': _s!['codice'], ...?extra});
     if (!mounted || richiesta <= _applicata || _s?['finito'] == true) return;
+    if (rotta == 'stanza-stato') _t?.risposta(e == null && j?['stanza'] is Map);
     if (e != null || j?['stanza'] is! Map) {
       final avviso = e ?? tr('Errore del server.');
       _applicata = richiesta;
@@ -196,12 +270,24 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
     final nuova = Map<String, dynamic>.from(j!['stanza'] as Map);
     if ((nuova['round'] as num) < (_s?['round'] as num? ?? -1)) return;
     _applicata = richiesta;
-    setState(() {
-      _errore = null;
-      _s = nuova;
-    });
-    if (_s!['finito'] == true) _t?.cancel();
-    _diretta.value = nuova;
+    final cambiata = !_inPartita && (_errore != null || _finaleDaConfermare != null || !_uguali(_s, nuova));
+    _errore = null;
+    _s = nuova;
+    if (nuova['finito'] == true) _t?.cancel();
+    // In partita la classifica è coperta. La barra mostra il conto alla
+    // rovescia solo negli ultimi 10 s e deve sempre segnalare la fine.
+    if (cambiata) setState(() {});
+    final barra = _diretta.value;
+    int? conto(Map? stato) {
+      final secondi = (stato?['resta'] as num?)?.toInt();
+      return secondi != null && secondi > 0 && secondi <= 10 ? secondi : null;
+    }
+    if (barra == null || barra['avvisoRete'] != null ||
+        barra['finito'] != nuova['finito'] || barra['round'] != nuova['round'] ||
+        conto(barra) != conto(nuova) ||
+        !_uguali(barra['giocatori'], nuova['giocatori'])) {
+      _diretta.value = nuova;
+    }
     if (nuova['finito'] == true || nuova['round'] != _roundGiocato) {
       _fineRound?.value = true;
     }
@@ -329,8 +415,9 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
     ));
     _fineRound = null;
     fineRound.dispose();
-    _inPartita = false;
-    if (mounted && _s?['finito'] != true) _aggiorna();
+    if (!mounted) return;
+    setState(() => _inPartita = false);
+    if (_s?['finito'] != true) _aggiorna();
   }
 
   Widget _inizio() => ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [

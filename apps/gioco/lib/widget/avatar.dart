@@ -199,10 +199,23 @@ class _AvatarCorniceState extends State<AvatarCornice> {
     return n >= 1 && n <= personaggiVivi.length ? personaggiVivi[n - 1] : null;
   }
 
+  // Poche taglie condivise tra classifiche, negozio e schede profilo.
+  // Conserva l'originale per i dettagli grandi e per gli asset esterni.
+  int? _pixel(String asset, double lato) {
+    if (!asset.startsWith('assets/grafica/avatar/') &&
+        !asset.startsWith('assets/grafica/cornici/')) return null;
+    final richiesti = lato * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 3);
+    for (final taglia in const [96, 160, 224, 288]) {
+      if (richiesti <= taglia) return taglia;
+    }
+    return null;
+  }
+
   Widget _ritratto(double lato) {
     final v = _vivo;
     if (v != null) return RitrattoVivo(id: v, cerchio: lato);
-    return Image.asset(Ritratto.per(widget.ritratto).immagine, fit: BoxFit.cover);
+    final asset = Ritratto.per(widget.ritratto).immagine;
+    return Image.asset(asset, fit: BoxFit.cover, cacheWidth: _pixel(asset, lato));
   }
   // Le cornici ferme non devono registrarsi al ritmo di ogni fotogramma.
   bool _muove(BuildContext context, Cornice c) =>
@@ -236,7 +249,8 @@ class _AvatarCorniceState extends State<AvatarCornice> {
           OverflowBox(
             maxWidth: d * 1.14,
             maxHeight: d * 1.14,
-            child: Image.asset(c.immagine!, width: d * 1.14, height: d * 1.14, fit: BoxFit.contain),
+            child: Image.asset(c.immagine!, width: d * 1.14, height: d * 1.14,
+                cacheWidth: _pixel(c.immagine!, d * 1.14), fit: BoxFit.contain),
           ),
         ]),
       );

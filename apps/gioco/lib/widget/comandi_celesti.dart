@@ -115,24 +115,14 @@ class _IncisoreComando extends CustomPainter {
 class AttesaCeleste extends StatefulWidget {
   final double lato;
   final Color colore;
-  const AttesaCeleste({super.key, this.lato = 24, this.colore = kOroChiaro});
+  final String? etichetta;
+  const AttesaCeleste({super.key, this.lato = 24, this.colore = kOroChiaro, this.etichetta});
   @override
   State<AttesaCeleste> createState() => _AttesaCelesteState();
 }
 
-class _AttesaCelesteState extends State<AttesaCeleste>
-    with SingleTickerProviderStateMixin {
-  late final _giro = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1700));
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (movimentoRidotto(context)) {
-      _giro.reset();
-    } else if (!_giro.isAnimating) {
-      _giro.repeat();
-    }
-  }
+class _AttesaCelesteState extends State<AttesaCeleste> {
+  late final _giro = CicloRitmo(1.7);
 
   @override
   void dispose() {
@@ -142,9 +132,10 @@ class _AttesaCelesteState extends State<AttesaCeleste>
 
   @override
   Widget build(BuildContext context) => Semantics(
-      label: tr('Caricamento…'),
+      label: widget.etichetta ?? tr('Caricamento…'),
       child: RotationTransition(
-          turns: _giro,
+          turns: movimentoRidotto(context) || !TickerMode.valuesOf(context).enabled
+              ? kAlwaysDismissedAnimation : _giro,
           child: SegnoComando(SegnoCeleste.attesa,
               lato: widget.lato, colore: widget.colore)));
 }
