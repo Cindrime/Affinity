@@ -1,3 +1,4 @@
+import '../widget/scena_destinazione.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -65,11 +66,11 @@ class AggiornaApp extends StatelessWidget {
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 460),
-              child: Pannello(
-                  padding: const EdgeInsets.all(24),
+              child: ScenaDestinazione(
+                  arte: kImgArte('orizzonte'),
+                  altezzaArte: MediaQuery.sizeOf(context).height < 650 ? 78 : 130,
+                  simbolo: const Icon(Icons.system_update_alt, color: kOroChiaro, size: 32),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.system_update_alt, size: 54, color: kOroChiaro),
-                    const SizedBox(height: 24),
                     FilledButton(
                         style: FilledButton.styleFrom(
                           minimumSize: const Size(0, 48),

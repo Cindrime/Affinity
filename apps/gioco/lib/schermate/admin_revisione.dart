@@ -369,7 +369,7 @@ class _UnaAllaVoltaState extends State<_UnaAllaVolta> {
     final totale = widget.enigmi.length, fatti = totale - _coda.length;
     return Scaffold(
       backgroundColor: kInchiostro,
-      appBar: AppBar(
+      appBar: AppBar(flexibleSpace: const FasciaStudio('neurale'),
         backgroundColor: kInchiostro,
         foregroundColor: kOroChiaro,
         title: Text(e == null ? 'Finito' : 'Enigma ${fatti + 1} di $totale', style: serif(19)),

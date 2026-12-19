@@ -166,12 +166,15 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
           child: SafeArea(
             child: Center(child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 660),
-              child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
+              child: Column(children: [
+                Padding(padding: const EdgeInsets.fromLTRB(14, 4, 14, 6), child:
               TestataScena(arte: 'osservatorio', child: Row(children: [
                 IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                 Expanded(child: Semantics(header: true, child: Text(tr('Impostazioni'), style: serif(24)))),
-              ])),
-              const SizedBox(height: 6),
+              ]))),
+                Expanded(child: ListView(
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 24), children: [
               _lingua(),
               const SizedBox(height: 14),
               _titoloPreferenza(tr('Account'), Icons.person_outline_rounded),
@@ -194,8 +197,6 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 _titoloPreferenza(tr('Qualità grafica'), Icons.auto_awesome_outlined),
                 const SizedBox(height: 6),
-                Text(tr('Standard (consigliata): animazioni leggere a 30 fotogrammi al secondo. Eco: niente effetti animati, il telefono resta più fresco e la batteria dura di più (si accende da sola col Risparmio energetico o col telefono caldo). Ultra e Cinematic: 60 fotogrammi e più particelle, scaldano di più. Rispetta Riduci movimento del dispositivo.'), style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
-                const SizedBox(height: 8),
                 ValueListenableBuilder<QualitaVfx>(
                   valueListenable: GraficaVfx.scelta,
                   // griglia fissa 2×2 con tasti della stessa misura: con le «chip» la spunta allargava il tasto
@@ -226,6 +227,8 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                     ]);
                   },
                 ),
+                const SizedBox(height: 10),
+                Text(tr('Standard (consigliata): animazioni leggere a 30 fotogrammi al secondo. Eco: niente effetti animati, il telefono resta più fresco e la batteria dura di più (si accende da sola col Risparmio energetico o col telefono caldo). Ultra e Cinematic: 60 fotogrammi e più particelle, scaldano di più. Rispetta Riduci movimento del dispositivo.'), style: TextStyle(color: kTesto, fontSize: 13.5, height: 1.35)),
                 ValueListenableBuilder<String?>(
                   valueListenable: GraficaVfx.protezione,
                   builder: (context, motivo, _) => motivo == null ? const SizedBox.shrink() : Padding(
@@ -291,7 +294,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                     Expanded(child: Text(tr('Modalità notte'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600, fontSize: 16))),
                   ]),
                   Padding(
-                    padding: EdgeInsets.only(left: 38, top: 2, bottom: 8),
+                    padding: EdgeInsets.only(left: _spazioRidotto ? 0 : 38, top: 2, bottom: 8),
                     child: Text(tr('Colori più caldi e meno luce blu, per giocare a letto'), style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                   ),
                   Padding(
@@ -411,7 +414,8 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   ),
                 ]),
               ),
-            ]))),
+            ])),
+          ]))),
           ),
         ),
       );
@@ -497,6 +501,8 @@ Widget _titoloPreferenza(String testo, IconData icona) => Semantics(
   child: Row(children: [
     IconaAffinity(icona, lato: 28),
     const SizedBox(width: 8),
-    Expanded(child: Text(testo, style: serif(18))),
+    Expanded(child: Text(testo, style: serif(20))),
+    const SizedBox(width: 12),
+    const SizedBox(width: 30, child: Divider(color: kBordoOro)),
   ]),
 );

@@ -1,3 +1,4 @@
+import '../widget/filo_di_luce.dart';
 import 'package:flutter/material.dart';
 import '../widget/nascita_orbe.dart';
 import '../widget/movimento.dart';
@@ -123,7 +124,15 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
               stile: TextStyle(color: kTesto, fontSize: gioca ? 15 : 17, height: 1.36))),
     );
     final contenuto = !gioca
-        ? Column(children: [guida, battuta])
+        ? Column(children: [
+            DecoratedBox(
+              decoration: const BoxDecoration(gradient: RadialGradient(
+                colors: [Color(0x65399CD7), Color(0x25424FC1), Color(0x00424FC1)],
+              )),
+              child: SizedBox(width: double.infinity, child: Center(child: guida)),
+            ),
+            battuta,
+          ])
         : compatto
             ? battuta
             : Row(
@@ -224,18 +233,8 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-                child: Row(children: [
-                  for (var i = 0; i < 6; i++)
-                    Expanded(
-                        child: AnimatedContainer(
-                      duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 200),
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      height: 3,
-                      decoration: BoxDecoration(
-                          color: i <= _passo ? kOro : const Color(0xFF514969), borderRadius: BorderRadius.circular(2)),
-                    )),
-                ]),
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 2),
+                child: FiloDiLuce(passo: _passo),
               ),
               Expanded(
                   child: CustomScrollView(key: ValueKey(_passo), slivers: [

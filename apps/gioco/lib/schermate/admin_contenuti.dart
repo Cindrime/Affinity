@@ -1,3 +1,4 @@
+import '../widget/fascia_studio.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -250,7 +251,7 @@ class _EditorAvvisoState extends State<_EditorAvviso> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.id == null ? 'Nuovo avviso' : 'Modifica avviso'), actions: [
+        appBar: AppBar(flexibleSpace: const FasciaStudio('atlante'),title: Text(widget.id == null ? 'Nuovo avviso' : 'Modifica avviso'), actions: [
           if (widget.id != null)
             IconButton(
               tooltip: 'Elimina',
@@ -260,7 +261,7 @@ class _EditorAvvisoState extends State<_EditorAvviso> {
               },
             ),
         ]),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
+        body: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.all(16), children: [
           // anteprima com'è nella Home
           Pannello(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(padding: const EdgeInsets.only(right: 12), child: Icon(ContenutiServer.icona(_icona), color: kOroChiaro, size: 26)),
@@ -398,7 +399,7 @@ class _EditorPaginaState extends State<_EditorPagina> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.id == null ? 'Nuova pagina' : 'Modifica pagina'), actions: [
+        appBar: AppBar(flexibleSpace: const FasciaStudio('atlante'),title: Text(widget.id == null ? 'Nuova pagina' : 'Modifica pagina'), actions: [
           if (widget.id != null)
             IconButton(
               tooltip: 'Elimina',
@@ -408,7 +409,7 @@ class _EditorPaginaState extends State<_EditorPagina> {
               },
             ),
         ]),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
+        body: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.all(16), children: [
           CampoLingue(gioco: widget.gioco, etichetta: 'Titolo della pagina', campo: 'titolo', valori: _titolo, max: 60),
           const SizedBox(height: 8),
           for (var i = 0; i < _blocchi.length; i++) _editor(i),

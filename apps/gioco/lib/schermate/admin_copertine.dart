@@ -1,3 +1,4 @@
+import '../widget/fascia_studio.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -269,7 +270,7 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: kInchiostro,
-        appBar: AppBar(
+        appBar: AppBar(flexibleSpace: const FasciaStudio('carta_detective'),
           backgroundColor: const Color(0xFF120D22),
           title: Text('Copertine dei casi', style: serif(21)),
           iconTheme: const IconThemeData(color: kOroChiaro),

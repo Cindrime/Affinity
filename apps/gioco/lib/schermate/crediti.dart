@@ -1,3 +1,4 @@
+import '../widget/scena_destinazione.dart';
 import 'package:flutter/material.dart';
 import '../tema.dart';
 import '../versione.dart';
@@ -33,19 +34,31 @@ class SchermataCrediti extends StatelessWidget {
             Expanded(child: Semantics(header: true, child: Text(tr('Crediti e licenze'), style: serif(21)))),
           ]),
           Expanded(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 680), child: ListView(padding: const EdgeInsets.all(16), children: [
-          Text(firmaAllusive, style: serif(24)),
+          ScenaDestinazione(arte: kImgArte('atlante'), altezzaArte: 104,
+            child: Column(children: [
+          Text(firmaAllusive, style: serif(24), textAlign: TextAlign.center),
           const SizedBox(height: 8),
           Text(tr("Gli autori e le licenze dei dati, dei modelli, delle immagini e della musica usati nel gioco."),
-              style: TextStyle(color: kSmorto, height: 1.4)),
+              textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
+          ])),
           const SizedBox(height: 12),
-          for (final (titolo, testo) in voci)
+          for (final (i, (titolo, testo)) in voci.indexed)
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
               child: Pannello(
+                opaco: true,
                 padding: const EdgeInsets.all(14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    const Icon(Icons.auto_awesome_rounded, color: kOro, size: 15),
+                    Icon(switch (i) {
+                      0 || 1 => Icons.music_note_rounded,
+                      2 => Icons.text_fields_rounded,
+                      3 || 4 || 5 => Icons.menu_book_rounded,
+                      6 => Icons.public_rounded,
+                      7 => Icons.record_voice_over_rounded,
+                      8 || 9 => Icons.palette_outlined,
+                      _ => Icons.code_rounded,
+                    }, color: kOro, size: 20),
                     const SizedBox(width: 7),
                     Expanded(child: Semantics(header: true, child: Text(titolo, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800)))),
                   ]),

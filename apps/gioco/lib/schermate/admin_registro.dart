@@ -63,15 +63,16 @@ class _RegistroAzioniState extends State<_RegistroAzioni> {
           return [
             if (intestazione)
               Padding(padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
-                  child: Text(_titoloGiorno(t), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800))),
+                  child: Semantics(header: true, child: Text(_titoloGiorno(t), style: serif(19, color: kOroChiaro)))),
             ListTile(
               dense: true,
+              visualDensity: VisualDensity.standard,
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
               leading: Icon(grave ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded,
                   color: grave ? kArancio : const Color(0xFF8FE5BE), size: 20),
               title: Text(testo, style: const TextStyle(color: kTesto)),
               subtitle: Text('${chi.isEmpty ? 'sistema' : '@$chi'} · ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
-                  style: const TextStyle(color: kSmorto, fontSize: 12)),
+                  style: const TextStyle(color: kSmorto, fontSize: 13)),
             ),
           ];
         }(),
@@ -80,8 +81,8 @@ class _RegistroAzioniState extends State<_RegistroAzioni> {
   }
 
   static String _titoloGiorno(DateTime t) {
-    final ora = DateTime.now(), oggi = DateTime(ora.year, ora.month, ora.day);
-    final d = oggi.difference(DateTime(t.year, t.month, t.day)).inDays;
+    final ora = DateTime.now(), oggi = DateTime.utc(ora.year, ora.month, ora.day);
+    final d = oggi.difference(DateTime.utc(t.year, t.month, t.day)).inDays;
     if (d == 0) return 'Oggi';
     if (d == 1) return 'Ieri';
     const mesi = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];

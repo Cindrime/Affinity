@@ -1,3 +1,4 @@
+import '../widget/fascia_studio.dart';
 import '../servizi/lingua.dart' show tr;
 import '../widget/scritta_stile.dart';
 import 'dart:async';
@@ -352,8 +353,8 @@ class _EditorImmagineState extends State<EditorImmagine> {
     final attuale = AspettoRemoto.immagine(widget.percorso);
     return Scaffold(
       backgroundColor: kInchiostro,
-      appBar: AppBar(backgroundColor: kInchiostro, title: Text(_nomeBello(widget.percorso), style: serif(21))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
+      appBar: AppBar(flexibleSpace: const FasciaStudio('carte'),backgroundColor: kInchiostro, title: Text(_nomeBello(widget.percorso), style: serif(21))),
+      body: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
         Text(widget.percorso, style: const TextStyle(color: kSmorto, fontSize: 11)),
         const SizedBox(height: 12),
         _riquadro('Originale', _originale),
@@ -545,8 +546,8 @@ class _EditorScrittaState extends State<EditorScritta> {
     final cambiata = AspettoRemoto.voceScritta(v.chiave);
     return Scaffold(
       backgroundColor: kInchiostro,
-      appBar: AppBar(backgroundColor: kInchiostro, title: Text('Scritta', style: serif(21))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
+      appBar: AppBar(flexibleSpace: const FasciaStudio('carte'),backgroundColor: kInchiostro, title: Text('Scritta', style: serif(21))),
+      body: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
         Text(v.dove, style: const TextStyle(color: kSmorto)),
         const SizedBox(height: 10),
         Text('Originale: ${v.originale}', style: const TextStyle(color: kTesto)),

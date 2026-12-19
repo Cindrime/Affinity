@@ -1,3 +1,4 @@
+import '../widget/fascia_studio.dart';
 import '../servizi/lingua.dart' show tr;
 import 'progetto_avventura.dart';
 import 'admin_aspetto.dart';
@@ -463,22 +464,37 @@ class _SchermataAdminState extends State<SchermataAdmin> {
   @override
   Widget build(BuildContext context) {
     final indice = widget.schedaIniziale.clamp(0, _nomi.length - 1);
+    final (arte, simbolo) = switch (widget.dettaglio ? indice : -1) {
+      0 || 1 || 3 || 9 => ('atlante', Icons.auto_stories_outlined),
+      2 || 17 => ('lanterne', Icons.forum_outlined),
+      4 || 5 || 16 => ('osservatorio', Icons.insights_rounded),
+      7 => ('passaporto', Icons.people_alt_outlined),
+      8 => ('avventura', Icons.explore_outlined),
+      11 => ('carta_detective', Icons.manage_search_rounded),
+      12 => ('arena', Icons.shield_outlined),
+      13 => ('emporio', Icons.palette_outlined),
+      14 => ('carte', Icons.history_rounded),
+      15 => ('cittadella', Icons.backup_outlined),
+      18 => ('neurale', Icons.tune_rounded),
+      _ => ('neurale', Icons.admin_panel_settings_rounded),
+    };
     return Scaffold(
       backgroundColor: kInchiostro,
       body: Cosmo(scena: 'neurale', child: SafeArea(child: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 3, 16, 6),
-          child: TestataScena(arte: 'neurale', child: Row(children: [
+          child: TestataScena(arte: arte, child: Row(children: [
             IconButton(tooltip: 'Indietro', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
-            const Icon(Icons.admin_panel_settings_rounded, color: kOro, size: 22),
+            if (MediaQuery.sizeOf(context).width > 345) Icon(simbolo, color: kOro, size: 22),
             const SizedBox(width: 8),
-            Expanded(child: Text(widget.dettaglio ? _nomi[indice] : 'Centro di controllo', style: serif(21, color: kOroTitolo))),
+            Expanded(child: Semantics(header: true, child: Text(widget.dettaglio ? _nomi[indice] : 'Centro di controllo', style: serif(21, color: kOroTitolo)))),
             if (!widget.dettaglio)
               const Padding(padding: EdgeInsets.only(right: 4), child: Text('ADMIN', style: TextStyle(color: kCiano, letterSpacing: 1.5, fontSize: Scala.minima, fontWeight: FontWeight.w900))),
           ])),
         ),
         if (widget.dettaglio)
-          Expanded(child: _pagine[indice])
+          Expanded(child: ScrollConfiguration(behavior: ScrollConfiguration.of(context).copyWith(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag), child: _pagine[indice]))
         else
           Expanded(child: ListView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

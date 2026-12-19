@@ -1,3 +1,4 @@
+import '../widget/scena_destinazione.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../servizi/indirizzo_server.dart';
@@ -66,14 +67,14 @@ class _ManutenzioneState extends State<Manutenzione> {
                 padding: const EdgeInsets.all(24),
                 child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 460),
-                    child: Pannello(
-                        padding: const EdgeInsets.all(24),
-                        child: Semantics(
+                    child: ScenaDestinazione(
+                  arte: kImgArte('osservatorio'),
+                  altezzaArte: MediaQuery.sizeOf(context).height < 650 ? 78 : 130,
+                  simbolo: const Icon(Icons.schedule_rounded, color: kOroChiaro, size: 32),
+                  child: Semantics(
                             liveRegion: true,
                             child: Column(mainAxisSize: MainAxisSize.min, children: [
                               if (m != null) ...[
-                                const Icon(Icons.schedule_rounded, color: kOroChiaro, size: 42),
-                                const SizedBox(height: 12),
                                 Text(m.testo, style: serif(22), textAlign: TextAlign.center),
                                 const SizedBox(height: 16),
                                 Text(
