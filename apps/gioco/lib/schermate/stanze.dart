@@ -31,6 +31,51 @@ String _puntiSquadra(Map riga, Map esito) {
   return "${circa ? '≈ ' : ''}${riga['valore']} pt";
 }
 
+/// La tessera conserva anche i codici con zeri iniziali.
+class CodiceInvito extends StatelessWidget {
+  final String codice;
+  final String? testo;
+  final double dimensione;
+  const CodiceInvito(this.codice, {super.key, this.testo, this.dimensione = 32});
+
+  Future<void> _copia(BuildContext context) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: codice));
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(tr('Codice copiato')), duration: const Duration(seconds: 2)));
+    } catch (_) {
+      if (!context.mounted) return;
+      // Anche se il browser blocca gli appunti si può selezionare il codice.
+      await showDialog<void>(context: context, builder: (c) => AlertDialog(
+        title: Text(tr('Copia il codice')),
+        content: SelectableText(codice, style: serif(24, color: kOroChiaro)),
+        actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Chiudi')))],
+      ));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Tooltip(message: tr('Copia il codice'), child: OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 52),
+        backgroundColor: const Color(0xFF151932),
+        side: BorderSide(color: kOro.withValues(alpha: .55)),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6)),
+      onPressed: () => _copia(context),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(child: Text(testo ?? codice, textAlign: TextAlign.center,
+          style: serif(dimensione, color: kOroChiaro, spacing: .08))),
+        const SizedBox(width: 12),
+        const Icon(Icons.copy_rounded, size: 19, color: kCiano),
+      ]),
+    )),
+  );
+}
+
 /// La classifica rispetta l'ordine del server a parità di punti. Per
 /// confrontarla con la precedente basta togliere l'ultimo accredito.
 /// Non si stimano piazzamenti durante il primo turno o in caso di ritiro.
@@ -429,10 +474,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
         child: Column(children: [
           Text(due ? tr('2 contro 2') : tr('Battaglia'), style: serif(22)),
           const SizedBox(height: 4),
-          GestureDetector(
-            onTap: () => Clipboard.setData(ClipboardData(text: '${s['codice']}')),
-            child: Text(tr('Codice {codice}', {'codice': s['codice']}), style: serif(30, color: kOro, spacing: .3)),
-          ),
+          CodiceInvito('${s['codice']}', testo: tr('Codice {codice}', {'codice': s['codice']}), dimensione: 25),
           Text(
               round < 0
                   ? tr('Dai il codice agli altri. {testo}', {'testo': due ? tr('Servono 4 giocatori.') : tr('Da 3 a 10 giocatori.')})
@@ -571,7 +613,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
               // 16/12/2026: anche gli ospiti (senza account) giocano nelle stanze col codice, come nel duello online;
               // le stanze del club restano agli account. Interruttore admin «Duello online senza account».
               if (!g.account.registrato && widget.prova == null && (widget.perClub || g.account.ospitiSpenti))
-                Expanded(child: InvitoAccount(g, tr('Accedi per creare una stanza o entrare con un codice.')))
+                Expanded(child: InvitoAccount(g, tr('Accedi per creare una stanza o entrare con un codice.'), arte: 'arena'))
               else
                 Expanded(child: AbsorbPointer(absorbing: _occupato, child: _s == null ? _inizio() : _stanza())),
             ]),

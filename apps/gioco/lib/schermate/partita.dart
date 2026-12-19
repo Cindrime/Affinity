@@ -1005,30 +1005,51 @@ class _SchermataPartitaState extends State<SchermataPartita> {
 
   @override
   Widget build(BuildContext context) {
+    final anima = !MediaQuery.disableAnimationsOf(context) &&
+        !MediaQuery.accessibleNavigationOf(context) && GraficaVfx.qualita.value != QualitaVfx.eco;
     if (_esitoStanza) {
+      final accento = _p.risolta ? kOroChiaro : kCiano;
       return PopScope(
         canPop: _uscendo,
         child: Scaffold(
-          backgroundColor: const Color(0xff0c1026),
-          body: SafeArea(child: Center(child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Semantics(liveRegion: true, child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(_p.risolta ? Icons.auto_awesome : Icons.hourglass_bottom_rounded,
-                  color: _p.risolta ? kOro : kCiano, size: 44),
-              const SizedBox(height: 18),
-              Text(_p.risolta ? tr('Hai trovato la parola') : tr('La parola era'),
-                  textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18)),
-              const SizedBox(height: 8),
-              FittedBox(fit: BoxFit.scaleDown, child: Text(widget.enigma.parola.toUpperCase(),
-                  style: serif(38, color: kOro))),
-              const SizedBox(height: 24),
-              SizedBox(width: 144, child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0.0, end: 1.0), duration: const Duration(milliseconds: 2100),
-                builder: (_, v, __) => LinearProgressIndicator(value: v, color: kCiano,
-                    backgroundColor: Colors.white12, minHeight: 2),
-              )),
-            ])),
-          ))),
+          backgroundColor: kInchiostro,
+          body: Cosmo(
+            scena: 'anfiteatro', sfondoAnimato: false, intensitaNebulosa: .1,
+            child: SafeArea(child: Center(child: SingleChildScrollView(
+              padding: const EdgeInsets.all(18),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 450),
+                child: Pannello(
+                  raggio: 24,
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+                  child: Semantics(liveRegion: true, child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    ExcludeSemantics(child: TweenAnimationBuilder<double>(
+                      duration: anima ? const Duration(milliseconds: 320) : Duration.zero,
+                      tween: Tween(begin: anima ? .78 : 1.0, end: 1.0),
+                      curve: Curves.easeOutBack,
+                      builder: (_, scala, disco) => Transform.scale(scale: scala, child: disco),
+                      child: SigilloStellare(_p.risolta ? Emblema.arena : Emblema.atlante, accento, 62),
+                    )),
+                    const SizedBox(height: 12),
+                    Text(_p.risolta ? tr('Hai trovato la parola') : tr('La parola era'),
+                        textAlign: TextAlign.center, style: serif(21, color: kTesto)),
+                    const SizedBox(height: 8),
+                    Semantics(header: true, child: Text(widget.enigma.parola.toUpperCase(),
+                        textAlign: TextAlign.center, style: serif(34, color: accento))),
+                    const SizedBox(height: 20),
+                    // La barra scandisce il passaggio al turno successivo. Non
+                    // deve interrompere l'annuncio della soluzione a ogni frame.
+                    ExcludeSemantics(child: SizedBox(width: 144, child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: anima ? 0.0 : 1.0, end: 1.0),
+                      duration: anima ? const Duration(milliseconds: 2100) : Duration.zero,
+                      builder: (_, v, __) => LinearProgressIndicator(value: v, color: accento,
+                          backgroundColor: Colors.white12, minHeight: 2),
+                    ))),
+                  ])),
+                ),
+              ),
+            ))),
+          ),
         ),
       );
     }
@@ -1058,8 +1079,6 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     ];
     final schermo = MediaQuery.sizeOf(context);
     final compatta = schermo.height < 700;
-    final anima = !MediaQuery.disableAnimationsOf(context) &&
-        !MediaQuery.accessibleNavigationOf(context) && GraficaVfx.qualita.value != QualitaVfx.eco;
     final misure = SchermataPartita.misurePartita(schermo.height - MediaQuery.paddingOf(context).vertical, ultimo != null);
     final diametroOrbe = math.min(compatta || schermo.width < 365 ? 82.0 : 112.0, misure.$1);
     final duello = widget.duelloConcluso != null;
@@ -1284,7 +1303,9 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               alignment: Alignment.centerLeft,
                               decoration: BoxDecoration(
-                                color: scrivendo ? const Color(0xFF19223E) : const Color(0xFF110E26),
+                                color: const Color(0xFF16142D),
+                                gradient: scrivendo ? const LinearGradient(
+                                  colors: [Color(0xFF223550), Color(0xFF131C34)]) : null,
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(color: avviso != null ? kArancio : scrivendo ? kCiano : kBordoOro),
                               ),
@@ -1475,7 +1496,11 @@ class _FasciaIndizi extends StatelessWidget {
           child: ListView(shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
             children: [
-              Text(tr('Indizi già letti'), style: serif(22)),
+              Row(children: [
+                ExcludeSemantics(child: SigilloStellare(Emblema.atlante, kOroChiaro, 34)),
+                const SizedBox(width: 10),
+                Expanded(child: Semantics(header: true, child: Text(tr('Indizi già letti'), style: serif(22)))),
+              ]),
               const SizedBox(height: 6),
               ...indizi.reversed,
               if (restanti > 0)
@@ -1562,10 +1587,22 @@ class _RigaTentativo extends StatelessWidget {
         border: Border.all(color: ultimo ? col.withValues(alpha: .8) : const Color(0x403F3578)),
       ),
       child: Row(children: [
-        if (pista) const Icon(Icons.star_rounded, color: kOro),
-        Expanded(child: Text(t.parola, style: const TextStyle(fontSize: 17, color: kTesto))),
-        const SizedBox(width: 8),
-        Text(formattaPct(t.percentuale), style: TextStyle(color: col, fontWeight: FontWeight.w700)),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8, runSpacing: 4, children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              if (pista) const Padding(padding: EdgeInsets.only(right: 4),
+                  child: Icon(Icons.star_rounded, color: kOro, size: 18)),
+              Flexible(child: Text(t.parola, style: const TextStyle(fontSize: 17, color: kTesto))),
+            ]),
+            Text(formattaPct(t.percentuale), style: TextStyle(color: col, fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()])),
+          ]),
+          const SizedBox(height: 6),
+          ExcludeSemantics(child: LinearProgressIndicator(
+              value: (t.percentuale / 100).clamp(0, 1), color: col,
+              backgroundColor: Colors.white12, minHeight: 3)),
+        ])),
         IconButton(tooltip: tr('Segnala valutazione'), onPressed: onSegnala, icon: const Icon(Icons.flag_outlined, size: 19)),
       ]),
     );
@@ -1589,7 +1626,8 @@ class _CaldoFreddo extends StatelessWidget {
         style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap),
         onPressed: apri, child: Text(messaggio, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: motivo != null ? kOroChiaro : c, fontWeight: FontWeight.w700, fontSize: 13)),
+          style: TextStyle(color: motivo != null ? kOroChiaro : c, fontWeight: FontWeight.w700, fontSize: 13,
+            shadows: const [Shadow(color: Colors.black, blurRadius: 4), Shadow(color: kInchiostro, blurRadius: 8)])),
       )));
 
   }

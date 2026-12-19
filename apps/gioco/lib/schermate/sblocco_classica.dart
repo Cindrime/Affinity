@@ -43,38 +43,52 @@ class _SbloccoClassicaState extends State<SbloccoClassica>
   late final _trama =
       CurvedAnimation(parent: _cosmo, curve: const Interval(.65, .86));
   late final _sonoro = SonoroSblocco(_tempo, 'nascita_orbe.mp3');
-  bool _avviata = false, _attiva = true, _ridotta = false;
+  bool _avviata = false, _attiva = true;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final stato = WidgetsBinding.instance.lifecycleState;
+    _attiva = stato == null || stato == AppLifecycleState.resumed;
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _ridotta = MediaQuery.disableAnimationsOf(context) ||
-        MediaQuery.accessibleNavigationOf(context);
-    if (_ridotta) {
-      _salta();
-    } else if (!_avviata && !_tempo.isCompleted) {
-      _avviata = true;
-      _tempo.forward();
-      unawaited(_sonoro.avvia());
-    }
+    _allinea();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _attiva = state == AppLifecycleState.resumed;
+    _allinea();
+  }
+
+  // Come per la Classificata, conserva il punto di ascolto quando
+  // un'altra schermata copre la scena o il telefono va in pausa.
+  void _allinea() {
     if (_tempo.isCompleted) return;
-    if (_attiva) {
-      _tempo.forward();
-    } else {
-      _tempo.stop();
+    if (MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context)) {
+      _salta();
+      return;
     }
-    _sonoro.primoPiano(_attiva);
+    final visibile = _attiva &&
+        TickerMode.valuesOf(context).enabled &&
+        ModalRoute.isCurrentOf(context) != false;
+    if (visibile && !_tempo.isAnimating) {
+      _tempo.forward();
+      if (!_avviata) {
+        _avviata = true;
+        unawaited(_sonoro.avvia());
+      } else {
+        _sonoro.primoPiano(true);
+      }
+    } else if (!visibile && _tempo.isAnimating) {
+      _tempo.stop();
+      _sonoro.primoPiano(false);
+    }
   }
 
   void _stato(AnimationStatus stato) {
@@ -176,10 +190,21 @@ class _SbloccoClassicaState extends State<SbloccoClassica>
             Positioned(
                 top: bordo.top + 8,
                 right: bordo.right + 12,
-                child: TextButton(
+                left: bordo.left + 12,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
                     onPressed: _salta,
-                    child: Text(tr('Salta animazione'),
-                        style: TextStyle(color: kTesto)))),
+                    style: TextButton.styleFrom(
+                      backgroundColor: const Color(0xE00C1025),
+                      foregroundColor: kOroChiaro,
+                      side: const BorderSide(color: kBordoOro),
+                      minimumSize: const Size(44, 44),
+                    ),
+                    icon: const Icon(Icons.skip_next_rounded, size: 19),
+                    label: Text(tr('Salta animazione'), textAlign: TextAlign.center),
+                  ),
+                )),
           if (finita)
             Positioned(
                 left: bordo.left + 14,

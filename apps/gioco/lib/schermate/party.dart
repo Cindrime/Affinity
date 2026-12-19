@@ -359,6 +359,7 @@ class _SerataState extends State<_Serata> {
 
   void _prossimo() {
     if (_round + 1 >= imp.round.length) {
+      Effetti.suono('trovata');
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => _Podio(gioco: widget.gioco, imp: imp)));
       return;
     }
@@ -434,8 +435,9 @@ class _Annuncio extends StatelessWidget {
       {required this.sopra, required this.titolo, required this.testo, required this.pulsante, required this.onTap, this.extra, this.banner});
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(22),
+        child: SingleChildScrollView(
+          primary: false,
+          padding: const EdgeInsets.all(18),
           child: Pannello(
             raggio: 24,
             padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
@@ -452,9 +454,9 @@ class _Annuncio extends StatelessWidget {
                 Image.asset(kImgPersonaggio('aehtra', 'base'), height: 120),
               ]),
               const SizedBox(height: 8),
-              Text(sopra, style: const TextStyle(color: kSmorto, letterSpacing: 2, fontSize: 11)),
+              Text(sopra, textAlign: TextAlign.center, style: const TextStyle(color: kCiano, letterSpacing: 1.5, fontSize: 12, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
-              Text(titolo, textAlign: TextAlign.center, style: serif(28)),
+              Semantics(header: true, child: Text(titolo, textAlign: TextAlign.center, style: serif(28, color: kOroChiaro))),
               const SizedBox(height: 10),
               Text('«$testo»',
                   textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 16, fontStyle: FontStyle.italic, height: 1.4)),
@@ -481,7 +483,13 @@ class _Passa extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(tr('PASSA IL TELEFONO A'), style: TextStyle(color: kSmorto, letterSpacing: 2, fontSize: 12)),
             const SizedBox(height: 14),
-            AvatarCornice(cornice: 'nessuna', ritratto: a.ritratto, dimensione: 110),
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: kBordoOro),
+                gradient: const LinearGradient(colors: [Color(0xFF524373), kInchiostro]),
+                boxShadow: [BoxShadow(color: kOro.withValues(alpha: .2), blurRadius: 28)]),
+              child: AvatarCornice(cornice: 'nessuna', ritratto: a.ritratto, dimensione: 110),
+            ),
             const SizedBox(height: 10),
             Semantics(header: true, child: Text(a.nome, style: serif(32), textAlign: TextAlign.center)),
             if (nota != null) ...[
@@ -1221,7 +1229,8 @@ class _Classifica extends StatelessWidget {
   Widget build(BuildContext context) {
     final ord = [...imp.giocatori]..sort((a, b) => b.punti.compareTo(a.punti));
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
+        primary: false,
         padding: const EdgeInsets.all(18),
         child: Pannello(
           raggio: 22,
@@ -1242,12 +1251,14 @@ class _Classifica extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(children: [
-                  SizedBox(width: 30, child: Text(etichettaPosizione(i + 1, Lingua.codice.value), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
+                  SizedBox(width: 34, child: i < 3 ? MedagliaPodio(i + 1, lato: 26)
+                    : Text(etichettaPosizione(i + 1, Lingua.codice.value), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
                   AvatarCornice(cornice: 'nessuna', ritratto: ord[i].ritratto, dimensione: 34),
                   const SizedBox(width: 10),
                   Expanded(child: Text(imp.squadre ? '${ord[i].nome} ${nomiSquadre[ord[i].squadra].characters.first}' : ord[i].nome,
                       style: const TextStyle(color: kTesto, fontSize: 16))),
-                  Text('${ord[i].punti}', style: serif(18, color: kOro)),
+                  ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .23),
+                    child: Text('${ord[i].punti}', style: serif(18, color: kOro), textAlign: TextAlign.end)),
                 ]),
               ),
             const SizedBox(height: 14),
@@ -1276,9 +1287,8 @@ class _Podio extends StatelessWidget {
     } else {
       vincitore = tr('Vince {nome}!', {'nome': ord.first.nome});
     }
-    Effetti.suono('trovata');
     return Scaffold(
-      body: Cosmo(scena: 'party', 
+      body: Cosmo(scena: 'party', lettura: true,
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.all(18), children: [
             if (GraficaNuova.se(percorsoRicompensa(Bottino.coppa)) case final coppa?)
@@ -1291,12 +1301,12 @@ class _Podio extends StatelessWidget {
                   textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontSize: 16)),
             const SizedBox(height: 14),
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              for (final (pos, h) in [(1, 90.0), (0, 130.0), (2, 70.0)])
+              for (final (pos, h) in [(1, 66.0), (0, 88.0), (2, 52.0)])
                 if (pos < ord.length)
                   Expanded(
                     child: Column(children: [
                       AvatarCornice(cornice: 'nessuna', ritratto: ord[pos].ritratto, dimensione: pos == 0 ? 74 : 56),
-                      Text(ord[pos].nome, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
+                      Text(ord[pos].nome, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
                       Text('${ord[pos].punti}', style: const TextStyle(color: kOro)),
                       const SizedBox(height: 4),
                       Container(
@@ -1304,11 +1314,12 @@ class _Podio extends StatelessWidget {
                         margin: const EdgeInsets.symmetric(horizontal: 6),
                         decoration: BoxDecoration(
                           borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-                          color: [const Color(0xFFE9C88D), const Color(0xFFC9CCE0), const Color(0xFFD09A6A)][pos].withValues(alpha: .35),
+                          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                            colors: [const [Color(0x99E9C88D), Color(0x99C9CCE0), Color(0x99D09A6A)][pos], kInchiostro]),
                           border: Border.all(color: kBordoOro),
                         ),
                         alignment: Alignment.center,
-                        child: Text('${pos + 1}', style: serif(30)),
+                        child: MedagliaPodio(pos + 1, lato: pos == 0 ? 44 : 34),
                       ),
                     ]),
                   ),

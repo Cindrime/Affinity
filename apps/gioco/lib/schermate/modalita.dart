@@ -1,3 +1,4 @@
+import 'stanze.dart' show CodiceInvito;
 import '../widget/modalita/campo_parola.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
 import 'benvenuto.dart' show InvitoAccount;
@@ -893,9 +894,9 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                   ] else if (_d != null) ...[
                     Pannello(
                       child: Column(children: [
-                        Text(tr('DAI QUESTO CODICE AL TUO AVVERSARIO'), style: TextStyle(color: kSmorto, letterSpacing: 1.6, fontSize: 11)),
+                        Text(tr('DAI QUESTO CODICE AL TUO AVVERSARIO'), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, letterSpacing: 1.6, fontSize: 11)),
                         const SizedBox(height: 8),
-                        FittedBox(fit: BoxFit.scaleDown, child: Text(_d!['codice'].toString(), style: serif(54, spacing: .3))),
+                        CodiceInvito(_d!['codice'].toString(), dimensione: 42),
                         const SizedBox(height: 10),
                         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                           const Icon(Icons.hourglass_top_rounded, color: kOro, size: 18),
@@ -1257,7 +1258,7 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
               Intestazione(gioco: widget.gioco, titolo: tr('Le mie proposte')),
               Expanded(
                 child: !widget.gioco.account.registrato
-                    ? InvitoAccount(widget.gioco, tr('Accedi per seguire la revisione dei tuoi enigmi.'))
+                    ? InvitoAccount(widget.gioco, tr('Accedi per seguire la revisione dei tuoi enigmi.'), arte: 'atlante')
                     : _lista == null
                     ? Center(child: _errore != null ? SingleChildScrollView(child: ErroreCaricamento(_errore!, riprova: _carica))
                         : movimentoRidotto(context)
@@ -1339,10 +1340,20 @@ class SchermataParole extends StatelessWidget {
             Intestazione(gioco: g, titolo: tr('Le tue parole')),
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), children: [
-                Text(tr('{trovate} parole trovate su {tutti}', {'trovate': trovate, 'tutti': g.catalogo.tutti.length}), style: serif(19)),
-                const SizedBox(height: 4),
-                Text(tr('💎 Parole rare: {rariPresi} su {rari}   ·   🥇 {m}  🥈 {m2}  🥉 {m3}', {'rariPresi': rariPresi, 'rari': rari.length, 'm': medaglie.where((m) => m == 3).length, 'm2': medaglie.where((m) => m == 2).length, 'm3': medaglie.where((m) => m == 1).length}),
-                    style: const TextStyle(color: kOroChiaro)),
+                TestataScena(arte: 'atlante', child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(tr('{trovate} parole trovate su {tutti}', {'trovate': trovate, 'tutti': g.catalogo.tutti.length}), style: serif(21)),
+                    const SizedBox(height: 10),
+                    ExcludeSemantics(child: LinearProgressIndicator(
+                      value: g.catalogo.tutti.isEmpty ? 0 : trovate / g.catalogo.tutti.length,
+                      minHeight: 5, color: kCiano, borderRadius: BorderRadius.circular(5))),
+                    const SizedBox(height: 10),
+                    Text(tr('💎 Parole rare: {rariPresi} su {rari}   ·   🥇 {m}  🥈 {m2}  🥉 {m3}', {'rariPresi': rariPresi, 'rari': rari.length, 'm': medaglie.where((m) => m == 3).length, 'm2': medaglie.where((m) => m == 2).length, 'm3': medaglie.where((m) => m == 1).length}),
+                      style: const TextStyle(color: kOroChiaro)),
+                  ]),
+                )),
+                const SizedBox(height: 10),
                 Text(tr('Maestria: bronzo al 25% del tema, argento al 60%, oro al 100%. Le parole rare brillano in viola.'),
                     style: TextStyle(color: kSmorto, fontSize: 12.5)),
                 const SizedBox(height: 10),
@@ -1467,8 +1478,9 @@ class SchermataStorico extends StatelessWidget {
                                     style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                               ]),
                             ),
-                            Text(dataOra,
-                                textAlign: TextAlign.right, style: const TextStyle(color: kSmorto, fontSize: 11.5)),
+                            const SizedBox(width: 8),
+                            ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .28), child: Text(dataOra,
+                                textAlign: TextAlign.right, style: const TextStyle(color: kSmorto, fontSize: 11.5))),
                           ]),
                         );
                       },

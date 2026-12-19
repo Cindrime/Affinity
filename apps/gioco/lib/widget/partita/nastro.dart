@@ -63,7 +63,7 @@ class _Nastro extends StatelessWidget {
                     ? const [Color(0xDD46346D), Color(0xEE17152E)]
                     : const [Color(0xDD26385A), Color(0xEE17152E)]),
                 border: Border.all(color: accento.withValues(alpha: .8), width: isAethra ? 1.2 : .8),
-                boxShadow: [BoxShadow(color: isAethra ? const Color(0x667C57E8) : const Color(0x443D8FC0), blurRadius: 16)],
+                boxShadow: [BoxShadow(color: accento.withValues(alpha: .14), blurRadius: 12)],
               ),
               child: Row(children: [
               Expanded(
@@ -85,9 +85,9 @@ class _Nastro extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Container(
-                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: kBordoOro, width: 1.2)),
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accento.withValues(alpha: .8), width: 1.2)),
                 child: ExcludeSemantics(child: riduciMovimento
-                    ? Image.asset(kImgPersonaggio(commento.chi.id, 'base'), width: compatto ? 43 : 54, height: compatto ? 43 : 54)
+                    ? ClipOval(child: Image.asset(kImgPersonaggio(commento.chi.id, 'base'), fit: BoxFit.cover, width: compatto ? 43 : 54, height: compatto ? 43 : 54))
                     : RitrattoVivo(id: commento.chi.id, cerchio: compatto ? 43 : 54, stato: umore,
                         parlaPer: RegiaSurrexi.letturaMs(commento.frase) / 1000, battuta: chiave + 1)),
               ),

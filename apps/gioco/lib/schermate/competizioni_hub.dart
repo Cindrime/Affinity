@@ -25,7 +25,7 @@ class SchermataCompetizioni extends StatelessWidget {
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
         TorneiOnline(gioco: gioco, esplora: () => Navigator.push(context, MaterialPageRoute(
             builder: (_) => SchermataTorneo(gioco: gioco)))),
-        const SizedBox(height: 14),
+        const SizedBox(height: 20),
         CartaDestinazione(titolo: tr('Lega settimanale'), descrizione: tr('Ogni enigma contribuisce alla tua corsa verso il podio.'),
           arte: kImgArte('trofei'), icona: Icons.military_tech_rounded,
           accento: kCiano, azione: tr('La tua lega'),
@@ -33,14 +33,14 @@ class SchermataCompetizioni extends StatelessWidget {
             builder: (_) => SchermataLega(gioco: gioco)))),
         const SizedBox(height: 14),
         CartaDestinazione(titolo: tr('Stagione {numero}', {'numero': Stagioni.numero()}), descrizione: tr('Segui i tuoi progressi e ritira le ricompense sbloccate.'),
-          arte: kImgArte('avventura'), icona: Icons.auto_stories_rounded,
+          arte: kImgArte('orizzonte'), icona: Icons.auto_stories_rounded,
           accento: const Color(0xFFFFAD87), azione: tr('Percorso stagionale'),
           onTap: () => Navigator.push(context, MaterialPageRoute(
             builder: (_) => SchermataStagione(gioco: gioco)))),
         const SizedBox(height: 14),
         CartaDestinazione(titolo: tr('Classifiche'), descrizione: tr('Confronta il tuo punteggio nei duelli con quello degli altri giocatori.'),
           arte: kImgArte('anfiteatro'), icona: Icons.leaderboard_rounded,
-          accento: kViola, azione: tr('Guarda le posizioni'),
+          accento: const Color(0xFFC9AEFF), azione: tr('Guarda le posizioni'),
           onTap: () => Navigator.push(context, MaterialPageRoute(
             builder: (_) => SchermataClassifica(gioco: gioco)))),
       ])),

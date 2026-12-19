@@ -114,12 +114,13 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
             ),
             if (_tipo == 'mese')
               Padding(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
-                child: Text(tr('Stagione: a fine mese 1° posto 1000 monete e titolo «Campione», dal 2° al 10° 400 e «Élite», fino al 100° 100 e «Stella».'),
-                    style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: ConstrainedBox(constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .17),
+                  child: SingleChildScrollView(primary: false, child: Text(tr('Stagione: a fine mese 1° posto 1000 monete e titolo «Campione», dal 2° al 10° 400 e «Élite», fino al 100° 100 e «Stella».'),
+                    style: const TextStyle(color: kSmorto, fontSize: 12.5)))),
               ),
             if (!g.account.registrato && widget.prova == null)
-              Expanded(child: InvitoAccount(g, tr('Accedi per vedere la classifica e confrontare i tuoi risultati.')))
+              Expanded(child: InvitoAccount(g, tr('Accedi per vedere la classifica e confrontare i tuoi risultati.'), arte: 'trofei'))
             else
               Expanded(
                 child: _carica && lista.isEmpty
@@ -363,13 +364,13 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
             Intestazione(gioco: g, titolo: widget.soloParty ? tr('Tornei Party') : tr('Tornei')),
             Expanded(
               child: !g.account.registrato && widget.prova == null
-                  ? InvitoAccount(g, widget.soloParty ? tr('Accedi per creare un torneo privato o entrare con un codice.') : tr('Accedi per iscriverti ai tornei e seguire le partite.'))
+                  ? InvitoAccount(g, widget.soloParty ? tr('Accedi per creare un torneo privato o entrare con un codice.') : tr('Accedi per iscriverti ai tornei e seguire le partite.'), arte: 'anfiteatro')
                   : widget.soloParty
                       ? ListView(padding: const EdgeInsets.all(16), children: [TorneiOnline(gioco: g, soloParty: true)])
                       : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), children: [
                           TorneiOnline(gioco: g),
                           TorneoSerale(gioco: g),
-                          Semantics(header: true, child: Text(tr('Torneo del weekend'), style: serif(21, color: kOroTitolo))),
+                          TitoloIllustrato(tr('Torneo del weekend'), arte: 'trofei'),
                           const SizedBox(height: 8),
                           if (d == null)
                             _errore != null ? ErroreCaricamento(_errore!, riprova: _aggiorna)

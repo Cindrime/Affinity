@@ -1,3 +1,5 @@
+import '../widget/scena_destinazione.dart';
+import '../widget/filo_di_luce.dart';
 import '../servizi/ritmo.dart';
 import '../widget/movimento.dart';
 import '../servizi/eta.dart' show AvvisoGenitori;
@@ -294,20 +296,16 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
       child: Column(children: [
         DecoratedBox(
           decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(color: Color(0x630D0F2B), spreadRadius: 28, blurRadius: 34),
-              BoxShadow(color: Color(0x4FFFD276), spreadRadius: 2, blurRadius: 22),
-            ],
+            gradient: RadialGradient(
+              colors: [Color(0xF40C0B23), Color(0xB5110E2F), Color(0x00110E2F)],
+              stops: [0, .56, 1], radius: .68,
+            ),
           ),
-          child: MarchioAffinity(altezza: compatto ? 58 : 92),
-        ),
-        SizedBox(height: compatto ? 8 : 14),
-        DecoratedBox(
-          decoration: const BoxDecoration(
-            boxShadow: [BoxShadow(color: Color(0xAF0A0B1E), spreadRadius: 7, blurRadius: 15)],
-          ),
-          child: MarchioAffinity(altezza: compatto ? 28 : 38, scritta: true),
+          child: Column(children: [
+            MarchioAffinity(altezza: compatto ? 58 : 92),
+            SizedBox(height: compatto ? 6 : 10),
+            MarchioAffinity(altezza: compatto ? 28 : 38, scritta: true),
+          ]),
         ),
       ]),
     );
@@ -368,7 +366,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           const SizedBox(height: 10),
           Text(kIsWeb ? tr('Da ospite i progressi si salvano in questo browser.') : tr('Da ospite i progressi restano solo su questo telefono.'),
               textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFDED8F2), fontSize: 13, height: 1.3)),
-          const Divider(height: 28, color: Color(0x4DE9C88D)),
+          const Padding(padding: EdgeInsets.symmetric(vertical: 5), child: FiloDiLuce()),
         ],
         AvvisoGenitori(prefs: g.prefs),
         if (accesso) ...[
@@ -427,7 +425,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         IconButton(tooltip: tr('Indietro'), onPressed: _occupato ? null : () => _vai(_Fase.scelta), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-        Expanded(child: Text(crea ? tr('Crea il tuo account') : tr('Entra'), style: serif(22))),
+        Expanded(child: Semantics(header: true, child: Text(crea ? tr('Crea il tuo account') : tr('Entra'), style: serif(22)))),
       ]),
       const SizedBox(height: 10),
       if (crea) ...[
@@ -614,16 +612,46 @@ class _PulsanteBordo extends StatelessWidget {
 class InvitoAccount extends StatelessWidget {
   final Gioco gioco;
   final String testo;
-  const InvitoAccount(this.gioco, this.testo, {super.key});
+  final String? arte;
+  const InvitoAccount(this.gioco, this.testo, {super.key, this.arte});
 
   @override
-  Widget build(BuildContext context) => MessaggioScena(
-    icona: Icons.account_circle_outlined,
-    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(testo, style: const TextStyle(color: kTesto, height: 1.35)),
-      TextButton(onPressed: () => Navigator.push(context, rottaBenvenuto(gioco)), child: Text(tr('Accedi o crea account'))),
-    ]),
-  );
+  Widget build(BuildContext context) {
+    final immagine = arte;
+    void accedi() => Navigator.push(context, rottaBenvenuto(gioco));
+    if (immagine == null) {
+      return MessaggioScena(
+        icona: Icons.account_circle_outlined,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(testo, style: const TextStyle(color: kTesto, height: 1.35)),
+          TextButton(onPressed: accedi, child: Text(tr('Accedi o crea account'))),
+        ]),
+      );
+    }
+    return Center(child: SingleChildScrollView(
+      primary: false,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: ScenaDestinazione(
+          arte: kImgArte(immagine),
+          altezzaArte: MediaQuery.sizeOf(context).height < 680 ? 88 : 154,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(testo, textAlign: TextAlign.center, style: const TextStyle(
+              color: kTesto, fontSize: 16, height: 1.4)),
+            const SizedBox(height: 16),
+            SizedBox(width: double.infinity, child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: kOroChiaro, backgroundColor: const Color(0xFF211F3F),
+                minimumSize: const Size(48, 48), side: const BorderSide(color: kOro),
+              ),
+              onPressed: accedi, child: Text(tr('Accedi o crea account'), textAlign: TextAlign.center),
+            )),
+          ]),
+        ),
+      ),
+    ));
+  }
 }
 
 /// Dove si arriva dopo aver creato un account, essere entrati o aver scelto Ospite: un account appena

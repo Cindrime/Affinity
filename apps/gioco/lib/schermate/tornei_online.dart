@@ -1,3 +1,4 @@
+import 'stanze.dart' show CodiceInvito;
 import '../widget/scheletro.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import 'dart:async';
@@ -439,13 +440,26 @@ class _TorneiOnlineState extends State<TorneiOnline> {
         ],
         if (_erroreTornei != null) ErroreCaricamento(_erroreTornei!, riprova: _carica),
         TextButton(onPressed: widget.esplora, child: Text(tr('Esplora i tornei'))),
-        const Divider(), Text(tr('Qualificazione · 4 ticket'), style: serif(18)),
-        if (biglietti == null || biglietti < 4 || _dati?['circuito_annuale']?['finale'] == null) Semantics(label: biglietti == null ? tr('Saldo ticket non disponibile') : tr('{biglietti} ticket settimanali', {'biglietti': biglietti}),
-          child: Row(children: [for (var i = 0; i < 4; i++) Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: IconaRicompensa(Bottino.ticket, lato: 24, spenta: !(biglietti != null && biglietti > i),
-              ripiego: biglietti != null && biglietti > i ? Icons.confirmation_number : Icons.confirmation_number_outlined,
-              colore: biglietti != null && biglietti > i ? kOroChiaro : kSmorto))])),
+        const Divider(),
+        Semantics(header: true, child: Text(tr('Qualificazione · 4 ticket'), style: serif(19, color: kOroChiaro))),
+        if (biglietti == null || biglietti < 4 || _dati?['circuito_annuale']?['finale']?['id'] == null)
+          Semantics(label: biglietti == null ? tr('Saldo ticket non disponibile') : tr('{biglietti} ticket settimanali', {'biglietti': biglietti}),
+            excludeSemantics: true,
+            child: Padding(padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(children: [
+                for (var i = 0; i < 4; i++) ...[
+                  if (i > 0) Expanded(child: Divider(thickness: 1.5, color: (biglietti ?? 0) > i ? kOro : kBordoTasto)),
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: (biglietti ?? 0) > i ? const Color(0xFF443248) : kInchiostro,
+                      border: Border.all(color: (biglietti ?? 0) > i ? kOro : kBordoTasto)),
+                    child: IconaRicompensa(Bottino.ticket, lato: 24, spenta: (biglietti ?? 0) <= i,
+                      ripiego: (biglietti ?? 0) > i ? Icons.confirmation_number : Icons.confirmation_number_outlined,
+                      colore: (biglietti ?? 0) > i ? kOroChiaro : kSmorto)),
+                ],
+              ]))),
         Text(biglietti == null ? (widget.gioco.account.registrato ? tr('Saldo ticket non disponibile') : tr('Accedi per vedere i tuoi ticket')) : biglietti >= 4 ? tr('Soglia di qualificazione raggiunta · {biglietti} ticket', {'biglietti': biglietti})
           : tr('{biglietti} su 4 · Il primo di ogni qualificazione vince un ticket', {'biglietti': biglietti}), style: const TextStyle(color: kSmorto)),
         _qualificazioni(),
@@ -1079,11 +1093,9 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
       ])),
       if (codice != null && codice.isNotEmpty) ...[
         const SizedBox(height: 12),
-        Pannello(child: Row(children: [
-          const Icon(Icons.group_add_outlined, color: kCiano),
-          const SizedBox(width: 10),
-          Expanded(child: Text(tr('Codice per gli amici'), style: const TextStyle(color: kTesto))),
-          SelectableText(codice, style: serif(22, color: kOroChiaro, spacing: 2)),
+        Pannello(child: Column(children: [
+          Text(tr('Codice per gli amici'), style: const TextStyle(color: kTesto)),
+          CodiceInvito(codice),
         ])),
       ],
       if (t['visibilita'] != 'party' && !_speciale(t)) ...[
@@ -1097,19 +1109,28 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     final classifica = ((t['risultato'] as Map?)?['classifica'] as List? ?? const []).whereType<Map>().toList();
     final io = widget.gioco.account.nick;
     final mia = classifica.where((r) => r['nick'] == io).firstOrNull;
-    const medaglie = [Color(0xFFFFD86B), Color(0xFFD9DEEA), Color(0xFFE0A16B)];
     return Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(tr('Torneo concluso'), style: serif(22, color: kOroChiaro)),
+      Semantics(header: true, child: Text(tr('Torneo concluso'), style: serif(22, color: kOroChiaro))),
       if (mia != null) Text(tr('La tua posizione: {posizione}°', {'posizione': mia['posizione']}), style: const TextStyle(color: kCiano, fontSize: 16)),
       const SizedBox(height: 10),
       for (final r in classifica.take(3))
-        Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(children: [
-          CircleAvatar(radius: 15, backgroundColor: medaglie[((r['posizione'] as num? ?? 1).toInt() - 1).clamp(0, 2)],
-              child: Text('${r['posizione']}', style: const TextStyle(color: Color(0xFF2A1D05), fontWeight: FontWeight.w700))),
-          const SizedBox(width: 10),
-          Expanded(child: Text('@${r['nick']}', style: TextStyle(color: kTesto, fontSize: 16, fontWeight: r['nick'] == io ? FontWeight.w700 : FontWeight.w400))),
-          if (r['punti'] != null) Text(trN(r['punti'] as num, '{n} punto', '{n} punti'), style: const TextStyle(color: kSmorto)),
-        ])),
+        Container(
+          margin: const EdgeInsets.symmetric(vertical: 3),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14),
+            gradient: LinearGradient(colors: [
+              (r['nick'] == io ? kCiano : kOro).withValues(alpha: .14), const Color(0x10122035)
+            ])),
+          child: Row(children: [
+            if (r['posizione'] is int && r['posizione'] >= 1 && r['posizione'] <= 3)
+              MedagliaPodio(r['posizione'], lato: 34)
+            else Text('${r['posizione'] ?? '—'}', style: const TextStyle(color: kOroChiaro)),
+            const SizedBox(width: 10),
+            Expanded(child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 10, children: [
+              Text('@${r['nick']}', style: TextStyle(color: r['nick'] == io ? kCiano : kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
+              if (r['punti'] != null) Text(trN(r['punti'] as num, '{n} punto', '{n} punti'), style: const TextStyle(color: kOroChiaro)),
+            ])),
+          ])),
       if (classifica.isEmpty) Text(tr('Classifica in arrivo.'), style: const TextStyle(color: kSmorto)),
       const SizedBox(height: 8),
       TextButton(onPressed: () => setState(() => _scheda = 1),

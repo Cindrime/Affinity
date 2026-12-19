@@ -335,7 +335,7 @@ class _TastoState extends State<_Tasto> with WidgetsBindingObserver {
         curve: Curves.easeOutCubic,
         builder: (_, scala, child) => Transform.scale(scale: scala, alignment: Alignment.bottomCenter, child: child),
         child: Material(
-        color: const Color(0xFF362E61),
+        color: const Color(0xFF202847),
         elevation: 8,
         shadowColor: const Color(0xAA000000),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: Color(0xCCFFF0C7), width: .8)),
@@ -347,9 +347,10 @@ class _TastoState extends State<_Tasto> with WidgetsBindingObserver {
                 width: _aperte ? _largoVariante : larga,
                 margin: const EdgeInsets.symmetric(vertical: 4),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: _aperte && i == _scelta ? const Color(0xFF7C5CD6) : null, borderRadius: BorderRadius.circular(7)),
+                decoration: BoxDecoration(color: _aperte && i == _scelta ? const Color(0xFFFFE1A5) : null, borderRadius: BorderRadius.circular(7)),
                 child: FittedBox(fit: BoxFit.scaleDown, child: Text(voci[i],
-                  style: TextStyle(fontSize: h * .62, fontWeight: FontWeight.w500, color: Colors.white))),
+                  style: TextStyle(fontSize: h * .62, fontWeight: FontWeight.w600,
+                    color: _aperte && i == _scelta ? const Color(0xFF201834) : Colors.white))),
               ),
           ]),
         ),
@@ -479,7 +480,7 @@ class _TastoState extends State<_Tasto> with WidgetsBindingObserver {
             gradient: widget.sfondo ?? (widget.luminosa
                 ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: acceso
                     ? const [Color(0xFF526BA3), Color(0xFF4A3F85)]
-                    : const [Color(0xFF3E5073), Color(0xFF293452)])
+                    : const [Color(0xFF475B82), Color(0xFF27314D)])
                 : null),
             border: Border.all(color: widget.sfondo == null ? (acceso ? const Color(0xFFFFF0C7) : const Color(0x557D71B7)) : const Color(0x88FFF0C7), width: acceso ? 1.2 : .6),
             boxShadow: acceso && movimento
@@ -492,7 +493,21 @@ class _TastoState extends State<_Tasto> with WidgetsBindingObserver {
                 ? BoxDecoration(borderRadius: BorderRadius.circular(8), color: widget.ripeti ? const Color(0x66F0878F) : const Color(0x33FFFFFF))
                 : null,
           alignment: Alignment.center,
-          child: widget.child,
+          // Il tratto in alto distingue le lettere con varianti senza
+          // restringere la superficie del tasto o spostarne il carattere.
+          child: widget.varianti.isEmpty ? widget.child : Stack(
+            fit: StackFit.expand,
+            children: [
+              Center(child: widget.child),
+              const Positioned(top: 3, right: 4, child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Color(0xBFFFF0C7),
+                  borderRadius: BorderRadius.all(Radius.circular(2)),
+                ),
+                child: SizedBox(width: 4, height: 1.5),
+              )),
+            ],
+          ),
         ),
         )),
       );

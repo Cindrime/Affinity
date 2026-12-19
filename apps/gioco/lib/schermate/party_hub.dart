@@ -80,18 +80,21 @@ class _SceltaParty extends StatelessWidget {
         image: DecorationImage(image: AssetImage(kImgArte(scena)), fit: BoxFit.cover)),
       child: Semantics(button: true, child: InkWell(onTap: onTap, child: Container(
         constraints: const BoxConstraints(minHeight: 128),
-        padding: const EdgeInsets.all(16),
-        decoration: const BoxDecoration(gradient: LinearGradient(
-          begin: Alignment.centerLeft, end: Alignment.centerRight,
-          colors: [Color(0xFA11112A), Color(0xDC211D36), Color(0x6225243B)])),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        decoration: BoxDecoration(gradient: LinearGradient(
+          begin: Alignment.bottomLeft, end: Alignment.topRight,
+          stops: const [0, .66, 1],
+          colors: [Color.lerp(kInchiostro, tinta, .15)!, const Color(0xEA13162D), const Color(0x5025243B)])),
         child: Row(children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(shape: BoxShape.circle, color: tinta.withAlpha(24),
-              border: Border.all(color: tinta.withAlpha(135))),
-            child: Icon(icona, color: tinta, size: 23),
-          ),
-          const SizedBox(width: 10),
+          if (MediaQuery.sizeOf(context).width >= 375 && MediaQuery.textScalerOf(context).scale(14) <= 18) ...[
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: tinta.withAlpha(24),
+                border: Border.all(color: tinta.withAlpha(135))),
+              child: Icon(icona, color: tinta, size: 23),
+            ),
+            const SizedBox(width: 12),
+          ],
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(titolo, style: serif(22, color: kOroChiaro)),
             if (modalita != null) ...[

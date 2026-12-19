@@ -116,9 +116,23 @@ class _TorneoSeraleState extends State<TorneoSerale> {
       const SizedBox(height: 8),
       Pannello(
         child: Column(children: [
-          const Icon(Icons.nights_stay_rounded, color: kOroChiaro, size: 40),
-          const SizedBox(height: 4),
-          Text(d == null ? tr('Ogni sera alle 21:00') : stato(), style: serif(19), textAlign: TextAlign.center),
+          TestataScena(arte: 'orizzonte', child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+            child: Column(children: [
+              Icon(attivo ? Icons.bolt_rounded : Icons.nights_stay_rounded, color: attivo ? kCiano : kOroChiaro, size: 32),
+              const SizedBox(height: 4),
+              Semantics(header: true, child: Text(d == null ? tr('Ogni sera alle 21:00') : stato(),
+                style: serif(20, color: kOroChiaro), textAlign: TextAlign.center)),
+              if (enigmi.isNotEmpty) Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: ExcludeSemantics(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  for (var i = 0; i < enigmi.length; i++) Flexible(child: Icon(
+                    fatti.contains(i) ? Icons.star_rounded : Icons.star_outline_rounded,
+                    color: fatti.contains(i) ? kOroChiaro : kSmorto, size: 21)),
+                ])),
+              ),
+            ]),
+          )),
           const SizedBox(height: 4),
           Text(tr('Mezz\'ora, 5 enigmi uguali per tutti. Meno indizi usi, più punti fai. Ai primi 3: {premi} monete.', {'premi': premi}),
               textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
@@ -167,7 +181,7 @@ class _TorneoSeraleState extends State<TorneoSerale> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Row(children: [
-              SizedBox(width: 36, child: Text('${k + 1}°', style: const TextStyle(color: kOroChiaro))),
+              SizedBox(width: 36, child: k < 3 ? MedagliaPodio(k + 1, lato: 26) : Text('${k + 1}°', style: const TextStyle(color: kOroChiaro))),
               Expanded(child: Text('@${lista[k]['nick']}',
                   style: TextStyle(color: lista[k]['io'] == true ? kOro : kTesto, fontWeight: FontWeight.w600))),
               Flexible(child: Text(tr('{punti} pt · {fatti}/5', {'punti': lista[k]['punti'], 'fatti': lista[k]['fatti']}), textAlign: TextAlign.end, style: const TextStyle(color: kSmorto))),

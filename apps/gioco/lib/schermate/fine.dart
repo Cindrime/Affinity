@@ -219,6 +219,7 @@ class _Fine extends StatelessWidget {
           if (p.risolta && !senzaPremi) _ForzierePartita(gioco: g),
           // pubblicità gentili: dopo il Daily vinto, le stesse monete ancora una volta con un video (scelta del giocatore)
           if (p.modo == Modo.daily && p.risolta && !senzaPremi && r.monete + r.bonusDaily > 0) _DoppioDaily(gioco: g, monete: r.monete + r.bonusDaily),
+          if (e.definizione.trim().isNotEmpty) ...[
           const SizedBox(height: 12),
           Container(
             width: double.infinity,
@@ -230,6 +231,7 @@ class _Fine extends StatelessWidget {
             ),
             child: Text(e.definizione, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, height: 1.4, color: kTesto)),
           ),
+          ],
           if (e.spiegazioni.isNotEmpty) PercheIndizi(enigma: e, usati: p.indiziUsati, aperto: !p.risolta),
           if (_statisticheDifficolta(g.difficoltaVere[e.parola]) case final descrizione?) ...[
             const SizedBox(height: 6),
@@ -330,7 +332,8 @@ class _QuadroEsito extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final parola = p.enigma.parola.toUpperCase();
-    final stile = serif(34, color: kOroChiaro).copyWith(
+    final accento = p.risolta ? kOroChiaro : const Color(0xFFB7EBFF);
+    final stile = serif(34, color: accento).copyWith(
       shadows: const [Shadow(color: kInchiostro, blurRadius: 8)]);
     final dati = [
       _Dato(tr('Tentativi'), '${p.tentativi.length}'),
@@ -340,7 +343,7 @@ class _QuadroEsito extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBordoOro),
+        border: Border.all(color: p.risolta ? kBordoOro : const Color(0xAA70B3D4)),
         image: DecorationImage(
           image: AssetImage(kImgScena(p.risolta ? 'anfiteatro' : 'atlante')),
           fit: BoxFit.cover, alignment: const Alignment(0, -.25),
@@ -381,7 +384,20 @@ class _QuadroEsito extends StatelessWidget {
               return Wrap(alignment: WrapAlignment.center, spacing: 16, runSpacing: 6, children: dati);
             }
             return Row(crossAxisAlignment: CrossAxisAlignment.start,
-              children: [for (final dato in dati) Expanded(child: dato)]);
+              children: [
+                for (final (indice, dato) in dati.indexed) ...[
+                  if (indice != 0)
+                    Container(
+                      width: 1, height: 36,
+                      decoration: BoxDecoration(gradient: LinearGradient(
+                        begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                        colors: [accento.withValues(alpha: 0), accento.withValues(alpha: .5),
+                          accento.withValues(alpha: 0)],
+                      )),
+                    ),
+                  Expanded(child: dato),
+                ],
+              ]);
           }),
         ]),
       ),
@@ -407,7 +423,18 @@ class _StelleVittoria extends StatelessWidget {
           tween: Tween(begin: anima && i < stelle ? 0.0 : 1.0, end: 1.0),
           duration: anima && i < stelle ? Duration(milliseconds: 290 + _ritardi[i]) : Duration.zero,
           curve: Interval(_ritardi[i] / (290 + _ritardi[i]), 1, curve: Curves.easeOutBack),
-          builder: (_, t, child) => Transform.scale(scale: .55 + .45 * t, child: child),
+          builder: (_, t, child) => Transform.scale(
+            scale: .55 + .45 * t,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: i < stelle ? [BoxShadow(
+                    color: kOro.withValues(alpha: .17 * t), blurRadius: 13,
+                    spreadRadius: 2)] : null,
+              ),
+              child: child,
+            ),
+          ),
           child: IconaRicompensa(Bottino.stella, lato: i == 1 ? 40 : 34, spenta: i >= stelle,
               ripiego: i < stelle ? Icons.star_rounded : Icons.star_outline_rounded, colore: kOro),
         ),
@@ -554,7 +581,8 @@ class PercheIndizi extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 10),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Container(
-                  width: 24, height: 24,
+                  constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+                  padding: const EdgeInsets.all(4),
                   alignment: Alignment.center,
                   margin: const EdgeInsets.only(right: 10, top: 1),
                   decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: i < usati ? kOro : kSmorto)),

@@ -107,7 +107,9 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                       Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 12, runSpacing: 8, children: [
                         for (var i = 0; i < premi.length; i++)
                           Column(mainAxisSize: MainAxisSize.min, children: [
-                            Text(etichettaPosizione(i + 1, Lingua.codice.value), style: serif(16)),
+                            if (i < 3) MedagliaPodio(i + 1, lato: 32)
+                            else Text(etichettaPosizione(i + 1, Lingua.codice.value), style: serif(16)),
+                            const SizedBox(height: 4),
                             Monete(premi[i], dimensione: 15),
                           ]),
                       ]),
@@ -120,7 +122,12 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                     margin: const EdgeInsets.only(bottom: 6),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: membri[i]['io'] == true ? const Color(0xFF382E44) : const Color(0xFF1B1738),
+                      gradient: LinearGradient(colors: [
+                        membri[i]['io'] == true ? const Color(0xFF4B3750)
+                          : i < 3 ? const [Color(0xFF44344C), Color(0xFF283952), Color(0xFF412B40)][i]
+                          : const Color(0xFF1B1738),
+                        const Color(0xFF11152C),
+                      ]),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: membri[i]['io'] == true ? kOro : (i < 3 ? const Color(0x997BE0A0) : const Color(0xFF3F3578))),
                     ),
