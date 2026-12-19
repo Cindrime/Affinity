@@ -118,9 +118,17 @@ class _Fine extends StatelessWidget {
     final e = p.enigma;
     final anima = !MediaQuery.disableAnimationsOf(context) &&
         !MediaQuery.accessibleNavigationOf(context) && GraficaVfx.qualita.value != QualitaVfx.eco;
+    final compatto = MediaQuery.sizeOf(context).height < 650;
     final percorso = [for (final t in p.tentativi) t.percentuale.toDouble()];
+    // Il foglio resta montato durante l'uscita. Un secondo tocco o un
+    // salvataggio tardivo non devono chiudere anche la partita sottostante.
+    void chiudi(bool prossimo) {
+      if (context.mounted && ModalRoute.isCurrentOf(context) == true) {
+        Navigator.pop(context, prossimo);
+      }
+    }
     final azioni = unoSolo
-        ? PulsanteOro(uscita ?? tr('Continua'), onTap: () => Navigator.pop(context, false), dimensione: 16)
+        ? PulsanteOro(uscita ?? tr('Continua'), onTap: () => chiudi(false), dimensione: 16)
         : Row(children: [
             Expanded(
               child: OutlinedButton(
@@ -130,7 +138,7 @@ class _Fine extends StatelessWidget {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   padding: const EdgeInsets.symmetric(vertical: 15),
                 ),
-                onPressed: () => Navigator.pop(context, false),
+                onPressed: () => chiudi(false),
                 child: Text(uscita ?? tr('Home'), style: TextStyle(fontSize: 16)),
               ),
             ),
@@ -139,7 +147,7 @@ class _Fine extends StatelessWidget {
               Expanded(
                   flex: 2,
                   child: PulsanteOro(continua ?? (p.modo == Modo.filo ? tr('Continua il filo') : tr('Prossimo enigma')),
-                      onTap: () => Navigator.pop(context, true), dimensione: 16)),
+                      onTap: () => chiudi(true), dimensione: 16)),
             ],
           ]);
     return SizedBox(
@@ -160,35 +168,13 @@ class _Fine extends StatelessWidget {
           child: Stack(children: [
         SingleChildScrollView(
           child: Pannello(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+        padding: compatto ? const EdgeInsets.fromLTRB(12, 10, 12, 12) : const EdgeInsets.fromLTRB(20, 20, 20, 16),
         raggio: 22,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TestataScena(arte: p.risolta ? 'anfiteatro' : 'atlante',
-            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(p.risolta ? Icons.auto_awesome : Icons.menu_book_rounded, color: kOroChiaro),
-                const SizedBox(width: 8),
-                Flexible(child: Text(p.risolta ? tr('Hai trovato la parola') : tr('La parola era'),
-                  style: serif(21, spacing: 0))),
-              ]))),
-          const SizedBox(height: 10),
-          Semantics(header: true, child: p.risolta
-            ? TitoloVittoria(testo: e.parola.toUpperCase(),
-                stile: serif(34, color: kOroChiaro),
-                vittoria: anima ? sceltaCosmetica(g.progressi, 'vittorie') : null)
-            : Text(e.parola.toUpperCase(), textAlign: TextAlign.center,
-                style: serif(34).copyWith(shadows: const [Shadow(color: Color(0xFFBB7DFF), blurRadius: 18)]))),
-          if (p.risolta) ...[
-            const SizedBox(height: 4),
-            _StelleVittoria(stelle: _stelle, anima: anima),
-            if (regolaStelle case final regola?)
-              Text(regola, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: kSmorto)),
-            const SizedBox(height: 4),
-          ],
-          Wrap(alignment: WrapAlignment.center, spacing: 28, runSpacing: 4, children: [
-            _Dato(tr('Tentativi'), '${p.tentativi.length}'),
-            _Dato(tr('Indizi usati'), '${p.indiziUsati}/${p.indiziTotali}'),
-          ]),
+          _QuadroEsito(
+            p: p, g: g, anima: anima, stelle: _stelle, compatto: compatto,
+            regola: regolaStelle, esperienza: senzaPremi ? null : r.esperienza,
+          ),
           const SizedBox(height: 6),
           // coach personali: la frase del coach per questa partita vince su quella fissa
           if (CoachGioco.finaleDi(p) case final coach?)
@@ -196,7 +182,7 @@ class _Fine extends StatelessWidget {
           else if (commento case final c?)
             Text('${c.chi.nome} · «${c.frase}»', textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
           if (p.tentativi.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: compatto ? 2 : 8),
             CostellazioneFinale(tentativi: p.tentativi, spiega: (parola) => g.sasd.percentuali?.spiegaLegame(e.id, e.parola, parola)),
           ],
           if (percorsoSolo && p.risolta) ...[
@@ -228,7 +214,7 @@ class _Fine extends StatelessWidget {
                 final domani = DateTime(oggi.year, oggi.month, oggi.day + 1);
                 await g.prefs.setStringList(g.chiaveRivincitaSolo,
                   [e.id, pista.parola, pista.percentuale.toString(), domani.toIso8601String()]);
-                if (context.mounted) Navigator.pop(context, false);
+                if (context.mounted) chiudi(false);
               }),
           if (p.risolta && !senzaPremi) _ForzierePartita(gioco: g),
           // pubblicità gentili: dopo il Daily vinto, le stesse monete ancora una volta con un video (scelta del giocatore)
@@ -277,7 +263,6 @@ class _Fine extends StatelessWidget {
           if (p.modo == Modo.daily) _ClassificaDaily(p: p, g: g),
           const SizedBox(height: 12),
           Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 12, runSpacing: 8, children: [
-            if (!senzaPremi) _Dato(tr('Punti esperienza'), '+${r.esperienza}'),
             if (p.comboMassima >= 2) _Dato(tr('Combo'), '×${p.comboMassima + 1}'),
           ]),
 
@@ -325,6 +310,77 @@ class _Fine extends StatelessWidget {
           Positioned.fill(child: EffettoVittoriaAnimato.di(cosmetico('effetti', g.progressi.effetto))),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+/// Parola, stelle e progressi restano nello stesso campo visivo anche
+/// quando il resto del resoconto supera l’altezza del telefono.
+class _QuadroEsito extends StatelessWidget {
+  final Partita p;
+  final Gioco g;
+  final bool anima, compatto;
+  final int stelle;
+  final String? regola;
+  final int? esperienza;
+  const _QuadroEsito({required this.p, required this.g, required this.anima,
+    required this.stelle, required this.regola, required this.esperienza, required this.compatto});
+
+  @override
+  Widget build(BuildContext context) {
+    final parola = p.enigma.parola.toUpperCase();
+    final stile = serif(34, color: kOroChiaro).copyWith(
+      shadows: const [Shadow(color: kInchiostro, blurRadius: 8)]);
+    final dati = [
+      _Dato(tr('Tentativi'), '${p.tentativi.length}'),
+      _Dato(tr('Indizi usati'), '${p.indiziUsati}/${p.indiziTotali}'),
+      if (esperienza != null) _Dato(tr('Punti esperienza'), '+$esperienza'),
+    ];
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: kBordoOro),
+        image: DecorationImage(
+          image: AssetImage(kImgScena(p.risolta ? 'anfiteatro' : 'atlante')),
+          fit: BoxFit.cover, alignment: const Alignment(0, -.25),
+        ),
+      ),
+      child: Container(
+        margin: const EdgeInsets.all(1),
+        padding: compatto ? const EdgeInsets.all(7) : const EdgeInsets.fromLTRB(8, 13, 8, 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(15),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter, end: Alignment.bottomCenter,
+            colors: [Color(0xD0111026), Color(0xAA111026), Color(0xF40D1025), Color(0xFF0D1025)],
+            stops: [0, .34, .73, 1],
+          ),
+        ),
+        child: Column(children: [
+          Text(p.risolta ? tr('Hai trovato la parola') : tr('La parola era'),
+            textAlign: TextAlign.center, style: serif(19, color: kTesto, spacing: 0)),
+          const SizedBox(height: 4),
+          Semantics(header: true, child: p.risolta
+            ? TitoloVittoria(testo: parola, stile: stile,
+                vittoria: anima ? sceltaCosmetica(g.progressi, 'vittorie') : null)
+            : Text(parola, textAlign: TextAlign.center, style: stile)),
+          if (p.risolta) ...[
+            _StelleVittoria(stelle: stelle, anima: anima),
+            if (regola != null)
+              Text(regola!, textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13, color: kSmorto)),
+          ],
+          const Divider(color: kBordoOro, height: 18, indent: 12, endIndent: 12),
+          LayoutBuilder(builder: (context, box) {
+            final larga = box.maxWidth / dati.length >= MediaQuery.textScalerOf(context).scale(74);
+            if (!larga) {
+              return Wrap(alignment: WrapAlignment.center, spacing: 16, runSpacing: 6, children: dati);
+            }
+            return Row(crossAxisAlignment: CrossAxisAlignment.start,
+              children: [for (final dato in dati) Expanded(child: dato)]);
+          }),
+        ]),
       ),
     );
   }
@@ -379,14 +435,26 @@ class _DoppioDailyState extends State<_DoppioDaily> {
       child: OutlinedButton.icon(
         onPressed: _occupato ? null : () async {
           setState(() => _occupato = true);
-          final ok = await g.guardaVideoPremio();
-          if (ok) {
-            await g.prefs.setString(_DoppioDaily.chiave, oggi);
-            await g.progressi.aggiungiMonete(widget.monete, 'video-daily');
-            Effetti.suono('moneta');
+          final monete = widget.monete;
+          final sessione = g.account.token;
+          var ok = false;
+          try {
+            try {
+              ok = await g.guardaVideoPremio();
+            } catch (_) {
+              // Il lettore può interrompersi senza restituire un esito.
+            }
+            if (g.account.token != sessione) return;
+            if (ok) {
+              await g.prefs.setString(_DoppioDaily.chiave, oggi);
+              if (g.account.token != sessione) return;
+              await g.progressi.aggiungiMonete(monete, 'video-daily');
+            }
+          } finally {
+            if (mounted) setState(() => _occupato = false);
           }
-          if (!mounted) return;
-          setState(() => _occupato = false);
+          if (!mounted || g.account.token != sessione) return;
+          if (ok) Effetti.suono('moneta');
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(ok ? tr('+{n} monete!', {'n': widget.monete}) : tr('Nessun video disponibile in questo momento, riprova tra poco.')),
               backgroundColor: const Color(0xFF241C3A)));
@@ -581,7 +649,7 @@ class _Dato extends StatelessWidget {
     excludeSemantics: true,
     child: Column(children: [
       Text(valore, style: serif(21, color: kOroTitolo, spacing: 0)),
-      Text(etichetta, style: const TextStyle(fontSize: 12, color: kSmorto)),
+      Text(etichetta, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kSmorto)),
     ]),
   );
 }
