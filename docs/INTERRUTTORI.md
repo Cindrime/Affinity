@@ -97,6 +97,7 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | conferma-email.premiValore | giocatori | spento | Chi non ha confermato l'email non riceve i premi di valore. |
 | funzioni.domanda_eta | giocatori | spento | Dopo 3 partite il giocatore sceglie una volta la sua fascia d'età (serve per il tono dei coach); si cambia da Impostazioni. |
 | funzioni.avviso_genitori | giocatori | spento | Chi dice di avere meno di 14 anni vede un avviso per chiedere a un genitore (non blocca nulla). |
+| tornei-catalogo | eventi | acceso | Se gli enigmi che hai riservato ai tornei con monete (qualificazioni, finali, mondiale, tornei dei giocatori) non bastano, il server completa da solo con enigmi approvati del catalogo, in tutte e 6 le lingue, evitando quelli usati da poco nei tornei. Prima usa sempre i tuoi riservati. Spento = senza riservati il torneo non parte. |
 | orari-locali | eventi | acceso | Aggiunge giorno e ora delle qualificazioni nel fuso del giocatore. |
 | torneo-pieno | eventi | acceso | Avvia i tornei ordinari appena si riempiono. Le competizioni a orario fisso mantengono la loro data. |
 | regioni | eventi | acceso | Filtra i punteggi per fascia di fuso dichiarata durante la sessione. |
