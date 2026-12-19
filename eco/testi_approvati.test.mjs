@@ -153,3 +153,20 @@ test('Le 55 proposte Da Surrexi restano fuori dal gioco e rispettano le segnalaz
     for (const soluzione of esatte) assert.ok(it.accettate.map(normalizza).includes(normalizza(soluzione)),soluzione);
   }
 });
+
+import extraAdmin from './testi_riservati_admin.json' with {type:'json'};
+
+test('Le versioni riservate monolingui richiedono corrispondenza fra ID, parola e cinque indizi', () => {
+  for (const [id,r] of Object.entries(extraAdmin)) {
+    assert.ok(!enigmi.has(id) && !revisioni[id] && !riservati[id] && !inattivi[id] && !attesa[id] && !coda[id],id);
+    assert.equal(r.originali.length,5);
+    const v = {id,stato:'ok',parola:r.parola,indizi:r.originali};
+    const corretto = testoRiservato(v);
+    assert.deepEqual(corretto.lingue,r.lingue);
+    for (const l of lingue) verifica(id+' '+l,corretto.lingue[l]);
+    for (const cambio of [{stato:'no'}, {indizi:['Aggiornato']}, {parola:'altra'}]) {
+      const altro = {...v,...cambio};
+      assert.equal(testoRiservato(altro),altro);
+    }
+  }
+});

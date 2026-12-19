@@ -1,5 +1,6 @@
 import archivio from './revisione_catalogo.json' with {type:'json'};
 import testi from './testi_riservati.json' with {type:'json'};
+import admin from './testi_riservati_admin.json' with {type:'json'};
 
 const fonti = new Map(archivio.map(r => [r.id, r]));
 
@@ -7,8 +8,8 @@ const fonti = new Map(archivio.map(r => [r.id, r]));
 // Nessuna scrittura sugli acquisti, sulle copie salvate o sulle decisioni admin.
 export function testoRiservato(v) {
   if (v?.stato !== 'ok') return v;
-  const fonte = fonti.get(v.id);
-  const r = testi[v.id];
+  const fonte = admin[v.id] ? {indizi:admin[v.id].originali} : fonti.get(v.id);
+  const r = admin[v.id] ?? testi[v.id];
   if (!fonte || !r || r.parola !== v.parola ||
       JSON.stringify(fonte.indizi) !== JSON.stringify(v.indizi)) return v;
   const lingue = {...v.lingue};
