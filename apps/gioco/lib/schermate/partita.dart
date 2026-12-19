@@ -1,3 +1,4 @@
+import 'dart:ui' show FontFeature;
 import '../widget/pc_largo.dart';
 import '../servizi/disponibilita_aethra.dart';
 import 'dart:async';
@@ -217,7 +218,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     Effetti.avviaMusica();
     // coach personali (13/12/2026): quello che il coach sa del giocatore va preso PRIMA della partita
     if (CoachGioco.attivo && widget.ripresaDuello == null) _profiloCoach = CoachGioco.profilo(widget.gioco, widget.enigma, widget.modo);
-    if (widget.classica) return;
+    if (widget.classica || widget.fineRound != null) return;
     _partiteAperte++;
     // idea 28: se la parola è del campo di un personaggio, è lui a presentarsi e a guidare la partita
     final spec = _regista.inizia(widget.gioco.temaDi(widget.enigma), _risolti);
@@ -860,7 +861,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   }
 
   bool _uscendo = false;
-  bool get _daVotare => !_uscendo && !_p.finita && !widget.gioco.progressi.votiEnigmi.containsKey(widget.enigma.id);
+  bool get _daVotare => widget.fineRound == null && !_uscendo && !_p.finita && !widget.gioco.progressi.votiEnigmi.containsKey(widget.enigma.id);
 
   /// Uscita con Indietro (o lo scorrimento indietro): prima chiede 👍/👎 sull'enigma, se non l'ha già votato.
   Future<void> _esci() async {
@@ -1060,8 +1061,14 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                             : Text(_titolo, style: serif(17, color: kOro), maxLines: 2, overflow: TextOverflow.ellipsis)),
                         const SizedBox(width: 8),
                         if (_restano != null)
-                          Text('⚡ ${_restano! ~/ 60}:${(_restano! % 60).toString().padLeft(2, '0')}',
-                            style: TextStyle(color: _restano! <= 10 ? const Color(0xFFFF7A7A) : kOroChiaro, fontWeight: FontWeight.w800))
+                          Row(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(Icons.timer_outlined, size: 17,
+                                color: _restano! <= 10 ? const Color(0xFFFF7A7A) : kOroChiaro),
+                            const SizedBox(width: 4),
+                            Text('${_restano! ~/ 60}:${(_restano! % 60).toString().padLeft(2, '0')}',
+                              style: TextStyle(color: _restano! <= 10 ? const Color(0xFFFF7A7A) : kOroChiaro,
+                                fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()])),
+                          ])
                         else
                           Monete(pr.monete, dimensione: 15),
                       ]),
