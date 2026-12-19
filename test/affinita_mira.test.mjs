@@ -92,8 +92,9 @@ test("Affinità di Mira: partita classica dei registrati (taratura privata) con 
   assert.ok((await valutaIpotesi(spento, e, "aglio")).punteggio < 50); // interruttore spento: motore di prima
   assert.deepEqual(await valutaIpotesi(acceso, e, "cipolla"), { punteggio: 100, esatta: true });
   // parola che Mira non ha giudicato: niente vecchio motore (0%) e va nella coda «da giudicare»
-  const t = await valutaIpotesi(acceso, e, "trattore");
-  assert.equal(t.punteggio, 0); assert.equal(t.daGiudicare, "trattore");
+  // (19/12: «trattore» ora è giudicata 25 dal secondo giro «più parole»: si prova con una parola mai giudicata)
+  const t = await valutaIpotesi(acceso, e, "astronave");
+  assert.equal(t.punteggio, 0); assert.equal(t.daGiudicare, "astronave");
   const { segnaDaGiudicare } = await import("../eco/utenti.js");
   const m = new Map(), st = { get: async (k) => m.get(k), put: async (k, v) => m.set(k, v) };
   await segnaDaGiudicare(st, e.id, "trattore", Date.now()); await segnaDaGiudicare(st, e.id, "trattore", Date.now());
@@ -113,4 +114,29 @@ test("Affinità di Mira: i pezzi del server hanno gli stessi numeri del file del
     }
     assert.equal(await righeEnigmaMira(env, l, "enigma-senza-punteggi"), null);
   }
+});
+
+test("Legami dal server: un enigma, tutti i legami (anche quelli che il file del telefono non ha), con interruttore", async () => {
+  const regole = (r) => ({ idFromName: () => "aspetto", get: () => ({ fetch: async () => Response.json({ regole: r }) }) });
+  const acceso = { ASSETS: assets, ASPETTO: regole({}) };
+  const f = await leggi("it"), id = Object.keys(f.soluzioni).find((k) => Object.keys(f.soluzioni[k]).length > 5);
+  const r = await chiedi(acceso, "/api/affinita/mira/it/enigma/" + encodeURIComponent(id));
+  assert.equal(r.status, 200);
+  const j = await r.json();
+  assert.equal(j.formato, 1); assert.equal(j.versione, f.versione); assert.equal(j.id, id); assert.equal(j.lingua, "it");
+  for (const [w, v] of Object.entries(f.soluzioni[id])) assert.equal(valoreMira(j.righe, w), v, w);
+  const senza = await (await chiedi(acceso, "/api/affinita/mira/it/enigma/enigma-senza-punteggi")).json();
+  assert.equal(senza.righe, null);
+  // spento l'interruttore «Legami di affinità dal server» o quello di Mira: 404, l'app usa il file scaricato
+  for (const off of [{ "funzioni.affinita_dal_server": { valore: false } }, { "funzioni.affinita_mira": { valore: false } }]) {
+    assert.equal((await chiedi({ ASSETS: assets, ASPETTO: regole(off) }, "/api/affinita/mira/it/enigma/" + encodeURIComponent(id))).status, 404);
+  }
+  assert.equal((await chiedi(acceso, "/api/affinita/mira/xx/enigma/" + encodeURIComponent(id))).status, 404);
+  // i pezzi del server hanno più legami del file dell'app (quelli deboli, sotto il 20%)
+  let piu = 0;
+  for (const k of Object.keys(f.soluzioni).slice(0, 200)) {
+    const righe = await righeEnigmaMira({ ASSETS: assets }, "it", k);
+    if (righe && righe.split("\n").length - 1 > Object.keys(f.soluzioni[k]).length) piu++;
+  }
+  assert.ok(piu > 0, "nessun legame in più sul server");
 });

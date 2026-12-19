@@ -23,5 +23,16 @@ try:
 except Exception as e: print('file it non leggibile:', e)
 P
 done
+echo "== legami dal server, enigma per enigma (19/12: tutti, anche i deboli che il file del telefono non ha)"
+for x in it/gen-8107c3ece10fdb221371 it/gen-0743d2ce2c51e1a524e3 en/gen-0081176623181d6a7881; do
+  curl -s --compressed -m 30 -o /tmp/e.json -w "$x HTTP %{http_code} %{size_download} byte in %{time_total}s\n" "https://cindrime.eu/api/affinita/mira/$x"
+  L=${x%%/*} python3 -c "
+import json,os
+e=json.load(open('/tmp/e.json')); d=json.load(open('/tmp/'+os.environ['L']+'.json')); app=d['soluzioni'].get(e['id'],{})
+r=dict(x.split('\t') for x in (e['righe'] or '').split('\n')[1:])
+print('  versione',e['versione'],'(file',d['versione']+')','legami server',len(r),'file telefono',len(app),'in più',len([w for w in r if w not in app]),
+  'uguali',all(int(r.get(w,-1))==v for w,v in app.items()),'esempi',{w:r.get(w) for w in ['agroalimentare','fucile','danneggiamento','tuono','praise','rooster','wick']})
+" 2>&1 | tail -1
+done
 echo "== scala e tetto per lingua (italiano 0 = niente vecchio motore)"
 for l in it en de; do python3 -c "import json;d=json.load(open('/tmp/$l.json'));print('$l', d['versione'], d['scala'], d['tetto'])" 2>/dev/null; done

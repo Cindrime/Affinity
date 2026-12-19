@@ -21,19 +21,28 @@
 export const CHIAVE_MIRA = 'funzioni.affinita_mira';
 export const LINGUE_MIRA = ['it', 'en', 'es', 'pt', 'fr', 'de'];
 
-const statoMira = new WeakMap(); // ASPETTO → { t, v }: si rilegge al massimo ogni minuto
-export async function miraAccesa(env, ora = Date.now()) {
+// Legami letti dal server (19/12/2026, Andrei: «tutti i legami letti dal server; quelli scaricati solo se offline»):
+// l'app chiede all'inizio di ogni partita i legami dell'enigma (GET /api/affinita/mira/<lingua>/enigma/<id>), che nei
+// pezzi del server sono TUTTI, anche quelli deboli che non entrano nel file del telefono. Interruttore «Legami di
+// affinità dal server» (pannello › Interruttori): spento = l'app usa solo il file scaricato.
+export const CHIAVE_DAL_SERVER = 'funzioni.affinita_dal_server';
+
+const statoRegole = new WeakMap(); // ASPETTO → Map(chiave → { t, v }): si rilegge al massimo ogni minuto
+export function miraAccesa(env, ora = Date.now()) { return regolaAccesa(env, CHIAVE_MIRA, ora); }
+export async function regolaAccesa(env, chiave, ora = Date.now()) {
   if (!env?.ASPETTO) return true; // senza il Durable Object dell'aspetto vale il predefinito (acceso)
-  const c = statoMira.get(env.ASPETTO);
+  if (!statoRegole.has(env.ASPETTO)) statoRegole.set(env.ASPETTO, new Map());
+  const statoMira = statoRegole.get(env.ASPETTO);
+  const c = statoMira.get(chiave);
   if (c && ora - c.t < 60000) return c.v;
   let v = true;
   try {
     const r = await env.ASPETTO.get(env.ASPETTO.idFromName('aspetto')).fetch(new Request('https://x/manifesto'));
-    const x = r.ok ? (await r.json())?.regole?.[CHIAVE_MIRA] : null;
+    const x = r.ok ? (await r.json())?.regole?.[chiave] : null;
     const valida = x && typeof x === 'object' && (!x.dal || Date.parse(x.dal) <= ora) && (!x.al || Date.parse(x.al) > ora);
     if (valida && typeof x.valore === 'boolean') v = x.valore;
   } catch { /* si tiene il predefinito */ }
-  statoMira.set(env.ASPETTO, { t: ora, v });
+  statoMira.set(chiave, { t: ora, v });
   return v;
 }
 
@@ -43,7 +52,9 @@ export async function miraAccesa(env, ora = Date.now()) {
 // parole nuove) e PARTI_MIRA pezzi p<n>.json.gz, ognuno con alcuni enigmi; per ogni enigma una sola stringa
 // "\nparola\tcentesimi\nparola\tcentesimi…" (poca memoria, ricerca con indexOf). Li prepara applica.mjs.
 // L'app invece scarica il file intero della sua lingua, passato così com'è (gzip) senza leggerlo.
-export const PARTI_MIRA = 32;
+// 19/12/2026: 128 pezzi (prima 32). Con i legami deboli (solo sul server) ogni enigma ha ~2× parole: con più pezzi ognuno
+// resta ~1,5 MB in memoria come prima e la cache (MAX_CACHE pezzi) non si avvicina al limite del Worker.
+export const PARTI_MIRA = 128;
 export function parteMira(id) {
   let h = 0;
   for (const c of String(id)) h = (Math.imul(h, 31) + c.codePointAt(0)) >>> 0;
@@ -173,6 +184,19 @@ export async function miraHttp(req, env, percorso) {
     // uniforme: si accende solo se ci sono TUTTE le lingue con la stessa versione
     const pronto = tutti.every(Boolean) && versioni.size === 1;
     return Response.json({ acceso: acceso && pronto, versione: pronto ? tutti[0].versione : null, lingue: pronto ? LINGUE_MIRA : [] },
+      { headers: { 'cache-control': 'public, max-age=300' } });
+  }
+  // legami di un solo enigma, tutti (anche i deboli che il file del telefono non ha): { versione, lingua, id, scala, tetto, righe }
+  // righe = "\nparola\tcentesimi…" dal più alto, oppure null se Mira non ha punteggi per quell'enigma
+  const en = /^\/api\/affinita\/mira\/([a-z]{2})\/enigma\/([^/]{1,120})$/.exec(percorso);
+  if (en) {
+    if (!LINGUE_MIRA.includes(en[1])) return new Response('non trovato', { status: 404 });
+    if (!acceso || !(await regolaAccesa(env, CHIAVE_DAL_SERVER))) return new Response('spento', { status: 404, headers: { 'cache-control': 'no-store' } });
+    let id; try { id = decodeURIComponent(en[2]); } catch { return new Response('id non valido', { status: 400 }); }
+    const t = await testaMira(env, en[1]);
+    if (!t) return new Response('non trovato', { status: 404 });
+    const righe = await righeEnigmaMira(env, en[1], id);
+    return Response.json({ formato: 1, versione: t.versione, lingua: en[1], id, scala: t.scala, tetto: t.tetto, righe },
       { headers: { 'cache-control': 'public, max-age=300' } });
   }
   const x = /^\/api\/affinita\/mira\/([a-z]{2})$/.exec(percorso);
