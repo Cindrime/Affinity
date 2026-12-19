@@ -171,16 +171,49 @@ test('Le versioni riservate monolingui richiedono corrispondenza fra ID, parola 
   }
 });
 
-import proposte from './proposte_admin_senza_id.json' with {type:'json'};
+import indice from './indice_proposte_admin.json' with {type:'json'};
+import associati from './testi_admin_associati.json' with {type:'json'};
+import scartati from './testi_scartati_admin.json' with {type:'json'};
+import confronto from './confronto_admin.json' with {type:'json'};
 
-test('Le proposte prive di ID hanno sei versioni complete e non usano ID inventati', () => {
+test('Le 54 proposte hanno ID distinti e conservano i riferimenti del pannello', () => {
   assert.equal(attesa['aehtra-640'].parola,'balsamina');
-  assert.equal(proposte.girasole.parola,'girasole');
-  assert.equal(Object.keys(proposte).length,54);
-  for (const [origine,r] of Object.entries(proposte)) {
-    assert.ok(!('id' in r),origine);
-    assert.ok(r.estrattoOriginaleAdmin?.trim(),origine);
-    assert.ok(r.lingue.it.accettate.map(normalizza).includes(normalizza(r.parola)),origine);
-    for (const l of lingue) verifica(origine+' '+l,r.lingue[l]);
+  assert.equal(associati[indice.girasole].parola,'girasole');
+  assert.equal(Object.keys(indice).length,54);
+  assert.equal(new Set(Object.values(indice)).size,54);
+  for (const [origine,id] of Object.entries(indice)) {
+    assert.equal(associati[id].parolaArchivio,origine);
+    assert.ok(associati[id].estrattoOriginaleAdmin?.trim(),id);
   }
+  assert.equal(indice.bussola,'aehtra-604');
+  assert.equal(associati['aehtra-423'].parolaArchivio,'bussola');
+});
+
+test('Le proposte amministrative sono complete, separate per stato e fuori dal gioco', () => {
+  const visti = new Set([...enigmi.keys(), ...[revisioni,riservati,inattivi,attesa,coda,extraAdmin].flatMap(Object.keys)]);
+  assert.equal(Object.keys(associati).length,114);
+  assert.equal(Object.keys(scartati).length,9);
+  function controlla(r) {
+    assert.ok(r.parolaArchivio && r.lingue.it.accettate.map(normalizza).includes(normalizza(r.parola)),r.parola);
+    for (const l of lingue) verifica(r.parolaArchivio+' '+l,r.lingue[l]);
+  }
+  for (const gruppo of [associati,scartati]) for (const [id,r] of Object.entries(gruppo)) {
+    assert.ok(!visti.has(id),id);
+    visti.add(id);
+    controlla(r);
+    const v = {id,stato:gruppo===associati?'ok':'no',parola:r.parolaArchivio,indizi:[]};
+    assert.equal(testoRiservato(testoGioco(v)),v);
+  }
+  const sospesi = new Set(confronto.idSenzaTesto);
+  assert.equal(sospesi.size,11);
+  for (const r of confronto.proposte) {
+    assert.ok(!('id' in r));
+    assert.equal(new Set(r.idCandidati).size,2);
+    for (const id of r.idCandidati) sospesi.add(id);
+    controlla(r);
+  }
+  assert.equal(sospesi.size,34);
+  for (const id of sospesi) assert.ok(!visti.has(id),id);
+  assert.equal(confronto.proposte.filter(r=>r.stato==='no').length,18);
+  assert.equal(confronto.proposte.filter(r=>r.stato==='ok').length,3);
 });
