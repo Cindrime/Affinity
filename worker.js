@@ -5158,22 +5158,24 @@ export class Utenti extends DurableObject {
         if (sa.modo === "battaglia" && sa.giocatori.length < 3) return J({ errore: "La battaglia si gioca da 3 a 10 giocatori." }, 400);
         if (sa.round < 0) { sa.round = 0; sa.inizio = Date.now() + 3000; }
       }
-      if (p === "stanza-mossa" && sa.round >= 0 && !sa.finito) {
+      if (p === "stanza-mossa" && sa.round >= 0 && !sa.finito && this.mossaDelRound(sa, b)) {
         const m = (sa.mosse[sa.round] = sa.mosse[sa.round] || {});
         const x = m[s.id] || { best: 0, risolta: false, arreso: false, ms: 0 };
-        x.best = Math.max(x.best, Math.min(99.99, +b.best || 0));
-        if (b.risolta && !x.risolta) {
-          // QA 7/12 (PR 73): «risolta» conta per le monete solo se la parola mandata è la risposta giusta
-          const giusta = typeof b.parola === "string" && b.parola.length <= 160
-            ? await this.rispostaGiusta(String(sa.enigmi[sa.round]), b.parola, linguaValida(b.lingua)) : false;
-          if (giusta !== false) {
-            x.risolta = true; x.ms = Math.max(0, Date.now() - sa.inizio);
-            const g = sa.giocatori.find((y) => y.id === s.id);
-            if (g && giusta === true) g.risolte = (g.risolte || 0) + 1;
-          }
+        // QA 7/12 (PR 73): «risolta» conta per le monete solo se la parola mandata è la risposta giusta
+        const giusta = b.risolta && !x.risolta
+          ? (typeof b.parola === "string" && b.parola.length <= 160
+            ? await this.rispostaGiusta(String(sa.enigmi[sa.round]), b.parola, linguaValida(b.lingua)) : false)
+          : null;
+        // 18/12: «risolta» con una parola che non è la risposta di QUESTO enigma è una mossa vecchia (la vittoria
+        // dell'enigma prima mandata due volte) o un trucco: non conta nemmeno la sua percentuale (era il 99% iniziale).
+        if (giusta !== false) x.best = Math.max(x.best, Math.min(99.99, +b.best || 0));
+        if (giusta !== null && giusta !== false) {
+          x.risolta = true; x.ms = Math.max(0, Date.now() - sa.inizio);
+          const g = sa.giocatori.find((y) => y.id === s.id);
+          if (g && giusta === true) g.risolte = (g.risolte || 0) + 1;
         }
         if (!x.risolta) x.best = Math.min(x.best, 99);
-        if (b.arreso) x.arreso = true;
+        if (b.arreso && giusta !== false) x.arreso = true;
         m[s.id] = x;
       }
       await this.botStanza(sa, false);
@@ -5698,6 +5700,16 @@ export class Utenti extends DurableObject {
     await this.ctx.storage.put(k, n + 1);
     await this.regalo(g.id, { monete, messaggio });
   }
+  // 18/12 (Battaglia e 2 contro 2): una mossa vale solo per il round in cui il giocatore l'ha fatta.
+  // L'app nuova manda «round»; per le app vecchie si scartano le mosse arrivate nella pausa tra due enigmi
+  // (il round nuovo non è ancora partito) e le rese nei primi 10 secondi, che sono la fine del round prima
+  // arrivata in ritardo: prima facevano partire un giocatore dal 99% o chiudevano un enigma mai visto.
+  mossaDelRound(sa, b) {
+    if (b.round !== undefined && b.round !== null && b.round !== "") return Math.floor(+b.round) === sa.round && Date.now() >= sa.inizio;
+    if (Date.now() < sa.inizio) return false;
+    if (b.arreso && !b.risolta && Date.now() - sa.inizio < 10000) return false;
+    return true;
+  }
   async avanzaStanza(sa) {
     // chiude il round quando tutti hanno finito o sono passati 2 minuti, poi 6 secondi di pausa e il round dopo
     if (sa.round < 0 || sa.finito) return;
@@ -5730,8 +5742,16 @@ export class Utenti extends DurableObject {
       esito.A = A; esito.B = B; esito.vince = A === B ? "-" : A > B ? "A" : "B";
       for (const g of sa.giocatori) { if (g.squadra === esito.vince) g.punti += 1; esito.righe.push({ nick: g.nick, squadra: g.squadra, valore: Math.round(valore(g)) }); }
     } else {
-      const ord = [...sa.giocatori].sort((a, b) => valore(b) - valore(a)), premi = [10, 8, 6, 5, 4, 3, 2, 1, 1, 1];
-      ord.forEach((g, i) => { const pt = valore(g) > 0 ? premi[i] : 0; g.punti += pt; esito.righe.push({ nick: g.nick, valore: Math.round(valore(g)), punti: pt }); });
+      // 18/12: pari merito. Chi ha la stessa affinità (o lo stesso tempo di soluzione) prende gli stessi punti,
+      // quelli della posizione migliore (es. due al 75%: 10 e 10, poi il terzo prende 6), non più in base all'elenco.
+      const v = (g) => Math.round(valore(g) * 100) / 100;
+      const ord = [...sa.giocatori].sort((a, b) => v(b) - v(a)), premi = [10, 8, 6, 5, 4, 3, 2, 1, 1, 1];
+      ord.forEach((g) => {
+        const posto = ord.filter((y) => v(y) > v(g)).length;
+        const pt = v(g) > 0 ? premi[posto] || 1 : 0;
+        g.punti += pt; g.somma = Math.round(((g.somma || 0) + v(g)) * 100) / 100;
+        esito.righe.push({ nick: g.nick, valore: Math.round(valore(g)), punti: pt, posto: posto + 1 });
+      });
     }
     sa.esiti.push(esito);
     if (sa.round + 1 >= sa.enigmi.length) {
@@ -5742,9 +5762,15 @@ export class Utenti extends DurableObject {
         sa.vince = pa === pb ? "-" : pa > pb ? "A" : "B";
         for (const g of sa.giocatori) if (g.squadra === sa.vince) { await this.premioStanza(g, 40, "Vittoria nel 2 contro 2: +40 monete!"); await this.attivita(g.id, "ha vinto un 2 contro 2"); }
       } else {
-        const ord = [...sa.giocatori].sort((a, b) => b.punti - a.punti);
+        // a parità di punti vince chi ha fatto meglio negli enigmi (affinità sommate, e chi risolve prima vale di più);
+        // se anche quello è uguale, stesso posto e stesso premio
+        const meglio = (a, b) => b.punti - a.punti || (b.somma || 0) - (a.somma || 0);
+        const ord = [...sa.giocatori].sort(meglio);
         sa.vince = ord[0].nick;
-        for (let i = 0; i < Math.min(3, ord.length); i++) await this.premioStanza(ord[i], [60, 40, 20][i], (i + 1) + "° posto nella battaglia: +" + [60, 40, 20][i] + " monete!");
+        for (const g of ord) {
+          const posto = ord.filter((y) => meglio(y, g) < 0).length;
+          if (posto < 3) await this.premioStanza(g, [60, 40, 20][posto], (posto + 1) + "° posto nella battaglia: +" + [60, 40, 20][posto] + " monete!");
+        }
         await this.attivita(ord[0].id, "ha vinto una battaglia da " + sa.giocatori.length);
       }
     } else { sa.round++; sa.inizio = Date.now() + 6000; }
