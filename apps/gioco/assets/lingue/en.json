@@ -1,5 +1,9 @@
 {
  "@meta": {"version": 1, "lingua": "en"},
+ "uscito": "left",
+ "Tu": "You",
+ "Questa pagina non è più disponibile.": "This page is no longer available.",
+ "Guida alla barra": "Navigation guide",
  "Prima partita conclusa": "First game complete",
  "Come si gioca": "How to play",
  "Trascina verso il basso per aggiornare.": "Pull down to refresh.",

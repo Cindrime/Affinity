@@ -29,10 +29,17 @@ void main() {
       const key = ValueKey('guida-barra');
       final guida = find.byKey(key);
       expect(guida, findsOneWidget);
+      expect(find.text(tr('Guida alla barra')), findsOneWidget);
+      expect(find.textContaining('pour revenir ici'), findsNothing);
+      await t.tap(find.byKey(const ValueKey('guida-apri')));
+      await t.pump();
       for (final voce in ['Home', 'Modalità', 'Shop', 'Club']) {
         expect(find.descendant(of: guida, matching: find.textContaining(tr(voce))), findsOneWidget);
       }
       expect(find.textContaining('pour revenir ici'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('guida-chiudi')));
+      await t.pump();
+      expect(guida, findsNothing);
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 5));
       await t.pumpWidget(AffinityApp(gioco: Future.value(g)));

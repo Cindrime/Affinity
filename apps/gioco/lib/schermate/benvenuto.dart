@@ -1,4 +1,5 @@
 import '../servizi/ritmo.dart';
+import '../widget/movimento.dart';
 import '../servizi/eta.dart' show AvvisoGenitori;
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:sign_in_with_apple/sign_in_with_apple.dart' show SignInWithAppleButton, SignInWithAppleButtonStyle;
@@ -21,6 +22,11 @@ enum _Fase { scelta, crea, entra }
 
 /// Dopo il caricamento: crea un account, entra con il tuo, oppure gioca come ospite.
 class SchermataBenvenuto extends StatefulWidget {
+  static const _scene = ['assets/grafica/benvenuto/benvenuto_1.jpg', 'assets/grafica/benvenuto/benvenuto_2.jpg', 'assets/grafica/benvenuto/benvenuto_3.jpg'];
+  static String get primoSfondo => Aspetto.sfondo ??
+      (AspettoRemoto.funzione('benvenuto_scene')
+          ? _scene.where(GraficaNuova.c).firstOrNull : null) ?? kImgScena('accesso');
+
   final Gioco gioco;
   const SchermataBenvenuto({super.key, required this.gioco});
   @override
@@ -40,21 +46,36 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
 
   /// Grafica nuova (benvenuto_1-3, 13/12/2026): nella scelta iniziale lo sfondo passa piano tra le tre
   /// scene di Allusive. Interruttore `funzioni.benvenuto_scene` (spento = lo sfondo di sempre).
-  static const _scene = ['assets/grafica/benvenuto/benvenuto_1.jpg', 'assets/grafica/benvenuto/benvenuto_2.jpg', 'assets/grafica/benvenuto/benvenuto_3.jpg'];
-  late final _sceneOk = AspettoRemoto.funzione('benvenuto_scene') ? [for (final x in _scene) if (GraficaNuova.c(x)) x] : const <String>[];
+  late final _sceneOk = AspettoRemoto.funzione('benvenuto_scene') ? [for (final x in SchermataBenvenuto._scene) if (GraficaNuova.c(x)) x] : const <String>[];
   var _scena = 0;
   Timer? _giro;
+  bool _inCaricamento = false;
+
+  // Mantieni visibile lo sfondo già decodificato anche con una rete lenta.
+  Future<void> _cambiaScena(Timer giro) async {
+    if (_inCaricamento || !Ritmo.sveglio.value || _fase != _Fase.scelta ||
+        Aspetto.sfondo != null || movimentoRidotto(context)) return;
+    _inCaricamento = true;
+    final prossima = (_scena + 1) % _sceneOk.length;
+    var pronta = true;
+    try {
+      await precacheImage(AssetImage(_sceneOk[prossima]), context,
+          onError: (_, __) => pronta = false);
+      if (mounted && pronta && giro.isActive && Ritmo.sveglio.value &&
+          _fase == _Fase.scelta && !movimentoRidotto(context)) {
+        setState(() => _scena = prossima);
+      }
+    } finally {
+      _inCaricamento = false;
+    }
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _giro?.cancel();
     if (_sceneOk.length > 1 && !MediaQuery.disableAnimationsOf(context) && TickerMode.valuesOf(context).enabled) {
-      _giro = Timer.periodic(const Duration(seconds: 7), (_) {
-        // 15/12/2026: niente cambio di scena (dissolvenza a tutto schermo) a telefono fermo, in background o in Eco
-        if (!Ritmo.sveglio.value) return;
-        if (mounted && _fase == _Fase.scelta) setState(() => _scena = (_scena + 1) % _sceneOk.length);
-      });
+      _giro = Timer.periodic(const Duration(seconds: 7), _cambiaScena);
     }
   }
 
@@ -77,7 +98,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   void _apriHome() => Navigator.of(context).pushAndRemoveUntil(PageRouteBuilder(
         pageBuilder: (_, __, ___) => dopoAccesso(g),
         transitionsBuilder: (_, a, __, c) => FadeTransition(opacity: a, child: c),
-        transitionDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 300),
+        transitionDuration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 300),
       ), (_) => false);
 
   Future<void> _ospite() async {
@@ -537,7 +558,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
                     Pannello(
                       padding: const EdgeInsets.all(20),
                       raggio: 22,
-                      child: MediaQuery.disableAnimationsOf(context)
+                      child: movimentoRidotto(context)
                           ? (_fase == _Fase.scelta ? _scelta() : _modulo())
                           : AnimatedSize(
                         duration: const Duration(milliseconds: 250),

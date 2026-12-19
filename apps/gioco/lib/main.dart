@@ -179,6 +179,11 @@ class _AvvioState extends State<_Avvio> {
     // promemoria del Daily nel fuso del telefono (riprogramma quelli vecchi fissati sull'ora di Roma)
     unawaited(Notifiche.avvio(prefs));
     final prima = !(prefs.getBool(_chiaveLogoVisto) ?? false);
+    // Sfrutta la prima animazione del marchio senza prolungarne l'attesa.
+    if (prima && mounted) {
+      unawaited(precacheImage(AssetImage(SchermataBenvenuto.primoSfondo), context,
+          onError: (_, __) {}));
+    }
     final minimo = prima ? 2600 : AspettoRemoto.regola<int>('avvio.ms', 1600).clamp(0, 6000);
     final l = await Future.wait<Object>([Gioco.carica(), Future<void>.delayed(Duration(milliseconds: minimo)).then((_) => 0)]);
     if (prima) {

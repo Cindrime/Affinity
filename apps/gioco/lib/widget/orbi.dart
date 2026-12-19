@@ -288,10 +288,6 @@ class OrbAffinita extends StatelessWidget {
         child: Stack(alignment: Alignment.center, children: [
           IgnorePointer(child: CustomPaint(size: Size(d * 1.4, d * 1.4),
             painter: _Orbita(inclinazione: -17, schiacciamento: .42))),
-          if (parola != null)
-            Positioned.fill(child: IgnorePointer(child: _CoronaEnergia(
-              energia: energia, movimento: movimento, diametro: d,
-            ))),
           Container(
             width: d,
             height: d,
@@ -305,8 +301,7 @@ class OrbAffinita extends StatelessWidget {
                   : [BoxShadow(color: colore.withValues(alpha: .13 + .25 * energia.intensita),
                       blurRadius: 9 + 9 * energia.intensita)],
             ),
-            child: Stack(alignment: Alignment.center, fit: StackFit.expand, children: [
-              Padding(
+            child: Padding(
                 padding: const EdgeInsets.all(8),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -320,7 +315,13 @@ class OrbAffinita extends StatelessWidget {
                   )),
                 ),
               ),
-              ValueListenableBuilder<QualitaVfx>(
+          ),
+          Positioned.fill(child: IgnorePointer(child: _CoronaEnergia(
+            energia: energia, movimento: movimento, diametro: d,
+            attiva: parola != null, tentativo: ultimoTentativo ?? parola,
+          ))),
+          SizedBox.square(dimension: d - 2,
+            child: ValueListenableBuilder<QualitaVfx>(
                 valueListenable: GraficaVfx.qualita,
                 builder: (context, qualita, didascalia) => TweenAnimationBuilder<double>(
                   tween: Tween(end: percentuale),
@@ -355,7 +356,6 @@ class OrbAffinita extends StatelessWidget {
                   )),
                 ),
               ),
-            ]),
           ),
           if (movimento && nucleoAnimato)
             Positioned.fill(child: NucleoCosmico(colore: colore, potenza: percentuale / 100)),
@@ -376,13 +376,16 @@ class OrbAffinita extends StatelessWidget {
   }
 }
 
-/// Solo il bordo si ridisegna. L'orologio comune si ferma a riposo e
+/// Solo la luce e le particelle si ridisegnano. L'orologio comune si ferma a riposo e
 /// quando l'app è in secondo piano. Non si aggiungono ticker allo schermo.
 class _CoronaEnergia extends StatefulWidget {
   final _Energia energia;
   final bool movimento;
   final double diametro;
-  const _CoronaEnergia({required this.energia, required this.movimento, required this.diametro});
+  final bool attiva;
+  final Object? tentativo;
+  const _CoronaEnergia({required this.energia, required this.movimento, required this.diametro,
+    required this.attiva, required this.tentativo});
 
   @override
   State<_CoronaEnergia> createState() => _CoronaEnergiaState();
@@ -390,6 +393,16 @@ class _CoronaEnergia extends StatefulWidget {
 
 class _CoronaEnergiaState extends State<_CoronaEnergia> {
   final _tempo = CicloRitmo(36, fpsMassimi: 12);
+  double? _impatto;
+
+  @override
+  void didUpdateWidget(_CoronaEnergia oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.tentativo != oldWidget.tentativo) {
+      _impatto = widget.attiva && widget.movimento && GraficaVfx.qualita.value != QualitaVfx.eco
+          ? Ritmo.secondi : null;
+    }
+  }
 
   @override
   void dispose() {
@@ -404,7 +417,8 @@ class _CoronaEnergiaState extends State<_CoronaEnergia> {
       builder: (context, qualita, _) {
         final anima = widget.movimento && qualita != QualitaVfx.eco && TickerMode.of(context);
         return RepaintBoundary(child: CustomPaint(
-          painter: _ScieEnergia(widget.energia, widget.diametro, anima ? _tempo : null),
+          painter: _ScieEnergia(widget.energia, widget.diametro, anima ? _tempo : null,
+            widget.attiva, _impatto),
         ));
       },
     ),
@@ -415,7 +429,70 @@ class _ScieEnergia extends CustomPainter {
   final _Energia energia;
   final double diametro;
   final Animation<double>? tempo;
-  _ScieEnergia(this.energia, this.diametro, this.tempo) : super(repaint: tempo);
+  final bool attiva;
+  final double? impatto;
+  _ScieEnergia(this.energia, this.diametro, this.tempo, this.attiva, this.impatto) : super(repaint: tempo);
+
+  // Il cielo della skin resta dietro la lente. Le nubi scorrono a due
+  // velocità e l'onda di pressione deforma solo la luce, mai le cifre.
+  void _interno(Canvas canvas, Offset centro, double r, double fase, double impulso, double onda) {
+    final tinta = attiva ? energia.colore : const Color(0xFFA68AFF);
+    final forza = attiva ? energia.intensita : .12;
+    final luce = .30 + .18 * forza + .09 * impulso + .27 * onda.abs();
+    final p = Paint();
+    canvas.save();
+    canvas.translate(centro.dx, centro.dy);
+    final disco = Rect.fromCircle(center: Offset.zero, radius: r);
+    canvas.clipPath(Path()..addOval(disco));
+    canvas.save();
+    canvas.scale(1 + .085 * onda, 1 - .085 * onda);
+    canvas.rotate(-.43 + .09 * math.sin(fase * 2));
+    for (var i = 0; i < 2; i++) {
+      final a = fase * (i == 0 ? 2 : -3) + i * math.pi;
+      final origine = Offset(.45 * r * math.cos(a), r * ((i == 0 ? -.66 : .66) + .11 * math.sin(a)));
+      final colore = i == 0 ? tinta : Color.lerp(tinta, kViola, .48)!;
+      final nube = Rect.fromCircle(center: origine, radius: r * .88);
+      p.shader = RadialGradient(colors: [
+        colore.withValues(alpha: luce), colore.withValues(alpha: .24), colore.withValues(alpha: 0),
+      ], stops: const [0, .46, 1]).createShader(nube);
+      canvas.drawOval(nube, p);
+    }
+    p.shader = null;
+    // Proiezione di due gusci concentrici. La coordinata z determina
+    // prospettiva, luminosità e dimensione delle particelle.
+    final numero = tempo == null ? 10 : 14 + energia.index * 2;
+    for (var i = 0; i < numero; i++) {
+      final vicino = i.isEven;
+      final lat = ((i * .61803398875 + .13) % 1) * 1.84 - .92;
+      final a = i * 2.4 + fase * (vicino ? 2 : -1);
+      final parallelo = math.sqrt(1 - lat * lat);
+      final z = parallelo * math.sin(a);
+      final scala = (vicino ? .94 : .81) / (1 - .18 * z);
+      final punto = Offset(parallelo * math.cos(a), lat) * (r * scala);
+      if (punto.distanceSquared < r * r * .36) continue;
+      final prof = (1 + z) * .5;
+      p.color = (vicino ? Colors.white : tinta).withValues(alpha: .18 + .70 * prof);
+      canvas.drawCircle(punto, (vicino ? .7 : .45) + .55 * prof, p);
+    }
+    canvas.restore();
+    // Pancia scura per il testo, bordo rifrangente e luce radente.
+    p.shader = RadialGradient(colors: [
+      const Color(0xB009091A), const Color(0x8F09091A), const Color(0x0809091A),
+      tinta.withValues(alpha: .24 + .16 * impulso), const Color(0x70070518),
+    ], stops: const [0, .48, .74, .94, 1]).createShader(disco);
+    canvas.drawOval(disco, p);
+    canvas.rotate(-.53 + .06 * math.sin(fase * 3) + .11 * onda);
+    final riflesso = Rect.fromCenter(center: Offset(0, -.74 * r), width: 1.06 * r, height: .36 * r);
+    p.shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+      colors: [Color(0x99FFFFFF), Color(0x00E8F8FF)]).createShader(riflesso);
+    canvas.drawOval(riflesso, p);
+    p..shader = null..style = PaintingStyle.stroke..strokeCap = StrokeCap.round;
+    canvas.drawArc(disco.deflate(1.6), -1.96, .64, false,
+      p..strokeWidth = 1.25..color = const Color(0xDDFFFFFF));
+    canvas.drawArc(disco.deflate(2.4), .92, .86, false,
+      p..strokeWidth = 1.6..color = tinta.withValues(alpha: .66 + .23 * impulso));
+    canvas.restore();
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -424,9 +501,17 @@ class _ScieEnergia extends CustomPainter {
     final fase = (tempo?.value ?? 0) * 2 * math.pi;
     final impulso = .5 + .5 * math.sin(fase * energia.battiti);
     final forza = energia.intensita;
+    final u = impatto == null || tempo == null ? 1.0 :
+        ((Ritmo.secondi - impatto!) / .72).clamp(0.0, 1.0).toDouble();
+    final onda = math.sin(2 * math.pi * u) * (1 - u);
+    final raggio = diametro / 2 - 9;
+    if (raggio > 0) {
+      _interno(canvas, centro, raggio, fase, impulso, onda);
+    }
+    if (!attiva) return;
     // Ellisse appena allungata ai lati per non invadere il testo sotto.
-    final rx = diametro * (.535 + forza * (.026 + .024 * impulso));
-    final ry = diametro * .508;
+    final rx = diametro * (.535 + forza * (.026 + .024 * impulso) + onda * .041);
+    final ry = diametro * (.508 - onda * .014);
     final bordo = Rect.fromCenter(center: centro, width: rx * 2, height: ry * 2);
     final pennello = Paint()..strokeCap = StrokeCap.round;
     final colore = energia.colore;
@@ -451,7 +536,8 @@ class _ScieEnergia extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ScieEnergia old) =>
-      old.tempo != tempo || old.energia != energia || old.diametro != diametro;
+      old.tempo != tempo || old.energia != energia || old.diametro != diametro ||
+      old.attiva != attiva || old.impatto != impatto;
 }
 
 /// Anello di avanzamento attorno all'orbe (il conic-gradient del web).

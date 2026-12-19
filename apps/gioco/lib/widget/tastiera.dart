@@ -97,19 +97,24 @@ class Tastiera extends StatelessWidget {
         Widget tasto(String t, VoidCallback f, {double flex = 1, IconData? icona, Gradient? sfondo, List<String> altre = const [], bool invio = false}) => SizedBox(
               width: u * flex,
               height: h + 10,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3.5),
-                child: Semantics(button: true, enabled: attiva, excludeSemantics: true,
+              child: Semantics(button: true, enabled: attiva, excludeSemantics: true,
                   label: icona == Icons.backspace_outlined ? tr("Cancella") : icona == Icons.mic_none_rounded ? tr("Detta una parola") : t,
-                  onTap: attiva ? f : null,
+                  onTap: attiva ? () {
+                    Effetti.tasto(invio: invio, cancella: icona == Icons.backspace_outlined);
+                    f();
+                  } : null,
                   // VoiceOver non può tenere premuto: le lettere accentate sono azioni del tasto (scorri su/giù)
                   customSemanticsActions: attiva && altre.isNotEmpty
-                      ? {for (final v in altre) CustomSemanticsAction(label: v): () => onLettera(v)}
+                      ? {for (final v in altre) CustomSemanticsAction(label: v): () {
+                          Effetti.tasto();
+                          onLettera(v);
+                        }}
                       : null,
                   hint: altre.isEmpty ? null : tr('Scorri su o giù per le lettere accentate'),
                   child: _Tasto(
                   attiva: attiva,
                   invio: invio,
+                  spazio: icona == null && !invio && t.length > 1,
                   ripeti: icona == Icons.backspace_outlined,
                   lettera: icona == null && t.length == 1 ? t : null,
                   varianti: altre,
@@ -132,7 +137,6 @@ class Tastiera extends StatelessWidget {
                           )),
                         ),
                 )),
-              ),
             );
         Widget lettera(String l) => tasto(l, () => onLettera(l), altre: varianti[l] ?? const []);
         Widget riga(List<Widget> t) => Row(mainAxisAlignment: MainAxisAlignment.center, children: t);
@@ -195,6 +199,17 @@ class _TastieraFisica extends StatefulWidget {
 }
 
 class _TastieraFisicaState extends State<_TastieraFisica> {
+  String? _acceso;
+  Timer? _ritorno;
+
+  void _illumina(String tasto) {
+    _ritorno?.cancel();
+    setState(() => _acceso = tasto);
+    _ritorno = Timer(const Duration(milliseconds: 95), () {
+      if (mounted) setState(() => _acceso = null);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -203,6 +218,7 @@ class _TastieraFisicaState extends State<_TastieraFisica> {
 
   @override
   void dispose() {
+    _ritorno?.cancel();
     FocusManager.instance.removeEarlyKeyEventHandler(_tasto);
     super.dispose();
   }
@@ -217,16 +233,19 @@ class _TastieraFisicaState extends State<_TastieraFisica> {
     final hw = HardwareKeyboard.instance;
     if (hw.isControlPressed || hw.isMetaPressed || hw.isAltPressed) return no;
     if (evento.logicalKey == LogicalKeyboardKey.backspace) {
-      Effetti.tasto();
+      _illumina('backspace');
+      Effetti.tasto(cancella: true, ripetuto: evento is KeyRepeatEvent);
       widget.onCancella();
     } else if (evento.logicalKey == LogicalKeyboardKey.enter || evento.logicalKey == LogicalKeyboardKey.numpadEnter) {
       if (evento is KeyDownEvent) {
+        _illumina('enter');
         Effetti.tasto(invio: true);
         widget.onInvio();
       }
     } else {
       final lettera = evento.character?.toLowerCase();
       if (lettera == null || !widget.accettata(lettera)) return no;
+      _illumina(senzaAccenti(lettera));
       Effetti.tasto();
       widget.onLettera(lettera);
     }
@@ -234,7 +253,20 @@ class _TastieraFisicaState extends State<_TastieraFisica> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) => _TastoFisico(acceso: widget.attiva ? _acceso : null, child: widget.child);
+}
+
+// Ogni tasto osserva solo il proprio codice. Alla pressione cambiano
+// al massimo il tasto precedente e quello nuovo, senza ricostruire la griglia.
+class _TastoFisico extends InheritedModel<String> {
+  final String? acceso;
+  const _TastoFisico({required this.acceso, required super.child});
+  @override
+  bool updateShouldNotify(_TastoFisico oldWidget) => oldWidget.acceso != acceso;
+
+  @override
+  bool updateShouldNotifyDependent(_TastoFisico oldWidget, Set<String> dependencies) =>
+      dependencies.contains(oldWidget.acceso) || dependencies.contains(acceso);
 }
 
 /// Un tasto che risponde appena il dito tocca lo schermo (non quando si alza),
@@ -242,20 +274,21 @@ class _TastieraFisicaState extends State<_TastieraFisica> {
 /// Le lettere mostrano la letterina ingrandita sopra il dito, come sull'iPhone; tenendole premute
 /// compaiono le varianti accentate: si scorre e si lascia sulla lettera voluta.
 class _Tasto extends StatefulWidget {
-  final bool attiva, ripeti, luminosa, invio;
+  final bool attiva, ripeti, luminosa, invio, spazio;
   final VoidCallback onPremi;
   final void Function(String variante) onVariante;
   final String? lettera;
   final List<String> varianti;
   final Gradient? sfondo;
   final Widget child;
-  const _Tasto({required this.attiva, required this.ripeti, required this.luminosa, required this.invio, required this.onPremi, required this.child,
+  const _Tasto({required this.attiva, required this.ripeti, required this.luminosa, required this.invio, required this.spazio, required this.onPremi, required this.child,
     required this.onVariante, this.lettera, this.varianti = const [], this.sfondo});
   @override
   State<_Tasto> createState() => _TastoState();
 }
 
-class _TastoState extends State<_Tasto> {
+class _TastoState extends State<_Tasto> with WidgetsBindingObserver {
+  int? _dito;
   bool _giu = false;
   Timer? _attesa, _ripeti;
   OverlayEntry? _bolla;
@@ -264,14 +297,15 @@ class _TastoState extends State<_Tasto> {
   int _scelta = -1;
   double _xBolla = 0, _largoVariante = 0;
 
-  void _premi() {
+  void _premi({bool ripetuto = false}) {
     if (!mounted || !widget.attiva) return;
-    Effetti.tasto(invio: widget.invio);
+    Effetti.tasto(invio: widget.invio, cancella: widget.ripeti, ripetuto: ripetuto);
     widget.onPremi();
   }
 
   void _chiudiBolla() {
     _bolla?.remove();
+    _bolla?.dispose();
     _bolla = null;
   }
 
@@ -282,16 +316,23 @@ class _TastoState extends State<_Tasto> {
     final lettera = widget.lettera;
     if (overlay == null || box == null || !box.hasSize || lettera == null) return;
     final origine = box.localToGlobal(Offset.zero, ancestor: overlay.context.findRenderObject());
-    final w = box.size.width, h = box.size.height;
+    final w = box.size.width - 4, h = box.size.height - 7;
+    final fermo = MediaQuery.disableAnimationsOf(context) || MediaQuery.accessibleNavigationOf(context);
+    final alto = math.max(0.0, origine.dy - h * 1.15 - 5);
     final schermo = (overlay.context.findRenderObject() as RenderBox).size.width;
     final voci = _aperte ? widget.varianti : [lettera];
     _largoVariante = math.max(w, 34);
     final larga = _aperte ? _largoVariante * voci.length + 8 : w * 1.5;
-    _xBolla = (origine.dx + w / 2 - larga / 2).clamp(2.0, math.max(2.0, schermo - larga - 2));
+    _xBolla = (origine.dx + box.size.width / 2 - larga / 2).clamp(2.0, math.max(2.0, schermo - larga - 2));
     _bolla = OverlayEntry(builder: (_) => Positioned(
-      left: _xBolla, top: origine.dy - h * 1.15 - 6, width: larga, height: h * 1.15,
-      child: IgnorePointer(child: Material(
-        color: const Color(0xFF3A3166),
+      left: _xBolla, top: alto, width: larga, height: h * 1.15,
+      child: IgnorePointer(child: ExcludeSemantics(child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: fermo || _aperte ? 1.0 : .82, end: 1.0),
+        duration: fermo || _aperte ? Duration.zero : const Duration(milliseconds: 85),
+        curve: Curves.easeOutCubic,
+        builder: (_, scala, child) => Transform.scale(scale: scala, alignment: Alignment.bottomCenter, child: child),
+        child: Material(
+        color: const Color(0xFF362E61),
         elevation: 8,
         shadowColor: const Color(0xAA000000),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: Color(0xCCFFF0C7), width: .8)),
@@ -300,7 +341,7 @@ class _TastoState extends State<_Tasto> {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             for (var i = 0; i < voci.length; i++)
               Container(
-                width: _aperte ? _largoVariante : null,
+                width: _aperte ? _largoVariante : larga,
                 margin: const EdgeInsets.symmetric(vertical: 4),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: _aperte && i == _scelta ? const Color(0xFF7C5CD6) : null, borderRadius: BorderRadius.circular(7)),
@@ -309,7 +350,7 @@ class _TastoState extends State<_Tasto> {
               ),
           ]),
         ),
-      )),
+      )))),
     ));
     overlay.insert(_bolla!);
   }
@@ -328,48 +369,72 @@ class _TastoState extends State<_Tasto> {
     }
   }
 
-  void _su() {
+  void _rilascia({bool conferma = false, bool aggiorna = true}) {
+    if (_dito == null) return;
+    WidgetsBinding.instance.removeObserver(this);
+    _dito = null;
     _attesa?.cancel();
     _ripeti?.cancel();
-    if (_aperte && _scelta >= 0 && widget.attiva) widget.onVariante(widget.varianti[_scelta]);
+    final variante = conferma && _aperte && _scelta >= 0 && _scelta < widget.varianti.length && widget.attiva
+        ? widget.varianti[_scelta] : null;
     _aperte = false;
     _scelta = -1;
     _chiudiBolla();
-    if (_giu && mounted) setState(() => _giu = false);
+    if (aggiorna && mounted) {
+      setState(() => _giu = false);
+    } else {
+      _giu = false;
+    }
+    if (variante != null) widget.onVariante(variante);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _rilascia();
   }
 
   @override
   void didUpdateWidget(covariant _Tasto oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.attiva && !widget.attiva) {
-      _attesa?.cancel();
-      _ripeti?.cancel();
-      _aperte = false;
-      _chiudiBolla();
-      _giu = false;
-    }
+    if (!widget.attiva || widget.lettera != oldWidget.lettera) _rilascia(aggiorna: false);
   }
 
   @override
   void dispose() {
-    _attesa?.cancel();
-    _ripeti?.cancel();
-    _chiudiBolla();
+    _rilascia(aggiorna: false);
     super.dispose();
   }
 
+  void _cancellaAncora(int numero) {
+    if (!mounted || _dito == null) return;
+    if (ModalRoute.of(context)?.isCurrent == false) {
+      _rilascia();
+      return;
+    }
+    _premi(ripetuto: true);
+    if (_dito != null) {
+      _ripeti = Timer(Duration(milliseconds: numero < 4 ? 110 : 70), () => _cancellaAncora(numero + 1));
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => Listener(
+  Widget build(BuildContext context) {
+    final codice = widget.invio ? 'enter' : widget.ripeti ? 'backspace' : widget.spazio ? ' ' : widget.lettera;
+    final fisico = codice == null ? null : InheritedModel.inheritFrom<_TastoFisico>(context, aspect: codice)?.acceso;
+    final acceso = _giu || (fisico != null && fisico == codice);
+    final movimento = !MediaQuery.disableAnimationsOf(context) && !MediaQuery.accessibleNavigationOf(context);
+    return Listener(
         behavior: HitTestBehavior.opaque,
         onPointerDown: widget.attiva
-            ? (_) {
+            ? (e) {
+                if (_dito != null) return;
+                _dito = e.pointer;
+                WidgetsBinding.instance.addObserver(this);
                 setState(() => _giu = true);
                 _premi();
                 if (widget.lettera != null) _mostraBolla();
                 if (widget.ripeti) {
-                  _attesa = Timer(const Duration(milliseconds: 400), () {
-                    _ripeti = Timer.periodic(const Duration(milliseconds: 70), (_) => _premi());
-                  });
+                  _attesa = Timer(const Duration(milliseconds: 400), () => _cancellaAncora(0));
                 } else if (widget.varianti.isNotEmpty) {
                   _attesa = Timer(const Duration(milliseconds: 380), () {
                     if (!mounted || !_giu) return;
@@ -381,36 +446,49 @@ class _TastoState extends State<_Tasto> {
                 }
               }
             : null,
-        onPointerMove: (e) => _muovi(e.position),
-        onPointerUp: (_) => _su(),
-        onPointerCancel: (_) {
-          _scelta = -1;
-          _su();
+        onPointerMove: (e) {
+          if (_dito != e.pointer) return;
+          if (widget.ripeti && !(Offset.zero & context.size!).inflate(10).contains(e.localPosition)) {
+            _rilascia();
+            return;
+          }
+          _muovi(e.position);
         },
+        onPointerUp: (e) {
+          if (e.pointer == _dito) _rilascia(conferma: true);
+        },
+        onPointerCancel: (e) {
+          if (e.pointer == _dito) _rilascia();
+        },
+        child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3.5),
         child: AnimatedScale(
-        scale: _giu && !MediaQuery.disableAnimationsOf(context) && !MediaQuery.accessibleNavigationOf(context) ? .95 : 1,
-        duration: Duration(milliseconds: _giu ? 45 : 95),
+        scale: acceso && movimento ? (widget.invio ? .97 : .93) : 1,
+        duration: Duration(milliseconds: acceso ? 45 : 95),
         curve: Curves.easeOutCubic,
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             color: widget.sfondo == null && !widget.luminosa
-                ? (_giu ? const Color(0xFF59498D) : const Color(0xFF33405A))
+                ? (acceso ? const Color(0xFF59498D) : const Color(0xFF33405A))
                 : null,
             gradient: widget.sfondo ?? (widget.luminosa
-                ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: _giu
+                ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: acceso
                     ? const [Color(0xFF526BA3), Color(0xFF4A3F85)]
                     : const [Color(0xFF3E5073), Color(0xFF293452)])
                 : null),
-            border: Border.all(color: widget.sfondo == null ? (_giu ? const Color(0xFFFFF0C7) : const Color(0x557D71B7)) : const Color(0x88FFF0C7), width: _giu ? 1.2 : .6),
-            boxShadow: _giu ? null : const [BoxShadow(color: Color(0xCC05060F), offset: Offset(0, 1.6))],
+            border: Border.all(color: widget.sfondo == null ? (acceso ? const Color(0xFFFFF0C7) : const Color(0x557D71B7)) : const Color(0x88FFF0C7), width: acceso ? 1.2 : .6),
+            boxShadow: acceso
+                ? [BoxShadow(color: widget.invio ? const Color(0x8AFFCE70) : const Color(0x665BC8FF), blurRadius: 9)]
+                : const [BoxShadow(color: Color(0xCC05060F), offset: Offset(0, 1.6))],
           ),
-          foregroundDecoration: _giu && widget.sfondo != null
-              ? BoxDecoration(borderRadius: BorderRadius.circular(8), color: const Color(0x33FFFFFF))
+          foregroundDecoration: acceso && widget.sfondo != null
+              ? BoxDecoration(borderRadius: BorderRadius.circular(8), color: widget.ripeti ? const Color(0x66F0878F) : const Color(0x55FFFFFF))
               : null,
           alignment: Alignment.center,
           child: widget.child,
         ),
-        ),
+        )),
       );
+  }
 }

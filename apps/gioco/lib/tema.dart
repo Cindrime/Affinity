@@ -143,13 +143,21 @@ final temaAffinity = ThemeData(
   snackBarTheme: const SnackBarThemeData(backgroundColor: Color(0xFF202841),
     actionTextColor: kCiano, contentTextStyle: TextStyle(fontFamily: 'AffinitySans', color: kTesto, height: 1.35)),
   dialogTheme: DialogThemeData(
-    backgroundColor: const Color(0xFF181B30), surfaceTintColor: Colors.transparent,
+    backgroundColor: const Color(0xFF141C34), surfaceTintColor: Colors.transparent,
+    elevation: 10, shadowColor: const Color(0x99050917),
+    barrierColor: const Color(0xB2080A1B),
+    actionsPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: kBordoOro)),
-    titleTextStyle: serif(25), contentTextStyle: const TextStyle(fontFamily: 'AffinitySans', color: kTesto, height: 1.4)),
+    titleTextStyle: serif(23, color: kOroChiaro), contentTextStyle: const TextStyle(fontSize: 16, fontFamily: 'AffinitySans', color: kTesto, height: 1.4)),
   tooltipTheme: TooltipThemeData(decoration: BoxDecoration(color: const Color(0xFF22263D),
     borderRadius: BorderRadius.circular(8), border: Border.all(color: kBordoOro)),
     textStyle: const TextStyle(fontFamily: 'AffinitySans', color: kTesto, fontSize: 13)),
-  bottomSheetTheme: const BottomSheetThemeData(backgroundColor: kPannello, surfaceTintColor: Colors.transparent),
+  bottomSheetTheme: const BottomSheetThemeData(
+    backgroundColor: kPannello, surfaceTintColor: Colors.transparent,
+    dragHandleColor: kBordoOro,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      side: BorderSide(color: Color(0x808E846F)))),
+
   listTileTheme: const ListTileThemeData(iconColor: kOro, textColor: kTesto, selectedColor: kCiano),
   popupMenuTheme: const PopupMenuThemeData(
     color: Color(0xFF171B34), surfaceTintColor: Colors.transparent,
@@ -284,7 +292,9 @@ class Cosmo extends StatelessWidget {
             duration: movimentoRidotto(context) || !sfondoAnimato ? Duration.zero : _durataCambioSfondo,
             layoutBuilder: (attuale, prima) => Stack(fit: StackFit.expand, children: [...prima, if (attuale != null) attuale]),
             child: Image.asset(Aspetto.sfondo ?? sfondo ?? kImgScena(scena), key: ValueKey(Aspetto.sfondo ?? sfondo ?? scena),
-              fit: BoxFit.cover, alignment: Alignment.topCenter, gaplessPlayback: true),
+              fit: BoxFit.cover, alignment: Alignment.topCenter, gaplessPlayback: true,
+              excludeFromSemantics: true,
+              errorBuilder: (_, __, ___) => const SizedBox.expand()),
           ),
         if ((Aspetto.tema ?? luce) case final tinta?)
           DecoratedBox(
@@ -602,6 +612,7 @@ class ErroreCaricamento extends StatelessWidget {
   // Il dettaglio di Account resta disponibile alla diagnostica e a RipresaLettura.
   String get _testo {
     final rete = tr('Nessuna connessione con il server. Riprova tra poco.');
+    if (messaggio.trim().isEmpty) return rete;
     if (messaggio.startsWith('$rete\n[')) return rete;
     if (RegExp(r'^\s*(?:HTTP\s+\d{3}\b|\w*(?:Exception|Error):|\d{3}\s*$|<!DOCTYPE|<html)', caseSensitive: false)
         .hasMatch(messaggio)) {

@@ -26,6 +26,8 @@ class Effetti {
   static int _timbro = 0;
   static final _tempoTasti = Stopwatch();
   static Timer? _eco, _finale;
+  static final _provaAptica = <Timer>[];
+  static int _generazione = 0, _sequenzaAptica = 0;
   static final _casuale = math.Random();
   static AudioPlayer? _calma, _calda;
   static Future<void> _operazioneMusica = Future.value();
@@ -71,6 +73,7 @@ class Effetti {
   /// forza: 0 selezione, 1 leggera, 2 media, 3 forte.
   static void vibra([int forza = 2]) {
     if (!vibrazioni || !_inVista) return;
+    if (!_prova) _osservaVisibilita();
     switch (forza) {
       case 0:
         HapticFeedback.selectionClick();
@@ -92,9 +95,24 @@ class Effetti {
   static int forzaTentativo(double percentuale) => percentuale >= sogliaCaldo ? 2 : 1;
 
   static void _annullaEco() {
+    ++_sequenzaAptica;
     _eco?.cancel();
     _finale?.cancel();
+    for (final timer in _provaAptica) {
+      timer.cancel();
+    }
+    _provaAptica.clear();
   }
+
+  // Una stessa scala per timbro, ritmo aptico e strato musicale.
+  static int _fascia(double percentuale) => switch (percentuale) {
+    >= 95 => 5,
+    >= 80 => 4,
+    >= sogliaCaldo => 3,
+    >= 40 => 2,
+    >= 20 => 1,
+    _ => 0,
+  };
 
   /// Sei gradi nella stessa tonalità delle due basi musicali. Più la
   /// soluzione è vicina, più il secondo impulso si avvicina al primo.
@@ -102,18 +120,11 @@ class Effetti {
     _annullaEco();
     final forza = forzaTentativo(percentuale);
     vibra(forza);
-    if (vibrazioni && forza == 2) {
-      final intervallo = percentuale >= 95 ? 83 : percentuale >= 80 ? 108 : 142;
+    final grado = _fascia(percentuale);
+    if (_inVista && vibrazioni && forza == 2) {
+      final intervallo = const [142, 108, 83][grado - 3];
       _eco = Timer(Duration(milliseconds: intervallo), () => vibra(2));
     }
-    final grado = switch (percentuale) {
-      >= 95 => 5,
-      >= 80 => 4,
-      >= sogliaCaldo => 3,
-      >= 40 => 2,
-      >= 20 => 1,
-      _ => 0,
-    };
     const note = ['freddo', 'freddo_2', 'freddo_3', 'vicino', 'vicino_2', 'vicino_3'];
     unawaited(_riproduci(3, note[grado], .46 + .045 * grado));
   }
@@ -130,10 +141,14 @@ class Effetti {
   /// Fa sentire in fila i tre livelli (leggera, media, soluzione) quando si
   /// accende l'interruttore nelle impostazioni.
   static void provaVibrazioni() {
+    _annullaEco();
+    if (!vibrazioni || !_inVista) return;
     vibra(1);
-    Timer(const Duration(milliseconds: 450), () => vibra(2));
-    Timer(const Duration(milliseconds: 570), () => vibra(2));
-    Timer(const Duration(milliseconds: 1100), vibraSoluzione);
+    _provaAptica.addAll([
+      Timer(const Duration(milliseconds: 450), () => vibra(2)),
+      Timer(const Duration(milliseconds: 570), () => vibra(2)),
+      Timer(const Duration(milliseconds: 1100), vibraSoluzione),
+    ]);
   }
 
   static const _tasti = ['tocco', 'tocco_2', 'tocco_3'];
@@ -145,20 +160,36 @@ class Effetti {
     if (_preparati || !suoni || _prova || !_inVista) return;
     _preparati = true;
     _osservaVisibilita();
+    final generazione = _generazione;
     await _contestoAudio();
-    if (!suoni || !_inVista) return;
+    if (!suoni || !_inVista || generazione != _generazione) {
+      _preparati = false;
+      return;
+    }
     for (var i = 0; i < _tasti.length; i++) {
       unawaited(_voci[i].suona(_tasti[i], _livelliTasti[i], breve: true, prepara: true));
     }
   }
 
   /// Non sommare i clic in caso di ripetizione automatica o multi-touch.
-  static void tasto({bool invio = false}) {
+  static void tasto({bool invio = false, bool cancella = false, bool ripetuto = false}) {
+    if (!_inVista || (!suoni && !vibrazioni)) return;
     if (!invio && _tempoTasti.isRunning && _tempoTasti.elapsedMilliseconds < 44) return;
     _tempoTasti..reset()..start();
-    vibra(invio ? 1 : 0);
-    final i = invio ? 2 : (_timbro++ % 2);
-    unawaited(_riproduci(i, _tasti[i], _livelliTasti[i]));
+    // L'invio ha il timbro più alto. Il cancellatore resta grave, più
+    // discreto quando si tiene premuto, senza vibrare a ogni ripetizione.
+    final i = invio ? 2 : cancella ? 0 : (_timbro++ % 2);
+    if (invio && vibrazioni) {
+      // Un responso sincrono produce già il proprio impulso. Evita due
+      // richieste aptiche nello stesso istante, senza ritardare il tasto.
+      final id = _sequenzaAptica;
+      scheduleMicrotask(() {
+        if (id == _sequenzaAptica) vibra(1);
+      });
+    } else if (!ripetuto) {
+      vibra(cancella ? 1 : 0);
+    }
+    unawaited(_riproduci(i, _tasti[i], ripetuto ? .14 : cancella ? .34 : _livelliTasti[i]));
   }
 
   static Future<void> suono(String nome) => switch (nome) {
@@ -171,6 +202,7 @@ class Effetti {
   };
 
   static void _fermaEffetti() {
+    ++_generazione;
     for (final voce in _voci) {
       voce.ferma();
     }
@@ -178,16 +210,16 @@ class Effetti {
 
   static void _osservaVisibilita() {
     _ciclo ??= AppLifecycleListener(
-      onHide: () => _visibilita(false),
-      onShow: () => _visibilita(true),
+      onStateChange: (stato) => _visibilita(stato == AppLifecycleState.resumed),
     );
   }
 
   static Future<void> _riproduci(int canale, String file, double livello) async {
     if (!suoni || _prova || !_inVista) return;
     _osservaVisibilita();
+    final generazione = _generazione;
     await _contestoAudio();
-    if (!suoni || !_inVista) return;
+    if (!suoni || !_inVista || generazione != _generazione) return;
     await _voci[canale].suona(file, livello, breve: canale < 3);
   }
 
@@ -386,8 +418,10 @@ class Effetti {
   }
 
   static void _visibilita(bool visibile) {
+    if (_inVista == visibile) return;
     _inVista = visibile;
     if (!visibile) {
+      ++_transizione;
       _annullaEco();
       _fermaEffetti();
     }
@@ -398,12 +432,20 @@ class Effetti {
     _operazioneMusica = _operazioneMusica.then((_) async {
       if (!_musicaAccesa) return;
       try {
+        if (_visibile && musica && _mix != _obiettivo) {
+          _mix = _obiettivo;
+          await _volumi();
+        }
         final players = _modoRemoto
             ? [for (var i = 0; i < 2; i++) if (_livelli[i] > 0 && _piatti[i] != null) _piatti[i]!]
             // lo strato «caldo» a volume zero resta fermo: un lettore in meno che decodifica
             : [_calma!, if (!_caldaSospesa) _calda!];
         for (final player in players) {
-          if (_visibile && musica) { await player.resume(); } else { await player.pause(); }
+          if (_visibile && musica) {
+            if (player.state != PlayerState.playing) await player.resume();
+          } else {
+            await player.pause();
+          }
         }
       } catch (_) { /* I lettori potrebbero essere già sospesi dal sistema. */ }
     });
@@ -478,12 +520,12 @@ class Effetti {
       _caldaSospesa = true;
       await _calda!.pause();
     } else if (_mix > 0 && _caldaSospesa) {
+      if (!_visibile || !musica) return;
+      final pos = await _calma!.getCurrentPosition();
+      if (pos != null) await _calda!.seek(pos);
+      if (!_visibile || !musica || !_musicaAccesa || _mix <= 0) return;
       _caldaSospesa = false;
-      if (_visibile && musica) {
-        final pos = await _calma!.getCurrentPosition();
-        if (pos != null) await _calda!.seek(pos);
-        await _calda!.resume();
-      }
+      await _calda!.resume();
     }
   }
 
@@ -495,19 +537,21 @@ class Effetti {
   }
 
   static Future<void> vicinanza(double pct) async {
-    final caldo = ((pct - 20) / 70).clamp(0.0, 1.0);
+    // Nessun nuovo crescendo mentre si sta già suonando la vittoria.
+    final caldo = pct >= 100 ? 0.0 : const [0.0, .12, .29, .53, .78, 1.0][_fascia(pct)];
     if (_obiettivo == caldo) return;
     _obiettivo = caldo;
     final id = ++_transizione;
-    if (!_musicaAccesa) return;
+    if (!_musicaAccesa || !_visibile) return;
     final prima = _mix;
+    final passi = caldo > prima ? (caldo >= .78 ? 6 : 8) : 14;
     try {
-      for (var passo = 1; passo <= 12; passo++) {
-        if (id != _transizione || !_musicaAccesa || !musica) return;
-        final t = passo / 12;
-        _mix = prima + (caldo - prima) * t * t * (3 - 2 * t);
+      for (var passo = 1; passo <= passi; passo++) {
+        if (id != _transizione || !_musicaAccesa || !_visibile || !musica) return;
+        final t = passo / passi;
+        _mix = passo == passi ? caldo : prima + (caldo - prima) * t * t * (3 - 2 * t);
         await _volumi();
-        if (passo < 12) await Future<void>.delayed(const Duration(milliseconds: 60));
+        if (passo < passi) await Future<void>.delayed(const Duration(milliseconds: 45));
       }
     } catch (_) { /* La musica è facoltativa e il gioco prosegue in silenzio. */ }
   }

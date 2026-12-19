@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../servizi/premi.dart';
 import '../tema.dart';
+import '../widget/scheletro.dart';
+import '../widget/stato_vuoto.dart';
 import '../servizi/lingua.dart';
 import '../servizi/date_lingua.dart';
 import '../servizi/grafica_nuova.dart';
@@ -309,12 +311,12 @@ class _TicketMondialiState extends State<_TicketMondiali> {
   Widget build(BuildContext context) {
     if (!widget.gioco.account.registrato) return InvitoAccount(widget.gioco, tr('Accedi per vedere i tuoi ticket mondiali.'));
     return FutureBuilder(future: carica, builder: (context, snap) {
-      if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+      if (snap.connectionState != ConnectionState.done) return const Scheletro();
       final dati = snap.data?.$1;
-      if (dati == null) return ErroreCaricamento(snap.data?.$2 ?? tr('Impossibile caricare i ticket mondiali.'), riprova: () => setState(() { carica = widget.gioco.account.acc('collezione-mondiale'); }));
+      if (dati == null) return ErrorePagina(snap.data?.$2 ?? tr('Impossibile caricare i ticket mondiali.'), riprova: () => setState(() { carica = widget.gioco.account.acc('collezione-mondiale'); }));
       final tickets = (dati['biglietti'] as List? ?? const []).whereType<Map>();
       return ListView(padding: const EdgeInsets.all(16), children: [
-        if (tickets.isEmpty) Pannello(child: Text(tr('Vinci la finale del circuito per conquistare il tuo primo ticket mondiale.'))),
+        if (tickets.isEmpty) StatoVuoto.informativo(arte: 'trofei', frase: tr('Vinci la finale del circuito per conquistare il tuo primo ticket mondiale.')),
         for (final t in tickets) Pannello(child: ExpansionTile(
           leading: const Icon(Icons.workspace_premium, color:kOroChiaro),
           title: Text(tr('Ticket mondiale · {nome}', {'nome': t['nome']}),style:serif(18)),

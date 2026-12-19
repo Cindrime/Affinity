@@ -4,6 +4,7 @@ import '../widget/scena_destinazione.dart';
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
+import '../widget/scheletro.dart';
 import '../widget/avatar.dart';
 import '../servizi/lingua.dart';
 import '../servizi/posizione_lingua.dart';
@@ -59,6 +60,7 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
         child: SafeArea(
           child: RefreshIndicator(
             color: kOro,
+            backgroundColor: kInchiostro,
             onRefresh: _aggiorna,
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'anfiteatro', child: Row(children: [
@@ -68,12 +70,12 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
               if (!g.account.registrato && widget.prova == null)
                 InvitoAccount(g, tr('Accedi e gioca una partita per entrare nella tua lega settimanale.'))
               else if (d == null)
-                Padding(
-                  padding: const EdgeInsets.all(40),
-                  child: _errore != null
-                      ? ErroreCaricamento(_errore!, riprova: _aggiorna)
-                      : const Center(child: CircularProgressIndicator(color: kOro)),
-                )
+                _errore != null
+                    ? ErroreCaricamento(_errore!, riprova: () {
+                        setState(() => _errore = null);
+                        _aggiorna();
+                      })
+                    : const Scheletro.inLinea(righe: 6)
               else ...[
                 const SizedBox(height: 14),
                 ScenaDestinazione(arte: kImgArte('trofei'), accento: kCiano,

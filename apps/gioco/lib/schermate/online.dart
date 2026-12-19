@@ -1,4 +1,5 @@
 import '../widget/scheletro.dart';
+import '../widget/stato_vuoto.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import 'dart:async';
 import 'dart:math' as math;
@@ -115,17 +116,18 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                 child: _carica
                     ? const Scheletro()
                     : _errore != null
-                        ? ErroreCaricamento(_errore!, riprova: _aggiorna)
+                        ? ErrorePagina(_errore!, riprova: _aggiorna)
                         : lista.isEmpty
                             ? Center(
                                 child: SingleChildScrollView(
-                                  padding: const EdgeInsets.all(16),
-                                  child: Pannello(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                    const IconaAffinity(Icons.emoji_events_outlined, lato: 40),
-                                    const SizedBox(height: 10),
-                                    Text(tr('Ancora nessuno qui: gioca una partita!'), textAlign: TextAlign.center, style: serif(17)),
-                                  ])),
-                                ))
+                                  primary: false,
+                                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                                  child: StatoVuoto.informativo(
+                                    arte: 'trofei',
+                                    frase: tr('Ancora nessuno qui: gioca una partita!'),
+                                  ),
+                                ),
+                              )
                             : RefreshIndicator(
                                 color: kOro,
                                 backgroundColor: kInchiostro,
@@ -273,6 +275,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
       return;
     }
     if (widget.soloParty || !g.account.registrato) return;
+    if (_errore != null) setState(() => _errore = null);
     final (j, e) = await g.account.acc('torneo', {});
     if (!mounted) return;
     setState(() {
@@ -333,7 +336,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                           const SizedBox(height: 8),
                           if (d == null)
                             _errore != null ? ErroreCaricamento(_errore!, riprova: _aggiorna)
-                                : LinearProgressIndicator(semanticsLabel: tr('Caricamento del torneo del weekend'))
+                                : Scheletro.inLinea(righe: 2, descrizione: tr('Caricamento del torneo del weekend'))
                           else ...[
                             Pannello(
                               child: Column(children: [
@@ -373,6 +376,8 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                                   ),
                                 ),
                               ),
+                            if (attivo && lista.isEmpty)
+                              StatoVuoto.informativo(arte: 'trofei', frase: tr('Ancora nessuno qui: gioca una partita!')),
                             if (lista.isNotEmpty) ...[
                               const SizedBox(height: 10),
                               Text(tr('Classifica del torneo'), style: serif(19)),

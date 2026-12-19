@@ -94,6 +94,7 @@ class _SchermataHomeState extends State<SchermataHome> {
   });
   static const _guidaBarra = 'affinity-guida-barra';
   bool _mostraGuida = false;
+  bool _guidaEstesa = false;
   final _elenco = ScrollController();
   String? _percorsoInScena;
 
@@ -815,23 +816,46 @@ class _SchermataHomeState extends State<SchermataHome> {
                     ))),
                   if (riprendiSolo != null) riprendiSolo,
                   if (_mostraGuida && !largo)
-                    Pannello(
-                      opaco: true,
-                      padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
-                      child: Row(key: const ValueKey('guida-barra'), children: [
-                        Expanded(child: ConstrainedBox(
-                          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .22),
-                          child: SingleChildScrollView(primary: false,
-                            child: Text(tr('{home} per tornare qui, {modi} per scegliere come giocare, {shop} per gli acquisti e {club} per giocare insieme.', {
-                          'home': tr('Home'), 'modi': tr('Modalità'),
-                          'shop': tr('Shop'), 'club': tr('Club'),
-                        }))))),
-                        IconButton(
-                          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                          onPressed: () => setState(() => _mostraGuida = false),
-                          icon: const Icon(Icons.close),
+                    Material(
+                      key: const ValueKey('guida-barra'),
+                      color: const Color(0xCB12162F),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Column(children: [
+                        Row(children: [
+                          Expanded(child: Semantics(
+                            expanded: _guidaEstesa,
+                            child: InkWell(
+                              key: const ValueKey('guida-apri'),
+                              borderRadius: BorderRadius.circular(14),
+                              onTap: () => setState(() => _guidaEstesa = !_guidaEstesa),
+                              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                child: Row(children: [
+                                  const Icon(Icons.info_outline_rounded, size: 19, color: kOroChiaro),
+                                  const SizedBox(width: 10),
+                                  Flexible(child: Text(tr('Guida alla barra'),
+                                    style: const TextStyle(fontSize: 14, color: kTesto, fontWeight: FontWeight.w600))),
+                                  const SizedBox(width: 6),
+                                  Icon(_guidaEstesa ? Icons.expand_less : Icons.expand_more,
+                                    size: 20, color: kOroChiaro),
+                                ])),
+                            ),
+                          )),
+                          IconButton(
+                            key: const ValueKey('guida-chiudi'),
+                            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                            onPressed: () => setState(() => _mostraGuida = false),
+                            icon: const Icon(Icons.close, size: 18),
+                          ),
+                        ]),
+                        if (_guidaEstesa) Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                          child: Text(tr('{home} per tornare qui, {modi} per scegliere come giocare, {shop} per gli acquisti e {club} per giocare insieme.', {
+                            'home': tr('Home'), 'modi': tr('Modalità'),
+                            'shop': tr('Shop'), 'club': tr('Club'),
+                          }), style: const TextStyle(color: kTesto, height: 1.4)),
                         ),
-                      ])),
+                      ]),
+                    ),
     ];
     // I contenuti del giorno caricati in rete non spostano i tasti di gioco
     // sotto il dito. Mantengono le visibilità e l'ordine scelti dal pannello.
@@ -1031,19 +1055,20 @@ class _SchermataHomeState extends State<SchermataHome> {
           SafeArea(child: Column(children: [
             // intestazione: logo, monete e livello, menu
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
               child: Container(
-                padding: const EdgeInsets.only(bottom: 8),
-                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x45D5AF6A)))),
+                padding: const EdgeInsets.only(bottom: 10),
+                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x38D5AF6A)))),
                 child: Row(children: [
-                  const MarchioAffinity(altezza: 43),
-                  const SizedBox(width: 10),
-                  const Expanded(child: Align(alignment: Alignment.centerLeft,
-                    child: MarchioAffinity(altezza: 29, scritta: true))),
+                  const ExcludeSemantics(child: MarchioAffinity(altezza: 38)),
+                  const SizedBox(width: 7),
+                  const Expanded(flex: 6, child: Align(alignment: Alignment.centerLeft,
+                    child: MarchioAffinity(altezza: 27, scritta: true))),
                   const SizedBox(width: 8),
                   // Expanded + Align a destra: prima (Flexible) restava uno spazio vuoto e il pulsante menu non arrivava al bordo destro
-                  Expanded(child: Align(alignment: Alignment.centerRight, child: monete)),
-                  const SizedBox(width: 10),
+                  Expanded(flex: 5, child: Align(alignment: Alignment.centerRight, child: monete)),
+                  Container(height: 27, width: 1, margin: const EdgeInsets.only(left: 14, right: 6),
+                    color: const Color(0x48F5D29E)),
                   menu,
                 ]),
               ),
@@ -1051,7 +1076,7 @@ class _SchermataHomeState extends State<SchermataHome> {
             Expanded(child: LayoutBuilder(builder: (context, spazio) {
               // Riserva spazio a Storie, al selettore e ai tre medaglioni.
               // Con caratteri grandi o poco spazio si può sempre scorrere.
-              final riserva = 300.0 + (_mostraGuida ? 100 : 0) + (iniziale ? 72 : 0);
+              final riserva = 312.0 + (_mostraGuida ? (_guidaEstesa ? 148 : 66) : 0) + (iniziale ? 72 : 0);
               final diametro = ((spazio.maxHeight - riserva) / 1.12).clamp(184.0, 308.0).toDouble();
               return ListView(
                 controller: _elenco,
@@ -1219,19 +1244,13 @@ class _Menu extends StatelessWidget {
       ],
       child: Stack(clipBehavior: Clip.none, children: [
         Container(
-          width: 52,
-          height: 48,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft, end: Alignment.bottomRight,
-              colors: [Color(0xFF39335F), Color(0xFF14132C)]),
-            border: Border.all(color: kBordoOro),
-          ),
-          child: const Icon(Icons.menu, color: kOro),
+          width: 46,
+          height: 46,
+          alignment: Alignment.center,
+          child: const Icon(Icons.menu_rounded, size: 26, color: kOroChiaro),
         ),
         if (novita) const Positioned(top: 0, left: 0, child: Badge(backgroundColor: kOro)),
-        if (posta > 0) Positioned(top: -5, right: -5,
+        if (posta > 0) Positioned(top: -3, right: -4,
           child: Semantics(label: "${tr('Posta')} · $posta", excludeSemantics: true, child: _Pallino(posta))),
       ]),
     );
@@ -1340,28 +1359,28 @@ class _HeroState extends State<_Hero> {
             const SizedBox(height: 10),
           ],
           IgnorePointer(ignoring: trasformando, child: Opacity(opacity: 1 - .93 * faseOrbita(t, 0, 1.1) * (1 - faseOrbita(t, 13, 14.7)), child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(
-            color: const Color(0xF6100D26), borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: kBordoOro)),
+            color: const Color(0xF6100D26), borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: classificata ? kBordoOro : const Color(0x707EAACD))),
             child: Wrap(alignment: WrapAlignment.center, children: [
-              _ModalitaHomeChip(testo: _iniziale || widget.vittorie >= 10 ? tr('Classificata') : tr('Classificata · {vittorie}/10', {'vittorie': widget.vittorie}),
+              _ModalitaHomeChip(testo: tr('Classica'), icona: _iniziale ? Icons.lock_outline : Icons.public_rounded,
+                selezionata: !_iniziale && !classificata, onTap: _iniziale ? widget.onBloccato
+                  : () => setState(() => _preferisceClassificata = false)),
+              _ModalitaHomeChip(classificata: true, testo: _iniziale || widget.vittorie >= 10 ? tr('Classificata') : tr('Classificata · {vittorie}/10', {'vittorie': widget.vittorie}),
                 icona: !_iniziale && widget.vittorie >= 10 ? Icons.emoji_events_rounded : Icons.lock_outline,
                 selezionata: !_iniziale && classificata, onTap: () {
                   if (_iniziale) return widget.onBloccato();
                   if (widget.vittorie >= 10) { setState(() => _preferisceClassificata = true); return; }
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Vinci 10 partite in Classica 1v1 per sbloccare la Classificata.'))));
                 }),
-              _ModalitaHomeChip(testo: tr('Classica'), icona: _iniziale ? Icons.lock_outline : Icons.public_rounded,
-                selezionata: !_iniziale && !classificata, onTap: _iniziale ? widget.onBloccato
-                  : () => setState(() => _preferisceClassificata = false)),
             ])))),
-          const SizedBox(height: 14),
+          const SizedBox(height: 23),
           DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(20),
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x00100D24), Color(0x34100D24), Color(0xDF10112D), Color(0xF00E0C23)],
+                colors: [Color(0x00100D24), Color(0x16100D24), Color(0xBC10112D), Color(0xD60E0C23)],
                 stops: [0, .12, .58, 1],
               ),
             ),
@@ -1458,8 +1477,10 @@ class _OrbeAccessoHome extends StatelessWidget {
       child: Column(children: [
         SizedBox(key: sede, height: 76, width: double.infinity,
           child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-            Positioned.fill(child: OrbeInFormazione(tempo: tempo, gruppo: gruppo, evoluta: evoluta,
-              scena: scena, segno: segno, colore: colore, medaglione: TemaFesta.medaglione(posto))),
+            Positioned.fill(child: Transform.scale(
+              scale: LayoutPc.di(context) || tempo != null ? 1 : .90,
+              child: OrbeInFormazione(tempo: tempo, gruppo: gruppo, evoluta: evoluta,
+              scena: scena, segno: segno, colore: colore, medaglione: TemaFesta.medaglione(posto)))),
             if (bloccata && tempo == null) const Align(
               alignment: Alignment(0, 1.12),
               child: DecoratedBox(decoration: BoxDecoration(color: Color(0xFF17162A), shape: BoxShape.circle),
@@ -1473,7 +1494,7 @@ class _OrbeAccessoHome extends StatelessWidget {
           // un filo di spazio tra le tre scritte: «Wettbewerbe» e «Solo-Modus» non si toccano
           Padding(padding: const EdgeInsets.symmetric(horizontal: 4),
             child: FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(titolo, chiave: chiave, style: serif(LayoutPc.di(context) ? 20 : 17, spacing: 0).copyWith(shadows: const [])))),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
+          Padding(padding: const EdgeInsets.only(top: 2, left: 2, right: 2),
             child: ParoleIntere(bloccata ? Scritte.t('home.bloccata', tr('Dopo il Solo')) : sotto, righe: 2,
               stile: TextStyle(fontSize: LayoutPc.di(context) ? 14 : 12.5, height: 1.25, color: bloccata ? kOroChiaro : const Color(0xFFE0E0FC)))),
         ])),
@@ -1484,9 +1505,9 @@ class _OrbeAccessoHome extends StatelessWidget {
 class _ModalitaHomeChip extends StatelessWidget {
   final String testo;
   final IconData icona;
-  final bool selezionata;
+  final bool selezionata, classificata;
   final VoidCallback onTap;
-  const _ModalitaHomeChip({required this.testo, required this.icona, required this.selezionata, required this.onTap});
+  const _ModalitaHomeChip({this.classificata = false, required this.testo, required this.icona, required this.selezionata, required this.onTap});
   @override
   Widget build(BuildContext context) => Semantics(
         button: true, selected: selezionata, label: testo, excludeSemantics: true, onTap: onTap,
@@ -1494,20 +1515,24 @@ class _ModalitaHomeChip extends StatelessWidget {
           color: Colors.transparent,
           child: Ink(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(23),
-              gradient: selezionata ? const LinearGradient(
+              borderRadius: BorderRadius.circular(16),
+              gradient: selezionata ? LinearGradient(
                 begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                colors: [Color(0xFFFFEDB9), Color(0xFFF8CF83), Color(0xFFE1A669)]) : null,
+                colors: classificata
+                    ? const [Color(0xFFFFE7AB), Color(0xFFE5AD68)]
+                    : const [Color(0xFFCAF4FF), Color(0xFF83C5EF)]) : null,
             ),
             child: InkWell(
-            borderRadius: BorderRadius.circular(23), onTap: onTap,
+            borderRadius: BorderRadius.circular(16), onTap: onTap,
             splashFactory: NoSplash.splashFactory,
             highlightColor: selezionata ? const Color(0x30201832) : const Color(0x2BF7D6A9),
             // almeno 44 punti di altezza, la misura minima di un tasto consigliata da Apple
             child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icona, size: 15, color: selezionata ? const Color(0xFF28183C) : kCiano),
-              const SizedBox(width: 5),
-              Flexible(child: Text(testo, textAlign: TextAlign.center, style: TextStyle(color: selezionata ? const Color(0xFF28183C) : kTesto, fontSize: 12, fontWeight: FontWeight.w800))),
+              Icon(icona, size: 17, color: selezionata ? const Color(0xFF181C30) : classificata ? kOroChiaro : kCiano),
+              const SizedBox(width: 6),
+              Flexible(child: Text(testo, textAlign: TextAlign.center, style: TextStyle(
+                color: selezionata ? const Color(0xFF181C30) : kTesto,
+                fontSize: 13, fontWeight: selezionata ? FontWeight.w800 : FontWeight.w600))),
             ]))),
           )),
         ),

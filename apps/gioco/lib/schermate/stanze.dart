@@ -27,12 +27,13 @@ class SchermataStanze extends StatefulWidget {
   State<SchermataStanze> createState() => _SchermataStanzeState();
 }
 
-class _SchermataStanzeState extends State<SchermataStanze> {
+class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingObserver {
   final _codice = TextEditingController();
   Map<String, dynamic>? _s;
   String? _errore;
   Timer? _t;
   bool _inPartita = false, _conCodice = false;
+  bool _occupato = false, _leggo = false;
   int _roundGiocato = -1;
   int _richiesta = 0, _applicata = 0;
   // La partita e la stanza osservano la stessa risposta del server.
@@ -44,6 +45,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _s = widget.prova;
     if (widget.prova == null && widget.codiceIniziale != null) {
       _codice.text = widget.codiceIniziale!;
@@ -55,6 +57,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _t?.cancel();
     _diretta.dispose();
     _codice.dispose();
@@ -63,17 +66,49 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _t?.isActive == true) {
+      _aggiorna();
+    }
+  }
+
+  Future<void> _aggiorna() async {
+    if (_leggo || _occupato || !mounted || _s?['finito'] == true) return;
+    _leggo = true;
+    try {
+      await _chiama('stanza-stato');
+    } finally {
+      _leggo = false;
+    }
+  }
+
+  Future<void> _esegui(Future<void> Function() azione) async {
+    if (!mounted || _occupato) return;
+    setState(() { _occupato = true; _errore = null; });
+    try {
+      await azione();
+    } finally {
+      if (mounted) setState(() => _occupato = false);
+    }
+  }
+
   void _segui() {
     _t?.cancel();
-    _t = Timer.periodic(const Duration(seconds: 2), (_) { if (Ritmo.inPrimoPiano) _chiama('stanza-stato'); });
+    _t = Timer.periodic(const Duration(seconds: 2), (_) { if (Ritmo.inPrimoPiano) _aggiorna(); });
   }
 
   Future<void> _chiama(String rotta, [Map<String, dynamic>? extra]) async {
     final richiesta = ++_richiesta;
     final (j, e) = await g.account.accOnline(rotta, {if (_s != null) 'codice': _s!['codice'], ...?extra});
     if (!mounted || richiesta <= _applicata || _s?['finito'] == true) return;
-    if (e != null) {
-      setState(() => _errore = e);
+    if (e != null || j?['stanza'] is! Map) {
+      final avviso = e ?? tr('Errore del server.');
+      _applicata = richiesta;
+      if (avviso != _errore) {
+        setState(() => _errore = avviso);
+        if (_inPartita) _diretta.value = {...?_s, 'avvisoRete': avviso};
+      }
       return;
     }
     final nuova = Map<String, dynamic>.from(j!['stanza'] as Map);
@@ -91,37 +126,44 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     _forseGioca();
   }
 
-  Future<void> _crea(String modo) async {
+  Future<void> _crea(String modo) => _esegui(() async {
     final base = [...g.catalogo.liberi.where((e) => !e.parola.contains(' '))]..shuffle(math.Random());
     final ord = base.take(40).toList()
       ..sort((a, b) => Progressi.valoreDifficolta(g.difficoltaDi(a)).compareTo(Progressi.valoreDifficolta(g.difficoltaDi(b))));
     final quanti = modo == 'battaglia' ? 5 : 3;
     // dal più facile al più difficile, presi a intervalli regolari
     final enigmi = [for (var i = 0; i < quanti; i++) ord[(i * (ord.length - 1) / math.max(1, quanti - 1)).round()].id];
-    final (j, e) = await g.account.accOnline('stanza-crea', {'modo': modo, 'enigmi': enigmi});
-    if (!mounted) return;
-    if (e != null) {
-      setState(() => _errore = e);
-      return;
-    }
-    setState(() => _s = Map<String, dynamic>.from(j!['stanza'] as Map));
-    if (widget.perClub) g.account.acc('club-stanza', {'codice': _s!['codice']});
-    _segui();
-  }
+    await _apri('stanza-crea', {'modo': modo, 'enigmi': enigmi});
+  });
 
-  Future<void> _entra() async {
+  Future<void> _entra() => _esegui(() async {
     final c = _codice.text.replaceAll(RegExp(r'\D'), '');
     if (c.length != 5) {
       setState(() => _errore = tr('Il codice ha 5 cifre.'));
       return;
     }
-    final (j, e) = await g.account.accOnline('stanza-entra', {'codice': c});
-    if (!mounted) return;
-    if (e != null) {
-      setState(() => _errore = e);
+    await _apri('stanza-entra', {'codice': c});
+  });
+
+  Future<void> _apri(String rotta, Map<String, dynamic> dati) async {
+    final account = g.account;
+    final (j, e) = await account.accOnline(rotta, dati);
+    final stanza = j?['stanza'];
+    if (!mounted) {
+      // Uscita durante l'attesa: non lasciare un posto occupato sul server.
+      if (stanza is Map && stanza['codice'] != null) {
+        await account.accOnline('stanza-esci', {'codice': stanza['codice']});
+      }
       return;
     }
-    setState(() => _s = Map<String, dynamic>.from(j!['stanza'] as Map));
+    if (e != null || stanza is! Map) {
+      setState(() => _errore = e ?? tr('Errore del server.'));
+      return;
+    }
+    setState(() => _s = Map<String, dynamic>.from(stanza));
+    if (widget.perClub && rotta == 'stanza-crea') {
+      account.acc('club-stanza', {'codice': _s!['codice']});
+    }
     _segui();
   }
 
@@ -129,7 +171,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
   Future<void> _forseGioca() async {
     final s = _s!;
     final round = (s['round'] as num).toInt();
-    if (_inPartita || s['finito'] == true || round < 0 || round <= _roundGiocato || (s['attesa'] as num) > 0) return;
+    if (!Ritmo.inPrimoPiano || _inPartita || s['finito'] == true || round < 0 || round <= _roundGiocato || (s['attesa'] as num) > 0) return;
     final e = g.catalogo.liberi.where((x) => x.id == s['enigma']).firstOrNull;
     if (e == null) return;
     _inPartita = true;
@@ -173,7 +215,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     _fineRound = null;
     fineRound.dispose();
     _inPartita = false;
-    if (mounted && _s?['finito'] != true) _chiama('stanza-stato');
+    if (mounted && _s?['finito'] != true) _aggiorna();
   }
 
   Widget _inizio() => ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
@@ -251,7 +293,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
           ),
           const SizedBox(width: 8),
         ],
-        Expanded(child: Text("@${giocatore['nick']}${io ? ' · ${tr('TU')}' : ''}${giocatore['uscito'] == true ? ' · uscito' : ''}",
+        Expanded(child: Text("@${giocatore['nick']}${io ? ' · ${tr('TU')}' : ''}${giocatore['uscito'] == true ? ' · ${tr('uscito')}' : ''}",
             style: TextStyle(color: io ? kOroChiaro : kTesto, fontWeight: io ? FontWeight.w800 : FontWeight.w500))),
         if (posizione != null) ...[
           const SizedBox(width: 6),
@@ -357,7 +399,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
           tr('Mancano {mancanti} {testo}. Se avvii ora, il tavolo si completa con altri giocatori.', {'mancanti': mancanti, 'testo': trN(mancanti, 'giocatore', 'giocatori')}),
           textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
         const SizedBox(height: 7),
-        PulsanteOro(tr('Avvia la partita'), onTap: () => _chiama('stanza-avvia')),
+        PulsanteOro(tr('Avvia la partita'), onTap: () => _esegui(() => _chiama('stanza-avvia'))),
       ],
       if (round < 0 && s['ioHost'] != true)
         Padding(
@@ -405,13 +447,18 @@ class _SchermataStanzeState extends State<SchermataStanze> {
           child: SafeArea(
             child: Column(children: [
               Intestazione(gioco: g, titolo: tr('Stanze')),
-              if (_errore != null) Padding(padding: const EdgeInsets.all(8), child: Text(_errore!, style: const TextStyle(color: kArancio))),
+              if (_occupato) Semantics(liveRegion: true, child: movimentoArena(context)
+                  ? LinearProgressIndicator(semanticsLabel: tr('Caricamento…'), color: kOro)
+                  : Text(tr('Caricamento…'), style: const TextStyle(color: kOroChiaro))),
+              if (_errore != null) Semantics(liveRegion: true, child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(_errore!, textAlign: TextAlign.center, style: const TextStyle(color: kArancio)))),
               // 16/12/2026: anche gli ospiti (senza account) giocano nelle stanze col codice, come nel duello online;
               // le stanze del club restano agli account. Interruttore admin «Duello online senza account».
               if (!g.account.registrato && widget.prova == null && (widget.perClub || g.account.ospitiSpenti))
                 Expanded(child: InvitoAccount(g, tr('Accedi per creare una stanza o entrare con un codice.')))
               else
-                Expanded(child: _s == null ? _inizio() : _stanza()),
+                Expanded(child: AbsorbPointer(absorbing: _occupato, child: _s == null ? _inizio() : _stanza())),
             ]),
           ),
         ),
@@ -502,6 +549,9 @@ class BarraStanza extends StatelessWidget {
       final colonne = box.maxWidth >= MediaQuery.textScalerOf(context).scale(137) * 2 ? 2 : 1;
       final larghezza = box.maxWidth / colonne;
       return Column(mainAxisSize: MainAxisSize.min, children: [
+        if (stanza['avvisoRete'] case final String avviso)
+          Semantics(liveRegion: true, child: Text(avviso, textAlign: TextAlign.center,
+            style: const TextStyle(color: kArancio, fontSize: 13))),
         if (resta != null && resta <= 10 && resta > 0)
           ExcludeSemantics(child: RepaintBoundary(child: TweenAnimationBuilder<double>(
             tween: Tween(begin: resta / 10, end: resta / 10),

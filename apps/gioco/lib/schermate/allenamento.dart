@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
+import '../servizi/regia_surrexi.dart';
+import '../widget/ritratto_vivo.dart';
 import '../servizi/effetti.dart';
 import '../tema.dart';
 import '../widget/orbi.dart';
@@ -111,6 +113,9 @@ class _AllenamentoState extends State<Allenamento> {
   /// Lettere della soluzione già mostrate (al massimo metà parola).
   int lettere = 0, tentativiDaAiuto = 0, aiuti = 0;
   String? messaggioAiuto;
+  final _regia = RegiaSurrexi();
+  String? _consiglio;
+  int _battuta = 1;
   bool _finita = false;
   int get maxLettere => (widget.enigma.parola.runes.length / 2).ceil();
   bool get altriIndizi => indizio + 1 < widget.enigma.indizi.length;
@@ -125,6 +130,8 @@ class _AllenamentoState extends State<Allenamento> {
       return false;
     }
     aiuti++;
+    _battuta++;
+    _consiglio = null;
     tentativiDaAiuto = 0;
     messaggioAiuto = !automatico
         ? null
@@ -159,11 +166,18 @@ class _AllenamentoState extends State<Allenamento> {
         _ => '',
       };
       parola = '';
+      if (esito.tipo == TipoEsito.ripetuto || esito.tipo == TipoEsito.sconosciuta) return;
       messaggioAiuto = null;
+      _consiglio = null;
+      _battuta++;
       // aiuto gentile: dopo qualche tentativo valido senza trovarla, Surrexi dà da sola un aiuto
       if (aiutoDopo > 0 && !partita.risolta && esito.tipo != TipoEsito.ripetuto && esito.tipo != TipoEsito.sconosciuta) {
         tentativiDaAiuto++;
         if (tentativiDaAiuto >= aiutoDopo) aiuta(automatico: true);
+      }
+      if (consigli && !partita.risolta && messaggioAiuto == null && partita.tentativi.length > 1) {
+        final ultimo = partita.tentativi.last;
+        _consiglio = _regia.consiglio(partita, ultimo, fraseSurrexi(ultimo));
       }
     });
   }
@@ -182,6 +196,7 @@ class _AllenamentoState extends State<Allenamento> {
     if (partita.risolta || svelata) return tr('La parola è «{parola}».', {'parola': widget.enigma.parola});
     if (t == null) return tr('Sono Surrexi. Leggi l’indizio e prova la prima parola che ti viene in mente.');
     if (messaggioAiuto != null) return messaggioAiuto!;
+    if (_consiglio != null) return _consiglio!;
     if (consigli && partita.tentativi.length > 1) {
       final migliore = partita.classifica.first;
       if (migliore.percentuale >= 60) {
@@ -202,6 +217,9 @@ class _AllenamentoState extends State<Allenamento> {
     }
     final fine = partita.risolta || svelata;
     final t = partita.tentativi.lastOrNull;
+    final frase = fraseSurrexi(t);
+    final incoraggia = partita.risolta || (t != null && t.percentuale >= 60 && t == partita.classifica.first);
+    final umore = incoraggia ? StatoVivo.felice : messaggioAiuto != null || t != null ? StatoVivo.pensa : StatoVivo.parla;
     // schermi bassi (iPhone SE) o testo grande: orbe e tasti più bassi, così la frase di Surrexi si vede senza scorrere
     final basso = MediaQuery.sizeOf(context).height < 760 || MediaQuery.textScalerOf(context).scale(16) > 20;
     final vittoria = partita.risolta && widget.celebrazione != null;
@@ -292,15 +310,20 @@ class _AllenamentoState extends State<Allenamento> {
                       margin: const EdgeInsets.only(top: 10, bottom: 6),
                       padding: const EdgeInsets.fromLTRB(6, 8, 12, 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xB0101028),
+                        color: const Color(0xE5101028),
+                        border: Border.all(color: (incoraggia ? kOro : kCiano).withValues(alpha: .36)),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(children: [
-                        Image.asset(kImgPersonaggio('aehtra', 'base'), width: 52, height: 52, excludeFromSemantics: true),
+                        if (MediaQuery.accessibleNavigationOf(context))
+                          Image.asset(kImgPersonaggio('aehtra', 'base'), width: 52, height: 52, excludeFromSemantics: true)
+                        else
+                          ExcludeSemantics(child: RitrattoVivo(id: 'aehtra', cerchio: 52, stato: umore,
+                            battuta: _battuta, parlaPer: RegiaSurrexi.letturaMs(frase) / 1000)),
                         const SizedBox(width: 8),
                         Expanded(child: Semantics(
                           liveRegion: true,
-                          child: Text(fraseSurrexi(t), style: const TextStyle(color: kTesto, fontSize: 14.5, height: 1.36)),
+                          child: Text(frase, style: const TextStyle(color: kTesto, fontSize: 14.5, height: 1.36)),
                         )),
                       ]),
                     ),

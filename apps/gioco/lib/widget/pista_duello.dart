@@ -290,9 +290,9 @@ class TestataEsito extends StatelessWidget {
           raggio(true),
           Icon(Icons.auto_awesome, size: 12, color: tinta),
           TweenAnimationBuilder<double>(
-            tween: Tween(begin: ridotto ? 1 : .85, end: 1),
-            duration: ridotto ? Duration.zero : const Duration(milliseconds: 360),
-            curve: Curves.easeOutCubic,
+            tween: Tween(begin: ridotto ? 1 : vittoria ? .62 : .85, end: 1),
+            duration: ridotto ? Duration.zero : Duration(milliseconds: vittoria ? 620 : 360),
+            curve: vittoria ? Curves.easeOutBack : Curves.easeOutCubic,
             builder: (_, v, child) => Transform.scale(scale: v, child: child),
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 12),

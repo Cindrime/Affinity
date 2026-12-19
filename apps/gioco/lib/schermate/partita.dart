@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/semantics.dart' show SemanticsService;
 import '../servizi/voci_classica.dart';
+import '../servizi/regia_surrexi.dart';
 import '../servizi/coach.dart';
 import '../widget/cosmetici.dart';
 import '../widget/costellazione_tentativi.dart';
@@ -319,12 +320,16 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       }
     });
     if (t != null) {
-      _mostra(Commento(Personaggio.aehtra, t));
+      // L'indizio richiesto precede sempre i commenti automatici.
+      _codaCommenti.clear();
+      _visualizzaCommento(Commento(Personaggio.aehtra, t), indizio: true);
       await pr.salva();
     }
   }
 
+  final _regia = RegiaSurrexi();
   final List<Commento> _codaCommenti = [];
+  StatoVivo _umore = StatoVivo.parla;
   Timer? _timerCommento;
 
   /// Un solo personaggio parla alla volta. Surrexi può prendere il turno e gli altri
@@ -332,13 +337,20 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   /// Surrexi ha due secondi per rispondere, con il backoff già gestito dal servizio.
   /// Le risposte relative a un tentativo o a indizi superati vengono scartate.
   Future<void> _mostraConPrioritaAethra(Commento fallback, [Esito? esito]) async {
+    if (!mounted || _uscendo || _chiedendo || _conclusioneAvviata) return;
+    if (esito == null && (_p.indiziUsati > 1 || _sussurri.isNotEmpty)) return;
+    if (esito?.tipo == TipoEsito.risolto) {
+      _codaCommenti.clear();
+      _visualizzaCommento(fallback);
+      return;
+    }
     final aehtra = widget.gioco.aehtra;
-    if (!aehtra.forseAccesa || _aehtraCommenta) {
+    if (!aethraDisponibile || widget.allenamentoOffline || !aehtra.forseAccesa || _aehtraCommenta) {
       _mostra(fallback);
       return;
     }
     _aehtraCommenta = true;
-    final turno = _p.tentativi.length, indizi = _p.indiziVisibili;
+    final turno = _p.tentativi.length, indizi = _p.indiziVisibili, aiuti = _sussurri.length;
     String? frase;
     try {
       final tentativo = esito?.tentativo;
@@ -353,17 +365,20 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     } finally {
       _aehtraCommenta = false;
     }
-    if (!mounted || _uscendo || turno != _p.tentativi.length || indizi != _p.indiziVisibili) return;
-    if (frase != null && frase.isNotEmpty &&
+    if (!mounted || _uscendo || _conclusioneAvviata || _chiedendo || aiuti != _sussurri.length ||
+        turno != _p.tentativi.length || indizi != _p.indiziVisibili) return;
+    if (frase != null) frase = testoDellaGuida(frase);
+    if (frase != null && frase.isNotEmpty && frase.runes.length <= 135 && _regia.nuova(frase) &&
         AehtraGioco.nonSvela(frase, widget.enigma.parola, widget.enigma.forme)) {
-      _mostra(Commento(Personaggio.aehtra, testoDellaGuida(frase)));
+      _mostra(Commento(Personaggio.aehtra, frase));
     } else {
       _mostra(fallback);
     }
   }
 
   void _mostra(Commento? c) {
-    if (c == null || !mounted || _uscendo) return;
+    if (c == null || !mounted || _uscendo || !_regia.nuova(c.frase)) return;
+    if (!AehtraGioco.nonSvela(c.frase, widget.enigma.parola, widget.enigma.forme)) return;
     _codaCommenti.removeWhere((m) => m.chi.id == c.chi.id);
     if (_commento != null && !_spento) {
       // Finisci la frase corrente. Le risposte di Surrexi precedono gli altri bot.
@@ -378,15 +393,21 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     _visualizzaCommento(c);
   }
 
-  void _visualizzaCommento(Commento c) {
+  void _visualizzaCommento(Commento c, {bool indizio = false}) {
+    _regia.ricorda(c.frase);
+    final ultimo = _p.tentativi.lastOrNull;
+    final positivo = _p.risolta || _saltoRecord != null ||
+        (ultimo != null && ultimo.percentuale >= 70 && ultimo.percentuale == _p.migliore);
     setState(() {
+      _umore = indizio || c.frase.endsWith('?') ? StatoVivo.pensa :
+          positivo ? StatoVivo.felice : StatoVivo.parla;
       _commento = c;
       _spento = false;
       _chiaveCommento++;
     });
     final chiave = _chiaveCommento;
     _timerCommento?.cancel();
-    final lettura = (2400 + c.frase.length * 38).clamp(3800, 8500);
+    final lettura = RegiaSurrexi.letturaMs(c.frase);
     _timerCommento = Timer(Duration(milliseconds: lettura), () {
       if (!mounted || _uscendo || chiave != _chiaveCommento) return;
       if (_codaCommenti.isNotEmpty) {
@@ -535,7 +556,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     if (widget.classica) {
       final voce = _vociClassica.dopo(_p, e);
       if (voce != null) _visualizzaCommento(voce);
-    } else {
+    } else if (e.tipo == TipoEsito.valido || e.tipo == TipoEsito.risolto) {
       final intervento = _regista.dopo(_p, e, risolti: _risolti);
       if (intervento != null) unawaited(_mostraConPrioritaAethra(intervento, e));
     }
@@ -650,6 +671,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       });
       if (widget.duelloConcluso != null) _mostraInput();
       Effetti.suono('tocco');
+      _codaCommenti.clear();
       _mostra(_regista.indizio(_p.indiziVisibili));
       _ponteDalTentativo();
     } finally {
@@ -1103,12 +1125,12 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                       _Gemme(totali: _p.indiziTotali, accese: _p.indiziVisibili),
                       if (duello && widget.classica && !_p.finita && !_spento && _commento != null)
                         _Nastro(commento: _commento!, chiave: _chiaveCommento, spento: false,
-                            compatto: compatta, umore: StatoVivo.parla),
+                            compatto: compatta, umore: _umore),
                       if (!widget.classica && !_spento)
                         _Nastro(
                           commento: _commento ?? _benvenuto, chiave: _chiaveCommento,
                           spento: _spento, compatto: compatta,
-                          umore: _commento != null && !_spento ? StatoVivo.parla : _p.risolta ? StatoVivo.felice : ultimo == null ? StatoVivo.riposo : StatoVivo.pensa,
+                          umore: _commento != null && !_spento ? _umore : _p.risolta ? StatoVivo.felice : ultimo == null ? StatoVivo.riposo : StatoVivo.pensa,
                         ),
                       if (_sussurri.isNotEmpty || _ponti.isNotEmpty)
                         ExpansionTile(
@@ -1136,7 +1158,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                           height: math.max(compatta ? 57.0 : 70.0, MediaQuery.textScalerOf(context).scale(16) * 3.6 + 8),
                           child: !_p.finita && !_spento && _commento != null
                             ? _Nastro(commento: _commento!, chiave: _chiaveCommento, spento: false,
-                                compatto: compatta, umore: StatoVivo.parla)
+                                compatto: compatta, umore: _umore)
                             : null,
                         ),
                       if (duello && indizi.isNotEmpty) _FasciaIndizi(indizi: indizi, restanti: _p.finita ? 0 : _p.indiziTotali - _p.indiziVisibili),

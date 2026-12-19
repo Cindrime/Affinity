@@ -16,7 +16,8 @@ class _Nastro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final riduciMovimento = MediaQuery.disableAnimationsOf(context);
+    final riduciMovimento = MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context) || GraficaVfx.qualita.value == QualitaVfx.eco;
     final ingresso = switch (commento.chi.id) {
       'nova' => const Offset(.12, .20),
       'loki' => const Offset(.30, -.08),
@@ -36,7 +37,7 @@ class _Nastro extends StatelessWidget {
       constraints: BoxConstraints(minHeight: compatto ? 57 : 70),
       child: AnimatedSwitcher(
         layoutBuilder: (corrente, _) => corrente ?? const SizedBox.shrink(),
-        duration: riduciMovimento ? Duration.zero : const Duration(milliseconds: 420),
+        duration: riduciMovimento ? Duration.zero : const Duration(milliseconds: 260),
         transitionBuilder: (child, animation) => FadeTransition(
           opacity: animation,
           child: SlideTransition(
@@ -66,7 +67,7 @@ class _Nastro extends StatelessWidget {
               ),
               child: Row(children: [
               Expanded(
-                child: Column(
+                child: SingleChildScrollView(primary: false, child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -80,14 +81,15 @@ class _Nastro extends StatelessWidget {
                       style: TextStyle(fontSize: compatto ? 14 : 16, height: 1.2, color: kTesto, fontStyle: FontStyle.italic),
                     ),
                   ],
-                ),
+                )),
               ),
               const SizedBox(width: 8),
               Container(
                 decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: kBordoOro, width: 1.2)),
-                child: RitrattoVivo(id: commento.chi.id, cerchio: compatto ? 43 : 54, stato: umore,
-                  parlaPer: (2400 + commento.frase.length * 38).clamp(3800, 8500) / 1000,
-                  battuta: chiave + 1),
+                child: ExcludeSemantics(child: riduciMovimento
+                    ? Image.asset(kImgPersonaggio(commento.chi.id, 'base'), width: compatto ? 43 : 54, height: compatto ? 43 : 54)
+                    : RitrattoVivo(id: commento.chi.id, cerchio: compatto ? 43 : 54, stato: umore,
+                        parlaPer: RegiaSurrexi.letturaMs(commento.frase) / 1000, battuta: chiave + 1)),
               ),
               ]),
             ),
