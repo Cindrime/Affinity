@@ -4948,10 +4948,17 @@ export class Utenti extends DurableObject {
       return J({ ok: true, inviti: out });
     }
     if (p === "duello-rifiuta") {
-      const c = String(b.codice || "").replace(/\D/g, "").slice(0, 4), d = await st.get("dl:" + c);
-      if (d && d.invitato === s.id && !d.b) { d.rifiutato = true; await st.put("dl:" + c, d); }
-      await st.put("dinv:" + s.id, ((await st.get("dinv:" + s.id)) || []).filter((x) => x.codice !== c));
-      return J({ ok: true });
+      const c = String(b.codice || "").replace(/\D/g, "").slice(0, 4);
+      return st.transaction(async txn => {
+        const d = await txn.get("dl:" + c);
+        if (d && d.invitato === s.id && !d.b && !d.rifiutato) {
+          d.rifiutato = true;
+          await txn.put("dl:" + c, d);
+        }
+        const key = "dinv:" + s.id;
+        await txn.put(key, ((await txn.get(key)) || []).filter(x => x.codice !== c));
+        return J({ ok: true });
+      });
     }
     if (p === "duello-entra") {
       const progressi = s.ospite ? { solo: Array(10), vittorie: 10 } : await percorsoUtente(st, s.id);
@@ -5444,15 +5451,42 @@ export class Utenti extends DurableObject {
           if (gara?.a.id===s.id && gara.b?.rivale && !gara.vincitore && ora-gara.t<3600000)
             return J({ok:true, duello:this.vistaDuello(gara,s.id)});
         }
-        const elo = (await txn.get("de:" + s.id)) || EcoC.RATING_INIZIALE;
-        let coda = ((await txn.get(kc)) || []).filter((x) => ora - x.t < 40000 && x.id !== s.id);
         if (p === "duello-annulla") {
+          // Come duello-entra, verifica e modifica il duello in una sola transazione.
+          // Il codice può essere riutilizzato dopo un'ora.
+          if (b.codice != null) {
+            const codice = String(b.codice);
+            if (!/^\d{4}$/.test(codice)) return J({ ok: true });
+            const d = await txn.get("dl:" + codice);
+            if (!d || ora - d.t > 3600000 || (b.creato != null && b.creato !== d.t)) return J({ ok: true });
+            if (d.invitato) {
+              if (d.a.id !== s.id) return J({ errore: "Non sei il mittente di questo invito." }, 403);
+              if (d.b) return J({ ok: true, duello: this.vistaDuello(d, s.id) });
+              if (!d.rifiutato && !d.vincitore) {
+                // I vecchi client riconoscono solo rifiutato.
+                await txn.put("dl:" + codice, { ...d, rifiutato: true, annullato: true });
+                // Consenti una nuova proposta senza riaprire il codice annullato.
+                if (d.origine) {
+                  const precedente = await txn.get("dl:" + d.origine);
+                  if (precedente?.ritorno === codice) {
+                    delete precedente.ritorno;
+                    await txn.put("dl:" + d.origine, precedente);
+                  }
+                }
+                const key = "dinv:" + d.invitato;
+                await txn.put(key, ((await txn.get(key)) || []).filter(x => x.codice !== codice));
+              }
+              return J({ ok: true });
+            }
+          }
           for (const key of ["dq", "dqc"]) {
             const lista = await txn.get(key) || [];
             await txn.put(key, lista.filter(x => ora-x.t < 40000 && (x.id !== s.id || b.codice && x.codice !== b.codice)));
           }
           return J({ ok: true });
         }
+        const elo = (await txn.get("de:" + s.id)) || EcoC.RATING_INIZIALE;
+        let coda = ((await txn.get(kc)) || []).filter((x) => ora - x.t < 40000 && x.id !== s.id);
         const risolti = async uid => {
           if (!classica) return [];
           const p = await txn.get("percorso:"+uid);
@@ -5571,6 +5605,7 @@ export class Utenti extends DurableObject {
     return { ...(dati ? { enigmaDati: { id: dati.id, parola: dati.parola, forme: dati.forme || [], indizi: dati.indizi, difficolta: dati.difficolta, portata: "internazionale", autore: "aehtra", ...(dati.spiegazioni ? { spiegazioni: dati.spiegazioni } : {}) } } : {}), ...(d.serie && lui ? { serie: {
       io: d.serie[io.id] || 0, rivale: d.serie[lui.id] || 0,
     } } : {}), rivincitaDisponibile: !!(lui && !lui.bot && !Ospiti.eOspite(lui.id) && !Ospiti.eOspite(mio)), ospite: Ospiti.eOspite(mio), creato: d.t, codice: d.codice, enigma: d.enigma, iniziato: !!d.b, vincitore: d.vincitore || "", motivo: d.motivo || "", rifiutato: !!d.rifiutato, invitato: d.invitatoNick || "", io: { nick: io.nick, best: io.best || 0, tent: io.tent || 0, risolta: !!io.risolta },
+      ...(d.annullato ? { annullato: true } : {}),
       avversario: lui ? { nick: lui.nick, best: lui.best || 0, tent: lui.tent || 0, risolta: !!lui.risolta, arreso: !!lui.arreso } : null };
   }
   async regalo(id, r) {

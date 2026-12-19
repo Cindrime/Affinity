@@ -368,6 +368,9 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     _attesa?.cancel();
     _orologio?.cancel();
     if (_cerca != null && _d != null) g.account.accOnline('duello-annulla', {'codice': _d!['codice']});
+    if (_invitoInAttesa && !_occupato && !_inArena) {
+      g.account.accOnline('duello-annulla', _riferimentoInvito(_d!));
+    }
     _codice.dispose();
     _nickAmico.dispose();
     super.dispose();
@@ -468,22 +471,54 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     _attendiIngresso();
   }
 
+  bool get _invitoInAttesa => (_d?['invitato'] ?? '').toString().isNotEmpty && _d?['iniziato'] != true;
+
+  Map<String, dynamic> _riferimentoInvito(Map d) => {
+    'codice': d['codice'],
+    if (d['creato'] != null) 'creato': d['creato'],
+  };
+
+  Future<void> _annullaInvito() async {
+    if (_occupato || _inArena || !_invitoInAttesa) return;
+    final invito = _d!;
+    // Invalida anche la lettura già partita: da qui decide soltanto la risposta
+    // del server all'annullamento, che può arrivare dopo l'accettazione.
+    _attesa?.cancel();
+    setState(() { _occupato = true; _erroreRete = null; });
+    final (j, errore) = await g.account.accOnline('duello-annulla', _riferimentoInvito(invito));
+    if (!mounted || !identical(_d, invito) || ModalRoute.of(context)?.isActive == false) return;
+    final partita = j?['duello'];
+    final accettato = partita is Map && partita['iniziato'] == true && partita['codice'] == invito['codice'];
+    if (errore != null || j?['ok'] != true || (partita != null && !accettato)) {
+      setState(() => _occupato = false);
+      _avviso(context, errore ?? tr('Uscita non confermata. Riprova.'), errore: true);
+      _attendiIngresso(invitato: invito['invitato'].toString());
+      return;
+    }
+    setState(() { _occupato = false; _d = null; });
+    if (accettato) await _gioca(Map<String, dynamic>.from(partita));
+  }
+
   /// Si legge al massimo uno stato alla volta. Se l'utente annulla, la
   /// risposta ancora in volo non può aprire il duello precedente.
   void _attendiIngresso({String? invitato}) {
     final codice = _d!['codice'];
+    final trascorsi = _secondi;
     var leggendo = false;
     _attesa?.cancel();
     _attesa = Timer.periodic(const Duration(seconds: 2), (t) async {
       if (!mounted || leggendo || !Ritmo.inPrimoPiano) return;
-      if (invitato != null) setState(() => _secondi = 2 * t.tick);
+      if (invitato != null) setState(() => _secondi = trascorsi + 2 * t.tick);
       leggendo = true;
       final (s, errore) = await g.account.accOnline('duello-stato', {'codice': codice});
       leggendo = false;
-      if (!mounted || !t.isActive || _d?['codice'] != codice) return;
+      if (!mounted || !t.isActive || _d?['codice'] != codice || ModalRoute.of(context)?.isActive == false) return;
       final stato = s?['duello'];
       _rete(stato is Map ? null : errore ?? tr('Duello temporaneamente non disponibile.'));
-      if (stato is Map && stato['iniziato'] == true) {
+      if (stato is Map && stato['annullato'] == true) {
+        t.cancel();
+        setState(() => _d = null);
+      } else if (stato is Map && stato['iniziato'] == true) {
         t.cancel();
         _gioca(Map<String, dynamic>.from(stato));
       } else if (invitato != null && ((stato is Map && stato['rifiutato'] == true) || _secondi >= 180)) {
@@ -503,10 +538,17 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     setState(() => _occupato = true);
     var enigma = g.enigmaDuello(classificata: ritorno == null && !widget.amichevole, online: true).id;
     if (enigma == precedente) enigma = g.catalogo.classica.firstWhere((id) => id != precedente);
-    final (j, err) = await g.account.accOnline(ritorno == null ? 'duello-invita' : 'duello-rivincita', {
+    final account = g.account;
+    final (j, err) = await account.accOnline(ritorno == null ? 'duello-invita' : 'duello-rivincita', {
       'nick': nick, 'enigma': enigma, if (ritorno != null) 'codice': ritorno, if (widget.amichevole) 'amichevole': true});
 
-    if (!mounted) return;
+    if (!mounted || ModalRoute.of(context)?.isActive == false) {
+      final invito = j?['duello'];
+      if (invito is Map && j?['ricevuto'] != true && invito['iniziato'] != true && invito['codice'] != null) {
+        await account.accOnline('duello-annulla', _riferimentoInvito(invito));
+      }
+      return;
+    }
     setState(() => _occupato = false);
     if (err != null || j?['duello'] is! Map) {
       _avviso(context, err ?? tr('Duello temporaneamente non disponibile.'), errore: true);
@@ -522,7 +564,11 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       return;
     }
     _secondi = 0;
-    setState(() => _d = Map<String, dynamic>.from(j!['duello'] as Map));
+    setState(() {
+      _d = Map<String, dynamic>.from(j!['duello'] as Map);
+      // Prima dell'ingresso dell'altro giocatore il server non espone ancora la serie.
+      if (ritorno != null) _d!['rivincitaInAttesa'] = true;
+    });
     _attendiIngresso(invitato: nick);
   }
 
@@ -567,9 +613,26 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     Future<void> riepilogoRipresa(Map stato) async {
       final e = g.enigmaDelDuello(d);
       if (!mounted) return;
-      await _riepilogo(stato['vincitore'].toString(), soluzione:e?.parola);
+      final nome = (stato['avversario'] as Map?)?['nick']?.toString();
+      final esito = stato['vincitore'].toString();
+      final sbloccoInHome = !widget.classificata && !widget.amichevole && stato['serie'] == null &&
+          (stato['invitato'] ?? '') == '' && g.scenaClassificataInAttesa != null;
+      final nuovaRicerca = dati['daRicerca'] == true && !widget.amichevole && !sbloccoInHome;
+      final scelta = await _riepilogo(esito, soluzione: e?.parola,
+        rivincita: nome != null && stato['rivincitaDisponibile'] == true,
+        nuovaRicerca: nuovaRicerca,
+        dettagli: _punteggioSerie(stato, esito, nome));
+      if (!mounted) return;
       await g.prefs.remove(SchermataDuello.chiaveRipresa(g));
-      if (mounted) setState(() => _occupato = false);
+      if (!mounted) return;
+      setState(() => _occupato = false);
+      if (scelta == _Fine.rivincita && nome != null) {
+        await _invita(nome, ritorno: d['codice'].toString(), precedente: d['enigma'].toString());
+      } else if (scelta == _Fine.continua && nuovaRicerca) {
+        await _cercaAvversario();
+      } else if (sbloccoInHome) {
+        await Navigator.of(context).maybePop();
+      }
     }
     if ((d['vincitore'] ?? '').toString().isNotEmpty) {
       await riepilogoRipresa(d);
@@ -607,7 +670,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       }
     }
     setState(() => _occupato = false);
-    await _gioca(d, ripresa:dati);
+    await _gioca(d, ripresa: dati, daRicerca: dati['daRicerca'] == true);
   }
 
   Future<void> _gioca(Map<String, dynamic> d, {Map<String,dynamic>? ripresa, bool daRicerca = false}) async {
@@ -624,12 +687,15 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     _attesa?.cancel();
     String? vincitore;
     var risolta = false;
-    final classica = !widget.classificata && !widget.amichevole && (d['invitato'] ?? '') == '';
+    // Il ritorno è sempre amichevole, anche se proviene da una classificata.
+    final amichevole = widget.amichevole || d['serie'] is Map;
+    final classica = !widget.classificata && !amichevole && (d['invitato'] ?? '') == '';
     final chiave = SchermataDuello.chiaveRipresa(g);
+    final riprendibile = g.account.registrato && d['creato'] != null;
     final base = {'codice':codice,'creato':d['creato'],'enigma':e.id,
-      'classificata':widget.classificata,'amichevole':widget.amichevole};
-    if (ripresa == null && d['creato'] != null) await g.prefs.setString(chiave,jsonEncode(base));
-    if (!mounted) return;
+      'classificata': widget.classificata && !amichevole, 'amichevole': amichevole, 'daRicerca': daRicerca};
+    if (ripresa == null && riprendibile) await g.prefs.setString(chiave,jsonEncode(base));
+    if (!mounted || ModalRoute.of(context)?.isActive == false) return;
     Commento? commentoFinale;
     List<Tentativo> tentativi = const [];
     Map<String,dynamic> stato = d;
@@ -644,7 +710,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
         classica: classica,
         ripresaDuello: ripresa,
         salvaDuello: (p) {
-          if (d['creato'] != null) g.prefs.setString(chiave,jsonEncode({...base,
+          if (riprendibile) g.prefs.setString(chiave,jsonEncode({...base,
             'indizi':p.indiziUsati,'extra':p.extraSvelati,'parole':[
               for (final t in p.tentativi) {'parola':t.parola,'affinita':t.percentuale},
             ]}));
@@ -672,7 +738,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     ));
     await invii;
     if (!risolta && vincitore == null && (stato['vincitore'] ?? '').toString().isEmpty) {
-      if (d['creato'] != null) {
+      if (riprendibile) {
         final salvato = SchermataDuello.salvato(g) ?? base;
         await g.prefs.setString(chiave,jsonEncode({...salvato,'resaInAttesa':true}));
       }
@@ -686,10 +752,6 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       await g.sincronizzaPercorso();
       if (!mounted) return;
     }
-    final serie = stato['serie'] as Map?;
-    final mioNick = (stato['io'] as Map?)?['nick'];
-    final mie = ((serie?['io'] as num?)?.toInt() ?? 0) + (esito == mioNick ? 1 : 0);
-    final sue = ((serie?['rivale'] as num?)?.toInt() ?? 0) + (esito == nome ? 1 : 0);
     final sbloccoInHome = classica && g.scenaClassificataInAttesa != null;
     _inArena = false;
     setState(() => _d = null);
@@ -700,14 +762,11 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       nuovaRicerca:nuovaRicerca,
       rivincita:nome!=null && esito.isNotEmpty && stato['rivincitaDisponibile']==true,
       dettagli:Column(mainAxisSize:MainAxisSize.min,children:[
-        if (serie != null && esito.isNotEmpty)
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(
-            mie == sue ? tr('{mie}–{sue}, siete pari', {'mie': mie, 'sue': sue}) : mie > sue ? tr('{mie}–{sue} per te', {'mie': mie, 'sue': sue}) : tr('{sue}–{mie} per @{nome}', {'sue': sue, 'mie': mie, 'nome': nome}),
-            style: serif(22, color: kOroChiaro), textAlign: TextAlign.center)),
+        if (_punteggioSerie(stato, esito, nome) case final punteggio?) punteggio,
         if (tentativi.isNotEmpty) CostellazioneFinale(tentativi: tentativi, spiega: (parola) => g.sasd.percentuali?.spiegaLegame(e.id, e.parola, parola)),
         if (commentoFinale case final c?) Text('${c.chi.nome} · «${c.frase}»', style: const TextStyle(color: kOroChiaro)),
       ]));
-    if (esito.isNotEmpty) await g.prefs.remove(chiave);
+    if (riprendibile && esito.isNotEmpty) await g.prefs.remove(chiave);
     if (!mounted) return;
     if (scelta == _Fine.rivincita && nome != null) {
       await _invita(nome, ritorno: codice, precedente: e.id);
@@ -716,6 +775,17 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     } else if (sbloccoInHome) {
       await Navigator.of(context).maybePop();
     }
+  }
+
+  Widget? _punteggioSerie(Map stato, String esito, String? nome) {
+    final serie = stato['serie'] as Map?;
+    if (serie == null || esito.isEmpty) return null;
+    final mioNick = (stato['io'] as Map?)?['nick'];
+    final mie = ((serie['io'] as num?)?.toInt() ?? 0) + (esito == mioNick ? 1 : 0);
+    final sue = ((serie['rivale'] as num?)?.toInt() ?? 0) + (esito == nome ? 1 : 0);
+    return Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(
+            mie == sue ? tr('{mie}–{sue}, siete pari', {'mie': mie, 'sue': sue}) : mie > sue ? tr('{mie}–{sue} per te', {'mie': mie, 'sue': sue}) : tr('{sue}–{mie} per @{nome}', {'sue': sue, 'mie': mie, 'nome': nome}),
+            style: serif(22, color: kOroChiaro), textAlign: TextAlign.center));
   }
 
   void _scegliFine(BuildContext dialogo, _Fine scelta) {
@@ -747,7 +817,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
           ]),
         ),
         const SizedBox(height: 12),
-        if (esito.isEmpty) Text(tr('La soluzione sarà disponibile alla conferma del risultato. Puoi riaprire il duello dalla Home.')),
+        if (esito.isEmpty && SchermataDuello.salvato(g) != null) Text(tr('La soluzione sarà disponibile alla conferma del risultato. Puoi riaprire il duello dalla Home.')),
         if (dettagli != null) dettagli,
         if (_ospite) Padding(padding: const EdgeInsets.only(top: 12), child: Text(
           tr('Crea un account per salvare vittorie e classifica.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 13))),
@@ -777,7 +847,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
         body: Cosmo(scena: 'anfiteatro', 
           child: SafeArea(
             child: Column(children: [
-              Intestazione(gioco: g, titolo: widget.amichevole ? tr('Duello amichevole') : widget.classificata ? tr('Duello classificato') : tr('Duello classico online')),
+              Intestazione(gioco: g, titolo: widget.amichevole || _d?['rivincitaInAttesa'] == true ? tr('Duello amichevole') : widget.classificata ? tr('Duello classificato') : tr('Duello classico online')),
               if (_erroreRete != null && _d != null)
                 Semantics(liveRegion: true, child: Padding(padding: const EdgeInsets.all(8),
                   child: Text(_erroreRete!, textAlign: TextAlign.center, style: const TextStyle(color: kArancio)))),
@@ -827,11 +897,8 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                             style: const TextStyle(color: kOroChiaro, fontSize: 22, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
                         const SizedBox(height: 8),
                         TextButton(
-                            onPressed: () {
-                              _attesa?.cancel();
-                              setState(() => _d = null);
-                            },
-                            child: Text(tr('Annulla'), style: TextStyle(color: kOroChiaro))),
+                            onPressed: _occupato ? null : _annullaInvito,
+                            child: Text(_occupato ? tr('Caricamento…') : tr('Annulla'), style: TextStyle(color: kOroChiaro))),
                       ]),
                     ),
                   ] else if (_d != null) ...[
