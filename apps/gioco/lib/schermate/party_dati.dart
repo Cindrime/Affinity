@@ -54,12 +54,12 @@ const descrizioneCaos = {
   EventoCaos.doppio: ('Punti doppi!', 'Questo turno vale il doppio.'),
   EventoCaos.tempoDimezzato: ('Tempo dimezzato', 'Hai metà del tempo per rispondere.'),
   EventoCaos.invertito: ('Giro invertito', 'Da adesso l\'ordine dei turni va al contrario.'),
-  EventoCaos.jackpot: ('Jackpot', 'Se superi il 70%, +150 punti.'),
+  EventoCaos.jackpot: ('Jackpot', 'Dal 70% in su ottieni 150 punti extra.'),
   EventoCaos.scudo: ('Scudo', 'Ricevi uno scudo: la prossima penalità non ti tocca.'),
   EventoCaos.cambioEnigma: ('Cambio enigma!', 'Surrexi cambia la parola segreta. Si riparte.'),
   EventoCaos.sfida: ('Sfida diretta', 'Tu contro il primo in classifica: chi fa di più prende +50.'),
   EventoCaos.soglia: ('Soglia alta', 'Sotto il 50% questo turno non vale niente.'),
-  EventoCaos.ruba: ('Ladro di punti', 'Se superi il 60%, rubi 30 punti al primo in classifica.'),
+  EventoCaos.ruba: ('Ladro di punti', 'Dal 60% in su rubi 30 punti a chi è in testa, se non sei tu.'),
   EventoCaos.rimonta: ('Rimonta', 'Se sei ultimo, questo turno vale il triplo.'),
 };
 
@@ -70,5 +70,5 @@ const presentazioni = {
   'bomba': ('Bomba', 'La bomba passa di mano solo con una risposta abbastanza vicina. La soglia sale. Quando esplode… peggio per chi la tiene.'),
   'impostore': ('Impostore', 'Tutti conoscono la parola tranne uno. Ognuno dice un\'associazione, poi votate chi sta fingendo.'),
   'caos': ('Caos totale', 'Le regole cambiano a ogni turno. Nessuno è al sicuro, nemmeno chi è in testa.'),
-  'finale': ('Gran finale', 'Ultimo round, punti raddoppiati: 200 al primo che supera il 75%, jackpot di 300 a chi trova la parola.'),
+  'finale': ('Gran finale', 'Ultimo round! Punti doppi, 200 punti extra a chi raggiunge per primo almeno il 75% e altri 300 a chi trova la parola.'),
 };

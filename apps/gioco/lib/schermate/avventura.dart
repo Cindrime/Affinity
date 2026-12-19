@@ -114,6 +114,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
         enigma: e,
         modo: Modo.classic,
         titolo: tr('{tema} · LIVELLO {n}', {'tema': nomeTema(m.tema).toUpperCase(), 'n': k + 1}),
+        unoSolo: true,
+        etichettaUscita: tr('Percorso'),
         stelleDi: stelleDa,
         regolaStelle: regolaStelleAvventura,
         onFine: (p) {
@@ -173,6 +175,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
         modo: Modo.classic,
         titolo: '👑 ${tr('Boss').toUpperCase()} · ${nomeTema(m.tema).toUpperCase()}',
         limite: const Duration(minutes: 2),
+        unoSolo: true,
+        etichettaUscita: tr('Percorso'),
         stelleDi: stelleDa,
         regolaStelle: regolaStelleAvventura,
         onFine: (p) => stelle = stelleDa(p),

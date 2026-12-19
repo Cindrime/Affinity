@@ -42,7 +42,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
   Future<void> _gioca() async {
     if (_crea) return;
     final tema = _tema.text.trim();
-    if (tema.length < 3) {
+    if (RegExp(r'\p{L}', unicode: true).allMatches(tema).take(3).length < 3) {
       setState(() => _breve = true);
       return;
     }
@@ -53,8 +53,8 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
     });
     final e = await Creazioni.enigmaSu(g, tema, _fatte);
     if (!mounted) return;
-    setState(() => _crea = false);
     if (e == null) {
+      _crea = false;
       setState(() => _avviso = g.aehtra.ultimoStato == 503 || g.aehtra.ultimoStato == 0
           ? tr('Surrexi si sta svegliando: riprova tra un minuto.')
           : tr('Surrexi non è riuscita a creare un enigma buono su questo tema. Riprova o cambia tema.'));
@@ -63,17 +63,19 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
     _fatte.add(e.parola);
     await _m.ricordaTemaInfinito(tema);
     if (!mounted) return;
-    var risolta = false;
+    bool? risolta;
     final ancora = await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) => SchermataPartita(
-          gioco: g, enigma: e, modo: Modo.aehtra, titolo: tr('INFINITO · {tema}', {'tema': tema.toUpperCase()}), onFine: (p) => risolta = p.risolta),
+          gioco: g, enigma: e, modo: Modo.aehtra, etichettaUscita: tr('Enigma infinito'),
+          titolo: tr('INFINITO · {tema}', {'tema': tema.toUpperCase()}), onFine: (p) => risolta = p.risolta),
     ));
     if (!mounted) return;
     setState(() {
-      _giocati++;
-      if (risolta) _trovati++;
+      _crea = false;
+      if (risolta != null) _giocati++;
+      if (risolta == true) _trovati++;
     });
-    if (risolta) {
+    if (risolta == true) {
       final monete = await _m.premiaInfinito();
       if (monete > 0 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Infinito: +{monete} monete', {'monete': monete}))));

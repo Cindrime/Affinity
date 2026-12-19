@@ -123,11 +123,13 @@ class _SchermataClubState extends State<SchermataClub> {
 
   /// Chiama il server; se va bene aggiorna tutto. Ritorna la risposta (null se errore).
   Future<Map<String, dynamic>?> _fai(String rotta, [Map<String, dynamic>? dati]) async {
-    if (_occupato) return null;
+    if (!mounted || _occupato) return null;
+    final sessione = g.account.token;
     setState(() => _occupato = true);
     final (j, e) = await g.account.acc(rotta, dati ?? {});
     if (!mounted) return null;
     setState(() => _occupato = false);
+    if (sessione != g.account.token) return null;
     if (e != null) {
       if (const {'club-entra', 'club-accetta', 'club-fusione', 'club-fusione-rispondi'}.contains(rotta)) {
         ScaffoldMessenger.of(context).showSnackBar(avvisoIscrizione(e, amici: false));
@@ -151,10 +153,19 @@ class _SchermataClubState extends State<SchermataClub> {
   // ---------------------------------------------------------------- partite del club
   List<String> _treEnigmi() {
     final base = [...g.catalogo.liberi.where((e) => !e.parola.contains(' '))]..shuffle(math.Random());
+    if (base.length < 3) return const [];
     final ord = base.take(30).toList()
       ..sort((a, b) => Progressi.valoreDifficolta(g.difficoltaDi(a)).compareTo(Progressi.valoreDifficolta(g.difficoltaDi(b))));
     return [for (var i = 0; i < 3; i++) ord[(i * (ord.length - 1) / 2).round()].id];
   }
+
+  void _cercaGuerra() {
+    final enigmi = _treEnigmi();
+    if (enigmi.isEmpty) return _mancaEnigma();
+    _fai('club-guerra-cerca', {'enigmi': enigmi});
+  }
+
+  void _mancaEnigma() => _avviso(context, tr('Enigma non disponibile su questo telefono: aggiorna l\'app.'));
 
   Enigma? _enigma(String id) => g.catalogo.liberi.where((x) => x.id == id).firstOrNull;
 
@@ -173,6 +184,7 @@ class _SchermataClubState extends State<SchermataClub> {
     if (id == null) {
       // tutti i membri dello stesso club oggi ricevono lo stesso enigma
       final base = g.catalogo.liberi.where((e) => !e.parola.contains(' ')).toList();
+      if (base.isEmpty) return _mancaEnigma();
       final oggi = Progressi.giorno(DateTime.now());
       var h = 0;
       for (final ch in (oggi + c['nome'].toString()).codeUnits) {
@@ -184,7 +196,8 @@ class _SchermataClubState extends State<SchermataClub> {
       id = (_c?['enigma'] as Map?)?['id']?.toString() ?? id;
     }
     final e = _enigma(id);
-    if (e == null || !mounted) return;
+    if (!mounted) return;
+    if (e == null) return _mancaEnigma();
     final p = await _gioca(e, tr('ENIGMA DEL CLUB'));
     if (p != null && mounted) {
       final prima = (c['enigma'] as Map?)?['bonus'] == true;
@@ -196,7 +209,7 @@ class _SchermataClubState extends State<SchermataClub> {
   Future<void> _giocaGuerra(int i, String id) async {
     if (g.percorsoBloccato) return _avviso(context, Gioco.avvisoPercorsoSolo);
     final e = _enigma(id);
-    if (e == null) return _avviso(context, tr('Enigma non disponibile su questo telefono: aggiorna l\'app.'));
+    if (e == null) return _mancaEnigma();
     final p = await _gioca(e, 'GUERRA · ${i + 1}/3');
     if (p != null) await _fai('club-guerra-esito', {'indice': i, 'risolta': p.risolta, 'indizi': p.indiziUsati});
   }
@@ -477,7 +490,7 @@ class _SchermataClubState extends State<SchermataClub> {
       if (en?['fatto'] == true)
         Text(tr('Completato ✓'), style: TextStyle(color: kCiano))
       else
-        PulsanteOro(tr('Gioca l’enigma'), onTap: _enigmaDelGiorno, altezza: 44, dimensione: 15),
+        PulsanteOro(tr('Gioca l’enigma'), onTap: _occupato ? null : _enigmaDelGiorno, altezza: 44, dimensione: 15),
       if (en?['bonus'] == true) Text(tr('Bonus sbloccato: 20 monete a tutti!'), style: TextStyle(color: Color(0xFF7BE0A0), fontSize: 12.5)),
       if (c['atlante'] case final Map atlante) ...[
         _titolo(tr('Atlante settimanale')),
@@ -525,7 +538,7 @@ class _SchermataClubState extends State<SchermataClub> {
           Text(g0['vince'] == c['nome'] ? tr('Ultima guerra vinta contro «{avversario}» ({noi} a {loro})', {'avversario': g0['avversario'], 'noi': g0['noi'], 'loro': g0['loro']}) : g0['vince'] == '-' ? tr('Ultima guerra pareggiata') : tr('Ultima guerra persa contro «{avversario}» ({noi} a {loro})', {'avversario': g0['avversario'], 'noi': g0['noi'], 'loro': g0['loro']}),
               style: const TextStyle(color: kSmorto)),
         if (_staff)
-          _riga(Icons.flag_outlined, tr('Dichiara guerra: 24 ore, 3 enigmi uguali per tutti'), destra: tr('Cerca'), onTap: () => _fai('club-guerra-cerca', {'enigmi': _treEnigmi()}))
+          _riga(Icons.flag_outlined, tr('Dichiara guerra: 24 ore, 3 enigmi uguali per tutti'), destra: tr('Cerca'), onTap: _cercaGuerra)
         else
           Text(tr('Il capo o un vice può dichiarare una guerra contro un club di forza simile.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
       ] else if (g0['cerca'] == true)
@@ -804,7 +817,10 @@ class _SchermataClubState extends State<SchermataClub> {
   }
 
   List<Widget> _sezioneNegozio(Map<String, dynamic> c) {
-    final acq = (c['acquisti'] as List? ?? const []).map((x) => x.toString()).toSet();
+    final acquisti = c['acquisti'];
+    final acq = acquisti is List ? acquisti.whereType<String>().toSet() : <String>{};
+    final saldo = c['gettoni'];
+    final disponibile = saldo is int && saldo >= 0 && acquisti is List;
     final oggetti = [
       ('titolo_club', tr('Titolo «Orgoglio di {nome}»', {'nome': c['nome']}), tr('Un titolo da mostrare sotto il tuo nome'), 30, Icons.badge_outlined),
       ('cornice_stemma', tr('Cornice con stemma'), tr('Lo stemma del club sul tuo avatar, nel profilo'), 60, Icons.account_circle_outlined),
@@ -812,7 +828,12 @@ class _SchermataClubState extends State<SchermataClub> {
       ('stemma_animato', tr('Stemma luminoso'), tr('Lo stemma del club brilla e pulsa'), 90, Icons.auto_awesome),
     ];
     return [
-      _titolo(tr('Negozio del club'), destra: Text(tr('{gettoni} gettoni club', {'gettoni': c['gettoni']}), style: const TextStyle(color: kOro, fontWeight: FontWeight.w700))),
+      _titolo(tr('Negozio del club'), destra: disponibile
+          ? Text(tr('{gettoni} gettoni club', {'gettoni': saldo}), style: const TextStyle(color: kOro, fontWeight: FontWeight.w700))
+          : TextButton.icon(onPressed: _occupato ? null : _carica,
+              icon: const Icon(Icons.refresh), label: Text(tr('Riprova')))),
+      if (!disponibile)
+        Text(tr('Saldo del club non disponibile.'), style: const TextStyle(color: kSmorto)),
       Text(tr('I gettoni club si guadagnano giocando (1 a partita), con le missioni, le donazioni e gli indovinelli.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
       const SizedBox(height: 6),
       for (final (id, nome, testo, prezzo, icona) in oggetti)
@@ -838,7 +859,12 @@ class _SchermataClubState extends State<SchermataClub> {
                       child: Text(tr('Usa'), style: TextStyle(color: kOroChiaro)))
                   : const Icon(Icons.check, color: Color(0xFF7BE0A0))
             else
-              TextButton(onPressed: () => _fai('club-negozio', {'oggetto': id}), child: Text('$prezzo', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
+              TextButton(
+                onPressed: disponibile && !_occupato && saldo >= prezzo
+                    ? () => _fai('club-negozio', {'oggetto': id}) : null,
+                child: Text('$prezzo', style: TextStyle(
+                    color: disponibile && !_occupato && saldo >= prezzo ? kOroChiaro : kSmorto,
+                    fontWeight: FontWeight.w700))),
           ]),
         ),
     ];

@@ -60,21 +60,21 @@ class CartaDestinazione extends StatelessWidget {
   final IconData icona;
   final Color accento;
   final VoidCallback? onTap;
-  final bool principale;
+  final bool principale, completata;
   final Widget? sigillo;
   const CartaDestinazione({
     super.key, required this.titolo, required this.descrizione, required this.arte,
     required this.icona, required this.onTap, this.azione = 'Apri',
-    this.accento = kOro, this.principale = false, this.sigillo,
+    this.accento = kOro, this.principale = false, this.sigillo, this.completata = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final tinta = onTap == null ? kSmorto : Color.lerp(accento, Colors.white, .22)!;
+    final tinta = onTap == null && !completata ? kSmorto : Color.lerp(accento, Colors.white, .22)!;
     final contenuto = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (!principale) ...[
-          Icon(icona, color: tinta, size: 23),
+          sigillo ?? Icon(icona, color: tinta, size: 23),
           const SizedBox(width: 10),
         ],
         Expanded(child: Text(titolo, style: serif(principale ? 23 : 19, spacing: .01))),
@@ -87,8 +87,10 @@ class CartaDestinazione extends StatelessWidget {
       else
         Row(children: [
           Flexible(child: Text(tr(azione), style: TextStyle(color: tinta, fontSize: 14, fontWeight: FontWeight.w700))),
-          const SizedBox(width: 8),
-          Icon(onTap == null ? Icons.lock_outline_rounded : Icons.arrow_forward_rounded, color: tinta, size: 18),
+          if (onTap != null || (sigillo == null && !completata && icona != Icons.lock_outline_rounded)) ...[
+            const SizedBox(width: 8),
+            Icon(onTap == null ? Icons.lock_outline_rounded : Icons.arrow_forward_rounded, color: tinta, size: 18),
+          ],
         ]),
     ]);
     if (principale) {

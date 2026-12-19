@@ -953,7 +953,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     final ok = _daVotare
         ? await chiediVotoUscita(context, widget.gioco, widget.enigma, esci: tr('Salta'))
         : await _conferma(tr('Saltare l\'enigma?'), tr('Passi al prossimo senza scoprire la parola.'), tr('Salta'));
-    if (ok) {
+    if (ok && mounted && !_p.finita && !_uscendo) {
       _p.arrenditi();
       await _concludi(mostraFine: false);
     }

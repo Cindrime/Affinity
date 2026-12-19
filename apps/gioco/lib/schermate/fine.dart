@@ -647,7 +647,11 @@ class _ClassificaDailyState extends State<_ClassificaDaily> {
           }
           final pos = j['posizione'], su = j['su'];
           final totale = int.tryParse('$su') ?? 0;
-          final primi = [for (final x in j['primi'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+          final righe = j['primi'];
+          final primi = righe is List
+              ? righe.whereType<Map>().where((x) => x['chi'] is String && (x['chi'] as String).trim().isNotEmpty).take(3).toList()
+              : const <Map>[];
+          final sospetto = j['sospetto'];
           return Container(
             margin: const EdgeInsets.only(top: 10),
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
@@ -658,7 +662,7 @@ class _ClassificaDailyState extends State<_ClassificaDaily> {
             ),
             child: Column(children: [
               Text(
-                  (j['sospetto'] as String? ?? '').isNotEmpty
+                  sospetto is String && sospetto.isNotEmpty
                       ? tr('Risultato non in classifica: {sospetto}', {'sospetto': j['sospetto']})
                       : pos == null
                           ? trN(totale, 'Classifica del Daily: {su} giocatore oggi', 'Classifica del Daily: {su} giocatori oggi', {'su': Lingua.numero(totale)})

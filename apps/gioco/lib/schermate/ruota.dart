@@ -6,7 +6,6 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../servizi/grafica_nuova.dart';
 import '../widget/icona_ricompensa.dart';
 import 'package:flutter/material.dart';
-import '../servizi/pubblicita.dart' show Pubblicita;
 import '../servizi/account.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
@@ -17,23 +16,24 @@ import '../servizi/lingua.dart';
 
 /// Un premio della ruota: peso = probabilità relativa.
 class PremioRuota {
-  final String nome;
+  final String _nome;
+  String get nome => tr(_nome);
   final int peso;
   final Color colore;
   final void Function(Progressi p) dai;
   final bool raro;
-  const PremioRuota(this.nome, this.peso, this.colore, this.dai, {this.raro = false});
+  const PremioRuota(this._nome, this.peso, this.colore, this.dai, {this.raro = false});
 }
 
 final premiRuota = <PremioRuota>[
-  PremioRuota(tr('20 monete'), 30, const Color(0xFF3B3470), (p) => p.monete += 20),
-  PremioRuota(tr('1 gettone'), 18, const Color(0xFF2A5470), (p) => p.gettoni += 1),
-  PremioRuota(tr('50 monete'), 18, const Color(0xFF4B3A7A), (p) => p.monete += 50),
-  PremioRuota(tr('1 scudo'), 12, const Color(0xFF2F6050), (p) => p.scudi += 1),
-  PremioRuota(tr('100 monete'), 10, const Color(0xFF6A3E6E), (p) => p.monete += 100),
-  PremioRuota(tr('3 gettoni'), 7, const Color(0xFF2A4C80), (p) => p.gettoni += 3),
-  PremioRuota(tr('300 monete'), 4, const Color(0xFF8A5A2A), (p) => p.monete += 300, raro: true),
-  PremioRuota(tr('Cornice Galassia'), 1, const Color(0xFFB0306E), (p) {
+  PremioRuota('20 monete', 30, const Color(0xFF3B3470), (p) => p.monete += 20),
+  PremioRuota('1 gettone', 18, const Color(0xFF2A5470), (p) => p.gettoni += 1),
+  PremioRuota('50 monete', 18, const Color(0xFF4B3A7A), (p) => p.monete += 50),
+  PremioRuota('1 scudo', 12, const Color(0xFF2F6050), (p) => p.scudi += 1),
+  PremioRuota('100 monete', 10, const Color(0xFF6A3E6E), (p) => p.monete += 100),
+  PremioRuota('3 gettoni', 7, const Color(0xFF2A4C80), (p) => p.gettoni += 3),
+  PremioRuota('300 monete', 4, const Color(0xFF8A5A2A), (p) => p.monete += 300, raro: true),
+  PremioRuota('Cornice Galassia', 1, const Color(0xFFB0306E), (p) {
     if (!p.posseduti.add('galassia')) p.monete += 500;
   }, raro: true),
 ];
@@ -73,12 +73,26 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
   bool get _conVideo => widget.gioco.pubblicita.regole.value.guadagni;
   bool get _gratisOggi => _p.ruotaGiorno != Progressi.giorno(DateTime.now());
 
+  // Non promettere il video se è stato disabilitato o se il limite è già esaurito.
+  String? get _bloccoVideo {
+    if (!_conVideo || !_gratisOggi) return null;
+    final regole = widget.gioco.pubblicita.regole.value;
+    if (!regole.premioRuota || !regole.videoAttivi) return tr('Video non disponibile ora. Riprova tra poco.');
+    if (!widget.gioco.videoDisponibile) return tr('Per oggi hai visto tutti i video. Torna domani!');
+    return null;
+  }
+
+  bool get _giroDisponibile => _gratisOggi && _bloccoVideo == null;
+
+  void _aggiornaRegole() => setState(() {});
+
   /// Grafica nuova degli spicchi (moneta, gettone, scudo, cornice): caricate una volta per il pittore.
   Map<String, ui.Image> _immagini = const {};
 
   @override
   void initState() {
     super.initState();
+    widget.gioco.pubblicita.regole.addListener(_aggiornaRegole);
     _caricaImmagini();
   }
 
@@ -108,6 +122,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
 
   @override
   void dispose() {
+    widget.gioco.pubblicita.regole.removeListener(_aggiornaRegole);
     _c.dispose();
     for (final i in _immagini.values) {
       i.dispose();
@@ -126,7 +141,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
   }
 
   Future<void> _giro({required bool gratis}) async {
-    if (_gira || (gratis ? !_gratisOggi : _p.monete < 50)) return;
+    if (_gira || (gratis ? !_giroDisponibile : _p.monete < 50)) return;
     setState(() { _gira = true; _errore = false; _esito = null; _vinto = null; });
     final account = widget.gioco.account;
     Map<String, dynamic>? server;
@@ -137,11 +152,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       // «Guadagni» spento: il giro del giorno è gratis senza video (niente pubblicità nel gioco)
       if (!_conVideo) {
         visto = true;
-      } else if (!g.pubblicita.regole.value.premioRuota || !g.videoDisponibile) {
-        setState(() { _gira = false; _errore = true; _esito = tr('Per oggi hai visto tutti i video. Torna domani!'); });
-        return;
-      }
-      if (_conVideo) {
+      } else {
         try {
           visto = await g.guardaVideoPremio();
         } catch (_) { /* Il ramo successivo mostra il messaggio di video non disponibile. */ }
@@ -165,7 +176,9 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       } catch (_) {
         e = tr('Ruota non raggiungibile. Riprova.');
       }
-      if (j == null) {
+      if (!mounted) return;
+      final indice = j?['indice'];
+      if (j == null || indice is! int || indice < 0 || indice >= premiRuota.length) {
         if (mounted) setState(() { _gira = false; _errore = true; _esito = e ?? tr('Ruota non disponibile.'); });
         return;
       }
@@ -176,7 +189,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
     } else if (server == null) {
       _p.monete -= 50;
     }
-    final i = server != null ? (server['indice'] as num).toInt().clamp(0, premiRuota.length - 1) : _estrai();
+    final i = server != null ? server['indice'] as int : _estrai();
     final spicchio = 2 * math.pi / premiRuota.length;
     // la freccia è in alto: porta il centro dello spicchio i sotto la freccia, più 5 giri
     final base = _a % (2 * math.pi);
@@ -252,10 +265,10 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                   decoration: BoxDecoration(color: const Color(0xD710112B),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: _gratisOggi ? const Color(0x665DF4FF) : kBordoOro)),
-                  child: Text(_conVideo ? (_gratisOggi ? tr('Giro con video disponibile') : tr('Prossimo giro con video domani'))
-                    : (_gratisOggi ? tr('Giro gratuito disponibile') : tr('Prossimo giro gratuito domani')),
-                  textAlign: TextAlign.center, style: TextStyle(color: _gratisOggi ? kCiano : kOroChiaro, fontSize: 13, fontWeight: FontWeight.w600))),
+                    border: Border.all(color: _giroDisponibile ? const Color(0x665DF4FF) : kBordoOro)),
+                  child: Text(_bloccoVideo ?? (_conVideo ? (_gratisOggi ? tr('Giro con video disponibile') : tr('Prossimo giro con video domani'))
+                    : (_gratisOggi ? tr('Giro gratuito disponibile') : tr('Prossimo giro gratuito domani'))),
+                  textAlign: TextAlign.center, style: TextStyle(color: _giroDisponibile ? kCiano : kOroChiaro, fontSize: 13, fontWeight: FontWeight.w600))),
                 SizedBox(height: lato + 38,
                   child: Center(
                     child: SizedBox(
@@ -323,9 +336,9 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                     Expanded(child: _AzioneRuota(
                       icona: _conVideo ? Icons.play_circle_fill_rounded : Icons.card_giftcard_rounded,
                       titolo: _gratisOggi ? tr('GIRO GRATUITO') : tr('GIÀ USATO'),
-                      dettaglio: _gratisOggi ? (_conVideo ? tr('Guarda un breve video') : tr('Una volta al giorno')) : tr('Torna domani'),
-                      evidenza: _gratisOggi,
-                      onTap: _gratisOggi && !_gira ? () => _giro(gratis: true) : null,
+                      dettaglio: _bloccoVideo != null ? tr('Non disponibile') : _gratisOggi ? (_conVideo ? tr('Guarda un breve video') : tr('Una volta al giorno')) : tr('Torna domani'),
+                      evidenza: _giroDisponibile,
+                      onTap: _giroDisponibile && !_gira ? () => _giro(gratis: true) : null,
                     )),
                     const SizedBox(width: 12),
                     Expanded(child: _AzioneRuota(
@@ -340,7 +353,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                 // Apple 3.1.1 e Google Play: le probabilità vanno mostrate prima di girare solo se il giro a
                 // pagamento si può avere con soldi veri (monete comprate in euro), cioè con «Guadagni» acceso.
                 // Spento (oggi) le monete si guadagnano solo giocando: niente scritta (richiesta di Andrei, 13/12).
-                if (Pubblicita.guadagniAccesi)
+                if (_conVideo)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                     child: Text(tr('Probabilità di ogni premio: {elenco}', {'elenco': probabilitaRuota()}),

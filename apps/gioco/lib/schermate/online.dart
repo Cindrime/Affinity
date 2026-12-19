@@ -303,6 +303,7 @@ class SchermataTorneo extends StatefulWidget {
 class _SchermataTorneoState extends State<SchermataTorneo> {
   Map<String, dynamic>? _d;
   String? _errore;
+  bool _attesa = false;
 
   Gioco get g => widget.gioco;
 
@@ -317,13 +318,18 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
       setState(() => _d = widget.prova);
       return;
     }
-    if (widget.soloParty || !g.account.registrato) return;
-    if (_errore != null) setState(() => _errore = null);
+    if (widget.soloParty || !g.account.registrato || _attesa) return;
+    setState(() {
+      _attesa = true;
+      _errore = null;
+    });
     final (j, e) = await g.account.acc('torneo', {});
     if (!mounted) return;
     setState(() {
-      _d = j;
-      _errore = e ?? (j == null ? tr('Errore del server.') : null);
+      _attesa = false;
+      final valida = e == null && j?['attivo'] is bool && j?['enigmi'] is List;
+      if (valida) _d = j;
+      _errore = valida ? null : e ?? tr('Errore del server.');
     });
   }
 
@@ -363,7 +369,10 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
       });
       if (!mounted) return;
       if (errore != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errore)));
-      if (j != null) setState(() => _d = j);
+      if (errore == null && j?['attivo'] is bool && j?['enigmi'] is List) {
+        setState(() => _d = j);
+        return;
+      }
     }
     if (mounted) await _aggiorna();
   }
@@ -388,7 +397,12 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                       : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), children: [
                           TorneiOnline(gioco: g),
                           TorneoSerale(gioco: g),
-                          TitoloIllustrato(tr('Torneo del weekend'), arte: 'trofei'),
+                          Row(children: [
+                            Expanded(child: TitoloIllustrato(tr('Torneo del weekend'), arte: 'trofei')),
+                            if (d != null && widget.prova == null)
+                              IconButton(tooltip: tr('Aggiorna'), icon: const Icon(Icons.refresh_rounded, color: kOroChiaro),
+                                onPressed: _inPartita || _attesa ? null : _aggiorna),
+                          ]),
                           const SizedBox(height: 8),
                           if (d == null)
                             _errore != null ? ErroreCaricamento(_errore!, riprova: _aggiorna)
@@ -412,7 +426,8 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                               ]),
                             ),
                             const SizedBox(height: 12),
-                            if (_inPartita)
+                            if (_errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
+                            if (_inPartita || _attesa)
                               Semantics(liveRegion: true, child: Text(tr('Caricamento…'), textAlign: TextAlign.center, style: const TextStyle(color: kCiano))),
                             for (var i = 0; i < enigmi.length; i++)
                               Padding(
@@ -422,14 +437,14 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                                   shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(14), side: BorderSide(color: fatti.contains(i) ? kBordoOro : const Color(0xFF3F3578))),
                                   child: ListTile(
-                                    enabled: attivo && !_inPartita && !fatti.contains(i) && enigmi[i] != null,
+                                    enabled: attivo && !_attesa && _errore == null && !_inPartita && !fatti.contains(i) && enigmi[i] != null,
                                     leading: Text('${i + 1}', style: serif(22, color: kOro)),
                                     title: Text(fatti.contains(i) && enigmi[i] != null ? enigmi[i]!.parola.toUpperCase() : tr('Enigma {i}', {'i': i + 1}),
                                         style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                                    subtitle: Text(fatti.contains(i) ? tr('Già giocato') : enigmi[i] == null ? tr('Questo enigma richiede un catalogo aggiornato') : (attivo ? tr('tocca per giocare') : tr('apre sabato')),
+                                    subtitle: Text(fatti.contains(i) ? tr('Già giocato') : enigmi[i] == null ? tr('Questo enigma richiede un catalogo aggiornato') : _errore != null ? tr('Riprova') : (attivo ? tr('tocca per giocare') : tr('apre sabato')),
                                         style: const TextStyle(color: kSmorto)),
-                                    trailing: Icon(fatti.contains(i) ? Icons.check_circle : attivo && enigmi[i] != null ? Icons.play_circle_outline : Icons.lock_outline_rounded,
-                                        color: fatti.contains(i) ? const Color(0xFF7BE0A0) : attivo && enigmi[i] != null ? kOroChiaro : kSmorto),
+                                    trailing: Icon(fatti.contains(i) ? Icons.check_circle : attivo && _errore == null && enigmi[i] != null ? Icons.play_circle_outline : Icons.lock_outline_rounded,
+                                        color: fatti.contains(i) ? const Color(0xFF7BE0A0) : attivo && _errore == null && enigmi[i] != null ? kOroChiaro : kSmorto),
                                     onTap: enigmi[i] == null ? null : () => _gioca(i, enigmi[i]!),
                                   ),
                                 ),

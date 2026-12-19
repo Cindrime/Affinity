@@ -98,6 +98,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
         title: Text(tr('Regala monete a @{nick}', {'nick': nick}), style: serif(19)),
         content: Text(tr('Ne hai {monete}. Fino a 300 al giorno.', {'monete': pr.monete}), style: const TextStyle(color: kSmorto)),
         actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'))),
           for (final n in [20, 50, 100])
             TextButton(
               onPressed: pr.monete >= n ? () => Navigator.pop(c, n) : null,
@@ -240,13 +241,23 @@ class _SchermataAttivitaState extends State<SchermataAttivita> with RipresaLettu
 
   Future<void> _carica() => leggi(() async {
     if (!widget.gioco.account.registrato) return null;
+    final sessione = widget.gioco.account.token;
     final (j, e) = await widget.gioco.account.acc('attivita-amici');
-    if (!mounted) return null;
+    if (!mounted || widget.gioco.account.token != sessione) return null;
+    final righe = j?['attivita'];
+    final errore = e ?? (righe is List ? null : tr('Errore del server.'));
     setState(() {
-      _errore = e;
-      if (e == null || _l == null) _l = [for (final x in j?['attivita'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+      _errore = errore;
+      if (errore == null && righe is List) {
+        _l = [
+          for (final x in righe.whereType<Map<String, dynamic>>())
+            if (x['nick'] is String && x['testo'] is String) x,
+        ];
+      } else {
+        _l ??= [];
+      }
     });
-    return e;
+    return errore;
   });
 
   @override

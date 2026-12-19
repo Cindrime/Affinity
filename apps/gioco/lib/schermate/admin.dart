@@ -1320,7 +1320,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
               ]),
             ),
             if (_pausaOccupato)
-              const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: kOroChiaro))
+              const SizedBox(width: 18, height: 18, child: AttesaCeleste(lato: 18, colore: kOroChiaro))
             else
               OutlinedButton(
                 onPressed: () => _cambiaPausa(!_pausa),
@@ -2795,7 +2795,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    if (_carica) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_carica) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     if (_errore != null) return _Messaggio(icona: Icons.wifi_off, testo: _errore!, onRiprova: _aggiorna);
     return RefreshIndicator(
       color: kOro,
@@ -2861,7 +2861,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
               decoration: _stile('Messaggio (facoltativo, o da solo)'),
             ),
             _invio
-                ? const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator(color: kOro)))
+                ? const Center(child: Padding(padding: EdgeInsets.all(8), child: AttesaCeleste(lato: 36, colore: kOro)))
                 : PulsanteOro('Manda regalo', onTap: _invia),
             const SizedBox(height: 6),
             TextButton.icon(
@@ -3410,7 +3410,7 @@ class _SegnalatiState extends State<_Segnalati> with AutomaticKeepAliveClientMix
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    if (_carica) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_carica) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     if (_errore != null) return _Messaggio(icona: Icons.wifi_off, testo: _errore!, onRiprova: _aggiorna);
     if (_lista.isEmpty) {
       return _Messaggio(icona: Icons.thumb_up_alt_outlined, testo: 'Nessun indizio bocciato dai giocatori.', onRiprova: _aggiorna);
@@ -3495,7 +3495,7 @@ class _NumeriState extends State<_Numeri> with AutomaticKeepAliveClientMixin {
     super.build(context);
     if (_errore != null) return _Messaggio(icona: Icons.wifi_off, testo: _errore!, onRiprova: _aggiorna);
     final d = _d;
-    if (d == null) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (d == null) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     final giorni = [for (final x in d['giorni'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final difficili = [for (final x in d['difficili'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final massimo = giorni.fold<int>(1, (m, x) => (x['partite'] as num? ?? 0).toInt() > m ? (x['partite'] as num).toInt() : m);
@@ -3620,7 +3620,7 @@ class _PagellaState extends State<_Pagella> with AutomaticKeepAliveClientMixin {
     super.build(context);
     if (_errore != null) return _Messaggio(icona: Icons.wifi_off, testo: _errore!, onRiprova: _aggiorna);
     final d = _d;
-    if (d == null) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (d == null) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     final sett = [for (final x in d['settimane'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final motivi = [for (final x in d['motivi'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final stime = Map<String, dynamic>.from(d['stime'] as Map? ?? const {});
@@ -4152,7 +4152,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    if (_dati == null && _errore == null) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_dati == null && _errore == null) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     // L'intestazione conta TUTTI i pareri (anche archiviati): il server manda i conteggi già fatti.
     final conta = <int, int>{for (var i = 1; i <= 5; i++) i: ((_dati?['conta'] as Map?)?['$i'] as num?)?.toInt() ?? 0};
     final votati = _num('votati'), totale = _num('totale');
@@ -4432,7 +4432,7 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    if (_carico) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_carico) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     final nuovi = _problemi.where((x) => x['stato'] != 'risolto').length;
     final massimo = _uso.isEmpty ? 1 : (_uso.first[1] as num).toInt();
     final imbuto = _imbuto == null ? null : NumeriImbuto.da(_imbuto!);
@@ -4661,7 +4661,7 @@ class _ProposteCategorieState extends State<_ProposteCategorie> with AutomaticKe
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    if (_carica) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_carica) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     return RefreshIndicator(
       onRefresh: _aggiorna,
       child: ListView(padding: const EdgeInsets.all(16), children: [
@@ -4769,7 +4769,7 @@ class _ParoleSconosciuteState extends State<_ParoleSconosciute> with AutomaticKe
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    if (_carica) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_carica) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     if (_errore != null) return _Messaggio(icona: Icons.wifi_off_rounded, testo: _errore!, onRiprova: _aggiorna);
     return RefreshIndicator(
       color: kOro,
@@ -5034,7 +5034,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
           ]),
         ),
         if (_produzioneOccupato)
-          const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: kOroChiaro))
+          const SizedBox(width: 18, height: 18, child: AttesaCeleste(lato: 18, colore: kOroChiaro))
         else if (_produzioneFerma != null)
           OutlinedButton(
             onPressed: () => _cambiaProduzione(!ferma),
@@ -5280,7 +5280,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
         ]),
         const SizedBox(height: 12),
         if (_carica)
-          const Padding(padding: EdgeInsets.only(top: 30), child: Center(child: CircularProgressIndicator(color: kOro)))
+          const Padding(padding: EdgeInsets.only(top: 30), child: Center(child: AttesaCeleste(lato: 36, colore: kOro)))
         else ...[
           if (_errore != null) Text(_errore!, style: const TextStyle(color: Color(0xFFFF8A8A))),
           if (_casi.isEmpty && _errore == null)

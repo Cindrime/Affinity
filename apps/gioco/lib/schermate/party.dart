@@ -13,6 +13,7 @@ import '../widget/avatar.dart';
 import '../widget/tastiera.dart';
 import 'party_dati.dart';
 import '../servizi/lingua.dart';
+import '../servizi/listino.dart';
 import '../servizi/posizione_lingua.dart';
 
 /// Un partecipante della serata (si gioca su un solo telefono che passa di mano).
@@ -60,7 +61,7 @@ int puntiSquadra(ImpostazioniParty imp, int s) =>
     imp.giocatori.where((g) => g.squadra == s).fold(0, (t, g) => t + g.punti);
 
 /// Squadre attive solo con 4 o 6 giocatori.
-bool squadrePossibili(int giocatori) => giocatori >= 4 && giocatori.isEven;
+bool squadrePossibili(int giocatori) => giocatori == 4 || giocatori == 6;
 
 // ================================================================ impostazione
 
@@ -115,7 +116,9 @@ class _SchermataPartyState extends State<SchermataParty> {
     super.dispose();
   }
 
+  bool _avviata = false;
   void _inizia() {
+    if (_avviata || _imp.round.isEmpty) return;
     _imp.giocatori = [
       for (var i = 0; i < _nomi.length; i++)
         GiocatoreParty(_nomi[i].text.trim().isEmpty ? tr('Giocatore {i}', {'i': i + 1}) : _nomi[i].text.trim().characters.take(14).toString(),
@@ -131,7 +134,8 @@ class _SchermataPartyState extends State<SchermataParty> {
     }
     final round = [for (final r in _tuttiRound) if (_imp.round.contains(r.$1)) r.$1];
     if (_imp.giocatori.length < 3) round.remove('impostore');
-    if (round.isEmpty) round.add('classic');
+    if (round.isEmpty) return;
+    _avviata = true;
     _imp.round = round;
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => _Serata(gioco: widget.gioco, imp: _imp)));
   }
@@ -196,7 +200,10 @@ class _SchermataPartyState extends State<SchermataParty> {
                             tooltip:tr('Rimuovi giocatore'),icon:const Icon(Icons.close_rounded,size:16,color:kOroChiaro),
                             onPressed:()=>setState(() {
                               _nomi.removeAt(i).dispose(); _ritratti.removeAt(i);
-                              if(_nomi.length<3) _imp.round.remove('impostore');
+                              if (_nomi.length < 3) {
+                                _imp.round.remove('impostore');
+                                if (_imp.round.isEmpty) _imp.round.add('classic');
+                              }
                             }))),
                         ])))
                   ]);
@@ -204,7 +211,14 @@ class _SchermataPartyState extends State<SchermataParty> {
               if (_nomi.length < 6)
                 TextButton.icon(
                   onPressed: () => setState(() {
-                    _nomi.add(TextEditingController(text: tr('Giocatore {nomi}', {'nomi': _nomi.length + 1})));
+                    final cosmico = _scelto(tr('Cosmico'));
+                    var numero = _nomi.length + 1;
+                    String nome() => tr('Giocatore {nomi}', {'nomi': numero});
+                    while (_nomi.any((c) => c.text.trim() == nome())) {
+                      numero++;
+                    }
+                    _nomi.add(TextEditingController(text: nome()));
+                    if (cosmico) _imp.round = _roundPreset(tr('Cosmico'));
                     _ritratti.add(Ritratto.tutti[(_nomi.length * 3) % Ritratto.tutti.length].id);
                   }),
                   icon: const Icon(Icons.person_add_alt, color: kOroChiaro),
@@ -221,6 +235,7 @@ class _SchermataPartyState extends State<SchermataParty> {
                           Icons.theater_comedy_rounded,Icons.casino_rounded,Icons.stars_rounded][i],
                         scelto:_imp.round.contains(r.$1),bloccato:r.$1=='impostore' && _nomi.length<3,
                         tocca:()=>setState(() {
+                          if (_imp.round.length == 1 && _imp.round.single == r.$1) return;
                           if (!_imp.round.remove(r.$1)) _imp.round.add(r.$1);
                         }))),
                   ]);
@@ -347,23 +362,36 @@ class _SerataState extends State<_Serata> {
   ImpostazioniParty get imp => widget.imp;
   String get _tipo => imp.round[_round];
 
+  final _giaUsate = <String>{};
+  Enigma? _corrente;
   Enigma _enigma({double extra = 0}) {
     var e = widget.gioco.enigmaPerTe(spostamento: imp.difficolta + extra);
-    for (var i = 0; i < 10 && e.parola.contains(' '); i++) {
+    for (var i = 0; i < 10 && (e.parola.contains(' ') || _giaUsate.contains(e.parola)); i++) {
       e = widget.gioco.enigmaPerTe(spostamento: imp.difficolta + extra);
     }
+    // A catalogo quasi esaurito può rimanere una sola parola nel gruppo
+    // preferito. In quel caso cerca una soluzione non ancora mostrata.
+    if (_giaUsate.contains(e.parola) || e.parola.contains(' ')) {
+      final g = widget.gioco;
+      e = g.catalogo.liberi.where((x) => !g.catalogoFermi.contains(x.id) &&
+          !_giaUsate.contains(x.parola) && !x.parola.contains(' ')).firstOrNull ?? e;
+    }
+    _giaUsate.add(e.parola);
     return e;
   }
 
   void _fineRound() => setState(() => _classifica = true);
 
   void _prossimo() {
+    if (!_classifica) return;
     if (_round + 1 >= imp.round.length) {
+      _classifica = false;
       Effetti.suono('trovata');
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => _Podio(gioco: widget.gioco, imp: imp)));
       return;
     }
     setState(() {
+      _corrente = null;
       _round++;
       _presentazione = true;
       _classifica = false;
@@ -388,11 +416,11 @@ class _SerataState extends State<_Serata> {
     } else {
       corpo = switch (_tipo) {
         'telepatia' => _RoundTelepatia(key: ValueKey('t$_round'), gioco: widget.gioco, imp: imp, onFine: _fineRound, rnd: _rnd),
-        'bomba' => _RoundBomba(key: ValueKey('b$_round'), gioco: widget.gioco, imp: imp, enigma: _enigma(), onFine: _fineRound, rnd: _rnd),
-        'impostore' => _RoundImpostore(key: ValueKey('i$_round'), gioco: widget.gioco, imp: imp, enigma: _enigma(extra: -100), onFine: _fineRound, rnd: _rnd),
-        'caos' => _RoundClassic(key: ValueKey('c$_round'), gioco: widget.gioco, imp: imp, enigma: _enigma(), onFine: _fineRound, caos: true, rnd: _rnd, nuovo: _enigma),
-        'finale' => _RoundClassic(key: ValueKey('f$_round'), gioco: widget.gioco, imp: imp, enigma: _enigma(extra: 120), onFine: _fineRound, finale: true, rnd: _rnd, nuovo: _enigma),
-        _ => _RoundClassic(key: ValueKey('k$_round'), gioco: widget.gioco, imp: imp, enigma: _enigma(), onFine: _fineRound, rnd: _rnd, nuovo: _enigma),
+        'bomba' => _RoundBomba(key: ValueKey('b$_round'), gioco: widget.gioco, imp: imp, nuovo: _enigma, onFine: _fineRound, rnd: _rnd),
+        'impostore' => _RoundImpostore(key: ValueKey('i$_round'), gioco: widget.gioco, imp: imp, enigma: _corrente ??= _enigma(extra: -100), onFine: _fineRound, rnd: _rnd),
+        'caos' => _RoundClassic(key: ValueKey('c$_round'), gioco: widget.gioco, imp: imp, enigma: _corrente ??= _enigma(), onFine: _fineRound, caos: true, rnd: _rnd, nuovo: _enigma),
+        'finale' => _RoundClassic(key: ValueKey('f$_round'), gioco: widget.gioco, imp: imp, enigma: _corrente ??= _enigma(extra: 120), onFine: _fineRound, finale: true, rnd: _rnd, nuovo: _enigma),
+        _ => _RoundClassic(key: ValueKey('k$_round'), gioco: widget.gioco, imp: imp, enigma: _corrente ??= _enigma(), onFine: _fineRound, rnd: _rnd, nuovo: _enigma),
       };
     }
     return PopScope(
@@ -522,7 +550,7 @@ class _TempoState extends State<_Tempo> {
     _t = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) return;
       setState(() => _resta--);
-      if (_resta <= 3 && _resta > 0) Effetti.vibra(1);
+      if (_resta <= 3 && _resta > 0 && WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) Effetti.vibra(1);
       if (_resta <= 0) {
         t.cancel();
         widget.onScaduto();
@@ -577,7 +605,11 @@ class _ScriviState extends State<_Scrivi> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
               color: const Color(0xFF110E26), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF8A7049))),
-          child: Text(_t.isEmpty ? widget.suggerimento : _t, style: TextStyle(color: _t.isEmpty ? const Color(0xFF8D86AB) : kTesto, fontSize: 18)),
+          child: _t.isEmpty
+              ? Text(widget.suggerimento, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: kSmorto, fontSize: 16))
+              : SingleChildScrollView(scrollDirection: Axis.horizontal, reverse: true,
+                  child: Text(_t, style: const TextStyle(color: kTesto, fontSize: 18))),
         ),
         const SizedBox(height: 8),
         Tastiera(
@@ -654,7 +686,7 @@ class _RoundClassicState extends State<_RoundClassic> {
 
   bool _valutando = false;
   Future<void> _risposta(String? parola) async {
-    if (_finito || _passa || _valutando) return;
+    if (_finito || _passa || _valutando || _esito != null) return;
     _valutando = true;
     final a = parola == null ? null : await widget.gioco.valutaEnigma(_e, parola);
     _valutando = false;
@@ -707,7 +739,7 @@ class _RoundClassicState extends State<_RoundClassic> {
     if (risolto) {
       _chi.trovate++;
       punti += widget.finale ? 300 : 100;
-      esito = tr('{nome} ha trovato «{parola}»! +{finale}', {'nome': _chi.nome, 'parola': _e.parola, 'finale': widget.finale ? 300 : 100});
+      esito = tr('{nome} ha trovato «{parola}»! +{finale}', {'nome': _chi.nome, 'parola': _e.parola, 'finale': punti});
       Effetti.suono('trovata');
       Effetti.vibra(3);
     } else if (pct >= 60) {
@@ -715,7 +747,7 @@ class _RoundClassicState extends State<_RoundClassic> {
     }
     _chi.punti += punti;
     setState(() {
-      _esito = '$esito  (+$punti)';
+      _esito = risolto ? esito : '$esito  (+$punti)';
       if (risolto) _finito = true;
     });
     if (risolto) return;
@@ -745,7 +777,7 @@ class _RoundClassicState extends State<_RoundClassic> {
   Widget build(BuildContext context) {
     if (_finito) {
       return _Annuncio(
-          sopra: widget.finale ? tr('GRAN FINALE') : (widget.caos ? tr('CAOS TOTALE') : 'CLASSIC'),
+          sopra: widget.finale ? tr('GRAN FINALE') : (widget.caos ? tr('CAOS TOTALE') : tr('Classica').toUpperCase()),
           titolo: _e.parola.toUpperCase(),
           testo: _esito ?? '',
           pulsante: tr('Classifica'),
@@ -762,9 +794,8 @@ class _RoundClassicState extends State<_RoundClassic> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
       child: Column(children: [
-        Row(children: [
-          Text(widget.finale ? tr('GRAN FINALE') : widget.caos ? 'CAOS' : 'CLASSIC', style: serif(17, color: kOro)),
-          const Spacer(),
+        Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8, runSpacing: 2, children: [
+          Text(widget.finale ? tr('GRAN FINALE') : widget.caos ? tr('Caos').toUpperCase() : tr('Classica').toUpperCase(), style: serif(17, color: kOro)),
           Text(tr('Tocca a {nome}', {'nome': _chi.nome}), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
         ]),
         if (widget.caos && _evento != EventoCaos.nessuno)
@@ -785,7 +816,7 @@ class _RoundClassicState extends State<_RoundClassic> {
               Text('${r.$1}: ${r.$2} · ${formattaPct(r.$3)}', style: const TextStyle(color: kSmorto, fontSize: 13.5)),
           ]),
         ),
-        _Scrivi(suggerimento: tr('La tua parola…'), onInvio: (w) => _risposta(w)),
+        AbsorbPointer(absorbing: _esito != null, child: _Scrivi(suggerimento: tr('La tua parola…'), onInvio: _risposta)),
       ]),
     );
   }
@@ -904,7 +935,7 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
         const SizedBox(height: 16),
         Expanded(
           child: Center(
-            child: Text(_tema, textAlign: TextAlign.center, style: serif(24, color: kOroTitolo)),
+            child: SingleChildScrollView(primary: false, child: Text(_tema, textAlign: TextAlign.center, style: serif(24, color: kOroTitolo))),
           ),
         ),
         if (_errore != null) Semantics(liveRegion: true, child: Text(_errore!, style: const TextStyle(color: kArancio))),
@@ -920,10 +951,10 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
 class _RoundBomba extends StatefulWidget {
   final Gioco gioco;
   final ImpostazioniParty imp;
-  final Enigma enigma;
+  final Enigma Function() nuovo;
   final VoidCallback onFine;
   final math.Random rnd;
-  const _RoundBomba({super.key, required this.gioco, required this.imp, required this.enigma, required this.onFine, required this.rnd});
+  const _RoundBomba({super.key, required this.gioco, required this.imp, required this.nuovo, required this.onFine, required this.rnd});
   @override
   State<_RoundBomba> createState() => _RoundBombaState();
 }
@@ -933,6 +964,7 @@ class _RoundBombaState extends State<_RoundBomba> {
   int _turno = 0, _passaggi = 0, _bombe = 0, _chiave = 0;
   bool _passa = true, _esplosa = false;
   late int _miccia;
+  late Enigma _enigma = widget.nuovo();
   String? _esito;
 
   List<GiocatoreParty> get _g => widget.imp.giocatori;
@@ -948,10 +980,12 @@ class _RoundBombaState extends State<_RoundBomba> {
   bool _valutando = false;
   Future<void> _risposta(String w) async {
     if (_esplosa || _passa || _valutando) return;
+    final turno = _chiave;
     _valutando = true;
-    final a = await widget.gioco.valutaEnigma(widget.enigma, w);
+    final a = await widget.gioco.valutaEnigma(_enigma, w);
+    if (!mounted || turno != _chiave) return;
     _valutando = false;
-    if (!mounted || _esplosa || _passa) return;
+    if (_esplosa || _passa) return;
     final pct = a.percentuale ?? 0;
     if (a.percentuale != null) _g[_turno].segna(a.parola, pct);
     if (pct >= _soglia || a.esatta) {
@@ -974,11 +1008,13 @@ class _RoundBombaState extends State<_RoundBomba> {
     Effetti.vibra(3);
     Effetti.suono('persa');
     final chi = _g[_turno];
-    if (!chi.scudo) chi.punti -= 50;
+    final protetto = chi.scudo;
+    chi.scudo = false;
+    if (!protetto) chi.punti -= 50;
     chi.bombe++;
     setState(() {
       _esplosa = true;
-      _esito = tr('💥 BOOM! La bomba è esplosa in mano a {nome}{testo}', {'nome': chi.nome, 'testo': chi.scudo ? tr(' (lo scudo lo salva)') : ' · −50'});
+      _esito = tr('💥 BOOM! La bomba è esplosa in mano a {nome}{testo}', {'nome': chi.nome, 'testo': protetto ? tr(' (lo scudo lo salva)') : ' · −50'});
     });
   }
 
@@ -989,6 +1025,8 @@ class _RoundBombaState extends State<_RoundBomba> {
       return;
     }
     setState(() {
+      _enigma = widget.nuovo();
+      _valutando = false;
       _esplosa = false;
       _passaggi = 0;
       _miccia = 25 + widget.rnd.nextInt(30);
@@ -1004,7 +1042,7 @@ class _RoundBombaState extends State<_RoundBomba> {
       return _Annuncio(
           sopra: tr('BOMBA {numero} DI 3', {'numero': _bombe + 1}),
           titolo: '💥',
-          testo: tr('{esito}\nLa parola era «{parola}».', {'esito': _esito ?? '', 'parola': widget.enigma.parola}),
+          testo: tr('{esito}\nLa parola era «{parola}».', {'esito': _esito ?? '', 'parola': _enigma.parola}),
           pulsante: _bombe >= 2 ? tr('Classifica') : tr('Nuova bomba'),
           onTap: _avanti);
     }
@@ -1022,10 +1060,10 @@ class _RoundBombaState extends State<_RoundBomba> {
             const SizedBox(height: 10),
             Expanded(
               child: ListView(children: [
-                for (var i = 0; i < math.min(widget.enigma.indizi.length, 2 + _passaggi ~/ 2); i++)
+                for (var i = 0; i < math.min(_enigma.indizi.length, 2 + _passaggi ~/ 2); i++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
-                    child: Text('${i + 1}. ${widget.enigma.indizi[i]}', style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.3)),
+                    child: Text('${i + 1}. ${_enigma.indizi[i]}', style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.3)),
                   ),
                 if (_esito != null) Text(_esito!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
               ]),
@@ -1219,6 +1257,11 @@ class _RoundImpostoreState extends State<_RoundImpostore> {
 
 // ================================================================ classifica e podio
 
+// Il punteggio determina il posto anche a parità. Lo stesso criterio vale
+// dopo ogni manche e sul podio finale.
+int _posto(List<GiocatoreParty> ordine, int i) =>
+    ordine.indexWhere((g) => g.punti == ordine[i].punti) + 1;
+
 class _Classifica extends StatelessWidget {
   final ImpostazioniParty imp;
   final bool ultimo;
@@ -1251,8 +1294,8 @@ class _Classifica extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(children: [
-                  SizedBox(width: 34, child: i < 3 ? MedagliaPodio(i + 1, lato: 26)
-                    : Text(etichettaPosizione(i + 1, Lingua.codice.value), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
+                  SizedBox(width: 34, child: _posto(ord, i) <= 3 ? MedagliaPodio(_posto(ord, i), lato: 26)
+                    : Text(etichettaPosizione(_posto(ord, i), Lingua.codice.value), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
                   AvatarCornice(cornice: 'nessuna', ritratto: ord[i].ritratto, dimensione: 34),
                   const SizedBox(width: 10),
                   Expanded(child: Text(imp.squadre ? '${ord[i].nome} ${nomiSquadre[ord[i].squadra].characters.first}' : ord[i].nome,
@@ -1270,10 +1313,25 @@ class _Classifica extends StatelessWidget {
   }
 }
 
-class _Podio extends StatelessWidget {
+class _Podio extends StatefulWidget {
   final Gioco gioco;
   final ImpostazioniParty imp;
   const _Podio({required this.gioco, required this.imp});
+  @override
+  State<_Podio> createState() => _PodioState();
+}
+
+class _PodioState extends State<_Podio> {
+  ImpostazioniParty get imp => widget.imp;
+  bool _chiusura = false;
+
+  Future<void> _chiudi() async {
+    if (_chiusura || ModalRoute.isCurrentOf(context) == false) return;
+    setState(() => _chiusura = true);
+    await widget.gioco.progressi.guadagna('party-fine', 30);
+    if (mounted && ModalRoute.isCurrentOf(context) != false) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final ord = [...imp.giocatori]..sort((a, b) => b.punti.compareTo(a.punti));
@@ -1285,7 +1343,7 @@ class _Podio extends StatelessWidget {
       final a = puntiSquadra(imp, 0), b = puntiSquadra(imp, 1);
       vincitore = a == b ? tr('Pareggio tra Sole e Luna!') : tr('Vince la squadra {b}!', {'b': nomiSquadre[a > b ? 0 : 1]});
     } else {
-      vincitore = tr('Vince {nome}!', {'nome': ord.first.nome});
+      vincitore = ord[0].punti == ord[1].punti ? tr('Pareggio!') : tr('Vince {nome}!', {'nome': ord.first.nome});
     }
     return Scaffold(
       body: Cosmo(scena: 'party', lettura: true,
@@ -1301,25 +1359,25 @@ class _Podio extends StatelessWidget {
                   textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontSize: 16)),
             const SizedBox(height: 14),
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              for (final (pos, h) in [(1, 66.0), (0, 88.0), (2, 52.0)])
+              for (final pos in const [1, 0, 2])
                 if (pos < ord.length)
                   Expanded(
                     child: Column(children: [
-                      AvatarCornice(cornice: 'nessuna', ritratto: ord[pos].ritratto, dimensione: pos == 0 ? 74 : 56),
+                      AvatarCornice(cornice: 'nessuna', ritratto: ord[pos].ritratto, dimensione: _posto(ord, pos) == 1 ? 74 : 56),
                       Text(ord[pos].nome, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
                       Text('${ord[pos].punti}', style: const TextStyle(color: kOro)),
                       const SizedBox(height: 4),
                       Container(
-                        height: h,
+                        height: const [88.0, 66.0, 52.0][_posto(ord, pos) - 1],
                         margin: const EdgeInsets.symmetric(horizontal: 6),
                         decoration: BoxDecoration(
                           borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
                           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                            colors: [const [Color(0x99E9C88D), Color(0x99C9CCE0), Color(0x99D09A6A)][pos], kInchiostro]),
+                            colors: [const [Color(0x99E9C88D), Color(0x99C9CCE0), Color(0x99D09A6A)][_posto(ord, pos) - 1], kInchiostro]),
                           border: Border.all(color: kBordoOro),
                         ),
                         alignment: Alignment.center,
-                        child: MedagliaPodio(pos + 1, lato: pos == 0 ? 44 : 34),
+                        child: MedagliaPodio(_posto(ord, pos), lato: _posto(ord, pos) == 1 ? 44 : 34),
                       ),
                     ]),
                   ),
@@ -1332,16 +1390,14 @@ class _Podio extends StatelessWidget {
                       style: const TextStyle(color: kTesto, height: 1.5)),
                 if (telepate.first.telepatia > 0) Text(tr('🧠 Mente telepatica: {nome}', {'nome': telepate.first.nome}), style: const TextStyle(color: kTesto, height: 1.5)),
                 if (bombarolo.first.bombe > 0) Text(tr('💣 Calamita per bombe: {nome}', {'nome': bombarolo.first.nome}), style: const TextStyle(color: kTesto, height: 1.5)),
-                for (var i = 0; i < ord.length; i++) Text(tr('{i}° {nome} · {punti} punti', {'i': i + 1, 'nome': ord[i].nome, 'punti': ord[i].punti}), style: const TextStyle(color: kSmorto, height: 1.5)),
+                for (var i = 0; i < ord.length; i++) Text(tr('{i}° {nome} · {punti} punti', {'i': _posto(ord, i), 'nome': ord[i].nome, 'punti': ord[i].punti}), style: const TextStyle(color: kSmorto, height: 1.5)),
               ]),
             ),
             const SizedBox(height: 14),
             PagellaParty(imp: imp),
             const SizedBox(height: 16),
-            PulsanteOro(tr('Fine serata (+30 monete)'), onTap: () async {
-              await gioco.progressi.guadagna('party-fine', 30);
-              if (context.mounted) Navigator.of(context).pop();
-            }),
+            PulsanteOro(tr('Fine serata (+30 monete)').replaceFirst('30', '${Listino.premio('party-fine', 30)}'),
+                onTap: _chiusura ? null : _chiudi),
           ]),
         ),
       ),

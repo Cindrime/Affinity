@@ -16,7 +16,7 @@ class _FinaleDemo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = pacchetto,
-        capitoli = (p['racconto']['capitoli'] as List).cast<Map>();
+        capitoli = _capitoliAlbum(p);
     final altre =
         capitoli.fold<int>(0, (n, c) => n + (c['tappe'] as num).toInt()) - 1;
     return AlertDialog(
@@ -30,7 +30,7 @@ class _FinaleDemo extends StatelessWidget {
               child: Image.asset(kImgArte(_arteAlbum(p)),
                   height: 100, fit: BoxFit.cover)),
           const SizedBox(height: 12),
-          Text(p['demo']['dopo'].toString(),
+          if (p['demo']?['dopo'] case final String dopo) Text(dopo,
               style: const TextStyle(height: 1.45)),
           if (capitoli.isNotEmpty)
             Padding(
@@ -41,11 +41,12 @@ class _FinaleDemo extends StatelessWidget {
             Text(tr('Poi scoprirai «{titolo}».', {'titolo': capitoli[1]['titolo']}),
                 style: const TextStyle(color: kSmorto)),
           const SizedBox(height: 14),
-          FilledButton(
+          if (_prezzoAlbum(p) > 0) FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(0, 48), textStyle: const TextStyle(fontFamily: 'AffinitySans', fontSize: 15, fontWeight: FontWeight.w800)),
               onPressed: () => Navigator.pop(context, true),
               child: Text(
-                  tr('Sblocca le altre {altre} tappe · {prezzoMonete} monete', {'altre': altre, 'prezzoMonete': p['prezzoMonete']}),
+                  altre > 0 ? tr('Sblocca le altre {altre} tappe · {prezzoMonete} monete', {'altre': altre, 'prezzoMonete': p['prezzoMonete']})
+                    : tr('Acquista · {costo} monete', {'costo': _prezzoAlbum(p)}),
                   textAlign: TextAlign.center)),
           TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -73,8 +74,13 @@ extension _PaginaStorie on _EspansioniNegozioState {
         p['id']: PercorsoStoria.di(g, p)
     };
     final ultima = SegnalibroStorie.ultima(g);
-    final caso = SegnalibroStorie.leggi(g, 'indagine');
-    final mondo = SegnalibroStorie.leggi(g, 'mondo');
+    final indagine = SegnalibroStorie.leggi(g, 'indagine');
+    final viaggio = SegnalibroStorie.leggi(g, 'mondo');
+    // I vecchi salvataggi incompleti non devono bloccare le altre storie.
+    final caso = indagine['caso'] is Map && indagine['capitolo'] is int &&
+        indagine['capitolo'] >= 0 ? indagine : const <String, dynamic>{};
+    final mondo = viaggio['livello'] is int && viaggio['livello'] >= 0 &&
+        viaggio['tema'] is String ? viaggio : const <String, dynamic>{};
     final aperte = mie
         .where((p) =>
             lette[p['id']]?.prossima != null && lette[p['id']]!.prossima >= 0)
@@ -85,9 +91,9 @@ extension _PaginaStorie on _EspansioniNegozioState {
     final corrente = aperte.where((p) => p['id'] == ultima).firstOrNull ??
         aperte.where((p) => lette[p['id']]!.esplorate.isNotEmpty).firstOrNull ??
         aperte.firstOrNull;
-    final demo =
-        daScoprire.where((p) => p['demoGiocata'] == true).firstOrNull ??
-            daScoprire.where((p) => p['demo'] is Map).firstOrNull;
+    final anteprime = daScoprire.where((p) => p['demo'] is Map);
+    final demo = anteprime.where((p) => p['demoGiocata'] == true && _prezzoAlbum(p) > 0).firstOrNull ??
+        anteprime.where((p) => p['demoGiocata'] != true && _demo(p) != null).firstOrNull;
     void detective() => _modalita(SchermataDetective(gioco: g));
     void avventura({bool riprendi = false}) =>
         _modalita(SchermataAvventura(gioco: g, riprendi: riprendi));
@@ -227,7 +233,7 @@ extension _PaginaStorie on _EspansioniNegozioState {
                                 _Volume(
                                     p: p,
                                     onTap:
-                                        _occupato || p['prezzoMonete'] is! num ? null : () => _acquista(p)),
+                                        _occupato || _prezzoAlbum(p) == 0 ? null : () => _acquista(p)),
                             ],
                           ]))),
             ]))));
@@ -342,8 +348,9 @@ class _IngressoRacconto extends StatelessWidget {
   Widget _carta(BuildContext context, ({String id, String titolo})? copertina) {
     final livello = (segnalibro['livello'] as int?) ?? 0;
     final capitolo = (segnalibro['capitolo'] as int?) ?? 0;
-    final prove = (segnalibro['scelte'] as Map?)?.values.where((v) => v == true).length ?? 0;
-    final tappe = (segnalibro['totale'] as int?) ?? (livello + 1).clamp(6, 32);
+    final prove = segnalibro['scelte'] is Map ? (segnalibro['scelte'] as Map).values.where((v) => v == true).length : 0;
+    final totale = segnalibro['totale'];
+    final tappe = totale is int && totale > 0 ? totale.clamp(1, 32) : (livello + 1).clamp(6, 32);
     final tinta = detective ? const Color(0xFFFFCB98) : kCiano;
     final base = detective ? const Color(0xFF302333) : const Color(0xFF142C3A);
     return Semantics(
@@ -452,8 +459,10 @@ class _Volume extends StatelessWidget {
     final fatte = accese.where((v) => v).length;
     final stato = !mio
         ? [
-            if (p['prezzoMonete'] case final num prezzo) trN(prezzo, '{n} moneta', '{n} monete'),
-            if (p['demo'] is Map) tr('Prima tappa gratuita'),
+            if (_prezzoAlbum(p) > 0) trN(_prezzoAlbum(p), '{n} moneta', '{n} monete')
+            else tr('Prezzo non disponibile'),
+            if (_prezzoAlbum(p) > 0 && p['demo'] is Map)
+              p['demoGiocata'] == true ? tr('Prima tappa esplorata') : tr('Prima tappa gratuita'),
           ].join(' · ')
         : accese.isEmpty ? tr('Album acquistato · Gioca')
         : prossima < 0 ? tr('Completata · Rileggi')

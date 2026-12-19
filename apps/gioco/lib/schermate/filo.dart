@@ -27,7 +27,7 @@ class SchermataFilo extends StatefulWidget {
 class _SchermataFiloState extends State<SchermataFilo> {
   Gioco get g => widget.gioco;
   late Filo? _f = widget.filo ?? _nuovo();
-  bool _premiato = false;
+  bool _premiato = false, _giocando = false;
 
   Filo? _nuovo() => Filo.crea(
       g.catalogo.liberi, (e) => g.temaDi(e) ?? g.temi[e.parolaItaliana], g.progressi.risolti);
@@ -35,18 +35,31 @@ class _SchermataFiloState extends State<SchermataFilo> {
   Future<void> _gioca() async {
     final f = _f;
     final e = f?.prossimo;
-    if (f == null || e == null) return;
-    await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => SchermataPartita(
-        gioco: g,
-        enigma: e,
-        modo: Modo.filo,
-        titolo: '${tr('Filo').toUpperCase()} · ${f.fatti + 1}/${f.enigmi.length}',
-      ),
-    ));
-    if (!mounted) return;
-    setState(() => f.registra(g.progressi.risolti.contains(e.id)));
-    if (f.finito) await _premia();
+    if (_giocando || f == null || e == null) return;
+    _giocando = true;
+    try {
+      // Un enigma può essere già stato risolto in un altro modo di gioco.
+      // Solo l'esito di questa tappa conta. Indietro conserva la parola.
+      bool? esito;
+      await Navigator.of(context).push<bool>(MaterialPageRoute(
+        builder: (_) => SchermataPartita(
+          gioco: g,
+          enigma: e,
+          modo: Modo.filo,
+          titolo: '${tr('Filo').toUpperCase()} · ${f.fatti + 1}/${f.enigmi.length}',
+          unoSolo: true,
+          etichettaUscita: tr('Continua il filo'),
+          onFine: (p) => esito = p.risolta,
+        ),
+      ));
+      if (!mounted || esito == null) return;
+      setState(() => f.registra(esito!));
+      if (f.finito) await _premia();
+      // Con onFine la gestione dopo partita è delegata al chiamante.
+      if (mounted) await g.pubblicita.dopoPartita();
+    } finally {
+      _giocando = false;
+    }
   }
 
   Future<void> _premia() async {
@@ -87,6 +100,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
   Future<void> _indovina() async {
     final f = _f;
     if (f == null || !f.puoIndovinare) return;
+    final bonus = (Filo.bonusIpotesi[f.fatti] ?? 0) * MinigiocoDelGiorno.moltiplicatore('filo');
     final scelta = await showModalBottomSheet<String>(
       context: context, isScrollControlled: true, useSafeArea: true,
       sheetAnimationStyle: movimentoRidotto(context) ? AnimationStyle.noAnimation : null,
@@ -101,7 +115,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
               TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'))),
             ]),
             const SizedBox(height: 4),
-            Text(tr('Una sola possibilità · se è giusto: +{fatti} monete', {'fatti': Filo.bonusIpotesi[f.fatti] ?? 0}),
+            Text(tr('Una sola possibilità · se è giusto: +{fatti} monete', {'fatti': bonus}),
                 style: const TextStyle(color: kSmorto, fontSize: 13)),
             const SizedBox(height: 12),
             for (final s in f.scelte)
@@ -132,14 +146,13 @@ class _SchermataFiloState extends State<SchermataFilo> {
     final giusto = f.indovina(scelta);
     giusto ? Effetti.vibra(3) : Effetti.vibra(1);
     setState(() {});
-    annuncia(context, giusto
-        ? tr('Esatto! Il filo è «{tema}»: +{ipotesiDopo} monete a fine filo.', {'tema': nomeCategoria(f.tema), 'ipotesiDopo': Filo.bonusIpotesi[f.ipotesiDopo] ?? 0})
-        : tr('Non è quello. Scoprirai il filo alla fine.'));
+    final messaggio = giusto
+        ? tr('Esatto! Il filo è «{tema}»: +{ipotesiDopo} monete a fine filo.', {'tema': nomeCategoria(f.tema), 'ipotesiDopo': bonus})
+        : tr('Non è quello. Scoprirai il filo alla fine.');
+    annuncia(context, messaggio);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       backgroundColor: giusto ? const Color(0xFF1E3A2C) : const Color(0xFF3A2440),
-      content: Text(giusto
-          ? tr('Esatto! Il filo è «{tema}»: +{ipotesiDopo} monete a fine filo.', {'tema': nomeCategoria(f.tema), 'ipotesiDopo': Filo.bonusIpotesi[f.ipotesiDopo] ?? 0})
-          : tr('Non è quello. Scoprirai il filo alla fine.')),
+      content: Text(messaggio),
     ));
   }
 

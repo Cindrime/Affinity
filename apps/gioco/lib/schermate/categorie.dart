@@ -37,8 +37,9 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
       final e = g.enigmaPerTe(categoria: categoria, sottocategoria: sottocategoria);
       if (!g.categorie.corrisponde(e, categoria, sottocategoria)) break;
       final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
-        builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: titolo),
+        builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: titolo, etichettaUscita: tr('Categorie')),
       ));
+      if (!mounted) return;
       prossimo = r == true;
       await _medaglie(categoria);
       if (mounted) setState(() {});

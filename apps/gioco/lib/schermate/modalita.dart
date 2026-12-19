@@ -54,6 +54,7 @@ Future<void> giocaLampo(BuildContext context, Gioco g) async {
           enigma: e,
           modo: Modo.classic,
           titolo: '${tr('Lampo').toUpperCase()} · ${giocate + 1}/$enigmi${serie > 0 ? ' · ×${serie + 1}' : ''}',
+          etichettaUscita: tr('Chiudi'),
           etichettaContinua: giocate + 1 < enigmi ? tr('Prossimo enigma') : tr('Vedi il risultato'),
           limite: limite,
           onFine: (p) {
@@ -202,6 +203,15 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 8), children: [
                   Pannello(
                     child: Column(children: [
+                      Text(tr('LA TUA PAROLA SEGRETA'), style: TextStyle(color: kSmorto, letterSpacing: 2, fontSize: 11)),
+                      const SizedBox(height: 4),
+                      SizedBox(width: double.infinity, child: CustomPaint(
+                        painter: const IncisioneMini(FregioMini.specchio),
+                        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: FittedBox(fit: BoxFit.scaleDown,
+                            child: Text(_e.parola.toUpperCase(), maxLines: 1, style: serif(32)))),
+                      )),
+                      const SizedBox(height: 6),
                       SegmentedButton<bool>(
                         segments: [
                           ButtonSegment(value: false, label: Text(tr('Facile')), icon: Icon(Icons.sentiment_satisfied_alt_rounded)),
@@ -218,15 +228,6 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                       Text(_difficile ? tr('Parole più rare: fino a 60 monete') : tr('Parole più comuni: fino a 40 monete'),
                           style: const TextStyle(color: kSmorto, fontSize: 12)),
                       const SizedBox(height: 10),
-                      Text(tr('LA TUA PAROLA SEGRETA'), style: TextStyle(color: kSmorto, letterSpacing: 2, fontSize: 11)),
-                      const SizedBox(height: 4),
-                      SizedBox(width: double.infinity, child: CustomPaint(
-                        painter: const IncisioneMini(FregioMini.specchio),
-                        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14),
-                          child: FittedBox(fit: BoxFit.scaleDown,
-                            child: Text(_e.parola.toUpperCase(), maxLines: 1, style: serif(32)))),
-                      )),
-                      const SizedBox(height: 6),
                       Text(tr('Scrivi un indizio alla volta (una parola). Surrexi prova a indovinare: hai {massimo} indizi.', {'massimo': massimo}),
                           textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     ]),
@@ -1241,7 +1242,7 @@ class SchermataMieProposte extends StatefulWidget {
 class _SchermataMieProposteState extends State<SchermataMieProposte> {
   List<Map<String, dynamic>>? _lista;
   String? _errore;
-  bool _inCorso = false;
+  bool _inCorso = false, _ritiro = false;
 
   static Map<String, (String, Color)> get _stati => {
     'in_attesa_admin': (tr('In attesa dell\'admin'), kCiano),
@@ -1259,23 +1260,29 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
   }
 
   Future<void> _carica() async {
-    if (_inCorso || !widget.gioco.account.registrato) return;
+    if (_ritiro || _inCorso || !widget.gioco.account.registrato) return;
     _inCorso = true;
-    if (_errore != null) setState(() => _errore = null);
+    if (_errore != null || _lista != null) setState(() => _errore = null);
     final (j, e) = await widget.gioco.account.acc('proposte');
     if (!mounted) return;
     setState(() {
       _inCorso = false;
-      _errore = e;
-      _lista = e != null ? null : [for (final x in j?['proposte'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+      final proposte = j?['proposte'];
+      _errore = e ?? (proposte is List ? null : tr('Errore del server.'));
+      _lista = _errore == null && proposte is List
+          ? proposte.whereType<Map<String, dynamic>>().toList()
+          : null;
     });
   }
 
   Future<void> _ritira(Map<String, dynamic> p) async {
+    if (_ritiro || _inCorso || !widget.gioco.account.registrato) return;
+    setState(() => _ritiro = true);
     final (_, e) = await widget.gioco.account.acc('proposta-ritira', {'id': p['id']});
     if (!mounted) return;
+    setState(() => _ritiro = false);
     _avviso(context, e ?? tr('Proposta ritirata.'), errore: e != null);
-    _carica();
+    if (e == null) await _carica();
   }
 
   @override
@@ -1318,7 +1325,7 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
                                 if (p['stato'] == 'in_attesa_admin')
                                   Align(
                                     alignment: Alignment.centerRight,
-                                    child: TextButton(onPressed: () => _ritira(p), child: Text(tr('Ritira'), style: TextStyle(color: kSmorto))),
+                                    child: TextButton(onPressed: _ritiro || _inCorso ? null : () => _ritira(p), child: Text(tr('Ritira'), style: TextStyle(color: kSmorto))),
                                   ),
                               ]),
                             );

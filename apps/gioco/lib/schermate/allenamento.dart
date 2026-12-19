@@ -149,7 +149,7 @@ class _AllenamentoState extends State<Allenamento> {
   }
 
   void invia() {
-    if (parola.trim().isEmpty) return;
+    if (_finita || parola.trim().isEmpty) return;
     final esito = partita.prova(parola.trim(), valutazione: valutaAllenamento(widget.gioco.sasd, widget.enigma, parola.trim()));
     if (esito.tipo == TipoEsito.risolto) {
       Effetti.vibraSoluzione();

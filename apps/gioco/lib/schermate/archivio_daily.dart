@@ -55,6 +55,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (context) => SchermataPartita(unoSolo: true, 
         gioco: g, enigma: e, modo: Modo.classic,
+        etichettaUscita: tr('Archivio Daily'),
         titolo: 'DAILY · ${_data(context, giorno).toUpperCase()}',
         onFine: (p) => finita = p,
       ),

@@ -127,9 +127,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       _vetrina = l ?? const [];
     });
     final chiesto = widget.apriCaso;
-    if (chiesto == null || _apertoDalWidget || _caso != null) return;
+    if (l == null || chiesto == null || _apertoDalWidget || _caso != null) return;
     _apertoDalWidget = true;
-    for (final x in l ?? const <Map<String, dynamic>>[]) {
+    for (final x in l) {
       if (x['id']?.toString() == chiesto) return _apri(x);
     }
   }
@@ -180,7 +180,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
 
   void _leggiSospeso() {
     final j = widget.casoProva != null ? const <String, dynamic>{} : SegnalibroStorie.leggi(g, 'indagine');
-    _inSospeso = j['caso'] is Map ? j : const {};
+    _inSospeso = j['caso'] is Map && (j['capitolo'] == null || j['capitolo'] is int) ? j : const {};
   }
 
   /// Freccia indietro durante un caso: si torna alla scelta dei casi. Il caso resta salvato
@@ -247,21 +247,26 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   }
 
   Future<void> _nuovo(String tema) async {
-    _aggiornaCaso(() {
+    if (_carica) return;
+    // Un errore di generazione non deve cancellare il caso sospeso.
+    setState(() {
       _carica = true;
       _avviso = null;
     });
     final c = await Creazioni.caso(g, tema);
     if (!mounted) return;
-    _aggiornaCaso(() {
-      _carica = false;
-      if (c == null) {
+    if (c == null) {
+      setState(() {
+        _carica = false;
         _avviso = g.aehtra.ultimoStato == 503 || g.aehtra.ultimoStato == 0
             ? tr('Surrexi si sta svegliando: riprova tra un minuto.')
             : tr('Surrexi non è riuscita a scrivere un giallo convincente. Riprova.');
-      } else {
-        _inizia(c);
-      }
+      });
+      return;
+    }
+    _aggiornaCaso(() {
+      _carica = false;
+      _inizia(c);
     });
   }
 

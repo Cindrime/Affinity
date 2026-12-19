@@ -73,6 +73,7 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
         builder: (_) => SchermataPartita(
           gioco: g, enigma: e, modo: Modo.classic,
           titolo: tr('ALLENAMENTO · {tema}', {'tema': nomeCategoria(tema).toUpperCase()}),
+          etichettaUscita: tr('Allenamento'),
           allenamentoOffline: offline,
           onFine: (p) {
             _m.registraAllenamento(tema, trovata: p.risolta, indizi: p.indiziUsati);

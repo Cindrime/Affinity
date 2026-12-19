@@ -43,9 +43,9 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
     final presenti = <String>{};
     for (final t in tappe) {
       if (t is! Map || !ids.contains(t['enigma'])) return false;
-      presenti.add(t['enigma'] as String);
+      if (!presenti.add(t['enigma'] as String)) return false;
     }
-    return capitoli.every((c) => c is Map && c['tappe'] is List &&
+    return capitoli.every((c) => c is Map && c['tappe'] is List && (c['tappe'] as List).isNotEmpty &&
         (c['tappe'] as List).every(presenti.contains));
   }
 
@@ -99,21 +99,29 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
 
   void _applica(Map p) {
     final ids = _tappe.map((t) => t['enigma']).toSet();
-    _esplorate.addAll((p['esplorate'] as List? ?? [])
-        .whereType<String>()
-        .where(ids.contains));
-    _risolte.addAll(
-        (p['risolte'] as List? ?? []).whereType<String>().where(ids.contains));
+    if (p['esplorate'] case final List esplorate) {
+      _esplorate.addAll(esplorate.whereType<String>().where(ids.contains));
+    }
+    if (p['risolte'] case final List risolte) {
+      _risolte.addAll(risolte.whereType<String>().where(ids.contains));
+    }
     // Una ricompensa locale non sostituisce la conferma del server.
   }
 
+  int _lettura = 0;
   Future<void> _sincronizza() async {
+    final sessione = widget.gioco.account.token;
+    final lettura = ++_lettura;
     await widget.gioco.account.svuotaCoda();
+    if (!mounted || sessione != widget.gioco.account.token || lettura != _lettura) return;
     final (j, _) = await widget.gioco.account.acc('espansioni');
-    if (!mounted || j == null) return;
-    for (final p in j['pacchetti'] as List? ?? []) {
+    if (!mounted || sessione != widget.gioco.account.token || lettura != _lettura) return;
+    final pacchetti = j?['pacchetti'];
+    if (pacchetti is! List) return;
+    for (final p in pacchetti.whereType<Map>()) {
       if (p['id'] == widget.pacchetto['id'] && p['possiede'] == true) {
-        final progresso = p['progresso'] as Map? ?? {};
+        final progresso = p['progresso'];
+        if (progresso is! Map) return;
         setState(() {
           _applica(progresso);
           _premio = progresso['premio'] == true;

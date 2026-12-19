@@ -131,6 +131,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
   @override
   void initState() {
     super.initState();
+    if (!widget.gioco.account.registrato) return;
     _carica();
     // niente richieste al server quando l'app è in secondo piano
     // 15/12/2026: e nemmeno quando sopra c'è un'altra pagina (la diretta di un duello legge già per conto suo)
@@ -360,11 +361,21 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     _carica();
   }
 
+  void _entraConCodice() {
+    final codice = _codice.text.trim().toUpperCase();
+    if (_occupato || codice.isEmpty) return;
+    FocusScope.of(context).unfocus();
+    _entra(const {}, codice: codice);
+  }
+
   Future<void> _annulla(Map<String, dynamic> t) async {
+    if (_occupato) return;
+    setState(() => _occupato = true);
     final (j, e) = await widget.gioco.account.acc('torneo-annulla', {'id': t['id']});
     if (j != null) widget.gioco.account.applicaSaldo(j['saldo']);
     if (!mounted) return;
-    _avvisa(e ?? tr('Torneo annullato: il costo di creazione è tornato.'));
+    setState(() => _occupato = false);
+    _avvisa(e ?? (j == null ? tr('Errore del server.') : tr('Torneo annullato: il costo di creazione è tornato.')));
     _carica();
   }
 
@@ -380,10 +391,12 @@ class _TorneiOnlineState extends State<TorneiOnline> {
         ],
       ),
     );
-    if (si != true) return;
-    final (_, e) = await widget.gioco.account.acc('torneo-nascondi', {'id': t['id']});
+    if (!mounted || si != true || _occupato) return;
+    setState(() => _occupato = true);
+    final (j, e) = await widget.gioco.account.acc('torneo-nascondi', {'id': t['id']});
     if (!mounted) return;
-    _avvisa(e ?? tr('Torneo tolto dal tuo elenco.'));
+    setState(() => _occupato = false);
+    _avvisa(e ?? (j == null ? tr('Errore del server.') : tr('Torneo tolto dal tuo elenco.')));
     _carica();
   }
 
@@ -510,8 +523,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
         Row(children: [
           const Icon(Icons.live_tv_rounded, color: Color(0xFFFF6B87)),
           const SizedBox(width: 7),
-          Text(tr('In diretta'), style: serif(19, color: kOroTitolo)),
-          const Spacer(),
+          Expanded(child: Text(tr('In diretta'), style: serif(19, color: kOroTitolo))),
           const _IndicatoreLive(),
         ]),
         const SizedBox(height: 6),
@@ -540,7 +552,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
       if (_dati == null && !widget.gioco.account.registrato)
         InvitoAccount(widget.gioco, tr('Accedi per creare tornei o entrare in un Party.'))
       else if (_dati == null && _erroreTornei == null)
-        LinearProgressIndicator(semanticsLabel: tr('Caricamento dei tornei')),
+        Center(child: AttesaCeleste(etichetta: tr('Caricamento dei tornei'))),
       if (_dati != null) ...[
         Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr('Entra in un Party'), style: serif(19)),
@@ -549,6 +561,9 @@ class _TorneiOnlineState extends State<TorneiOnline> {
             Expanded(
               child: TextField(
                 controller: _codice,
+                autocorrect: false,
+                enableSuggestions: false,
+                onSubmitted: (_) => _entraConCodice(),
                 textCapitalization: TextCapitalization.characters,
                 style: const TextStyle(color: kTesto, letterSpacing: 2),
                 decoration: InputDecoration(hintText: tr('Codice dell\'amico'), hintStyle: TextStyle(color: kSmorto)),
@@ -557,8 +572,11 @@ class _TorneiOnlineState extends State<TorneiOnline> {
             const SizedBox(width: 8),
             SizedBox(
                 width: 96,
-                child: PulsanteOro(tr('Entra'), altezza: 48, dimensione: 15,
-                    onTap: _occupato ? null : () => _entra(const {}, codice: _codice.text.trim().toUpperCase()))),
+                child: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _codice,
+                  builder: (_, valore, __) => PulsanteOro(tr('Entra'),
+                    onTap: _occupato || valore.text.trim().isEmpty ? null : _entraConCodice),
+                )),
           ]),
         ])),
         const SizedBox(height: 10),
@@ -617,18 +635,22 @@ class _TorneiOnlineState extends State<TorneiOnline> {
             else if (t['visibilita'] != 'party')
               Text(tr('Quota {quota} · Montepremi {montepremi} (fino a {montepremiMassimo})', {'quota': t['quota'] ?? 0, 'montepremi': t['montepremi'] ?? 0, 'montepremiMassimo': t['montepremiMassimo'] ?? 0}),
                   style: const TextStyle(color: kOroChiaro)),
-            if (t['codice'] != null) Text(tr('Codice per gli amici: {codice}', {'codice': t['codice']}), style: const TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
+            if (t['codice'] != null) CodiceInvito(t['codice'].toString(),
+              testo: tr('Codice per gli amici: {codice}', {'codice': t['codice']}), dimensione: 16),
             const SizedBox(height: 8),
-            Row(children: [
-              Expanded(
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.center,
+              children: [
+              SizedBox(width: 132,
                 child: t['iscritto'] == true || t['stato'] != 'iscrizioni'
                     ? PulsanteOro(t['stato'] == 'in_corso' && t['iscritto'] == true ? tr('Gioca') : tr('Apri'), onTap: () => _apri(t))
                     : PulsanteOro(tr('Iscriviti'), onTap: _occupato ? null : () => _entra(t)),
               ),
               if (t['creatoreIo'] == true && t['stato'] == 'iscrizioni' && ((t['posti'] as num? ?? 0) <= (t['visibilita'] == 'party' ? 1 : 0)))
-                TextButton(onPressed: () => _annulla(t), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
+                TextButton(onPressed: _occupato ? null : () => _annulla(t), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
               if (t['stato'] == 'annullato' || t['stato'] == 'concluso')
-                TextButton(onPressed: () => _nascondi(t), child: Text(tr('Togli dall’elenco'), style: const TextStyle(color: kArancio))),
+                TextButton(onPressed: _occupato ? null : () => _nascondi(t), child: Text(tr('Togli dall’elenco'), style: const TextStyle(color: kArancio))),
             ]),
           ])),
       ],
@@ -1423,10 +1445,14 @@ class _SchermataSpettatoreTorneoState extends State<_SchermataSpettatoreTorneo> 
     final (j, e) = await widget.gioco.account.acc('torneo-spettatore', {'partita': widget.partitaId});
     _inLettura = false;
     if (!mounted) return;
-    if (j?['finita'] == true) _poll?.cancel();
+    if (e != null || j == null || j['finita'] is! bool || j['eventi'] is! List) {
+      setState(() => _errore = e ?? tr('Errore del server.'));
+      return;
+    }
+    if (j['finita'] == true) _poll?.cancel();
     setState(() {
-      _dati = j ?? _dati;
-      _errore = e;
+      _dati = j;
+      _errore = null;
     });
   }
 

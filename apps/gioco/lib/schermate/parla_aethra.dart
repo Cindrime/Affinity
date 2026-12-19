@@ -78,8 +78,9 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
       setState(() => _errore = tr('Accedi al profilo per parlare con Surrexi.'));
       return;
     }
+    final sessione = _account.token;
     final (j, e) = await _account.acc('aethra-stato');
-    if (!mounted || richiesta != _richiestaStato) return;
+    if (!mounted || richiesta != _richiestaStato || sessione != _account.token) return;
     setState(() {
       _errore = e;
       if (j != null) _stato = j;
@@ -90,6 +91,8 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
   void _avvisa(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(testoDellaGuida(t))));
 
   Future<void> _compra(String id, Map o) async {
+    if (_occupato) return;
+    final sessione = _account.token;
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -102,11 +105,13 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
         ],
       ),
     );
-    if (si != true || !mounted) return;
+    if (si != true || !mounted || _occupato || sessione != _account.token) return;
+    ++_richiestaStato;
     setState(() => _occupato = true);
     final (j, e) = await _account.acc('aethra-acquista', {'offerta': id, 'chiave': Account.nuovaChiave()});
     if (!mounted) return;
     setState(() => _occupato = false);
+    if (sessione != _account.token) return;
     if (j != null) _account.applicaSaldo(j['saldo']);
     _avvisa(e ?? tr('Fatto: {nome}.', {'nome': o['nome']}));
     _carica();
@@ -164,7 +169,10 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
 
   Widget _offerte() {
     final s = _stato!;
-    final offerte = Map<String, dynamic>.from(s['offerte'] as Map? ?? const {});
+    final offerte = s['offerte'];
+    final fino = DateTime.tryParse('${s['senzaLimitiFino']}');
+    final fine = DateTime.tryParse('${s['fineStagione']}');
+    final date = MaterialLocalizations.of(context);
     final pass = s['passAttivo'] == true;
     final incluso = s['inclusoInPlus'] == true;
     final soldi = serviziSurrexi.value.chat == 'soldi';
@@ -181,8 +189,9 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
             incluso
                 ? tr('Surrexi è inclusa in Allusive Plus. {s}. La quota si rinnova a mezzanotte, ora italiana.', {'s': _quotaPlus(s)})
                 : pass
-                ? tr('Hai il pass di questa stagione. Messaggi: {crediti}{testo}.', {'crediti': s['crediti'], 'testo': s['senzaLimitiFino'] != null ? tr(' · senza limiti fino al {substring}', {'substring': s['senzaLimitiFino'].toString().substring(0, 10)}) : ''})
-                : tr('Per parlare con Surrexi serve il pass Surrexi di questa stagione (stagione {stagione}, fino al {substring}).', {'stagione': s['stagione'], 'substring': s['fineStagione'].toString().substring(0, 10)}),
+                ? tr('Hai il pass di questa stagione. Messaggi: {crediti}{testo}.', {'crediti': s['crediti'] ?? 0, 'testo': fino != null ? tr(' · senza limiti fino al {substring}', {'substring': date.formatMediumDate(fino.toLocal())}) : ''})
+                : fine == null || s['stagione'] == null ? tr('Data non disponibile')
+                : tr('Per parlare con Surrexi serve il pass Surrexi di questa stagione (stagione {stagione}, fino al {substring}).', {'stagione': s['stagione'], 'substring': date.formatMediumDate(fine.toLocal())}),
             style: const TextStyle(color: kTesto, height: 1.4)),
         if (!incluso && soldi && !serviziSurrexi.value.soldiPronti)
           Padding(
@@ -192,8 +201,9 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
           ),
       ])),
       const SizedBox(height: 12),
+      if (offerte is Map<String, dynamic>)
       for (final e in offerte.entries)
-        if (!incluso && ((e.value as Map)['tipo'] == 'pass' ? !pass : pass))
+        if (!incluso && e.value is Map && ((e.value as Map)['tipo'] == 'pass' ? !pass : pass))
           Card(
             color: const Color(0xFF1B1538),
             child: ListTile(
@@ -205,6 +215,8 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
               onTap: !puoiComprare ? null : soldi ? () => _compraSoldi(e.key) : () => _compra(e.key, e.value as Map),
             ),
           ),
+      if (!incluso && !pass && s['puoParlare'] != true && (fine == null || s['stagione'] == null))
+        TextButton(onPressed: _carica, child: Text(tr('Riprova'))),
       if (s['puoParlare'] == true) ...[
         const SizedBox(height: 10),
         PulsanteOro(tr('Torna alla chat'), onTap: () => setState(() => _vediOfferte = false)),
@@ -244,6 +256,14 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
     }
     final s = _stato;
     final parla = s != null && s['puoParlare'] == true && !_vediOfferte;
+    final compatta = MediaQuery.sizeOf(context).width < 400 ||
+        MediaQuery.textScalerOf(context).scale(14) > 16;
+    final illimitato = s?['senzaLimitiFino'] != null;
+    final plus = s?['inclusoInPlus'] == true;
+    final crediti = s?['crediti'] is num ? (s!['crediti'] as num).toInt() : 0;
+    final quota = plus ? _quotaPlus(s!) : illimitato
+        ? tr('Senza limiti') : trN(crediti, '{n} messaggio', '{n} messaggi');
+    final residuo = plus ? (s!['rimastiOggi'] ?? 'Plus') : illimitato ? '∞' : crediti;
     return Scaffold(
       backgroundColor: kInchiostro,
       appBar: AppBar(
@@ -258,15 +278,26 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
             )),
             const SizedBox(width: 6),
           ],
-          Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(firmaSurrexi, style: serif(22)))),
+          Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(
+            parla && compatta ? firmaSurrexi.replaceFirst(' ', '\n') : firmaSurrexi,
+            semanticsLabel: firmaSurrexi, style: serif(parla && compatta ? 16 : 22)))),
+
         ]),
         actions: [
           if (parla)
-            TextButton(
-              onPressed: () => setState(() => _vediOfferte = true),
-              child: Text(s['inclusoInPlus'] == true ? _quotaPlus(s)
-                  : s['senzaLimitiFino'] != null ? tr('Senza limiti') : '${s['crediti']} messaggi', style: const TextStyle(color: kOroChiaro)),
-            ),
+            Tooltip(message: quota, child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * (compatta ? .29 : .36)),
+              child: TextButton(
+                onPressed: () => setState(() => _vediOfferte = true),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (compatta) ...[
+                    const Icon(Icons.chat_bubble_outline, color: kOroChiaro, size: 16),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(compatta ? '$residuo' : quota, style: const TextStyle(color: kOroChiaro)),
+                ])),
+              ),
+            )),
         ],
       ),
       body: Cosmo(scena: 'osservatorio', child: s == null

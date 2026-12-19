@@ -49,7 +49,28 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
     super.dispose();
   }
 
-  void _modello() {
+  Future<bool> _confermaSostituzione(String azione) async {
+    if (_json.text.trim().isEmpty) return true;
+    return await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        scrollable: true,
+        title: Text(tr('Sostituire la bozza aperta?')),
+        content: Text(tr('Copia il JSON se vuoi conservare questa versione.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Mantieni'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(azione)),
+        ],
+      ),
+    ) ?? false;
+  }
+
+  Future<void> _modello() async {
+    if (!await _confermaSostituzione(tr('Crea un modello vuoto')) || !mounted) return;
+    setState(() {
+      _stato = '';
+      _errore = '';
+    });
     final n = {'piccolo': 5, 'medio': 10, 'grande': 20}[_taglia]!;
     final p = {
       'titolo': '',
@@ -102,23 +123,7 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
       setState(() => _errore = tr('Descrivi prima il tema dell’avventura.'));
       return;
     }
-    if (_json.text.trim().isNotEmpty) {
-      final ok = await showDialog<bool>(
-          context: context,
-          builder: (c) => AlertDialog(
-                  title: Text(tr('Sostituire la bozza aperta?')),
-                  content: Text(
-                      tr('Copia il JSON se vuoi conservare questa versione.')),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(c, false),
-                        child: Text(tr('Mantieni'))),
-                    TextButton(
-                        onPressed: () => Navigator.pop(c, true),
-                        child: Text(tr('Nuova generazione')))
-                  ]));
-      if (ok != true || !mounted) return;
-    }
+    if (!await _confermaSostituzione(tr('Nuova generazione')) || !mounted) return;
     setState(() {
       _occupato = true;
       _errore = '';
@@ -181,7 +186,14 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
       setState(() => _stato =
           tr('Bozza pronta. Controlla parole, ambiguità e racconto prima di importare.'));
     } catch (e) {
-      if (mounted) setState(() => _errore = e.toString());
+      if (mounted) setState(() {
+        _stato = '';
+        _errore = switch (e) {
+          StateError() => e.message,
+          FormatException() => e.message,
+          _ => tr('Trama incompleta. Riprova o correggi il JSON.'),
+        };
+      });
     } finally {
       if (mounted) setState(() => _occupato = false);
     }
@@ -220,7 +232,7 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
     } on FormatException catch (e) {
       if (mounted) setState(() => _errore = e.message);
     } catch (e) {
-      if (mounted) setState(() => _errore = e.toString());
+      if (mounted) setState(() => _errore = e is StateError ? e.message : tr('Importazione non disponibile.'));
     } finally {
       if (mounted) setState(() => _occupato = false);
     }

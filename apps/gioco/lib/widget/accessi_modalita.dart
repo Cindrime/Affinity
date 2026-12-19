@@ -43,7 +43,7 @@ class AccessiModalita extends StatelessWidget {
                 ? Scritte.t('home.bloccata', tr('Dopo il Solo'))
                 : null;
             final medaglia = SizedBox.square(
-                dimension: inLista ? 58 : 76,
+                dimension: inLista ? 50 : 60,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -73,7 +73,7 @@ class AccessiModalita extends StatelessWidget {
                 ));
             final intestazione = ScrittaStile(nome,
                 chiave: 'home.$id',
-                style: serif(inLista ? 19 : 17, spacing: 0));
+                style: serif(inLista ? 18 : 16, spacing: 0));
             final testo = Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: inLista
@@ -110,7 +110,7 @@ class AccessiModalita extends StatelessWidget {
                       highlightColor: colore.withValues(alpha: .12),
                       child: Padding(
                           padding: const EdgeInsets.symmetric(
-                              vertical: 8, horizontal: 4),
+                              vertical: 6, horizontal: 4),
                           child: inLista
                               ? Row(children: [
                                   medaglia,
@@ -122,7 +122,7 @@ class AccessiModalita extends StatelessWidget {
                                 ])
                               : Column(children: [
                                   medaglia,
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 6),
                                   testo
                                 ])),
                     )),
@@ -145,11 +145,29 @@ class AccessiModalita extends StatelessWidget {
             accesso(2, 'party', tr('Party Mode'), tr('Con gli amici'),
                 'lanterne', Emblema.festa, const Color(0xFFFF9ACD), onParty),
           ];
-          return inLista
-              ? Column(children: ingressi)
-              : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  for (final ingresso in ingressi) Expanded(child: ingresso)
-                ]);
+          // Un unico fondo per dare contrasto ai sottotitoli anche sui
+          // temi molto luminosi. Restano attive le intere aree di tocco.
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  inLista ? const Color(0xCD0D1028) : const Color(0x480D1028),
+                  const Color(0xE410122B),
+                ],
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: inLista ? 8 : 0, vertical: 3),
+              child: inLista
+                  ? Column(children: ingressi)
+                  : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      for (final ingresso in ingressi) Expanded(child: ingresso)
+                    ]),
+            ),
+          );
         }),
       );
 }

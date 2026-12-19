@@ -373,6 +373,17 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   static int get _prezzoScudo => Listino.prezzo('aiuto-scudo', 120);
   static int get _prezzoEsploratore => Listino.prezzo('esploratore', 250);
 
+  // Protegge anche gli acquisti diretti, che non passano dall'anteprima.
+  Future<void> _acquistoDiretto(Future<void> Function() acquista) async {
+    if (_occupato) return;
+    setState(() => _occupato = true);
+    try {
+      await acquista();
+    } finally {
+      if (mounted) setState(() => _occupato = false);
+    }
+  }
+
   Future<void> _aiuto({int gettoni = 0, int scudi = 0, required int prezzo, required String voce}) async {
     if (scudi > 0 && pr.scudi + scudi > maxScudi) {
       _avviso(tr('Puoi tenere al massimo {maxScudi} scudi', {'maxScudi': maxScudi}));
@@ -385,10 +396,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     pr.gettoni += gettoni;
     pr.scudi += scudi;
     await pr.salva();
+    if (!mounted) return;
     Effetti.vibra(2);
     Effetti.suono('moneta');
     _avviso(gettoni > 0 ? tr('+{gettoni} gettoni indizio', {'gettoni': gettoni}) : tr('Scudo serie pronto'));
-    setState(() {});
   }
 
   static const _idEsploratore = 'pacchetto_esploratore';
@@ -404,10 +415,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     pr.scudi = (pr.scudi + 1).clamp(0, maxScudi);
     pr.posseduti.add('aurora');
     await pr.salva();
+    if (!mounted) return;
     Effetti.vibra(2);
     Effetti.suono('moneta');
     _avviso(tr('Pacchetto Esploratore sbloccato!'));
-    setState(() {});
   }
 
   /// Offerta del giorno: una cornice che non hai, scontata del 40%, diversa ogni giorno.
@@ -463,10 +474,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
           ),
           const SizedBox(width: 8),
           Semantics(
-            button: true, excludeSemantics: true, onTap: onTap,
+            button: true, enabled: !_occupato, excludeSemantics: true, onTap: _occupato ? null : onTap,
             label: "$titolo · ${tr('Acquista · {costo} monete', {'costo': prezzo})}",
             child: GestureDetector(
-              onTap: onTap,
+              onTap: _occupato ? null : onTap,
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
@@ -615,7 +626,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 _sezione(tr('Aiuti')),
                 if (!pr.offerte.contains(_idEsploratore))
                   GestureDetector(
-                    onTap: _esploratore,
+                    onTap: _occupato ? null : () => _acquistoDiretto(_esploratore),
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 5),
                       padding: const EdgeInsets.all(14),
@@ -648,7 +659,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                   testo: _guadagni ? tr('Un indizio extra senza video · ne hai {gettoni}', {'gettoni': pr.gettoni}) : tr('Un indizio extra · ne hai {gettoni}', {'gettoni': pr.gettoni}),
                   prezzo: _prezzoGettoni3,
                   immagine: 'assets/grafica/ricompense/gettone.png',
-                  onTap: () => _aiuto(gettoni: 3, prezzo: _prezzoGettoni3, voce: 'aiuto-gettoni3'),
+                  onTap: () => _acquistoDiretto(() => _aiuto(gettoni: 3, prezzo: _prezzoGettoni3, voce: 'aiuto-gettoni3')),
                 ),
                 _rigaAiuto(
                   icona: Icons.local_activity_outlined,
@@ -657,7 +668,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                   testo: tr('Il pacco grande: risparmi 50 monete'),
                   prezzo: _prezzoGettoni10,
                   immagine: 'assets/grafica/ricompense/gettoni_pacco.png',
-                  onTap: () => _aiuto(gettoni: 10, prezzo: _prezzoGettoni10, voce: 'aiuto-gettoni10'),
+                  onTap: () => _acquistoDiretto(() => _aiuto(gettoni: 10, prezzo: _prezzoGettoni10, voce: 'aiuto-gettoni10')),
                 ),
                 _rigaAiuto(
                   icona: Icons.shield_outlined,
@@ -666,7 +677,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                   testo: tr('Salva la serie Daily se salti un giorno · {scudi}/{maxScudi}', {'scudi': pr.scudi, 'maxScudi': maxScudi}),
                   prezzo: _prezzoScudo,
                   immagine: 'assets/grafica/ricompense/scudo_serie.png',
-                  onTap: () => _aiuto(scudi: 1, prezzo: _prezzoScudo, voce: 'aiuto-scudo'),
+                  onTap: () => _acquistoDiretto(() => _aiuto(scudi: 1, prezzo: _prezzoScudo, voce: 'aiuto-scudo')),
                 ),
                 ],
                 if (_reparto == 2) ...[

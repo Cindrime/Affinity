@@ -11,7 +11,15 @@ class _RegistroAzioni extends StatefulWidget {
 
 class _RegistroAzioniState extends State<_RegistroAzioni> {
   List<Map<String, dynamic>>? _azioni;
-  String? _errore, _cerca;
+  String? _errore;
+  final _cerca = TextEditingController();
+  bool _caricando = false;
+
+  @override
+  void dispose() {
+    _cerca.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -24,31 +32,57 @@ class _RegistroAzioniState extends State<_RegistroAzioni> {
       setState(() => _azioni = widget.prova);
       return;
     }
-    setState(() => _errore = null);
+    if (_caricando) return;
+    setState(() {
+      _caricando = true;
+      _errore = null;
+    });
     final (j, e) = await widget.gioco.account.gestione('registro');
     if (!mounted) return;
     setState(() {
-      _errore = e;
-      _azioni = [for (final x in j?['azioni'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+      _caricando = false;
+      final elenco = j?['azioni'];
+      if (e != null || elenco is! List) {
+        _errore = e ?? 'Registro non disponibile.';
+        return;
+      }
+      _azioni = [for (final x in elenco.whereType<Map>()) Map<String, dynamic>.from(x)];
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_errore != null) return ErroreCaricamento(_errore!, riprova: _carica);
-    if (_azioni == null) return const Center(child: CircularProgressIndicator(color: kOro));
-    final q = (_cerca ?? '').trim().toLowerCase();
-    final lista = q.isEmpty ? _azioni! : _azioni!.where((a) => '${a['azione']} ${a['chi']}'.toLowerCase().contains(q)).toList();
+    if (_azioni == null && _errore != null) {
+      return ListView(padding: const EdgeInsets.all(16), children: [
+        ErroreCaricamento(_errore!, riprova: _carica),
+      ]);
+    }
+    if (_azioni == null) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
+    final q = _cerca.text.trim().toLowerCase();
+    final lista = q.isEmpty ? _azioni! : _azioni!.where((a) {
+      final chi = '${a['chi'] ?? ''}'.trim().replaceFirst(RegExp(r'^@'), '');
+      return "${a['azione'] ?? ''} ${chi.isEmpty ? 'sistema' : '@$chi'}".toLowerCase().contains(q);
+    }).toList();
     String? giornoPrima;
     return RefreshIndicator(
       onRefresh: _carica,
       color: kOro,
-      child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+      child: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
         TextField(
           style: const TextStyle(color: kTesto),
-          decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded, color: kSmorto), hintText: 'Cerca (es. regalo, approvato, @nome)'),
-          onChanged: (v) => setState(() => _cerca = v),
+          controller: _cerca,
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.search_rounded, color: kSmorto),
+            hintText: 'Azione o @nome',
+            suffixIcon: _cerca.text.isEmpty ? null : IconButton(
+              tooltip: 'Cancella ricerca',
+              onPressed: () => setState(_cerca.clear),
+              icon: const Icon(Icons.close),
+            ),
+          ),
+          onChanged: (_) => setState(() {}),
         ),
+        if (_errore != null) ErroreCaricamento(_errore!, riprova: _carica),
         const SizedBox(height: 8),
         if (lista.isEmpty)
           Pannello(opaco: true, child: Text(q.isEmpty ? 'Ancora nessuna azione registrata.' : 'Nessuna azione corrisponde alla ricerca.', style: const TextStyle(color: kTesto))),
@@ -57,7 +91,7 @@ class _RegistroAzioniState extends State<_RegistroAzioni> {
           final giorno = '${t.day}/${t.month}/${t.year}';
           final intestazione = giorno != giornoPrima;
           giornoPrima = giorno;
-          final chi = '${a['chi'] ?? ''}';
+          final chi = '${a['chi'] ?? ''}'.trim().replaceFirst(RegExp(r'^@'), '');
           final testo = '${a['azione'] ?? ''}';
           final grave = testo.startsWith('RIPRISTINO') || testo.contains('eliminato') || testo.contains('tolto admin') || testo.startsWith('bloccato');
           return [
@@ -91,6 +125,6 @@ class _RegistroAzioniState extends State<_RegistroAzioni> {
     if (d == 0) return 'Oggi';
     if (d == 1) return 'Ieri';
     const mesi = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
-    return '${t.day} ${mesi[t.month - 1]}';
+    return '${t.day} ${mesi[t.month - 1]}${t.year == ora.year ? '' : ' ${t.year}'}';
   }
 }

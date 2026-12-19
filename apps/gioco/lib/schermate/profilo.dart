@@ -125,7 +125,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
       _alBenvenuto();
       return;
     }
-    final ctl = TextEditingController(text: g.account.nick);
+    var nome = g.account.nick;
     String? errore;
     var occupato = false;
     final ok = await showDialog<bool>(
@@ -137,10 +137,12 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
           scrollable: true,
           title: Text(tr('Il tuo nickname'), style: serif(20)),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            TextField(
-              controller: ctl,
+            TextFormField(
+              initialValue: nome,
+              onChanged: (v) => nome = v,
+              readOnly: occupato,
               textInputAction: TextInputAction.done,
-              onSubmitted: (_) => FocusScope.of(c).unfocus(),
+              onFieldSubmitted: (_) => FocusScope.of(c).unfocus(),
               maxLength: 16,
               autofocus: true,
               autocorrect: false,
@@ -156,16 +158,29 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
             if (errore != null) Text(errore!, style: const TextStyle(color: Color(0xFFFF9B9B), fontSize: 13)),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
+            TextButton(onPressed: occupato ? null : () => Navigator.pop(c), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
             SizedBox(
               width: 110,
               child: PulsanteOro(occupato ? '…' : tr('Salva'), altezza: 42, dimensione: 15, onTap: occupato
                   ? null
                   : () async {
-                      aggiorna(() => occupato = true);
-                      final e = await g.account.cambiaNick(ctl.text);
+                      if (occupato) return;
+                      aggiorna(() {
+                        occupato = true;
+                        errore = null;
+                      });
+                      String? e;
+                      try {
+                        e = await g.account.cambiaNick(nome);
+                      } catch (_) {
+                        e = tr('Errore del server.');
+                      }
+                      if (!c.mounted || ModalRoute.of(c)?.isCurrent != true) {
+                        if (mounted && e == null) setState(() {});
+                        return;
+                      }
                       if (e == null) {
-                        if (c.mounted) Navigator.pop(c, true);
+                        Navigator.pop(c, true);
                       } else {
                         aggiorna(() {
                           occupato = false;
@@ -178,7 +193,6 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
         ),
       ),
     );
-    ctl.dispose();
     if (ok == true && mounted) setState(() {});
   }
 

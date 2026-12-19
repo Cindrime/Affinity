@@ -29,10 +29,16 @@ class SchermataCrediti extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: kInchiostro,
         body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
-          Row(children: [
-            const BackButton(),
-            Expanded(child: Semantics(header: true, child: Text(tr('Crediti e licenze'), style: serif(21)))),
-          ]),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 2),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: TestataScena(arte: 'atlante', child: Row(children: [
+                const BackButton(),
+                Expanded(child: Semantics(header: true, child: Text(tr('Crediti e licenze'), style: serif(21)))),
+              ])),
+            ),
+          ),
           Expanded(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 680), child: ListView(padding: const EdgeInsets.all(16), children: [
           ScenaDestinazione(arte: kImgArte('atlante'), altezzaArte: 64,
             child: Column(children: [

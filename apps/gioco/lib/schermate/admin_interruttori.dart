@@ -25,6 +25,7 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
   List<Map<String, dynamic>> _sezioni = [];
   String? _errore;
   bool _caricato = false;
+  int _richiesta = 0;
   final Set<String> _inCorso = {};
   final _cerca = TextEditingController();
   _Filtro _filtro = _Filtro.tutti;
@@ -51,7 +52,10 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
       setState(() { _usa(widget.prova!); _caricato = true; });
       return;
     }
+    if (_inCorso.isNotEmpty) return;
+    final richiesta = ++_richiesta;
     final (j, e) = await widget.gioco.account.gestione('interruttori');
+    if (richiesta != _richiesta) return;
     if (!mounted) return;
     setState(() {
       _errore = e;
@@ -62,10 +66,12 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
 
   Future<void> _cambia(Map<String, dynamic> v, bool acceso) async {
     final id = '${v['id']}';
+    if (_inCorso.contains(id)) return;
     if (v['delicato'] == true) {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
+          scrollable: true,
           backgroundColor: const Color(0xFF201941),
           title: Text('${acceso ? 'Accendere' : 'Spegnere'} «${v['nome']}»?', style: serif(20)),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -81,6 +87,8 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
       );
       if (ok != true || !mounted) return;
     }
+    if (_inCorso.contains(id) || !_voci.contains(v)) return;
+    _richiesta++;
     final prima = v['acceso'];
     setState(() { _inCorso.add(id); v['acceso'] = acceso; });
     if (widget.prova != null) {
@@ -89,17 +97,18 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
     }
     final (j, e) = await widget.gioco.account.gestione('interruttori', {'id': id, 'acceso': acceso});
     if (!mounted) return;
+    final nuova = j?['voce'];
+    final valida = e == null && nuova is Map && nuova['id'] == id && nuova['acceso'] == acceso;
     setState(() {
       _inCorso.remove(id);
-      final nuova = j?['voce'];
-      if (nuova is Map) {
+      if (valida) {
         final i = _voci.indexWhere((x) => x['id'] == id);
         if (i >= 0) _voci[i] = Map<String, dynamic>.from(nuova);
       } else {
         v['acceso'] = prima;
       }
     });
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e ?? '«${v['nome']}» ${acceso ? 'acceso' : 'spento'}. I giocatori lo vedono al prossimo avvio dell’app.')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(valida ? '«${v['nome']}» ${acceso ? 'acceso' : 'spento'}. I giocatori lo vedono al prossimo avvio dell’app.' : e ?? 'Modifica non confermata. Aggiorna il pannello.')));
   }
 
   bool _passa(Map<String, dynamic> v) {

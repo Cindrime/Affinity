@@ -233,18 +233,24 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   },
                 ),
                 const SizedBox(height: 10),
-                Text(tr('Standard (consigliata): animazioni leggere a 30 fotogrammi al secondo. Eco: niente effetti animati, il telefono resta più fresco e la batteria dura di più (si accende da sola col Risparmio energetico o col telefono caldo). Ultra e Cinematic: 60 fotogrammi e più particelle, scaldano di più. Rispetta Riduci movimento del dispositivo.'), style: TextStyle(color: kTesto, fontSize: 13.5, height: 1.35)),
-                ValueListenableBuilder<String?>(
-                  valueListenable: GraficaVfx.protezione,
-                  builder: (context, motivo, _) => motivo == null ? const SizedBox.shrink() : Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Semantics(liveRegion: true, child: Row(children: [
-                      const Icon(Icons.energy_savings_leaf_outlined, color: kCiano, size: 20),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(tr('Adesso Allusive usa la grafica Eco perché {motivo}: torna alla tua scelta appena passa.', {'motivo': motivo}),
-                        style: const TextStyle(color: kOroChiaro, fontSize: 13.5, height: 1.35))),
-                    ])),
-                  ),
+                Text(tr('Standard è la scelta consigliata. Eco ferma le animazioni di sfondo per ridurre i consumi. Ultra e Cinematic aggiungono più particelle. Allusive rispetta la funzione Riduci movimento del dispositivo.'), style: TextStyle(color: kTesto, fontSize: 13.5, height: 1.35)),
+                ListenableBuilder(
+                  listenable: Listenable.merge([GraficaVfx.protezione, GraficaVfx.qualita]),
+                  builder: (context, _) {
+                    final motivo = GraficaVfx.protezione.value;
+                    if (motivo == null) return const SizedBox.shrink();
+                    final livello = GraficaVfx.qualita.value == QualitaVfx.eco ? tr('Eco') : tr('Standard');
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Semantics(liveRegion: true, child: Row(children: [
+                        const Icon(Icons.energy_savings_leaf_outlined, color: kCiano, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(tr('Grafica temporanea · {qualita} ({motivo}). La tua scelta verrà ripristinata automaticamente.',
+                          {'qualita': livello, 'motivo': motivo}),
+                          style: const TextStyle(color: kOroChiaro, fontSize: 13.5, height: 1.35))),
+                      ])),
+                    );
+                  },
                 ),
               ])),
               const SizedBox(height: 10),

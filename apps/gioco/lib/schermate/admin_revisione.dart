@@ -245,7 +245,7 @@ class _FoglioCorrezioneState extends State<_FoglioCorrezione> {
             if (_versioni == null)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 22),
-                child: Center(child: CircularProgressIndicator(color: kOro)),
+                child: Center(child: AttesaCeleste(lato: 36, colore: kOro)),
               )
             else
               for (final v in _versioni!)

@@ -133,7 +133,7 @@ class _ElencoImmaginiState extends State<_ElencoImmagini> with AutomaticKeepAliv
   Widget build(BuildContext context) {
     super.build(context);
     final g = _gruppi;
-    if (g == null) return const Center(child: CircularProgressIndicator());
+    if (g == null) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     return ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 30), children: [
       const Text('Tocca un\'immagine, scrivi cosa vuoi e guarda l\'anteprima. Solo quando premi «Approva» la vedono tutti i giocatori, alla prossima apertura del gioco.',
           style: TextStyle(color: kSmorto, height: 1.4)),
@@ -231,23 +231,41 @@ class _EditorImmagineState extends State<EditorImmagine> {
     super.dispose();
   }
 
+  bool _originaleMancante = false;
+
   Future<void> _caricaOriginale() async {
-    final b = (await rootBundle.load(widget.percorso)).buffer.asUint8List();
-    final img = await _decodifica(b);
-    final px = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
-    var trasparente = false;
-    if (px != null) {
-      for (var i = 3; i < px.lengthInBytes; i += 4 * 7) {
-        if (px.getUint8(i) < 250) { trasparente = true; break; }
+    if (_originaleMancante) setState(() => _originaleMancante = false);
+    ui.Image? daLiberare;
+    try {
+      final b = Uint8List.sublistView(await rootBundle.load(widget.percorso));
+      if (!mounted) return;
+      final img = await _decodifica(b);
+      daLiberare = img;
+      if (!mounted) return;
+      final px = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
+      if (!mounted) return;
+      var trasparente = false;
+      if (px != null) {
+        for (var i = 3; i < px.lengthInBytes; i += 4 * 7) {
+          if (px.getUint8(i) < 250) { trasparente = true; break; }
+        }
       }
+      setState(() { _originale = b; _imgOriginale = img; _trasparente = trasparente; });
+      daLiberare = null;
+    } catch (_) {
+      if (mounted) setState(() => _originaleMancante = true);
+    } finally {
+      daLiberare?.dispose();
     }
-    if (!mounted) return;
-    setState(() { _originale = b; _imgOriginale = img; _trasparente = trasparente; });
   }
 
   static Future<ui.Image> _decodifica(Uint8List b) async {
     final codec = await ui.instantiateImageCodec(b);
-    return (await codec.getNextFrame()).image;
+    try {
+      return (await codec.getNextFrame()).image;
+    } finally {
+      codec.dispose();
+    }
   }
 
   /// Per le immagini con parti trasparenti (orbi, coppe, gradi) si tiene la forma dell'originale:
@@ -256,6 +274,10 @@ class _EditorImmagineState extends State<EditorImmagine> {
     final o = _imgOriginale;
     if (!_trasparente || o == null) return generata;
     final n = await _decodifica(generata);
+    if (!mounted) {
+      n.dispose();
+      return generata;
+    }
     final w = o.width.toDouble(), h = o.height.toDouble();
     final rec = ui.PictureRecorder();
     final c = Canvas(rec, Rect.fromLTWH(0, 0, w, h));
@@ -264,11 +286,17 @@ class _EditorImmagineState extends State<EditorImmagine> {
     final sw = w / s, sh = h / s;
     c.drawImageRect(n, Rect.fromLTWH((n.width - sw) / 2, (n.height - sh) / 2, sw, sh), Rect.fromLTWH(0, 0, w, h), Paint()..filterQuality = FilterQuality.high);
     c.drawImage(o, Offset.zero, Paint()..blendMode = BlendMode.dstIn);
-    final img = await rec.endRecording().toImage(o.width, o.height);
-    final png = await img.toByteData(format: ui.ImageByteFormat.png);
-    n.dispose();
-    img.dispose();
-    return png!.buffer.asUint8List();
+    final quadro = rec.endRecording();
+    ui.Image? img;
+    try {
+      img = await quadro.toImage(o.width, o.height);
+      final png = await img.toByteData(format: ui.ImageByteFormat.png);
+      return Uint8List.sublistView(png!);
+    } finally {
+      n.dispose();
+      img?.dispose();
+      quadro.dispose();
+    }
   }
 
   Future<void> _genera() async {
@@ -289,6 +317,7 @@ class _EditorImmagineState extends State<EditorImmagine> {
       if (!mounted) return;
       setState(() => _stato = 'La GPU è occupata: l\'immagine è in coda (${j!['davanti'] ?? 0} prima di lei) e parte appena c\'è posto.');
       await Future<void>.delayed(const Duration(seconds: 15));
+      if (!mounted) return;
       (j, e) = await _post(widget.gioco, 'aspetto-genera-immagine', {'lavoro': lavoro}, secondi: 200);
       j?['prompt'] ??= prompt;
     }
@@ -297,7 +326,14 @@ class _EditorImmagineState extends State<EditorImmagine> {
       setState(() { _occupato = false; _stato = null; });
       return _avviso(context, e ?? 'L\'immagine non è arrivata: riprova.');
     }
-    final finale = await _conForma(base64Decode(j['immagine'] as String));
+    Uint8List finale;
+    try {
+      finale = await _conForma(base64Decode(j['immagine'] as String));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() { _occupato = false; _stato = null; });
+      return _avviso(context, 'Impossibile leggere l’immagine ricevuta. Riprova.');
+    }
     if (!mounted) return;
     setState(() { _anteprima = finale; _promptUsato = j!['prompt']?.toString(); _occupato = false; _stato = null; });
   }
@@ -340,7 +376,7 @@ class _EditorImmagineState extends State<EditorImmagine> {
           child: Container(
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: bordo), color: const Color(0xFF15122C)),
             clipBehavior: Clip.antiAlias,
-            child: b == null ? const Center(child: CircularProgressIndicator()) : Image.memory(b, fit: BoxFit.contain, gaplessPlayback: true),
+            child: b == null ? const Center(child: AttesaCeleste(lato: 36, colore: kOro)) : Image.memory(b, fit: BoxFit.contain, gaplessPlayback: true),
           ),
         ),
       ),
@@ -357,7 +393,10 @@ class _EditorImmagineState extends State<EditorImmagine> {
       body: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
         Text(widget.percorso, style: const TextStyle(color: kSmorto, fontSize: 11)),
         const SizedBox(height: 12),
-        _riquadro('Originale', _originale),
+        if (_originaleMancante)
+          ErroreCaricamento('Immagine originale non disponibile.', riprova: _caricaOriginale)
+        else
+          _riquadro('Originale', _originale),
         if (voce != null && attuale != null) ...[
           const SizedBox(height: 14),
           _riquadro('Ora nel gioco (cambiata da @${voce['chi'] ?? '?'})', attuale, bordo: kCiano),
@@ -395,7 +434,7 @@ class _EditorImmagineState extends State<EditorImmagine> {
         if (_stato != null) ...[
           const SizedBox(height: 14),
           Row(children: [
-            const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
+            const SizedBox(width: 22, height: 22, child: AttesaCeleste(lato: 22, colore: kOro)),
             const SizedBox(width: 12),
             Expanded(child: Text(_stato!, style: const TextStyle(color: kTesto))),
           ]),
@@ -656,7 +695,7 @@ class _RegistroState extends State<_Registro> {
       ErroreCaricamento(_errore!, riprova: _carica),
     ]);
     final v = _voci;
-    if (v == null) return const Center(child: CircularProgressIndicator());
+    if (v == null) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     return RefreshIndicator(
       onRefresh: _carica,
       child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(14), children: [
@@ -706,7 +745,8 @@ class _EditorRegoleState extends State<_EditorRegole> {
   final _chiave = TextEditingController(), _valore = TextEditingController();
   bool _frase = false;
   String _lingua = 'en';
-  String? _esito;
+  String? _esito, _erroreLettura;
+  bool _caricando = true, _salvando = false;
   Map<String, dynamic> _regole = {}, _testi = {};
 
   @override
@@ -715,16 +755,38 @@ class _EditorRegoleState extends State<_EditorRegole> {
     _leggi();
   }
 
+  @override
+  void dispose() {
+    _chiave.dispose();
+    _valore.dispose();
+    super.dispose();
+  }
+
   Future<void> _leggi() async {
-    final (j, _) = await _post(widget.gioco, 'aspetto', {}, secondi: 20);
+    if (!_caricando) setState(() => _caricando = true);
+    final (j, e) = await _post(widget.gioco, 'aspetto', {}, secondi: 20);
+    if (!mounted) return;
     final m = j?['manifesto'];
-    if (m is Map && mounted) setState(() {
+    setState(() {
+      _caricando = false;
+      if (e != null || m is! Map ||
+          (m['regole'] != null && m['regole'] is! Map) ||
+          (m['testi'] != null && m['testi'] is! Map)) {
+        _erroreLettura = e ?? 'Impossibile leggere le impostazioni pubblicate.';
+        return;
+      }
+      _erroreLettura = null;
       _regole = Map<String, dynamic>.from(m['regole'] as Map? ?? {});
       _testi = Map<String, dynamic>.from(m['testi'] as Map? ?? {});
     });
   }
 
   Future<void> _salva({bool togli = false}) async {
+    if (_salvando || _caricando || _erroreLettura != null) return;
+    if (_chiave.text.trim().isEmpty) {
+      setState(() => _esito = _frase ? 'Inserisci la frase in italiano.' : 'Inserisci la chiave della regola.');
+      return;
+    }
     final chiave = _frase ? '$_lingua|${_chiave.text.trim()}' : _chiave.text.trim();
     final tipo = _frase ? 'testo' : 'regola';
     Object? valore;
@@ -736,19 +798,25 @@ class _EditorRegoleState extends State<_EditorRegole> {
         return;
       }
     }
+    setState(() => _salvando = true);
     final (j, e) = togli
         ? await _post(widget.gioco, 'aspetto-ripristina', {'tipo': tipo, 'chiave': chiave})
         : await _post(widget.gioco, 'aspetto-regola', {'tipo': tipo, 'chiave': chiave, 'valore': valore});
     if (!mounted) return;
+    _salvando = false;
     setState(() => _esito = e ?? (togli ? 'Tolta: torna il valore dell\'app.' : 'Salvata: i giocatori la vedono entro pochi minuti.'));
     if (j != null) _leggi();
   }
 
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(14), children: [
-        Row(children: [
+  Widget build(BuildContext context) {
+    if (_caricando) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
+    if (_erroreLettura != null) return ListView(padding: const EdgeInsets.all(14), children: [
+      ErroreCaricamento(_erroreLettura!, riprova: _leggi),
+    ]);
+    return ListView(padding: const EdgeInsets.all(14), children: [
+        Wrap(spacing: 8, runSpacing: 4, children: [
           ChoiceChip(label: const Text('Regola / interruttore'), selected: !_frase, onSelected: (_) => setState(() => _frase = false)),
-          const SizedBox(width: 8),
           ChoiceChip(label: const Text('Frase tradotta'), selected: _frase, onSelected: (_) => setState(() => _frase = true)),
         ]),
         if (!_frase) ...[
@@ -776,9 +844,9 @@ class _EditorRegoleState extends State<_EditorRegole> {
         TextField(controller: _valore, decoration: InputDecoration(labelText: _frase ? 'Come deve comparire' : 'Valore (120, true, false, "testo")')),
         const SizedBox(height: 8),
         Row(children: [
-          FilledButton(onPressed: _salva, child: Text(tr('Salva'))),
+          FilledButton(onPressed: _salvando ? null : _salva, child: Text(_salvando ? 'Salvo…' : tr('Salva'))),
           const SizedBox(width: 8),
-          OutlinedButton(onPressed: () => _salva(togli: true), child: const Text('Togli')),
+          OutlinedButton(onPressed: _salvando ? null : () => _salva(togli: true), child: const Text('Togli')),
         ]),
         if (_esito != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_esito!)),
         const Divider(height: 28),
@@ -787,4 +855,5 @@ class _EditorRegoleState extends State<_EditorRegole> {
         for (final e in _testi.entries) ListTile(dense: true, title: Text(e.key), subtitle: Text('${(e.value as Map)['valore']}')),
         if (_regole.isEmpty && _testi.isEmpty) const Text('Nessuna: il gioco usa i valori dell\'app.'),
       ]);
+  }
 }

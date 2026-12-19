@@ -4,7 +4,7 @@ import '../widget/striscia_eventi.dart';
 import '../widget/pannello_account.dart' show InvitoOspite;
 import '../servizi/enigma_consigliato.dart';
 import '../widget/barra_grafica.dart';
-import '../widget/scena_destinazione.dart';
+import '../widget/carta_daily.dart';
 import '../widget/scritta_stile.dart';
 import 'sblocco_classificata.dart';
 import 'tornei_online.dart' show SchermataTorneoOnline;
@@ -190,14 +190,23 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (g.percorsoBloccato) { _avvisa(tr('Completa prima i dieci enigmi in Solo.')); return; }
     _dailyInApertura = true;
     try {
-      final e = await g.dailyDiOggi();
-      if (!mounted) return;
+      final Enigma e;
+      try {
+        e = await g.dailyDiOggi();
+      } on StateError {
+        if (mounted && ModalRoute.isCurrentOf(context) == true) {
+          _avvisa(tr('Daily non disponibile in questo momento. Riprova tra poco.'));
+        }
+        return;
+      }
+      if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
       if (g.progressi.dailyFatta(g.oggiDaily)) {
-        _avvisa(tr('Daily di oggi già fatto · serie di {serieDaily} giorni. Torna domani!', {'serieDaily': g.progressi.serieDaily}));
+        _avvisa(CartaDaily.avvisoCompletamento(g.progressi.serieDaily));
         return;
       }
       await Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.daily, titolo: g.titoloDaily),
+        builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.daily, titolo: g.titoloDaily,
+          unoSolo: true, etichettaUscita: tr('Home')),
       ));
       if (mounted) setState(() {});
     } finally {
@@ -491,14 +500,21 @@ class _SchermataHomeState extends State<SchermataHome> {
       await g.scaricaEvento();
       if (mounted) setState(() {});
     });
-    g.dailyDiOggi().then((_) {
-      if (mounted) setState(() {});
-    });
+    unawaited(_preparaDaily());
     // widget Detective della Home dell'iPhone (solo iOS; ridisegnato solo se i casi cambiano)
     unawaited(CopertineCasi.aggiornaWidget(g));
     g.account.aggiorna().then((_) => _prendiRegali()).then((_) {
       if (mounted) _contaRevisione();
     });
+  }
+
+  Future<void> _preparaDaily() async {
+    try {
+      await g.dailyDiOggi();
+      if (mounted) setState(() {});
+    } on StateError {
+      // Catalogo locale vuoto e server irraggiungibile. Si riprova al tocco.
+    }
   }
 
   Future<void> _gioca(Modo modo) async {
@@ -521,7 +537,7 @@ class _SchermataHomeState extends State<SchermataHome> {
   }
 
   /// Salvaserie (13/12/2026): avviso sulla serie Daily, solo quando serve davvero (vedi servizi/serie.dart).
-  List<Widget>? _avvisoSerie(bool iniziale) {
+  List<Widget>? _avvisoSerie(bool iniziale, VoidCallback giocaDaily) {
     if (iniziale || !SerieDaily.acceso) return null;
     final stato = g.progressi.statoSerie(Progressi.giorno(g.oggiDaily));
     if (!stato.avvisoHome(DateTime.now().hour)) return null;
@@ -535,7 +551,7 @@ class _SchermataHomeState extends State<SchermataHome> {
               await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SchermataArchivioDaily(gioco: g)));
               if (mounted) setState(() {});
             } else {
-              await _apriDailyDalWidget();
+              giocaDaily();
             }
           },
           child: _Avviso(icona: stato.tipo == TipoSerie.accesa ? Icons.local_fire_department_rounded : Icons.shield_rounded, titolo: titolo, testo: testo),
@@ -773,7 +789,7 @@ class _SchermataHomeState extends State<SchermataHome> {
   Future<void> _apriOggi() async {
     final largo = LayoutPc.di(context);
     if (_mostraGuida && !largo) unawaited(g.prefs.setBool(_guidaBarra, true));
-    await showModalBottomSheet<void>(
+    final gioca = await showModalBottomSheet<bool>(
         context: context, useSafeArea: true, isScrollControlled: true,
         backgroundColor: const Color(0xFF100F29),
         showDragHandle: true,
@@ -784,7 +800,7 @@ class _SchermataHomeState extends State<SchermataHome> {
             ModalRoute.isCurrentOf(ctx);
             final iniziale = g.percorsoBloccato;
             final riprendiSolo = _riprendiSolo(foglio: ctx);
-            final completata = g.progressi.dailyFatta(g.oggiDaily);
+            void apriDaily() => Navigator.of(ctx).pop(true);
             final prima = <Widget>[
                   if (SchermataDuello.salvato(g) case final duello?)
                     Pannello(child:ListTile(leading:const Icon(Icons.bolt,color:kOroChiaro),
@@ -919,7 +935,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                           .pushAndRemoveUntil(rottaBenvenuto(g), (_) => false),
                       child: Text(tr('Accedi al tuo account')),
                     ),
-                  const SizedBox(height: 14),
+                  if (!g.account.registrato || _versioneNuova != null) const SizedBox(height: 10),
                   if (_versioneNuova != null) ...[
                     _Avviso(
                       icona: Icons.system_update_rounded,
@@ -960,35 +976,28 @@ class _SchermataHomeState extends State<SchermataHome> {
                     const SizedBox(height: 12),
                   ],
                   // salvaserie: la serie Daily da difendere stasera, coperta da uno scudo o da ricucire dall'Archivio
-                  ...?_avvisoSerie(iniziale),
+                  ...?_avvisoSerie(iniziale, apriDaily),
                   if (!iniziale) ..._inEvidenza(g.catalogo.nuovoAehtra(g.progressi.risolti)),
-                  CartaDestinazione(
-                    titolo: tr('Daily'), arte: kImgArte('orizzonte'), icona: Icons.wb_twilight_rounded,
-                    descrizione: iniziale ? Gioco.avvisoPercorsoSolo
-                        : completata ? tr('La parola di oggi è completata. Un nuovo enigma ti aspetta domani.')
-                        : tr('Una parola al giorno, lo stesso enigma per tutta la community.{testo}', {'testo': ''}),
-                    azione: iniziale ? tr('Dopo il Solo') : completata ? tr('Completata') : tr('Gioca il Daily'),
-                    onTap: iniziale || completata ? null : () {
-                      Navigator.pop(ctx);
-                      _apriDailyDalWidget();
-                    },
-                  ),
+                  CartaDaily(gioco: g, apri: apriDaily),
                 ];
-            return SafeArea(top: false, child: ListView(
-              shrinkWrap: true,
-              padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
-              children: [
-                Row(children: [
-                  const Expanded(child: _TitoloOggi(largo: true)),
-                  CloseButton(onPressed: () => Navigator.pop(ctx)),
-                ]),
-                const SizedBox(height: 12),
-                ...prima, const SizedBox(height: 10), ...oggi, ...dopo,
-              ],
-            ));
+            return SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Row(children: [
+                const SizedBox(width: 48),
+                const Expanded(child: _TitoloOggi(largo: true)),
+                CloseButton(onPressed: () => Navigator.pop(ctx)),
+              ])),
+              Flexible(child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                children: [
+                  ...prima, if (prima.isNotEmpty) const SizedBox(height: 8), ...oggi, ...dopo,
+                ],
+              )),
+            ]));
           }),
         ),
       );
+    if (gioca == true && mounted) await _apriDailyDalWidget();
     if (mounted) _sbloccaInHome();
   }
 

@@ -27,7 +27,7 @@ class _SchermataProvaState extends State<SchermataProva> {
   late final List<Enigma> _enigmi = g.enigmiProva();
   late final List<bool?> _esiti = widget.esitiProva ?? _esitiSalvati();
   late final String _da = g.progressi.grado, _a = g.progressi.prossimoGrado ?? g.progressi.grado;
-  bool _chiusa = false;
+  bool _chiusa = false, _inGioco = false;
 
   /// Gli esiti della prova già iniziata per questo grado (se c'è), altrimenti tre caselle vuote.
   List<bool?> _esitiSalvati() {
@@ -65,20 +65,32 @@ class _SchermataProvaState extends State<SchermataProva> {
   }
 
   Future<void> _gioca() async {
+    if (_inGioco || _chiusa || _fallita || _enigmi.length < 3) return;
     final i = _prossimo;
     if (i < 0 || i >= _enigmi.length) return;
+    _inGioco = true;
+    try {
+      await _giocaEnigma(i);
+    } finally {
+      _inGioco = false;
+    }
+  }
+
+  Future<void> _giocaEnigma(int i) async {
     final e = _enigmi[i];
     await _salvaCorso();
-    if (!mounted) return;
+    if (!mounted || ModalRoute.isCurrentOf(context) == false) return;
     // conta solo una partita arrivata alla fine (trovata, rivelata o saltata):
     // chi esce con Indietro a metà ritrova lo stesso enigma e non perde la prova.
-    var conclusa = false;
+    // Un enigma della prova sospesa potrebbe essere stato risolto altrove.
+    // Per questa manche fa fede solo la partita appena terminata.
+    bool? risolta;
     await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, unoSolo: true,
-          titolo: tr('PROVA {numero}/3', {'numero': i + 1}), onFine: (_) => conclusa = true),
+          titolo: tr('PROVA {numero}/3', {'numero': i + 1}), onFine: (p) => risolta = p.risolta),
     ));
-    if (!mounted || !conclusa) return;
-    setState(() => _esiti[i] = g.progressi.risolti.contains(e.id));
+    if (!mounted || risolta == null) return;
+    setState(() => _esiti[i] = risolta);
     if (_fallita || _superata) {
       await _chiudi();
     } else {

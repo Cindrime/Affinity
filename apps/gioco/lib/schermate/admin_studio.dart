@@ -88,6 +88,7 @@ Future<bool> _conferma(BuildContext context, String titolo, String testo, String
     await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        scrollable: true,
         title: Text(titolo),
         content: Text(testo),
         actions: [
@@ -112,7 +113,14 @@ Future<(Uint8List?, String?)> _immagineFlux(Gioco g, Map<String, dynamic> corpo,
   return (base64Decode(j['immagine'] as String), null);
 }
 
-Future<ui.Image> _decodifica(Uint8List b) async => (await (await ui.instantiateImageCodec(b)).getNextFrame()).image;
+Future<ui.Image> _decodifica(Uint8List b) async {
+  final codec = await ui.instantiateImageCodec(b);
+  try {
+    return (await codec.getNextFrame()).image;
+  } finally {
+    codec.dispose();
+  }
+}
 
 /// Vero se l'immagine ha già parti trasparenti (il pod ha tolto lo sfondo).
 Future<bool> _haTrasparenza(ui.Image img) async {
@@ -231,7 +239,7 @@ class _StudioAdminState extends State<StudioAdmin> with AutomaticKeepAliveClient
       ErroreCaricamento(_errore!, riprova: _aggiorna),
     ]);
     final premi = _premi, bundle = _bundle;
-    if (premi == null || bundle == null) return const Center(child: CircularProgressIndicator());
+    if (premi == null || bundle == null) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     Widget gruppo(String titolo, Iterable<MapEntry<String, dynamic>> voci, {bool isBundle = false}) {
       final l = voci.toList()..sort((a, b) => '${(b.value as Map)['modificato']}'.compareTo('${(a.value as Map)['modificato']}'));
       if (l.isEmpty) return const SizedBox.shrink();
@@ -403,7 +411,7 @@ class _CampoLingueState extends State<CampoLingue> {
           tilePadding: EdgeInsets.zero,
           title: const Text('Altre 5 lingue', style: TextStyle(color: kSmorto, fontSize: 13)),
           trailing: _traduco
-              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const SizedBox(width: 20, height: 20, child: AttesaCeleste(lato: 20, colore: kOro))
               : TextButton(onPressed: _traduci, child: const Text('Traduci da solo')),
           children: [
             for (final e in _lingue.entries)
@@ -501,7 +509,7 @@ Widget _attesa(String? stato) => stato == null
     : Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(children: [
-          const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
+          const SizedBox(width: 22, height: 22, child: AttesaCeleste(lato: 22, colore: kOro)),
           const SizedBox(width: 12),
           Expanded(child: Text(stato, style: const TextStyle(color: kTesto))),
         ]),
@@ -1017,7 +1025,7 @@ class _EditorSkinState extends State<EditorSkin> with _Salvataggio {
         _titoletto('Personaggio'),
         Wrap(spacing: 8, runSpacing: 6, children: [
           for (final p in _personaggi)
-            ChoiceChip(label: Text(_nomePers(p)), selected: pers == p, onSelected: pubblicato || occupato ? null : (_) {
+            ChoiceChip(label: Text(p == 'aehtra' ? 'Surrexi' : _nomePers(p)), selected: pers == p, onSelected: pubblicato || occupato ? null : (_) {
               setState(() { pers = p; nuove.clear(); impronte.clear(); });
               _caricaOriginali();
             }),

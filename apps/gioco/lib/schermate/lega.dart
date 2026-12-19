@@ -72,8 +72,8 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
             onRefresh: _aggiorna,
             child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'anfiteatro', child: Row(children: [
-                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Text(tr('Lega della settimana'), style: serif(24))),
+                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
+                Expanded(child: Semantics(header: true, child: Text(tr('Lega della settimana'), style: serif(23)))),
               ])),
               if (!g.account.registrato && widget.prova == null)
                 InvitoAccount(g, tr('Accedi e gioca una partita per entrare nella tua lega settimanale.'))

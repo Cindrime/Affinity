@@ -37,6 +37,7 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
   String? _erroreAmici, _erroreSfide, _erroreInviti;
   bool _aggiornamento = false, _rimozione = false;
   final _reazioni = ReazioniSfide();
+  bool _daAggiornare = false;
 
   int get _daGiocare => (_sfide?['sfide'] as List? ?? const [])
       .whereType<Map>().where((s) => s['mio'] == null).length;
@@ -102,7 +103,12 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
       _giro = null;
       return;
     }
-    if (_giro != null || _aggiornamento) return;
+    if (_aggiornamento) return;
+    if (_daAggiornare) {
+      _aggiorna();
+      return;
+    }
+    if (_giro != null) return;
     final attesa = _prossimo?.difference(DateTime.now());
     if (attesa == null || attesa <= Duration.zero) {
       _aggiorna();
@@ -132,7 +138,14 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
       });
       return;
     }
-    if (!g.account.registrato || _aggiornamento) return;
+    if (!g.account.registrato) return;
+    // Un esito può arrivare prima che la pagina torni visibile, oppure
+    // durante una lettura precedente. Recuperalo una sola volta al rientro.
+    if (_aggiornamento || !_inPrimoPiano) {
+      if (!automatico) _daAggiornare = true;
+      return;
+    }
+    _daAggiornare = false;
     _giro?.cancel();
     _giro = null;
     _aggiornamento = true;
@@ -151,11 +164,15 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
       ).wait;
       if (!mounted || sessione != g.account.token) return;
       final lista = sfide.$1?['sfide'];
-      if (_inPrimoPiano && (completa || _reazioni.testi.isEmpty) &&
+      if ((completa || _reazioni.testi.isEmpty) &&
           lista is List && lista.whereType<Map>().any((s) => s['esito'] != null)) {
-        _reazioni.carica(g.account.acc, Lingua.codice.value).then((_) {
-          if (mounted && sessione == g.account.token) setState(() {});
-        });
+        if (!_inPrimoPiano) {
+          _daAggiornare = true;
+        } else {
+          _reazioni.carica(g.account.acc, Lingua.codice.value).then((_) {
+            if (mounted && sessione == g.account.token) setState(() {});
+          });
+        }
       }
       setState(() {
         if (revisione == _revisioneAmici) {

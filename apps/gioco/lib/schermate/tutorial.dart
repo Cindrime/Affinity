@@ -98,12 +98,16 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
     }
   }
 
+  bool _uscita = false;
+
   Future<void> _fine() async {
+    if (_uscita) return;
+    _uscita = true;
     if (SchermataTutorial.daMostrare(g)) {
       await SchermataTutorial.fatto(g);
       await g.progressi.guadagna('tutorial', 20);
     }
-    if (mounted) Navigator.of(context).pop();
+    if (mounted && ModalRoute.isCurrentOf(context) == true) Navigator.of(context).pop();
   }
 
   Widget _guida(bool gioca) {

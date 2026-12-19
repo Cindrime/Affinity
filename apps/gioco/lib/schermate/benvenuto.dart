@@ -109,6 +109,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   }
 
   void _vai(_Fase f) => setState(() {
+        if (f != _fase) _password.clear();
+        _erroreGoogle = null;
         _fase = f;
         _sincronizzaScene();
         _vedi = false;
@@ -173,8 +175,11 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
 
   Future<void> _verificaNick() async {
     final n = _nick.text.trim().toLowerCase();
-    if (n.isEmpty) return;
-    setState(() => _statoNick = tr('Controllo…'));
+    if (n.isEmpty || _fase != _Fase.crea || _occupato) return;
+    setState(() {
+      _nickOk = false;
+      _statoNick = tr('Controllo…');
+    });
     final e = await g.account.controllaNick(n);
     if (!mounted || _nick.text.trim().toLowerCase() != n) return;
     setState(() {
@@ -235,18 +240,22 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
             TextFormField(
                 initialValue: email,
                 onChanged: (v) => email = v,
-                enabled: !inviato,
+                enabled: !inviato && !occupato,
                 keyboardType: TextInputType.emailAddress,
                 style: const TextStyle(color: kTesto),
                 decoration: InputDecoration(labelText: tr('Email dell\'account'))),
             if (inviato) ...[
               TextFormField(
                   onChanged: (v) => codice = v,
+                  enabled: !occupato,
+                  autofillHints: const [AutofillHints.oneTimeCode],
                   keyboardType: TextInputType.number,
                   style: const TextStyle(color: kTesto),
                   decoration: InputDecoration(labelText: tr('Codice di 6 cifre'))),
               TextFormField(
                   onChanged: (v) => nuova = v,
+                  enabled: !occupato,
+                  autofillHints: const [AutofillHints.newPassword],
                   obscureText: true,
                   style: const TextStyle(color: kTesto),
                   decoration: InputDecoration(labelText: tr('Nuova password (almeno 8 caratteri)'))),
@@ -387,9 +396,9 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         ],
         AvvisoGenitori(prefs: g.prefs),
         if (accesso) ...[
-          PulsanteOro(tr('Crea account'), onTap: () => _vai(_Fase.crea)),
+          PulsanteOro(tr('Crea account'), onTap: _googleOccupato ? null : () => _vai(_Fase.crea)),
           const SizedBox(height: 10),
-          _PulsanteBordo(tr('Ho già un account'), onTap: () => _vai(_Fase.entra)),
+          _PulsanteBordo(tr('Ho già un account'), onTap: _googleOccupato ? null : () => _vai(_Fase.entra)),
         ] else
           Wrap(alignment: WrapAlignment.spaceEvenly, children: [
             TextButton(
@@ -463,7 +472,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
             }),
             decoration: _stile(tr('Nickname'), Icons.alternate_email,
                 aiuto: _statoNick ?? tr('Il nome che vedranno gli altri giocatori'),
-                coloreAiuto: _statoNick == null ? null : (_nickOk ? const Color(0xFF7BE0A0) : const Color(0xFFFF9B9B)),
+                coloreAiuto: _statoNick == null || _statoNick == tr('Controllo…') ? null : (_nickOk ? const Color(0xFF7BE0A0) : const Color(0xFFFF9B9B)),
                 fine: _nickOk ? const Icon(Icons.check_circle, color: Color(0xFF7BE0A0)) : null),
           ),
         ),
@@ -506,8 +515,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           autocorrect: false,
           textCapitalization: TextCapitalization.characters,
           style: const TextStyle(color: kTesto, fontSize: 16),
-          decoration: _stile(tr('Codice di un amico (facoltativo)'), Icons.card_giftcard,
-              aiuto: tr('AFF-… · dopo 5 partite ricevete 100 monete a testa')),
+          decoration: _stile(tr('Codice amico'), Icons.card_giftcard,
+              aiuto: tr('Facoltativo · AFF-… · dopo 5 partite ricevete 100 monete a testa')),
         ),
       ],
       if (!crea)
@@ -566,6 +575,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           child: SafeArea(
             child: Center(
               child: SingleChildScrollView(
+                key: ValueKey(_fase),
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: MediaQuery.sizeOf(context).width < 365
                     ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12)
