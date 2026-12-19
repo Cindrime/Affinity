@@ -128,10 +128,28 @@ test('Archivio editoriale in sei lingue, senza riattivare scarti o sostituire mo
 import attesa from './testi_da_confrontare.json' with {type:'json'};
 
 test('Le proposte storiche sono complete e separate dai cataloghi del gioco', () => {
-  assert.equal(Object.keys(attesa).length,68);
+  assert.equal(Object.keys(attesa).length,13);
   for (const [id,r] of Object.entries(attesa)) {
     assert.ok(!enigmi.has(id) && !revisioni[id] && !riservati[id] && !inattivi[id],id);
     assert.ok(r.lingue.it.accettate.map(normalizza).includes(normalizza(r.parola)),id+' '+r.parola);
     for (const l of lingue) verifica(id+' '+l,r.lingue[l]);
+  }
+});
+
+import coda from './testi_in_revisione.json' with {type:'json'};
+
+test('Le 55 proposte Da Surrexi restano fuori dal gioco e rispettano le segnalazioni', () => {
+  assert.equal(Object.keys(coda).length,55);
+  for (const [id,r] of Object.entries(coda)) {
+    assert.ok(!enigmi.has(id) && !revisioni[id] && !riservati[id] && !inattivi[id] && !attesa[id],id);
+    assert.ok(r.parolaArchivio && r.lingue.it.accettate.map(normalizza).includes(normalizza(r.parola)),id);
+    for (const l of lingue) verifica(id+' '+l,r.lingue[l]);
+    const v = {id,stato:'revisione',parola:r.parolaArchivio};
+    assert.equal(testoRiservato(testoGioco(v)),v);
+  }
+  for (const [n,esatte] of [[748,['politeia']],[741,['Francia']],[487,['smeriglio']],
+      [403,['pizzaiuolo','pizzaiolo']],[450,['passerotto']],[419,['monolito']]]) {
+    const it = coda['aehtra-'+n].lingue.it;
+    for (const soluzione of esatte) assert.ok(it.accettate.map(normalizza).includes(normalizza(soluzione)),soluzione);
   }
 });
