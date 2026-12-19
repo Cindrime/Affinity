@@ -1,4 +1,6 @@
+import '../widget/modalita/campo_parola.dart';
 import '../widget/stato_vuoto.dart';
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../servizi/caso_settimana.dart';
 import '../widget/frase_giorno.dart';
 import 'dart:typed_data';
@@ -36,6 +38,7 @@ class SchermataDetective extends StatefulWidget {
 enum _Fase { lettura, grandeIndizio, accusa, movente, esito }
 
 class _SchermataDetectiveState extends State<SchermataDetective> {
+  static const _rame = Color(0xFFFFCB98);
   Gioco get g => widget.gioco;
   Caso? _caso;
   bool _carica = false;
@@ -125,9 +128,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       _vetrina = l ?? const [];
     });
     final chiesto = widget.apriCaso;
-    if (chiesto == null || _apertoDalWidget || _caso != null) return;
+    if (l == null || chiesto == null || _apertoDalWidget || _caso != null) return;
     _apertoDalWidget = true;
-    for (final x in l ?? const <Map<String, dynamic>>[]) {
+    for (final x in l) {
       if (x['id']?.toString() == chiesto) return _apri(x);
     }
   }
@@ -178,7 +181,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
 
   void _leggiSospeso() {
     final j = widget.casoProva != null ? const <String, dynamic>{} : SegnalibroStorie.leggi(g, 'indagine');
-    _inSospeso = j['caso'] is Map ? j : const {};
+    _inSospeso = j['caso'] is Map && (j['capitolo'] == null || j['capitolo'] is int) ? j : const {};
   }
 
   /// Freccia indietro durante un caso: si torna alla scelta dei casi. Il caso resta salvato
@@ -245,21 +248,26 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   }
 
   Future<void> _nuovo(String tema) async {
-    _aggiornaCaso(() {
+    if (_carica) return;
+    // Un errore di generazione non deve cancellare il caso sospeso.
+    setState(() {
       _carica = true;
       _avviso = null;
     });
     final c = await Creazioni.caso(g, tema);
     if (!mounted) return;
-    _aggiornaCaso(() {
-      _carica = false;
-      if (c == null) {
+    if (c == null) {
+      setState(() {
+        _carica = false;
         _avviso = g.aehtra.ultimoStato == 503 || g.aehtra.ultimoStato == 0
             ? tr('Surrexi si sta svegliando: riprova tra un minuto.')
             : tr('Surrexi non è riuscita a scrivere un giallo convincente. Riprova.');
-      } else {
-        _inizia(c);
-      }
+      });
+      return;
+    }
+    _aggiornaCaso(() {
+      _carica = false;
+      _inizia(c);
     });
   }
 
@@ -316,7 +324,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     _valutando = true;
     final a = await g.valutaEnigma(e, t);
     _valutando = false;
-    if (!mounted || _trovata || _c.parola != e.parola) return;
+    if (!mounted || _caso == null || _fase != _Fase.lettura || _trovata || _c.parola != e.parola) return;
     if (a.datiMancanti) { setState(() => _avviso = tr('Percentuali non disponibili. Riprova tra poco.')); return; }
     setState(() => _scritto = '');
     if (a.esatta) {
@@ -430,37 +438,41 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           child: SafeArea(
             child: Column(children: [
               TestataScena(
-                  arte: 'cittadella',
+                  arte: 'carta_detective',
                   child: Row(children: [
                     IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: _dentroCaso ? tr('Torna ai casi') : tr('Indietro'),
                         onPressed: () => _dentroCaso ? _lascia() : Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                    Expanded(child: Text(_caso?.titolo ?? tr('Detective'), style: serif(22), overflow: TextOverflow.ellipsis)),
-                    if (_caso != null && _fase == _Fase.lettura) Text('${_capitolo + 1}/${_caso!.capitoli.length}  ', style: const TextStyle(color: kSmorto)),
+                    Expanded(child: Semantics(header: true, child: Text(_caso?.titolo ?? tr('Detective'),
+                      style: serif(22, spacing: .025), maxLines: 2, overflow: TextOverflow.ellipsis))),
+                    if (_caso != null && _fase == _Fase.lettura) Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text('${_capitolo + 1}/${_caso!.capitoli.length}', style: const TextStyle(
+                        color: _rame, fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: [FontFeature.tabularFigures()]))),
                   ])),
+              if (_caso != null && _fase == _Fase.lettura && _caso!.capitoli.isNotEmpty)
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
+                  child: CustomPaint(size: const Size(double.infinity, 9),
+                    painter: _FiloIndagine(_capitolo, _caso!.capitoli.length))),
               Expanded(
                   child: _caso == null
                       ? _scelta()
-                      : switch (_fase) {
-                          _Fase.lettura => _lettura(),
-                          _Fase.grandeIndizio => _grandeIndizio(),
-                          _Fase.accusa => _accusaVista(),
-                          _Fase.movente => _moventeVista(),
-                          _Fase.esito => _esito(),
-                        }),
+                      : TweenAnimationBuilder<double>(
+                          key: ValueKey((_fase, _capitolo)),
+                          tween: Tween(begin: .68, end: 1),
+                          duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 280),
+                          curve: Curves.easeOutCubic,
+                          builder: (_, valore, pagina) => Opacity(opacity: valore, child: pagina),
+                          child: switch (_fase) {
+                            _Fase.lettura => _lettura(),
+                            _Fase.grandeIndizio => _grandeIndizio(),
+                            _Fase.accusa => _accusaVista(),
+                            _Fase.movente => _moventeVista(),
+                            _Fase.esito => _esito(),
+                          })),
               if (_tastiera) ...[
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
-                  child: Container(
-                    height: 48,
-                    alignment: Alignment.centerLeft,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF15122C),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFF4E4392)),
-                    ),
-                    child: Text(_scritto.isEmpty ? tr('La parola nascosta…') : _scritto, style: TextStyle(color: _scritto.isEmpty ? kSmorto : kTesto, fontSize: 18)),
-                  ),
+                  child: CampoParola(parola: _scritto, invito: tr('La parola nascosta…')),
                 ),
                 Tastiera(
                   onLettera: (l) => setState(() => _scritto += l),
@@ -480,7 +492,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     if (_carica) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const CircularProgressIndicator(color: kOro),
+          const AttesaCeleste(lato: 36, colore: kOro),
           const SizedBox(height: 12),
           Text(tr('Surrexi sta preparando il caso…'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
         ]),
@@ -554,7 +566,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           ),
         if (_vetrina == null && sospeso == null)
           Padding(padding: const EdgeInsets.only(top: 60), child: Column(children: [
-            const CircularProgressIndicator(color: kOro),
+            const AttesaCeleste(lato: 36, colore: kOro),
             const SizedBox(height: 12),
             Text(tr('Caricamento…'), style: const TextStyle(color: kSmorto)),
           ]))
@@ -591,16 +603,19 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
         const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final s in _caso!.sospettati)
-            GestureDetector(
+            Semantics(button: tocco, selected: tocco ? !_scartati.contains(s.nome) : null,
+              child: GestureDetector(
               onTap: tocco ? () => _aggiornaCaso(() => _scartati.contains(s.nome) ? _scartati.remove(s.nome) : _scartati.add(s.nome)) : null,
               child: Opacity(
-                opacity: _scartati.contains(s.nome) ? .45 : 1,
+                opacity: _scartati.contains(s.nome) ? .72 : 1,
                 child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
                   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1B1738),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: _scartati.contains(s.nome) ? const Color(0xFF4A4370) : kOro.withValues(alpha: .6)),
+                    gradient: const LinearGradient(colors: [Color(0xFF3B2536), Color(0xFF1F192A)]),
+                    borderRadius: const BorderRadius.only(topLeft: Radius.circular(4),
+                        topRight: Radius.circular(12), bottomLeft: Radius.circular(4), bottomRight: Radius.circular(4)),
+                    border: Border.all(color: _scartati.contains(s.nome) ? const Color(0xFF695E76) : _rame.withValues(alpha: .45)),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     Text(s.nome,
@@ -614,12 +629,21 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
                   ]),
                 ),
               ),
-            ),
+            )),
         ]),
       ]);
 
-  Widget _lettura() => ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), children: [
-        if (_copertina != null && _capitolo == 0) ...[
+  Widget _introduzione() => Text(_caso!.intro,
+      style: const TextStyle(color: kTesto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.4));
+
+  Widget _lettura() {
+    // Con la tastiera aperta una copertina intera può nascondere la frase.
+    // Sul telefono piccolo apriamo il fascicolo direttamente sulla lacuna.
+    final inTesta = _tastiera && (MediaQuery.sizeOf(context).height < 720 ||
+        MediaQuery.textScalerOf(context).scale(16) > 19);
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), children: [
+        if (inTesta) ...[_foglioDaRisolvere(), const SizedBox(height: 10)],
+        if (_copertina != null && _capitolo == 0 && !_tastiera) ...[
           Center(child: Container(
             constraints: const BoxConstraints(maxHeight: 300),
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: kBordoOro),
@@ -628,25 +652,42 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               child: AspectRatio(aspectRatio: 3 / 4, child: Image.memory(_copertina!, fit: BoxFit.cover, gaplessPlayback: true))))),
           const SizedBox(height: 12),
         ],
-        Text(_caso!.intro, style: const TextStyle(color: kSmorto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.4)),
+        if (_capitolo == 0)
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (_copertina != null && _tastiera) ...[
+              ClipRRect(borderRadius: BorderRadius.circular(5), child:
+                Image.memory(_copertina!, fit: BoxFit.cover, width: 48, height: 64, gaplessPlayback: true)),
+              const SizedBox(width: 10),
+            ],
+            Expanded(child: _introduzione()),
+          ])
+        else
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            expansionAnimationStyle: movimentoRidotto(context) ? AnimationStyle.noAnimation : null,
+            leading: const Icon(Icons.history_edu_outlined, color: kOroChiaro, size: 20),
+            title: Text(tr('Nella puntata precedente…'), style: serif(17, color: kOroTitolo)),
+            children: [
+              _introduzione(),
+              for (var i = 0; i < _capitolo; i++)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(_caso!.capitoli[i].svelato,
+                    style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.45)),
+                ),
+            ],
+          ),
         const SizedBox(height: 12),
         if (_caso!.sospettati.isNotEmpty) ...[_sospettati(), const SizedBox(height: 14)],
-        for (var i = 0; i < _capitolo; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(_caso!.capitoli[i].svelato, style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.45)),
-          ),
-        if (!_trovata) ..._parolaNascosta() else ..._indiziCapitolo(),
+        if (!_trovata) ...[
+          if (!inTesta) _foglioDaRisolvere(),
+          ..._aiutiParola(),
+        ] else ..._indiziCapitolo(),
       ]);
+  }
 
-  List<Widget> _parolaNascosta() => [
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: const Color(0xFF1B1738),
-            border: Border.all(color: kOro.withValues(alpha: .7)),
-          ),
+  Widget _foglioDaRisolvere() => _FoglioCaso(
           // lo spazio della parola nascosta: una riga dorata (i quadratini ▢ sembravano un carattere rotto)
           child: Text.rich(
             TextSpan(style: const TextStyle(color: kTesto, fontSize: 16, height: 1.45), children: [
@@ -659,7 +700,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               ],
             ]),
           ),
-        ),
+        );
+
+  List<Widget> _aiutiParola() => [
         const SizedBox(height: 6),
         Text(tr('Trova la parola nascosta per sbloccare gli indizi del capitolo.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
         const SizedBox(height: 8),
@@ -693,13 +736,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       ];
 
   List<Widget> _indiziCapitolo() => [
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: const Color(0xFF1B1738),
-            border: Border.all(color: kOro.withValues(alpha: .7)),
-          ),
+        _FoglioCaso(
           child: Text(_c.svelato, style: const TextStyle(color: kTesto, fontSize: 16, height: 1.45)),
         ),
         const SizedBox(height: 14),
@@ -707,7 +744,12 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           Row(children: [
             const Icon(Icons.search_rounded, color: kOroChiaro, size: 18),
             const SizedBox(width: 6),
-            Text(tr('Indizi del capitolo'), style: serif(17, color: kOroTitolo)),
+            Expanded(child: Semantics(header: true, child: Text(tr('Indizi del capitolo'), style: serif(17, color: kOroTitolo)))),
+            const SizedBox(width: 6),
+            Semantics(liveRegion: true, child: Text(
+              '${_c.indizi.asMap().keys.where((i) => _scelte.containsKey("$_capitolo-$i")).length}/${_c.indizi.length}',
+              style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()], fontSize: 13,
+                fontWeight: FontWeight.w700, color: _rame))),
           ]),
           Text(tr('Tieni gli indizi che portano alla verità, scarta le piste false.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
           const SizedBox(height: 8),
@@ -721,16 +763,17 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     final k = '$_capitolo-$i';
     final scelta = _scelte[k];
     Widget bottone(String testo, bool valore, IconData icona, Color colore) => Expanded(
-          child: OutlinedButton.icon(
+          child: Semantics(selected: scelta == valore, child: OutlinedButton.icon(
             onPressed: () => _aggiornaCaso(() => _scelte[k] = valore),
             icon: Icon(icona, size: 17, color: scelta == valore ? kInchiostro : colore),
             label: Text(testo, style: TextStyle(color: scelta == valore ? kInchiostro : colore, fontWeight: FontWeight.w700)),
             style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
               backgroundColor: scelta == valore ? colore : Colors.transparent,
               side: BorderSide(color: colore.withValues(alpha: .7)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
-          ),
+          )),
         );
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -738,7 +781,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       decoration: BoxDecoration(
         color: const Color(0xE6141029),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: scelta == null ? const Color(0xFF4E4392) : (scelta ? const Color(0xFF8EE6B0) : const Color(0xFF6A5A7A))),
+        border: Border.all(color: scelta == null ? const Color(0xFF876058) : (scelta ? const Color(0xFF8EE6B0) : const Color(0xFF6A5A7A))),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(_c.indizi[i].testo,
@@ -800,7 +843,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       ]);
 
   Widget _misteroVista() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
-        Text(_caso!.domanda.isNotEmpty ? _caso!.domanda : tr('Qual è la spiegazione giusta?'), style: serif(22, color: kOroTitolo)),
+        Text(_caso!.domanda.isNotEmpty ? _caso!.domanda : tr('Qual è la spiegazione giusta?'), style: serif(19, color: kOroTitolo, spacing: .025)),
         const SizedBox(height: 4),
         Text(tr('Hai una sola scelta.'), style: TextStyle(color: kSmorto)),
         const SizedBox(height: 12),
@@ -819,7 +862,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       ]);
 
   Widget _accusaVista() => _caso!.mistero ? _misteroVista() : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
-        Text(tr('Chi è il colpevole?'), style: serif(22, color: kOroTitolo)),
+        Text(tr('Chi è il colpevole?'), style: serif(19, color: kOroTitolo, spacing: .025)),
         const SizedBox(height: 4),
         Text(tr('Hai una sola accusa.'), style: TextStyle(color: kSmorto)),
         const SizedBox(height: 12),
@@ -843,7 +886,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       ]);
 
   Widget _moventeVista() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
-        Text(tr('Perché l\'ha fatto?'), style: serif(22, color: kOroTitolo)),
+        Text(tr('Perché l\'ha fatto?'), style: serif(19, color: kOroTitolo, spacing: .025)),
         const SizedBox(height: 4),
         Text(tr('Hai accusato {accusato}. Ora scegli il movente.', {'accusato': _accusato}), style: const TextStyle(color: kSmorto)),
         const SizedBox(height: 12),
@@ -930,4 +973,45 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
         ? tr('Si apre quando finisci l\'episodio {n}.', {'n': prima})
         : tr('Si apre quando finisci l\'episodio {n} di «{saga}».', {'n': prima, 'saga': saga});
   }
+}
+
+/// Il filo rosso di un fascicolo. L'anello segnala il capitolo in lettura.
+class _FiloIndagine extends CustomPainter {
+  final int capitolo, totale;
+  const _FiloIndagine(this.capitolo, this.totale);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final colore = Paint()..strokeWidth = 1.4;
+    final passo = size.width / totale;
+    final y = size.height / 2;
+    canvas.drawLine(Offset(0, y), Offset(size.width, y), colore..color = const Color(0xFF705664));
+    canvas.drawLine(Offset(0, y), Offset((capitolo + .5) * passo, y), colore..color = const Color(0xFFFF837A));
+    for (var i = 0; i < totale; i++) {
+      final punto = Offset((i + .5) * passo, y);
+      canvas.drawCircle(punto, i == capitolo ? 4.5 : 2.8,
+          colore..color = i <= capitolo ? const Color(0xFFFFCB98) : const Color(0xFFA698AD));
+      if (i == capitolo) canvas.drawCircle(punto, 2.5, colore..color = const Color(0xFF842F49));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FiloIndagine old) => old.capitolo != capitolo || old.totale != totale;
+}
+
+class _FoglioCaso extends StatelessWidget {
+  final Widget child;
+  const _FoglioCaso({required this.child});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(16, 13, 14, 13),
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0xFF422937), Color(0xFF271C31), Color(0xFF19172B)]),
+      borderRadius: BorderRadius.horizontal(left: Radius.circular(4), right: Radius.circular(13)),
+      border: Border.fromBorderSide(BorderSide(color: Color(0xBBDEAE80))),
+      boxShadow: [BoxShadow(color: Color(0xFFCE745E), offset: Offset(-3, 0))]),
+    child: child,
+  );
 }

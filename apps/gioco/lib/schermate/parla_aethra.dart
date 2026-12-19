@@ -1,6 +1,7 @@
 import '../servizi/disponibilita_aethra.dart';
 import 'package:flutter/material.dart';
 import '../servizi/account.dart';
+import '../servizi/effetti.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../versione.dart' show firmaSurrexi;
@@ -20,6 +21,8 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
   Map<String, dynamic>? _stato;
   String? _errore;
   bool _occupato = false;
+  int _richiestaStato = 0;
+  String? _fallito, _chiaveFallita;
   final _chat = <Map<String, String>>[];
   final _testo = TextEditingController();
   final _scorri = ScrollController();
@@ -29,12 +32,17 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
   @override
   void initState() {
     super.initState();
+    // Il controllo ripristina subito la modalità locale mentre attende la rete.
+    final controllo = widget.gioco.aggiornaServiziSurrexi();
+    final iniziale = serviziSurrexi.value;
     if (aethraDisponibile) _carica();
     widget.gioco.acquistiPlus.addListener(_dopoAcquistoApple);
-    widget.gioco.aggiornaServiziSurrexi().then((_) {
-      if (!mounted) return;
+    controllo.then((_) {
+      final aggiornato = serviziSurrexi.value;
+      if (!mounted || aggiornato == iniziale) return;
       setState(() {});
-      if (aethraDisponibile) _carica();
+      // Lo stato è già in corso se il server conferma la modalità salvata.
+      if (aethraDisponibile && aggiornato.chat != iniziale.chat && !_occupato) _carica();
     });
   }
 
@@ -65,12 +73,14 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
   }
 
   Future<void> _carica() async {
+    final richiesta = ++_richiestaStato;
     if (!_account.registrato) {
       setState(() => _errore = tr('Accedi al profilo per parlare con Surrexi.'));
       return;
     }
+    final sessione = _account.token;
     final (j, e) = await _account.acc('aethra-stato');
-    if (!mounted) return;
+    if (!mounted || richiesta != _richiestaStato || sessione != _account.token) return;
     setState(() {
       _errore = e;
       if (j != null) _stato = j;
@@ -81,6 +91,8 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
   void _avvisa(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(testoDellaGuida(t))));
 
   Future<void> _compra(String id, Map o) async {
+    if (_occupato) return;
+    final sessione = _account.token;
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -93,27 +105,32 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
         ],
       ),
     );
-    if (si != true || !mounted) return;
+    if (si != true || !mounted || _occupato || sessione != _account.token) return;
+    ++_richiestaStato;
     setState(() => _occupato = true);
     final (j, e) = await _account.acc('aethra-acquista', {'offerta': id, 'chiave': Account.nuovaChiave()});
     if (!mounted) return;
     setState(() => _occupato = false);
+    if (sessione != _account.token) return;
     if (j != null) _account.applicaSaldo(j['saldo']);
     _avvisa(e ?? tr('Fatto: {nome}.', {'nome': o['nome']}));
     _carica();
   }
 
-  Future<void> _manda() async {
-    final t = _testo.text.trim();
+  Future<void> _manda({bool riprova = false}) async {
+    final t = riprova ? (_fallito ?? '') : _testo.text.trim();
     if (t.isEmpty || _occupato) return;
+    final chiave = t == _fallito ? (_chiaveFallita ?? Account.nuovaChiave()) : Account.nuovaChiave();
+    // Una lettura dello stato partita prima dell'invio non deve ripristinare il saldo precedente.
+    ++_richiestaStato;
     setState(() {
       _occupato = true;
       _chat.add({'role': 'user', 'content': t});
-      _testo.clear();
+      if (!riprova) _testo.clear();
     });
     _giu();
     final (j, e) = await _account.richiestaLibera('/api/aethra-gioco/parla', {
-      'chiave': Account.nuovaChiave(),
+      'chiave': chiave,
       'messaggi': [
         for (final m in (_chat.length > 12 ? _chat.sublist(_chat.length - 12) : _chat))
           if (m['pronta'] == null) {'role': m['role'], 'content': m['content']}
@@ -122,13 +139,17 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
     if (!mounted) return;
     setState(() {
       _occupato = false;
-      if (j != null && j['risposta'] != null) {
+      if (j != null && j['risposta'] is String && (j['risposta'] as String).trim().isNotEmpty) {
+        if (ModalRoute.of(context)?.isCurrent == true) Effetti.suono('risposta_guida');
+        _fallito = _chiaveFallita = null;
         _chat.add({'role': 'assistant', 'content': testoDellaGuida(j['risposta'].toString()), if (j['pronta'] == true) 'pronta': '1'});
         final a = j['accesso'];
         if (a is Map && _stato != null) _stato = {..._stato!, ...Map<String, dynamic>.from(a)};
       } else {
         _chat.removeLast();
-        _testo.text = t;
+        _fallito = t;
+        _chiaveFallita = chiave;
+        if (_testo.text.isEmpty) _testo.value = TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
         _avvisa(e ?? tr('Surrexi ora non risponde.'));
       }
     });
@@ -137,12 +158,21 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
   }
 
   void _giu() => WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scorri.hasClients) _scorri.animateTo(_scorri.position.maxScrollExtent, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+        if (!mounted || !_scorri.hasClients) return;
+        final fine = _scorri.position.maxScrollExtent;
+        if (MediaQuery.disableAnimationsOf(context) || MediaQuery.accessibleNavigationOf(context)) {
+          _scorri.jumpTo(fine);
+        } else {
+          _scorri.animateTo(fine, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+        }
       });
 
   Widget _offerte() {
     final s = _stato!;
-    final offerte = Map<String, dynamic>.from(s['offerte'] as Map? ?? const {});
+    final offerte = s['offerte'];
+    final fino = DateTime.tryParse('${s['senzaLimitiFino']}');
+    final fine = DateTime.tryParse('${s['fineStagione']}');
+    final date = MaterialLocalizations.of(context);
     final pass = s['passAttivo'] == true;
     final incluso = s['inclusoInPlus'] == true;
     final soldi = serviziSurrexi.value.chat == 'soldi';
@@ -159,8 +189,9 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
             incluso
                 ? tr('Surrexi è inclusa in Allusive Plus. {s}. La quota si rinnova a mezzanotte, ora italiana.', {'s': _quotaPlus(s)})
                 : pass
-                ? tr('Hai il pass di questa stagione. Messaggi: {crediti}{testo}.', {'crediti': s['crediti'], 'testo': s['senzaLimitiFino'] != null ? tr(' · senza limiti fino al {substring}', {'substring': s['senzaLimitiFino'].toString().substring(0, 10)}) : ''})
-                : tr('Per parlare con Surrexi serve il pass Surrexi di questa stagione (stagione {stagione}, fino al {substring}).', {'stagione': s['stagione'], 'substring': s['fineStagione'].toString().substring(0, 10)}),
+                ? tr('Hai il pass di questa stagione. Messaggi: {crediti}{testo}.', {'crediti': s['crediti'] ?? 0, 'testo': fino != null ? tr(' · senza limiti fino al {substring}', {'substring': date.formatMediumDate(fino.toLocal())}) : ''})
+                : fine == null || s['stagione'] == null ? tr('Data non disponibile')
+                : tr('Per parlare con Surrexi serve il pass Surrexi di questa stagione (stagione {stagione}, fino al {substring}).', {'stagione': s['stagione'], 'substring': date.formatMediumDate(fine.toLocal())}),
             style: const TextStyle(color: kTesto, height: 1.4)),
         if (!incluso && soldi && !serviziSurrexi.value.soldiPronti)
           Padding(
@@ -170,8 +201,9 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
           ),
       ])),
       const SizedBox(height: 12),
+      if (offerte is Map<String, dynamic>)
       for (final e in offerte.entries)
-        if (!incluso && ((e.value as Map)['tipo'] == 'pass' ? !pass : pass))
+        if (!incluso && e.value is Map && ((e.value as Map)['tipo'] == 'pass' ? !pass : pass))
           Card(
             color: const Color(0xFF1B1538),
             child: ListTile(
@@ -183,6 +215,8 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
               onTap: !puoiComprare ? null : soldi ? () => _compraSoldi(e.key) : () => _compra(e.key, e.value as Map),
             ),
           ),
+      if (!incluso && !pass && s['puoParlare'] != true && (fine == null || s['stagione'] == null))
+        TextButton(onPressed: _carica, child: Text(tr('Riprova'))),
       if (s['puoParlare'] == true) ...[
         const SizedBox(height: 10),
         PulsanteOro(tr('Torna alla chat'), onTap: () => setState(() => _vediOfferte = false)),
@@ -222,19 +256,48 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
     }
     final s = _stato;
     final parla = s != null && s['puoParlare'] == true && !_vediOfferte;
+    final compatta = MediaQuery.sizeOf(context).width < 400 ||
+        MediaQuery.textScalerOf(context).scale(14) > 16;
+    final illimitato = s?['senzaLimitiFino'] != null;
+    final plus = s?['inclusoInPlus'] == true;
+    final crediti = s?['crediti'] is num ? (s!['crediti'] as num).toInt() : 0;
+    final quota = plus ? _quotaPlus(s!) : illimitato
+        ? tr('Senza limiti') : trN(crediti, '{n} messaggio', '{n} messaggi');
+    final residuo = plus ? (s!['rimastiOggi'] ?? 'Plus') : illimitato ? '∞' : crediti;
     return Scaffold(
       backgroundColor: kInchiostro,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         flexibleSpace: Image.asset(kImgArte('osservatorio'), fit: BoxFit.cover, color: const Color(0xB814122D), colorBlendMode: BlendMode.srcATop),
-        title: Text(firmaSurrexi, style: serif(22)),
+        title: Row(children: [
+          if (parla) ...[
+            SizedBox.square(dimension: 32, child: RitrattoVivo(
+              id: 'aehtra', battuta: _chat.length,
+              stato: _occupato ? StatoVivo.pensa : _fallito != null ? StatoVivo.errore
+                  : _chat.isNotEmpty ? StatoVivo.parla : StatoVivo.riposo,
+            )),
+            const SizedBox(width: 6),
+          ],
+          Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(
+            parla && compatta ? firmaSurrexi.replaceFirst(' ', '\n') : firmaSurrexi,
+            semanticsLabel: firmaSurrexi, style: serif(parla && compatta ? 16 : 22)))),
+
+        ]),
         actions: [
           if (parla)
-            TextButton(
-              onPressed: () => setState(() => _vediOfferte = true),
-              child: Text(s['inclusoInPlus'] == true ? _quotaPlus(s)
-                  : s['senzaLimitiFino'] != null ? tr('Senza limiti') : '${s['crediti']} messaggi', style: const TextStyle(color: kOroChiaro)),
-            ),
+            Tooltip(message: quota, child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * (compatta ? .29 : .36)),
+              child: TextButton(
+                onPressed: () => setState(() => _vediOfferte = true),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (compatta) ...[
+                    const Icon(Icons.chat_bubble_outline, color: kOroChiaro, size: 16),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(compatta ? '$residuo' : quota, style: const TextStyle(color: kOroChiaro)),
+                ])),
+              ),
+            )),
         ],
       ),
       body: Cosmo(scena: 'osservatorio', child: s == null
@@ -244,9 +307,9 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                 Pannello(opaco: true, child: Column(children: [
                   Text(tr('Parla con Surrexi'), textAlign: TextAlign.center, style: serif(27)),
                   const SizedBox(height: 8),
-                  if (_errore == null) const CircularProgressIndicator(color: kOro)
+                  if (_errore == null) const AttesaCeleste(lato: 36, colore: kOro)
                   else ...[
-                    Text(testoDellaGuida(_errore!), textAlign: TextAlign.center, style: const TextStyle(color: kTesto)),
+                    Semantics(liveRegion: true, child: Text(testoDellaGuida(_errore!), textAlign: TextAlign.center, style: const TextStyle(color: kTesto))),
                     const SizedBox(height: 14),
                     if (_account.registrato)
                       PulsanteOro(tr('Riprova'), onTap: _carica)
@@ -275,17 +338,33 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                           child: Container(
                             margin: const EdgeInsets.symmetric(vertical: 4),
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                            constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * .8),
+                            constraints: BoxConstraints(maxWidth: (MediaQuery.sizeOf(context).width * .82).clamp(0.0, 520.0).toDouble()),
                             decoration: BoxDecoration(
-                              color: m['role'] == 'user' ? const Color(0xFF3A2C6E) : const Color(0xFF172A3E),
-                              borderRadius: BorderRadius.circular(14),
+                              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                                colors: m['role'] == 'user'
+                                    ? const [Color(0xFF3A2C6E), Color(0xFF241E41)]
+                                    : const [Color(0xFF18354A), Color(0xFF141E37)]),
+                              borderRadius: const BorderRadius.all(Radius.circular(18)).copyWith(
+                                bottomLeft: m['role'] == 'user' ? const Radius.circular(4) : null,
+                                bottomRight: m['role'] == 'user' ? null : const Radius.circular(4)),
                               border: Border.all(color: m['role'] == 'user' ? kBordoOro : kCiano.withValues(alpha: .5)),
                             ),
                             child: Text(m['content'] ?? '',
-                                style: TextStyle(color: m['pronta'] != null ? kSmorto : kTesto, height: 1.35, fontStyle: m['pronta'] != null ? FontStyle.italic : FontStyle.normal)),
+                                style: TextStyle(color: m['pronta'] != null ? kSmorto : kTesto, height: 1.5, fontStyle: m['pronta'] != null ? FontStyle.italic : FontStyle.normal)),
                           ),
                         ),
-                      if (_occupato) Align(alignment: Alignment.centerRight, child: Text(tr('Surrexi sta scrivendo…'), style: TextStyle(color: kSmorto))),
+                      if (_fallito != null && !_occupato)
+                        ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _testo,
+                          builder: (context, bozza, _) => bozza.text.trim() == _fallito
+                              ? const SizedBox.shrink()
+                              : ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(_fallito!, maxLines: 2, overflow: TextOverflow.ellipsis),
+                                  trailing: TextButton(onPressed: () => _manda(riprova: true), child: Text(tr('Riprova'))),
+                                ),
+                        ),
+                      if (_occupato) Align(alignment: Alignment.centerRight, child: Semantics(liveRegion: true, child: Text(tr('Surrexi sta scrivendo…'), style: const TextStyle(color: kSmorto)))),
                     ]),
                   ),
                   SafeArea(

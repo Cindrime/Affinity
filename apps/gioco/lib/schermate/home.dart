@@ -4,6 +4,7 @@ import '../widget/striscia_eventi.dart';
 import '../widget/pannello_account.dart' show InvitoOspite;
 import '../servizi/enigma_consigliato.dart';
 import '../widget/barra_grafica.dart';
+import '../widget/carta_daily.dart';
 import '../widget/scritta_stile.dart';
 import 'sblocco_classificata.dart';
 import 'tornei_online.dart' show SchermataTorneoOnline;
@@ -11,8 +12,8 @@ import '../servizi/ritmo.dart';
 import '../servizi/qualita_vfx.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../servizi/effetti.dart';
+import '../widget/movimento.dart' show IngressoOrbe, movimentoRidotto;
 import 'espansioni.dart' show SchermataStorie;
-import '../widget/sigillo_stellare.dart';
 import '../widget/marchio.dart';
 import 'dart:async';
 import 'dart:io';
@@ -73,6 +74,7 @@ import '../servizi/date_lingua.dart';
 import '../servizi/parere.dart';
 
 part '../widget/home/scheda_arte.dart';
+part '../widget/home/astrolabio.dart';
 part '../widget/home/missioni_del_giorno.dart';
 part '../widget/home/riquadri.dart';
 
@@ -93,13 +95,12 @@ class _SchermataHomeState extends State<SchermataHome> {
   });
   static const _guidaBarra = 'affinity-guida-barra';
   bool _mostraGuida = false;
-  final _elenco = ScrollController();
+  bool _guidaEstesa = false;
   String? _percorsoInScena;
 
   void _sbloccaInHome() {
     final percorso = g.scenaClassificataInAttesa;
     if (!mounted || percorso == null || percorso == _percorsoInScena || ModalRoute.of(context)?.isCurrent != true) return;
-    if (_elenco.hasClients) _elenco.jumpTo(0);
     setState(() => _percorsoInScena = percorso);
   }
 
@@ -148,7 +149,6 @@ class _SchermataHomeState extends State<SchermataHome> {
       if (valore == g.account.codice) return;
       final (_, e) = await g.account.acc('amico-aggiungi', {'codice': valore});
       _avvisa(e ?? tr('Amicizia fatta! Lo trovi in Amici.'));
-      _contaSfide();
     } else if (tipo == 'enigma') {
       final link = richiestaSfida(u);
       final e = link == null ? null : g.catalogo.perId(link.pathSegments.last);
@@ -190,14 +190,23 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (g.percorsoBloccato) { _avvisa(tr('Completa prima i dieci enigmi in Solo.')); return; }
     _dailyInApertura = true;
     try {
-      final e = await g.dailyDiOggi();
-      if (!mounted) return;
+      final Enigma e;
+      try {
+        e = await g.dailyDiOggi();
+      } on StateError {
+        if (mounted && ModalRoute.isCurrentOf(context) == true) {
+          _avvisa(tr('Daily non disponibile in questo momento. Riprova tra poco.'));
+        }
+        return;
+      }
+      if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
       if (g.progressi.dailyFatta(g.oggiDaily)) {
-        _avvisa(tr('Daily di oggi già fatto · serie di {serieDaily} giorni. Torna domani!', {'serieDaily': g.progressi.serieDaily}));
+        _avvisa(CartaDaily.avvisoCompletamento(g.progressi.serieDaily));
         return;
       }
       await Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.daily, titolo: g.titoloDaily),
+        builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.daily, titolo: g.titoloDaily,
+          unoSolo: true, etichettaUscita: tr('Home')),
       ));
       if (mounted) setState(() {});
     } finally {
@@ -237,7 +246,6 @@ class _SchermataHomeState extends State<SchermataHome> {
   void dispose() {
     Notifiche.apertura.removeListener(_toccoLocale);
     AspettoRemoto.versione.removeListener(_aspettoCambiato);
-    _elenco.dispose();
     _link?.cancel();
     _inviti?.cancel();
     super.dispose();
@@ -297,16 +305,6 @@ class _SchermataHomeState extends State<SchermataHome> {
     });
   }
 
-  int _sfideDaGiocare = 0;
-
-  Future<void> _contaSfide() async {
-    if (!g.account.registrato) return;
-    final (j, e) = await g.account.acc('sfide');
-    if (e != null || j == null || !mounted) return;
-    setState(() => _sfideDaGiocare = (j['sfide'] as List? ?? const []).where((x) => x is Map && x['mio'] == null).length);
-  }
-
-  /// Idea 92: calendario di 7 giorni con premi crescenti, forziere al 7°.
   /// Idea 18: il lunedì (o alla prima apertura della settimana) il riassunto della settimana passata.
   Future<void> _riepilogo() async {
     final oggi = DateTime.now();
@@ -346,13 +344,6 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _ritiraMissione(String id) async {
-    final n = await Obiettivi.ritira(g.progressi, id);
-    if (!mounted || n == 0) return;
-    setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: const Color(0xFF1E3A2C), content: Text(tr('Missione completata: +{n} monete', {'n': n}))));
-  }
-
   Map? _torneoDaRiprendere;
 
   Future<void> _aggiornaTorneo() async {
@@ -370,7 +361,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (_torneoDaRiprendere?['id'] != t?['id']) setState(() => _torneoDaRiprendere = t);
   }
 
-  Widget? _riprendiSolo() {
+  Widget? _riprendiSolo({BuildContext? foglio}) {
     final dati = g.prefs.getStringList(g.chiaveRivincitaSolo);
     if (dati == null || dati.length != 4) return null;
     final enigma = g.catalogo.perId(dati[0]);
@@ -382,9 +373,18 @@ class _SchermataHomeState extends State<SchermataHome> {
       title: Text(DateTime.now().isBefore(da) ? tr('Rivincita pronta domani') : tr('Riprendi il tuo enigma')),
       subtitle: Text(tr('Da superare · {dati} · {pct}', {'dati': dati[1], 'pct': formattaPct(pct)})),
       onTap: DateTime.now().isBefore(da) ? null : () async {
+        final pista = Tentativo(dati[1], pct, 0);
+        // Solo l'enigma corrente può far avanzare il percorso. Il foglio
+        // va chiuso perché «Home» e lo sblocco ritornino alla schermata giusta.
+        if (g.percorsoBloccato && g.prossimoSolo?.id == enigma.id) {
+          if (foglio == null || ModalRoute.isCurrentOf(foglio) != true) return;
+          Navigator.pop(foglio);
+          await _soloIniziale(rivincita: pista);
+          return;
+        }
         await Navigator.of(context).push(MaterialPageRoute<bool>(
           builder: (_) => SchermataPartita(unoSolo: true, gioco:g,enigma:enigma,modo:Modo.classic,
-            titolo:tr('ALLENAMENTO'),pistaAllenamento:Tentativo(dati[1],pct,0)),
+            titolo:tr('ALLENAMENTO'),pistaAllenamento:pista),
         ));
         if (mounted) setState(() {});
       },
@@ -458,7 +458,6 @@ class _SchermataHomeState extends State<SchermataHome> {
       if (mounted && ModalRoute.of(context)?.isCurrent == true &&
           _percorsoInScena == null && g.prefs.getBool(_guidaBarra) != true) {
         setState(() => _mostraGuida = true);
-        await g.prefs.setBool(_guidaBarra, true);
       }
     });
     g.scaricaDifficolta();
@@ -501,15 +500,21 @@ class _SchermataHomeState extends State<SchermataHome> {
       await g.scaricaEvento();
       if (mounted) setState(() {});
     });
-    _contaSfide();
-    g.dailyDiOggi().then((_) {
-      if (mounted) setState(() {});
-    });
+    unawaited(_preparaDaily());
     // widget Detective della Home dell'iPhone (solo iOS; ridisegnato solo se i casi cambiano)
     unawaited(CopertineCasi.aggiornaWidget(g));
     g.account.aggiorna().then((_) => _prendiRegali()).then((_) {
       if (mounted) _contaRevisione();
     });
+  }
+
+  Future<void> _preparaDaily() async {
+    try {
+      await g.dailyDiOggi();
+      if (mounted) setState(() {});
+    } on StateError {
+      // Catalogo locale vuoto e server irraggiungibile. Si riprova al tocco.
+    }
   }
 
   Future<void> _gioca(Modo modo) async {
@@ -532,7 +537,7 @@ class _SchermataHomeState extends State<SchermataHome> {
   }
 
   /// Salvaserie (13/12/2026): avviso sulla serie Daily, solo quando serve davvero (vedi servizi/serie.dart).
-  List<Widget>? _avvisoSerie(bool iniziale) {
+  List<Widget>? _avvisoSerie(bool iniziale, VoidCallback giocaDaily) {
     if (iniziale || !SerieDaily.acceso) return null;
     final stato = g.progressi.statoSerie(Progressi.giorno(g.oggiDaily));
     if (!stato.avvisoHome(DateTime.now().hour)) return null;
@@ -546,7 +551,7 @@ class _SchermataHomeState extends State<SchermataHome> {
               await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SchermataArchivioDaily(gioco: g)));
               if (mounted) setState(() {});
             } else {
-              await _apriDailyDalWidget();
+              giocaDaily();
             }
           },
           child: _Avviso(icona: stato.tipo == TipoSerie.accesa ? Icons.local_fire_department_rounded : Icons.shield_rounded, titolo: titolo, testo: testo),
@@ -635,15 +640,35 @@ class _SchermataHomeState extends State<SchermataHome> {
     return w == null ? const [] : [w, const SizedBox(height: 10)];
   }
 
-  Future<void> _soloIniziale() async {
+  final _eroe = GlobalKey<_HeroState>();
+
+  IngressoOrbe? _ingressoOrbe() {
+    unawaited(Effetti.suono('tocco'));
+    Effetti.vibra(1);
+    if (movimentoRidotto(context)) return null;
+    final sfera = _eroe.currentState?._centro.currentContext?.findRenderObject();
+    final area = Navigator.of(context).overlay?.context.findRenderObject();
+    if (sfera is! RenderBox || area is! RenderBox || !sfera.hasSize || !area.hasSize || area.size.isEmpty) return null;
+    final centro = sfera.localToGlobal(sfera.size.center(Offset.zero), ancestor: area);
+    return IngressoOrbe(
+      Alignment(2 * centro.dx / area.size.width - 1, 2 * centro.dy / area.size.height - 1),
+      sfera.size.height / 2.24 / area.size.shortestSide,
+    );
+  }
+
+  Future<void> _soloIniziale({IngressoOrbe? ingresso, Tentativo? rivincita}) async {
+    final idRivincita = rivincita == null ? null : g.prossimoSolo?.id;
     while (mounted && g.prossimoSolo != null) {
       final e = g.prossimoSolo!;
       final numero = g.soloRisolti + 1;
       final altro = await Navigator.of(context).push<bool>(MaterialPageRoute(
+        settings: ingresso,
         builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, classica: true,
-          percorsoSolo: true, titolo: 'SOLO · $numero/10')));
+          percorsoSolo: true, pistaAllenamento: e.id == idRivincita ? rivincita : null,
+          titolo: 'SOLO · $numero/${g.catalogo.solo.length}')));
       if (!mounted) return;
       setState(() {});
+      ingresso = null;
       if (altro != true) break;
       if (g.prossimoSolo == null && e.id == g.catalogo.solo.last) {
         // 15/12/2026: anche chi non ha un account va subito al duello online, da ospite (Andrei: «non voglio
@@ -681,9 +706,9 @@ class _SchermataHomeState extends State<SchermataHome> {
     }
   }
 
-  Future<void> _apri(Widget pagina) async {
+  Future<void> _apri(Widget pagina, {IngressoOrbe? ingresso}) async {
     Diagnostica.usa(pagina.runtimeType.toString().replaceFirst(tr('Schermata'), ''));
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => pagina));
+    await Navigator.of(context).push(MaterialPageRoute(settings: ingresso, builder: (_) => pagina));
     if (!mounted) return;
     _sbloccaInHome();
     setState(() {});
@@ -691,7 +716,6 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (!mounted) return;
     _sbloccaInHome();
     setState(() {});
-    _contaSfide();
     if (pagina is! SchermataPosta) _prendiRegali();
   }
 
@@ -732,7 +756,7 @@ class _SchermataHomeState extends State<SchermataHome> {
   void _apriDestinazione(String dove) {
     if (!mounted) return;
     switch (dove) {
-      case 'modalita': _apri(SchermataAltreModalita(gioco: g));
+      case 'modalita': _apri(SchermataAltreModalita(gioco: g, onSoloIniziale: _soloIniziale));
       case 'detective': if (AspettoRemoto.funzione('detective')) unawaited(_apriDetectiveDalWidget(null));
       case 'shop': _negozio();
       case 'club': _apri(SchermataClub(gioco: g));
@@ -762,44 +786,22 @@ class _SchermataHomeState extends State<SchermataHome> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    // Una partita aperta resta intatta. Al ritorno la Home ridiventa corrente.
-    if (_prontaPerNotifiche && Notifiche.apertura.value != null &&
-        ModalRoute.isCurrentOf(context) == true) {
-      WidgetsBinding.instance.addPostFrameCallback(_apriNotifica);
-    }
-    final pr = g.progressi;
-    final nuovo = g.catalogo.nuovoAehtra(pr.risolti);
-    final iniziale = g.percorsoBloccato;
-    final riprendiSolo = _riprendiSolo();
-    final evidenza = iniziale ? const <Widget>[] : _inEvidenza(nuovo);
-    final festa = TemaFesta.attivo;
+  Future<void> _apriOggi() async {
     final largo = LayoutPc.di(context);
-    final monete = Semantics(
-                    button: true, label: tr('Negozio'),
-                    child: GestureDetector(
-                      onTap: _negozio,
-                      behavior: HitTestBehavior.opaque,
-                      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44, minWidth: 44), child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        FittedBox(fit: BoxFit.scaleDown, child: Monete(pr.monete, dimensione: 15)),
-                        const SizedBox(height: 2),
-                        Text('LV ${pr.livello} · ${Lingua.numero(pr.punti)} XP',
-                            textAlign: TextAlign.end, style: const TextStyle(color: Color(0xFFB9B2DF), fontSize: Scala.minima, letterSpacing: 1.2)),
-                      ])),
-                    ),
-                  );
-    final menu = ContenutoDelGiorno<NovitaDelGiorno>(
-                    carica: _novita.carica,
-                    builder: (n) => _Menu(
-                      novita: n?.daVedere(g.prefs) ?? false,
-                      posta: Posta.nonLette(g.prefs) + (Obiettivi.accessoDiOggi(pr) != null ? 1 : 0),
-                      admin: g.account.admin,
-                      onScelta: _voceMenu,
-                    ),
-);
-    final prima = <Widget>[
+    if (_mostraGuida && !largo) unawaited(g.prefs.setBool(_guidaBarra, true));
+    final gioca = await showModalBottomSheet<bool>(
+        context: context, useSafeArea: true, isScrollControlled: true,
+        backgroundColor: const Color(0xFF100F29),
+        showDragHandle: true,
+        builder: (ctx) => ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * .82),
+          child: StatefulBuilder(builder: (ctx, aggiorna) {
+            // Al rientro da una partita aggiorna progressi e inviti.
+            ModalRoute.isCurrentOf(ctx);
+            final iniziale = g.percorsoBloccato;
+            final riprendiSolo = _riprendiSolo(foglio: ctx);
+            void apriDaily() => Navigator.of(ctx).pop(true);
+            final prima = <Widget>[
                   if (SchermataDuello.salvato(g) case final duello?)
                     Pannello(child:ListTile(leading:const Icon(Icons.bolt,color:kOroChiaro),
                       title:Text(tr('Rientra nel duello')),
@@ -814,19 +816,48 @@ class _SchermataHomeState extends State<SchermataHome> {
                     ))),
                   if (riprendiSolo != null) riprendiSolo,
                   if (_mostraGuida && !largo)
-                    Pannello(child: Row(key: const ValueKey('guida-barra'), children: [
-                      Expanded(child: Text(tr('{home} per tornare qui, {modi} per scegliere come giocare, {shop} per gli acquisti e {club} per giocare insieme.', {
-                        'home': tr('Home'), 'modi': tr('Modalità'),
-                        'shop': tr('Shop'), 'club': tr('Club'),
-                      }))),
-                      IconButton(
-                        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                        onPressed: () => setState(() => _mostraGuida = false),
-                        icon: const Icon(Icons.close),
-                      ),
-                    ])),
-                  // riquadri della Home: ordine e voci nascoste dal pannello (ordine.home_sopra / nascosti.home_sopra)
-                  ...AspettoRemoto.ordina<Widget>('home_sopra', {
+                    Material(
+                      key: const ValueKey('guida-barra'),
+                      color: const Color(0xCB12162F),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Column(children: [
+                        Row(children: [
+                          Expanded(child: Semantics(
+                            expanded: _guidaEstesa,
+                            child: InkWell(
+                              key: const ValueKey('guida-apri'),
+                              borderRadius: BorderRadius.circular(14),
+                              onTap: () => aggiorna(() => _guidaEstesa = !_guidaEstesa),
+                              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                child: Row(children: [
+                                  const Icon(Icons.info_outline_rounded, size: 19, color: kOroChiaro),
+                                  const SizedBox(width: 10),
+                                  Flexible(child: Text(tr('Guida alla barra'),
+                                    style: const TextStyle(fontSize: 14, color: kTesto, fontWeight: FontWeight.w600))),
+                                  const SizedBox(width: 6),
+                                  Icon(_guidaEstesa ? Icons.expand_less : Icons.expand_more,
+                                    size: 20, color: kOroChiaro),
+                                ])),
+                            ),
+                          )),
+                          IconButton(
+                            key: const ValueKey('guida-chiudi'),
+                            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                            onPressed: () => aggiorna(() => _mostraGuida = false),
+                            icon: const Icon(Icons.close, size: 18),
+                          ),
+                        ]),
+                        if (_guidaEstesa) Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                          child: Text(tr('{home} per tornare qui, {modi} per scegliere come giocare, {shop} per gli acquisti e {club} per giocare insieme.', {
+                            'home': tr('Home'), 'modi': tr('Modalità'),
+                            'shop': tr('Shop'), 'club': tr('Club'),
+                          }), style: const TextStyle(color: kTesto, height: 1.4)),
+                        ),
+                      ]),
+                    ),
+            ];
+            final oggi = AspettoRemoto.ordina<Widget>('home_sopra', {
                   'avvisi': AvvisiHome(key: const ValueKey('home-avvisi'), prefs: g.prefs),
                   'frase': KeyedSubtree(key: const ValueKey('home-frase'), child: FraseInHome(FraseGiorno(g.prefs, (via) async {
                     final r = await g.server.get(via, attesa: const Duration(seconds: 6));
@@ -877,7 +908,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 const Icon(Icons.lightbulb_outline, color: kOroChiaro, size: 18),
                                 const SizedBox(width: 8),
-                                Text(tr('Enigma consigliato'), style: const TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600)),
+                                Flexible(child: Text(tr('Enigma consigliato'), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600))),
                                 const SizedBox(width: 4),
                                 const Icon(Icons.chevron_right, color: kOroChiaro, size: 18),
                               ])),
@@ -886,28 +917,8 @@ class _SchermataHomeState extends State<SchermataHome> {
                       );
                     },
                   ),
-                  }),
-    ];
-    final eroe = ApparizioneCosmica(
-                    child: _Hero(gioco: g,
-                      vittorie: g.vittorieClassiche,
-                      percorso: _percorsoInScena == g.scenaClassificataInAttesa ? _percorsoInScena : null,
-                      inAttesa: g.scenaClassificataInAttesa != null,
-                      concludi: _concludiSblocco,
-                      enigmiSoloRisolti: iniziale ? g.soloRisolti : null,
-                      totaleSolo: g.catalogo.solo.length,
-                      onBloccato: () => _avvisa(Gioco.avvisoPercorsoSolo),
-                      onClassificata: () => _apri(SchermataDuello(gioco: g, cercaSubito: true)),
-                      onClassica: () => _apri(SchermataDuello(gioco: g, cercaSubito: true, classificata: false)),
-                      onStorie: () => _apri(SchermataStorie(gioco: g)),
-                      onSolo: iniziale ? _soloIniziale : () => _apri(SchermataModalita(gioco: g, soloFocus: true)),
-                      onTornei: () => _apri(SchermataCompetizioni(gioco: g)),
-                      onParty: () => _apri(SchermataPartyHub(gioco: g)),
-                      onRuota: () => _apri(SchermataRuota(gioco: g)),
-                      ruotaPronta: !iniziale && pr.ruotaGiorno != Progressi.giorno(DateTime.now()),
-                    ),
-                  );
-    final dopo = <Widget>[
+                  });
+            final dopo = <Widget>[
                   ...AspettoRemoto.ordina<Widget>('home_sotto', {
                   'eventi': ContenutoDelGiorno<List<EventoHome>>(
                     carica: (lingua, ora) => eventiAttivi((via) async {
@@ -924,7 +935,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                           .pushAndRemoveUntil(rottaBenvenuto(g), (_) => false),
                       child: Text(tr('Accedi al tuo account')),
                     ),
-                  const SizedBox(height: 14),
+                  if (!g.account.registrato || _versioneNuova != null) const SizedBox(height: 10),
                   if (_versioneNuova != null) ...[
                     _Avviso(
                       icona: Icons.system_update_rounded,
@@ -965,17 +976,90 @@ class _SchermataHomeState extends State<SchermataHome> {
                     const SizedBox(height: 12),
                   ],
                   // salvaserie: la serie Daily da difendere stasera, coperta da uno scudo o da ricucire dall'Archivio
-                  ...?_avvisoSerie(iniziale),
-                  if (evidenza.isNotEmpty) ...[
-                    Row(children: [
-                      const Icon(Icons.auto_awesome, color: kOroChiaro, size: 20),
-                      const SizedBox(width: 8),
-                      Flexible(child: ScrittaStile(Scritte.t('home.cielo', tr('Dal cielo di oggi')), chiave: 'home.cielo', style: serif(18, color: kOroTitolo))),
-                    ]),
-                    const SizedBox(height: 8),
-                    ...evidenza,
-                  ],
-    ];
+                  ...?_avvisoSerie(iniziale, apriDaily),
+                  if (!iniziale) ..._inEvidenza(g.catalogo.nuovoAehtra(g.progressi.risolti)),
+                  CartaDaily(gioco: g, apri: apriDaily),
+                ];
+            return SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Row(children: [
+                const SizedBox(width: 48),
+                const Expanded(child: _TitoloOggi(largo: true)),
+                CloseButton(onPressed: () => Navigator.pop(ctx)),
+              ])),
+              Flexible(child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                children: [
+                  ...prima, if (prima.isNotEmpty) const SizedBox(height: 8), ...oggi, ...dopo,
+                ],
+              )),
+            ]));
+          }),
+        ),
+      );
+    if (gioca == true && mounted) await _apriDailyDalWidget();
+    if (mounted) _sbloccaInHome();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Una partita aperta resta intatta. Al ritorno la Home ridiventa corrente.
+    if (_prontaPerNotifiche && Notifiche.apertura.value != null &&
+        ModalRoute.isCurrentOf(context) == true) {
+      WidgetsBinding.instance.addPostFrameCallback(_apriNotifica);
+    }
+    final pr = g.progressi;
+    final iniziale = g.percorsoBloccato;
+    final riprendiSolo = _riprendiSolo();
+    final festa = TemaFesta.attivo;
+    final largo = LayoutPc.di(context);
+    final monete = Semantics(
+                    button: true, label: tr('Negozio'),
+                    child: GestureDetector(
+                      onTap: _negozio,
+                      behavior: HitTestBehavior.opaque,
+                      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44, minWidth: 44), child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        FittedBox(fit: BoxFit.scaleDown, child: Monete(pr.monete, dimensione: 15)),
+                        const SizedBox(height: 2),
+                        FittedBox(fit: BoxFit.scaleDown, child: Text('LV ${pr.livello} · ${Lingua.numero(pr.punti)} XP',
+                            textAlign: TextAlign.end, style: const TextStyle(color: Color(0xFFE0DBFF), fontSize: Scala.minima, letterSpacing: 1.2))),
+                      ])),
+                    ),
+                  );
+    final menu = ContenutoDelGiorno<NovitaDelGiorno>(
+                    carica: _novita.carica,
+                    builder: (n) => _Menu(
+                      novita: n?.daVedere(g.prefs) ?? false,
+                      posta: Posta.nonLette(g.prefs) + (Obiettivi.accessoDiOggi(pr) != null ? 1 : 0),
+                      admin: g.account.admin,
+                      onScelta: _voceMenu,
+                    ),
+);
+    Widget eroe({double diametroMassimo = 326}) => ApparizioneCosmica(
+                    key: const ValueKey('home-gioca'),
+                    child: _Hero(key: _eroe, gioco: g, diametroMassimo: diametroMassimo,
+                      vittorie: g.vittorieClassiche,
+                      percorso: _percorsoInScena == g.scenaClassificataInAttesa ? _percorsoInScena : null,
+                      inAttesa: g.scenaClassificataInAttesa != null,
+                      concludi: _concludiSblocco,
+                      enigmiSoloRisolti: iniziale ? g.soloRisolti : null,
+                      totaleSolo: g.catalogo.solo.length,
+                      onClassificata: () => _apri(SchermataDuello(gioco: g, cercaSubito: true), ingresso: _ingressoOrbe()),
+                      onClassica: () => _apri(SchermataDuello(gioco: g, cercaSubito: true, classificata: false), ingresso: _ingressoOrbe()),
+                      onStorie: () => _apri(SchermataStorie(gioco: g)),
+                      onSolo: iniziale ? () => _soloIniziale(ingresso: _ingressoOrbe()) : () => _apri(SchermataModalita(gioco: g, soloFocus: true)),
+                      onRuota: () => _apri(SchermataRuota(gioco: g)),
+                      ruotaPronta: !iniziale && pr.ruotaGiorno != Progressi.giorno(DateTime.now()),
+                    ),
+                  );
+    final cielo = _CieloOggi(
+      onTap: _apriOggi,
+      dettaglio: SchermataDuello.salvato(g) != null ? tr('Rientra nel duello')
+          : _torneoDaRiprendere != null ? tr('Rientra nel torneo')
+          : riprendiSolo != null ? tr('Solo Mode')
+          : null,
+    );
     return Scaffold(
       backgroundColor: largo ? Colors.transparent : kInchiostro,
       extendBody: true, // la barra è trasparente: lo sfondo prosegue sotto la targa, senza fascia nera
@@ -984,13 +1068,16 @@ class _SchermataHomeState extends State<SchermataHome> {
       // PC largo: niente barra da telefono, le stesse voci stanno in alto (_MenuPc)
       bottomNavigationBar: largo ? null : ValueListenableBuilder(valueListenable: serviziSurrexi, builder: (context, _, __) => _Dock(
         onHome: () {},
-        onModes: () => _apri(SchermataAltreModalita(gioco: g)),
+        onModes: () => _apri(SchermataAltreModalita(gioco: g, onSoloIniziale: _soloIniziale)),
         onShop: _negozio,
         onClub: () => _apri(SchermataClub(gioco: g)),
         onAethra: aethraDisponibile || g.account.admin ? () => _apri(SchermataParlaAethra(gioco: g)) : null,
       )),
-      body: largo ? _corpoPc(monete: monete, menu: menu, prima: prima, eroe: eroe, dopo: dopo, festa: festa) : Cosmo(scena: 'osservatorio', 
-        intensitaNebulosa: .36,
+      body: largo ? _corpoPc(monete: monete, menu: menu, cielo: cielo, eroe: eroe(diametroMassimo: 356), festa: festa) : Cosmo(scena: 'osservatorio',
+        // Una sola animazione di sfondo: la scena stagionale o la
+        // nebulosa lenta, entrambe governate da Ritmo e dal profilo Eco.
+        sfondoAnimato: festa?.effetto.isNotEmpty != true,
+        intensitaNebulosa: .10,
         accento: festa?.accento ?? kViola,
         // tema delle feste: sfondo e luce fatti apposta (eco/temi_feste.js), poi neve o coriandoli sopra il cielo
         sfondo: festa?.immagine('scena_osservatorio'),
@@ -998,64 +1085,66 @@ class _SchermataHomeState extends State<SchermataHome> {
         child: Stack(fit: StackFit.expand, children: [
           if (festa != null && festa.effetto.isNotEmpty && !MediaQuery.disableAnimationsOf(context))
             Positioned.fill(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento)),
-          // niente margine fisso sopra la barra: l'elenco scorre fin sotto la targa (che è trasparente ai lati)
-          // e ha in fondo lo spazio della barra, così l'ultima voce non resta mai tagliata a metà.
-          Padding(
-          padding: EdgeInsets.zero,
-          child: SafeArea(
-          bottom: false,
-          child: Column(children: [
+          const Positioned.fill(child: IgnorePointer(child: DecoratedBox(
+            decoration: BoxDecoration(gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xDC090A21), Color(0x62090A21), Color(0x49090A21), Color(0xCE090A21)],
+              stops: [0, .16, .55, 1],
+            )),
+          ))),
+          // Con extendBody la SafeArea include la misura effettiva della
+          // targa, anche quando compare il quinto pulsante. Solo il cielo
+          // e le particelle continuano dietro la barra.
+          SafeArea(child: Column(children: [
             // intestazione: logo, monete e livello, menu
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
               child: Container(
-                padding: const EdgeInsets.only(bottom: 8),
-                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x45D5AF6A)))),
+                padding: const EdgeInsets.only(bottom: 10),
+                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x38D5AF6A)))),
                 child: Row(children: [
-                  const MarchioAffinity(altezza: 43),
-                  const SizedBox(width: 10),
-                  const Expanded(child: Align(alignment: Alignment.centerLeft,
-                    child: MarchioAffinity(altezza: 29, scritta: true))),
+                  const ExcludeSemantics(child: MarchioAffinity(altezza: 38)),
+                  const SizedBox(width: 7),
+                  const Expanded(flex: 6, child: Align(alignment: Alignment.centerLeft,
+                    child: MarchioAffinity(altezza: 27, scritta: true))),
                   const SizedBox(width: 8),
                   // Expanded + Align a destra: prima (Flexible) restava uno spazio vuoto e il pulsante menu non arrivava al bordo destro
-                  Expanded(child: Align(alignment: Alignment.centerRight, child: monete)),
-                  const SizedBox(width: 10),
+                  Expanded(flex: 5, child: Align(alignment: Alignment.centerRight, child: monete)),
+                  Container(height: 27, width: 1, margin: const EdgeInsets.only(left: 14, right: 6),
+                    color: const Color(0x48F5D29E)),
                   menu,
                 ]),
               ),
             ),
-            Expanded(
-              child: ListView(
-                controller: _elenco,
-                physics: _percorsoInScena == null ? null : const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(16, 12, 16, 18 + BarraInferiore.altezza(context, cinque: aethraDisponibile || g.account.admin)),
-                children: [
-                  ...prima,
-                  // un po' d'aria tra i riquadri e il tasto Storie, che stava attaccato
-                  if (prima.isNotEmpty) const SizedBox(height: 6),
-                  eroe,
-                  ...dopo,
-                ],
-              ),
-            ),
-
-          ]),
-        )),
+            Expanded(child: LayoutBuilder(builder: (context, spazio) {
+              final gioco = eroe();
+              if (spazio.maxHeight < 300 && spazio.maxWidth > 440) {
+                return Row(children: [
+                  Expanded(flex: 3, child: gioco),
+                  Expanded(flex: 2, child: Center(child: cielo)),
+                ]);
+              }
+              return Column(children: [
+                Expanded(child: gioco),
+                Padding(padding: EdgeInsets.symmetric(horizontal: 18,
+                  vertical: (spazio.maxHeight * .038).clamp(5.0, 26.0)), child: cielo),
+              ]);
+            })),
+          ])),
         ]),
       ),
     );
   }
 
-  /// Home larga sul sito da PC: barra in alto con tutte le voci (niente barra da telefono), a sinistra il
-  /// palco con l'orbe e le modalità sulla scena dipinta, a destra le cose di oggi.
-  Widget _corpoPc({required Widget monete, required Widget menu, required List<Widget> prima,
-      required Widget eroe, required List<Widget> dopo, required TemaFesta? festa}) {
+  Widget _corpoPc({required Widget monete, required Widget menu,
+      required Widget eroe, required Widget cielo, required TemaFesta? festa}) {
     final voci = ValueListenableBuilder(valueListenable: serviziSurrexi, builder: (context, _, __) {
       final surrexi = aethraDisponibile || g.account.admin;
       return LayoutBuilder(builder: (context, spazio) {
         final elenco = <({Widget icona, String titolo, VoidCallback onTap, bool attiva})>[
           (icona: _IconaVocePc.asset(1), titolo: tr('Home'), onTap: () {}, attiva: true),
-          (icona: _IconaVocePc.asset(2), titolo: tr('Modalità'), onTap: () => _apri(SchermataAltreModalita(gioco: g)), attiva: false),
+          (icona: _IconaVocePc.asset(2), titolo: tr('Modalità'), onTap: () => _apri(SchermataAltreModalita(gioco: g, onSoloIniziale: _soloIniziale)), attiva: false),
           (icona: _IconaVocePc.asset(3), titolo: tr('Shop'), onTap: _negozio, attiva: false),
           (icona: _IconaVocePc.asset(4), titolo: tr('Club'), onTap: () => _apri(SchermataClub(gioco: g)), attiva: false),
           (icona: const _IconaVocePc(Icons.leaderboard_outlined), titolo: tr('Classifica'), onTap: () => _voceMenu('classifica'), attiva: false),
@@ -1072,7 +1161,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       });
     });
     return SafeArea(child: Center(child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 1480),
+      constraints: const BoxConstraints(maxWidth: 1390),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(28, 12, 28, 0),
         child: Column(children: [
@@ -1092,43 +1181,20 @@ class _SchermataHomeState extends State<SchermataHome> {
             ]),
           ),
           const SizedBox(height: 16),
-          Expanded(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // palco: la scena dipinta resta nitida perché il riquadro è verticale come l'immagine
-            Expanded(flex: 11, child: Padding(
-              padding: const EdgeInsets.only(bottom: 22),
-              child: DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(30), border: Border.all(color: kBordoOro, width: 1.2)),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(30),
-                  child: Cosmo(scena: 'osservatorio', intensitaNebulosa: .36, accento: festa?.accento ?? kViola,
-                    sfondo: festa?.immagine('scena_osservatorio'), luce: festa?.luce,
-                    child: LayoutBuilder(builder: (context, palco) => SingleChildScrollView(
-                      controller: _elenco,
-                      physics: _percorsoInScena == null ? null : const NeverScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: math.max(0, palco.maxHeight - 28)),
-                        child: Center(child: eroe),
-                      ),
-                    ))),
-                ),
+          Expanded(child: Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: ClipRRect(borderRadius: BorderRadius.circular(30),
+              child: Cosmo(scena: 'osservatorio', sfondoAnimato: festa?.effetto.isNotEmpty != true,
+                intensitaNebulosa: .10, accento: festa?.accento ?? kViola,
+                sfondo: festa?.immagine('scena_osservatorio'), luce: festa?.luce,
+                child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 680),
+                  child: Column(children: [
+                    Expanded(child: eroe),
+                    Padding(padding: const EdgeInsets.only(bottom: 12), child: cielo),
+                  ]))),
               ),
-            )),
-            const SizedBox(width: 28),
-            Expanded(flex: 9, child: ListView(
-              padding: const EdgeInsets.only(top: 4, bottom: 28),
-              children: [
-                Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(children: [
-                  const Icon(Icons.wb_twilight_rounded, color: kOroChiaro, size: 22),
-                  const SizedBox(width: 10),
-                  Text(tr('Oggi'), style: serif(26, color: kOroTitolo)),
-                ])),
-                ...prima,
-                ...dopo,
-              ],
-            )),
-          ])),
+            ),
+          )),
         ]),
       ),
     )));
@@ -1178,17 +1244,13 @@ class _Menu extends StatelessWidget {
       ],
       child: Stack(clipBehavior: Clip.none, children: [
         Container(
-          width: 52,
-          height: 48,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: const Color(0xFF3A2E6E),
-            border: Border.all(color: const Color(0xFF6E5DB0)),
-          ),
-          child: const Icon(Icons.menu, color: kOro),
+          width: 46,
+          height: 46,
+          alignment: Alignment.center,
+          child: const Icon(Icons.menu_rounded, size: 26, color: kOroChiaro),
         ),
         if (novita) const Positioned(top: 0, left: 0, child: Badge(backgroundColor: kOro)),
-        if (posta > 0) Positioned(top: -5, right: -5,
+        if (posta > 0) Positioned(top: -3, right: -4,
           child: Semantics(label: "${tr('Posta')} · $posta", excludeSemantics: true, child: _Pallino(posta))),
       ]),
     );
@@ -1210,7 +1272,7 @@ class _Pallino extends StatelessWidget {
 
 /// Hub principale: una sola grande orbe online, con accessi rapidi alle attività.
 class _Hero extends StatefulWidget {
-  final VoidCallback onClassificata, onClassica, onSolo, onTornei, onParty, onRuota, onStorie;
+  final VoidCallback onClassificata, onClassica, onSolo, onRuota, onStorie;
   final int vittorie, totaleSolo;
   final String? percorso;
   final bool inAttesa;
@@ -1218,18 +1280,16 @@ class _Hero extends StatefulWidget {
   final bool ruotaPronta;
   final ValueChanged<String> concludi;
   final int? enigmiSoloRisolti;
-  final VoidCallback onBloccato;
   final Gioco gioco;
-  const _Hero({required this.gioco,
+  final double diametroMassimo;
+  const _Hero({super.key, required this.gioco, required this.diametroMassimo,
     required this.vittorie, required this.percorso, required this.inAttesa, required this.concludi,
     required this.enigmiSoloRisolti,
     required this.totaleSolo,
-    required this.onBloccato,
     required this.onClassificata,
     required this.onClassica,
     required this.onSolo,
-    required this.onTornei,
-    required this.onParty, required this.onStorie,
+    required this.onStorie,
     required this.onRuota,
     this.ruotaPronta = false,
   });
@@ -1240,7 +1300,6 @@ class _Hero extends StatefulWidget {
 class _HeroState extends State<_Hero> {
   bool _preferisceClassificata = true;
   final _campo = GlobalKey(), _centro = GlobalKey(), _titoloOrbe = GlobalKey();
-  final _sedi = List.generate(3, (_) => GlobalKey());
   @override
   void didUpdateWidget(_Hero old) {
     super.didUpdateWidget(old);
@@ -1258,74 +1317,81 @@ class _HeroState extends State<_Hero> {
       final trasformando = tempo != null;
       final t = tempo ?? 15;
       final classificata = _classificata && evoluta && t >= 11.4;
-      return Stack(key: _campo, children: [
-        Padding(padding: const EdgeInsets.fromLTRB(6, 48, 6, 16), child: Column(children: [
-          LayoutBuilder(builder: (_, bounds) => OrbGioca(key: _centro,
-            dimensione: math.min(bounds.maxWidth * .82, math.min(308, MediaQuery.sizeOf(context).height * .38)),
-            opacitaTitolo: trasformando ? 1 - faseOrbita(t, .35, 1.4) + faseOrbita(t, 13.78, 14.87) : 1,
-            ombraNucleo: trasformando ? faseOrbita(t, 11.42, 12.19) * (1 - faseOrbita(t, 13.64, 14.86)) : 0,
-            chiaveTitolo: _titoloOrbe,
-            rivelazioneTitolo: trasformando && classificata ? fuocoSulTitolo(t) : null,
-            chiaveScritta: _iniziale ? null : classificata ? 'home.orbe.classificata' : 'home.orbe.classica',
-            titolo: _iniziale ? tr('Gioca in Solo').toUpperCase() : classificata ? Scritte.t('home.orbe.classificata', tr('CLASSIFICATA')) : Scritte.t('home.orbe.classica', tr('CLASSICA')),
-            sotto: _iniziale ? tr('ENIGMA {numero} DI {totale}', {'numero': widget.enigmiSoloRisolti! + 1, 'totale': widget.totaleSolo}) : classificata ? '1V1' : Scritte.t('home.orbe.classica.sotto', tr('ONLINE · 1 CONTRO 1')),
-            trama: Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : Aspetto.orbe,
-            secondaTrama: trasformando && Aspetto.orbe == kImgSfondo ? _scena('anfiteatro') : null,
-            targhetta: Aspetto.orbe == kImgSfondo && TemaFesta.attivo != null,
-            allineamentoTrama: allineamentoScena(Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : null),
-            fusione: faseOrbita(t, 6.85, 13.65),
-            carica: faseOrbita(t, 1.4, 5.2) * (1 - faseOrbita(t, 10.9, 14.7)),
-            onTap: trasformando ? completa : _iniziale ? widget.onSolo : classificata ? widget.onClassificata : widget.onClassica)),
-          if (_iniziale) ...[
-            ScrittaStile(Scritte.t('home.prima', tr('La tua prima costellazione')), chiave: 'home.prima', textAlign: TextAlign.center, style: serif(22, color: kOroTitolo)),
-            const SizedBox(height: 4),
-            Text(tr('{enigmiSoloRisolti}/{totaleSolo} risolti · Sblocca la Classica 1v1', {'enigmiSoloRisolti': widget.enigmiSoloRisolti, 'totaleSolo': widget.totaleSolo}),
-              textAlign: TextAlign.center, style: const TextStyle(color: kTesto)),
-            const SizedBox(height: 10),
-          ],
-          IgnorePointer(ignoring: trasformando, child: Opacity(opacity: 1 - .93 * faseOrbita(t, 0, 1.1) * (1 - faseOrbita(t, 13, 14.7)), child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(
-            color: const Color(0xEB110D25), borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: kBordoOro)),
-            child: Wrap(alignment: WrapAlignment.center, children: [
-              _ModalitaHomeChip(testo: _iniziale || widget.vittorie >= 10 ? tr('Classificata') : tr('Classificata · {vittorie}/10', {'vittorie': widget.vittorie}),
-                icona: !_iniziale && widget.vittorie >= 10 ? Icons.emoji_events_rounded : Icons.lock_outline,
-                selezionata: !_iniziale && classificata, onTap: () {
-                  if (_iniziale) return widget.onBloccato();
+      final scena = classificata && !trasformando ? 'anfiteatro'
+          : TemaFesta.attivo == null ? 'atlante' : 'anfiteatro';
+      return LayoutBuilder(builder: (context, spazio) {
+        final basso = spazio.maxHeight < 300;
+        return Stack(key: _campo, children: [
+        Padding(padding: EdgeInsets.fromLTRB(6, basso ? 0 : 48, 6, 0), child: Column(children: [
+          Expanded(child: LayoutBuilder(builder: (_, bounds) {
+            final d = math.min(bounds.maxWidth * (basso ? .47 : .78),
+                math.min(widget.diametroMassimo, bounds.maxHeight / 1.15));
+            return Center(child: _PressioneHome(child: Stack(alignment: Alignment.center, children: [
+              RepaintBoundary(child: OrbGioca(key: _centro,
+                dimensione: d,
+                opacitaTitolo: trasformando ? 1 - faseOrbita(t, .35, 1.4) + faseOrbita(t, 13.78, 14.87) : 1,
+                ombraNucleo: trasformando ? faseOrbita(t, 11.42, 12.19) * (1 - faseOrbita(t, 13.64, 14.86)) : 0,
+                chiaveTitolo: _titoloOrbe,
+                rivelazioneTitolo: trasformando && classificata ? fuocoSulTitolo(t) : null,
+                chiaveScritta: _iniziale ? null : classificata ? 'home.orbe.classificata' : 'home.orbe.classica',
+                titolo: _iniziale ? tr('Gioca in Solo').toUpperCase() : classificata ? Scritte.t('home.orbe.classificata', tr('CLASSIFICATA')) : Scritte.t('home.orbe.classica', tr('CLASSICA')),
+                sotto: _iniziale ? tr('ENIGMA {numero} DI {totale}', {'numero': widget.enigmiSoloRisolti! + 1, 'totale': widget.totaleSolo}) : classificata ? '1V1' : Scritte.t('home.orbe.classica.sotto', tr('ONLINE · 1 CONTRO 1')),
+                trama: Aspetto.orbe == kImgSfondo ? _scena(scena) : Aspetto.orbe,
+                secondaTrama: trasformando && Aspetto.orbe == kImgSfondo ? _scena('anfiteatro') : null,
+                targhetta: true,
+                allineamentoTrama: allineamentoScena(Aspetto.orbe == kImgSfondo ? _scena(scena) : null),
+                fusione: faseOrbita(t, 6.85, 13.65),
+                carica: faseOrbita(t, 1.4, 5.2) * (1 - faseOrbita(t, 10.9, 14.7)),
+                onTap: trasformando ? completa : _iniziale ? widget.onSolo : classificata ? widget.onClassificata : widget.onClassica,
+              )),
+              // I progressi sono statici durante l'animazione dell'orbe.
+              if (!trasformando) Positioned.fill(child: IgnorePointer(
+                child: RepaintBoundary(child: CustomPaint(painter: _Astrolabio(
+                  d, widget.enigmiSoloRisolti ?? widget.vittorie, _iniziale ? widget.totaleSolo : 10))),
+              )),
+            ])));
+          })),
+          SizedBox(height: (spazio.maxHeight * .19).clamp(basso ? 42.0 : 68.0, 88.0),
+            child: _iniziale
+              ? _PrimaCostellazione(risolti: widget.enigmiSoloRisolti!, totale: widget.totaleSolo)
+              : FittedBox(fit: BoxFit.scaleDown, child:
+          IgnorePointer(ignoring: trasformando, child: Opacity(opacity: 1 - faseOrbita(t, 0, .85) * (1 - faseOrbita(t, 13, 14.7)), child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(
+            color: const Color(0xF6100D26), borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: classificata ? kBordoOro : const Color(0x707EAACD))),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              _ModalitaHomeChip(testo: tr('Classica'), icona: Icons.public_rounded,
+                selezionata: !classificata, onTap: () => setState(() => _preferisceClassificata = false)),
+              _ModalitaHomeChip(classificata: true, testo: widget.vittorie >= 10 || !widget.gioco.account.registrato ? tr('Classificata') : tr('Classificata · {vittorie}/10', {'vittorie': widget.vittorie}),
+                icona: widget.vittorie >= 10 ? Icons.emoji_events_rounded : Icons.lock_outline,
+                selezionata: classificata, onTap: () {
                   if (widget.vittorie >= 10) { setState(() => _preferisceClassificata = true); return; }
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Vinci 10 partite in Classica 1v1 per sbloccare la Classificata.'))));
+                  final testo = widget.gioco.account.registrato
+                      ? tr('Vinci 10 partite in Classica 1v1 per sbloccare la Classificata.')
+                      : tr('Accedi e vinci 10 partite in Classica 1v1 per sbloccare la Classificata.');
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(SnackBar(content: Text(testo)));
                 }),
-              _ModalitaHomeChip(testo: tr('Classica'), icona: _iniziale ? Icons.lock_outline : Icons.public_rounded,
-                selezionata: !_iniziale && !classificata, onTap: _iniziale ? widget.onBloccato
-                  : () => setState(() => _preferisceClassificata = false)),
-            ])))),
-          const SizedBox(height: 16),
-          EvidenzaSettimana(gioco: widget.gioco, builder: (scelta) => Row(children: [
-            Expanded(child: _OrbeAccessoHome(sede: _sedi[0], gruppo: 0, tempo: tempo, evoluta: evoluta, chiave: 'home.competizioni', titolo: Scritte.t('home.competizioni', tr('Competizioni')), sotto: Scritte.t('home.competizioni.sotto', tr('Tornei e leghe')),
-              icona: Icons.emoji_events_rounded, colore: kOroChiaro, bloccata: _iniziale,
-              onTap: _iniziale ? widget.onBloccato : widget.onTornei)),
-            Expanded(child: evidenziaCarta(scelta, 'solo', _OrbeAccessoHome(sede: _sedi[1], gruppo: 1, tempo: tempo, evoluta: evoluta, chiave: 'home.solo', titolo: Scritte.t('home.solo', tr('Solo Mode')), sotto: Scritte.t('home.solo.sotto', _iniziale ? tr('Percorso iniziale') : tr('Catalogo')),
-              icona: Icons.person_rounded, colore: kViola, onTap: widget.onSolo))),
-            Expanded(child: evidenziaCarta(_iniziale ? null : scelta, 'party', _OrbeAccessoHome(sede: _sedi[2], gruppo: 2, tempo: tempo, evoluta: evoluta, chiave: 'home.party', titolo: Scritte.t('home.party', tr('Party Mode')), sotto: Scritte.t('home.party.sotto', tr('Con gli amici')),
-              icona: Icons.groups_rounded, colore: const Color(0xFFFF9ACD), bloccata: _iniziale,
-              onTap: _iniziale ? widget.onBloccato : widget.onParty))),
-          ])),
+            ])))))),
         ])),
+        // Solo pittura: i satelliti non occupano spazio e non intercettano il tocco.
         if (trasformando) Positioned.fill(child: IgnorePointer(child: RepaintBoundary(child: CustomPaint(
-          painter: OrbiteClassificate(t, _campo, _centro, _sedi, _titoloOrbe))))),
-        Positioned(top: 4, left: 4, child: OutlinedButton.icon(
+          painter: OrbiteClassificate(t, _campo, _centro, _titoloOrbe))))),
+        if (!trasformando)
+          Positioned(top: 4, left: 12, child: SizedBox(width: spazio.maxWidth * .42, height: 48, child: FittedBox(alignment: Alignment.centerLeft, fit: BoxFit.scaleDown, child: OutlinedButton.icon(
           style: OutlinedButton.styleFrom(backgroundColor: const Color(0xE321183C),
             foregroundColor: kOroChiaro, side: const BorderSide(color: kBordoOro),
             minimumSize: const Size(88, 44)),
           icon: const Icon(Icons.auto_stories_rounded, size: 20), label: Text(Scritte.t('home.storie', tr('Storie')), style: serif(19)),
-          onPressed: widget.onStorie)),
+          onPressed: widget.onStorie)))),
         if (widget.ruotaPronta && !trasformando)
           Positioned(top: 4, right: 8, child: _PulsanteRuotaHome(onTap: widget.onRuota)),
       ]);
+      });
     });
 }
 
-/// Ruota piccola sulla Home: entra girando quando il giro gratis è pronto, con un bagliore dorato
-/// leggero e un pallino; dopo il giro sparisce (resta sempre nel menu).
+/// Piccolo movimento iniziale quando il giro gratis è pronto.
 class _PulsanteRuotaHome extends StatelessWidget {
   final VoidCallback onTap;
   const _PulsanteRuotaHome({required this.onTap});
@@ -1340,109 +1406,98 @@ class _PulsanteRuotaHome extends StatelessWidget {
           if (MediaQuery.disableAnimationsOf(context) || qualita == QualitaVfx.eco) {
             return child!;
           }
-          // Solo l’ingresso. Nessun ciclo di ridisegno dopo il primo secondo.
           return TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 900),
-            curve: Curves.easeOutBack,
-            builder: (_, v, ruota) => Opacity(opacity: v.clamp(0, 1).toDouble(),
-              child: Transform.rotate(angle: (1 - v) * -math.pi,
-                child: Transform.scale(scale: .4 + .6 * v, child: ruota))),
+            tween: Tween(begin: -.18, end: 0),
+            duration: const Duration(milliseconds: 1050),
+            curve: Curves.easeOutCubic,
+            builder: (_, angolo, ruota) => Transform.rotate(angle: angolo, child: ruota),
             child: child,
           );
         },
-        child: Stack(clipBehavior: Clip.none, children: [
-          RepaintBoundary(child: DecoratedBox(
-            decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
-              BoxShadow(color: kOro.withValues(alpha: .28), blurRadius: 12, spreadRadius: 1),
-            ]),
+        child: _PressioneHome(child: RepaintBoundary(child: Stack(clipBehavior: Clip.none, children: [
+          Material(type: MaterialType.transparency, child: Ink.image(
+            image: const AssetImage('assets/grafica/arte/ruota_astrale.webp'), fit: BoxFit.contain, width: lato, height: lato,
             child: InkWell(customBorder: const CircleBorder(), onTap: onTap,
-              child: Image.asset('assets/grafica/arte/ruota_astrale.webp', width: lato, height: lato)))),
-          Positioned(top: 1, right: 1, child: IgnorePointer(child: Container(width: 13, height: 13,
+              highlightColor: const Color(0x25FFE7A8), splashFactory: NoSplash.splashFactory))),
+          Positioned(top: 1, right: 1, child: IgnorePointer(child: Container(width: 11, height: 11,
             decoration: BoxDecoration(color: kOroChiaro, shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF2A1F52), width: 2),
-              boxShadow: const [BoxShadow(color: Color(0x99FFE7A8), blurRadius: 6)])))),
-        ]),
+              border: Border.all(color: const Color(0xFF2A1F52), width: 2))))),
+        ]))),
       ));
   }
 }
 
-class _OrbeAccessoHome extends StatelessWidget {
-  final String titolo, sotto;
-  final IconData icona;
-  final Color colore;
+class _CieloOggi extends StatelessWidget {
   final VoidCallback onTap;
-  final bool bloccata, evoluta;
-  final Key sede;
-  final int gruppo;
-  final double? tempo;
-  const _OrbeAccessoHome({required this.sede, required this.gruppo, required this.tempo, required this.titolo, required this.sotto, required this.icona, required this.colore,
-    required this.onTap, this.evoluta = false, this.bloccata = false, this.chiave});
-  final String? chiave;
-  @override
-  Widget build(BuildContext context) {
-    final (scena, segno, posto) = switch (icona) {
-      Icons.groups_rounded => ('lanterne', Emblema.festa, 'party'),
-      Icons.emoji_events_rounded => ('anfiteatro', Emblema.arena, 'competizioni'),
-      _ => ('atlante', Emblema.atlante, 'solo'),
-    };
-    return Semantics(button: true, child: InkWell(onTap: tempo == null ? onTap : null,
-      borderRadius: BorderRadius.circular(20),
-      child: Column(children: [
-        SizedBox(key: sede, height: 76, width: double.infinity,
-          child: OrbeInFormazione(tempo: tempo, gruppo: gruppo, evoluta: evoluta,
-            scena: scena, segno: segno, colore: colore, medaglione: TemaFesta.medaglione(posto))),
-        const SizedBox(height: 7),
-        // la Home non scorre: col testo grande le scritte sotto gli orbi crescono al massimo del 15%
-        // e vanno a capo solo tra le parole («Tournamen-ts» su iPhone SE, prova di dicembre 2026)
-        MediaQuery.withClampedTextScaling(maxScaleFactor: 1.15, child: Column(children: [
-          // un filo di spazio tra le tre scritte: «Wettbewerbe» e «Solo-Modus» non si toccano
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(titolo, chiave: chiave, style: serif(17, spacing: 0)))),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: ParoleIntere(bloccata ? Scritte.t('home.bloccata', tr('Dopo il Solo')) : sotto, righe: 2,
-              stile: TextStyle(fontSize: 12, height: 1.15, color: bloccata ? kOroChiaro : kTesto))),
-        ])),
-      ])));
-  }
-}
+  final String? dettaglio;
+  const _CieloOggi({required this.onTap, this.dettaglio});
 
-class _PolvereCosmicaHome extends CustomPainter {
   @override
-  void paint(Canvas canvas, Size size) {
-    for (var i = 0; i < 68; i++) {
-      final x = ((i * 97 + 31) % 997) / 997 * size.width;
-      final y = ((i * 193 + 17) % 991) / 991 * size.height;
-      final radius = i % 11 == 0 ? 1.5 : .65;
-      final color = i % 5 == 0 ? const Color(0xFFFFD894) : const Color(0xFFB9DFFF);
-      canvas.drawCircle(Offset(x, y), radius, Paint()..color = color.withValues(alpha: i % 3 == 0 ? .8 : .38));
-    }
-  }
-  @override
-  bool shouldRepaint(_PolvereCosmicaHome old) => false;
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: Material(
+      key: const ValueKey('home-oggi'),
+      clipBehavior: Clip.antiAlias,
+      color: const Color(0xFF191735),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: Color(0xBBE5C28A))),
+      child: InkWell(onTap: onTap, child: SizedBox(
+        height: (MediaQuery.sizeOf(context).height * .084).clamp(52.0, 76.0),
+        child: Stack(fit: StackFit.expand, children: [
+          Ink.image(image: AssetImage(kImgArte('orizzonte')), fit: BoxFit.cover),
+          IgnorePointer(child: DecoratedBox(decoration: const BoxDecoration(
+            gradient: LinearGradient(colors: [Color(0x8811112A), Color(0xE8171330), Color(0xAD171330)])),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(children: [
+                const Icon(Icons.auto_awesome, color: kOroChiaro, size: 25),
+                const SizedBox(width: 12),
+                Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  ScrittaStile(Scritte.t('home.cielo', tr('Dal cielo di oggi')), chiave: 'home.cielo', style: serif(21, color: kOroTitolo)),
+                  if (dettaglio != null) Text(dettaglio!, style: const TextStyle(color: kTesto)),
+                ]))),
+                const Icon(Icons.chevron_right, color: kOroChiaro),
+              ]),
+            ),
+          )),
+        ]),
+      )),
+    ),
+  );
 }
 
 class _ModalitaHomeChip extends StatelessWidget {
   final String testo;
   final IconData icona;
-  final bool selezionata;
+  final bool selezionata, classificata;
   final VoidCallback onTap;
-  const _ModalitaHomeChip({required this.testo, required this.icona, required this.selezionata, required this.onTap});
+  const _ModalitaHomeChip({this.classificata = false, required this.testo, required this.icona, required this.selezionata, required this.onTap});
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true, selected: selezionata, label: testo,
+        button: true, selected: selezionata, label: testo, excludeSemantics: true, onTap: onTap,
         child: Material(
-          color: selezionata ? const Color(0xFFE9C88D) : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(20), onTap: onTap,
+          color: Colors.transparent,
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              gradient: selezionata ? LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                colors: classificata
+                    ? const [Color(0xFFFFE7AB), Color(0xFFE5AD68)]
+                    : const [Color(0xFFCAF4FF), Color(0xFF83C5EF)]) : null,
+            ),
+            child: InkWell(
+            borderRadius: BorderRadius.circular(16), onTap: onTap,
+            splashFactory: NoSplash.splashFactory,
+            highlightColor: selezionata ? const Color(0x30201832) : const Color(0x2BF7D6A9),
             // almeno 44 punti di altezza, la misura minima di un tasto consigliata da Apple
             child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icona, size: 15, color: selezionata ? const Color(0xFF28183C) : kCiano),
-              const SizedBox(width: 5),
-              Flexible(child: Text(testo, textAlign: TextAlign.center, style: TextStyle(color: selezionata ? const Color(0xFF28183C) : kTesto, fontSize: 12, fontWeight: FontWeight.w800))),
+              Icon(icona, size: 17, color: selezionata ? const Color(0xFF181C30) : classificata ? kOroChiaro : kCiano),
+              const SizedBox(width: 6),
+              Flexible(child: Text(testo, textAlign: TextAlign.center, style: TextStyle(
+                color: selezionata ? const Color(0xFF181C30) : kTesto,
+                fontSize: 13, fontWeight: selezionata ? FontWeight.w800 : FontWeight.w600))),
             ]))),
-          ),
+          )),
         ),
       );
 }
@@ -1657,37 +1712,6 @@ class _SezioneState extends State<_Sezione> with TickerProviderStateMixin {
       ),
     );
   }
-}
-
-/// Pulsante piccolo dei giri del giorno (Per te, Ruota, Rivincita/Amici): acceso quando c'è qualcosa da fare.
-class _Rapido extends StatelessWidget {
-  final IconData icona;
-  final String titolo;
-  final bool acceso;
-  final VoidCallback onTap;
-  const _Rapido({required this.icona, required this.titolo, required this.acceso, required this.onTap});
-  @override
-  Widget build(BuildContext context) => Material(
-        color: acceso ? const Color(0xFF254572) : const Color(0xFF35275F),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: acceso ? kCiano : kViola.withValues(alpha: .7))),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: SizedBox(
-            height: 48,
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(icona, color: acceso ? kCiano : kSmorto, size: 20),
-              const SizedBox(width: 6),
-              Flexible(
-                  child: Text(titolo,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: acceso ? kTesto : kSmorto, fontWeight: FontWeight.w600, fontSize: 14))),
-              if (acceso) ...[const SizedBox(width: 4), Container(width: 7, height: 7, decoration: const BoxDecoration(color: kCiano, shape: BoxShape.circle))],
-            ]),
-          ),
-        ),
-      );
 }
 
 /// Icona di una voce del menu in alto su PC: le stesse icone dorate della barra del telefono.

@@ -55,6 +55,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (context) => SchermataPartita(unoSolo: true, 
         gioco: g, enigma: e, modo: Modo.classic,
+        etichettaUscita: tr('Archivio Daily'),
         titolo: 'DAILY · ${_data(context, giorno).toUpperCase()}',
         onFine: (p) => finita = p,
       ),
@@ -83,6 +84,8 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
   Widget build(BuildContext context) {
     final giorni = _giorni;
     final pr = g.progressi;
+    final compatto = MediaQuery.sizeOf(context).height < 680 ||
+        MediaQuery.textScalerOf(context).scale(14) > 17;
     // «saltati» solo i giorni dopo il primo Daily giocato: a un giocatore nuovo non si dice che ne ha saltati 30 (QA 7/12)
     final primo = pr.giorniDaily.keys.fold<String?>(null, (a, b) => a == null || b.compareTo(a) < 0 ? b : a);
     final mancanti = giorni == null || primo == null ? 0 : giorni.where((x) => x.$1.compareTo(primo) > 0 && !pr.dailyGiocato(x.$1)).length;
@@ -91,12 +94,12 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
       body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
         TestataScena(arte: 'atlante', child: Row(children: [
           IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
-          Expanded(child: Text(tr('Archivio Daily'), style: serif(23, color: kOroTitolo))),
+          Expanded(child: Semantics(header: true, child: Text(tr('Archivio Daily'), style: serif(23, color: kOroTitolo)))),
         ])),
         Expanded(child: CustomScrollView(slivers: [
         SliverToBoxAdapter(child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
-          child: Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Pannello(opaco: true, raggio: 20, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             ContenutoDelGiorno<String>(
               carica: (lingua, _) => parolaSettimana((via) async {
                 final r = await g.server.get(via, attesa: const Duration(seconds: 6));
@@ -107,7 +110,19 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                 child: Text("${tr('Parola della settimana')} · $parola", style: serif(16, color: kOroChiaro)),
               ),
             ),
-            Text(tr('Serie attuale: {serieDaily} {testo}', {'serieDaily': pr.serieDaily, 'testo': trN(pr.serieDaily, 'giorno', 'giorni')}), style: serif(17, color: kOroChiaro)),
+            Text(tr('Serie attuale: {serieDaily} {testo}', {'serieDaily': pr.serieDaily, 'testo': trN(pr.serieDaily, 'giorno', 'giorni')}), style: serif(compatto ? 17 : 21, color: kOroChiaro)),
+            if (!compatto && giorni != null && giorni.isNotEmpty) Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: ExcludeSemantics(child: Row(children: [
+                for (final (giorno, _) in giorni.reversed)
+                  Expanded(child: Center(child: DecoratedBox(
+                    decoration: BoxDecoration(shape: BoxShape.circle,
+                      color: pr.dailyGiocato(giorno) ? kOroChiaro : const Color(0xFF353D58),
+                      border: Border.all(color: pr.dailyGiocato(giorno) ? kOro : const Color(0xFF858EB0))),
+                    child: const SizedBox.square(dimension: 6),
+                  ))),
+              ])),
+            ),
             const SizedBox(height: 4),
             Text(
               giorni == null
@@ -117,12 +132,12 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                   : mancanti == 0
                       ? tr('Nessun Daily saltato. Puoi giocare anche quelli dei giorni prima: valgono per la serie, ma senza bonus del Daily e senza classifica.')
                       : tr('Hai saltato {mancanti} Daily: recuperali per tenere viva la serie. Valgono per la serie, ma senza bonus del Daily e senza classifica.', {'mancanti': mancanti}),
-              style: const TextStyle(color: kSmorto, fontSize: 12.5),
+              style: const TextStyle(color: kSmorto, fontSize: 14, height: 1.4),
             ),
           ])),
         )),
         if (giorni == null)
-          const SliverToBoxAdapter(child: Center(child: CircularProgressIndicator(color: kOroChiaro)))
+          const SliverToBoxAdapter(child: Center(child: AttesaCeleste(lato: 36, colore: kOroChiaro)))
         else if (giorni.isEmpty)
           SliverToBoxAdapter(child: StatoVuoto(arte: 'carta_diario', frase: tr('Nessun Daily in archivio.'),
             azione: tr('Riprova'), onTap: _carica))
@@ -136,7 +151,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                   final (giorno, e) = giorni[i];
                   final fatto = pr.dailyGiocato(giorno);
                   return Material(
-                    color: const Color(0xCC15122C),
+                    color: fatto ? const Color(0xED14182C) : const Color(0xFF242044),
                     borderRadius: BorderRadius.circular(14),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(14),
@@ -148,14 +163,21 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                           border: Border.all(color: fatto ? const Color(0x667169A3) : kBordoOro),
                         ),
                         child: Row(children: [
-                          Icon(fatto ? Icons.check_circle : Icons.history_rounded,
-                              color: fatto ? const Color(0xFF8EE6B0) : kOroChiaro, size: 24),
+                          ExcludeSemantics(child: Container(
+                              width: 40, height: 44, alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF10162F), borderRadius: BorderRadius.circular(10),
+                                border: Border(top: BorderSide(color: fatto ? const Color(0xFF8EE6B0) : kOro, width: 3))),
+                              child: FittedBox(fit: BoxFit.scaleDown, child: Text(
+                                DateTime.parse(giorno).day.toString().padLeft(2, '0'),
+                                style: serif(21, color: fatto ? const Color(0xFF8EE6B0) : kOroChiaro))),
+                            )),
                           const SizedBox(width: 12),
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(_data(context, giorno, lunga: true), style: TextStyle(color: fatto ? kSmorto : kTesto, fontSize: 15, fontWeight: FontWeight.w700)),
-                            Text(fatto ? tr('Giocato') : tr('Da recuperare'), style: const TextStyle(color: kSmorto, fontSize: 12)),
+                            Text(fatto ? tr('Giocato') : tr('Da recuperare'), style: TextStyle(color: fatto ? const Color(0xFF8EE6B0) : kOroChiaro, fontSize: 13)),
                           ])),
-                          if (!fatto) Tooltip(message: tr('Gioca'),
+                          if (fatto) const Icon(Icons.check_circle, color: Color(0xFF8EE6B0)) else Tooltip(message: tr('Gioca'),
                             child: const Icon(Icons.play_circle_fill_rounded, color: kOroChiaro, size: 26)),
                         ]),
                       ),

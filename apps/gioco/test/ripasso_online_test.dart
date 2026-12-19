@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:affinity/widget/scheletro.dart';
 import 'package:affinity/schermate/online.dart';
 import 'package:affinity/servizi/lingua.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'ripasso_modalita_hub_test.dart' show apriVista;
@@ -41,7 +41,10 @@ void main() {
           (req) async => http.Response('{}', 503));
       if (lingua == 'de') {
         expect(find.text(tr('Ancora nessuno qui: gioca una partita!')), findsOneWidget);
-        await t.tap(find.text(tr('👥 Amici')));
+        expect(find.byIcon(Icons.public_rounded), findsOneWidget);
+        expect(find.text(tr('Tutti')), findsOneWidget);
+        expect(find.byIcon(Icons.people_alt_rounded), findsOneWidget);
+        await t.tap(find.text(tr('Amici')));
         await t.pumpAndSettle();
         expect(find.text(tr('Ancora nessuno qui: gioca una partita!')), findsOneWidget);
       } else {

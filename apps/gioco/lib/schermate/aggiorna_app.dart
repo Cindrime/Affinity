@@ -1,3 +1,4 @@
+import '../widget/scena_destinazione.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -10,8 +11,7 @@ import '../versione.dart';
 
 typedef AvvisoVersione = ({String testo, bool obbligatoria});
 
-Future<AvvisoVersione?> controllaAggiornamento(
-    LetturaPubblica get, String? versione, String lingua) async {
+Future<AvvisoVersione?> controllaAggiornamento(LetturaPubblica get, String? versione, String lingua) async {
   final valida = RegExp(r'^(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2}$');
   if (versione == null || !valida.hasMatch(versione)) return null;
   try {
@@ -32,8 +32,7 @@ Future<AvvisoVersione?> controllaAggiornamento(
     final limite = minima.split('.').map(int.parse).toList();
     for (var i = 0; i < 3; i++) {
       if (attuale[i] != limite[i])
-        return attuale[i] < limite[i] ? (testo: testo.trim(), obbligatoria: j['obbligatoria'] == true)
-            : null;
+        return attuale[i] < limite[i] ? (testo: testo.trim(), obbligatoria: j['obbligatoria'] == true) : null;
     }
     return null;
   } catch (_) {
@@ -42,9 +41,7 @@ Future<AvvisoVersione?> controllaAggiornamento(
 }
 
 Future<AvvisoVersione?> aggiornamentoAvvio() async {
-  if (kIsWeb ||
-      ![TargetPlatform.iOS, TargetPlatform.android]
-          .contains(defaultTargetPlatform)) return null;
+  if (kIsWeb || ![TargetPlatform.iOS, TargetPlatform.android].contains(defaultTargetPlatform)) return null;
   final versione = (await VersioneApp.installata)?.versione;
   return controllaAggiornamento((via) async {
     final r = await serverGioco().get(via, attesa: const Duration(seconds: 2));
@@ -58,11 +55,7 @@ class AggiornaApp extends StatelessWidget {
   final VoidCallback continua;
   final Future<void> Function() apri;
   const AggiornaApp(
-      {super.key,
-      required this.testo,
-      this.obbligatoria = false,
-      required this.continua,
-      this.apri = Recensione.apriNegozio});
+      {super.key, required this.testo, this.obbligatoria = false, required this.continua, this.apri = Recensione.apriNegozio});
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -71,26 +64,36 @@ class AggiornaApp extends StatelessWidget {
             child: Center(
                 child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.system_update_alt, size: 54, color: kOroChiaro),
-            const SizedBox(height: 24),
-            FilledButton(
-                onPressed: () async {
-                  try {
-                    await apri();
-                  } catch (_) {
-                    if (context.mounted)
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: Text(tr(
-                              'Negozio non disponibile. Riprova tra poco.'))));
-                  }
-                },
-                child: Text(testo, textAlign: TextAlign.center)),
-            if (!obbligatoria) ...[
-              const SizedBox(height: 12),
-              TextButton(onPressed: continua, child: Text(tr('Continua'))),
-            ],
-          ]),
+          child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: ScenaDestinazione(
+                  arte: kImgArte('orizzonte'),
+                  altezzaArte: MediaQuery.sizeOf(context).height < 650 ? 78 : 130,
+                  simbolo: const Icon(Icons.system_update_alt, color: kOroChiaro, size: 32),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    FilledButton(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                          backgroundColor: kOroChiaro,
+                          foregroundColor: kInchiostro,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        onPressed: () async {
+                          try {
+                            await apri();
+                          } catch (_) {
+                            if (context.mounted)
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(SnackBar(content: Text(tr('Negozio non disponibile. Riprova tra poco.'))));
+                          }
+                        },
+                        child: Text(testo, textAlign: TextAlign.center)),
+                    if (!obbligatoria) ...[
+                      const SizedBox(height: 12),
+                      TextButton(onPressed: continua, child: Text(tr('Continua'))),
+                    ],
+                  ]))),
         ))),
       );
 }

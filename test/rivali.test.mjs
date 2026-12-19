@@ -179,6 +179,9 @@ test('Classificata mista: risposta verificata, Elo e premio unici, stesso elenco
   assert.ok((await nickRivali(st)).has(righe[1].nick));
   nascosto(righe);
   assert.equal(righe[1].nick,d.avversario.nick);
+  const esito=(await api(a,u,'duello-stato',{codice})).j.duello;
+  assert.equal(esito.io.ratingDopo,righe[0].valore);
+  assert.ok(esito.io.ratingPrima < esito.io.ratingDopo);
   assert.ok(righe[0].valore>righe[1].valore);
   assert.equal((await st.get('eco:'+u.id)).duelliClass,1);
   assert.equal((await st.get('eco:'+u.id)).monete,25);

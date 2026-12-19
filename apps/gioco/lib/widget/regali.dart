@@ -43,17 +43,17 @@ Future<void> mostraRegali(BuildContext context, List<Regalo> regali) {
       child: Pannello(
         raggio: 22,
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           if (!soloMessaggi && GraficaNuova.c(percorsoRicompensa(Bottino.regalo)))
             Image.asset(percorsoRicompensa(Bottino.regalo), width: 84, height: 84)
           else
             Text(soloMessaggi ? '✉️' : '🎁', style: const TextStyle(fontSize: 54)),
           const SizedBox(height: 6),
-          Text(soloMessaggi ? tr('Un messaggio per te') : (regali.length == 1 ? tr('Un regalo per te!') : tr('{regali} regali per te!', {'regali': regali.length})), style: serif(24)),
+          Text(soloMessaggi ? tr('Un messaggio per te') : (regali.length == 1 ? tr('Un regalo per te!') : tr('{regali} regali per te!', {'regali': regali.length})), textAlign: TextAlign.center, style: serif(24)),
           const SizedBox(height: 4),
           Text(tr('da Allusive'), style: TextStyle(color: kSmorto)),
           const SizedBox(height: 16),
-          if (monete > 0) Monete(monete, dimensione: 26),
+          if (monete > 0) FittedBox(fit: BoxFit.scaleDown, child: Monete(monete, dimensione: 26)),
           if (punti > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -74,7 +74,7 @@ Future<void> mostraRegali(BuildContext context, List<Regalo> regali) {
           for (final o in oggetti)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(o, style: const TextStyle(color: kCiano, fontSize: 16, fontWeight: FontWeight.w600)),
+              child: Text(o, textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           for (final m in messaggi)
             Padding(
@@ -84,8 +84,8 @@ Future<void> mostraRegali(BuildContext context, List<Regalo> regali) {
                   style: const TextStyle(color: kTesto, fontSize: 15, fontStyle: FontStyle.italic, height: 1.35)),
             ),
           const SizedBox(height: 18),
-          PulsanteOro(tr('Grazie!'), altezza: 46, dimensione: 16, onTap: () => Navigator.pop(c)),
-        ]),
+          PulsanteOro(tr('Grazie!'), altezza: 48, dimensione: 16, onTap: () => Navigator.pop(c)),
+        ])),
       ),
     ),
   );
@@ -120,6 +120,6 @@ Widget _rigaBottino(Bottino b, String emoji, String testo, TextStyle stile) {
   return Row(mainAxisSize: MainAxisSize.min, children: [
     Image.asset(percorsoRicompensa(b), width: 26, height: 26),
     const SizedBox(width: 6),
-    Text(testo, style: stile),
+    Flexible(child: Text(testo, textAlign: TextAlign.center, style: stile)),
   ]);
 }

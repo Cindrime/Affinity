@@ -1,3 +1,5 @@
+import '../widget/progresso_sociale.dart';
+import '../widget/fondale_insegna.dart';
 import '../widget/pc_largo.dart';
 import '../servizi/account.dart' show frasiProfilo, impostaStato;
 import 'allenamento_temi.dart' show ProgressiAllenamento;
@@ -10,6 +12,8 @@ import '../widget/icona_ricompensa.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
+import '../widget/salone.dart';
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../widget/avatar.dart';
 import '../widget/collezione.dart';
 import '../widget/cosmetici.dart';
@@ -122,7 +126,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
       _alBenvenuto();
       return;
     }
-    final ctl = TextEditingController(text: g.account.nick);
+    var nome = g.account.nick;
     String? errore;
     var occupato = false;
     final ok = await showDialog<bool>(
@@ -134,10 +138,12 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
           scrollable: true,
           title: Text(tr('Il tuo nickname'), style: serif(20)),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            TextField(
-              controller: ctl,
+            TextFormField(
+              initialValue: nome,
+              onChanged: (v) => nome = v,
+              readOnly: occupato,
               textInputAction: TextInputAction.done,
-              onSubmitted: (_) => FocusScope.of(c).unfocus(),
+              onFieldSubmitted: (_) => FocusScope.of(c).unfocus(),
               maxLength: 16,
               autofocus: true,
               autocorrect: false,
@@ -153,16 +159,29 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
             if (errore != null) Text(errore!, style: const TextStyle(color: Color(0xFFFF9B9B), fontSize: 13)),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
+            TextButton(onPressed: occupato ? null : () => Navigator.pop(c), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
             SizedBox(
               width: 110,
               child: PulsanteOro(occupato ? '…' : tr('Salva'), altezza: 42, dimensione: 15, onTap: occupato
                   ? null
                   : () async {
-                      aggiorna(() => occupato = true);
-                      final e = await g.account.cambiaNick(ctl.text);
+                      if (occupato) return;
+                      aggiorna(() {
+                        occupato = true;
+                        errore = null;
+                      });
+                      String? e;
+                      try {
+                        e = await g.account.cambiaNick(nome);
+                      } catch (_) {
+                        e = tr('Errore del server.');
+                      }
+                      if (!c.mounted || ModalRoute.of(c)?.isCurrent != true) {
+                        if (mounted && e == null) setState(() {});
+                        return;
+                      }
                       if (e == null) {
-                        if (c.mounted) Navigator.pop(c, true);
+                        Navigator.pop(c, true);
                       } else {
                         aggiorna(() {
                           occupato = false;
@@ -175,7 +194,6 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
         ),
       ),
     );
-    ctl.dispose();
     if (ok == true && mounted) setState(() {});
   }
 
@@ -195,7 +213,9 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
 
   @override
   Widget build(BuildContext context) {
+    final fermo = movimentoRidotto(context);
     final trovate = pr.risolti.length;
+    final sfondo = _sfondoStudio?.immagine ?? _sfondoProfilo.immagine;
     final statistiche = [
       [tr('Parole trovate'), '$trovate', Icons.auto_awesome],
       [tr('Partite giocate'), '${pr.partite}', Icons.sports_esports_outlined],
@@ -215,23 +235,25 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
                 ScenaDestinazione(
-                  arte: _sfondoStudio?.immagine ?? _sfondoProfilo.immagine, accento: kViola, altezzaArte: 126,
-                  arteViva: _sfondoStudio?.video == null || MediaQuery.disableAnimationsOf(context)
-                      ? null
-                      : SfondoAnimato(
-                          impronta: _sfondoStudio!.video,
-                          immagine: Image.asset(_sfondoStudio!.immagine, fit: BoxFit.cover, alignment: const Alignment(0, -.2))),
+                  arte: sfondo, accento: kViola, altezzaArte: 116,
+                  arteViva: FondaleInsegna(arte: sfondo, tinta: kViola,
+                    animazione: _sfondoStudio?.video == null || fermo
+                        ? null
+                        : SfondoAnimato(
+                            impronta: _sfondoStudio!.video,
+                            immagine: Image.asset(sfondo, fit: BoxFit.cover, alignment: const Alignment(0, -.2))),
+                  ),
                   simbolo: AuraCosmetica(
-                        aura: MediaQuery.disableAnimationsOf(context) ? null : sceltaCosmetica(pr, 'aure'),
+                        aura: fermo ? null : sceltaCosmetica(pr, 'aure'),
                         dimensione: 84,
                         child: Stack(clipBehavior: Clip.none, children: [
-                          AvatarCornice(cornice: pr.cornice, ritratto: pr.ritratto, dimensione: 84, vivo: !MediaQuery.disableAnimationsOf(context)),
+                          AvatarCornice(cornice: pr.cornice, ritratto: pr.ritratto, dimensione: 84, vivo: !fermo),
                           // cornice con stemma (negozio del club)
                           if (clubSalvato(g) case final cl? when (cl['acquisti'] as List? ?? const []).contains('cornice_stemma'))
                             Positioned(
                                 right: -6,
                                 bottom: -6,
-                                child: Stemma(dati: cl['stemma'] as Map?, dimensione: 34, animato: !MediaQuery.disableAnimationsOf(context) && (cl['acquisti'] as List).contains('stemma_animato'))),
+                                child: Stemma(dati: cl['stemma'] as Map?, dimensione: 34, animato: !fermo && (cl['acquisti'] as List).contains('stemma_animato'))),
                         ]),
                       ),
                   child: Column(children: [
@@ -250,7 +272,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                                   Row(children: [
                                     Flexible(
                                         child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
-                                            overflow: TextOverflow.ellipsis, style: serif(24, spacing: .02))),
+                                            maxLines: 2, overflow: TextOverflow.ellipsis, style: serif(23, spacing: .02))),
                                     const SizedBox(width: 6),
                                     Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 16, color: kSmorto),
                                   ]),
@@ -294,87 +316,41 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       ),
                     ]),
                     const SizedBox(height: 14),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(99),
-                      child: LinearProgressIndicator(
-                        value: pr.progressoLivello,
-                        minHeight: 9,
-                        color: kCiano,
-                        backgroundColor: const Color(0x22FFFFFF),
-                      ),
-                    ),
+                    SizedBox(width: double.infinity, child: ProgressoSociale(
+                      valore: pr.livello >= 99 ? 1.0 : pr.progressoLivello,
+                      etichetta: '${Lingua.numero(pr.punti)} XP',
+                      altezza: 5,
+                      colore: pr.livello >= 99 ? kOro : kCiano,
+                      fondo: const Color(0x28FFFFFF),
+                    )),
                     const SizedBox(height: 6),
-                    Wrap(alignment: WrapAlignment.spaceBetween, spacing: 16, runSpacing: 4, children: [
-                      Text('${Lingua.numero(pr.punti)} XP', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-                      Text(tr('{puntiAlProssimo} XP al livello {livello}', {'puntiAlProssimo': pr.puntiAlProssimo, 'livello': pr.livello + 1}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-                    ]),
-                    if (_scheda == 1) ...[
-                    const SizedBox(height: 12),
-                    Row(children: [
-                      Expanded(child: _Capsula(figlio: Monete(pr.monete, dimensione: 16), etichetta: tr('monete'))),
-                      const SizedBox(width: 8),
-                      Expanded(child: _Capsula(figlio: Text('${pr.perfetti}', style: serif(18, spacing: 0)), etichetta: tr('perfetti'))),
-                      const SizedBox(width: 8),
-                      Expanded(child: _Capsula(figlio: Row(mainAxisSize: MainAxisSize.min, children: [
-                        // grafica nuova: emblema della serie più lunga raggiunta
-                        if (emblemaSerie(pr.recordSerie) case final e?) ...[Image.asset(e, width: 22, height: 22), const SizedBox(width: 4)],
-                        Text('${pr.recordSerie}', style: serif(18, spacing: 0)),
-                      ]), etichetta: tr('record serie'))),
-                    ]),
-                    const SizedBox(height: 8),
-                    Row(children: [
-                      Expanded(child: _Capsula(
-                          figlio: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const IconaRicompensa(Bottino.gettone, ripiego: Icons.confirmation_number_outlined, colore: kCiano, lato: 18),
-                            const SizedBox(width: 6),
-                            Text('${pr.gettoni}', style: serif(18, spacing: 0)),
-                          ]),
-                          etichetta: tr('gettoni indizio'))),
-                      const SizedBox(width: 8),
-                      Expanded(child: _Capsula(
-                          figlio: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const IconaRicompensa(Bottino.scudo, ripiego: Icons.shield_outlined, colore: Color(0xFFFF9E40), lato: 18),
-                            const SizedBox(width: 6),
-                            Text('${pr.scudi}', style: serif(18, spacing: 0)),
-                          ]),
-                          etichetta: tr('scudi serie'))),
-                      const SizedBox(width: 8),
-                      Expanded(child: _Capsula(
-                          figlio: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const Icon(Icons.insights, color: kOro, size: 18),
-                            const SizedBox(width: 6),
-                            Text('${pr.livelloOnesto}', style: serif(18, spacing: 0)),
-                          ]),
-                          etichetta: tr('abilità enigmi'))),
-                    ]),
-                    ],
+                    SizedBox(width: double.infinity, child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 12, runSpacing: 4, children: [
+                      Text('${Lingua.numero(pr.punti)} XP', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13)),
+                      if (pr.livello < 99) Text(tr('{puntiAlProssimo} XP al livello {livello}', {'puntiAlProssimo': pr.puntiAlProssimo, 'livello': pr.livello + 1}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+                    ])),
                   ]),
                 ),
                 const SizedBox(height: 12),
-                // le tre schede sempre intere anche sugli iPhone stretti (prima «Collezione» usciva tagliata a destra):
-                // ognuna prende un terzo della riga e, se serve, stringe solo la scritta (il tasto resta alto 48)
-                Row(children: [
-                  for (final (i, titolo, icona) in [
-                    (0, tr('Panoramica'), Icons.person_outline),
-                    (1, tr('Statistiche'), Icons.insights_outlined),
-                    (2, tr('Collezione'), Icons.auto_awesome_outlined),
-                  ])
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(right: i < 2 ? 6 : 0),
-                        child: ChoiceChip(
-                          label: FittedBox(fit: BoxFit.scaleDown, child: Text(titolo, style: const TextStyle(fontFamily: 'AffinitySans'))),
-                          avatar: Icon(icona, size: 17, color: _scheda == i ? const Color(0xFF21132A) : kCiano),
-                          selected: _scheda == i,
-                          showCheckmark: false,
-                          selectedColor: kOro,
-                          backgroundColor: const Color(0xFF211B48),
-                          labelStyle: TextStyle(color: _scheda == i ? const Color(0xFF21132A) : kTesto, fontWeight: FontWeight.w700),
-                          onSelected: (_) => setState(() => _scheda = i),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(children: [
+                    for (final (i, titolo, icona) in [
+                      (0, tr('Panoramica'), Icons.person_outline),
+                      (1, tr('Statistiche'), Icons.insights_outlined),
+                      (2, tr('Collezione'), Icons.auto_awesome_outlined),
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: SceltaSalone(
+                          tinta: const Color(0xFFC0A5FF),
+                          testo: titolo,
+                          icona: icona,
+                          attiva: _scheda == i,
+                          onTap: () => setState(() => _scheda = i),
                         ),
                       ),
-                    ),
-                ]),
+                  ]),
+                ),
                 if (_scheda == 0) ...[
                 const SizedBox(height: 10),
                 CartaDestinazione(
@@ -391,29 +367,64 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                     builder: (_) => SchermataRaccolta(gioco: g))),
                 ),
                 const SizedBox(height: 8),
-                ListTile(
-                  tileColor: const Color(0xFF1B1738),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFF3F3578))),
-                  leading: const Icon(Icons.tune, color: kOro),
+                TargaSalone(tinta: const Color(0xFFC0A5FF), child: ListTile(
+                  leading: const IconaAffinity(Icons.tune_rounded, lato: 30),
                   title: Text(tr('Impostazioni e account'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                  trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
+                  trailing: const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataImpostazioni(gioco: g))),
-                ),
+                )),
                 const SizedBox(height: 8),
-                ListTile(
-                  tileColor: const Color(0xFF1B1738),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFF3F3578))),
-                  leading: const Icon(Icons.history, color: kOro),
+                TargaSalone(tinta: const Color(0xFFC0A5FF), child: ListTile(
+                  leading: const IconaAffinity(Icons.history_rounded, lato: 30),
                   title: Text(tr('Storico partite'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                   subtitle: Text(pr.storico.isEmpty ? tr('Ancora nessuna partita') : trN(pr.storico.length, '{n} partita registrata', '{n} partite registrate'), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-                  trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
+                  trailing: const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataStorico(gioco: g))),
-                ),
+                )),
                 ],
                 if (_scheda == 1) ...[
                 _sezione(tr('Statistiche')),
+                const SizedBox(height: 12),
+                Row(children: [
+                  Expanded(child: _Capsula(figlio: Monete(pr.monete, dimensione: 16), etichetta: tr('monete'))),
+                  const SizedBox(width: 8),
+                  Expanded(child: _Capsula(figlio: Text('${pr.perfetti}', style: serif(18, spacing: 0)), etichetta: tr('perfetti'))),
+                  const SizedBox(width: 8),
+                  Expanded(child: _Capsula(figlio: Row(mainAxisSize: MainAxisSize.min, children: [
+                    // grafica nuova: emblema della serie più lunga raggiunta
+                    if (emblemaSerie(pr.recordSerie) case final e?) ...[Image.asset(e, width: 22, height: 22), const SizedBox(width: 4)],
+                    Text('${pr.recordSerie}', style: serif(18, spacing: 0)),
+                  ]), etichetta: tr('record serie'))),
+                ]),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Expanded(child: _Capsula(
+                      figlio: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const IconaRicompensa(Bottino.gettone, ripiego: Icons.confirmation_number_outlined, colore: kCiano, lato: 18),
+                        const SizedBox(width: 6),
+                        Text('${pr.gettoni}', style: serif(18, spacing: 0)),
+                      ]),
+                      etichetta: tr('gettoni indizio'))),
+                  const SizedBox(width: 8),
+                  Expanded(child: _Capsula(
+                      figlio: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const IconaRicompensa(Bottino.scudo, ripiego: Icons.shield_outlined, colore: Color(0xFFFF9E40), lato: 18),
+                        const SizedBox(width: 6),
+                        Text('${pr.scudi}', style: serif(18, spacing: 0)),
+                      ]),
+                      etichetta: tr('scudi serie'))),
+                  const SizedBox(width: 8),
+                  Expanded(child: _Capsula(
+                      figlio: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.insights, color: kOro, size: 18),
+                        const SizedBox(width: 6),
+                        Text('${pr.livelloOnesto}', style: serif(18, spacing: 0)),
+                      ]),
+                      etichetta: tr('abilità enigmi'))),
+                ]),
+                const SizedBox(height: 8),
                 GridView.count(
-                  crossAxisCount: LarghezzaPc.colonne(context, 2, pc: 3),
+                  crossAxisCount: LarghezzaPc.colonne(context, MediaQuery.sizeOf(context).width < 360 || MediaQuery.textScalerOf(context).scale(12) > 16 ? 1 : 2, pc: 3),
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 8,
@@ -428,15 +439,19 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                           borderRadius: BorderRadius.circular(15),
                           gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
                             colors: [Color(0xC9342A64), Color(0xF01B1738), Color(0xF20F102A)]),
-                          border: Border.all(color: const Color(0x88D8B978), width: .9),
-                          boxShadow: const [BoxShadow(color: Color(0x333C9CC8), blurRadius: 12, offset: Offset(0, 4))],
+                          border: Border.all(color: const Color(0x55D8B978), width: .9),
                         ),
                         child: Row(children: [
-                          Icon(s[2] as IconData, color: kCiano, size: 22, shadows: const [Shadow(color: Color(0xAA70E8FF), blurRadius: 10)]),
+                          IconaAffinity(s[2] as IconData, colore: switch (s[2]) {
+                            Icons.emoji_events_outlined || Icons.local_fire_department_outlined => kOro,
+                            Icons.auto_awesome || Icons.bolt => const Color(0xFFCAB5FF),
+                            _ => kCiano,
+                          }),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(s[1] as String, style: serif(18, color: kOroTitolo, spacing: 0)),
+                              FittedBox(fit: BoxFit.scaleDown, child: Text(s[1] as String, style: serif(18, color: kOroTitolo, spacing: 0)
+                                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
                               ParoleIntere(s[0] as String, righe: 2, allineamento: TextAlign.start, stile: const TextStyle(color: kSmorto, fontSize: 12)),
                             ]),
                           ),
@@ -450,12 +465,12 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 if (_scheda == 2) ...[
                 _sezione(tr('Medaglie')),
                 GridView.count(
-                  crossAxisCount: LarghezzaPc.colonne(context, 3, pc: 6),
+                  crossAxisCount: LarghezzaPc.colonne(context, MediaQuery.sizeOf(context).width < 370 || MediaQuery.textScalerOf(context).scale(12) > 15 ? 2 : 3, pc: 6),
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 8,
                   crossAxisSpacing: 8,
-                  childAspectRatio: .82,
+                  mainAxisExtent: 78 + MediaQuery.textScalerOf(context).scale(64),
                   children: [
                     for (var i = 0; i < _medaglie.length; i++)
                       _Medaglia(
@@ -483,12 +498,12 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 }),
                 _sezione(tr('Bacheca · coppe e traguardi')),
                 GridView.count(
-                  crossAxisCount: LarghezzaPc.colonne(context, 3, pc: 6),
+                  crossAxisCount: LarghezzaPc.colonne(context, MediaQuery.sizeOf(context).width < 370 || MediaQuery.textScalerOf(context).scale(12) > 15 ? 2 : 3, pc: 6),
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 8,
                   crossAxisSpacing: 8,
-                  childAspectRatio: .72,
+                  mainAxisExtent: 84 + MediaQuery.textScalerOf(context).scale(72),
                   children: [for (final t in Trofeo.tutti) _CartaTrofeo(t: t, vinto: t.vinto(pr))],
                 ),
                 // coach personali (13/12/2026): i personaggi diventano la scelta del proprio coach
@@ -547,10 +562,18 @@ class _Capsula extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: const Color(0x55110E26),
-          border: Border.all(color: const Color(0xFF3F3578)),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF272345), Color(0xFF12122B)],
+          ),
+          border: Border.all(color: kOro.withValues(alpha: .28)),
         ),
-        child: Column(children: [figlio, ParoleIntere(etichetta, righe: 2, stile: const TextStyle(color: kSmorto, fontSize: 11))]),
+        child: Column(children: [
+          FittedBox(fit: BoxFit.scaleDown, child: figlio),
+          const SizedBox(height: 3),
+          ParoleIntere(etichetta, righe: 2, stile: const TextStyle(color: kSmorto, fontSize: 12)),
+        ]),
       );
 }
 
@@ -561,15 +584,11 @@ class _CartaTrofeo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1B1738),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: vinto ? kBordoOro : const Color(0xFF2E2860)),
-        ),
+        decoration: tecaPremio(vinto, kOro),
         child: Column(children: [
           Expanded(
             child: Opacity(
-              opacity: vinto ? 1 : .3,
+              opacity: vinto ? 1 : .48,
               child: ColorFiltered(
                 colorFilter: vinto
                     ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
@@ -597,15 +616,11 @@ class _Medaglia extends StatelessWidget {
     final presa = trovate >= soglia;
     return Container(
       padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1B1738),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: presa ? kBordoOro : const Color(0xFF2E2860)),
-      ),
+      decoration: tecaPremio(presa, kOro),
       child: Column(children: [
         Expanded(
           child: Opacity(
-            opacity: presa ? 1 : .28,
+            opacity: presa ? 1 : .48,
             child: ColorFiltered(
               colorFilter: presa
                   ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
@@ -614,8 +629,12 @@ class _Medaglia extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 4),
-        Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: presa ? kTesto : kSmorto, fontSize: 11.5)),
+        SizedBox(height: 4, child: Center(child: FractionallySizedBox(widthFactor: .72,
+          child: ExcludeSemantics(child: LinearProgressIndicator(
+            minHeight: 2, borderRadius: BorderRadius.circular(2),
+            value: presa ? 1 : trovate / soglia, color: presa ? kOro : kViola,
+            backgroundColor: const Color(0xFF393657)))))),
+        Text(nome, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(color: presa ? kTesto : kSmorto, fontSize: 11.5)),
         Text(presa ? tr('ottenuta') : '$trovate/$soglia', style: TextStyle(color: presa ? kOro : const Color(0xFFA39DC6), fontSize: 11)),
       ]),
     );
@@ -630,11 +649,7 @@ class _CartaPersonaggio extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 96,
         padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1B1738),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: sbloccato ? kBordoOro : const Color(0xFF2E2860)),
-        ),
+        decoration: tecaPremio(sbloccato, kOro),
         child: Column(children: [
           Expanded(
             child: Stack(alignment: Alignment.center, children: [
@@ -908,7 +923,10 @@ class _Pillola extends StatelessWidget {
   final VoidCallback onTap;
   const _Pillola({required this.testo, required this.colore, required this.scelto, required this.bloccato, required this.onTap});
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => Semantics(
+      button: true,
+      selected: scelto,
+      child: GestureDetector(
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
@@ -920,8 +938,9 @@ class _Pillola extends StatelessWidget {
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (bloccato) const Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.lock_outline, size: 13, color: kSmorto)),
-            Text(testo, style: TextStyle(color: bloccato ? kSmorto : kTesto, fontSize: 12.5)),
+            Flexible(child: Text(testo, style: TextStyle(color: bloccato ? kSmorto : kTesto, fontSize: 12.5))),
           ]),
         ),
-      );
+      ),
+    );
 }

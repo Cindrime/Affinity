@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../servizi/ritmo.dart';
+import '../servizi/qualita_vfx.dart';
 import '../servizi/dati.dart';
 import '../servizi/premi.dart';
 import 'effetto_vittoria.dart';
@@ -15,7 +16,8 @@ Cosmetico? sceltaCosmetica(Progressi p, String categoria) {
   return null;
 }
 
-bool _fermo(BuildContext c) => MediaQuery.maybeDisableAnimationsOf(c) ?? false;
+bool _fermo(BuildContext c) => (MediaQuery.maybeDisableAnimationsOf(c) ?? false) ||
+    (MediaQuery.maybeAccessibleNavigationOf(c) ?? false) || !TickerMode.of(c);
 
 /// Aura (Studio 6): un alone animato attorno all'avatar. Motivo 0 anello che respira, 1 doppio anello,
 /// 2 lucciole in orbita, 3 cometa che gira, 4 onde che si allargano.
@@ -32,22 +34,6 @@ class _AuraCosmeticaState extends State<AuraCosmetica> {
   late final CicloRitmo _a = CicloRitmo(4);
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (widget.aura != null && !_fermo(context)) {
-      _a.duration = Duration(milliseconds: (4000 / widget.aura!.velocita).round());
-      if (!_a.isAnimating) _a.repeat();
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant AuraCosmetica o) {
-    super.didUpdateWidget(o);
-    if (widget.aura != null && !_a.isAnimating && !_fermo(context)) _a.repeat();
-    if (widget.aura == null) _a.stop();
-  }
-
-  @override
   void dispose() {
     _a.dispose();
     super.dispose();
@@ -58,14 +44,16 @@ class _AuraCosmeticaState extends State<AuraCosmetica> {
     final a = widget.aura;
     if (a == null) return widget.child;
     final d = widget.dimensione * 1.5;
+    _a.duration = Duration(milliseconds: (4000 / a.velocita).round());
+    final movimento = _fermo(context) ? kAlwaysDismissedAnimation : _a;
     return SizedBox(
       width: d,
       height: d,
       child: Stack(alignment: Alignment.center, children: [
         IgnorePointer(
           child: AnimatedBuilder(
-            animation: TickerMode.of(context) ? _a : kAlwaysDismissedAnimation,
-            builder: (_, __) => CustomPaint(size: Size(d, d), painter: _PittoreAura(a, _a.value, widget.dimensione / 2)),
+            animation: movimento,
+            builder: (_, __) => CustomPaint(size: Size(d, d), painter: _PittoreAura(a, movimento.value, widget.dimensione / 2)),
           ),
         ),
         widget.child,
@@ -164,8 +152,23 @@ class _ScieDitoState extends State<ScieDito> with SingleTickerProviderStateMixin
   final _punti = <(Offset, int)>[];
   late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(seconds: 1));
 
+  @override
+  void initState() {
+    super.initState();
+    GraficaVfx.qualita.addListener(_aggiornaQualita);
+  }
+
+  void _aggiornaQualita() {
+    if (GraficaVfx.qualita.value == QualitaVfx.eco && _punti.isNotEmpty) setState(_arresta);
+  }
+
+  void _arresta() {
+    _punti.clear();
+    if (_a.isAnimating) _a.stop();
+  }
+
   void _aggiungi(Offset p) {
-    if (widget.scia == null || _fermo(context)) return;
+    if (widget.scia == null || _fermo(context) || GraficaVfx.qualita.value == QualitaVfx.eco) return;
     _punti.add((p, DateTime.now().millisecondsSinceEpoch));
     if (_punti.length > 60) _punti.removeAt(0);
     if (!_a.isAnimating) _a.repeat();
@@ -173,13 +176,17 @@ class _ScieDitoState extends State<ScieDito> with SingleTickerProviderStateMixin
 
   @override
   void dispose() {
+    GraficaVfx.qualita.removeListener(_aggiornaQualita);
     _a.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.scia == null) return widget.child;
+    if (widget.scia == null || _fermo(context)) {
+      _arresta();
+      return widget.child;
+    }
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (e) => _aggiungi(e.localPosition),
@@ -195,7 +202,11 @@ class _ScieDitoState extends State<ScieDito> with SingleTickerProviderStateMixin
                 final ora = DateTime.now().millisecondsSinceEpoch;
                 final vita = (650 / widget.scia!.velocita).round();
                 _punti.removeWhere((x) => ora - x.$2 > vita);
-                if (_punti.isEmpty && _a.isAnimating) WidgetsBinding.instance.addPostFrameCallback((_) => _a.stop());
+                if (_punti.isEmpty && _a.isAnimating) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted && _punti.isEmpty) _a.stop();
+                  });
+                }
                 return CustomPaint(painter: _PittoreScia(List.of(_punti), ora, vita, widget.scia!));
               },
             ),
@@ -249,13 +260,7 @@ class TitoloVittoria extends StatefulWidget {
 }
 
 class _TitoloVittoriaState extends State<TitoloVittoria> {
-  late final CicloRitmo _a = CicloRitmo(1.6);
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (widget.vittoria != null && !_fermo(context) && !_a.isAnimating) _a.repeat(reverse: true);
-  }
+  late final CicloRitmo _a = CicloRitmo(1.6)..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -266,7 +271,7 @@ class _TitoloVittoriaState extends State<TitoloVittoria> {
   @override
   Widget build(BuildContext context) {
     final v = widget.vittoria;
-    if (v == null) return Text(widget.testo, textAlign: TextAlign.center, style: widget.stile);
+    if (v == null || _fermo(context)) return Text(widget.testo, textAlign: TextAlign.center, style: widget.stile);
     return AnimatedBuilder(
       animation: TickerMode.of(context) ? _a : kAlwaysDismissedAnimation,
       builder: (_, __) {

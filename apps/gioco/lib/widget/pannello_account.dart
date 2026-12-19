@@ -23,6 +23,7 @@ class _PannelloAccountState extends State<PannelloAccount> {
 
   /// Conferma dell'email: (da confermare, premio in monete) chiesto al server, solo se serve.
   (bool, int)? _statoEmail;
+  bool _salvataggio = false;
 
   @override
   void initState() {
@@ -65,7 +66,7 @@ class _PannelloAccountState extends State<PannelloAccount> {
         const SizedBox(height: 10),
         PulsanteOro(
             premio > 0 ? tr('Conferma email · +{n} monete', {'n': Lingua.numero(premio)}) : tr('Conferma email'),
-            altezza: 42,
+            altezza: 48,
             dimensione: 15,
             onTap: _confermaEmail),
       ]),
@@ -78,6 +79,7 @@ class _PannelloAccountState extends State<PannelloAccount> {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        scrollable: true,
         backgroundColor: const Color(0xFF1C1838),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
         title: Text(tr('Esci dall\'account?'), style: serif(20)),
@@ -101,6 +103,7 @@ class _PannelloAccountState extends State<PannelloAccount> {
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, aggiorna) => AlertDialog(
+          scrollable: true,
           backgroundColor: const Color(0xFF1C1838),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFFFF8A8A))),
           title: Text(tr('Eliminare l\'account?'), style: serif(20)),
@@ -122,7 +125,8 @@ class _PannelloAccountState extends State<PannelloAccount> {
             TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
             TextButton(
               onPressed: scritto.text.trim().toUpperCase() == 'ELIMINA' ? () => Navigator.pop(c, true) : null,
-              child: Text(tr('Elimina per sempre'), style: TextStyle(color: Color(0xFFFF8A8A))),
+              style: TextButton.styleFrom(foregroundColor: const Color(0xFFFF8A8A), disabledForegroundColor: kSmorto),
+              child: Text(tr('Elimina per sempre')),
             ),
           ],
         ),
@@ -141,9 +145,15 @@ class _PannelloAccountState extends State<PannelloAccount> {
   }
 
   Future<void> _salvaOra() async {
-    final ok = await g.account.salvaSulServer();
+    if (_salvataggio) return;
+    setState(() => _salvataggio = true);
+    bool ok;
+    try {
+      ok = await g.account.salvaSulServer();
+    } finally {
+      if (mounted) setState(() => _salvataggio = false);
+    }
     if (!mounted) return;
-    setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(ok ? tr('Progressi salvati sull\'account.') : tr('Nessuna connessione: riprovo più tardi.')),
     ));
@@ -160,14 +170,20 @@ class _PannelloAccountState extends State<PannelloAccount> {
   Widget _rigaAccount(IconData icona, String etichetta, String valore) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
-          Icon(icona, color: kViola, size: 18),
+          Icon(icona, color: kOroChiaro, size: 19),
           const SizedBox(width: 10),
-          Text(etichetta, style: const TextStyle(color: kSmorto, fontSize: 13.5)),
-          const Spacer(),
-          Flexible(
-            child: Text(valore,
-                textAlign: TextAlign.right, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 13.5)),
-          ),
+          Expanded(child: LayoutBuilder(builder: (context, box) {
+            final titolo = Text(etichetta, style: const TextStyle(color: kSmorto, fontSize: 13.5));
+            final stretto = box.maxWidth < MediaQuery.textScalerOf(context).scale(340);
+            final dato = Text(valore, textAlign: stretto ? TextAlign.start : TextAlign.end,
+                style: const TextStyle(color: kTesto, fontSize: 14, fontWeight: FontWeight.w600));
+            if (stretto) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                titolo, if (valore.isNotEmpty) dato,
+              ]);
+            }
+            return Row(children: [Expanded(child: titolo), const SizedBox(width: 8), Expanded(child: dato)]);
+          })),
         ]),
       );
 
@@ -186,7 +202,7 @@ class _PannelloAccountState extends State<PannelloAccount> {
           Text(tr('Crea un account per scegliere il tuo nickname e non perdere i progressi. Quelli fatti finora passano all\'account.'),
               style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
           const SizedBox(height: 12),
-          PulsanteOro(tr('Crea account o entra'), altezza: 46, dimensione: 16, onTap: _alBenvenuto),
+          PulsanteOro(tr('Crea account o entra'), altezza: 48, dimensione: 16, onTap: _alBenvenuto),
         ]),
       );
     }
@@ -232,7 +248,8 @@ class _PannelloAccountState extends State<PannelloAccount> {
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Icon(Icons.admin_panel_settings_outlined, color: Colors.white),
                   SizedBox(width: 8),
-                  Text(tr('Pannello admin'), style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+                  Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr('Pannello admin'),
+                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)))),
                 ]),
               ),
             ),
@@ -240,12 +257,15 @@ class _PannelloAccountState extends State<PannelloAccount> {
         ],
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: PulsanteOro(tr('Salva ora'), altezza: 44, dimensione: 15, onTap: _salvaOra)),
+          Expanded(child: _salvataggio
+              ? SizedBox(height: 48, child: Center(child: SizedBox.square(dimension: 23,
+                  child: AttesaCeleste(etichetta: tr('Salva ora'), lato: 23, colore: kOro))))
+              : PulsanteOro(tr('Salva ora'), altezza: 48, dimensione: 15, onTap: _salvaOra)),
           const SizedBox(width: 10),
           Expanded(
             child: OutlinedButton(
               style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(44),
+                minimumSize: const Size.fromHeight(48),
                 side: const BorderSide(color: Color(0xFF8A7049)),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),

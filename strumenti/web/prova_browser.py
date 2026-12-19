@@ -70,7 +70,7 @@ with sync_playwright() as pw:
             page.keyboard.press("Enter")
             attendi_testo(page, "% di affinità")  # la percentuale del tentativo (testo cambiato con la grafica nuova)
             page.get_by_role("button", name="Altro indizio").click()
-            page.get_by_role("img", name="Indizio 2", exact=False).first.wait_for()
+            attendi_testo(page, "Indizio 2 di")
             # Dopo il clic l'indizio ha il focus. La tastiera su schermo rimane utilizzabile.
             for lettera in parola:
                 page.get_by_role("button", name=lettera, exact=True).first.click()
@@ -79,9 +79,9 @@ with sync_playwright() as pw:
             attendi_testo(page, "Modalità")  # la Home, con la barra in basso
             home = page.locator("body").aria_snapshot()
             if telefono:
-                attendi_testo(page, "Sblocca la Classica")  # sul telefono il percorso dei 10 enigmi di Solo resta
+                attendi_testo(page, "per la Classica")  # sul telefono il percorso dei 10 enigmi di Solo resta
             else:
-                assert "di 10" not in home and "Sblocca la Classica" not in home, home[:1500]  # sul PC niente blocco
+                assert "di 10" not in home and "per la Classica" not in home, home[:1500]  # sul PC niente blocco
             stato = page.evaluate("() => localStorage.getItem('flutter.affinity-intro')")
             assert stato == "true", stato
             page.reload(wait_until="domcontentloaded")

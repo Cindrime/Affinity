@@ -8,6 +8,7 @@ import '../servizi/dati.dart' show Gioco;
 import '../servizi/tema_festa.dart';
 import '../tema.dart';
 import 'particelle_festa.dart';
+import 'movimento.dart';
 
 /// Layout largo per il sito aperto da un computer (15/12/2026, Andrei: streamer e influencer giocano da PC).
 ///
@@ -138,7 +139,7 @@ class ColonnaPc extends StatelessWidget {
 /// centrale, tranne la prima (Home, benvenuto) che usa tutta la larghezza.
 class TransizionePc extends PageTransitionsBuilder {
   const TransizionePc();
-  static const _base = FadeUpwardsPageTransitionsBuilder();
+  static const _base = TransizioneScena();
 
   /// Nome di rotta per le schermate che hanno già la loro versione larga.
   static const larga = 'pc-largo';

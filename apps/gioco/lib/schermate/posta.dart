@@ -21,21 +21,26 @@ class _SchermataPostaState extends State<SchermataPosta> {
   Gioco get g => widget.gioco;
   late final List<Lettera> _lettere;
   late final Set<String> _nuove;
+  bool _ritiroInCorso = false;
 
   @override
   void initState() {
     super.initState();
     _lettere = Posta.tutte(g.prefs);
     _nuove = {for (final x in _lettere) if (!x.letta) x.id};
-    Posta.segnaTutteLette(g.prefs);
+    if (_nuove.isNotEmpty) Posta.segnaTutteLette(g.prefs);
   }
 
   Future<void> _ritiraAccesso(int giorno) async {
-    final (monete, oggetto) = await Obiettivi.ritiraAccesso(g.progressi, giorno);
-    if (!mounted) return;
-    setState(() {});
-    if (monete == 0) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('+{monete} monete{testo}', {'monete': monete, 'testo': oggetto != null ? ' · $oggetto' : ''}))));
+    if (_ritiroInCorso || giorno != Obiettivi.accessoDiOggi(g.progressi)) return;
+    setState(() => _ritiroInCorso = true);
+    try {
+      final (monete, oggetto) = await Obiettivi.ritiraAccesso(g.progressi, giorno);
+      if (!mounted || monete == 0) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('+{monete} monete{testo}', {'monete': monete, 'testo': oggetto != null ? ' · $oggetto' : ''}))));
+    } finally {
+      if (mounted) setState(() => _ritiroInCorso = false);
+    }
   }
 
   Future<void> _elimina(Lettera lettera) async {
@@ -81,19 +86,21 @@ class _SchermataPostaState extends State<SchermataPosta> {
           child: Column(children: [
             TestataScena(arte: 'atlante', child: Row(children: [
               IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-              Expanded(child: Text(tr('Posta'), style: serif(24))),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Semantics(header: true, child: Text(tr('Posta'), style: serif(24))),
+                Text(tr('Inviti, regali e avvisi'), style: const TextStyle(color: kSmorto, fontSize: 13)),
+              ])),
+              const Padding(padding: EdgeInsets.symmetric(horizontal: 10),
+                  child: IconaAffinity(Icons.mark_email_unread_outlined, lato: 32)),
             ])),
-            Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
-              child: Text(tr('Inviti, regali e avvisi'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
-            ),
+            const SizedBox(height: 8),
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
                 itemCount: (_lettere.isEmpty ? 1 : _lettere.length) + (giorno == null ? 0 : 1),
                 itemBuilder: (context, indice) {
                   if (giorno != null && indice == 0) {
-                    return _CartaAccesso(giorno: giorno, onRitira: () => _ritiraAccesso(giorno));
+                    return _CartaAccesso(giorno: giorno, onRitira: _ritiroInCorso ? null : () => _ritiraAccesso(giorno));
                   }
                   if (_lettere.isEmpty) {
                     return StatoVuoto(arte: 'carta_bacheca', frase: tr('Nessun messaggio per ora.'),
@@ -106,13 +113,13 @@ class _SchermataPostaState extends State<SchermataPosta> {
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      gradient: LinearGradient(colors: _nuove.contains(x.id) ? const [Color(0xFF36334F), Color(0xFF1C2038)] : const [Color(0xFF22263B), Color(0xFF191B31)]),
+                      gradient: LinearGradient(colors: _nuove.contains(x.id) ? const [Color(0xFF2C3B5E), Color(0xFF151B34)] : const [Color(0xFF1B233D), Color(0xFF111529)]),
                       border: Border.all(color: _nuove.contains(x.id) ? kOro : const Color(0xFF3F3578)),
                     ),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       switch (x.tipo) {
                         'regalo' || 'premio' => IconaRicompensa(Bottino.regalo, ripiego: _icona(x.tipo), colore: kOro, lato: 26),
-                        _ => Icon(_icona(x.tipo), color: kOro, size: 26),
+                        _ => IconaAffinity(_icona(x.tipo), lato: 28),
                       },
                       const SizedBox(width: 12),
                       Expanded(
@@ -123,7 +130,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
                             spacing: 8,
                             runSpacing: 4,
                             children: [
-                              Text(x.titolo, style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700)),
+                              Semantics(header: true, child: Text(x.titolo, style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700))),
                               if (_nuove.contains(x.id))
                                 Text(tr('NUOVA'), style: TextStyle(color: kCiano, fontSize: Scala.minima, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
                             ],
@@ -132,7 +139,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
                           Text(x.testo, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                           const SizedBox(height: 6),
                           Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                            if (x.monete > 0) Monete(x.monete, dimensione: 14),
+                            if (x.monete > 0) FittedBox(fit: BoxFit.scaleDown, child: Monete(x.monete, dimensione: 14)),
                             Text(_data(x.quando), style: TextStyle(color: kSmorto, fontSize: 12)),
                           ]),
                         ]),
@@ -158,40 +165,58 @@ class _SchermataPostaState extends State<SchermataPosta> {
 /// Il premio di accesso del giorno: si ritira dalla Posta, quando si vuole.
 class _CartaAccesso extends StatelessWidget {
   final int giorno;
-  final VoidCallback onRitira;
+  final VoidCallback? onRitira;
   const _CartaAccesso({required this.giorno, required this.onRitira});
   @override
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(bottom: 14),
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          color: const Color(0x33E9C88D),
-          border: Border.all(color: kOro),
+          gradient: const RadialGradient(
+            center: Alignment.topCenter, radius: 1.15,
+            colors: [Color(0xFF453861), Color(0xFF1E1A3B), Color(0xFF101127)]),
+          boxShadow: [BoxShadow(color: kOro.withValues(alpha: .10), blurRadius: 18)],
+          border: Border.all(color: kOro.withValues(alpha: .64)),
         ),
         child: Column(children: [
-          Text(giorno == 7 ? tr('Il forziere ti aspetta!') : tr('Premio del giorno'), style: serif(20)),
+          Text(giorno == 7 ? tr('Il forziere ti aspetta!') : tr('Premio del giorno'), textAlign: TextAlign.center, style: serif(19)),
           const SizedBox(height: 2),
-          Text(tr('Giorno {giorno} di 7 · torna domani per il premio dopo', {'giorno': giorno}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+          Text(tr('Giorno {giorno} di 7 · torna domani per il premio dopo', {'giorno': giorno}), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13)),
           const SizedBox(height: 10),
-          // i sette giorni sempre su una riga (prima il settimo andava a capo da solo sugli iPhone da 390 punti)
-          Row(children: [
-            for (var i = 1; i <= 7; i++)
-              Expanded(child: Container(
-                constraints: const BoxConstraints(maxWidth: 44),
-                margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  color: i == giorno ? const Color(0x55E9C88D) : (i < giorno ? const Color(0x2266E9AE) : const Color(0xFF1B1738)),
-                  border: Border.all(color: i == giorno ? kOro : (i < giorno ? const Color(0x997BE0A0) : const Color(0xFF3F3578))),
-                ),
-                child: Column(children: [
-                  Text(i == 7 ? '🎁' : '$i', style: serif(14, spacing: 0)),
-                  Text('${Obiettivi.premiAccesso[i - 1]}', style: const TextStyle(color: kOroChiaro, fontSize: Scala.minima)),
-                ]),
-              )),
-          ]),
+          LayoutBuilder(builder: (context, spazio) {
+            // Sette tappe in una riga, oppure quattro e tre a caratteri grandi.
+            final min = MediaQuery.textScalerOf(context).scale(32);
+            final colonne = spazio.maxWidth >= min * 7 + 24 ? 7 : 4;
+            final lato = ((spazio.maxWidth + 4) / colonne - 4).clamp(0.0, 62.0).toDouble();
+            return Wrap(alignment: WrapAlignment.center, spacing: 4, runSpacing: 6, children: [
+              for (var i = 1; i <= 7; i++)
+                Semantics(selected: i == giorno, excludeSemantics: true,
+                  label: "$i/7 · ${trN(Obiettivi.premiAccesso[i - 1], '{n} moneta', '{n} monete')}",
+                  child: Container(
+                    width: lato,
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(13),
+                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                        colors: i == giorno ? const [Color(0xFFFFEDB9), Color(0xFFE7B46E)]
+                          : i < giorno ? const [Color(0xFF25424B), Color(0xFF122536)]
+                          : const [Color(0xFF262342), Color(0xFF111327)]),
+                      boxShadow: i == giorno ? [BoxShadow(color: kOro.withValues(alpha: .36), blurRadius: 12)] : null,
+                      border: Border.all(color: i == giorno ? kOroChiaro : i < giorno ? kCiano : kBordoTasto),
+                    ),
+                    child: Column(children: [
+                      SizedBox(height: MediaQuery.textScalerOf(context).scale(21),
+                        child: Center(child: i < giorno
+                          ? const Icon(Icons.check_rounded, color: kCiano, size: 18)
+                          : i == 7 ? const IconaRicompensa(Bottino.regalo, ripiego: Icons.redeem, colore: kOro, lato: 17)
+                          : Text('$i', style: serif(15, color: i == giorno ? kInchiostro : kSmorto, spacing: 0)))),
+                      FittedBox(fit: BoxFit.scaleDown, child: Text('${Obiettivi.premiAccesso[i - 1]}',
+                        style: TextStyle(color: i == giorno ? kInchiostro : kOroChiaro, fontSize: 13, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()]))),
+                    ]),
+                  )),
+            ]);
+          }),
           const SizedBox(height: 12),
           Text(trN(Obiettivi.premiAccesso[giorno - 1], '{n} moneta', '{n} monete'),
               textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.bold)),

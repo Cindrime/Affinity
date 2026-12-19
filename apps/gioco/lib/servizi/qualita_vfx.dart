@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform;
+import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'lingua.dart';
@@ -79,14 +80,25 @@ class GraficaVfx {
 
   /// Chiede a iOS se il telefono è in Risparmio energetico o caldo, e resta in ascolto dei cambi.
   /// Su web e Android il canale non c'è: resta tutto com'è.
-  static Future<void> _ascoltaCalore() async {
-    if (kIsWeb || _ascolto) return;
+  static int _versioneStato = 0;
+
+  static void _ascoltaCalore() {
+    if (kIsWeb || _ascolto || defaultTargetPlatform != TargetPlatform.iOS) return;
     _ascolto = true;
+    _canale.setMethodCallHandler((chiamata) async {
+      if (chiamata.method == 'cambiato') _leggi(chiamata.arguments);
+    });
+    // Durante la sospensione alcune notifiche di sistema possono andare perse.
+    WidgetsBinding.instance.addObserver(_RipresaTermica());
+    _verificaStato();
+  }
+
+  static Future<void> _verificaStato() async {
+    final versione = ++_versioneStato;
     try {
-      _canale.setMethodCallHandler((chiamata) async {
-        if (chiamata.method == 'cambiato') _leggi(chiamata.arguments);
-      });
-      _leggi(await _canale.invokeMethod<Object?>('stato'));
+      final dati = await _canale.invokeMethod<Object?>('stato');
+      // Una notifica più recente prevale anche se la risposta arriva dopo.
+      if (versione == _versioneStato) _leggi(dati);
     } catch (_) {
       // nessun sensore disponibile su questo dispositivo
     }
@@ -94,9 +106,12 @@ class GraficaVfx {
 
   static void _leggi(Object? dati) {
     if (dati is! Map) return;
-    _risparmio = dati['risparmio'] == true;
     final c = dati['termico'];
-    _calore = c is int ? c : 0;
+    final risparmio = dati['risparmio'];
+    if (c is! int || c < 0 || c > 3 || risparmio is! bool) return;
+    _versioneStato++;
+    _risparmio = risparmio;
+    _calore = c;
     _ricalcola();
   }
 
@@ -104,4 +119,11 @@ class GraficaVfx {
   @visibleForTesting
   static void simula({bool risparmio = false, int calore = 0}) =>
       _leggi({'risparmio': risparmio, 'termico': calore});
+}
+
+class _RipresaTermica with WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState stato) {
+    if (stato == AppLifecycleState.resumed) GraficaVfx._verificaStato();
+  }
 }

@@ -1,5 +1,8 @@
+import '../widget/carta_daily.dart';
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../servizi/modalita_settimana.dart';
 import '../widget/frase_giorno.dart';
+import '../servizi/modi.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../servizi/categorie_nomi.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +23,6 @@ import 'minigiochi.dart';
 import 'infinito.dart';
 import 'modalita.dart' show SchermataContrario, giocaAllenamento, giocaLampo;
 import 'raccolta.dart';
-import '../servizi/modi.dart';
 import 'partita.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../servizi/lingua.dart';
@@ -47,7 +49,8 @@ class _SchermataModalitaState extends State<SchermataModalita> {
       final corrente = e;
       final partitePrima = g.progressi.partite, giaRisolto = g.progressi.risolti.contains(corrente.id);
       final avanti = await Navigator.of(context).push<bool>(MaterialPageRoute(
-        builder: (_) => SchermataPartita(gioco: g, enigma: corrente, modo: modo, titolo: titolo, classica: classica, unoSolo: prossimo == null),
+        builder: (_) => SchermataPartita(gioco: g, enigma: corrente, modo: modo, titolo: titolo, classica: classica, unoSolo: prossimo == null,
+          etichettaUscita: widget.soloFocus ? tr('Solo Mode') : tr('Modalità')),
       ));
       if (!mounted) return;
       // serie della Classica (dicembre 2026): conta solo le partite finite, uscire a metà non la rompe
@@ -65,23 +68,39 @@ class _SchermataModalitaState extends State<SchermataModalita> {
     }
   }
 
+  bool _caricaDaily = false;
   Future<void> _daily() async {
-    final e = await g.dailyDiOggi();
-    if (!mounted) return;
-    if (e == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Daily non disponibile in questo momento. Riprova tra poco.'))));
+    if (_caricaDaily || g.percorsoBloccato) return;
+    setState(() => _caricaDaily = true);
+    final Enigma e;
+    try {
+      e = await g.dailyDiOggi();
+    } on StateError {
+      if (mounted && ModalRoute.isCurrentOf(context) == true) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr('Daily non disponibile in questo momento. Riprova tra poco.'))));
       return;
+    } finally {
+      if (mounted) setState(() => _caricaDaily = false);
     }
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     if (g.progressi.dailyFatta(g.oggiDaily)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('La Daily di oggi è già completata.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(CartaDaily.avvisoCompletamento(g.progressi.serieDaily))));
       return;
     }
     await _partita(e, modo: Modo.daily, titolo: g.titoloDaily);
   }
 
+  bool _cercaSettimana = false;
   Future<void> _settimana() async {
-    final e = await g.enigmaSettimana();
-    if (!mounted) return;
+    if (_cercaSettimana) return;
+    _cercaSettimana = true;
+    final Enigma? e;
+    try {
+      e = await g.enigmaSettimana();
+    } finally {
+      _cercaSettimana = false;
+    }
+    if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
     if (e == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Questa settimana non ci sono ancora enigmi dei giocatori.'))));
       return;
@@ -106,50 +125,22 @@ class _SchermataModalitaState extends State<SchermataModalita> {
 
   Widget _pagina(ModalitaSettimana? scelta) {
     final nuovo = g.catalogo.nuovoAehtra(g.progressi.risolti);
-    final dailyFatta = g.progressi.dailyFatta(g.oggiDaily);
     return Scaffold(
       backgroundColor: kInchiostro,
       body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
         // margine ai lati come le carte sotto: la cornice dell'intestazione non tocca i bordi del telefono
         Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 0), child: TestataScena(arte: 'atlante', child: Row(children: [
           IconButton(constraints: const BoxConstraints(minWidth: 48, minHeight: 48), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
-          Expanded(child: Text(widget.soloFocus ? tr('Solo Mode') : tr('Modalità'), style: serif(23, color: kOroTitolo))),
-          Padding(padding: const EdgeInsets.only(right: 16), child: Text(trN(g.catalogo.totale, '{n} enigma', '{n} enigmi'),
-            style: const TextStyle(color: kCiano, fontSize: 11.5, fontWeight: FontWeight.w700))),
+          Expanded(flex: 2, child: Semantics(header: true, child: Text(widget.soloFocus ? tr('Solo Mode') : tr('Modalità'), style: serif(23, color: kOroTitolo)))),
+          Flexible(child: Padding(padding: const EdgeInsets.only(right: 12), child: Text(trN(g.catalogo.totale, '{n} enigma', '{n} enigmi'),
+            textAlign: TextAlign.end, style: const TextStyle(color: kCiano, fontSize: 12, fontWeight: FontWeight.w700)))),
         ]))),
         Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-            child: evidenziaCarta(scelta, 'daily', Semantics(button: true, enabled: !dailyFatta, child: GestureDetector(
-              onTap: dailyFatta ? null : _daily,
-              child: Container(
-                // cresce se il testo è lungo (tedesco, testo grande) invece di uscire dal riquadro
-                constraints: const BoxConstraints(minHeight: 126),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(21),
-                  border: Border.all(color: dailyFatta ? const Color(0xFF7169A3) : kOroChiaro, width: 1.3),
-                  image: const DecorationImage(image: AssetImage('assets/grafica/arte/orizzonte.webp'), fit: BoxFit.cover),
-                  boxShadow: const [BoxShadow(color: Color(0x665946A8), blurRadius: 18, offset: Offset(0, 7))],
-                ),
-                child: Container(
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(21),
-                    gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
-                      colors: [Color(0xE70D0B24), Color(0xB10D0B24), Color(0x440D0B24)])),
-                  child: Row(children: [
-                    const Icon(Icons.wb_twilight_rounded, color: Color(0xFFFFDE8B), size: 38),
-                    const SizedBox(width: 13),
-                    Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('DAILY', style: serif(22, color: kOroChiaro, spacing: .12)),
-                      Text(dailyFatta ? trN(g.progressi.serieDaily, 'Completata · serie di {serieDaily} giorno', 'Completata · serie di {serieDaily} giorni', {'serieDaily': g.progressi.serieDaily}) : tr('La stessa parola per tutta la community'),
-                        style: const TextStyle(color: kTesto, fontSize: 12.5)),
-                    ])),
-                    Icon(dailyFatta ? Icons.check_circle : Icons.play_circle_fill_rounded,
-                      color: dailyFatta ? const Color(0xFF8EE6B0) : kOroChiaro, size: 30),
-                  ]),
-                ),
-              ),
-            ))),
+            child: evidenziaCarta(scelta, 'daily', CartaDaily(
+              gioco: g, catalogo: true, inAttesa: _caricaDaily, apri: _daily,
+            )),
           ),
           // Archivio dei Daily (F3, 6/12/2026): recuperare i giorni saltati degli ultimi 30
           Padding(
@@ -194,13 +185,13 @@ class _SchermataModalitaState extends State<SchermataModalita> {
           })),
           _SezioneApribile(titolo: tr('Altri modi di giocare'), descrizione: tr('Categorie, Lampo, Allenamento e altro'), figli: AspettoRemoto.ordina('altri', {
             if (AspettoRemoto.funzione('categorie')) 'categorie': CartaPortale(titolo: tr('Categorie'), descrizione: trN(g.categorie.tassonomia.length, '{n} argomento', '{n} argomenti'), icona: Icons.category_rounded, accento: kCiano, larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataCategorie(gioco: g)))),
+              immagine: kImgArte('carte'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataCategorie(gioco: g)))),
             if (nuovo != null)
               'nuovi_enigmi': CartaPortale(titolo: tr('Nuovi enigmi'), descrizione: tr('Appena creati da Surrexi'), icona: Icons.auto_awesome, accento: const Color(0xFFC9AEFF), larghezza: _w,
-                onTap: () => _partita(nuovo, modo: Modo.aehtra, titolo: 'SURREXI',
+                immagine: kImgArte('osservatorio'), onTap: () => _partita(nuovo, modo: Modo.aehtra, titolo: 'SURREXI',
                   prossimo: () => g.catalogo.nuovoAehtra(g.progressi.risolti))),
             if (AspettoRemoto.funzione('lampo')) 'lampo': CartaPortale(titolo: tr('Lampo'), descrizione: tr('90 secondi · serie e bonus'), icona: Icons.bolt_rounded, accento: const Color(0xFFFFD978), larghezza: _w,
-              onTap: () => giocaLampo(context, g)),
+              immagine: kImgArte('arena'), onTap: () => giocaLampo(context, g)),
             if (AspettoRemoto.funzione('allenamento'))
               'allenamento': CartaPortale(
                 titolo: tr('Allenamento'),
@@ -211,14 +202,14 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                 icona: Icons.fitness_center_rounded,
                 accento: const Color(0xFF8FE5BE),
                 larghezza: _w,
-                onTap: () => giocaAllenamento(context, g),
+                immagine: kImgArte('neurale'), onTap: () => giocaAllenamento(context, g),
               ),
             if (AspettoRemoto.funzione('enigma_settimana')) 'enigma_settimana': CartaPortale(titolo: tr('Enigma della settimana'), descrizione: tr('Creato da un giocatore'), icona: Icons.star_rounded, accento: const Color(0xFFFFC2E8), larghezza: _w,
-              onTap: _settimana),
+              immagine: kImgArte('trofei'), onTap: _settimana),
             if (AspettoRemoto.funzione('al_contrario')) 'al_contrario': CartaPortale(titolo: tr('Al contrario'), descrizione: tr('Dai gli indizi: Surrexi indovina'), icona: Icons.swap_horiz_rounded, accento: const Color(0xFFC7AEFF), larghezza: _w,
               immagine: kImgArte('carta_contrario'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataContrario(gioco: g)))),
           })),
-          _SezioneApribile(titolo: tr('Minigiochi'), descrizione: tr('Oggi monete ×2 a {nomeOggi} · Filo, Catena, Intruso, Ponte, Ordina, Svela', {'nomeOggi': MinigiocoDelGiorno.nomeOggi}), figli: AspettoRemoto.ordina('minigiochi', {
+          _SezioneApribile(titolo: tr('Minigiochi'), descrizione: SchermataMinigiochi.riepilogo, figli: AspettoRemoto.ordina('minigiochi', {
             if (AspettoRemoto.funzione('filo')) 'filo': CartaPortale(titolo: tr('Filo'), descrizione: tr('Scopri il tema nascosto'), icona: Icons.linear_scale_rounded, accento: kCiano, larghezza: _w,
               immagine: GraficaNuova.se(kImgArte('carta_filo')), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataFilo(gioco: g)))),
             if (AspettoRemoto.funzione('catena')) 'catena': CartaPortale(titolo: tr('Catena'), descrizione: tr('60 secondi'), icona: Icons.link_rounded, accento: kCiano, larghezza: _w,
@@ -266,21 +257,26 @@ class _SezioneApribileState extends State<_SezioneApribile> {
       Semantics(button: true, expanded: _aperta, child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => setState(() => _aperta = !_aperta),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: AnimatedContainer(
+          duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: const Color(0xCC15122C),
+            gradient: LinearGradient(colors: _aperta
+                ? const [Color(0xFF173650), Color(0xFF171D3C)]
+                : const [Color(0xE5221C3C), Color(0xED101632)]),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: kBordoOro),
+            border: Border.all(color: _aperta ? kCiano.withValues(alpha: .6) : kBordoOro),
           ),
           child: Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${widget.titolo} · ${widget.figli.length}', style: serif(18, color: kOroTitolo)),
+              Semantics(header: true, child: Text('${widget.titolo} · ${widget.figli.length}', style: serif(18, spacing: .025, color: _aperta ? kCiano : kOroTitolo))),
               const SizedBox(height: 2),
-              Text(widget.descrizione, style: const TextStyle(color: kSmorto, fontSize: 12)),
+              Text(widget.descrizione, style: const TextStyle(color: kSmorto, fontSize: 13, height: 1.35)),
             ])),
-            Text(_aperta ? tr('Chiudi') : tr('Apri'), style: const TextStyle(color: kOroChiaro, fontSize: 12)),
-            AnimatedRotation(turns: _aperta ? .5 : 0, duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+            const SizedBox(width: 8),
+            ConstrainedBox(constraints: const BoxConstraints(maxWidth: 94), child: Text(_aperta ? tr('Chiudi') : tr('Apri'),
+              style: TextStyle(color: _aperta ? kCiano : kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13))),
+            AnimatedRotation(turns: _aperta ? .5 : 0, duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 200),
               child: const Icon(Icons.expand_more_rounded, color: kOroChiaro)),
           ]),
         ),

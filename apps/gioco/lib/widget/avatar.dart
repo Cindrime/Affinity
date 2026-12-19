@@ -199,25 +199,30 @@ class _AvatarCorniceState extends State<AvatarCornice> {
     return n >= 1 && n <= personaggiVivi.length ? personaggiVivi[n - 1] : null;
   }
 
+  // Poche taglie condivise tra classifiche, negozio e schede profilo.
+  // Conserva l'originale per i dettagli grandi e per gli asset esterni.
+  int? _pixel(String asset, double lato) {
+    if (!asset.startsWith('assets/grafica/avatar/') &&
+        !asset.startsWith('assets/grafica/cornici/')) return null;
+    final richiesti = lato * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 3);
+    for (final taglia in const [96, 160, 224, 288]) {
+      if (richiesti <= taglia) return taglia;
+    }
+    return null;
+  }
+
   Widget _ritratto(double lato) {
     final v = _vivo;
     if (v != null) return RitrattoVivo(id: v, cerchio: lato);
-    return Image.asset(Ritratto.per(widget.ritratto).immagine, fit: BoxFit.cover);
+    final asset = Ritratto.per(widget.ritratto).immagine;
+    return Image.asset(asset, fit: BoxFit.cover, cacheWidth: _pixel(asset, lato));
   }
-  bool get _muove => _c.immagine == null && _c.animata || _c.decoro == Decoro.scintille || _c.decoro == Decoro.orbita;
-
-  @override
-  void initState() {
-    super.initState();
-    if (_muove) _a.repeat();
-  }
-
-  @override
-  void didUpdateWidget(covariant AvatarCornice old) {
-    super.didUpdateWidget(old);
-    if (_muove && !_a.isAnimating) _a.repeat();
-    if (!_muove && _a.isAnimating) _a.stop();
-  }
+  // Le cornici ferme non devono registrarsi al ritmo di ogni fotogramma.
+  bool _muove(BuildContext context, Cornice c) =>
+      (c.animata || c.decoro == Decoro.scintille || c.decoro == Decoro.orbita) &&
+      TickerMode.of(context) &&
+      !(MediaQuery.maybeDisableAnimationsOf(context) ?? false) &&
+      !(MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
 
   @override
   void dispose() {
@@ -244,20 +249,22 @@ class _AvatarCorniceState extends State<AvatarCornice> {
           OverflowBox(
             maxWidth: d * 1.14,
             maxHeight: d * 1.14,
-            child: Image.asset(c.immagine!, width: d * 1.14, height: d * 1.14, fit: BoxFit.contain),
+            child: Image.asset(c.immagine!, width: d * 1.14, height: d * 1.14,
+                cacheWidth: _pixel(c.immagine!, d * 1.14), fit: BoxFit.contain),
           ),
         ]),
       );
     }
     final spessore = switch (c.rarita) { 'Leggendaria' => .085, 'Epica' => .075, 'Rara' => .065, _ => .055 };
     final dentro = d * (1 - 2 * spessore) - d * .025;
+    final movimento = _muove(context, c) ? _a : kAlwaysDismissedAnimation;
     return SizedBox(
       width: d,
       height: d,
       child: AnimatedBuilder(
-        animation: TickerMode.of(context) ? _a : kAlwaysDismissedAnimation,
-        builder: (_, figlio) => CustomPaint(
-          painter: _PittoreCornice(c, _a.value, spessore),
+        animation: movimento,
+        builder: (context, figlio) => CustomPaint(
+          painter: _PittoreCornice(c, movimento.value, spessore),
           child: figlio,
         ),
         child: Center(
@@ -461,7 +468,7 @@ class Monete extends StatelessWidget {
               : const CustomPaint(painter: MonetaCosmica()),
         ),
         SizedBox(width: dimensione * .35),
-        Text(Lingua.numero(quante), style: TextStyle(color: kOro, fontWeight: FontWeight.w800, fontSize: dimensione)),
+        Text(Lingua.numero(quante), style: TextStyle(fontFeatures: const [FontFeature.tabularFigures()], color: kOro, fontWeight: FontWeight.w800, fontSize: dimensione)),
       ]);
 }
 

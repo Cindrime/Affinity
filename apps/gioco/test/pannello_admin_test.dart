@@ -113,7 +113,12 @@ void main() {
     // sezioni chiuse con il numerino di quante cose aspettano dentro (Contenuti: 14 + 3 + 2)
     await tester.scrollUntilVisible(find.byKey(const ValueKey('sezione-Contenuti')), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('19'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('sezione-Giocatori')));
+    // La sezione successiva può ancora essere fuori dalla porzione costruita della lista.
+    final giocatori = find.byKey(const ValueKey('sezione-Giocatori'));
+    await tester.scrollUntilVisible(giocatori, 180, scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+    expect(giocatori.hitTestable(), findsOneWidget);
+    await tester.tap(giocatori);
     await aspetta();
     await tester.scrollUntilVisible(find.text('Diagnostica'), 300, scrollable: find.byType(Scrollable).first);
     await aspetta();

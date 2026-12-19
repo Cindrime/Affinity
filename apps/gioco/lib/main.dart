@@ -20,6 +20,7 @@ import 'servizi/dati.dart';
 import 'servizi/lingua.dart';
 import 'servizi/notifiche.dart';
 import 'servizi/qualita_vfx.dart';
+import 'widget/movimento.dart';
 import 'servizi/ritmo.dart';
 import 'tema.dart';
 import 'widget/avvio_allusive.dart';
@@ -178,6 +179,11 @@ class _AvvioState extends State<_Avvio> {
     // promemoria del Daily nel fuso del telefono (riprogramma quelli vecchi fissati sull'ora di Roma)
     unawaited(Notifiche.avvio(prefs));
     final prima = !(prefs.getBool(_chiaveLogoVisto) ?? false);
+    // Sfrutta la prima animazione del marchio senza prolungarne l'attesa.
+    if (prima && mounted) {
+      unawaited(precacheImage(AssetImage(SchermataBenvenuto.primoSfondo), context,
+          onError: (_, __) {}));
+    }
     final minimo = prima ? 2600 : AspettoRemoto.regola<int>('avvio.ms', 1600).clamp(0, 6000);
     final l = await Future.wait<Object>([Gioco.carica(), Future<void>.delayed(Duration(milliseconds: minimo)).then((_) => 0)]);
     if (prima) {
@@ -229,7 +235,12 @@ class _AvvioState extends State<_Avvio> {
           } else {
             schermata = const Scaffold(key: ValueKey('avvio'), body: AvvioAllusive());
           }
-          return AnimatedSwitcher(duration: const Duration(milliseconds: 450), child: schermata);
+          return AnimatedSwitcher(
+            duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 320),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeIn,
+            child: schermata,
+          );
         },
       ));
 }

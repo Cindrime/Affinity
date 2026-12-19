@@ -1,3 +1,4 @@
+import '../widget/fascia_studio.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -42,7 +43,10 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
     super.dispose();
   }
 
+  int _richiesta = 0;
+
   Future<void> _aggiorna() async {
+    final richiesta = ++_richiesta;
     _ancora?.cancel();
     if (widget.prova != null) {
       setState(() {
@@ -52,7 +56,7 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
       return;
     }
     final (j, e) = await g.account.gestione('casi-copertine');
-    if (!mounted) return;
+    if (!mounted || richiesta != _richiesta) return;
     setState(() {
       _carica = false;
       _errore = e;
@@ -73,7 +77,7 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
     try {
       final r = await g.server.get('/api/gestione/caso-img?chiave=${Uri.encodeQueryComponent(chiave)}',
           intestazioni: g.account.auth, attesa: const Duration(seconds: 20));
-      _img[k] = r.statusCode == 200 && r.bodyBytes.isNotEmpty ? r.bodyBytes : null;
+      if (r.statusCode == 200 && r.bodyBytes.isNotEmpty) _img[k] = r.bodyBytes;
     } catch (_) {
       return null;
     }
@@ -107,10 +111,11 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
   }
 
   Future<void> _rifai(Map<String, dynamic> c, String tipo) async {
-    final ctl = TextEditingController();
+    var testo = '';
     final nota = await showDialog<String>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         backgroundColor: const Color(0xFF1B1738),
         title: Text('Nuova ${tipo == 'copertina' ? 'copertina' : 'immagine di sfondo'}', style: const TextStyle(color: kOroChiaro, fontSize: 18)),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -118,7 +123,7 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
               style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
           const SizedBox(height: 12),
           TextField(
-            controller: ctl,
+            onChanged: (v) => testo = v,
             maxLines: 3,
             minLines: 1,
             maxLength: 300,
@@ -133,12 +138,11 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(d), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
           TextButton(
-              onPressed: () => Navigator.pop(d, ctl.text.trim()),
+              onPressed: () => Navigator.pop(d, testo.trim()),
               child: const Text('Disegna', style: TextStyle(color: kCiano, fontWeight: FontWeight.w700))),
         ],
       ),
     );
-    ctl.dispose();
     if (nota == null || !mounted) return;
     await _azione(c['id'], tipo, {'azione': 'rifai', 'nota': nota}, 'Mira sta disegnando 3 proposte: arrivano qui tra qualche minuto.');
   }
@@ -158,7 +162,7 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
                   : Center(
                       child: s.connectionState == ConnectionState.done
                           ? Text(vuota, textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 12))
-                          : const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: kOro))),
+                          : const SizedBox(width: 18, height: 18, child: AttesaCeleste(lato: 18, colore: kOro))),
             ),
           ),
         ),
@@ -190,7 +194,7 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (lavora)
-              const Padding(padding: EdgeInsets.all(10), child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: kOro)))
+              const Padding(padding: EdgeInsets.all(10), child: SizedBox(width: 20, height: 20, child: AttesaCeleste(lato: 20, colore: kOro)))
             else
               TextButton.icon(
                 onPressed: () => _rifai(c, tipo),
@@ -230,7 +234,7 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
                             child: Center(
                                 child: (v['errore'] ?? '') != ''
                                     ? const Text('Non\nriuscita', textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 11.5))
-                                    : const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: kOro))),
+                                    : const SizedBox(width: 18, height: 18, child: AttesaCeleste(lato: 18, colore: kOro))),
                           ),
                         ),
                       ),
@@ -269,13 +273,13 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: kInchiostro,
-        appBar: AppBar(
+        appBar: AppBar(flexibleSpace: const FasciaStudio('carta_detective'),
           backgroundColor: const Color(0xFF120D22),
           title: Text('Copertine dei casi', style: serif(21)),
           iconTheme: const IconThemeData(color: kOroChiaro),
         ),
         body: _carica
-            ? const Center(child: CircularProgressIndicator(color: kOro))
+            ? const Center(child: AttesaCeleste(lato: 36, colore: kOro))
             : RefreshIndicator(
                 color: kOro,
                 onRefresh: _aggiorna,

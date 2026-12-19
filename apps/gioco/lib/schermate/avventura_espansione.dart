@@ -1,3 +1,4 @@
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../servizi/diagnostica.dart' show Diagnostica;
 import '../servizi/segnalibro_storie.dart';
 import 'dart:convert';
@@ -5,11 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
-import '../servizi/qualita_vfx.dart';
+
 import '../widget/figura_atlante.dart';
+import '../widget/luce_racconto.dart';
 import 'allenamento.dart';
 import 'partita.dart';
 import '../servizi/lingua.dart';
+
+export '../widget/luce_racconto.dart' show LuceRacconto;
 
 /// Il racconto completo arriva dal server solo al proprietario o all'admin.
 class SchermataAvventuraEspansione extends StatefulWidget {
@@ -39,9 +43,9 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
     final presenti = <String>{};
     for (final t in tappe) {
       if (t is! Map || !ids.contains(t['enigma'])) return false;
-      presenti.add(t['enigma'] as String);
+      if (!presenti.add(t['enigma'] as String)) return false;
     }
-    return capitoli.every((c) => c is Map && c['tappe'] is List &&
+    return capitoli.every((c) => c is Map && c['tappe'] is List && (c['tappe'] as List).isNotEmpty &&
         (c['tappe'] as List).every(presenti.contains));
   }
 
@@ -63,22 +67,27 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
       _premio = confermato['premio'] == true;
       if (widget.gioco.account.registrato) _sincronizza();
       final riassunto = _puntataPrecedente();
-      if (riassunto != null || widget.riprendi) WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (!mounted) return;
-        if (riassunto != null) await _scena(tr('Nella puntata precedente…'), riassunto);
-        if (!mounted || !widget.riprendi) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+        if (riassunto != null && !await _scena(tr('Nella puntata precedente…'), riassunto)) return;
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+        _segnaVisita();
+        if (!widget.riprendi) return;
         final i = _tappe.indexWhere((t) => !_esplorate.contains(t['enigma']));
         if (i >= 0) _gioca(i, diretta: true);
       });
     }
   }
 
+  // Chi chiude il riepilogo senza continuare potrà rileggerlo alla riapertura.
+  void _segnaVisita() => widget.gioco.prefs.setString(
+      '$_chiave:visita', DateTime.now().toIso8601String());
+
   /// «Nella puntata precedente…» (dicembre 2026): se riapri una storia lasciata a metà da
   /// almeno 2 giorni, Surrexi ricorda dove eri arrivato con il finale dell'ultima tappa.
   String? _puntataPrecedente() {
     final prefs = widget.gioco.prefs, k = '$_chiave:visita', ora = DateTime.now();
     final prima = DateTime.tryParse(prefs.getString(k) ?? '');
-    prefs.setString(k, ora.toIso8601String());
     if (prima == null || ora.difference(prima).inDays < 2) return null;
     final fatte = [for (final t in _tappe) if (_esplorate.contains(t['enigma'])) t];
     if (fatte.isEmpty || fatte.length == _tappe.length) return null;
@@ -90,21 +99,29 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
 
   void _applica(Map p) {
     final ids = _tappe.map((t) => t['enigma']).toSet();
-    _esplorate.addAll((p['esplorate'] as List? ?? [])
-        .whereType<String>()
-        .where(ids.contains));
-    _risolte.addAll(
-        (p['risolte'] as List? ?? []).whereType<String>().where(ids.contains));
+    if (p['esplorate'] case final List esplorate) {
+      _esplorate.addAll(esplorate.whereType<String>().where(ids.contains));
+    }
+    if (p['risolte'] case final List risolte) {
+      _risolte.addAll(risolte.whereType<String>().where(ids.contains));
+    }
     // Una ricompensa locale non sostituisce la conferma del server.
   }
 
+  int _lettura = 0;
   Future<void> _sincronizza() async {
+    final sessione = widget.gioco.account.token;
+    final lettura = ++_lettura;
     await widget.gioco.account.svuotaCoda();
+    if (!mounted || sessione != widget.gioco.account.token || lettura != _lettura) return;
     final (j, _) = await widget.gioco.account.acc('espansioni');
-    if (!mounted || j == null) return;
-    for (final p in j['pacchetti'] as List? ?? []) {
+    if (!mounted || sessione != widget.gioco.account.token || lettura != _lettura) return;
+    final pacchetti = j?['pacchetti'];
+    if (pacchetti is! List) return;
+    for (final p in pacchetti.whereType<Map>()) {
       if (p['id'] == widget.pacchetto['id'] && p['possiede'] == true) {
-        final progresso = p['progresso'] as Map? ?? {};
+        final progresso = p['progresso'];
+        if (progresso is! Map) return;
         setState(() {
           _applica(progresso);
           _premio = progresso['premio'] == true;
@@ -113,18 +130,44 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
     }
   }
 
-  Future<void> _scena(String titolo, String testo) async {
-    await showDialog<void>(
+  Future<bool> _scena(String titolo, String testo, {bool finale = false}) async {
+    final continua = await showDialog<bool>(
         context: context,
+        animationStyle: movimentoRidotto(context) ? AnimationStyle.noAnimation : null,
         builder: (c) => AlertDialog(
                 scrollable: true,
-                title: Text(titolo, style: serif(24)),
-                content: Text(testo, style: const TextStyle(height: 1.6)),
+                clipBehavior: Clip.antiAlias,
+                surfaceTintColor: Colors.transparent,
+                backgroundColor: const Color(0xFF17162E),
+                insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                  side: BorderSide(color: finale ? kOro : kBordoOro),
+                ),
+                titlePadding: EdgeInsets.zero,
+                title: Stack(children: [
+                  Positioned.fill(child: Image.asset(kImgScena(_storia['scena'].toString()),
+                      fit: BoxFit.cover, excludeFromSemantics: true)),
+                  const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                      colors: [Color(0x4417162E), Color(0xCA17162E), Color(0xFF17162E)])))),
+                  Positioned.fill(child: LuceRacconto(tinta: finale ? kOroChiaro : kCiano)),
+                  Padding(padding: const EdgeInsets.fromLTRB(22, 24, 22, 0),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Icon(finale ? Icons.auto_awesome : Icons.auto_stories_outlined,
+                          color: kOroChiaro, size: 19),
+                      const SizedBox(height: 6),
+                      Semantics(header: true, child: Text(titolo, style: serif(23, color: kOroTitolo))),
+                    ])),
+                ]),
+                contentPadding: const EdgeInsets.fromLTRB(22, 12, 22, 8),
+                content: Text(testo, style: const TextStyle(color: kTesto, height: 1.55)),
                 actions: [
                   TextButton(
-                      onPressed: () => Navigator.pop(c),
+                      onPressed: () => Navigator.pop(c, true),
                       child: Text(tr('Continua')))
                 ]));
+    return continua == true;
   }
 
   Future<void> _gioca(int indice, {bool diretta = false}) async {
@@ -133,9 +176,15 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
     final e = widget.enigmi.where((e) => e.id == t['enigma']).firstOrNull;
     if (e == null) return;
     setState(() => _occupato = true);
-    if (!widget.anteprima) SegnalibroStorie.tocca(widget.gioco, widget.pacchetto['id'].toString());
-    if (!diretta) await _scena(t['titolo'].toString(), t['prima'].toString());
+    if (!diretta && !await _scena(t['titolo'].toString(), t['prima'].toString())) {
+      if (mounted) setState(() => _occupato = false);
+      return;
+    }
     if (!mounted) return;
+    if (!widget.anteprima) {
+      _segnaVisita();
+      SegnalibroStorie.tocca(widget.gioco, widget.pacchetto['id'].toString());
+    }
     Partita? partita;
     bool visitata = false;
     final prossimo = widget.anteprima
@@ -182,10 +231,14 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
         await _sincronizza();
       }
       if (!mounted) return;
-      await _scena(tr('La storia continua'), t['dopo'].toString());
+      final continua = await _scena(tr('La storia continua'), t['dopo'].toString());
       if (!mounted) return;
-      if (_esplorate.length == _tappe.length) {
-        await _scena(tr('Epilogo'), _storia['epilogo'].toString());
+      if (!continua) {
+        setState(() => _occupato = false);
+        return;
+      }
+      if (indice == _tappe.length - 1 && _esplorate.length == _tappe.length) {
+        await _scena(tr('Epilogo'), _storia['epilogo'].toString(), finale: true);
       }
     }
     if (!mounted) return;
@@ -205,8 +258,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
     }
     final frazione = _esplorate.length / _tappe.length;
     final scena = _storia['scena'].toString();
-    final animazione = (MediaQuery.disableAnimationsOf(context) ||
-            GraficaVfx.qualita.value == QualitaVfx.eco)
+    final animazione = movimentoRidotto(context)
         ? Duration.zero
         : const Duration(milliseconds: 900);
     return Scaffold(
@@ -218,8 +270,8 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
               Row(children: [
                 const BackButton(),
                 Expanded(
-                    child: Text(widget.pacchetto['titolo'].toString(),
-                        style: serif(25)))
+                    child: Semantics(header: true, child: Text(widget.pacchetto['titolo'].toString(),
+                        style: serif(23, spacing: .025))))
               ]),
               if (widget.anteprima)
                 Pannello(
@@ -234,11 +286,12 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                       child: SizedBox(
                           height: 210,
                           child: Stack(fit: StackFit.expand, children: [
-                            Image.asset(kImgArte(scena), fit: BoxFit.cover),
+                            Image.asset(kImgScena(scena), fit: BoxFit.cover, excludeFromSemantics: true),
                             AnimatedContainer(
                                 duration: animazione,
                                 color: Colors.black
                                     .withValues(alpha: .64 - .47 * frazione)),
+                            const LuceRacconto(tinta: kOroChiaro),
                             AnimatedOpacity(
                                 duration: animazione,
                                 opacity: .3 + .7 * frazione,
@@ -250,6 +303,10 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                                         _esplorate.contains(t['enigma'])
                                     ],
                                     altezza: 180)),
+                            const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+                              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                                colors: [Colors.transparent, Color(0x0011142C), Color(0xF511142C)],
+                                stops: [0, .48, .98])))),
                             Positioned(
                                 left: 14,
                                 right: 14,
@@ -258,23 +315,24 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                                     tr('{esplorate}/{tappe} tappe · {risolte} enigmi risolti', {'esplorate': _esplorate.length, 'tappe': _tappe.length, 'risolte': _risolte.length}),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w800))),
+                                        color: kTesto, fontFeatures: [FontFeature.tabularFigures()],
+                                        fontWeight: FontWeight.w600))),
                           ])))),
               const SizedBox(height: 16),
               Text(_storia['prologo'].toString(),
                   style: const TextStyle(
-                      color: kTesto, height: 1.6, fontSize: 16)),
+                      color: kTesto, height: 1.55, fontSize: 15)),
               const SizedBox(height: 14),
               for (final c in (_storia['capitoli'] as List).cast<Map>()) ...[
                 Pannello(
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                      Text(c['titolo'].toString(),
-                          style: serif(24, color: kOroChiaro)),
+                      Semantics(header: true, child: Text(c['titolo'].toString(),
+                          style: serif(19, color: kOroChiaro, spacing: .025))),
+                      const SizedBox(height: 6),
                       if ((c['introduzione'] ?? '').toString().isNotEmpty)
-                        Text(c['introduzione'].toString()),
+                        Text(c['introduzione'].toString(), style: const TextStyle(color: kTesto, height: 1.5)),
                       for (final id in c['tappe'] as List)
                         Builder(builder: (_) {
                           final i = _tappe.indexWhere((t) => t['enigma'] == id);
@@ -282,9 +340,13 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                               _esplorate.contains(_tappe[i - 1]['enigma']);
                           final risolta = _risolte.contains(id),
                               esplorata = _esplorate.contains(id);
-                          return ListTile(
+                          final prossima = aperta && !esplorata;
+                          return Material(type: MaterialType.transparency, child: ListTile(
+                              tileColor: prossima ? const Color(0x1829D2FF) : null,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14),
+                                side: prossima ? const BorderSide(color: Color(0x7029D2FF)) : BorderSide.none),
                               contentPadding:
-                                  const EdgeInsets.symmetric(vertical: 4),
+                                  const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               leading: Icon(
                                   risolta
                                       ? Icons.star_rounded
@@ -312,7 +374,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                                   : null,
                               onTap: aperta && !_occupato
                                   ? () => _gioca(i)
-                                  : null);
+                                  : null));
                         }),
                       if ((c['tappe'] as List).every(_esplorate.contains) &&
                           (c['conclusione'] ?? '').toString().isNotEmpty)
@@ -340,7 +402,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                 if (frazione == 1)
                   TextButton(
                       onPressed: () =>
-                          _scena(tr('Epilogo'), _storia['epilogo'].toString()),
+                          _scena(tr('Epilogo'), _storia['epilogo'].toString(), finale: true),
                       child: Text(tr('Rileggi il finale'))),
                 if (!widget.anteprima)
                   TextButton(

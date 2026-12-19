@@ -27,7 +27,7 @@ class _SchermataProvaState extends State<SchermataProva> {
   late final List<Enigma> _enigmi = g.enigmiProva();
   late final List<bool?> _esiti = widget.esitiProva ?? _esitiSalvati();
   late final String _da = g.progressi.grado, _a = g.progressi.prossimoGrado ?? g.progressi.grado;
-  bool _chiusa = false;
+  bool _chiusa = false, _inGioco = false;
 
   /// Gli esiti della prova già iniziata per questo grado (se c'è), altrimenti tre caselle vuote.
   List<bool?> _esitiSalvati() {
@@ -65,20 +65,32 @@ class _SchermataProvaState extends State<SchermataProva> {
   }
 
   Future<void> _gioca() async {
+    if (_inGioco || _chiusa || _fallita || _enigmi.length < 3) return;
     final i = _prossimo;
     if (i < 0 || i >= _enigmi.length) return;
+    _inGioco = true;
+    try {
+      await _giocaEnigma(i);
+    } finally {
+      _inGioco = false;
+    }
+  }
+
+  Future<void> _giocaEnigma(int i) async {
     final e = _enigmi[i];
     await _salvaCorso();
-    if (!mounted) return;
+    if (!mounted || ModalRoute.isCurrentOf(context) == false) return;
     // conta solo una partita arrivata alla fine (trovata, rivelata o saltata):
     // chi esce con Indietro a metà ritrova lo stesso enigma e non perde la prova.
-    var conclusa = false;
+    // Un enigma della prova sospesa potrebbe essere stato risolto altrove.
+    // Per questa manche fa fede solo la partita appena terminata.
+    bool? risolta;
     await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, unoSolo: true,
-          titolo: tr('PROVA {numero}/3', {'numero': i + 1}), onFine: (_) => conclusa = true),
+          titolo: tr('PROVA {numero}/3', {'numero': i + 1}), onFine: (p) => risolta = p.risolta),
     ));
-    if (!mounted || !conclusa) return;
-    setState(() => _esiti[i] = g.progressi.risolti.contains(e.id));
+    if (!mounted || risolta == null) return;
+    setState(() => _esiti[i] = risolta);
     if (_fallita || _superata) {
       await _chiudi();
     } else {
@@ -95,7 +107,10 @@ class _SchermataProvaState extends State<SchermataProva> {
       pr.gradoIndice++;
       pr.provaRitento = null;
       await pr.aggiungiMonete(SchermataProva.premio, 'prova');
-      Effetti.vibra(3);
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        Effetti.suono('grado');
+        Effetti.vibra(3);
+      }
     } else {
       pr.provaRitento = Progressi.giorno(DateTime.now().add(const Duration(days: 1)));
       await pr.salva();
@@ -116,8 +131,8 @@ class _SchermataProvaState extends State<SchermataProva> {
               Expanded(child: Semantics(header: true, child: Text(tr('Prova di grado'), style: serif(24)))),
             ])),
             const SizedBox(height: 8),
-            Pannello(
-              raggio: 20,
+            TestataScena(arte: _superata ? 'trofei' : 'arena', child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
               child: Column(children: [
                 LayoutBuilder(builder: (context, spazio) {
                   final verticale = spazio.maxWidth < MediaQuery.textScalerOf(context).scale(240);
@@ -136,10 +151,10 @@ class _SchermataProvaState extends State<SchermataProva> {
                 Text(
                   tr('Tre enigmi scelti un po\' sopra il tuo livello onesto ({livelloOnesto}). Risolvili tutti e tre per diventare {a}. Se uno ti sfugge, riprovi domani.', {'livelloOnesto': g.progressi.livelloOnesto, 'a': _a}),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35),
+                  style: const TextStyle(color: kTesto, fontSize: 13.5, height: 1.4),
                 ),
               ]),
-            ),
+            )),
             const SizedBox(height: 14),
             if (_enigmi.length >= 3 || finita)
               for (var i = 0; i < 3; i++)
@@ -148,7 +163,14 @@ class _SchermataProvaState extends State<SchermataProva> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  color: const Color(0xFF1B1738),
+                  gradient: LinearGradient(colors: [
+                    switch (_esiti[i]) {
+                      true => const Color(0xFF164043),
+                      false => const Color(0xFF452136),
+                      null => i == _prossimo && !finita ? const Color(0xFF42304A) : const Color(0xFF191837),
+                    },
+                    const Color(0xFF10122A),
+                  ]),
                   border: Border.all(
                       color: switch (_esiti[i]) {
                     true => const Color(0xFF7BE0A0),
@@ -166,7 +188,7 @@ class _SchermataProvaState extends State<SchermataProva> {
                     color: switch (_esiti[i]) {
                       true => const Color(0xFF7BE0A0),
                       false => const Color(0xFFFF8A8A),
-                      null => kSmorto,
+                      null => i == _prossimo && !finita ? kOroChiaro : kSmorto,
                     },
                   ),
                   const SizedBox(width: 12),

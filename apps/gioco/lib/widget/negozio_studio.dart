@@ -1,4 +1,6 @@
 import 'pc_largo.dart';
+import 'piedistallo.dart';
+import 'movimento.dart' show SuperficieTattile;
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
@@ -115,6 +117,7 @@ class _CartaBundle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sconto = b.sconto;
+    final lato = MediaQuery.sizeOf(context).width < 380 || MediaQuery.textScalerOf(context).scale(12) > 15 ? 60.0 : 96.0;
     final fine = b.al?.toLocal().subtract(const Duration(minutes: 1));
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -123,13 +126,13 @@ class _CartaBundle extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: kOroChiaro, width: 1.2),
         image: immagineNebulosa(tinta: const Color(0x8A211543)),
-        boxShadow: const [BoxShadow(color: Color(0x55E9C88D), blurRadius: 16)],
+        color: kInchiostro,
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(14),
-          child: Image.asset(b.immagine, width: 96, height: 96, fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => const SizedBox(width: 96, height: 96, child: Icon(Icons.card_giftcard_rounded, color: kOro, size: 48))),
+          child: Image.asset(b.immagine, width: lato, height: lato, fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => SizedBox(width: lato, height: lato, child: const Icon(Icons.card_giftcard_rounded, color: kOro, size: 48))),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -138,7 +141,11 @@ class _CartaBundle extends StatelessWidget {
             if (b.descrizione.isNotEmpty) Text(b.descrizione, style: const TextStyle(color: kTesto, fontSize: 13, height: 1.3)),
             const SizedBox(height: 4),
             for (final r in b.righe(nomeOggettoStudio))
-              Text('• $r', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+              Padding(padding: const EdgeInsets.only(top: 3), child: Row(children: [
+                const Icon(Icons.diamond_outlined, color: kOro, size: 12),
+                const SizedBox(width: 6),
+                Expanded(child: Text(r, style: const TextStyle(color: kTesto, fontSize: 13))),
+              ])),
             if (fine != null || sconto != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -154,7 +161,7 @@ class _CartaBundle extends StatelessWidget {
               Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 if (b.valore != null && sconto != null)
                   Text('${b.valore}', style: const TextStyle(color: kSmorto, decoration: TextDecoration.lineThrough, fontSize: 14)),
-                SizedBox(width: 130, child: PulsanteOro(tr('Compra · {prezzo}', {'prezzo': b.prezzo}), altezza: 40, dimensione: 14, onTap: onTap)),
+                SizedBox(width: 130, child: PulsanteOro(tr('Compra · {prezzo}', {'prezzo': b.prezzo}), altezza: 48, dimensione: 14, onTap: onTap)),
               ]),
           ]),
         ),
@@ -201,12 +208,12 @@ class _PremiInVenditaState extends State<PremiInVendita> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TitoloIllustrato(tr('Novità dello Studio'), arte: 'emporio'),
       GridView.count(
-        crossAxisCount: LarghezzaPc.colonne(context, 3),
+        crossAxisCount: colonneVetrina(context),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
-        childAspectRatio: .7,
+        mainAxisExtent: 94 + MediaQuery.textScalerOf(context).scale(96),
         children: [
           for (final x in lista)
             _CartaStudio(x: x, sotto: Monete(x.prezzo!, dimensione: 13), extra: x.scadenza, onTap: () => _compra(x)),
@@ -263,12 +270,12 @@ class _SkinPersonaggiState extends State<SkinPersonaggi> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TitoloIllustrato(tr('Skin dei personaggi'), arte: 'emporio'),
       GridView.count(
-        crossAxisCount: LarghezzaPc.colonne(context, 3),
+        crossAxisCount: colonneVetrina(context),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
-        childAspectRatio: .7,
+        mainAxisExtent: 94 + MediaQuery.textScalerOf(context).scale(96),
         children: [
           for (final x in lista)
             _CartaStudio(
@@ -409,6 +416,24 @@ class _SfondiStudioState extends State<SfondiStudio> {
 
 String _nomePersonaggio(String? id) => id == null ? '' : id == 'aehtra' ? 'SURREXI' : id.toUpperCase();
 
+int colonneVetrina(BuildContext context) {
+  final ridotto = MediaQuery.sizeOf(context).width < 370 || MediaQuery.textScalerOf(context).scale(12) > 15;
+  return LarghezzaPc.colonne(context, ridotto ? 2 : 3);
+}
+
+BoxDecoration tecaVetrina(Color accento, bool attivo) => BoxDecoration(
+  borderRadius: BorderRadius.circular(16),
+  gradient: RadialGradient(
+    center: const Alignment(0, -.38),
+    radius: 1.05,
+    colors: [
+      Color.alphaBlend((attivo ? kOro : accento).withValues(alpha: .18), kInchiostro),
+      const Color(0xFF12122B),
+    ],
+  ),
+  border: Border.all(color: attivo ? kOro : accento.withValues(alpha: .34), width: attivo ? 1.5 : 1),
+);
+
 class _CartaStudio extends StatelessWidget {
   final PremioRemoto x;
   final Widget sotto;
@@ -418,23 +443,25 @@ class _CartaStudio extends StatelessWidget {
   const _CartaStudio({required this.x, required this.sotto, required this.onTap, this.extra, this.attivo = false});
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => Semantics(
+      button: true,
+      selected: attivo,
+      child: SuperficieTattile(
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
-        child: Container(
+        child: Ink(
           padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: const Color(0xFF17132E),
-            border: Border.all(color: attivo ? kOro : x.colore.withValues(alpha: .7), width: attivo ? 2 : 1),
-          ),
+          decoration: tecaVetrina(x.colore, attivo),
           child: Column(children: [
-            Expanded(child: Image.asset(x.immagine, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.auto_awesome, color: kOro))),
-            Text(x.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 12.5)),
-            Text(x.raritaNome, style: TextStyle(color: x.colore, fontSize: 11)),
+            Expanded(child: SizedBox.expand(child: Piedistallo(tinta: x.colore,
+              child: Image.asset(x.immagine, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.auto_awesome, color: kOro))))),
+            Text(x.nome, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 12.5)),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(x.raritaNome, style: TextStyle(color: Color.lerp(x.colore, kTesto, .25), fontSize: 12, fontWeight: FontWeight.w600))),
             if (extra != null) Text(extra!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kCiano, fontSize: Scala.minima)),
             const SizedBox(height: 4),
-            sotto,
+            FittedBox(fit: BoxFit.scaleDown, child: sotto),
           ]),
         ),
-      );
+      ),
+    );
 }

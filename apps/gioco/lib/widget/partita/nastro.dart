@@ -16,7 +16,8 @@ class _Nastro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final riduciMovimento = MediaQuery.disableAnimationsOf(context);
+    final riduciMovimento = MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context) || GraficaVfx.qualita.value == QualitaVfx.eco;
     final ingresso = switch (commento.chi.id) {
       'nova' => const Offset(.12, .20),
       'loki' => const Offset(.30, -.08),
@@ -33,10 +34,10 @@ class _Nastro extends StatelessWidget {
       'echo' => const Color(0xFF91E0BB), _ => kOro,
     };
     return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: compatto ? 57 : 70),
+      constraints: BoxConstraints(minHeight: compatto ? 56 : 64),
       child: AnimatedSwitcher(
         layoutBuilder: (corrente, _) => corrente ?? const SizedBox.shrink(),
-        duration: riduciMovimento ? Duration.zero : const Duration(milliseconds: 420),
+        duration: riduciMovimento ? Duration.zero : const Duration(milliseconds: 260),
         transitionBuilder: (child, animation) => FadeTransition(
           opacity: animation,
           child: SlideTransition(
@@ -59,35 +60,35 @@ class _Nastro extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 gradient: LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft,
                   colors: isAethra
-                    ? const [Color(0xDD46346D), Color(0xEE17152E)]
-                    : const [Color(0xDD26385A), Color(0xEE17152E)]),
-                border: Border.all(color: accento.withValues(alpha: .8), width: isAethra ? 1.2 : .8),
-                boxShadow: [BoxShadow(color: isAethra ? const Color(0x667C57E8) : const Color(0x443D8FC0), blurRadius: 16)],
+                    ? const [Color(0xD946346D), Color(0xD417152E)]
+                    : const [Color(0xD926385A), Color(0xD417152E)]),
+                border: Border.all(color: accento.withValues(alpha: isAethra ? .48 : .32), width: .8),
               ),
               child: Row(children: [
               Expanded(
-                child: Column(
+                child: SingleChildScrollView(primary: false, child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text('${commento.chi.nome} · ${tr(commento.chi.campo)}',
                       textAlign: TextAlign.right,
-                      style: TextStyle(fontSize: 11, color: accento, fontWeight: FontWeight.w800)),
+                      style: TextStyle(fontSize: 11, color: accento, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 3),
                     Text(
                       '${Lingua.cita(commento.frase)}',
                       textAlign: TextAlign.right,
-                      style: TextStyle(fontSize: compatto ? 14 : 16, height: 1.2, color: kTesto, fontStyle: FontStyle.italic),
+                      style: TextStyle(fontSize: compatto ? 14 : 15, height: 1.25, color: kTesto, fontStyle: FontStyle.italic),
                     ),
                   ],
-                ),
+                )),
               ),
               const SizedBox(width: 8),
               Container(
-                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: kBordoOro, width: 1.2)),
-                child: RitrattoVivo(id: commento.chi.id, cerchio: compatto ? 43 : 54, stato: umore,
-                  parlaPer: (2400 + commento.frase.length * 38).clamp(3800, 8500) / 1000,
-                  battuta: chiave + 1),
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accento.withValues(alpha: .8), width: 1.2)),
+                child: ExcludeSemantics(child: riduciMovimento
+                    ? ClipOval(child: Image.asset(kImgPersonaggio(commento.chi.id, 'base'), fit: BoxFit.cover, width: compatto ? 42 : 48, height: compatto ? 42 : 48))
+                    : RitrattoVivo(id: commento.chi.id, cerchio: compatto ? 42 : 48, stato: umore,
+                        parlaPer: RegiaSurrexi.letturaMs(commento.frase) / 1000, battuta: chiave + 1)),
               ),
               ]),
             ),

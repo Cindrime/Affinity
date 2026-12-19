@@ -777,6 +777,14 @@ class Gioco {
   }
 
   String get chiaveRivincitaSolo => 'affinity-rivincita-solo:${account.nick.toLowerCase()}';
+
+  /// Vittoria dalla scheda o dal percorso normale: non riproporre una pista
+  /// già risolta e non toccare un eventuale altro enigma prenotato.
+  Future<void> archiviaRivincitaSolo(String id) async {
+    final chiave = chiaveRivincitaSolo;
+    if (prefs.getStringList(chiave)?.firstOrNull == id) await prefs.remove(chiave);
+  }
+
   late final Pubblicita pubblicita = Pubblicita(prefs, () async {
     final r = await server.get('/api/pubblicita', attesa: const Duration(seconds: 6));
     return r.statusCode == 200 ? jsonDecode(utf8.decode(r.bodyBytes)) as Map : null;
@@ -853,6 +861,7 @@ class Gioco {
     final k = _chiavePercorso;
     final salvato = await prefs.setString('$k-risposte', jsonEncode({..._risposteSolo(k), e.id: tentativo}));
     if (salvato) {
+      await archiviaRivincitaSolo(e.id);
       final parole = tappeCostellazione(tentativi).map((t) => t.tentativo.parola);
       await prefs.setString('$k-cielo-${e.id}', [e.id, ...parole, if (parole.isEmpty) tentativo].join('|'));
     }

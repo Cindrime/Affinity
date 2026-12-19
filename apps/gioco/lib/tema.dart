@@ -3,25 +3,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'widget/vfx_cosmici.dart';
+import 'widget/rosa_celeste.dart';
+import 'widget/movimento.dart';
 import 'widget/pc_largo.dart' show TransizionePc;
 import 'servizi/lingua.dart';
+import 'servizi/messaggio_servizio.dart';
+import 'servizi/qualita_vfx.dart';
+import 'servizi/ritmo.dart';
 import 'servizi/grafica_nuova.dart';
+
+part 'widget/comandi_celesti.dart';
 
 /// Testo grande del telefono: oltre questa misura le scritte non crescono più (1,35× = «Molto grande» di iOS).
 const testoMassimo = 1.35;
 
-/// Stile del gioco web Allusive «Costellazione», ripreso tale e quale.
+/// Palette condivisa tra app e web.
 const kInchiostro = Color(0xFF09091A);
-const kPannello = Color(0xFF221946);
+const kPannello = Color(0xFF171B34);
 const kOro = Color(0xFFE9C88D);
 const kOroChiaro = Color(0xFFFFF0C7);
 const kOroTitolo = Color(0xFFFFEFC9);
-const kSmorto = Color(0xFFC0BBDA);
+const kSmorto = Color(0xFFCDCBE1);
 const kCiano = Color(0xFF71E1F4);
 const kViola = Color(0xFFA28BFF);
 const kTesto = Color(0xFFF8F3FF);
 const kBordoOro = Color(0x99B68B57);
-const kBordoTasto = Color(0x808E6E9A);
+const kBordoTasto = Color(0xA8898DB7);
 
 // compatibilità con i nomi usati nelle altre schermate
 const kNotte = kInchiostro;
@@ -32,8 +39,8 @@ const _oroTrasparente = Color(0x00FFF1C8);
 const _angoliComando = BorderRadius.all(Radius.circular(14));
 const _angoliScheda = BorderRadius.all(Radius.circular(16));
 const _spazioPannello = 14.0;
-const _durataCambioSfondo = Duration(milliseconds: 1400);
-const _durataIngressoPannello = Duration(milliseconds: 420);
+const _durataCambioSfondo = Duration(milliseconds: 650);
+const _durataIngressoPannello = Duration(milliseconds: 230);
 
 const kImgSfondo = 'assets/grafica/arte/orizzonte.webp';
 const kImgNebulosa = 'assets/grafica/sfondi/sfondo_nebulosa.jpg';
@@ -105,8 +112,8 @@ const _sceneNuove = <String, (String, String)>{
 };
 String kImgPersonaggio(String id, String posa) => 'assets/grafica/personaggi/${id}_$posa.png';
 
-/// Titoli in Georgia, come nel web (su Android ripiega su un serif).
-TextStyle serif(double size, {Color color = kOroTitolo, double spacing = .06, FontWeight weight = FontWeight.w600}) => TextStyle(
+/// Titoli incisi su fondali illustrati.
+TextStyle serif(double size, {Color color = kOroTitolo, double spacing = .035, FontWeight weight = FontWeight.w600}) => TextStyle(
       fontFamily: 'AffinitySerif',
       fontFamilyFallback: ['Times New Roman', 'serif'],
       fontSize: size,
@@ -115,19 +122,108 @@ TextStyle serif(double size, {Color color = kOroTitolo, double spacing = .06, Fo
       letterSpacing: spacing.abs() > .3 ? spacing : size * spacing,
       // numeri «normali»: con le cifre antiche del Cormorant 11 sembrava il romano II e 0 una o (giro da giocatore 18/12/2026)
       fontFeatures: const [FontFeature.liningFigures()],
-      shadows: const [Shadow(color: Color(0x885B46A4), blurRadius: 8, offset: Offset(0, 2))],
+      shadows: const [Shadow(color: Color(0xD5070918), blurRadius: 4, offset: Offset(0, 1))],
     );
+
+/// La modanatura viene disegnata sopra il materiale, senza sovrapporre
+/// widget o cambiare lo spazio disponibile per le azioni.
+class _CorniceAstrale extends RoundedRectangleBorder {
+  const _CorniceAstrale({required super.borderRadius, required super.side});
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    super.paint(canvas, rect, textDirection: textDirection);
+    if (rect.width < 136 || rect.height < 40) return;
+    if (rect.height > 100 && rect.width > 180) {
+      // Due brevi incisioni lungo i bordi alti, senza passare sui comandi.
+      final metallo = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = .8
+        ..color = const Color(0x99EBC988);
+      for (final dx in [rect.left + 21, rect.right - 21]) {
+        final arco = Rect.fromCircle(center: Offset(dx, rect.top + 21), radius: 16);
+        canvas.drawArc(arco, dx < rect.center.dx ? math.pi : -math.pi / 2,
+            math.pi / 2, false, metallo);
+      }
+    }
+    final c = rect.topCenter + const Offset(0, 4);
+    final r = math.min(88.0, rect.width * .30);
+    final luce = Paint()
+      ..shader = const LinearGradient(colors: [
+        Color(0x00FFDE93), Color(0xE0FFDF96), Color(0xFFFFF8D8),
+        Color(0xE0FFDF96), Color(0x00FFDE93),
+      ]).createShader(Rect.fromCenter(center: c, width: 2 * r, height: 8));
+    for (final verso in [-1, 1]) {
+      canvas.drawLine(c.translate(9.0 * verso, 0), c.translate(r * verso, 0), luce..strokeWidth = .8);
+      canvas.drawCircle(c.translate(6.5 * verso, 0), 1, luce);
+    }
+    canvas.drawPath(Path()
+      ..moveTo(c.dx, c.dy - 3.8)
+      ..lineTo(c.dx + 3, c.dy)
+      ..lineTo(c.dx, c.dy + 3.8)
+      ..lineTo(c.dx - 3, c.dy)
+      ..close(), luce);
+  }
+}
 
 final temaAffinity = ThemeData(
   brightness: Brightness.dark,
   scaffoldBackgroundColor: kInchiostro,
-  colorScheme: const ColorScheme.dark(primary: kOro, secondary: kViola, surface: kPannello),
+  colorScheme: const ColorScheme.dark(
+    primary: kOro, onPrimary: kInchiostro, secondary: kViola,
+    surface: kPannello, onSurface: kTesto, onSurfaceVariant: kSmorto,
+    surfaceContainer: Color(0xFF1E2340), surfaceContainerHigh: Color(0xFF272B49),
+    outline: Color(0xFF9396B9), error: Color(0xFFFFAC9F),
+  ),
   useMaterial3: true,
+  focusColor: const Color(0x5071E1F4),
+  hoverColor: const Color(0x1DFFE4AF),
+  highlightColor: const Color(0x21FFE4AF),
+  disabledColor: const Color(0xFF9695AC),
+  segmentedButtonTheme: SegmentedButtonThemeData(
+    style: ButtonStyle(
+      backgroundColor: WidgetStateProperty.resolveWith((stati) =>
+          stati.contains(WidgetState.disabled) ? const Color(0x80212A44)
+          : stati.contains(WidgetState.selected) ? const Color(0xFFF3D49B)
+          : const Color(0xE70F122B)),
+      foregroundColor: WidgetStateProperty.resolveWith((stati) =>
+          stati.contains(WidgetState.disabled) ? const Color(0xFFB7B6CC)
+          : stati.contains(WidgetState.selected) ? const Color(0xFF20142E)
+          : kTesto),
+      side: WidgetStateProperty.resolveWith((stati) => BorderSide(
+          color: stati.contains(WidgetState.focused) ? kCiano : kBordoOro,
+          width: stati.contains(WidgetState.focused) ? 1.8 : 1)),
+      shape: const WidgetStatePropertyAll(RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(14)))),
+    ),
+  ),
+  sliderTheme: const SliderThemeData(
+    trackHeight: 3, activeTrackColor: kOro, inactiveTrackColor: Color(0xFF626787),
+    thumbShape: _CursoreAstrale(), overlayColor: Color(0x228FEAFF)),
+  switchTheme: SwitchThemeData(
+    thumbIcon: WidgetStateProperty.resolveWith((stati) =>
+      stati.contains(WidgetState.disabled) ? null : stati.contains(WidgetState.selected)
+        ? const Icon(Icons.auto_awesome_rounded, size: 15, color: kInchiostro)
+        : const Icon(Icons.nightlight_round, size: 14, color: kInchiostro)),
+    thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? null :
+      s.contains(WidgetState.selected) ? kOroChiaro : kSmorto),
+    trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? null :
+      s.contains(WidgetState.selected) ? const Color(0xFF594361) : const Color(0xFF161A33)),
+    trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? null :
+      s.contains(WidgetState.selected) ? kOro : const Color(0xFF848BAF)),
+    trackOutlineWidth: const WidgetStatePropertyAll(1)),
+  scrollbarTheme: ScrollbarThemeData(
+    radius: const Radius.circular(8),
+    thickness: const WidgetStatePropertyAll(4),
+    thumbColor: WidgetStateProperty.resolveWith((stati) =>
+      stati.contains(WidgetState.dragged) || stati.contains(WidgetState.hovered)
+          ? kOroChiaro : const Color(0x99BCB8DE)),
+  ),
   dividerTheme: const DividerThemeData(color: Color(0x668D79C8), thickness: 1),
   pageTransitionsTheme: const PageTransitionsTheme(
     builders: {
-      TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
-      TargetPlatform.iOS: FadeUpwardsPageTransitionsBuilder(),
+      TargetPlatform.android: TransizioneScena(),
+      TargetPlatform.iOS: TransizioneScena(),
       // computer: stesso passaggio, ma sul sito largo le schermate stanno in una colonna centrale
       TargetPlatform.macOS: TransizionePc(),
       TargetPlatform.windows: TransizionePc(),
@@ -135,18 +231,39 @@ final temaAffinity = ThemeData(
     },
   ),
   textSelectionTheme: const TextSelectionThemeData(cursorColor: kCiano, selectionColor: Color(0x6671E1F4), selectionHandleColor: kCiano),
-  snackBarTheme: const SnackBarThemeData(backgroundColor: Color(0xFF35265C), contentTextStyle: TextStyle(color: kTesto)),
+  snackBarTheme: const SnackBarThemeData(
+    backgroundColor: Color(0xFF202841), elevation: 8,
+    shape: _CorniceAstrale(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      side: BorderSide(color: Color(0x668D90B5)),
+    ),
+    actionTextColor: kCiano, contentTextStyle: TextStyle(fontFamily: 'AffinitySans', color: kTesto, height: 1.35)),
   dialogTheme: DialogThemeData(
-    backgroundColor: const Color(0xFF181B30), surfaceTintColor: Colors.transparent,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: kBordoOro)),
-    titleTextStyle: serif(25), contentTextStyle: const TextStyle(fontFamily: 'AffinitySans', color: kTesto, height: 1.4)),
+    backgroundColor: const Color(0xFF141C34), surfaceTintColor: Colors.transparent,
+    elevation: 10, shadowColor: const Color(0x99050917),
+    barrierColor: const Color(0xB2080A1B),
+    actionsPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+    shape: const _CorniceAstrale(borderRadius: BorderRadius.all(Radius.circular(22)), side: BorderSide(color: kBordoOro)),
+    titleTextStyle: serif(22, color: kOroChiaro), contentTextStyle: const TextStyle(fontSize: 15, fontFamily: 'AffinitySans', color: kTesto, height: 1.4)),
   tooltipTheme: TooltipThemeData(decoration: BoxDecoration(color: const Color(0xFF22263D),
     borderRadius: BorderRadius.circular(8), border: Border.all(color: kBordoOro)),
     textStyle: const TextStyle(fontFamily: 'AffinitySans', color: kTesto, fontSize: 13)),
-  bottomSheetTheme: const BottomSheetThemeData(backgroundColor: kPannello, surfaceTintColor: Colors.transparent),
-  listTileTheme: const ListTileThemeData(iconColor: kViola, textColor: kTesto),
+  bottomSheetTheme: const BottomSheetThemeData(
+    backgroundColor: kPannello, surfaceTintColor: Colors.transparent,
+    dragHandleColor: Color(0xFFE0C999),
+    modalBarrierColor: Color(0xB2080A1B),
+    dragHandleSize: Size(40, 4),
+    shape: _CorniceAstrale(borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      side: BorderSide(color: Color(0x808E846F)))),
+
+  listTileTheme: const ListTileThemeData(iconColor: kOro, textColor: kTesto, selectedColor: kCiano),
+  popupMenuTheme: const PopupMenuThemeData(
+    color: Color(0xFF171B34), surfaceTintColor: Colors.transparent,
+    shape: _CorniceAstrale(borderRadius: _angoliComando, side: BorderSide(color: kBordoOro)),
+  ),
   progressIndicatorTheme: const ProgressIndicatorThemeData(
-    color: kCiano, linearTrackColor: Color(0xFF28314D)),
+    color: kCiano, linearTrackColor: Color(0xFF28314D),
+    circularTrackColor: Color(0x4471E1F4), strokeCap: StrokeCap.round),
   tabBarTheme: const TabBarThemeData(
     labelColor: kOroChiaro, unselectedLabelColor: kSmorto,
     indicatorColor: kCiano, dividerColor: Color(0x4471E1F4),
@@ -161,23 +278,28 @@ final temaAffinity = ThemeData(
     foregroundColor: kOroChiaro,
     surfaceTintColor: Colors.transparent,
     elevation: 0,
+    scrolledUnderElevation: 0,
+    titleTextStyle: TextStyle(fontFamily: 'AffinitySerif', fontSize: 23,
+      fontWeight: FontWeight.w700, color: kOroTitolo),
     iconTheme: IconThemeData(color: kOroChiaro),
     actionsIconTheme: IconThemeData(color: kOroChiaro),
   ),
   cardTheme: CardThemeData(
-    color: Color(0xFF211B43),
+    color: Color(0xFF1A203B),
     surfaceTintColor: Colors.transparent,
     elevation: 6,
-    shadowColor: Color(0x553F83C8),
+    shadowColor: Color(0x88040512),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(17)),
-      side: BorderSide(color: Color(0x777D6DB2)),
+      side: BorderSide(color: Color(0x807E8AB9)),
     ),
   ),
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
       backgroundColor: Color(0xFFFFD98A),
       foregroundColor: Color(0xFF21132A),
+      disabledBackgroundColor: const Color(0xFF343651),
+      disabledForegroundColor: const Color(0xFFC9C6DA),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(15))),
       side: const BorderSide(color: Color(0xFFFFEEC0), width: 1),
@@ -199,8 +321,18 @@ final temaAffinity = ThemeData(
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    fillColor: const Color(0xAA17132F),
+    fillColor: const Color(0xE50D1227),
+    floatingLabelStyle: WidgetStateTextStyle.resolveWith((stati) => TextStyle(
+      fontFamily: 'AffinitySans', fontWeight: FontWeight.w700,
+      color: stati.contains(WidgetState.error) ? const Color(0xFFFFAC9F)
+          : stati.contains(WidgetState.focused) ? kCiano : kSmorto)),
     labelStyle: const TextStyle(color: kSmorto),
+    errorMaxLines: 5,
+    errorStyle: const TextStyle(color: Color(0xFFFFBCAC), fontWeight: FontWeight.w600, height: 1.35),
+    errorBorder: OutlineInputBorder(borderRadius: _angoliComando,
+      borderSide: const BorderSide(color: Color(0xFFE38E86))),
+    focusedErrorBorder: OutlineInputBorder(borderRadius: _angoliComando,
+      borderSide: const BorderSide(color: Color(0xFFFFBCAC), width: 1.5)),
     hintStyle: const TextStyle(color: Color(0xFFB7B6CC)),
     contentPadding: const EdgeInsets.symmetric(horizontal: _spazioPannello, vertical: 12),
     border: OutlineInputBorder(borderRadius: _angoliComando, borderSide: const BorderSide(color: kBordoTasto)),
@@ -208,8 +340,8 @@ final temaAffinity = ThemeData(
     focusedBorder: OutlineInputBorder(borderRadius: _angoliComando, borderSide: const BorderSide(color: kCiano, width: 1.5)),
   ),
   chipTheme: const ChipThemeData(
-    backgroundColor: Color(0xFF201A3D),
-    selectedColor: Color(0xFF58427E),
+    backgroundColor: Color(0xFF151B34),
+    selectedColor: Color(0xFF344C68),
     labelStyle: TextStyle(fontFamily: 'AffinitySans', color: kTesto, fontWeight: FontWeight.w700),
     side: BorderSide(color: kBordoTasto),
   ),
@@ -223,7 +355,7 @@ Color coloreAffinita(double p) {
   if (p >= 100) return const Color(0xFF66E9AE);
   if (p >= 75) return kArancio;
   if (p >= 40) return const Color(0xFFAD96FC);
-  return const Color(0xFF7582AC);
+  return const Color(0xFFA8BCE8);
 }
 
 String formattaPct(double p) => '${Lingua.decimale(p, 2)}%';
@@ -271,10 +403,12 @@ class Cosmo extends StatelessWidget {
         else
           // quando lo sfondo cambia (es. le tre scene della pagina di benvenuto) sfuma invece di saltare
           AnimatedSwitcher(
-            duration: _durataCambioSfondo,
+            duration: movimentoRidotto(context) || !sfondoAnimato ? Duration.zero : _durataCambioSfondo,
             layoutBuilder: (attuale, prima) => Stack(fit: StackFit.expand, children: [...prima, if (attuale != null) attuale]),
             child: Image.asset(Aspetto.sfondo ?? sfondo ?? kImgScena(scena), key: ValueKey(Aspetto.sfondo ?? sfondo ?? scena),
-              fit: BoxFit.cover, alignment: Alignment.topCenter, gaplessPlayback: true),
+              fit: BoxFit.cover, alignment: Alignment.topCenter, gaplessPlayback: true,
+              excludeFromSemantics: true,
+              errorBuilder: (_, __, ___) => const SizedBox.expand()),
           ),
         if ((Aspetto.tema ?? luce) case final tinta?)
           DecoratedBox(
@@ -285,12 +419,12 @@ class Cosmo extends StatelessWidget {
           ),
         DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
           begin: Alignment.topCenter, end: Alignment.bottomCenter,
-          colors: [const Color(0x140B142A), Color.lerp(const Color(0x5A10213B),
-            const Color(0x9A11142E), opacita.clamp(0, 1).toDouble())!, const Color(0xC8090A19)],
+          colors: [const Color(0x46070A1C), Color.lerp(const Color(0x5110213B),
+            const Color(0x9A11142E), opacita.clamp(0, 1).toDouble())!, const Color(0xD2090A19)],
           stops: const [0, .56, 1]))),
-        if (intensitaNebulosa > 0) Opacity(opacity: intensitaNebulosa.clamp(0, 1).toDouble() * .5,
-          child: const CustomPaint(painter: _Stelle())),
-        if (sfondoAnimato) NebulosaViva(accento: accento),
+        if (intensitaNebulosa > 0)
+          CustomPaint(painter: _Stelle(intensitaNebulosa.clamp(0, 1).toDouble() * .5)),
+        if (sfondoAnimato) NebulosaViva(accento: accento, scena: scena),
         if (lettura) const DecoratedBox(decoration: BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
             colors: [Color(0x19161131), Color(0x80110F29), Color(0x80100E21), Color(0x40131128)],
@@ -301,7 +435,8 @@ class Cosmo extends StatelessWidget {
 }
 
 class _Stelle extends CustomPainter {
-  const _Stelle();
+  final double intensita;
+  const _Stelle(this.intensita);
   @override
   void paint(Canvas canvas, Size size) {
     final r = math.Random(7);
@@ -309,12 +444,12 @@ class _Stelle extends CustomPainter {
     for (var i = 0; i < 140; i++) {
       final x = r.nextDouble() * size.width, y = r.nextDouble() * size.height;
       final a = .25 + r.nextDouble() * .6;
-      p.color = Color.fromRGBO(220, 215, 255, a);
+      p.color = Color.fromRGBO(220, 215, 255, a * intensita);
       canvas.drawCircle(Offset(x, y), r.nextDouble() < .1 ? 1.4 : .7, p);
     }
     // qualche linea di costellazione, come nel web
     p
-      ..color = const Color(0x22B9B2DF)
+      ..color = Color.fromRGBO(185, 178, 223, .13 * intensita)
       ..strokeWidth = .7;
     final punti = [for (var i = 0; i < 10; i++) Offset(r.nextDouble() * size.width, r.nextDouble() * size.height * .45)];
     for (var i = 0; i < punti.length - 1; i += 2) {
@@ -323,10 +458,11 @@ class _Stelle extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(_Stelle oldDelegate) => oldDelegate.intensita != intensita;
 }
 
-/// Pannello del web: sfumatura scura, bordo oro sottile e riflesso dorato in alto.
+/// La scena viene dipinta una volta sola da Cosmo. Una superficie scura e
+/// un filo di luce separano ogni scheda dallo sfondo senza duplicare la foto.
 class Pannello extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
@@ -336,110 +472,61 @@ class Pannello extends StatelessWidget {
   const Pannello({super.key, required this.child, this.padding = const EdgeInsets.all(_spazioPannello), this.margin = EdgeInsets.zero, this.raggio = 16, this.opaco = false});
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: .965, end: 1),
-    duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ? Duration.zero : _durataIngressoPannello,
-    curve: Curves.easeOutBack,
-    builder: (context, scala, child) => Transform.scale(scale: scala, child: child),
-    child: Container(
-    margin: margin,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(raggio),
-      border: Border.all(color: const Color(0xA6DBC7A0), width: 1.15),
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: opaco
-            ? const [Color(0xFF292940), Color(0xFF17192D), Color(0xFF101124)]
-            : const [Color(0xFF293855), Color(0xF218213D), Color(0xFA130F29)],
-        stops: const [0, .56, 1],
+  Widget build(BuildContext context) {
+    final contrasto = MediaQuery.maybeHighContrastOf(context) ?? false;
+    final fermo = (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false) ||
+        GraficaVfx.qualita.value == QualitaVfx.eco;
+    final scheda = Container(
+      margin: margin,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(raggio),
+        border: Border.all(color: contrasto ? kOro : const Color(0x66CBB58F)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          colors: opaco || contrasto
+              ? const [Color(0xFF212942), Color(0xFF13192F), Color(0xFF14132C)]
+              : const [Color(0xE2202A46), Color(0xD910182F), Color(0xE316132D)],
+          stops: const [0, .52, 1],
+        ),
+        boxShadow: fermo ? null : const [
+          BoxShadow(color: Color(0x49020616), blurRadius: 12, offset: Offset(0, 5)),
+        ],
       ),
-      boxShadow: const [
-        BoxShadow(color: Color(0x552F83CB), blurRadius: 22, spreadRadius: 1, offset: Offset(0, 7)),
-        BoxShadow(color: Color(0x40000000), blurRadius: 28, offset: Offset(0, 11)),
-      ],
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(raggio),
-      child: Stack(children: [
-        Positioned.fill(
-          child: Opacity(
-            opacity: opaco ? .05 : .22,
-            child: Image.asset(kImgScena(context.findAncestorWidgetOfExactType<Cosmo>()?.scena ?? 'affinity_universo'), fit: BoxFit.cover, alignment: Alignment.topCenter),
-          ),
-        ),
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  const Color(0x66312464),
-                  const Color(0x35130E2D),
-                  const Color(0x77120F2A),
-                ],
-              ),
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: Container(
-              margin: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(raggio - 4),
-                border: Border.all(color: const Color(0x35FFF0C7), width: .8),
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          top: 0,
-          left: 18,
-          right: 18,
-          child: FractionallySizedBox(
-            widthFactor: .82,
-            child: Container(
-              height: 1.2,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(colors: [_oroTrasparente, Color(0xFFFFE7A8), _oroTrasparente]),
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          top: 8,
-          right: 10,
-          child: IgnorePointer(
-            child: Icon(Icons.auto_awesome_rounded, size: 11, color: kOroChiaro.withValues(alpha: .56)),
-          ),
-        ),
-        const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _Incisione()))),
-        Padding(padding: padding, child: child),
-      ]),
-    ),
-    ),
-  );
+      child: CustomPaint(
+        foregroundPainter: const _Incisione(),
+        child: Padding(padding: padding, child: child),
+      ),
+    );
+    if (fermo) return scheda;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 3, end: 0),
+      duration: _durataIngressoPannello,
+      curve: Curves.easeOutCubic,
+      builder: (_, y, child) => Transform.translate(offset: Offset(0, y), child: child),
+      child: scheda,
+    );
+  }
 }
 
+/// Piccolo intarsio sull'asse verticale, lontano dai comandi agli angoli.
 class _Incisione extends CustomPainter {
   const _Incisione();
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.shortestSide < 36) return;
-    final pen = Paint()..color = const Color(0xBAF6CF86)..style = PaintingStyle.stroke..strokeWidth = 1;
-    final edge = math.min(size.width * .24, 80.0);
-    for (final right in [false, true]) {
-      canvas.save();
-      if (right) { canvas.translate(size.width, size.height); canvas.rotate(math.pi); }
-      canvas.drawPath(Path()..moveTo(6, 25)..lineTo(6, 16)..lineTo(16, 6)..lineTo(37, 6), pen);
-      canvas.drawPath(Path()..moveTo(10, 12)..lineTo(13, 9)..lineTo(16, 12)..lineTo(13, 15)..close(), pen);
-      final node = Offset(edge, 6);
-      canvas.drawLine(const Offset(37, 6), node, pen);
-      canvas.drawCircle(node, 2, Paint()..color = kCiano);
-      canvas.restore();
-    }
+    if (size.width < 94 || size.height < 88) return;
+    final x = size.width / 2;
+    final r = math.min(100.0, x * .78);
+    final pennello = Paint()
+      ..shader = const LinearGradient(colors: [
+        _oroTrasparente, Color(0xB4E8C486), kOroChiaro, Color(0xB4E8C486), _oroTrasparente,
+      ]).createShader(Rect.fromLTWH(x - r, 0, 2 * r, 8))
+      ..strokeWidth = .85;
+    canvas.drawLine(Offset(x - r, 3.5), Offset(x - 6, 3.5), pennello);
+    canvas.drawLine(Offset(x + 6, 3.5), Offset(x + r, 3.5), pennello);
+    canvas.drawPath(Path()..moveTo(x, 1)..lineTo(x + 3, 3.5)
+      ..lineTo(x, 7)..lineTo(x - 3, 3.5)..close(), pennello);
   }
   @override
   bool shouldRepaint(_Incisione oldDelegate) => false;
@@ -451,23 +538,25 @@ class PulsanteOro extends StatelessWidget {
   final VoidCallback? onTap;
   final double altezza;
   final double dimensione;
-  const PulsanteOro(this.testo, {super.key, this.onTap, this.altezza = 50, this.dimensione = 18});
+  const PulsanteOro(this.testo, {super.key, this.onTap, this.altezza = 48, this.dimensione = 15});
   @override
   Widget build(BuildContext context) => Opacity(
         opacity: onTap == null ? .5 : 1,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
+        child: SuperficieTattile(
             borderRadius: _angoliComando,
+            highlightColor: const Color(0x30200D03),
+            hoverColor: const Color(0x30FFFFFF),
+            focusColor: const Color(0x45FFFFFF),
             onTap: onTap,
             child: Ink(
               height: altezza,
               decoration: BoxDecoration(
                 borderRadius: _angoliComando,
-                border: Border.all(color: const Color(0xFFFFDF9A)),
+                border: Border.all(color: const Color(0xFFFFEDB7)),
                 gradient: const LinearGradient(
-                    begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE6A6), Color(0xFFF4C376), Color(0xFFDAA065)]),
-                boxShadow: const [BoxShadow(color: Color(0x40D7A663), blurRadius: 13, offset: Offset(0, 4))],
+                    begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFEEC0), Color(0xFFF9DCAB), Color(0xFFEAC080), Color(0xFFD8A266)],
+                    stops: [0, .16, .78, 1]),
+                boxShadow: const [BoxShadow(color: Color(0x20D7A663), blurRadius: 13, offset: Offset(0, 4))],
               ),
               // una riga sola: con lingue lunghe o testo grande la scritta si stringe invece di andare a capo
               child: Center(
@@ -481,7 +570,6 @@ class PulsanteOro extends StatelessWidget {
                 ),
               ),
             ),
-          ),
         ),
       );
 }
@@ -535,17 +623,17 @@ class PulsanteScuro extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Opacity(
         opacity: onTap == null ? .45 : 1,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
+        child: SuperficieTattile(
             borderRadius: _angoliScheda,
             onTap: onTap,
             child: Ink(
               padding: const EdgeInsets.symmetric(vertical: 8),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFF236580), Color(0xFF353060)]),
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                  colors: evidenziato ? const [Color(0xFF334F66), Color(0xFF282347)]
+                    : const [Color(0xFF212F4B), Color(0xFF181B34)]),
                 borderRadius: _angoliScheda,
-                border: Border.all(color: evidenziato ? kOro : const Color(0xFF4E4392), width: evidenziato ? 1.5 : 1),
+                border: Border.all(color: evidenziato ? kOro : const Color(0xFF61759D), width: evidenziato ? 1.5 : 1),
               ),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 IconaAffinity(icona,colore:evidenziato ? kOroChiaro : kCiano,lato:24),
@@ -564,7 +652,6 @@ class PulsanteScuro extends StatelessWidget {
                   Text(dettaglio!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, height: 1.15, color: kTesto)),
               ]),
             ),
-          ),
         ),
       );
 }
@@ -583,10 +670,10 @@ class TitoloIllustrato extends StatelessWidget {
     child: Stack(alignment: Alignment.centerLeft, children: [
       Positioned.fill(child: Image.asset(kImgArte(arte), fit: BoxFit.cover, alignment: const Alignment(.45, -.25))),
       const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [Color(0xFA11132D), Color(0xDF1D1835), Color(0x3311132D)],
+        gradient: LinearGradient(colors: [Color(0xFA11132D), Color(0xDF1D1835), Color(0x5511132D)],
           stops: [0, .48, 1])))),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-        child: Text(titolo, style: serif(20, spacing: .025))),
+        child: Semantics(header: true, child: Text(titolo, style: serif(20, spacing: .025)))),
     ]),
   );
 }
@@ -601,17 +688,17 @@ class TestataScena extends StatelessWidget {
   // Il velo scuro copre tutta la fascia: prima stava 6 punti più dentro e la striscia d'immagine rimasta
   // intorno sembrava una seconda cornice dorata, spessa e fuori misura (Solo Mode, build 682).
   Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 65),
+    constraints: const BoxConstraints(minHeight: 56),
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(15),
-      border: Border.all(color: const Color(0xAAAC8C61)),
+      border: Border.all(color: const Color(0x78AC8C61)),
       image: DecorationImage(image: AssetImage(kImgScena(arte)), fit: BoxFit.cover,
         alignment: const Alignment(.55, -.2))),
     child: DecoratedBox(decoration: const BoxDecoration(
-      gradient: LinearGradient(colors: [Color(0xF3111225), Color(0xD014172A), Color(0xA5181428)])),
-      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 63), child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      gradient: LinearGradient(colors: [Color(0xF3111225), Color(0xD014172A), Color(0xB5181428)])),
+      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 54), child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         child: Align(alignment: Alignment.centerLeft, heightFactor: 1, child: child)))),
   );
 }
@@ -626,7 +713,7 @@ class MessaggioScena extends StatelessWidget {
     constraints: const BoxConstraints(maxWidth: 450),
     child: Pannello(opaco: true, margin: const EdgeInsets.symmetric(horizontal: _spazioPannello, vertical: 8),
       child: Row(children: [
-        ExcludeSemantics(child: IconaAffinity(icona,lato:30)),
+        RosaCeleste(lato: 30, accento: kOro, simbolo: Icon(icona, size: 16, color: kOroChiaro)),
         const SizedBox(width: _spazioPannello), Expanded(child: child),
       ]))));
 }
@@ -637,28 +724,22 @@ class ErroreCaricamento extends StatelessWidget {
   const ErroreCaricamento(this.messaggio, {super.key, required this.riprova});
 
   // Il dettaglio di Account resta disponibile alla diagnostica e a RipresaLettura.
-  String get _testo {
-    final rete = tr('Nessuna connessione con il server. Riprova tra poco.');
-    if (messaggio.startsWith('$rete\n[')) return rete;
-    if (RegExp(r'^\s*(?:HTTP\s+\d{3}\b|\w*(?:Exception|Error):|\d{3}\s*$|<!DOCTYPE|<html)', caseSensitive: false)
-        .hasMatch(messaggio)) {
-      return tr('Errore del server.');
-    }
-    return messaggio;
-  }
+  String get _testo => messaggio.trim().isEmpty
+      ? tr('Nessuna connessione con il server. Riprova tra poco.')
+      : messaggioServizio(messaggio);
 
   @override
   Widget build(BuildContext context) => MessaggioScena(
     icona: Icons.cloud_off_outlined,
     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(_testo, style: const TextStyle(color: kTesto)),
+      Semantics(liveRegion: true, child: Text(_testo, style: const TextStyle(color: kTesto, height: 1.4))),
       TextButton.icon(onPressed: riprova, icon: const Icon(Icons.refresh), label: Text(tr('Riprova'))),
     ]),
   );
 }
 
 (String, Color) temperaturaAffinita(double p) => switch (p) {
-        >= 90 => (tr('Bollente!'), const Color(0xFFFF5A3C)),
+        >= 90 => (tr('Bollente!'), const Color(0xFFFF876B)),
         >= 75 => (tr('Caldissimo'), const Color(0xFFFF8A3C)),
         >= 60 => (tr('Caldo'), const Color(0xFFFFB347)),
         >= 45 => (tr('Fuocherello'), kArancio),

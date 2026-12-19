@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 
 import '../tema.dart';
+import 'regia_esito.dart';
 import '../servizi/qualita_vfx.dart';
 import '../servizi/lingua.dart';
 
@@ -12,10 +13,11 @@ class RiquadroAffinita extends StatelessWidget {
   final List<Tentativo> tentativi;
   final Widget orbe;
   final int? impulso;
+  final double? salto;
   final bool risolta;
   final Key? ancoraRecord;
 
-  const RiquadroAffinita({super.key, required this.diametro, required this.tentativi, required this.orbe, this.impulso, this.ancoraRecord, this.risolta = false});
+  const RiquadroAffinita({super.key, required this.diametro, required this.tentativi, required this.orbe, this.impulso, this.salto, this.ancoraRecord, this.risolta = false});
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +41,13 @@ class RiquadroAffinita extends StatelessWidget {
             final larghezza = box.maxWidth;
             final fascia = (larghezza - diametro * 1.5) / 2;
             final centro = Offset(larghezza / 2, altezza / 2);
-            final punti = [
+            // Al primo colpo la parola è già nel titolo e nella voce dell’orbe.
+            // Due stelle simmetriche raccolgono l’impulso senza ripeterla.
+            final perfetta = risolta && tentativi.length == 1;
+            final punti = perfetta ? [
+              Offset(fascia * .55, centro.dy),
+              Offset(larghezza - fascia * .55, centro.dy),
+            ] : [
               for (final t in recenti) _posizione(posti[t]!, t.percentuale, larghezza, fascia, altezza),
             ];
             final archivio = tentativi.where((t) => !posti.containsKey(t)).toList();
@@ -67,14 +75,14 @@ class RiquadroAffinita extends StatelessWidget {
               if (fascia > 24 && recenti.isNotEmpty) ...[
                 Positioned.fill(
                   child: RepaintBoundary(child: CustomPaint(painter: _StelleTentativi(
-                    punti, [for (final t in recenti) coloreAffinita(t.percentuale)], centro,
-                    kViola, risolta, migliore: recenti.indexOf(migliore!),
+                    punti, perfetta ? const [kOroChiaro, kOroChiaro] : [for (final t in recenti) coloreAffinita(t.percentuale)], centro,
+                    kViola, risolta, migliore: perfetta ? null : recenti.indexOf(migliore!),
                   ))),
                 ),
                 if (ancoraRecord != null && indiceRecord >= 0 && !risolta)
                   Positioned(left: punti[indiceRecord].dx - 1, top: punti[indiceRecord].dy - 1,
                     child: SizedBox.square(key: ancoraRecord, dimension: 2)),
-                for (var i = 0; i < recenti.length; i++)
+                if (!perfetta) for (var i = 0; i < recenti.length; i++)
                   Positioned(
                     left: posti[recenti[i]]!.isEven ? 4 : larghezza - fascia + 4,
                     top: punti[i].dy + 5,
@@ -84,7 +92,7 @@ class RiquadroAffinita extends StatelessWidget {
                       key: ValueKey(recenti[i].ordine),
                       child: Text(
                         recenti[i].parola,
-                        textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: recenti[i] == migliore ? kOroChiaro : kTesto,
                           fontSize: 11,
@@ -94,10 +102,13 @@ class RiquadroAffinita extends StatelessWidget {
                       ),
                     ),
                   ),
-                if (impulso != null && risolta)
+                if (indiceRecord >= 0)
                   Positioned.fill(child: _ImpulsoCostellazione(
                     key: ValueKey(impulso),
-                    punti: punti,
+                    punti: risolta ? punti : [punti[indiceRecord]],
+                    tinta: salto != null || risolta ? kOroChiaro : coloreAffinita(recenti[indiceRecord].percentuale),
+                    salto: salto,
+                    raggio: diametro * .48,
                     centro: centro,
                     risolta: risolta,
                   )),
@@ -139,17 +150,24 @@ class _ImpulsoCostellazione extends StatelessWidget {
   final List<Offset> punti;
   final Offset centro;
   final bool risolta;
-  const _ImpulsoCostellazione({super.key, required this.punti, required this.centro, required this.risolta});
+  final Color tinta;
+  final double raggio;
+  final double? salto;
+  const _ImpulsoCostellazione({super.key, required this.punti, required this.centro,
+    required this.risolta, required this.tinta, required this.raggio, this.salto});
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: GraficaVfx.qualita,
     builder: (context, qualita, _) {
-      if (qualita == QualitaVfx.eco || MediaQuery.disableAnimationsOf(context)) return const SizedBox.shrink();
+      if (qualita == QualitaVfx.eco || MediaQuery.disableAnimationsOf(context) ||
+          MediaQuery.accessibleNavigationOf(context)) return const SizedBox.shrink();
+      final durata = risolta ? 760 : salto != null ? 720 : 480;
       return IgnorePointer(child: RepaintBoundary(child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: Duration(milliseconds: risolta ? 760 : 530),
-        builder: (_, fase, __) => CustomPaint(painter: _ScintilleCostellazione(punti, centro, fase, risolta)),
+        duration: Duration(milliseconds: durata),
+        builder: (_, fase, __) => fase >= 1 ? const SizedBox.shrink() : CustomPaint(
+          painter: _ScintilleCostellazione(punti, centro, fase * durata, risolta, tinta, raggio, salto)),
       )));
     },
   );
@@ -158,28 +176,47 @@ class _ImpulsoCostellazione extends StatelessWidget {
 class _ScintilleCostellazione extends CustomPainter {
   final List<Offset> punti;
   final Offset centro;
-  final double fase;
+  final double tempo, raggio;
   final bool risolta;
-  const _ScintilleCostellazione(this.punti, this.centro, this.fase, this.risolta);
+  final Color tinta;
+  final double? salto;
+  const _ScintilleCostellazione(this.punti, this.centro, this.tempo, this.risolta, this.tinta, this.raggio, this.salto);
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (fase >= 1) return;
-    final tratta = Curves.easeOutCubic.transform((fase / .7).clamp(0, 1));
-    final colore = risolta ? kOroChiaro : kCiano;
-    final luce = (1 - fase) * .9;
-    final pennello = Paint()..strokeWidth = (risolta ? 2 : 1.4)..strokeCap = StrokeCap.round;
+    // Con un record la prima scia raggiunge la stella in 240 ms.
+    final inizio = salto != null && !risolta ? 240 : 0;
+    if (tempo <= inizio) return;
+    final fase = (tempo - inizio) / 480;
+    final forza = risolta ? 1.0 : salto == null ? .14 : .35 + .65 * (salto! / 35).clamp(0.0, 1.0);
+    final tratta = Curves.easeInOut.transform((fase * 2).clamp(0.0, 1.0));
+    final luce = 1 - (fase * 2 - 1).clamp(0.0, 1.0);
+    final penna = Paint()..strokeWidth = 1.2 + forza..strokeCap = StrokeCap.round;
     for (final punto in punti) {
-      final scintilla = Offset.lerp(centro, punto, tratta)!;
-      final coda = Offset.lerp(centro, punto, (tratta - .25).clamp(0, 1))!;
-      canvas.drawLine(coda, scintilla, pennello..color = colore.withValues(alpha: luce * .55));
-      canvas.drawCircle(scintilla, risolta ? 3.2 : 2.5, pennello..color = colore.withValues(alpha: luce));
+      final vettore = punto - centro;
+      if (vettore.distance <= raggio) continue;
+      final bordo = centro + vettore * (raggio / vettore.distance);
+      final testa = Offset.lerp(punto, bordo, tratta)!;
+      final coda = Offset.lerp(punto, bordo, (tratta - .28 * luce).clamp(0.0, 1.0))!;
+      canvas.drawLine(coda, testa, penna..color = tinta.withValues(alpha: luce * .78));
+      canvas.drawCircle(testa, 4 + 3 * forza, penna..color = tinta.withValues(alpha: luce * .2));
+      canvas.drawCircle(testa, 1.5 + 1.5 * forza, penna..color = kTesto.withValues(alpha: luce));
+      if (risolta && fase > .5) {
+        final uscita = ((tempo - 240) / 520).clamp(0.0, 1.0);
+        final stella = Offset.lerp(bordo, punto, Curves.easeOutCubic.transform(uscita))!;
+        canvas.drawCircle(stella, 3.2, penna..color = tinta.withValues(alpha: 1 - uscita));
+      }
+    }
+    if (fase > .5 && luce > 0) {
+      canvas.drawCircle(centro, raggio + (1 - luce) * (4 + 10 * forza), penna
+        ..style = PaintingStyle.stroke..color = tinta.withValues(alpha: luce * (.32 + .5 * forza)));
     }
   }
 
   @override
   bool shouldRepaint(covariant _ScintilleCostellazione prima) =>
-      fase != prima.fase || centro != prima.centro || risolta != prima.risolta || !listEquals(punti, prima.punti);
+      tempo != prima.tempo || centro != prima.centro || risolta != prima.risolta ||
+      tinta != prima.tinta || raggio != prima.raggio || salto != prima.salto || !listEquals(punti, prima.punti);
 }
 
 class _StelleTentativi extends CustomPainter {
@@ -198,7 +235,24 @@ class _StelleTentativi extends CustomPainter {
       final colore = rivelata ? kOroChiaro : colori[i];
       canvas.drawLine(punti[i], destinazione, Paint()..color = colore.withValues(alpha: .6)..strokeWidth = 1.2);
       _stella(canvas, punti[i], colore, 3.2);
-      if (i == migliore) {
+      if (rivelata && migliore == null) {
+        final p = punti[i];
+        final alone = Rect.fromCircle(center: p, radius: 18);
+        canvas.drawOval(alone, Paint()..shader = const RadialGradient(
+          colors: [Color(0xBBFFCD75), Color(0x00FFCD75)],
+        ).createShader(alone));
+        final stella = Path()
+          ..moveTo(p.dx, p.dy - 13)
+          ..quadraticBezierTo(p.dx + 1, p.dy - 1, p.dx + 9, p.dy)
+          ..quadraticBezierTo(p.dx + 1, p.dy + 1, p.dx, p.dy + 13)
+          ..quadraticBezierTo(p.dx - 1, p.dy + 1, p.dx - 9, p.dy)
+          ..quadraticBezierTo(p.dx - 1, p.dy - 1, p.dx, p.dy - 13);
+        canvas.drawPath(stella, Paint()..color = kOroChiaro);
+        final verso = p.dx < destinazione.dx ? 1 : -1;
+        for (final distanza in [15.0, 23.0]) {
+          canvas.drawCircle(p.translate(verso * distanza, 0), distanza == 15 ? 2 : 1, Paint()..color = kOroChiaro);
+        }
+      } else if (i == migliore) {
         final p = punti[i];
         canvas.drawCircle(p, 12, Paint()..shader = RadialGradient(
           colors: [kOroChiaro.withValues(alpha: .8), kOro.withValues(alpha: 0)],
@@ -265,30 +319,48 @@ class CostellazioneFinale extends StatelessWidget {
     return Column(children: [
       Text(tr('La tua costellazione'), style: serif(19, color: kOroChiaro)),
       const SizedBox(height: 8),
-      TweenAnimationBuilder<double>(
-        tween: Tween(begin: animato ? 0 : 1, end: 1),
-        duration: animato ? Duration(milliseconds: 360 * tappe.length) : Duration.zero,
+      FaseEsito(
+        inizio: .42, fine: .78,
+        anima: animato,
+        durataLocale: Duration(milliseconds: 360 * tappe.length),
         builder: (_, fase, __) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (var i = 0; i < tappe.length; i++) Expanded(child: Builder(builder: (_) {
             final t = tappe[i].tentativo;
-            final luce = (fase * tappe.length - i).clamp(0.0, 1.0);
-            final decisiva = tappe[i].salto > 0 || tappe.length == 1 && t.percentuale == 100;
+            final luce = (fase * tappe.length - i).clamp(0.0, 1.0).toDouble();
+            final soluzione = t.percentuale == 100;
+            final decisiva = tappe[i].salto > 0 || soluzione;
             final colore = Color.lerp(kSmorto, decisiva || i == tappe.length - 1 ? kOroChiaro : kCiano, luce)!;
             final apribile = frase != null && migliore == t;
             return Semantics(button: apribile, label: '${tr(tappe[i].titolo)}, ${t.parola}, ${formattaPct(t.percentuale)}',
               excludeSemantics: true, onTap: apribile ? apriLegame : null,
               child: InkWell(onTap: apribile ? apriLegame : null, child: Column(children: [
-                Row(children: [
+                // I collegamenti restano alla stessa altezza anche quando si
+                // accende l'ultima stella. Riutilizza la fase della sequenza.
+                SizedBox(height: 34, child: Row(children: [
                   Expanded(child: Divider(color: i == 0 ? Colors.transparent : colore, thickness: 1)),
-                  Icon(decisiva ? Icons.star_rounded : Icons.auto_awesome_rounded,
-                    size: decisiva ? 30 : 22, color: colore,
-                    shadows: decisiva ? [Shadow(color: kOro.withValues(alpha: .75 * luce), blurRadius: 9)] : null),
+                  SizedBox.square(dimension: 32, child: Center(
+                    child: Transform.scale(
+                      scale: soluzione ? .78 + .22 * Curves.easeOutCubic.transform(luce) : 1,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: soluzione ? Border.all(color: kOro.withValues(alpha: .85 * luce)) : null,
+                          color: soluzione ? kOro.withValues(alpha: .18 * luce) : null,
+                        ),
+                        child: Icon(decisiva ? Icons.star_rounded : Icons.auto_awesome_rounded,
+                          size: soluzione ? 28 : decisiva ? 26 : 22, color: colore,
+                          shadows: decisiva ? [Shadow(color: kOro.withValues(alpha: .75 * luce), blurRadius: 9)] : null),
+                      ),
+                    ),
+                  )),
                   Expanded(child: Divider(color: i == tappe.length - 1 ? Colors.transparent : colore, thickness: 1)),
-                ]),
+                ])),
                 Text(tr(tappe[i].titolo), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kSmorto)),
                 // una parola lunga si stringe invece di andare a capo a metà («lampad-a»)
                 FittedBox(fit: BoxFit.scaleDown, child: Text(t.parola, maxLines: 1, style: TextStyle(color: colore, fontWeight: FontWeight.bold))),
-                Text(formattaPct(t.percentuale), style: const TextStyle(fontSize: 12, color: kTesto)),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(formattaPct(t.percentuale),
+                  style: TextStyle(fontSize: 12, color: soluzione ? kOroChiaro : kTesto,
+                    fontWeight: soluzione ? FontWeight.bold : FontWeight.normal))),
               ])));
           })),
         ]),

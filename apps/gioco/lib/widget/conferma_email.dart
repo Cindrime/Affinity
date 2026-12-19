@@ -58,6 +58,7 @@ class _FinestraConfermaEmailState extends State<FinestraConfermaEmail> {
   }
 
   Future<void> _conferma() async {
+    if (_occupato) return;
     if (_codice.text.trim().length != 6) {
       setState(() => _errore = tr('Il codice ha 6 cifre.'));
       return;
@@ -82,7 +83,10 @@ class _FinestraConfermaEmailState extends State<FinestraConfermaEmail> {
   @override
   Widget build(BuildContext context) {
     final email = widget.account.email;
+    final compatto = MediaQuery.sizeOf(context).width < 380 || MediaQuery.textScalerOf(context).scale(16) > 20;
     return AlertDialog(
+      insetPadding: EdgeInsets.symmetric(horizontal: compatto ? 14 : 32, vertical: 16),
+      constraints: const BoxConstraints(maxWidth: 480),
       backgroundColor: const Color(0xFF1B1738),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
       title: Row(children: [
@@ -126,15 +130,16 @@ class _FinestraConfermaEmailState extends State<FinestraConfermaEmail> {
               key: const ValueKey('codice-conferma-email'),
               controller: _codice,
               autofocus: true,
+              readOnly: _occupato,
               keyboardType: TextInputType.number,
               autofillHints: const [AutofillHints.oneTimeCode],
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
               textAlign: TextAlign.center,
-              style: const TextStyle(color: kOro, fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: 8),
+              style: TextStyle(color: kOroChiaro, fontSize: compatto ? 22 : 26, fontWeight: FontWeight.w700, letterSpacing: compatto ? 4 : 8),
               onSubmitted: (_) => _conferma(),
               decoration: InputDecoration(
                 hintText: '••••••',
-                hintStyle: const TextStyle(color: Color(0x66C0BBDA), letterSpacing: 8),
+                hintStyle: TextStyle(color: const Color(0x99C0BBDA), letterSpacing: compatto ? 4 : 8),
                 labelText: tr('Codice di 6 cifre'),
                 labelStyle: const TextStyle(color: kSmorto, letterSpacing: 0, fontSize: 14),
                 filled: true,
@@ -152,13 +157,13 @@ class _FinestraConfermaEmailState extends State<FinestraConfermaEmail> {
             ),
           ],
           if (_avviso != null)
-            Text(_avviso!, style: const TextStyle(color: Color(0xFF7BE0A0), fontSize: 13)),
+            Semantics(liveRegion: true, child: Text(_avviso!, style: const TextStyle(color: Color(0xFF7BE0A0), fontSize: 14))),
           if (_errore != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(_errore!, style: const TextStyle(color: Color(0xFFFF9B9B), fontSize: 13)),
+              child: Semantics(liveRegion: true, child: Text(_errore!, style: const TextStyle(color: Color(0xFFFF9B9B), fontSize: 14))),
             ),
-          if (_occupato) const Padding(padding: EdgeInsets.only(top: 10), child: Center(child: CircularProgressIndicator(color: kOro))),
+          if (_occupato) const Padding(padding: EdgeInsets.only(top: 10), child: Center(child: AttesaCeleste(lato: 36, colore: kOro))),
         ]),
       ),
       actions: [
