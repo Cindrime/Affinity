@@ -1,0 +1,45 @@
+name: prova-coach-piccoli
+on:
+  push:
+    branches: [claude/project-thread-rie3bx]
+    paths: ['strumenti/prova_coach_piccoli/**', '.github/workflows/prova-coach-piccoli.yml']
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: qwen35-0.8b
+            url: https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf
+          - nome: qwen35-2b
+            url: https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf
+          - nome: euromoe-2.6b-a0.6b
+            url: https://huggingface.co/mradermacher/EuroMoE-2.6B-A0.6B-Instruct-2512-GGUF/resolve/main/EuroMoE-2.6B-A0.6B-Instruct-2512.Q4_K_M.gguf
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            strumenti/prova_coach_piccoli
+            apps/gioco/assets/dati/coach_frasi.json
+          sparse-checkout-cone-mode: false
+      - name: llama.cpp
+        run: |
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp.git /tmp/llama
+          cd /tmp/llama && git log -1 --format='%h %cd'
+          cmake -B build -DLLAMA_CURL=OFF -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=ON > /dev/null
+          cmake --build build -j4 --target llama-server > /dev/null
+      - name: modello
+        run: curl -sSL --retry 4 -o /tmp/m.gguf "${{ matrix.url }}" && ls -l /tmp/m.gguf
+      - name: prova
+        run: |
+          /tmp/llama/build/bin/llama-server -m /tmp/m.gguf --port 8090 -c 4096 -t 4 --jinja > /tmp/server.log 2>&1 &
+          for i in $(seq 1 60); do curl -s localhost:8090/health | grep -q ok && break; sleep 2; done
+          python3 strumenti/prova_coach_piccoli/prova.py ${{ matrix.nome }} 8090 /tmp/${{ matrix.nome }}.jsonl
+          grep -iE "memory|buffer size|KV" /tmp/server.log | head -20 > /tmp/${{ matrix.nome }}-memoria.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.nome }}
+          path: /tmp/${{ matrix.nome }}*
