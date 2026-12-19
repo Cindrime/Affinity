@@ -94,10 +94,11 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
             SizedBox(
               height: 52,
               child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
+                // la scheda che si apre (Classificata 1v1) va per prima: in fondo restava fuori dallo schermo (18/12/2026)
+                _scelta('duelli', tr('Classificata 1v1'), _tipo, (v) => _tipo = v),
                 _scelta('livello', tr('Abilità enigmi'), _tipo, (v) => _tipo = v),
                 _scelta('settimana', tr('Settimana'), _tipo, (v) => _tipo = v),
                 _scelta('mese', tr('Stagione (mese)'), _tipo, (v) => _tipo = v),
-                _scelta('duelli', tr('Classificata 1v1'), _tipo, (v) => _tipo = v),
               ]),
             ),
             SizedBox(

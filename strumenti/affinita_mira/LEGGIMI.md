@@ -107,3 +107,12 @@ Mira è generosa: ~108 parole ≥50% su 300 candidate per soluzione.
 attuale: legate sopra le slegate 489/500 (97,8%), media legate 20,0%, media slegate 1,3%
 quattro: legate sopra le slegate 497/500 (99,4%), media legate 63,3%, media slegate 0,8%
 mira: legate sopra le slegate 500/500 (100,0%), media legate 88,8%, media slegate 3,4%
+
+## Più parole giudicate (18-19/12/2026, `piu_parole/`)
+
+Passaggio su B300 (vLLM FP8, 256 richieste insieme, ~13.500 token/s scritti, ~55 gruppi/s, 7,30 $):
+- `prepara.py` costruisce per ogni soluzione fino a 3.000 parole non ancora giudicate (parole di indizi e spiegazioni, parole che Mira stessa aveva elencato, parole fuori vocabolario, parole più usate) e la lista dei punteggi ≥50 sospetti da rigiudicare.
+- `avvia.sh` gira sul pod (prima fascia, rigiudica, parole nuove, resto, controllo, uscita compressa con MD5); `controlla.py` conta lotti attesi/presenti/mancanti.
+- Esito: 9.933.000 coppie (66.220 lotti, 0 mancanti), 644.157 rigiudicate (247.290 cambiate, 28.975 tolte), 17.328 parole sconosciute riconosciute su 28.714.
+- Le liste di ingresso e le uscite del pod stanno nella cartella privata del progetto (`allusive-affinita-mira/piu_parole_20261218/`), non nella repo.
+- Rigenerare: `bash strumenti/affinita_mira/piu_parole/rigenera.sh <cartella uscita>`.

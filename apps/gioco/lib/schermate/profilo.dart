@@ -351,18 +351,19 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   ]),
                 ),
                 const SizedBox(height: 12),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(children: [
-                    for (final (i, titolo, icona) in [
-                      (0, tr('Panoramica'), Icons.person_outline),
-                      (1, tr('Statistiche'), Icons.insights_outlined),
-                      (2, tr('Collezione'), Icons.auto_awesome_outlined),
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 6),
+                // le tre schede sempre intere anche sugli iPhone stretti (prima «Collezione» usciva tagliata a destra):
+                // ognuna prende un terzo della riga e, se serve, stringe solo la scritta (il tasto resta alto 48)
+                Row(children: [
+                  for (final (i, titolo, icona) in [
+                    (0, tr('Panoramica'), Icons.person_outline),
+                    (1, tr('Statistiche'), Icons.insights_outlined),
+                    (2, tr('Collezione'), Icons.auto_awesome_outlined),
+                  ])
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(right: i < 2 ? 6 : 0),
                         child: ChoiceChip(
-                          label: Text(titolo, style: const TextStyle(fontFamily: 'AffinitySans')),
+                          label: FittedBox(fit: BoxFit.scaleDown, child: Text(titolo, style: const TextStyle(fontFamily: 'AffinitySans'))),
                           avatar: Icon(icona, size: 17, color: _scheda == i ? const Color(0xFF21132A) : kCiano),
                           selected: _scheda == i,
                           showCheckmark: false,
@@ -372,8 +373,8 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                           onSelected: (_) => setState(() => _scheda = i),
                         ),
                       ),
-                  ]),
-                ),
+                    ),
+                ]),
                 if (_scheda == 0) ...[
                 const SizedBox(height: 10),
                 CartaDestinazione(

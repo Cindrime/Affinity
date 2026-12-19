@@ -19,6 +19,13 @@ SIS = """Sei il giudice di un gioco di parole («caldo o freddo»). Ti do una PA
 Scrivi SOLO le parole dell'elenco che hanno un legame di SIGNIFICATO con la parola nascosta (sinonimo, parte, oggetto, luogo, persona, azione, categoria, situazione in cui si pensa all'una pensando all'altra), ognuna con un punteggio da 1 a 100:
 90-100 legame fortissimo, 60-89 forte, 30-59 medio, 10-29 debole. Una somiglianza solo di suono o di lettere NON è un legame. Parole grammaticali, nomi propri senza legame e parole che non c'entrano: NON scriverle.
 Formato: parola|punteggio , una per riga, nello stesso ordine dell'elenco. Se nessuna parola ha un legame scrivi solo: -"""
+# PROMPT=tutte (rigiudica, 18/12/2026): Mira scrive TUTTE le parole del lotto con un punteggio, 0 = nessun legame,
+# così una parola saltata non viene scambiata per «nessun legame».
+if os.environ.get('PROMPT') == 'tutte':
+    SIS = """Sei il giudice di un gioco di parole («caldo o freddo»). Ti do una PAROLA NASCOSTA e un elenco di parole {lingua}.
+Per OGNUNA delle parole dell'elenco scrivi quanto è legata di SIGNIFICATO alla parola nascosta (sinonimo, parte, oggetto, luogo, persona, azione, categoria, situazione in cui si pensa all'una pensando all'altra), con un punteggio da 0 a 100:
+90-100 legame fortissimo, 60-89 forte, 30-59 medio, 10-29 debole, 0 nessun legame. Una somiglianza solo di suono o di lettere NON è un legame; anche un nome proprio, una sigla o una parola che nella lingua dell'elenco significa altro valgono 0 se il loro significato non c'entra.
+Formato: parola|punteggio , una per riga, TUTTE le parole, nello stesso ordine dell'elenco."""
 sol = json.load(open(os.path.join(D, 'soluzioni.json')))
 voc = {l: [w for w in open(os.path.join(D, f'vocabolario-{l}.txt'), encoding='utf8').read().split('\n') if re.fullmatch(r"[^\W\d_][\w'’ -]{0,40}", w)] for l in LINGUE}
 # ELENCO=elenco.json.gz (vicine_pod.py): invece di tutto il vocabolario, le parole più vicine a ogni soluzione, per fasce di
@@ -38,6 +45,10 @@ URLS = [u for u in os.environ.get('URLS', '').split(',') if u] or [url]; giro = 
 # MODELLO=etichetta del motore che ha giudicato (es. q4 = llama.cpp GGUF Q4_K_M, fp8 = vLLM FP8), scritta in ogni riga.
 MODELLO = os.environ.get('MODELLO', 'q4')
 DURATA = float(os.environ.get('DURATA', '0')); T0 = time.time()
+# SCADENZA=secondi epoch (18/12/2026, tetto di spesa): dopo quell'ora non parte nessun lotto nuovo (come DURATA, ma assoluta).
+SCADENZA = float(os.environ.get('SCADENZA', '0'))
+# PAROLE=1: ogni riga porta anche w = le parole mandate a Mira (serve a --rigiudica: chi manca da r per Mira non ha legame).
+PAROLE = os.environ.get('PAROLE') == '1'
 def chiama(sis, msg, maxt):
     with lock: u = URLS[giro[0] % len(URLS)]; giro[0] += 1
     body = {"model": "mira-base", "messages": [{"role": "system", "content": sis}, {"role": "user", "content": msg}],
@@ -87,23 +98,31 @@ def lotto(l, s, a):
         for riga in chiama(SIS.format(lingua=NOMI[l]), f"PAROLA NASCOSTA: {s.upper()}\nElenco:\n" + "\n".join(ws), 1200).splitlines():
             p = [x.strip() for x in riga.strip().strip('-*• ').split('|')]
             if len(p) >= 2 and p[0].lower() in dentro and re.fullmatch(r"\d{1,3}", p[1]): ris[p[0].lower()] = min(100, int(p[1]))
-        with lock: fo.write(json.dumps({"l": l, "s": s, "a": a, "n": len(ws), "r": ris, "t": round(time.time(), 1), "m": MODELLO}, ensure_ascii=False) + "\n"); fo.flush()
+        riga = {"l": l, "s": s, "a": a, "n": len(ws), "r": ris, "t": round(time.time(), 1), "m": MODELLO}
+        if PAROLE: riga["w"] = ws
+        with lock: fo.write(json.dumps(riga, ensure_ascii=False) + "\n"); fo.flush()
     return f
 t0 = time.time(); n = [0]
 def uno(x):
     if DURATA and time.time() - T0 > DURATA: return
+    if SCADENZA and time.time() > SCADENZA: return
     for _ in range(3):
         try: x(); break
         except Exception as e: print("errore", e, flush=True); time.sleep(5)
     n[0] += 1
     if n[0] % 200 == 0: print(f"{n[0]} lotti {time.time()-t0:.0f}s", flush=True)
 massimo = max(len(parole(l, s)) for l in LINGUE for s in sol.get(l, [])) if ELENCO else max(len(v) for v in voc.values())
-for inizio in range(0, massimo, FASCIA):
+# FASCE=n (18/12/2026): fa solo le prime n fasce (poi si rilancia senza FASCE per le altre; i lotti fatti non si rifanno)
+FASCE = int(os.environ.get('FASCE', '0'))
+for k, inizio in enumerate(range(0, massimo, FASCIA)):
+    if FASCE and k >= FASCE: break
     lav = [lotto(l, s, a) for l in LINGUE for s in sol.get(l, []) for a in range(inizio, min(inizio + FASCIA, len(parole(l, s))), LOTTO)
            if (l, s, a) not in fatti]
     if os.environ.get('ORDINE') == 'inverso': lav.reverse()
     print(f"fascia {inizio}-{inizio + FASCIA}: {len(lav)} lotti", flush=True)
     with ThreadPoolExecutor(PAR) as p: list(p.map(uno, lav))
     open(os.path.join(cart, f'FASCIA_{inizio}'), 'w').write(time.ctime())
-open(os.path.join(cart, 'FINE_TUTTE'), 'w').write(time.ctime())
+if FASCE: open(os.path.join(cart, f'FINE_FASCE_{FASCE}'), 'w').write(time.ctime())
+elif SCADENZA and time.time() > SCADENZA: open(os.path.join(cart, 'SCADUTO'), 'w').write(time.ctime())
+else: open(os.path.join(cart, 'FINE_TUTTE'), 'w').write(time.ctime())
 print("TUTTO FATTO", flush=True)

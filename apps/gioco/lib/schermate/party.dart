@@ -456,7 +456,7 @@ class _Annuncio extends StatelessWidget {
               const SizedBox(height: 4),
               Text(titolo, textAlign: TextAlign.center, style: serif(28)),
               const SizedBox(height: 10),
-              Text('«$testo»',
+              Text('${Lingua.cita(testo)}',
                   textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 16, fontStyle: FontStyle.italic, height: 1.4)),
               if (extra != null) ...[const SizedBox(height: 12), extra!],
               const SizedBox(height: 18),
@@ -658,7 +658,7 @@ class _RoundClassicState extends State<_RoundClassic> {
       esito = tr('Non conosco «{parola}»', {'parola': parola});
       punti = 0;
     } else {
-      esito = '«${a!.parola}» · ${formattaPct(pct)}';
+      esito = '${Lingua.cita(a!.parola)} · ${formattaPct(pct)}';
       _chi.segna(a.parola, pct);
       _risposte.insert(0, (_chi.nome, a.parola, pct));
     }

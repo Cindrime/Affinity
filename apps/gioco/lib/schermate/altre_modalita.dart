@@ -44,6 +44,8 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => SchermataPartita(gioco: g, enigma: enigma, modo: Modo.daily, titolo: g.titoloDaily),
     ));
+    // Daily finita: il tasto «Home» della fine partita porta davvero alla Home (prima restava qui, 18/12/2026)
+    if (mounted && g.progressi.dailyFatta(g.oggiDaily)) Navigator.of(context).popUntil((r) => r.isFirst);
 
   }
 

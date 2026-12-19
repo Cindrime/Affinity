@@ -281,6 +281,11 @@ if (token) {
     const j = json200(r, 'tornei');
     return corto(r.testo, 300);
   });
+  await prova('Tornei', 'Tornei con monete mai senza enigmi (riservati o catalogo)', async () => {
+    const j = json200(await http('/api/tornei-pronti'), 'tornei-pronti');
+    vero(j.pronti === true, `i tornei con monete non hanno enigmi: ${corto(JSON.stringify(j), 200)}`);
+    return `riservati liberi ${j.riservatiLiberi}, catalogo ${j.ripiegoCatalogo ? 'acceso' : 'spento'} (${j.catalogo} enigmi in 6 lingue)`;
+  });
   await prova('Tornei', 'Torneo in corso (scheda)', async () => corto(JSON.stringify(json200(await acc('torneo', {}), 'torneo')), 200));
   await prova('Negozio e monete', 'Acquisto finto rifiutato (nessuna moneta regalata)', async () => {
     const prima = json200(await acc('economia', null), 'economia').saldo?.monete;

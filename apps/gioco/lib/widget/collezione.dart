@@ -50,7 +50,9 @@ class SfondoGioco {
   const SfondoGioco(this.id, this._nome, this.prezzo);
   String get nome => tr(_nome);
   String? get immagine => id == 'classico' ? null : 'assets/grafica/sfondi/$id.jpg';
-  String get anteprima => immagine ?? kImgSfondo;
+  // «Cosmo» (lo sfondo di base) si mostra col cielo dell'universo di Allusive: prima nello Shop aveva il tramonto
+  // e sembrava scambiato con «Orizzonte» (giro da giocatore nuovo, 18/12/2026)
+  String get anteprima => immagine ?? kImgArte('affinity_universo');
 
   // no-tr: inizio (nomi tradotti dove si mostrano)
   static const tutti = [
