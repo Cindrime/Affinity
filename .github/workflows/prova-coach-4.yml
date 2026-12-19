@@ -1,0 +1,40 @@
+name: prova-coach-4
+on:
+  push:
+    branches: [claude/project-thread-rie3bx]
+    paths: ['.github/workflows/prova-coach-4.yml']
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: qwen35-2b-roleplay-claude
+            url: https://huggingface.co/mradermacher/Qwen-3.5-2b-roleplay-tuned-GGUF/resolve/main/Qwen-3.5-2b-roleplay-tuned.Q4_K_M.gguf
+          - nome: qwen35-2b-opus-distill
+            url: https://huggingface.co/Jackrong/Qwen3.5-2B-Claude-4.6-Opus-Reasoning-Distilled-GGUF/resolve/main/Qwen3.5-2B.Q4_K_M.gguf
+          - nome: qwen35-2b-kimi-opus-distill
+            url: https://huggingface.co/mradermacher/Qwen3.5-2b-Kimi-and-Opus-Distillation-GGUF/resolve/main/Qwen3.5-2b-Kimi-and-Opus-Distillation.Q4_K_M.gguf
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            strumenti/prova_coach_piccoli
+            apps/gioco/assets/dati/coach_frasi.json
+          sparse-checkout-cone-mode: false
+      - name: llama.cpp
+        run: |
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp.git /tmp/llama
+          cd /tmp/llama && git log -1 --format='%h %cd'
+          cmake -B build -DLLAMA_CURL=OFF -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=ON > /dev/null
+          cmake --build build -j4 --target llama-server > /dev/null
+      - name: modello
+        run: curl -sSL --retry 4 -o /tmp/m.gguf "${{ matrix.url }}" && ls -l /tmp/m.gguf
+      - name: prova
+        run: |
+          /tmp/llama/build/bin/llama-server -m /tmp/m.gguf --port 8090 -c 4096 -t 4 --jinja > /tmp/server.log 2>&1 &
+          for i in $(seq 1 90); do curl -s localhost:8090/health | grep -q ok && break; sleep 2; done
+          curl -s localhost:8090/health || { tail -40 /tmp/server.log; exit 1; }
+          python3 strumenti/prova_coach_piccoli/prova2.py ${{ matrix.nome }} 8090 /tmp/${{ matrix.nome }}.jsonl
