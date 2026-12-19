@@ -959,9 +959,12 @@ class Gioco {
       Enigma(id: 'parola-$parola', parola: parola, indizi: const [], lingua: catalogo.lingua);
 
   Future<Affinita> valutaEnigma(Enigma e, String t) async {
-    // legami dal server (tutti, anche i deboli): al primo tentativo si aspettano al massimo pochi secondi,
-    // di solito sono già arrivati dall'inizio della partita (preparaLegamiDalServer)
-    await preparaLegamiDalServer(e);
+    // legami dal server (tutti, anche i deboli): si chiedono all'inizio della partita (preparaLegamiDalServer) e qui
+    // non si aspettano MAI. 20/12/2026, Andrei: «perché ci mette così tanto per inserire le parole?»: prima ogni parola
+    // poteva aspettare il server fino a 2,5 s (e per gli enigmi senza legami sul server, come quelli del club, la
+    // richiesta ripartiva a ogni parola). Ora la parola si valuta subito con i dati del telefono; i legami arrivati dal
+    // server valgono dalla parola dopo.
+    unawaited(preparaLegamiDalServer(e));
     final locale = sasd.valuta(e, t);
     if (sasd.percentuali == null || !locale.datiMancanti || !await caricaPercentuali(e.parola)) return locale;
     return sasd.valuta(e, t);
@@ -1105,17 +1108,21 @@ class Gioco {
   // anche senza rete) e li mette nel motore sopra il file scaricato. Senza rete, server spento o interruttore
   // «Legami di affinità dal server» spento: resta il file scaricato, come prima.
   final _legamiInCorso = <String, Future<void>>{};
-  final _legamiFalliti = <String, DateTime>{};
+  // fino a quando non si richiede più un enigma: dopo un errore di rete 2 minuti; se il server ha risposto ma non ha
+  // legami per quell'enigma (o l'interruttore è spento) 30 minuti. Prima in quei casi si richiedeva a ogni parola.
+  final _legamiNonRichiedere = <String, DateTime>{};
 
   Directory? _cartellaLegami(String l) => cartella == null ? null : Directory('${cartella!.path}/mira-enigmi-v1/$l');
 
-  Future<void> preparaLegamiDalServer(Enigma e, {Duration attesa = const Duration(milliseconds: 2500)}) {
+  /// Chiede in sottofondo i legami dell'enigma. Il Future finisce quando sono arrivati (o al più dopo [attesa]),
+  /// ma nessuno lo aspetta durante il gioco: le parole si valutano subito con i dati del telefono.
+  Future<void> preparaLegamiDalServer(Enigma e, {Duration attesa = const Duration(seconds: 10)}) {
     if (kIsWeb || Platform.environment.containsKey('FLUTTER_TEST')) return Future.value();
     final l = linguaMotore, m = _motorePer(l);
     if (m == null || (m.mira?.dalServer(e.id) ?? false)) return Future.value();
     final chiave = '$l/${e.id}';
-    final fallito = _legamiFalliti[chiave];
-    if (fallito != null && DateTime.now().difference(fallito) < const Duration(minutes: 2)) return Future.value();
+    final fino = _legamiNonRichiedere[chiave];
+    if (fino != null && DateTime.now().isBefore(fino)) return Future.value();
     final f = _legamiInCorso.putIfAbsent(chiave, () => _legamiDalServer(l, e.id).whenComplete(() => _legamiInCorso.remove(chiave)));
     return f.timeout(attesa, onTimeout: () {});
   }
@@ -1123,6 +1130,7 @@ class Gioco {
   Future<void> _legamiDalServer(String l, String id) async {
     final m = _motorePer(l);
     if (m == null) return;
+    final chiave = '$l/$id';
     final d = _cartellaLegami(l);
     final nome = base64Url.encode(utf8.encode(id));
     File? file(String v) => d == null ? null : File('${d.path}/$v-$nome.json');
@@ -1138,28 +1146,7 @@ class Gioco {
       p.mettiDalServer(id, righe as String?);
       return true;
     }
-    for (final s in [server, Server(base: kServerRiserva)]) {
-      try {
-        final r = await s.get('/api/affinita/mira/$l/enigma/${Uri.encodeComponent(id)}', attesa: const Duration(seconds: 8));
-        if (r.statusCode == 404) return; // spento (interruttore) o niente sul server: resta il file scaricato
-        if (r.statusCode != 200) continue;
-        final testo = utf8.decode(r.bodyBytes);
-        final j = jsonDecode(testo);
-        if (j is! Map || !metti(j)) continue;
-        _legamiFalliti.remove('$l/$id');
-        final fv = file(j['versione'] as String);
-        if (fv != null) {
-          try {
-            await d!.create(recursive: true);
-            await File('${fv.path}.tmp').writeAsString(testo, flush: true);
-            await File('${fv.path}.tmp').rename(fv.path);
-          } catch (_) {}
-        }
-        return;
-      } catch (_) {}
-    }
-    // senza rete: i legami di questo enigma già salvati, se sono della versione in uso; sennò il file scaricato
-    _legamiFalliti['$l/$id'] = DateTime.now();
+    // prima quelli già scaricati dal server per questo enigma (stessa versione): valgono subito, anche senza rete
     final v = prefs.getString('mira.versione');
     final fv = v == null ? null : file(v);
     try {
@@ -1168,6 +1155,37 @@ class Gioco {
         if (j is Map) metti(j);
       }
     } catch (_) {}
+    for (final s in [server, Server(base: kServerRiserva)]) {
+      try {
+        final r = await s.get('/api/affinita/mira/$l/enigma/${Uri.encodeComponent(id)}', attesa: const Duration(seconds: 8));
+        if (r.statusCode == 404) {
+          // spento (interruttore) o niente sul server: resta il file scaricato, senza richiederlo a ogni parola
+          _legamiNonRichiedere[chiave] = DateTime.now().add(const Duration(minutes: 30));
+          return;
+        }
+        if (r.statusCode != 200) continue;
+        final testo = utf8.decode(r.bodyBytes);
+        final j = jsonDecode(testo);
+        if (j is! Map || !metti(j)) continue;
+        // risposta buona: se l'enigma non ha legami sul server (righe null) non si richiede più per un po'
+        if (!(m.mira?.dalServer(id) ?? false)) {
+          _legamiNonRichiedere[chiave] = DateTime.now().add(const Duration(minutes: 30));
+        } else {
+          _legamiNonRichiedere.remove(chiave);
+        }
+        final fs = file(j['versione'] as String);
+        if (fs != null) {
+          try {
+            await d!.create(recursive: true);
+            await File('${fs.path}.tmp').writeAsString(testo, flush: true);
+            await File('${fs.path}.tmp').rename(fs.path);
+          } catch (_) {}
+        }
+        return;
+      } catch (_) {}
+    }
+    // senza rete: restano quelli salvati (già messi sopra) o il file scaricato; si riprova tra 2 minuti
+    _legamiNonRichiedere[chiave] = DateTime.now().add(const Duration(minutes: 2));
   }
 
   Future<void> _tornaArchivioIncluso() async {
