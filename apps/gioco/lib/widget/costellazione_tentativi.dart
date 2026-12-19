@@ -40,7 +40,13 @@ class RiquadroAffinita extends StatelessWidget {
             final larghezza = box.maxWidth;
             final fascia = (larghezza - diametro * 1.5) / 2;
             final centro = Offset(larghezza / 2, altezza / 2);
-            final punti = [
+            // Al primo colpo la parola è già nel titolo e nella voce dell’orbe.
+            // Due stelle simmetriche raccolgono l’impulso senza ripeterla.
+            final perfetta = risolta && tentativi.length == 1;
+            final punti = perfetta ? [
+              Offset(fascia * .55, centro.dy),
+              Offset(larghezza - fascia * .55, centro.dy),
+            ] : [
               for (final t in recenti) _posizione(posti[t]!, t.percentuale, larghezza, fascia, altezza),
             ];
             final archivio = tentativi.where((t) => !posti.containsKey(t)).toList();
@@ -68,14 +74,14 @@ class RiquadroAffinita extends StatelessWidget {
               if (fascia > 24 && recenti.isNotEmpty) ...[
                 Positioned.fill(
                   child: RepaintBoundary(child: CustomPaint(painter: _StelleTentativi(
-                    punti, [for (final t in recenti) coloreAffinita(t.percentuale)], centro,
-                    kViola, risolta, migliore: recenti.indexOf(migliore!),
+                    punti, perfetta ? const [kOroChiaro, kOroChiaro] : [for (final t in recenti) coloreAffinita(t.percentuale)], centro,
+                    kViola, risolta, migliore: perfetta ? null : recenti.indexOf(migliore!),
                   ))),
                 ),
                 if (ancoraRecord != null && indiceRecord >= 0 && !risolta)
                   Positioned(left: punti[indiceRecord].dx - 1, top: punti[indiceRecord].dy - 1,
                     child: SizedBox.square(key: ancoraRecord, dimension: 2)),
-                for (var i = 0; i < recenti.length; i++)
+                if (!perfetta) for (var i = 0; i < recenti.length; i++)
                   Positioned(
                     left: posti[recenti[i]]!.isEven ? 4 : larghezza - fascia + 4,
                     top: punti[i].dy + 5,
@@ -85,7 +91,7 @@ class RiquadroAffinita extends StatelessWidget {
                       key: ValueKey(recenti[i].ordine),
                       child: Text(
                         recenti[i].parola,
-                        textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: recenti[i] == migliore ? kOroChiaro : kTesto,
                           fontSize: 11,
@@ -228,7 +234,24 @@ class _StelleTentativi extends CustomPainter {
       final colore = rivelata ? kOroChiaro : colori[i];
       canvas.drawLine(punti[i], destinazione, Paint()..color = colore.withValues(alpha: .6)..strokeWidth = 1.2);
       _stella(canvas, punti[i], colore, 3.2);
-      if (i == migliore) {
+      if (rivelata && migliore == null) {
+        final p = punti[i];
+        final alone = Rect.fromCircle(center: p, radius: 18);
+        canvas.drawOval(alone, Paint()..shader = const RadialGradient(
+          colors: [Color(0xBBFFCD75), Color(0x00FFCD75)],
+        ).createShader(alone));
+        final stella = Path()
+          ..moveTo(p.dx, p.dy - 13)
+          ..quadraticBezierTo(p.dx + 1, p.dy - 1, p.dx + 9, p.dy)
+          ..quadraticBezierTo(p.dx + 1, p.dy + 1, p.dx, p.dy + 13)
+          ..quadraticBezierTo(p.dx - 1, p.dy + 1, p.dx - 9, p.dy)
+          ..quadraticBezierTo(p.dx - 1, p.dy - 1, p.dx, p.dy - 13);
+        canvas.drawPath(stella, Paint()..color = kOroChiaro);
+        final verso = p.dx < destinazione.dx ? 1 : -1;
+        for (final distanza in [15.0, 23.0]) {
+          canvas.drawCircle(p.translate(verso * distanza, 0), distanza == 15 ? 2 : 1, Paint()..color = kOroChiaro);
+        }
+      } else if (i == migliore) {
         final p = punti[i];
         canvas.drawCircle(p, 12, Paint()..shader = RadialGradient(
           colors: [kOroChiaro.withValues(alpha: .8), kOro.withValues(alpha: 0)],

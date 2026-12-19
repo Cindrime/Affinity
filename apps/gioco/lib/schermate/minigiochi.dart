@@ -46,6 +46,54 @@ Widget _catalogoVuoto(Gioco gioco, String titolo, String arte) => Scaffold(
   ]))),
 );
 
+/// Protegge solo le zone di lettura, lasciando visibile la scena di gioco.
+class _PianoMini extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets padding;
+  const _PianoMini({required this.child, this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 10)});
+
+  @override
+  Widget build(BuildContext context) {
+    final contrasto = MediaQuery.highContrastOf(context);
+    return Container(
+      width: double.infinity,
+      padding: padding,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: contrasto ? kOroChiaro : const Color(0x707D82B0)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          colors: contrasto
+              ? const [Color(0xFF101126), Color(0xFF101126)]
+              : const [Color(0xF01E1B3D), Color(0xE00B1028)],
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _ObiettivoMini extends StatelessWidget {
+  final Widget stato;
+  final String istruzioni;
+  final Widget? parole;
+  const _ObiettivoMini({required this.stato, required this.istruzioni, this.parole});
+
+  @override
+  Widget build(BuildContext context) => _PianoMini(
+    child: Column(mainAxisSize: MainAxisSize.min, children: [
+      DefaultTextStyle.merge(
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: kOroChiaro, fontSize: 14, fontWeight: FontWeight.w700),
+        child: stato,
+      ),
+      if (parole != null) ...[const SizedBox(height: 6), parole!],
+      const SizedBox(height: 5),
+      Text(istruzioni, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 14, height: 1.32)),
+    ]),
+  );
+}
+
 class _Fine extends StatelessWidget {
   final String titolo, testo;
   final int punti;
@@ -241,44 +289,54 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                         _delGiorno = false;
                         _nuova();
                       })),
-                    if (_delGiorno) ...[
-                      Center(child: TextButton(
-                        onPressed: () => setState(_nuova),
-                        child: Text(tr('Riprova la catena del giorno'), style: TextStyle(color: kOroChiaro)),
-                      )),
-                      _AmiciCatena(gioco: g),
-                    ],
+                    if (_delGiorno)
+                      Padding(padding: const EdgeInsets.fromLTRB(22, 0, 22, 20),
+                        child: _PianoMini(padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Column(children: [
+                            TextButton(onPressed: () => setState(_nuova),
+                              child: Text(tr('Riprova la catena del giorno'), textAlign: TextAlign.center,
+                                  style: const TextStyle(color: kOroChiaro))),
+                            _AmiciCatena(gioco: g),
+                          ]),
+                        ),
+                      ),
                   ])
                 : Column(children: [
                     Intestazione(gioco: g, titolo: _delGiorno ? tr('Catena del giorno') : tr('Catena')),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: SizedBox(width: double.infinity, child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8, children: [
-                        Text('⏱ $_resta s', style: TextStyle(color: _resta <= 10 ? const Color(0xFFFF7A7A) : kOroChiaro, fontWeight: FontWeight.w800, fontSize: 18)),
-                        Text(
-                          trN(_punti, '{n} punto', '{n} punti'),
-                          style: const TextStyle(
-                            fontFamily: 'AffinitySans',
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: kOro,
-                          ),
-                        ),
-                      ])),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
-                      child: Text(tr('Scrivi una parola legata all\'ultima (almeno 25%). Ogni anello dà +3 secondi.'),
-                          style: TextStyle(color: kSmorto, fontSize: 13)),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: _ObiettivoMini(
+                        stato: SizedBox(width: double.infinity, child: Wrap(
+                          alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8,
+                          children: [
+                            Row(mainAxisSize: MainAxisSize.min, children: [
+                              const Icon(Icons.timer_outlined, color: kOroChiaro, size: 20),
+                              const SizedBox(width: 5),
+                              Text('$_resta s', style: TextStyle(
+                                color: _resta <= 10 ? const Color(0xFFFF9999) : kOroChiaro,
+                                fontFeatures: const [FontFeature.tabularFigures()], fontSize: 18)),
+                            ]),
+                            Text(trN(_punti, '{n} punto', '{n} punti'), style: const TextStyle(fontSize: 18)),
+                          ],
+                        )),
+                        istruzioni: tr('Scrivi una parola legata all\'ultima (almeno 25%). Ogni anello dà +3 secondi.'),
+                      ),
                     ),
                     Expanded(
-                      child: ListView(reverse: true, padding: const EdgeInsets.all(16), children: [
-                        if (_msg != null) TestoAnnunciato(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
+                      child: ListView(reverse: true, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), children: [
+                        if (_msg != null) _PianoMini(child: TestoAnnunciato(_msg!,
+                          style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700))),
                         for (final (i, x) in _catena.indexed.toList().reversed)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 3),
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: const Color(0xEF11152D), borderRadius: BorderRadius.circular(12),
+                              border: i == _catena.length - 1 ? Border.all(color: kBordoOro) : null,
+                            ),
                             child: Row(children: [
-                              Text(i == 0 ? '◆ ' : '↳ ', style: const TextStyle(color: kOro)),
+                              Icon(i == 0 ? Icons.auto_awesome_rounded : Icons.link_rounded, size: 19, color: kOro),
+                              const SizedBox(width: 8),
                               Expanded(child: Text(x.$1, style: TextStyle(
                                 color: i == _catena.length - 1 ? kOroTitolo : kTesto,
                                 fontWeight: i == _catena.length - 1 ? FontWeight.w700 : FontWeight.w500,
@@ -410,10 +468,11 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                 : Column(children: [
                     Intestazione(gioco: g, titolo: tr('Intruso')),
                     Expanded(child: ListView(key: ValueKey(_manche), padding: const EdgeInsets.fromLTRB(18, 8, 18, 16), children: [
-                    Text(tr('Manche {manche} di 10 · {punti} punti', {'manche': _manche + 1, 'punti': _punti}), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 6),
-                    Text(tr('Quale parola non c\'entra con le altre?'), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
-                    const SizedBox(height: 16),
+                    _ObiettivoMini(
+                      stato: Text(tr('Manche {manche} di 10 · {punti} punti', {'manche': _manche + 1, 'punti': _punti})),
+                      istruzioni: tr('Quale parola non c\'entra con le altre?'),
+                    ),
+                    const SizedBox(height: 12),
                     for (final w in _scelte)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
@@ -443,7 +502,8 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                           ),
                         ),
                       ),
-                    if (_scelta != null) Text(tr('Le altre erano di «{tema}»', {'tema': nomeCategoria(_tema)}), textAlign: TextAlign.center, style: const TextStyle(color: kCiano)),
+                    if (_scelta != null) _PianoMini(child: Text(tr('Le altre erano di «{tema}»', {'tema': nomeCategoria(_tema)}),
+                      textAlign: TextAlign.center, style: const TextStyle(color: kCiano))),
                     ])),
                   ]),
           ),
@@ -592,19 +652,20 @@ class _SchermataPonteState extends State<SchermataPonte> {
                 : Column(children: [
                     Intestazione(gioco: g, titolo: tr('Ponte')),
                     Expanded(child: ListView(key: ValueKey(_manche), padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), children: [
-                    Text(tr('Ponte {manche} di 5 · {punti} punti · tentativo {tentativi}/3', {'manche': _manche + 1, 'punti': _punti, 'tentativi': math.min(3, _tentativi + 1)}),
-                        textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
-                    const SizedBox(height: 18),
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Flexible(child: Text(_a, textAlign: TextAlign.center, style: serif(24, color: kOroTitolo))),
-                      const Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('⟷', style: TextStyle(color: kOro, fontSize: 26))),
-                      Flexible(child: Text(_b, textAlign: TextAlign.center, style: serif(24, color: kOroTitolo))),
-                    ]),
-                    const SizedBox(height: 8),
-                    Text(tr('Trova una parola vicina a tutte e due: vale la più bassa delle due percentuali.'),
-                        textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 13)),
-                    const SizedBox(height: 14),
-                    Column(children: [
+                    _ObiettivoMini(
+                      stato: Text(tr('Ponte {manche} di 5 · {punti} punti · tentativo {tentativi}/3',
+                        {'manche': _manche + 1, 'punti': _punti, 'tentativi': math.min(3, _tentativi + 1)})),
+                      parole: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Flexible(child: Text(_a, textAlign: TextAlign.center, style: serif(24, color: kOroTitolo))),
+                        const Padding(padding: EdgeInsets.symmetric(horizontal: 8),
+                          child: Icon(Icons.sync_alt_rounded, color: kOro, size: 26)),
+                        Flexible(child: Text(_b, textAlign: TextAlign.center, style: serif(24, color: kOroTitolo))),
+                      ]),
+                      istruzioni: tr('Trova una parola vicina a tutte e due: vale la più bassa delle due percentuali.'),
+                    ),
+                    if (_msg != null || _migliore > 0 || (_chiusa && _aehtra != null)) ...[
+                      const SizedBox(height: 12),
+                      _PianoMini(child: Column(children: [
                           if (_msg != null) TestoAnnunciato(_msg!, textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
                           const SizedBox(height: 8),
                           if (_migliore > 0) Text(tr('Il tuo ponte migliore: {migliore}', {'migliore': _pct(_migliore)}), style: const TextStyle(color: kOro)),
@@ -614,10 +675,11 @@ class _SchermataPonteState extends State<SchermataPonte> {
                             Text(_migliore >= _ponteAehtra ? tr('Hai fatto meglio di Surrexi: +10 punti!') : tr('Ti mancava {migliore} per arrivarci.', {'migliore': _pct(_ponteAehtra - _migliore)}),
                                 style: TextStyle(color: _migliore >= _ponteAehtra ? const Color(0xFF7BE0A0) : kSmorto, fontSize: 13)),
                           ],
-                        ]),
+                      ])),
+                    ],
                     ])),
                     if (!_chiusa && _tentativi > 0)
-                      TextButton(onPressed: _chiudi, child: Text(tr('Mi basta questo ponte'), style: TextStyle(color: kOroChiaro))),
+                      TextButton(style: TextButton.styleFrom(backgroundColor: const Color(0xEE13132D)), onPressed: _chiudi, child: Text(tr('Mi basta questo ponte'), style: TextStyle(color: kOroChiaro))),
                     if (!_chiusa)
                       Padding(padding: const EdgeInsets.fromLTRB(10, 0, 10, 8), child: _Scrivi(suggerimento: tr('La parola ponte…'), onInvio: _invia)),
                   ]),
@@ -740,14 +802,21 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                         }))
                 : Column(children: [
                     Intestazione(gioco: g, titolo: tr('Ordina')),
-                    Text(tr('Manche {manche} di 5 · {punti} punti', {'manche': _manche + 1, 'punti': _punti}), style: const TextStyle(color: kOroChiaro)),
-                    const SizedBox(height: 10),
-                    Semantics(header: true, child: Text(_centro.toUpperCase(), textAlign: TextAlign.center, style: serif(30))),
-                    Text(MediaQuery.accessibleNavigationOf(context) ? tr('Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.') : tr('Trascina: dalla più vicina (in alto) alla più lontana.'), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13)),
-                    const SizedBox(height: 10),
                     Expanded(
                       child: ReorderableListView(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        key: ValueKey(_manche),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        header: Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _ObiettivoMini(
+                            stato: Text(tr('Manche {manche} di 5 · {punti} punti', {'manche': _manche + 1, 'punti': _punti})),
+                            parole: Semantics(header: true, child: Text(_centro.toUpperCase(),
+                              textAlign: TextAlign.center, style: serif(28))),
+                            istruzioni: MediaQuery.accessibleNavigationOf(context)
+                                ? tr('Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.')
+                                : tr('Trascina: dalla più vicina (in alto) alla più lontana.'),
+                          ),
+                        ),
                         buildDefaultDragHandles: !_controllato,
                         onReorder: (a, b) => setState(() {
                           if (b > a) b--;
@@ -783,7 +852,11 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                         ],
                       ),
                     ),
-                    if (_controllato) Text(tr('Ordine giusto: {giusto}', {'giusto': _giusto.join(' › ')}), textAlign: TextAlign.center, style: const TextStyle(color: kCiano)),
+                    if (_controllato) Padding(padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: ConstrainedBox(constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .22),
+                        child: SingleChildScrollView(child: _PianoMini(child:
+                          Text(tr('Ordine giusto: {giusto}', {'giusto': _giusto.join(' › ')}),
+                            textAlign: TextAlign.center, style: const TextStyle(color: kCiano)))))),
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: PulsanteOro(_controllato ? tr('Avanti') : tr('Controlla'), onTap: _controllato ? _avanti : _controlla),
