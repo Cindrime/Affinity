@@ -50,6 +50,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
     });
     if (_tipo == 'rivali' || (!widget.gioco.account.registrato && widget.prova == null)) return;
     final tipo = _tipo, ambito = _ambito;
+    final sessione = widget.gioco.account.token;
     if (widget.prova != null) {
       setState(() {
         _d = widget.prova;
@@ -58,11 +59,12 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
       return;
     }
     final (j, e) = await widget.gioco.account.acc('classifica', {'tipo': _tipo, 'ambito': _ambito});
-    if (!mounted || richiesta != _richiesta || tipo != _tipo || ambito != _ambito) return;
+    if (!mounted || richiesta != _richiesta || tipo != _tipo || ambito != _ambito ||
+        sessione != widget.gioco.account.token) return;
     setState(() {
       _carica = false;
       _errore = e ?? (j == null ? tr('Errore del server.') : null);
-      _d = j;
+      if (j != null && e == null) _d = j;
     });
   }
 
@@ -73,6 +75,9 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
           attiva: attuale == valore,
           onTap: () {
             if (attuale == valore && _carica) return;
+            // Aggiornando lo stesso filtro, conserva la graduatoria fino alla
+            // risposta. Non mostrare punteggi vecchi sotto un filtro diverso.
+            if (attuale != valore) _d = null;
             cambia(valore);
             _aggiorna();
           },
@@ -117,9 +122,9 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
               Expanded(child: InvitoAccount(g, tr('Accedi per vedere la classifica e confrontare i tuoi risultati.')))
             else
               Expanded(
-                child: _carica
+                child: _carica && lista.isEmpty
                     ? const Scheletro()
-                    : _errore != null
+                    : _errore != null && lista.isEmpty
                         ? ErrorePagina(_errore!, riprova: _aggiorna)
                         : lista.isEmpty
                             ? Center(
@@ -139,22 +144,32 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                 child: ListView.builder(
                                   physics: const AlwaysScrollableScrollPhysics(),
                                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                                  itemCount: lista.length + (mia == null ? 0 : 1),
+                                  itemCount: lista.length + (mia == null ? 0 : 1) + (_errore == null ? 0 : 1),
                                   itemBuilder: (context, indice) {
-                                    if (mia != null && indice == 0) return Pannello(
-                                      margin: const EdgeInsets.only(bottom: 10),
+                                    if (_errore != null) {
+                                      if (indice == 0) return ErroreCaricamento(_errore!, riprova: _aggiorna);
+                                      indice--;
+                                    }
+                                    if (mia != null && indice == 0) return Padding(
+                                      padding: const EdgeInsets.only(bottom: 10),
+                                      child: TestataScena(arte: 'anfiteatro', child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                       child: Wrap(
                                         alignment: WrapAlignment.spaceBetween,
                                         crossAxisAlignment: WrapCrossAlignment.center,
                                         spacing: 12,
                                         runSpacing: 4,
                                         children: [
-                                          Text(tr('Tu: {pos}° su {totale}', {'pos': mia['pos'], 'totale': _d!['totale']}), style: serif(20)),
+                                          Semantics(header: true, child: Text(
+                                            tr('Tu: {pos}° su {totale}', {'pos': mia['pos'], 'totale': _d!['totale']}),
+                                            style: serif(21, color: kOroChiaro))),
                                           Text(tr('{n} punti', {'n': (mia['valore'] as num).round()}),
-                                              style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+                                              style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700,
+                                                fontFeatures: [FontFeature.tabularFigures()])),
                                         ],
                                       ),
-                                    );
+                                    )));
+
                                     final x = lista[indice - (mia == null ? 0 : 1)] as Map;
                                     return _RigaClassifica(
                                       posto: x['pos'],

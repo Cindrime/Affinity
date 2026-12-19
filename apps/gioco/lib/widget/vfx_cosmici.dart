@@ -14,7 +14,7 @@ class ApparizioneCosmica extends StatelessWidget {
         valueListenable: GraficaVfx.qualita,
         child: child,
         builder: (context, qualita, contenuto) {
-          if (qualita == QualitaVfx.eco || MediaQuery.disableAnimationsOf(context)) return contenuto!;
+          if (qualita == QualitaVfx.eco || MediaQuery.disableAnimationsOf(context) || MediaQuery.accessibleNavigationOf(context)) return contenuto!;
           return TweenAnimationBuilder<double>(
             tween: Tween(begin: 0.0, end: 1.0),
             duration: const Duration(milliseconds: 280),
@@ -36,7 +36,8 @@ class NebulosaViva extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<QualitaVfx>(
     valueListenable: GraficaVfx.qualita,
-    builder: (context, q, _) => q == QualitaVfx.eco || (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+    builder: (context, q, _) => q == QualitaVfx.eco || (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false)
       ? const SizedBox.shrink()
       : IgnorePointer(child: RepaintBoundary(child: _Nebulosa(qualita: q, accento: accento))),
   );
@@ -86,9 +87,26 @@ class _Cielo extends CustomPainter {
     p.shader = null;
     for (var i = 0; i < GraficaVfx.particelle(q); i++) {
       final (x, y, phase) = _stelle[i];
-      final center = Offset(size.width * (x + .009 * math.sin(t + phase)), size.height * (y + .012 * math.cos(t + phase)));
-      p.color = const Color(0xFFCEDEFF).withValues(alpha: .09 + .24 * (.5 + .5 * math.sin(t * 3 + phase)));
-      canvas.drawCircle(center, i % 7 == 0 ? 1.3 : .65, p);
+      // Due piani di profondità sul battito condiviso. Il pulviscolo
+      // più vicino percorre un arco più ampio delle stelle lontane.
+      final vicina = i % 7 == 0;
+      final passo = vicina ? .023 : .006;
+      final center = Offset(size.width * (x + passo * math.sin(t + phase)),
+          size.height * (y + passo * math.cos(t + phase)));
+      final bagliore = .5 + .5 * math.sin(t * (vicina ? 5 : 3) + phase);
+      final tinta = vicina ? const Color(0xFFFFE0A2) : const Color(0xFFCEDEFF);
+      if (vicina) {
+        p.color = tinta.withValues(alpha: .035 + .065 * bagliore);
+        canvas.drawCircle(center, 3.2 + 1.5 * bagliore, p);
+        if (bagliore > .65) {
+          p.color = tinta.withValues(alpha: bagliore - .65);
+          final d = Offset(0, 5 * bagliore);
+          canvas.drawLine(center - d, center + d, p);
+          canvas.drawLine(center - const Offset(3, 0), center + const Offset(3, 0), p);
+        }
+      }
+      p.color = tinta.withValues(alpha: .09 + (vicina ? .54 : .24) * bagliore);
+      canvas.drawCircle(center, vicina ? 1.25 : .65, p);
     }
     // Due meteore brevi per ciclo, senza lampi a pieno schermo.
     final m = (a.value * 2) % 1;
@@ -113,7 +131,8 @@ class NucleoCosmico extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<QualitaVfx>(
     valueListenable: GraficaVfx.qualita,
-    builder: (context, q, _) => q == QualitaVfx.eco || (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+    builder: (context, q, _) => q == QualitaVfx.eco || (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false)
       ? const SizedBox.shrink()
       : IgnorePointer(child: RepaintBoundary(child: _Nucleo(colore: colore, potenza: potenza))),
   );

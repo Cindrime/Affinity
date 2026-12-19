@@ -67,7 +67,7 @@ class _SchermataClubState extends State<SchermataClub> {
   bool _occupato = false;
   bool _sempre = false;
   String? _chiusuraAppenaVista;
-  int _ricerca = 0;
+  int _ricerca = 0, _lettura = 0;
   bool _inRicerca = false;
   String? _erroreRicerca;
   List<Map<String, dynamic>>? _risultati;
@@ -106,8 +106,10 @@ class _SchermataClubState extends State<SchermataClub> {
 
   Future<void> _carica() async {
     if (!g.account.registrato) return;
+    final sessione = g.account.token;
+    final lettura = ++_lettura;
     final (j, e) = await g.account.acc('club');
-    if (!mounted) return;
+    if (!mounted || lettura != _lettura || sessione != g.account.token) return;
     setState(() {
       if (j != null) _d = j;
       _errore = e;
@@ -131,7 +133,12 @@ class _SchermataClubState extends State<SchermataClub> {
       return null;
     }
     if (j != null && j.containsKey('classifica')) {
-      setState(() => _d = {...?_d, ...j});
+      setState(() {
+        // La risposta a un aggiornamento precedente non deve ripristinare il vecchio club.
+        _lettura++;
+        _errore = null;
+        _d = {...?_d, ...j};
+      });
       _ricorda();
     }
     return j;
@@ -895,11 +902,26 @@ class _SchermataClubState extends State<SchermataClub> {
         FilterChip(label: Text(tr('Livello 5+'), style: const TextStyle(fontFamily: 'AffinitySans')), selected: _filtri.contains('livello'), onSelected: (v) => _filtro('livello', v)),
       ]),
       if (_inRicerca)
-        Semantics(liveRegion: true, child: Text(tr('Caricamento…')))
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Semantics(liveRegion: true, child: Text(tr('Caricamento…'), style: const TextStyle(color: kSmorto))),
+          const SizedBox(height: 8),
+          const ExcludeSemantics(child: Scheletro.inLinea(righe: 2)),
+        ])
       else if (_erroreRicerca != null)
         ErroreCaricamento(_erroreRicerca!, riprova: _cercaClub)
       else
         _titolo(_risultati == null ? tr('Classifica dei club') : "${tr('Risultati')} (${lista.length})"),
+      if (!_inRicerca && _erroreRicerca == null && _risultati != null && lista.isEmpty)
+        OutlinedButton.icon(
+          onPressed: () {
+            FocusScope.of(context).unfocus();
+            _cerca.clear();
+            _filtri.clear();
+            _cercaClub();
+          },
+          icon: const Icon(Icons.filter_alt_off_rounded, color: kOroChiaro),
+          label: Text(tr('Classifica dei club'), textAlign: TextAlign.center),
+        ),
       for (final (i, x) in lista.take(50).indexed)
         InkWell(
           onTap: c != null ? null : () => _fai('club-entra', {'nome': x['nome']}).then((j) {
@@ -918,7 +940,11 @@ class _SchermataClubState extends State<SchermataClub> {
                       style: const TextStyle(color: kSmorto, fontSize: 11.5)),
                 ]),
               ),
-              Text('${x['punti']} pt', style: const TextStyle(color: kOro)),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .22),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text('${x['punti']} pt',
+                    style: const TextStyle(color: kOro, fontFeatures: [FontFeature.tabularFigures()]))),
+              ),
               if (c == null) const Icon(Icons.login, color: kOroChiaro, size: 18),
             ]),
           ),

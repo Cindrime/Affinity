@@ -118,6 +118,35 @@ TextStyle serif(double size, {Color color = kOroTitolo, double spacing = .06, Fo
       shadows: const [Shadow(color: Color(0xD5070918), blurRadius: 5, offset: Offset(0, 2))],
     );
 
+/// La modanatura viene disegnata sopra il materiale, senza sovrapporre
+/// widget o cambiare lo spazio disponibile per le azioni.
+class _CorniceAstrale extends RoundedRectangleBorder {
+  const _CorniceAstrale({required super.borderRadius, required super.side});
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    super.paint(canvas, rect, textDirection: textDirection);
+    if (rect.width < 136 || rect.height < 40) return;
+    final c = rect.topCenter + const Offset(0, 4);
+    final r = math.min(88.0, rect.width * .30);
+    final luce = Paint()
+      ..shader = const LinearGradient(colors: [
+        Color(0x00FFDE93), Color(0xE0FFDF96), Color(0xFFFFF8D8),
+        Color(0xE0FFDF96), Color(0x00FFDE93),
+      ]).createShader(Rect.fromCenter(center: c, width: 2 * r, height: 8));
+    for (final verso in [-1, 1]) {
+      canvas.drawLine(c.translate(9.0 * verso, 0), c.translate(r * verso, 0), luce..strokeWidth = .8);
+      canvas.drawCircle(c.translate(6.5 * verso, 0), 1, luce);
+    }
+    canvas.drawPath(Path()
+      ..moveTo(c.dx, c.dy - 3.8)
+      ..lineTo(c.dx + 3, c.dy)
+      ..lineTo(c.dx, c.dy + 3.8)
+      ..lineTo(c.dx - 3, c.dy)
+      ..close(), luce);
+  }
+}
+
 final temaAffinity = ThemeData(
   brightness: Brightness.dark,
   scaffoldBackgroundColor: kInchiostro,
@@ -153,7 +182,7 @@ final temaAffinity = ThemeData(
   textSelectionTheme: const TextSelectionThemeData(cursorColor: kCiano, selectionColor: Color(0x6671E1F4), selectionHandleColor: kCiano),
   snackBarTheme: const SnackBarThemeData(
     backgroundColor: Color(0xFF202841), elevation: 8,
-    shape: RoundedRectangleBorder(
+    shape: _CorniceAstrale(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       side: BorderSide(color: Color(0x668D90B5)),
     ),
@@ -163,7 +192,7 @@ final temaAffinity = ThemeData(
     elevation: 10, shadowColor: const Color(0x99050917),
     barrierColor: const Color(0xB2080A1B),
     actionsPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: kBordoOro)),
+    shape: const _CorniceAstrale(borderRadius: BorderRadius.all(Radius.circular(22)), side: BorderSide(color: kBordoOro)),
     titleTextStyle: serif(23, color: kOroChiaro), contentTextStyle: const TextStyle(fontSize: 16, fontFamily: 'AffinitySans', color: kTesto, height: 1.4)),
   tooltipTheme: TooltipThemeData(decoration: BoxDecoration(color: const Color(0xFF22263D),
     borderRadius: BorderRadius.circular(8), border: Border.all(color: kBordoOro)),
@@ -173,16 +202,17 @@ final temaAffinity = ThemeData(
     dragHandleColor: Color(0xFFE0C999),
     modalBarrierColor: Color(0xB2080A1B),
     dragHandleSize: Size(40, 4),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    shape: _CorniceAstrale(borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       side: BorderSide(color: Color(0x808E846F)))),
 
   listTileTheme: const ListTileThemeData(iconColor: kOro, textColor: kTesto, selectedColor: kCiano),
   popupMenuTheme: const PopupMenuThemeData(
     color: Color(0xFF171B34), surfaceTintColor: Colors.transparent,
-    shape: RoundedRectangleBorder(borderRadius: _angoliComando, side: BorderSide(color: kBordoOro)),
+    shape: _CorniceAstrale(borderRadius: _angoliComando, side: BorderSide(color: kBordoOro)),
   ),
   progressIndicatorTheme: const ProgressIndicatorThemeData(
-    color: kCiano, linearTrackColor: Color(0xFF28314D)),
+    color: kCiano, linearTrackColor: Color(0xFF28314D),
+    circularTrackColor: Color(0x4471E1F4), strokeCap: StrokeCap.round),
   tabBarTheme: const TabBarThemeData(
     labelColor: kOroChiaro, unselectedLabelColor: kSmorto,
     indicatorColor: kCiano, dividerColor: Color(0x4471E1F4),

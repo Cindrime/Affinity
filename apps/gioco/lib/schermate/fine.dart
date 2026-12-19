@@ -8,6 +8,7 @@ import '../widget/atlante_partita.dart';
 import '../widget/nascita_orbe.dart';
 import 'package:flutter/material.dart';
 import '../widget/icona_ricompensa.dart';
+import '../widget/ricompensa_esito.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/aehtra_gioco.dart';
 import '../servizi/dati.dart';
@@ -18,7 +19,6 @@ import '../widget/effetto_vittoria.dart';
 import '../widget/cosmetici.dart';
 import '../widget/costellazione_tentativi.dart';
 import '../tema.dart';
-import '../widget/avatar.dart';
 import '../widget/collezione.dart' show annunciaTrofei;
 import 'minigiochi.dart' show apriForziere;
 import 'archivio_daily.dart' show SchermataArchivioDaily;
@@ -173,7 +173,7 @@ class _Fine extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           _QuadroEsito(
             p: p, g: g, anima: anima, stelle: _stelle, compatto: compatto,
-            regola: regolaStelle, esperienza: senzaPremi ? null : r.esperienza,
+            regola: regolaStelle, esperienza: senzaPremi ? null : r.esperienza, nuovoLivello: r.nuovoLivello,
           ),
           const SizedBox(height: 6),
           // coach personali: la frase del coach per questa partita vince su quella fissa
@@ -199,7 +199,7 @@ class _Fine extends StatelessWidget {
                 border: Border.all(color: kBordoOro),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Monete(r.totale, dimensione: 17),
+                MoneteEsito(r.totale, anima: anima),
                 Flexible(child: Text(
                     tr('  monete{testo}{testo2}', {'testo': r.bonusDaily > 0 ? tr(' · bonus Daily {bonusDaily}', {'bonusDaily': r.bonusDaily}) : '', 'testo2': r.bonusLivello > 0 ? tr(' · nuovo livello!') : ''}),
                     style: const TextStyle(color: kOroChiaro, fontSize: 13))),
@@ -320,12 +320,12 @@ class _Fine extends StatelessWidget {
 class _QuadroEsito extends StatelessWidget {
   final Partita p;
   final Gioco g;
-  final bool anima, compatto;
+  final bool anima, compatto, nuovoLivello;
   final int stelle;
   final String? regola;
   final int? esperienza;
   const _QuadroEsito({required this.p, required this.g, required this.anima,
-    required this.stelle, required this.regola, required this.esperienza, required this.compatto});
+    required this.stelle, required this.regola, required this.esperienza, required this.compatto, required this.nuovoLivello});
 
   @override
   Widget build(BuildContext context) {
@@ -371,7 +371,10 @@ class _QuadroEsito extends StatelessWidget {
               Text(regola!, textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: kSmorto)),
           ],
-          const Divider(color: kBordoOro, height: 18, indent: 12, endIndent: 12),
+          if ((esperienza ?? 0) > 0)
+            ProgressoEsito(progressi: g.progressi, guadagno: esperienza!, nuovoLivello: nuovoLivello, anima: anima)
+          else
+            const Divider(color: kBordoOro, height: 18, indent: 12, endIndent: 12),
           LayoutBuilder(builder: (context, box) {
             final larga = box.maxWidth / dati.length >= MediaQuery.textScalerOf(context).scale(74);
             if (!larga) {

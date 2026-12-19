@@ -1,3 +1,4 @@
+import 'dart:async' show Timer;
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../servizi/premi.dart';
@@ -12,22 +13,21 @@ import '../servizi/ritmo.dart';
 /// con raggi che girano, scintille del colore della rarità e il premio che entra in scena.
 /// Si chiude toccando o da solo dopo qualche secondo.
 Future<void> mostraSbloccoRaro(BuildContext context, PremioStudio x) async {
-  final fermo = (MediaQuery.maybeDisableAnimationsOf(context) ?? false) || GraficaVfx.qualita.value == QualitaVfx.eco;
-  var aperto = true;
-  final chiusura = Future<void>.delayed(const Duration(milliseconds: 4200), () {
-    if (aperto && context.mounted) Navigator.of(context, rootNavigator: true).maybePop();
-  });
+  final fermo = MediaQuery.disableAnimationsOf(context) ||
+      MediaQuery.accessibleNavigationOf(context) || GraficaVfx.qualita.value == QualitaVfx.eco;
   await showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: tr('Chiudi'),
     barrierColor: const Color(0xE6050611),
     transitionDuration: Duration(milliseconds: fermo ? 0 : 380),
-    pageBuilder: (c, _, __) => _Sblocco(x: x, fermo: fermo),
+    pageBuilder: (c, _, __) => ValueListenableBuilder<QualitaVfx>(
+      valueListenable: GraficaVfx.qualita,
+      builder: (context, q, _) => _Sblocco(x: x, fermo: q == QualitaVfx.eco ||
+          MediaQuery.disableAnimationsOf(context) || MediaQuery.accessibleNavigationOf(context)),
+    ),
     transitionBuilder: (_, a, __, figlio) => FadeTransition(opacity: a, child: figlio),
   );
-  aperto = false;
-  await chiusura;
 }
 
 String _intestazione(String r) => switch (r) {
@@ -50,14 +50,30 @@ class _SbloccoState extends State<_Sblocco> {
   // batte col Ritmo comune (30 al secondo) invece che a ogni fotogramma dello schermo (fino a 120)
   late final CicloRitmo _a = CicloRitmo(6);
 
+  Timer? _chiusura;
+
   @override
-  void initState() {
-    super.initState();
-    if (!widget.fermo) _a.repeat();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // L'auto-chiusura appartiene soltanto a questo dialogo. Non interrompe
+    // VoiceOver, un altro pannello o il premio successivo.
+    if (ModalRoute.isCurrentOf(context) != true || MediaQuery.accessibleNavigationOf(context)) {
+      _chiusura?.cancel();
+      _chiusura = null;
+    } else {
+      _chiusura ??= Timer(const Duration(milliseconds: 4200), _continua);
+    }
+  }
+
+  void _continua() {
+    if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.of(context).pop();
+    }
   }
 
   @override
   void dispose() {
+    _chiusura?.cancel();
     _a.dispose();
     super.dispose();
   }
@@ -67,29 +83,35 @@ class _SbloccoState extends State<_Sblocco> {
     final x = widget.x, col = x.colore;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => Navigator.of(context).maybePop(),
+      onTap: _continua,
       child: Material(
         type: MaterialType.transparency,
         child: Stack(alignment: Alignment.center, children: [
           AnimatedBuilder(
-            animation: _a,
-            builder: (_, __) => CustomPaint(size: Size.infinite, painter: _Raggi(col, _a.value)),
+            animation: widget.fermo ? kAlwaysDismissedAnimation : _a,
+            builder: (_, __) => RepaintBoundary(child: CustomPaint(size: Size.infinite, painter: _Raggi(col, widget.fermo ? 0 : _a.value))),
           ),
-          if (!widget.fermo) Positioned.fill(child: EffettoVittoriaAnimato(colore: col)),
+          if (!widget.fermo) Positioned.fill(child: EffettoVittoriaAnimato(
+            colore: col, centroY: .46,
+            motivo: switch (x.rarita) {'Epica' => 1, 'Leggendaria' => 2, 'Mitica' => 3, 'Infinity' => 4, _ => 0},
+          )),
           if (!widget.fermo) Positioned.fill(child: PortalePremio(rarita: x.rarita, colore: col)),
-          Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(_intestazione(x.rarita), style: TextStyle(color: col, letterSpacing: 4, fontSize: 14, fontWeight: FontWeight.w800)),
+          SafeArea(child: SingleChildScrollView(
+            padding: const EdgeInsets.all(18),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(_intestazione(x.rarita), textAlign: TextAlign.center, style: TextStyle(color: col, letterSpacing: 4, fontSize: 14, fontWeight: FontWeight.w800)),
             const SizedBox(height: 18),
             TweenAnimationBuilder<double>(
+              key: ValueKey(widget.fermo),
               tween: Tween(begin: widget.fermo ? 1 : .2, end: 1),
-              duration: const Duration(milliseconds: 900),
-              curve: Curves.elasticOut,
+              duration: widget.fermo ? Duration.zero : const Duration(milliseconds: 680),
+              curve: Curves.easeOutBack,
               builder: (_, s, figlio) => Transform.scale(scale: s, child: figlio),
               child: Container(
                 decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: col.withValues(alpha: .55), blurRadius: 60, spreadRadius: 6)]),
                 child: x.categoria == 'avatar'
-                    ? ClipOval(child: Image.asset(x.immagine, width: 190, height: 190, fit: BoxFit.cover))
-                    : Image.asset(x.immagine, width: 220, height: 220),
+                    ? ClipOval(child: Image.asset(x.immagine, width: 190, height: 190, fit: BoxFit.cover, excludeFromSemantics: true))
+                    : Image.asset(x.immagine, width: 220, height: 220, excludeFromSemantics: true),
               ),
             ),
             const SizedBox(height: 18),
@@ -97,8 +119,14 @@ class _SbloccoState extends State<_Sblocco> {
             const SizedBox(height: 6),
             Text(x.come, textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 14)),
             const SizedBox(height: 26),
-            Text(tr('Tocca per continuare'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
-          ]),
+            DecoratedBox(
+              decoration: BoxDecoration(color: kInchiostro, borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: col.withValues(alpha: .6))),
+              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                child: Text(tr('Tocca per continuare'), textAlign: TextAlign.center,
+                  style: const TextStyle(color: kTesto, fontSize: 14, fontWeight: FontWeight.w600))),
+            ),
+          ]))),
         ]),
       ),
     );
@@ -134,5 +162,5 @@ class _Raggi extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _Raggi o) => o.t != t;
+  bool shouldRepaint(covariant _Raggi o) => o.t != t || o.col != col;
 }

@@ -1,4 +1,5 @@
 import '../widget/scheletro.dart';
+import '../servizi/ritmo.dart';
 import '../widget/stato_vuoto.dart';
 import '../servizi/account.dart' show rimuoviAmico, ReazioniSfide;
 import '../servizi/aspetto_remoto.dart';
@@ -59,7 +60,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
 
   int _revisioneAmici = 0;
   final _codice = TextEditingController();
-  bool _codiceMancante = false;
+  bool _codiceMancante = false, _aggiunta = false;
   final _enigmaCondiviso = TextEditingController();
 
   bool get _prova => widget.amiciProva != null;
@@ -72,7 +73,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
     // prima restava «deve ancora giocare» finché non si ricaricava (QA 7/12, Filo condiviso)
     if (!_prova) {
       _giro = Timer.periodic(const Duration(seconds: 20), (_) {
-        if (mounted && ModalRoute.of(context)?.isCurrent == true) _aggiorna();
+        if (mounted && Ritmo.inPrimoPiano && ModalRoute.of(context)?.isCurrent == true) _aggiorna();
       });
     }
   }
@@ -113,12 +114,12 @@ class _SchermataAmiciState extends State<SchermataAmici> {
       }
       setState(() {
         if (revisione == _revisioneAmici) {
-          _amici = amici.$1;
+          _amici = amici.$1 ?? _amici;
           _erroreAmici = amici.$2;
         }
-        _sfide = sfide.$1;
+        _sfide = sfide.$1 ?? _sfide;
         _erroreSfide = sfide.$2;
-        _inviti = inviti.$1;
+        _inviti = inviti.$1 ?? _inviti;
         _erroreInviti = inviti.$2;
       });
     } finally {
@@ -130,20 +131,29 @@ class _SchermataAmiciState extends State<SchermataAmici> {
       .showSnackBar(SnackBar(content: Text(t), backgroundColor: errore ? const Color(0xFF5A1F2A) : const Color(0xFF241C3A)));
 
   Future<void> _aggiungi() async {
+    if (_aggiunta) return;
     final c = _codice.text.trim();
     if (c.isEmpty) {
       setState(() => _codiceMancante = true);
       return;
     }
+    final sessione = g.account.token;
+    setState(() => _aggiunta = true);
     final (j, e) = await g.account.acc('amico-aggiungi', {'codice': c});
     if (!mounted) return;
-    if (e != null) {
+    setState(() => _aggiunta = false);
+    if (sessione != g.account.token) return;
+    if (e != null || j?['amici'] is! List) {
       FocusScope.of(context).unfocus();
-      ScaffoldMessenger.of(context).showSnackBar(avvisoIscrizione(e, amici: true));
+      ScaffoldMessenger.of(context).showSnackBar(avvisoIscrizione(e ?? tr('Errore del server.'), amici: true));
       return;
     }
-    _codice.clear();
-    setState(() => _amici = {...?_amici, 'amici': j!['amici']});
+    if (_codice.text.trim() == c) _codice.clear();
+    setState(() {
+      ++_revisioneAmici;
+      _erroreAmici = null;
+      _amici = {...?_amici, 'amici': j!['amici']};
+    });
     _messaggio(tr('Amico aggiunto!'));
   }
 
@@ -410,12 +420,15 @@ class _SchermataAmiciState extends State<SchermataAmici> {
     }
     final l = _amici!['amici'] as List? ?? const [];
     final testata = <Widget>[
+        if (_erroreAmici != null) ErroreCaricamento(_erroreAmici!, riprova: _aggiorna),
         _codiceMio(_amici!['codice'] as String?),
         const SizedBox(height: 12),
         Row(children: [
           Expanded(
             child: TextField(
               controller: _codice,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _aggiungi(),
               onChanged: (testo) {
                 if (_codiceMancante && testo.trim().isNotEmpty) setState(() => _codiceMancante = false);
               },
@@ -432,7 +445,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
             ),
           ),
           const SizedBox(width: 8),
-          SizedBox(width: 110, child: PulsanteOro(tr('Aggiungi'), altezza: 50, dimensione: 15, onTap: _aggiungi)),
+          SizedBox(width: 110, child: PulsanteOro(tr('Aggiungi'), altezza: 50, dimensione: 15, onTap: _aggiunta ? null : _aggiungi)),
         ]),
         const SizedBox(height: 14),
         // idea 6: un enigma condiviso da un amico (link o codice)
@@ -484,6 +497,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
       backgroundColor: kInchiostro,
       onRefresh: _aggiorna,
       child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(14),
         itemCount: testata.length + l.length,
         itemBuilder: (_, indice) {
@@ -537,7 +551,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
 
   Widget _schedaSfide() {
     final l = [for (final x in _sfide?['sfide'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
-    if (_erroreSfide != null) return ErrorePagina(_erroreSfide!, riprova: _aggiorna);
+    if (_erroreSfide != null && l.isEmpty) return ErrorePagina(_erroreSfide!, riprova: _aggiorna);
     if (_sfide == null) return const Scheletro();
     if (l.isEmpty) {
       return Center(child: SingleChildScrollView(
@@ -558,7 +572,8 @@ class _SchermataAmiciState extends State<SchermataAmici> {
       color: kOro,
       backgroundColor: kInchiostro,
       onRefresh: _aggiorna,
-      child: ListView(padding: const EdgeInsets.all(14), children: [
+      child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(14), children: [
+        if (_erroreSfide != null) ErroreCaricamento(_erroreSfide!, riprova: _aggiorna),
         for (final s in l)
           Container(
             margin: const EdgeInsets.only(bottom: 10),
@@ -614,10 +629,11 @@ class _SchermataAmiciState extends State<SchermataAmici> {
   }
 
   Widget _schedaInviti() {
-    if (_erroreInviti != null) return ErrorePagina(_erroreInviti!, riprova: _aggiorna);
+    if (_erroreInviti != null && _inviti == null) return ErrorePagina(_erroreInviti!, riprova: _aggiorna);
     if (_inviti == null) return const Scheletro();
     final l = [for (final x in _inviti?['invitati'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     return ListView(padding: const EdgeInsets.all(14), children: [
+      if (_erroreInviti != null) ErroreCaricamento(_erroreInviti!, riprova: _aggiorna),
       _codiceMio(_inviti?['codice'] as String? ?? _amici?['codice'] as String?),
       const SizedBox(height: 12),
       Text(

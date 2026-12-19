@@ -1,4 +1,5 @@
 import '../widget/pc_largo.dart';
+import '../widget/movimento.dart' show SuperficieTattile;
 import '../servizi/listino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../servizi/disponibilita_aethra.dart';
@@ -128,11 +129,16 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         ],
       ),
     );
-    if (si != true) return;
+    if (si != true || !mounted || _occupato || negozio.occupato) return;
     // il pagamento lo gestisce l'App Store; le monete arrivano dopo la verifica del server
     // (il messaggio «+N monete!» lo mostra AcquistiPlus quando la verifica è andata bene)
-    final errore = await negozio.compraMonete(p.id);
-    if (errore != null) _avviso(errore);
+    setState(() => _occupato = true);
+    try {
+      final errore = await negozio.compraMonete(p.id);
+      if (mounted && errore != null) _avviso(errore);
+    } finally {
+      if (mounted) setState(() => _occupato = false);
+    }
   }
 
   Future<void> _provaCosmetico({
@@ -779,7 +785,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     mainAxisExtent: 222 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0),
                     children: [
                       for (final p in Acquisti.pacchetti)
-                        _CartaPacchetto(p: p, prezzoStore: g.acquistiPlus.prezzoPacchetto(p.id), onTap: () => _compra(p)),
+                        _CartaPacchetto(p: p, prezzoStore: g.acquistiPlus.prezzoPacchetto(p.id),
+                          onTap: _occupato || g.acquistiPlus.occupato ? null : () => _compra(p)),
                     ],
                   ),
                 ),
@@ -792,7 +799,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     Row(children: [
                       const Icon(Icons.workspace_premium, color: kOro, size: 28),
                       const SizedBox(width: 10),
-                      Text(tr('Allusive Plus'), style: serif(22)),
+                      Expanded(child: Text(tr('Allusive Plus'), style: serif(22))),
                     ]),
                     const SizedBox(height: 10),
                     Row(children: [
@@ -859,14 +866,27 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
 
 class _CartaPacchetto extends StatelessWidget {
   final Pacchetto p;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   /// Prezzo dell'App Store nella valuta del giocatore; null = non ancora in vendita.
   final String? prezzoStore;
   const _CartaPacchetto({required this.p, required this.onTap, this.prezzoStore});
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
+  Widget build(BuildContext context) {
+    final acquista = prezzoStore == null ? null : onTap;
+    return Semantics(
+      button: true,
+      enabled: acquista != null,
+      excludeSemantics: true,
+      label: [
+        trN(p.totale, '{n} moneta', '{n} monete'),
+        if (p.etichetta != null) p.etichetta!,
+        prezzoStore ?? tr('Presto'),
+      ].join(', '),
+      onTap: acquista,
+      child: SuperficieTattile(
+        onTap: acquista,
+        borderRadius: BorderRadius.circular(16),
+        child: Ink(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
@@ -894,10 +914,17 @@ class _CartaPacchetto extends StatelessWidget {
             FittedBox(fit: BoxFit.scaleDown, child: Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': Lingua.numero(p.bonus)}) : tr('monete'),
                 style: const TextStyle(color: kSmorto, fontSize: 12))),
             const Spacer(),
-            PulsanteOro(prezzoStore ?? tr('Presto'), altezza: 36, dimensione: 15, onTap: onTap),
+            if (prezzoStore == null)
+              SizedBox(height: 40, child: Center(child: Text(tr('Presto'),
+                style: const TextStyle(color: kSmorto, fontWeight: FontWeight.w700))))
+            else
+              ExcludeFocus(child: IgnorePointer(child: PulsanteOro(prezzoStore!,
+                altezza: 40, dimensione: 15, onTap: acquista))),
           ]),
         ),
-      );
+      ),
+    );
+  }
 }
 
 class _Oggetto extends StatelessWidget {
@@ -930,10 +957,10 @@ class _Oggetto extends StatelessWidget {
             stato,
         ].join(', '),
         onTap: onTap,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: SuperficieTattile(
+          borderRadius: BorderRadius.circular(16),
           onTap: onTap,
-          child: Container(
+          child: Ink(
             width: 108,
             padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
             decoration: tecaVetrina(coloreRarita ?? kViola, attivo),

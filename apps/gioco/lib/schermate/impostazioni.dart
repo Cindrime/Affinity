@@ -181,7 +181,13 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 Builder(builder: (tasto) => ListTile(
                   leading: const Icon(Icons.download_outlined, color: kOro),
                   title: Text(tr('Scarica i miei dati'), style: const TextStyle(color: kTesto)),
-                  trailing: _esportazione ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator()) : null,
+                  trailing: _esportazione ? Semantics(
+                    liveRegion: true, label: tr('Caricamento…'), excludeSemantics: true,
+                    child: movimentoRidotto(context)
+                        ? const Icon(Icons.hourglass_top_rounded, color: kOro)
+                        : const SizedBox.square(dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: kOro)),
+                  ) : null,
                   onTap: _esportazione ? null : () => _scarica(tasto),
                 )),
               const SizedBox(height: 10),
@@ -224,8 +230,12 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   valueListenable: GraficaVfx.protezione,
                   builder: (context, motivo, _) => motivo == null ? const SizedBox.shrink() : Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(tr('Adesso Allusive usa la grafica Eco perché {motivo}: torna alla tua scelta appena passa.', {'motivo': motivo}),
-                      style: const TextStyle(color: kOroChiaro, fontSize: 13.5, height: 1.35)),
+                    child: Semantics(liveRegion: true, child: Row(children: [
+                      const Icon(Icons.energy_savings_leaf_outlined, color: kCiano, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(tr('Adesso Allusive usa la grafica Eco perché {motivo}: torna alla tua scelta appena passa.', {'motivo': motivo}),
+                        style: const TextStyle(color: kOroChiaro, fontSize: 13.5, height: 1.35))),
+                    ])),
                   ),
                 ),
               ])),
