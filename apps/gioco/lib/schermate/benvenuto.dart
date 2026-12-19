@@ -334,7 +334,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         ),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           if (_occupato)
-            const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2, color: kInchiostro))
+            const SizedBox.square(dimension: 24, child: AttesaCeleste(colore: kInchiostro))
           else
             const Icon(Icons.play_arrow_rounded, size: 32, color: Color(0xFF23172A)),
           const SizedBox(width: 8),
@@ -403,7 +403,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           if (kGoogleWebClientId.isNotEmpty) const SizedBox(height: 10),
           if (kGoogleWebClientId.isEmpty) const SizedBox.shrink()
           else if (kIsWeb) pulsanteGoogleWeb(_google) else _PulsanteBordo(tr('Continua con Google'), icona: Icons.g_mobiledata_rounded, onTap: _googleOccupato ? null : _google),
-          if (_googleOccupato) const Padding(padding: EdgeInsets.only(top: 8), child: Center(child: CircularProgressIndicator())),
+          if (_googleOccupato) const Padding(padding: EdgeInsets.only(top: 8), child: Center(child: AttesaCeleste(lato: 36))),
           if (_erroreGoogle != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
@@ -508,7 +508,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
       const SizedBox(height: 18),
       if (crea) AvvisoGenitori(prefs: g.prefs),
       _occupato
-          ? const Center(child: SizedBox(width: 30, height: 30, child: CircularProgressIndicator(strokeWidth: 2.4, color: kOro)))
+          ? const Center(child: SizedBox(width: 30, height: 30, child: AttesaCeleste(lato: 30, colore: kOro)))
           : PulsanteOro(crea ? tr('Crea account') : tr('Entra'), onTap: _invia),
       if (crea)
         Padding(

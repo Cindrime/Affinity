@@ -1083,8 +1083,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
         Semantics(liveRegion: true, child: Text(trN(posti, '{n} iscritto su {capienza}', '{n} iscritti su {capienza}', {'capienza': capienza}),
           style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600))),
         const SizedBox(height: 8),
-        ExcludeSemantics(child: ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(
-          value: posti / capienza, minHeight: 8, backgroundColor: Colors.white.withValues(alpha: .1), color: kCiano))),
+        TracciaCeleste(capienza > 0 ? posti / capienza : 0),
         const SizedBox(height: 10),
         Text(_speciale(t)
             ? tr('Inizio del torneo · {t}', {'t': _dataFinale(t['iscrizioniFino'])})

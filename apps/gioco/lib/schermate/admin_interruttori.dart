@@ -231,9 +231,9 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
           ])),
           const SizedBox(width: 8),
           if (_inCorso.contains(id))
-            const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)))
+            const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 22, height: 22, child: AttesaCeleste(lato: 22)))
           else if (v['modificabile'] != true)
-            const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.lock_outline_rounded, color: kSmorto, size: 22))
+            const Padding(padding: EdgeInsets.all(12), child: SegnoComando(SegnoCeleste.blocco, colore: kSmorto, lato: 22))
           else
             Switch(
               value: acceso,

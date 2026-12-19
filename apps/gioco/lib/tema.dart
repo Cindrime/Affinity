@@ -9,6 +9,8 @@ import 'servizi/lingua.dart';
 import 'servizi/qualita_vfx.dart';
 import 'servizi/grafica_nuova.dart';
 
+part 'widget/comandi_celesti.dart';
+
 /// Testo grande del telefono: oltre questa misura le scritte non crescono più (1,35× = «Molto grande» di iOS).
 const testoMassimo = 1.35;
 
@@ -161,6 +163,21 @@ final temaAffinity = ThemeData(
   hoverColor: const Color(0x1DFFE4AF),
   highlightColor: const Color(0x21FFE4AF),
   disabledColor: const Color(0xFF9695AC),
+  sliderTheme: const SliderThemeData(
+    trackHeight: 3, activeTrackColor: kOro, inactiveTrackColor: Color(0xFF626787),
+    thumbShape: _CursoreAstrale(), overlayColor: Color(0x228FEAFF)),
+  switchTheme: SwitchThemeData(
+    thumbIcon: WidgetStateProperty.resolveWith((stati) =>
+      stati.contains(WidgetState.disabled) ? null : stati.contains(WidgetState.selected)
+        ? const Icon(Icons.auto_awesome_rounded, size: 15, color: kInchiostro)
+        : const Icon(Icons.nightlight_round, size: 14, color: kInchiostro)),
+    thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? null :
+      s.contains(WidgetState.selected) ? kOroChiaro : kSmorto),
+    trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? null :
+      s.contains(WidgetState.selected) ? const Color(0xFF594361) : const Color(0xFF161A33)),
+    trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? null :
+      s.contains(WidgetState.selected) ? kOro : const Color(0xFF848BAF)),
+    trackOutlineWidth: const WidgetStatePropertyAll(1)),
   scrollbarTheme: ScrollbarThemeData(
     radius: const Radius.circular(8),
     thickness: const WidgetStatePropertyAll(4),

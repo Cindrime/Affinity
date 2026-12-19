@@ -121,7 +121,8 @@ void main() {
     // voce in arrivo: lucchetto, niente interruttore
     await tester.enterText(find.byType(TextField).first, 'email');
     await aspetta();
-    expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is SegnoComando && w.segno == SegnoCeleste.blocco), findsOneWidget);
+    expect(find.byType(Switch), findsNothing);
     expect(find.textContaining('PR 306'), findsOneWidget);
   });
 }

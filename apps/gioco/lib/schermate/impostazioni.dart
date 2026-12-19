@@ -1,3 +1,4 @@
+import '../widget/filo_di_luce.dart';
 import '../widget/movimento.dart';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -97,8 +98,6 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
           child: SwitchListTile(
           value: valore,
           onChanged: cambia,
-          activeThumbColor: kInchiostro,
-          activeTrackColor: kOro,
           secondary: _spazioRidotto ? null : IconaAffinity(icona, colore: valore ? kOro : kSmorto, lato: 30),
           title: Text(titolo, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
           subtitle: Text(testo, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
@@ -122,7 +121,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               Lingua.sceltaAMano ? tr('Menu, enigmi e parole in questa lingua') : tr('Come il telefono: menu, enigmi e parole in questa lingua'),
               style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
           ]),
-          trailing: const Icon(Icons.chevron_right, color: kSmorto),
+          trailing: const SegnoComando(SegnoCeleste.avanti, colore: kSmorto),
           onTap: _scegliLingua,
         ),
       );
@@ -139,7 +138,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
             Expanded(child: Text(tr('Lingua'), style: serif(20))),
             IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)),
                 tooltip: tr('Chiudi'), onPressed: () => Navigator.pop(c),
-                icon: const Icon(Icons.close, color: kOroChiaro)),
+                icon: const SegnoComando(SegnoCeleste.chiudi)),
           ])),
           for (final l in Lingua.supportate)
             ListTile(
@@ -147,7 +146,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               selectedTileColor: const Color(0x1CFFD890),
               title: Text(Lingua.nomi[l]!, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
               subtitle: Lingua.beta.contains(l) ? const Text('beta', style: TextStyle(color: kSmorto, fontSize: 13, height: 1.35)) : null,
-              trailing: l == Lingua.codice.value ? const Icon(Icons.check, color: kOro) : null,
+              trailing: l == Lingua.codice.value ? const SegnoComando(SegnoCeleste.conferma, colore: kOro) : null,
               onTap: () => Navigator.pop(c, l),
             ),
           const SizedBox(height: 8),
@@ -189,7 +188,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                     child: movimentoRidotto(context)
                         ? const Icon(Icons.hourglass_top_rounded, color: kOro)
                         : const SizedBox.square(dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: kOro)),
+                            child: AttesaCeleste(colore: kOro)),
                   ) : null,
                   onTap: _esportazione ? null : () => _scarica(tasto),
                 )),
@@ -218,7 +217,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                         onPressed: () => GraficaVfx.imposta(valore),
                         child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
                           if (scelto && !_spazioRidotto) ...[
-                            const Icon(Icons.check_rounded, color: kOro, size: 16),
+                            const SegnoComando(SegnoCeleste.conferma, colore: kOro, lato: 16),
                             const SizedBox(width: 4),
                           ],
                           Text(titolo, maxLines: 1,
@@ -328,7 +327,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 borderRadius: BorderRadius.circular(16),
                 child: ListTile(
                   leading: const Icon(Icons.school_outlined, color: kOro),
-                  trailing: _spazioRidotto ? null : const Icon(Icons.chevron_right, color: kOroChiaro),
+                  trailing: _spazioRidotto ? null : const SegnoComando(SegnoCeleste.avanti),
                   title: Text(tr('Rivedi il tutorial con Surrexi'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataTutorial(gioco: widget.gioco))),
                 ),
@@ -344,7 +343,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                     leading: const Icon(Icons.cake_outlined, color: kOro),
                     title: Text(tr('La tua età'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                     subtitle: Text(Eta.fascia(widget.gioco.prefs).nome, style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
-                    trailing: const Icon(Icons.chevron_right, color: kSmorto),
+                    trailing: const SegnoComando(SegnoCeleste.avanti, colore: kSmorto),
                     onTap: () async {
                       await Eta.chiedi(context, widget.gioco, daImpostazioni: true);
                       if (mounted) setState(() {});
@@ -379,7 +378,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                         child: const Icon(Icons.newspaper, color: kOro),
                       ),
                       title: Text(tr('Novità'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                      trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
+                      trailing: const SegnoComando(SegnoCeleste.avanti),
                       onTap: () async {
                         final pagina = Navigator.push(context, MaterialPageRoute(
                           builder: (_) => SchermataNovita(voci: n.voci)));
@@ -402,7 +401,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                     subtitle: Text(tr('Arriva direttamente agli sviluppatori'), style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     onTap: () => segnalaProblema(context, widget.gioco, dove: 'Impostazioni'),
                   ),
-                  const Divider(height: 10, indent: 16, endIndent: 16, color: kBordoOro),
+                  const SizedBox(height: 10, child: Center(child: SizedBox(width: 108, child: FittedBox(child: SizedBox(width: 180, child: FiloDiLuce()))))),
                   ListTile(
                     leading: const Icon(Icons.privacy_tip_outlined, color: kOro),
                     title: Text(tr('Informativa privacy'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
@@ -495,8 +494,6 @@ class _PreferenzeNotificheState extends State<_PreferenzeNotifiche> with Widgets
       ),
       for(final voce in {'daily':tr('Daily'),'tornei':tr('Tornei'),'amici':tr('Amici')}.entries)
         SwitchListTile(title:Text(voce.value),value:valori[voce.key]!,
-          activeThumbColor: kInchiostro,
-          activeTrackColor: kOro,
           onChanged:_occupato?null:(v)=>_leggi({voce.key:v})),
     ])));
   }
