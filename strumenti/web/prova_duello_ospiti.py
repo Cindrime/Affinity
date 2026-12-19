@@ -192,6 +192,11 @@ with sync_playwright() as pw:
                     break
                 clic(A, "Indietro")
                 A.wait_for_timeout(2000)
+            # 19/12/2026: con la Home di Codex i tre accessi (Party compreso) stanno in «Modalità»
+            if "party mode" not in albero(A).casefold():
+                clic(A, "Modalità")
+                attendi(A, "Party Mode", 20)
+                A.wait_for_timeout(1500)
             clic(A, "Party Mode")
             attendi(A, "Ognuno dal suo telefono", 20)
             scatta(A, "A_7_party")
