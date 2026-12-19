@@ -4,14 +4,19 @@ import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/scena_destinazione.dart';
+import '../widget/accessi_modalita.dart';
+import 'competizioni_hub.dart';
+import 'modalita_hub.dart';
+import 'party_hub.dart';
 import 'minigiochi.dart';
 import 'partita.dart';
 import '../servizi/lingua.dart';
 
-/// Accesso pulito alle attività brevi: Daily e minigiochi.
+/// Destinazioni principali e accesso diretto alle attività brevi.
 class SchermataAltreModalita extends StatefulWidget {
   final Gioco gioco;
-  const SchermataAltreModalita({super.key, required this.gioco});
+  final Future<void> Function()? onSoloIniziale;
+  const SchermataAltreModalita({super.key, required this.gioco, this.onSoloIniziale});
   @override
   State<SchermataAltreModalita> createState() => _SchermataAltreModalitaState();
 }
@@ -20,6 +25,29 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
   Gioco get g => widget.gioco;
 
   bool _inAttesa = false;
+
+  Future<void> _apri(Widget pagina) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => pagina));
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _solo() async {
+    if (!g.percorsoBloccato) {
+      return _apri(SchermataModalita(gioco: g, soloFocus: true));
+    }
+    // La Home gestisce anche il passaggio dal decimo enigma al primo duello.
+    if (widget.onSoloIniziale case final inizia?) {
+      await inizia();
+      if (mounted) setState(() {});
+      return;
+    }
+    // Se aperta fuori dalla Home, resta disponibile il prossimo enigma.
+    final enigma = g.prossimoSolo;
+    if (enigma == null) return;
+    await _apri(SchermataPartita(gioco: g, enigma: enigma, modo: Modo.classic,
+      classica: true, percorsoSolo: true, unoSolo: true,
+      titolo: 'SOLO · ${g.soloRisolti + 1}/${g.catalogo.solo.length}'));
+  }
 
   Future<void> _daily() async {
     if (_inAttesa) return;
@@ -57,9 +85,13 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
       body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
         TestataScena(arte: 'atlante', child: Row(children: [
           IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
-          Expanded(child: Text(tr('Altre modalità'), style: serif(23, color: kOroTitolo))),
+          Expanded(child: Semantics(header: true, child: Text(tr('Modalità'), style: serif(23, color: kOroTitolo)))),
         ])),
         Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
+          AccessiModalita(gioco: g, onSolo: _solo,
+            onCompetizioni: () => _apri(SchermataCompetizioni(gioco: g)),
+            onParty: () => _apri(SchermataPartyHub(gioco: g))),
+          const SizedBox(height: 12),
           CartaDestinazione(titolo: tr('Daily'), principale: true,
             descrizione: iniziale ? Gioco.avvisoPercorsoSolo : completata ? tr('La parola di oggi è completata. Un nuovo enigma ti aspetta domani.') : tr('Una parola al giorno, lo stesso enigma per tutta la community.{testo}', {'testo': g.temaDaily == null ? '' : tr('\nQuesta settimana: {temaDaily}.', {'temaDaily': g.temaDaily})}),
             arte: kImgArte('orizzonte'), icona: Icons.wb_twilight_rounded,

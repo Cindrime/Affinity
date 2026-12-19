@@ -116,3 +116,108 @@ class _PressioneHomeState extends State<_PressioneHome> {
     );
   }
 }
+
+/// Primo percorso Solo. Lo spazio è condiviso fra le due righe e il
+/// disegno, così nessuna delle tre parti esce dai limiti del palco.
+class _PrimaCostellazione extends StatelessWidget {
+  final int risolti, totale;
+  const _PrimaCostellazione({required this.risolti, required this.totale});
+
+  @override
+  Widget build(BuildContext context) {
+    final titolo = Scritte.t('home.prima', tr('La tua prima costellazione'));
+    final tappe = math.max(0, totale);
+    final fatti = risolti.clamp(0, tappe);
+    final invito = fatti == tappe
+        ? tr('Classica')
+        : tr('Ancora {n} per la Classica', {'n': tappe - fatti});
+    return Semantics(
+      container: true,
+      excludeSemantics: true,
+      label: titolo,
+      value: '$fatti/$tappe. $invito',
+      child: SizedBox(
+        height: 88,
+        width: double.infinity,
+        child: LayoutBuilder(builder: (context, limiti) {
+          final compatta = limiti.maxHeight < 78 || limiti.maxWidth < 320;
+          return DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0x00100E27), Color(0xD3100E27), Color(0xD3100E27), Color(0x00100E27)],
+                stops: [0, .22, .78, 1],
+              ),
+            ),
+            child: Column(children: [
+              Expanded(flex: 36, child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: ScrittaStile(titolo,
+                  chiave: 'home.prima',
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  style: serif(compatta ? 19 : 22, spacing: .025).copyWith(
+                    shadows: const [Shadow(color: Colors.black, offset: Offset(0, 1), blurRadius: 3)],
+                  ),
+                ),
+              )),
+              Expanded(flex: 34, child: SizedBox(
+                width: math.min(380.0, limiti.maxWidth * .92),
+                child: CustomPaint(painter: _StelleSolo(fatti, tappe)),
+              )),
+              Expanded(flex: 30, child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text('$fatti/$tappe', style: const TextStyle(
+                    color: kOroChiaro, fontSize: 14, fontWeight: FontWeight.w700)),
+                  const SizedBox(width: 8),
+                  Text(invito, style: TextStyle(
+                    color: kTesto, fontSize: compatta ? 13 : 14, fontWeight: FontWeight.w500)),
+                ]),
+              )),
+            ]),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _StelleSolo extends CustomPainter {
+  final int fatti, tappe;
+  const _StelleSolo(this.fatti, this.tappe);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (tappe == 0 || size.isEmpty) return;
+    final passo = size.width / tappe;
+    final r = math.min(7.5, math.min(size.height * .28, passo * .34));
+    const quote = [.5, .37, .6, .44, .57, .36, .51, .61, .38, .5];
+    Offset centro(int i) => Offset((i + .5) * passo, quote[i % quote.length] * size.height);
+    final oro = Paint()..color = const Color(0xFFFFD185);
+    final base = Paint()..color = const Color(0xFF211E3A);
+    final tratto = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.15;
+    for (var i = 1; i < tappe; i++) {
+      tratto.color = i < fatti ? oro.color : const Color(0xA29B9CC6);
+      canvas.drawLine(centro(i - 1), centro(i), tratto);
+    }
+    // Profilo concavo, più alto che largo. Il prossimo nodo è cerchiato.
+    final stella = Path()
+      ..moveTo(0, -r)
+      ..quadraticBezierTo(r * .16, -r * .15, r * .86, 0)
+      ..quadraticBezierTo(r * .16, r * .15, 0, r)
+      ..quadraticBezierTo(-r * .16, r * .15, -r * .86, 0)
+      ..quadraticBezierTo(-r * .16, -r * .15, 0, -r)
+      ..close();
+    for (var i = 0; i < tappe; i++) {
+      final punto = centro(i);
+      final profilo = stella.shift(punto);
+      tratto.color = i <= fatti ? oro.color : const Color(0xFFB5B8D7);
+      if (i == fatti) canvas.drawCircle(punto, r * 1.25, tratto);
+      canvas.drawPath(profilo, i < fatti ? oro : base);
+      canvas.drawPath(profilo, tratto);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StelleSolo old) => fatti != old.fatti || tappe != old.tappe;
+}

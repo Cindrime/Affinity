@@ -55,14 +55,13 @@ void main() {
     expect(find.bySemanticsLabel('Parla con Surrexi'), findsNothing);
     expect(find.bySemanticsLabel('Surrexi è in viaggio'), findsNothing);
     for (final v in ['Home', 'Modalità', 'Shop', 'Club']) {
-      expect(find.byTooltip(v), findsOneWidget); // la barra ha solo icone: la voce si trova dal nome
+      expect(find.byTooltip(v), findsOneWidget);
     }
     await foto(tester, 'spenta_giocatore');
   });
 
   testWidgets('Spenta: l\'admin la vede ancora', (tester) async {
     await apri(tester, admin: true);
-    // il ritratto non ha più la scritta sotto (non ci stava nel cerchio): si riconosce dal nome per VoiceOver
     expect(find.bySemanticsLabel('Surrexi è in viaggio'), findsOneWidget);
     await foto(tester, 'spenta_admin');
   });

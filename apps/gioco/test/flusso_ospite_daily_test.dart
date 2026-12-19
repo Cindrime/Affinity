@@ -28,7 +28,8 @@ void main() {
     }
   });
 
-  testWidgets('Primo accesso ospite, guida e primo Daily', (t) async {
+  for (final daOggi in [false, true]) {
+  testWidgets('Primo accesso ospite, guida e primo Daily, da Oggi: $daOggi', (t) async {
     t.view.physicalSize = const Size(430, 932);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -87,7 +88,7 @@ void main() {
       await g.risoltoInSolo(e, e.parola);
     }
     expect(g.prossimoSolo, isNull);
-    await tocca(find.byTooltip('Modalità'));
+    await tocca(daOggi ? find.byKey(const ValueKey('home-oggi')) : find.byTooltip('Modalità'));
     await tocca(find.text('Gioca il Daily'));
     final pagina = t.widget<SchermataPartita>(find.byType(SchermataPartita));
     expect(pagina.modo, Modo.daily);
@@ -105,4 +106,5 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(minutes: 2));
   });
+  }
 }

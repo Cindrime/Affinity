@@ -5,6 +5,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import '../servizi/ritmo.dart';
 import '../servizi/aspetto_remoto.dart';
+import '../servizi/tema_festa.dart';
 import '../tema.dart';
 import '../servizi/qualita_vfx.dart';
 import 'vfx_cosmici.dart';
@@ -102,7 +103,8 @@ class _OrbGiocaState extends State<OrbGioca> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _riduci = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _riduci = (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
     _aggiorna();
   }
   /// 15/12/2026 (telefono bollente): i medaglioni piccoli sotto l'orbe (dopo lo sblocco della Classificata
@@ -143,7 +145,8 @@ class _OrbGiocaState extends State<OrbGioca> {
   Widget build(BuildContext context) {
     final d = widget.dimensione;
     final tinta = widget.colore ?? Aspetto.sfera;
-    final alone = tinta ?? const Color(0xFF9B64E9);
+    final natale = !widget.soloSfera && TemaFesta.attivo?.id == 'natale';
+    final alone = tinta ?? (natale ? const Color(0xFF99CCF6) : const Color(0xFF9B64E9));
     // La sfera (immagine, ombre, scritte) non cambia mentre l'orbe respira: si disegna una volta sola
     // e resta pronta. A ogni battito si muovono solo l'alone (che cambia luce, senza ricalcolare la
     // sfocatura), l'anello del nucleo e i puntini dell'orbita.
@@ -152,11 +155,12 @@ class _OrbGiocaState extends State<OrbGioca> {
               height: d,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: tinta ?? const Color(0xFFEFD29A), width: 2),
+                border: Border.all(color: tinta ?? const Color(0xFFEFD29A), width: widget.soloSfera ? 2 : 1.25),
                 image: DecorationImage(image: AssetImage(widget.trama ?? Aspetto.orbe), fit: BoxFit.cover, alignment: widget.allineamentoTrama,
                   colorFilter: widget.colore == null ? null : ColorFilter.mode(widget.colore!.withValues(alpha: .48), BlendMode.color)),
                 boxShadow: [
-                  BoxShadow(color: (tinta ?? const Color(0xFFDCA454)).withValues(alpha: .19), spreadRadius: 5),
+                  BoxShadow(color: (tinta ?? const Color(0xFFDCA454)).withValues(alpha: .19),
+                    spreadRadius: widget.soloSfera ? 5 : 2),
                 ],
               ),
               child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle,
@@ -175,24 +179,22 @@ class _OrbGiocaState extends State<OrbGioca> {
                     Color.lerp(const Color(0x4417112C), const Color(0xCB100E22), widget.ombraNucleo)!,
                   ]),
                 ),
-                child: widget.soloSfera ? (widget.simbolo == null ? null : Center(child: SigilloStellare(widget.simbolo!, tinta ?? kOroChiaro, d * .60))) : Padding(padding: EdgeInsets.symmetric(horizontal: d * .075), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Opacity(opacity: widget.opacitaTitolo, child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: kOroChiaro,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 6)],
-                    ),
-                    child: const Icon(Icons.play_arrow_rounded, color: Color(0xFF24163F), size: 26),
+                child: widget.soloSfera ? (widget.simbolo == null ? null : Center(child: SigilloStellare(widget.simbolo!, tinta ?? kOroChiaro, d * .60))) :
+                CustomPaint(painter: _VetroHome(natale: natale, luce: 1 - widget.ombraNucleo),
+                  child: Padding(padding: EdgeInsets.symmetric(horizontal: d * .075), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Opacity(opacity: widget.opacitaTitolo, child: CustomPaint(
+                    size: Size.square(d * .158), painter: const _PlayOro(),
                   )),
-                  const SizedBox(height: 6),
+                  SizedBox(height: d * .025),
                   FittedBox(fit: BoxFit.scaleDown, child: !widget.targhetta ? _titolo(d) : DecoratedBox(
                     decoration: BoxDecoration(borderRadius: BorderRadius.circular(d), boxShadow: [
                       BoxShadow(color: Color.fromRGBO(10, 8, 26, .62 * widget.opacitaTitolo), blurRadius: d * .09, spreadRadius: d * .02)]),
                     child: _titolo(d))),
                   Opacity(opacity: widget.opacitaTitolo, child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr(widget.sotto),
-                      style: TextStyle(fontSize: d * (tr(widget.sotto).length > 10 ? .06 : .075), letterSpacing: tr(widget.sotto).length > 10 ? 1 : 2, color: const Color(0xFFE3D8F6))))),
-                ])),
+                      style: TextStyle(fontSize: d * (tr(widget.sotto).length > 10 ? .06 : .075), letterSpacing: tr(widget.sotto).length > 10 ? 1 : 2,
+                        color: const Color(0xFFF9F3E9), fontWeight: FontWeight.w600,
+                        shadows: const [Shadow(color: kInchiostro, blurRadius: 5)])))),
+                ]))),
               )),
             ));
     // alone fisso a metà della vecchia pulsazione (26-36): ne cambia solo la luce
@@ -211,11 +213,14 @@ class _OrbGiocaState extends State<OrbGioca> {
           ),
           sfera,
           if (!_fermoPiccolo) ...[
-          SizedBox(width: d * 1.2, height: d * 1.12, child: NucleoCosmico(colore: tinta ?? const Color(0xFFE9C88D), potenza: .4 + .55 * widget.carica)),
+          if (!_riduci)
+            SizedBox(width: d * 1.2, height: d * 1.12, child: NucleoCosmico(colore: tinta ?? const Color(0xFFE9C88D), potenza: .4 + .55 * widget.carica)),
           IgnorePointer(
             child: AnimatedBuilder(
               animation: TickerMode.valuesOf(context).enabled ? _a : kAlwaysDismissedAnimation,
-              builder: (c, _) => CustomPaint(size: Size(d * 1.45, d * 1.45), painter: _Orbita(fase: _a.value * math.pi * 2 / 6)),
+              builder: (c, _) => widget.soloSfera
+                ? CustomPaint(size: Size(d * 1.45, d * 1.45), painter: _Orbita(fase: _a.value * math.pi * 2 / 6))
+                : CustomPaint(size: Size(d * 1.24, d * 1.12), painter: _OrbitaHome(d, _a.value)),
             ),
           ),
           ],
@@ -223,6 +228,144 @@ class _OrbGiocaState extends State<OrbGioca> {
       ),
     )));
   }
+}
+
+/// Il triangolo ha il baricentro sulla verticale del titolo.
+class _PlayOro extends CustomPainter {
+  const _PlayOro();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final d = size.shortestSide;
+    if (d <= 0) return;
+    canvas.save();
+    canvas.scale(d);
+    final forma = Path()
+      ..moveTo(.18, .135)
+      ..quadraticBezierTo(.18, .02, .285, .078)
+      ..lineTo(.936, .438)
+      ..quadraticBezierTo(1.038, .5, .936, .562)
+      ..lineTo(.285, .922)
+      ..quadraticBezierTo(.18, .98, .18, .865)
+      ..close();
+    const area = Rect.fromLTWH(0, 0, 1, 1);
+    canvas.drawCircle(const Offset(.5, .5), .79, Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xB5090925), Color(0x77090925), Color(0x00090925)],
+        stops: [0, .45, 1],
+      ).createShader(area.inflate(.29)));
+    canvas.drawPath(forma.shift(const Offset(0, .045)), Paint()..color = const Color(0xCF90551C));
+    canvas.drawPath(forma, Paint()..shader = const LinearGradient(
+      begin: Alignment.topLeft, end: Alignment.bottomRight,
+      colors: [Color(0xFFFFFCDB), Color(0xFFFFD988), Color(0xFFE59933), Color(0xFFFFE689)],
+      stops: [0, .42, .76, 1],
+    ).createShader(area));
+    canvas.drawPath(forma, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .026
+      ..color = const Color(0xFFFFF2BB));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PlayOro old) => false;
+}
+
+/// Riflessi e fiocchi sono parte del vetro statico, dietro le scritte.
+/// La neve in movimento è già disegnata dallo sfondo della Home.
+class _VetroHome extends CustomPainter {
+  final bool natale;
+  final double luce;
+  const _VetroHome({required this.natale, required this.luce});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty || luce <= 0) return;
+    final r = size.shortestSide / 2;
+    final disco = Rect.fromCircle(center: Offset.zero, radius: r);
+    final fredda = natale ? const Color(0xFFA8DEFF) : const Color(0xFFB4B1FF);
+    final pennello = Paint();
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    pennello.shader = RadialGradient(
+      colors: [
+        kInchiostro.withValues(alpha: .42 * luce),
+        kInchiostro.withValues(alpha: .26 * luce),
+        kInchiostro.withValues(alpha: 0),
+        fredda.withValues(alpha: .24 * luce),
+        kInchiostro.withValues(alpha: .62 * luce),
+      ],
+      stops: const [0, .43, .76, .955, 1],
+    ).createShader(disco);
+    canvas.drawOval(disco, pennello);
+    canvas.rotate(-.56);
+    final riflesso = Rect.fromCenter(center: Offset(0, -.735 * r), width: 1.16 * r, height: .36 * r);
+    pennello.shader = LinearGradient(
+      begin: Alignment.topCenter, end: Alignment.bottomCenter,
+      colors: [Colors.white.withValues(alpha: .46 * luce), fredda.withValues(alpha: 0)],
+    ).createShader(riflesso);
+    canvas.drawOval(riflesso, pennello);
+    pennello
+      ..shader = null
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = r * .011
+      ..color = Colors.white.withValues(alpha: .78 * luce);
+    canvas.drawArc(disco.deflate(.04 * r), -2.04, .59, false, pennello);
+    canvas.drawArc(disco.deflate(.04 * r), -1.38, .08, false, pennello);
+    canvas.drawArc(disco.deflate(.055 * r), .8, .91, false,
+      pennello..color = fredda.withValues(alpha: .56 * luce));
+    if (natale) {
+      pennello.style = PaintingStyle.fill;
+      for (var i = 0; i < 27; i++) {
+        final punto = Offset.fromDirection(i * 2.4, r * (.68 + .23 * ((i * .414) % 1)));
+        pennello.color = Colors.white.withValues(alpha: luce * (.33 + (i % 4) * .14));
+        canvas.drawCircle(punto, r * (.004 + (i % 3) * .0035), pennello);
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_VetroHome old) => old.natale != natale || old.luce != luce;
+}
+
+/// L'arco superiore sparisce dietro al globo, quello inferiore passa
+/// sotto il sottotitolo. Le due luci scorrono sullo stesso ritmo dell'alone.
+class _OrbitaHome extends CustomPainter {
+  final double diametro, fase;
+  const _OrbitaHome(this.diametro, this.fase);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rx = size.width * .49;
+    final ry = diametro * .34;
+    if (rx <= ry) return;
+    final r = diametro / 2;
+    final angolo = math.acos(math.sqrt(((r * r - ry * ry) / (rx * rx - ry * ry)).clamp(0, 1)));
+    final arco = Rect.fromLTRB(-rx, -ry, rx, ry);
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.rotate(-.19);
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..shader = const LinearGradient(colors: [
+        Color(0xFFF9E3A9), Color(0x55FFE5BE), Color(0x38C5D8FF), Color(0xFFF4D894),
+      ], stops: [0, .25, .75, 1]).createShader(arco);
+    canvas.drawArc(arco, -angolo, math.pi + 2 * angolo, false, p);
+    p..shader = null..style = PaintingStyle.fill;
+    for (final a in [-.42 + fase * .76, math.pi - .52 + fase * .76]) {
+      final punto = Offset(rx * math.cos(a), ry * math.sin(a));
+      canvas.drawCircle(punto, 4.5, p..color = const Color(0x50FFCF76));
+      canvas.drawCircle(punto, 1.85, p..color = const Color(0xFFFFF7D6));
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_OrbitaHome old) => old.fase != fase || old.diametro != diametro;
 }
 
 /// Il numero è sempre il record. Le scie reagiscono alla temperatura del

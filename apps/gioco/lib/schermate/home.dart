@@ -4,6 +4,7 @@ import '../widget/striscia_eventi.dart';
 import '../widget/pannello_account.dart' show InvitoOspite;
 import '../servizi/enigma_consigliato.dart';
 import '../widget/barra_grafica.dart';
+import '../widget/scena_destinazione.dart';
 import '../widget/scritta_stile.dart';
 import 'sblocco_classificata.dart';
 import 'tornei_online.dart' show SchermataTorneoOnline;
@@ -12,7 +13,6 @@ import '../servizi/qualita_vfx.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../servizi/effetti.dart';
 import 'espansioni.dart' show SchermataStorie;
-import '../widget/sigillo_stellare.dart';
 import '../widget/marchio.dart';
 import 'dart:async';
 import 'dart:io';
@@ -95,13 +95,11 @@ class _SchermataHomeState extends State<SchermataHome> {
   static const _guidaBarra = 'affinity-guida-barra';
   bool _mostraGuida = false;
   bool _guidaEstesa = false;
-  final _elenco = ScrollController();
   String? _percorsoInScena;
 
   void _sbloccaInHome() {
     final percorso = g.scenaClassificataInAttesa;
     if (!mounted || percorso == null || percorso == _percorsoInScena || ModalRoute.of(context)?.isCurrent != true) return;
-    if (_elenco.hasClients) _elenco.jumpTo(0);
     setState(() => _percorsoInScena = percorso);
   }
 
@@ -239,7 +237,6 @@ class _SchermataHomeState extends State<SchermataHome> {
   void dispose() {
     Notifiche.apertura.removeListener(_toccoLocale);
     AspettoRemoto.versione.removeListener(_aspettoCambiato);
-    _elenco.dispose();
     _link?.cancel();
     _inviti?.cancel();
     super.dispose();
@@ -460,7 +457,6 @@ class _SchermataHomeState extends State<SchermataHome> {
       if (mounted && ModalRoute.of(context)?.isCurrent == true &&
           _percorsoInScena == null && g.prefs.getBool(_guidaBarra) != true) {
         setState(() => _mostraGuida = true);
-        await g.prefs.setBool(_guidaBarra, true);
       }
     });
     g.scaricaDifficolta();
@@ -734,7 +730,7 @@ class _SchermataHomeState extends State<SchermataHome> {
   void _apriDestinazione(String dove) {
     if (!mounted) return;
     switch (dove) {
-      case 'modalita': _apri(SchermataAltreModalita(gioco: g));
+      case 'modalita': _apri(SchermataAltreModalita(gioco: g, onSoloIniziale: _soloIniziale));
       case 'detective': if (AspettoRemoto.funzione('detective')) unawaited(_apriDetectiveDalWidget(null));
       case 'shop': _negozio();
       case 'club': _apri(SchermataClub(gioco: g));
@@ -764,44 +760,22 @@ class _SchermataHomeState extends State<SchermataHome> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    // Una partita aperta resta intatta. Al ritorno la Home ridiventa corrente.
-    if (_prontaPerNotifiche && Notifiche.apertura.value != null &&
-        ModalRoute.isCurrentOf(context) == true) {
-      WidgetsBinding.instance.addPostFrameCallback(_apriNotifica);
-    }
-    final pr = g.progressi;
-    final nuovo = g.catalogo.nuovoAehtra(pr.risolti);
-    final iniziale = g.percorsoBloccato;
-    final riprendiSolo = _riprendiSolo();
-    final evidenza = iniziale ? const <Widget>[] : _inEvidenza(nuovo);
-    final festa = TemaFesta.attivo;
+  Future<void> _apriOggi() async {
     final largo = LayoutPc.di(context);
-    final monete = Semantics(
-                    button: true, label: tr('Negozio'),
-                    child: GestureDetector(
-                      onTap: _negozio,
-                      behavior: HitTestBehavior.opaque,
-                      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44, minWidth: 44), child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        FittedBox(fit: BoxFit.scaleDown, child: Monete(pr.monete, dimensione: 15)),
-                        const SizedBox(height: 2),
-                        FittedBox(fit: BoxFit.scaleDown, child: Text('LV ${pr.livello} · ${Lingua.numero(pr.punti)} XP',
-                            textAlign: TextAlign.end, style: const TextStyle(color: Color(0xFFE0DBFF), fontSize: Scala.minima, letterSpacing: 1.2))),
-                      ])),
-                    ),
-                  );
-    final menu = ContenutoDelGiorno<NovitaDelGiorno>(
-                    carica: _novita.carica,
-                    builder: (n) => _Menu(
-                      novita: n?.daVedere(g.prefs) ?? false,
-                      posta: Posta.nonLette(g.prefs) + (Obiettivi.accessoDiOggi(pr) != null ? 1 : 0),
-                      admin: g.account.admin,
-                      onScelta: _voceMenu,
-                    ),
-);
-    final prima = <Widget>[
+    if (_mostraGuida && !largo) unawaited(g.prefs.setBool(_guidaBarra, true));
+    await showModalBottomSheet<void>(
+        context: context, useSafeArea: true, isScrollControlled: true,
+        backgroundColor: const Color(0xFF100F29),
+        showDragHandle: true,
+        builder: (ctx) => ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * .82),
+          child: StatefulBuilder(builder: (ctx, aggiorna) {
+            // Al rientro da una partita aggiorna progressi e inviti.
+            ModalRoute.isCurrentOf(ctx);
+            final iniziale = g.percorsoBloccato;
+            final riprendiSolo = _riprendiSolo();
+            final completata = g.progressi.dailyFatta(g.oggiDaily);
+            final prima = <Widget>[
                   if (SchermataDuello.salvato(g) case final duello?)
                     Pannello(child:ListTile(leading:const Icon(Icons.bolt,color:kOroChiaro),
                       title:Text(tr('Rientra nel duello')),
@@ -827,7 +801,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                             child: InkWell(
                               key: const ValueKey('guida-apri'),
                               borderRadius: BorderRadius.circular(14),
-                              onTap: () => setState(() => _guidaEstesa = !_guidaEstesa),
+                              onTap: () => aggiorna(() => _guidaEstesa = !_guidaEstesa),
                               child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                                 child: Row(children: [
                                   const Icon(Icons.info_outline_rounded, size: 19, color: kOroChiaro),
@@ -843,7 +817,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                           IconButton(
                             key: const ValueKey('guida-chiudi'),
                             tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                            onPressed: () => setState(() => _mostraGuida = false),
+                            onPressed: () => aggiorna(() => _mostraGuida = false),
                             icon: const Icon(Icons.close, size: 18),
                           ),
                         ]),
@@ -856,10 +830,8 @@ class _SchermataHomeState extends State<SchermataHome> {
                         ),
                       ]),
                     ),
-    ];
-    // I contenuti del giorno caricati in rete non spostano i tasti di gioco
-    // sotto il dito. Mantengono le visibilità e l'ordine scelti dal pannello.
-    final oggi = AspettoRemoto.ordina<Widget>('home_sopra', {
+            ];
+            final oggi = AspettoRemoto.ordina<Widget>('home_sopra', {
                   'avvisi': AvvisiHome(key: const ValueKey('home-avvisi'), prefs: g.prefs),
                   'frase': KeyedSubtree(key: const ValueKey('home-frase'), child: FraseInHome(FraseGiorno(g.prefs, (via) async {
                     final r = await g.server.get(via, attesa: const Duration(seconds: 6));
@@ -920,27 +892,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                     },
                   ),
                   });
-    Widget eroe({double diametroMassimo = 308}) => ApparizioneCosmica(
-                    key: const ValueKey('home-gioca'),
-                    child: _Hero(gioco: g, diametroMassimo: diametroMassimo,
-                      vittorie: g.vittorieClassiche,
-                      percorso: _percorsoInScena == g.scenaClassificataInAttesa ? _percorsoInScena : null,
-                      inAttesa: g.scenaClassificataInAttesa != null,
-                      concludi: _concludiSblocco,
-                      enigmiSoloRisolti: iniziale ? g.soloRisolti : null,
-                      totaleSolo: g.catalogo.solo.length,
-                      onBloccato: () => _avvisa(Gioco.avvisoPercorsoSolo),
-                      onClassificata: () => _apri(SchermataDuello(gioco: g, cercaSubito: true)),
-                      onClassica: () => _apri(SchermataDuello(gioco: g, cercaSubito: true, classificata: false)),
-                      onStorie: () => _apri(SchermataStorie(gioco: g)),
-                      onSolo: iniziale ? _soloIniziale : () => _apri(SchermataModalita(gioco: g, soloFocus: true)),
-                      onTornei: () => _apri(SchermataCompetizioni(gioco: g)),
-                      onParty: () => _apri(SchermataPartyHub(gioco: g)),
-                      onRuota: () => _apri(SchermataRuota(gioco: g)),
-                      ruotaPronta: !iniziale && pr.ruotaGiorno != Progressi.giorno(DateTime.now()),
-                    ),
-                  );
-    final dopo = <Widget>[
+            final dopo = <Widget>[
                   ...AspettoRemoto.ordina<Widget>('home_sotto', {
                   'eventi': ContenutoDelGiorno<List<EventoHome>>(
                     carica: (lingua, ora) => eventiAttivi((via) async {
@@ -999,16 +951,96 @@ class _SchermataHomeState extends State<SchermataHome> {
                   ],
                   // salvaserie: la serie Daily da difendere stasera, coperta da uno scudo o da ricucire dall'Archivio
                   ...?_avvisoSerie(iniziale),
-                  if (evidenza.isNotEmpty) ...[
-                    Row(children: [
-                      const Icon(Icons.auto_awesome, color: kOroChiaro, size: 20),
-                      const SizedBox(width: 8),
-                      Flexible(child: ScrittaStile(Scritte.t('home.cielo', tr('Dal cielo di oggi')), chiave: 'home.cielo', style: serif(18, color: kOroTitolo))),
-                    ]),
-                    const SizedBox(height: 8),
-                    ...evidenza,
-                  ],
-    ];
+                  if (!iniziale) ..._inEvidenza(g.catalogo.nuovoAehtra(g.progressi.risolti)),
+                  CartaDestinazione(
+                    titolo: tr('Daily'), arte: kImgArte('orizzonte'), icona: Icons.wb_twilight_rounded,
+                    descrizione: iniziale ? Gioco.avvisoPercorsoSolo
+                        : completata ? tr('La parola di oggi è completata. Un nuovo enigma ti aspetta domani.')
+                        : tr('Una parola al giorno, lo stesso enigma per tutta la community.{testo}', {'testo': ''}),
+                    azione: iniziale ? tr('Dopo il Solo') : completata ? tr('Completata') : tr('Gioca il Daily'),
+                    onTap: iniziale || completata ? null : () {
+                      Navigator.pop(ctx);
+                      _apriDailyDalWidget();
+                    },
+                  ),
+                ];
+            return SafeArea(top: false, child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+              children: [
+                Row(children: [
+                  const Expanded(child: _TitoloOggi(largo: true)),
+                  CloseButton(onPressed: () => Navigator.pop(ctx)),
+                ]),
+                const SizedBox(height: 12),
+                ...prima, const SizedBox(height: 10), ...oggi, ...dopo,
+              ],
+            ));
+          }),
+        ),
+      );
+    if (mounted) _sbloccaInHome();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Una partita aperta resta intatta. Al ritorno la Home ridiventa corrente.
+    if (_prontaPerNotifiche && Notifiche.apertura.value != null &&
+        ModalRoute.isCurrentOf(context) == true) {
+      WidgetsBinding.instance.addPostFrameCallback(_apriNotifica);
+    }
+    final pr = g.progressi;
+    final iniziale = g.percorsoBloccato;
+    final riprendiSolo = _riprendiSolo();
+    final festa = TemaFesta.attivo;
+    final largo = LayoutPc.di(context);
+    final monete = Semantics(
+                    button: true, label: tr('Negozio'),
+                    child: GestureDetector(
+                      onTap: _negozio,
+                      behavior: HitTestBehavior.opaque,
+                      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44, minWidth: 44), child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        FittedBox(fit: BoxFit.scaleDown, child: Monete(pr.monete, dimensione: 15)),
+                        const SizedBox(height: 2),
+                        FittedBox(fit: BoxFit.scaleDown, child: Text('LV ${pr.livello} · ${Lingua.numero(pr.punti)} XP',
+                            textAlign: TextAlign.end, style: const TextStyle(color: Color(0xFFE0DBFF), fontSize: Scala.minima, letterSpacing: 1.2))),
+                      ])),
+                    ),
+                  );
+    final menu = ContenutoDelGiorno<NovitaDelGiorno>(
+                    carica: _novita.carica,
+                    builder: (n) => _Menu(
+                      novita: n?.daVedere(g.prefs) ?? false,
+                      posta: Posta.nonLette(g.prefs) + (Obiettivi.accessoDiOggi(pr) != null ? 1 : 0),
+                      admin: g.account.admin,
+                      onScelta: _voceMenu,
+                    ),
+);
+    Widget eroe({double diametroMassimo = 326}) => ApparizioneCosmica(
+                    key: const ValueKey('home-gioca'),
+                    child: _Hero(gioco: g, diametroMassimo: diametroMassimo,
+                      vittorie: g.vittorieClassiche,
+                      percorso: _percorsoInScena == g.scenaClassificataInAttesa ? _percorsoInScena : null,
+                      inAttesa: g.scenaClassificataInAttesa != null,
+                      concludi: _concludiSblocco,
+                      enigmiSoloRisolti: iniziale ? g.soloRisolti : null,
+                      totaleSolo: g.catalogo.solo.length,
+                      onClassificata: () => _apri(SchermataDuello(gioco: g, cercaSubito: true)),
+                      onClassica: () => _apri(SchermataDuello(gioco: g, cercaSubito: true, classificata: false)),
+                      onStorie: () => _apri(SchermataStorie(gioco: g)),
+                      onSolo: iniziale ? _soloIniziale : () => _apri(SchermataModalita(gioco: g, soloFocus: true)),
+                      onRuota: () => _apri(SchermataRuota(gioco: g)),
+                      ruotaPronta: !iniziale && pr.ruotaGiorno != Progressi.giorno(DateTime.now()),
+                    ),
+                  );
+    final cielo = _CieloOggi(
+      onTap: _apriOggi,
+      dettaglio: SchermataDuello.salvato(g) != null ? tr('Rientra nel duello')
+          : _torneoDaRiprendere != null ? tr('Rientra nel torneo')
+          : riprendiSolo != null ? tr('Solo Mode')
+          : null,
+    );
     return Scaffold(
       backgroundColor: largo ? Colors.transparent : kInchiostro,
       extendBody: true, // la barra è trasparente: lo sfondo prosegue sotto la targa, senza fascia nera
@@ -1016,20 +1048,13 @@ class _SchermataHomeState extends State<SchermataHome> {
       // l'admin lo vede sempre, per poterla provare.
       // PC largo: niente barra da telefono, le stesse voci stanno in alto (_MenuPc)
       bottomNavigationBar: largo ? null : ValueListenableBuilder(valueListenable: serviziSurrexi, builder: (context, _, __) => _Dock(
-        onHome: () {
-          if (!_elenco.hasClients || _percorsoInScena != null) return;
-          if (MediaQuery.disableAnimationsOf(context) || GraficaVfx.qualita.value == QualitaVfx.eco) {
-            _elenco.jumpTo(0);
-          } else {
-            _elenco.animateTo(0, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
-          }
-        },
-        onModes: () => _apri(SchermataAltreModalita(gioco: g)),
+        onHome: () {},
+        onModes: () => _apri(SchermataAltreModalita(gioco: g, onSoloIniziale: _soloIniziale)),
         onShop: _negozio,
         onClub: () => _apri(SchermataClub(gioco: g)),
         onAethra: aethraDisponibile || g.account.admin ? () => _apri(SchermataParlaAethra(gioco: g)) : null,
       )),
-      body: largo ? _corpoPc(monete: monete, menu: menu, prima: [...prima, ...oggi], eroe: eroe(diametroMassimo: 356), dopo: dopo, festa: festa) : Cosmo(scena: 'osservatorio',
+      body: largo ? _corpoPc(monete: monete, menu: menu, cielo: cielo, eroe: eroe(diametroMassimo: 356), festa: festa) : Cosmo(scena: 'osservatorio',
         // Una sola animazione di sfondo: la scena stagionale o la
         // nebulosa lenta, entrambe governate da Ritmo e dal profilo Eco.
         sfondoAnimato: festa?.effetto.isNotEmpty != true,
@@ -1074,28 +1099,18 @@ class _SchermataHomeState extends State<SchermataHome> {
               ),
             ),
             Expanded(child: LayoutBuilder(builder: (context, spazio) {
-              // Riserva spazio a Storie, al selettore e ai tre medaglioni.
-              // Con caratteri grandi o poco spazio si può sempre scorrere.
-              final riserva = 312.0 + (_mostraGuida ? (_guidaEstesa ? 148 : 66) : 0) + (iniziale ? 72 : 0);
-              final diametro = ((spazio.maxHeight - riserva) / 1.12).clamp(184.0, 308.0).toDouble();
-              return ListView(
-                controller: _elenco,
-                physics: _percorsoInScena == null ? null : const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
-                children: [
-                  ...prima,
-                  if (prima.isNotEmpty) const SizedBox(height: 8),
-                  eroe(diametroMassimo: diametro),
-                  if (oggi.isNotEmpty) ...[
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 12),
-                      child: _TitoloOggi(),
-                    ),
-                    ...oggi,
-                  ],
-                  ...dopo,
-                ],
-              );
+              final gioco = eroe();
+              if (spazio.maxHeight < 300 && spazio.maxWidth > 440) {
+                return Row(children: [
+                  Expanded(flex: 3, child: gioco),
+                  Expanded(flex: 2, child: Center(child: cielo)),
+                ]);
+              }
+              return Column(children: [
+                Expanded(child: gioco),
+                Padding(padding: EdgeInsets.symmetric(horizontal: 18,
+                  vertical: (spazio.maxHeight * .038).clamp(5.0, 26.0)), child: cielo),
+              ]);
             })),
           ])),
         ]),
@@ -1103,16 +1118,14 @@ class _SchermataHomeState extends State<SchermataHome> {
     );
   }
 
-  /// Home larga sul sito da PC: barra in alto con tutte le voci (niente barra da telefono), a sinistra il
-  /// palco con l'orbe e le modalità sulla scena dipinta, a destra le cose di oggi.
-  Widget _corpoPc({required Widget monete, required Widget menu, required List<Widget> prima,
-      required Widget eroe, required List<Widget> dopo, required TemaFesta? festa}) {
+  Widget _corpoPc({required Widget monete, required Widget menu,
+      required Widget eroe, required Widget cielo, required TemaFesta? festa}) {
     final voci = ValueListenableBuilder(valueListenable: serviziSurrexi, builder: (context, _, __) {
       final surrexi = aethraDisponibile || g.account.admin;
       return LayoutBuilder(builder: (context, spazio) {
         final elenco = <({Widget icona, String titolo, VoidCallback onTap, bool attiva})>[
           (icona: _IconaVocePc.asset(1), titolo: tr('Home'), onTap: () {}, attiva: true),
-          (icona: _IconaVocePc.asset(2), titolo: tr('Modalità'), onTap: () => _apri(SchermataAltreModalita(gioco: g)), attiva: false),
+          (icona: _IconaVocePc.asset(2), titolo: tr('Modalità'), onTap: () => _apri(SchermataAltreModalita(gioco: g, onSoloIniziale: _soloIniziale)), attiva: false),
           (icona: _IconaVocePc.asset(3), titolo: tr('Shop'), onTap: _negozio, attiva: false),
           (icona: _IconaVocePc.asset(4), titolo: tr('Club'), onTap: () => _apri(SchermataClub(gioco: g)), attiva: false),
           (icona: const _IconaVocePc(Icons.leaderboard_outlined), titolo: tr('Classifica'), onTap: () => _voceMenu('classifica'), attiva: false),
@@ -1149,52 +1162,20 @@ class _SchermataHomeState extends State<SchermataHome> {
             ]),
           ),
           const SizedBox(height: 16),
-          Expanded(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // palco: la scena dipinta resta nitida perché il riquadro è verticale come l'immagine
-            Expanded(flex: 6, child: Padding(
-              padding: const EdgeInsets.only(bottom: 22),
-              child: DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(30), border: Border.all(color: kBordoOro, width: 1.2)),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(30),
-                  child: Cosmo(scena: 'osservatorio', sfondoAnimato: festa?.effetto.isNotEmpty != true, intensitaNebulosa: .10, accento: festa?.accento ?? kViola,
-                    sfondo: festa?.immagine('scena_osservatorio'), luce: festa?.luce,
-                    child: LayoutBuilder(builder: (context, palco) => SingleChildScrollView(
-                      controller: _elenco,
-                      physics: _percorsoInScena == null ? null : const NeverScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: math.max(0, palco.maxHeight - 28)),
-                        child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 572), child: eroe)),
-                      ),
-                    ))),
-                ),
+          Expanded(child: Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: ClipRRect(borderRadius: BorderRadius.circular(30),
+              child: Cosmo(scena: 'osservatorio', sfondoAnimato: festa?.effetto.isNotEmpty != true,
+                intensitaNebulosa: .10, accento: festa?.accento ?? kViola,
+                sfondo: festa?.immagine('scena_osservatorio'), luce: festa?.luce,
+                child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 680),
+                  child: Column(children: [
+                    Expanded(child: eroe),
+                    Padding(padding: const EdgeInsets.only(bottom: 12), child: cielo),
+                  ]))),
               ),
-            )),
-            const SizedBox(width: 22),
-            Expanded(flex: 5, child: Container(
-              margin: const EdgeInsets.only(bottom: 22),
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: const Color(0x55EFC583)),
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft, end: Alignment.bottomRight,
-                  colors: [Color(0xD01E2143), Color(0xED100F29), Color(0xBB1A1535)],
-                ),
-              ),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 26),
-                children: [
-                  const _TitoloOggi(largo: true),
-                  const SizedBox(height: 16),
-                  ...prima,
-                  ...dopo,
-                ],
-              ),
-            )),
-          ])),
+            ),
+          )),
         ]),
       ),
     )));
@@ -1272,7 +1253,7 @@ class _Pallino extends StatelessWidget {
 
 /// Hub principale: una sola grande orbe online, con accessi rapidi alle attività.
 class _Hero extends StatefulWidget {
-  final VoidCallback onClassificata, onClassica, onSolo, onTornei, onParty, onRuota, onStorie;
+  final VoidCallback onClassificata, onClassica, onSolo, onRuota, onStorie;
   final int vittorie, totaleSolo;
   final String? percorso;
   final bool inAttesa;
@@ -1280,19 +1261,16 @@ class _Hero extends StatefulWidget {
   final bool ruotaPronta;
   final ValueChanged<String> concludi;
   final int? enigmiSoloRisolti;
-  final VoidCallback onBloccato;
   final Gioco gioco;
   final double diametroMassimo;
   const _Hero({required this.gioco, required this.diametroMassimo,
     required this.vittorie, required this.percorso, required this.inAttesa, required this.concludi,
     required this.enigmiSoloRisolti,
     required this.totaleSolo,
-    required this.onBloccato,
     required this.onClassificata,
     required this.onClassica,
     required this.onSolo,
-    required this.onTornei,
-    required this.onParty, required this.onStorie,
+    required this.onStorie,
     required this.onRuota,
     this.ruotaPronta = false,
   });
@@ -1321,12 +1299,16 @@ class _HeroState extends State<_Hero> {
       final trasformando = tempo != null;
       final t = tempo ?? 15;
       final classificata = _classificata && evoluta && t >= 11.4;
-      return Stack(key: _campo, children: [
-        Padding(padding: const EdgeInsets.fromLTRB(6, 48, 6, 16), child: Column(children: [
-          LayoutBuilder(builder: (_, bounds) {
-            final d = math.min(bounds.maxWidth * .82,
-                math.min(widget.diametroMassimo, MediaQuery.sizeOf(context).height * .38));
-            return _PressioneHome(child: Stack(alignment: Alignment.center, children: [
+      final scena = classificata && !trasformando ? 'anfiteatro'
+          : TemaFesta.attivo == null ? 'atlante' : 'anfiteatro';
+      return LayoutBuilder(builder: (context, spazio) {
+        final basso = spazio.maxHeight < 300;
+        return Stack(key: _campo, children: [
+        Padding(padding: EdgeInsets.fromLTRB(6, basso ? 0 : 48, 6, 0), child: Column(children: [
+          Expanded(child: LayoutBuilder(builder: (_, bounds) {
+            final d = math.min(bounds.maxWidth * (basso ? .47 : .78),
+                math.min(widget.diametroMassimo, bounds.maxHeight / 1.15));
+            return Center(child: _PressioneHome(child: Stack(alignment: Alignment.center, children: [
               RepaintBoundary(child: OrbGioca(key: _centro,
                 dimensione: d,
                 opacitaTitolo: trasformando ? 1 - faseOrbita(t, .35, 1.4) + faseOrbita(t, 13.78, 14.87) : 1,
@@ -1336,10 +1318,10 @@ class _HeroState extends State<_Hero> {
                 chiaveScritta: _iniziale ? null : classificata ? 'home.orbe.classificata' : 'home.orbe.classica',
                 titolo: _iniziale ? tr('Gioca in Solo').toUpperCase() : classificata ? Scritte.t('home.orbe.classificata', tr('CLASSIFICATA')) : Scritte.t('home.orbe.classica', tr('CLASSICA')),
                 sotto: _iniziale ? tr('ENIGMA {numero} DI {totale}', {'numero': widget.enigmiSoloRisolti! + 1, 'totale': widget.totaleSolo}) : classificata ? '1V1' : Scritte.t('home.orbe.classica.sotto', tr('ONLINE · 1 CONTRO 1')),
-                trama: Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : Aspetto.orbe,
+                trama: Aspetto.orbe == kImgSfondo ? _scena(scena) : Aspetto.orbe,
                 secondaTrama: trasformando && Aspetto.orbe == kImgSfondo ? _scena('anfiteatro') : null,
                 targhetta: true,
-                allineamentoTrama: allineamentoScena(Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : null),
+                allineamentoTrama: allineamentoScena(Aspetto.orbe == kImgSfondo ? _scena(scena) : null),
                 fusione: faseOrbita(t, 6.85, 13.65),
                 carica: faseOrbita(t, 1.4, 5.2) * (1 - faseOrbita(t, 10.9, 14.7)),
                 onTap: trasformando ? completa : _iniziale ? widget.onSolo : classificata ? widget.onClassificata : widget.onClassica,
@@ -1349,66 +1331,43 @@ class _HeroState extends State<_Hero> {
                 child: RepaintBoundary(child: CustomPaint(painter: _Astrolabio(
                   d, widget.enigmiSoloRisolti ?? widget.vittorie, _iniziale ? widget.totaleSolo : 10))),
               )),
-            ]));
-          }),
-          if (_iniziale) ...[
-            ScrittaStile(Scritte.t('home.prima', tr('La tua prima costellazione')), chiave: 'home.prima', textAlign: TextAlign.center, style: serif(22, color: kOroTitolo)),
-            const SizedBox(height: 4),
-            Text(tr('{enigmiSoloRisolti}/{totaleSolo} risolti · Sblocca la Classica 1v1', {'enigmiSoloRisolti': widget.enigmiSoloRisolti, 'totaleSolo': widget.totaleSolo}),
-              textAlign: TextAlign.center, style: const TextStyle(color: kTesto)),
-            const SizedBox(height: 10),
-          ],
+            ])));
+          })),
+          SizedBox(height: (spazio.maxHeight * .19).clamp(basso ? 42.0 : 68.0, 88.0),
+            child: _iniziale
+              ? _PrimaCostellazione(risolti: widget.enigmiSoloRisolti!, totale: widget.totaleSolo)
+              : FittedBox(fit: BoxFit.scaleDown, child:
           IgnorePointer(ignoring: trasformando, child: Opacity(opacity: 1 - .93 * faseOrbita(t, 0, 1.1) * (1 - faseOrbita(t, 13, 14.7)), child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(
             color: const Color(0xF6100D26), borderRadius: BorderRadius.circular(20),
             border: Border.all(color: classificata ? kBordoOro : const Color(0x707EAACD))),
-            child: Wrap(alignment: WrapAlignment.center, children: [
-              _ModalitaHomeChip(testo: tr('Classica'), icona: _iniziale ? Icons.lock_outline : Icons.public_rounded,
-                selezionata: !_iniziale && !classificata, onTap: _iniziale ? widget.onBloccato
-                  : () => setState(() => _preferisceClassificata = false)),
-              _ModalitaHomeChip(classificata: true, testo: _iniziale || widget.vittorie >= 10 ? tr('Classificata') : tr('Classificata · {vittorie}/10', {'vittorie': widget.vittorie}),
-                icona: !_iniziale && widget.vittorie >= 10 ? Icons.emoji_events_rounded : Icons.lock_outline,
-                selezionata: !_iniziale && classificata, onTap: () {
-                  if (_iniziale) return widget.onBloccato();
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              _ModalitaHomeChip(testo: tr('Classica'), icona: Icons.public_rounded,
+                selezionata: !classificata, onTap: () => setState(() => _preferisceClassificata = false)),
+              _ModalitaHomeChip(classificata: true, testo: widget.vittorie >= 10 ? tr('Classificata') : tr('Classificata · {vittorie}/10', {'vittorie': widget.vittorie}),
+                icona: widget.vittorie >= 10 ? Icons.emoji_events_rounded : Icons.lock_outline,
+                selezionata: classificata, onTap: () {
                   if (widget.vittorie >= 10) { setState(() => _preferisceClassificata = true); return; }
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Vinci 10 partite in Classica 1v1 per sbloccare la Classificata.'))));
                 }),
-            ])))),
-          const SizedBox(height: 23),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0x00100D24), Color(0x16100D24), Color(0xBC10112D), Color(0xD60E0C23)],
-                stops: [0, .12, .58, 1],
-              ),
-            ),
-            child: Padding(padding: const EdgeInsets.only(bottom: 10),
-              child: EvidenzaSettimana(gioco: widget.gioco, builder: (scelta) => Row(children: [
-                Expanded(child: _OrbeAccessoHome(sede: _sedi[0], gruppo: 0, tempo: tempo, evoluta: evoluta, chiave: 'home.competizioni', titolo: Scritte.t('home.competizioni', tr('Competizioni')), sotto: Scritte.t('home.competizioni.sotto', tr('Tornei e leghe')),
-                  icona: Icons.emoji_events_rounded, colore: kOroChiaro, bloccata: _iniziale,
-                  onTap: _iniziale ? widget.onBloccato : widget.onTornei)),
-                Expanded(child: evidenziaCarta(scelta, 'solo', _OrbeAccessoHome(sede: _sedi[1], gruppo: 1, tempo: tempo, evoluta: evoluta, chiave: 'home.solo', titolo: Scritte.t('home.solo', tr('Solo Mode')), sotto: Scritte.t('home.solo.sotto', _iniziale ? tr('Percorso iniziale') : tr('Catalogo')),
-                  icona: Icons.person_rounded, colore: kViola, onTap: widget.onSolo))),
-                Expanded(child: evidenziaCarta(_iniziale ? null : scelta, 'party', _OrbeAccessoHome(sede: _sedi[2], gruppo: 2, tempo: tempo, evoluta: evoluta, chiave: 'home.party', titolo: Scritte.t('home.party', tr('Party Mode')), sotto: Scritte.t('home.party.sotto', tr('Con gli amici')),
-                  icona: Icons.groups_rounded, colore: const Color(0xFFFF9ACD), bloccata: _iniziale,
-                  onTap: _iniziale ? widget.onBloccato : widget.onParty))),
-              ])),
-            ),
-          ),
+            ])))))),
         ])),
+        // Origini delle tre scie durante la trasformazione della Classificata.
+        if (trasformando)
+          Positioned(left: 0, right: 0, bottom: 20, child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [for (final sede in _sedi) SizedBox.square(key: sede, dimension: 52)])),
         if (trasformando) Positioned.fill(child: IgnorePointer(child: RepaintBoundary(child: CustomPaint(
           painter: OrbiteClassificate(t, _campo, _centro, _sedi, _titoloOrbe))))),
-        Positioned(top: 4, left: 4, child: OutlinedButton.icon(
+        Positioned(top: 4, left: 12, child: SizedBox(width: spazio.maxWidth * .42, height: 48, child: FittedBox(alignment: Alignment.centerLeft, fit: BoxFit.scaleDown, child: OutlinedButton.icon(
           style: OutlinedButton.styleFrom(backgroundColor: const Color(0xE321183C),
             foregroundColor: kOroChiaro, side: const BorderSide(color: kBordoOro),
             minimumSize: const Size(88, 44)),
           icon: const Icon(Icons.auto_stories_rounded, size: 20), label: Text(Scritte.t('home.storie', tr('Storie')), style: serif(19)),
-          onPressed: widget.onStorie)),
+          onPressed: widget.onStorie)))),
         if (widget.ruotaPronta && !trasformando)
           Positioned(top: 4, right: 8, child: _PulsanteRuotaHome(onTap: widget.onRuota)),
       ]);
+      });
     });
 }
 
@@ -1448,58 +1407,42 @@ class _PulsanteRuotaHome extends StatelessWidget {
   }
 }
 
-class _OrbeAccessoHome extends StatelessWidget {
-  final String titolo, sotto;
-  final IconData icona;
-  final Color colore;
+class _CieloOggi extends StatelessWidget {
   final VoidCallback onTap;
-  final bool bloccata, evoluta;
-  final Key sede;
-  final int gruppo;
-  final double? tempo;
-  const _OrbeAccessoHome({required this.sede, required this.gruppo, required this.tempo, required this.titolo, required this.sotto, required this.icona, required this.colore,
-    required this.onTap, this.evoluta = false, this.bloccata = false, this.chiave});
-  final String? chiave;
+  final String? dettaglio;
+  const _CieloOggi({required this.onTap, this.dettaglio});
+
   @override
-  Widget build(BuildContext context) {
-    final (scena, segno, posto) = switch (icona) {
-      Icons.groups_rounded => ('lanterne', Emblema.festa, 'party'),
-      Icons.emoji_events_rounded => ('anfiteatro', Emblema.arena, 'competizioni'),
-      _ => ('atlante', Emblema.atlante, 'solo'),
-    };
-    return Semantics(button: true, child: _PressioneHome(child: Material(
-      type: MaterialType.transparency, child: InkWell(onTap: tempo == null ? onTap : null,
-      borderRadius: BorderRadius.circular(20),
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: colore.withValues(alpha: .12),
-      hoverColor: colore.withValues(alpha: .10),
-      focusColor: colore.withValues(alpha: .18),
-      child: Column(children: [
-        SizedBox(key: sede, height: 76, width: double.infinity,
-          child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-            Positioned.fill(child: Transform.scale(
-              scale: LayoutPc.di(context) || tempo != null ? 1 : .90,
-              child: OrbeInFormazione(tempo: tempo, gruppo: gruppo, evoluta: evoluta,
-              scena: scena, segno: segno, colore: colore, medaglione: TemaFesta.medaglione(posto)))),
-            if (bloccata && tempo == null) const Align(
-              alignment: Alignment(0, 1.12),
-              child: DecoratedBox(decoration: BoxDecoration(color: Color(0xFF17162A), shape: BoxShape.circle),
-                child: Padding(padding: EdgeInsets.all(4), child: Icon(Icons.lock_outline_rounded, size: 14, color: kOroChiaro))),
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: Material(
+      key: const ValueKey('home-oggi'),
+      clipBehavior: Clip.antiAlias,
+      color: const Color(0xFF191735),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: Color(0xBBE5C28A))),
+      child: InkWell(onTap: onTap, child: SizedBox(
+        height: (MediaQuery.sizeOf(context).height * .084).clamp(52.0, 76.0),
+        child: Stack(fit: StackFit.expand, children: [
+          Ink.image(image: AssetImage(kImgArte('orizzonte')), fit: BoxFit.cover),
+          IgnorePointer(child: DecoratedBox(decoration: const BoxDecoration(
+            gradient: LinearGradient(colors: [Color(0x8811112A), Color(0xE8171330), Color(0xAD171330)])),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(children: [
+                const Icon(Icons.auto_awesome, color: kOroChiaro, size: 25),
+                const SizedBox(width: 12),
+                Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  ScrittaStile(Scritte.t('home.cielo', tr('Dal cielo di oggi')), chiave: 'home.cielo', style: serif(21, color: kOroTitolo)),
+                  if (dettaglio != null) Text(dettaglio!, style: const TextStyle(color: kTesto)),
+                ]))),
+                const Icon(Icons.chevron_right, color: kOroChiaro),
+              ]),
             ),
-          ])),
-        const SizedBox(height: 7),
-        // Col testo grande le scritte sotto gli orbi crescono al massimo del 15%
-        // e vanno a capo solo tra le parole («Tournamen-ts» su iPhone SE, prova di dicembre 2026)
-        MediaQuery.withClampedTextScaling(maxScaleFactor: 1.15, child: Column(children: [
-          // un filo di spazio tra le tre scritte: «Wettbewerbe» e «Solo-Modus» non si toccano
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(titolo, chiave: chiave, style: serif(LayoutPc.di(context) ? 20 : 17, spacing: 0).copyWith(shadows: const [])))),
-          Padding(padding: const EdgeInsets.only(top: 2, left: 2, right: 2),
-            child: ParoleIntere(bloccata ? Scritte.t('home.bloccata', tr('Dopo il Solo')) : sotto, righe: 2,
-              stile: TextStyle(fontSize: LayoutPc.di(context) ? 14 : 12.5, height: 1.25, color: bloccata ? kOroChiaro : const Color(0xFFE0E0FC)))),
-        ])),
-      ])))));
-  }
+          )),
+        ]),
+      )),
+    ),
+  );
 }
 
 class _ModalitaHomeChip extends StatelessWidget {

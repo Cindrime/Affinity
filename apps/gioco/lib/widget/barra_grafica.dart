@@ -28,7 +28,7 @@ class BarraInferiore extends StatelessWidget {
 
   /// Lo spazio visivo segue il disegno della targa. L'area di tocco
   /// rimane più ampia e il nome completo è disponibile anche con VoiceOver.
-  Widget _voce(VoceBarra v, double larghezza, double altezza) => Semantics(
+  Widget _voce(VoceBarra v, bool cinque) => Semantics(
     button: true, selected: v.attiva, label: v.titolo, onTap: v.onTap,
     value: v.conteggio > 0 ? v.conteggio.toString() : null, excludeSemantics: true,
     child: Tooltip(
@@ -42,41 +42,60 @@ class BarraInferiore extends StatelessWidget {
           hoverColor: const Color(0x1DFFE6AC),
           focusColor: const Color(0x40FFE6AC),
           borderRadius: BorderRadius.circular(14),
-          child: Stack(alignment: Alignment.center, children: [
-            if (v.attiva) const Positioned(top: 0, child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Color(0xFFFFDB93),
-                borderRadius: BorderRadius.all(Radius.circular(3)),
-              ),
-              child: SizedBox(width: 28, height: 2),
-            )),
-            SizedBox(
-              width: larghezza,
-              height: altezza,
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Flexible(child: Image.asset(v.attiva ? v.iconaAttiva : v.icona,
-                  width: 28, height: 28, fit: BoxFit.contain, filterQuality: FilterQuality.medium)),
-                SizedBox(
-                  height: 16,
-                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(v.titolo,
-                    maxLines: 1, softWrap: false,
-                    style: TextStyle(
-                      color: v.attiva ? const Color(0xFFFFE4A1) : const Color(0xFFE0DDF1),
-                      fontSize: 12, fontWeight: FontWeight.w700, height: 1,
-                      shadows: const [Shadow(color: Colors.black, blurRadius: 2, offset: Offset(0, 1))],
-                    ),
-                  )),
-                ),
-              ]),
-            ),
+          child: Padding(
+            padding: EdgeInsets.only(top: cinque ? 19 : 21, bottom: 5),
+            child: Stack(alignment: Alignment.center, children: [
+            if (v.attiva)
+              const Positioned.fill(child: DecoratedBox(
+                decoration: BoxDecoration(gradient: RadialGradient(
+                  radius: .55,
+                  colors: [Color(0x66F6AC4B), Color(0x00F6AC4B)],
+                )),
+              )),
+            Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Image.asset(v.attiva ? v.iconaAttiva : v.icona,
+                width: cinque ? 23 : 26, height: cinque ? 23 : 26,
+                fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+              _titolo(v.titolo, oro: v.attiva),
+            ]),
             if (v.conteggio > 0)
               Positioned(top: 0, right: 0, child: Badge.count(count: v.conteggio, maxCount: 99,
                 backgroundColor: const Color(0xFFA01435), textColor: Colors.white)),
-          ]),
+          ])),
         ),
       ),
     ),
   );
+
+  Widget _titolo(String testo, {required bool oro}) => SizedBox(
+    height: 14,
+    child: FittedBox(fit: BoxFit.scaleDown, child: Text(testo,
+      maxLines: 1, softWrap: false,
+      style: TextStyle(
+        color: oro ? const Color(0xFFFFE6A6) : const Color(0xFFFAF5FF),
+        fontSize: 12, fontWeight: FontWeight.w800, height: 1,
+        shadows: const [
+          Shadow(color: Color(0xFF09041F), blurRadius: 4),
+          Shadow(color: Colors.black, blurRadius: 2, offset: Offset(0, 1)),
+        ],
+      ),
+    )),
+  );
+
+  Widget _cammeo() => Stack(alignment: Alignment.center, children: [
+    Positioned.fill(top: 3, bottom: 9, child: centro!),
+    Positioned(bottom: 11, child: IgnorePointer(child: ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xFF211635),
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: const Color(0xFFDFB475), width: .8),
+        ),
+        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 5),
+          child: _titolo('Surrexi', oro: true)),
+      ),
+    ))),
+  ]);
 
   @override
   Widget build(BuildContext context) {
@@ -85,49 +104,44 @@ class BarraInferiore extends StatelessWidget {
     if (numero == 0) return const SizedBox.shrink();
     final meta = voci.length ~/ 2;
     return Padding(
-      padding: EdgeInsets.fromLTRB(12, 4, 12, 6 + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       child: Center(
         heightFactor: 1,
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 540),
-          height: _altezza - 10,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0x76E6BD83)),
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF20203F), Color(0xFF0D0E24)],
-            ),
-          ),
-          child: Stack(fit: StackFit.expand, children: [
-            // Il dipinto della targa rimane sostituibile dal pannello.
-            // Se ne vede soltanto la trama centrale dietro alle icone.
-            RepaintBoundary(child: ClipRRect(
-              borderRadius: BorderRadius.circular(19),
-              child: Transform.scale(
-                scale: 1.3,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: SizedBox(
+            height: _altezza,
+            child: Stack(clipBehavior: Clip.none, children: [
+              // Solo la stella della K13 sporge sopra la barra. I controlli
+              // restano nei 74 punti riservati, fuori dall'area di sistema.
+              Positioned(left: 0, right: 0, top: cinque ? -16 : 0, bottom: 0,
                 child: Image.asset(cinque ? percorsoCinque : percorsoQuattro,
-                  fit: BoxFit.cover, alignment: const Alignment(0, .35),
-                  opacity: const AlwaysStoppedAnimation(.14)),
-              ),
-            )),
-            FocusTraversalGroup(
-              policy: OrderedTraversalPolicy(),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (var i = 0; i < numero; i++)
-                  Expanded(child: FocusTraversalOrder(
-                    order: NumericFocusOrder(i.toDouble()),
-                    child: Semantics(
-                      sortKey: OrdinalSortKey(i.toDouble()),
-                      child: cinque && i == meta
-                          ? Center(child: SizedBox.square(dimension: 54, child: centro))
-                          : _voce(voci[cinque && i > meta ? i - 1 : i], double.infinity, 48),
-                    ),
-                  )),
-              ]),
-            ),
-          ]),
+                  fit: BoxFit.fill, filterQuality: FilterQuality.medium,
+                  excludeFromSemantics: true)),
+              Positioned.fill(child: FractionallySizedBox(
+                widthFactor: .90,
+                child: FocusTraversalGroup(
+                  policy: OrderedTraversalPolicy(),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    // Segui i divisori dorati sui due lati del cammeo.
+                    for (var i = 0; i < numero; i++)
+                      Expanded(
+                        flex: !cinque ? 1 : i == meta ? 22 : (i == 0 || i == numero - 1) ? 21 : 18,
+                        child: FocusTraversalOrder(
+                          order: NumericFocusOrder(i.toDouble()),
+                          child: Semantics(
+                            sortKey: OrdinalSortKey(i.toDouble()),
+                            child: cinque && i == meta
+                                ? _cammeo()
+                                : _voce(voci[cinque && i > meta ? i - 1 : i], cinque),
+                          ),
+                        ),
+                      ),
+                  ]),
+                ),
+              )),
+            ]),
+          ),
         ),
       ),
     );
