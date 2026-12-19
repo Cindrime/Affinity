@@ -170,3 +170,17 @@ test('Le versioni riservate monolingui richiedono corrispondenza fra ID, parola 
     }
   }
 });
+
+import proposte from './proposte_admin_senza_id.json' with {type:'json'};
+
+test('Le proposte prive di ID hanno sei versioni complete e non usano ID inventati', () => {
+  assert.equal(attesa['aehtra-640'].parola,'balsamina');
+  assert.equal(proposte.girasole.parola,'girasole');
+  assert.equal(Object.keys(proposte).length,54);
+  for (const [origine,r] of Object.entries(proposte)) {
+    assert.ok(!('id' in r),origine);
+    assert.ok(r.estrattoOriginaleAdmin?.trim(),origine);
+    assert.ok(r.lingue.it.accettate.map(normalizza).includes(normalizza(r.parola)),origine);
+    for (const l of lingue) verifica(origine+' '+l,r.lingue[l]);
+  }
+});
