@@ -416,10 +416,20 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
           margin: const EdgeInsets.only(top: 12),
           opaco: true,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(
-              tr('Enigma {e}{testo}', {'e': (e['round'] as num) + 1,
-                'testo': due ? ' · A ${e['A']} – B ${e['B']}  ${e['vince'] == '-' ? '=' : '★ ${e['vince']}'}' : ''}),
-              style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+            Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(tr('Enigma {e}{testo}', {'e': (e['round'] as num) + 1,
+                'testo': due ? ' · A ${e['A']} – B ${e['B']}' : ''}),
+                style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+              if (due && e['vince'] == '-')
+                Text(tr('Pareggio!'), style: const TextStyle(color: kSmorto))
+              else if (due && e['vince'] != null)
+                Semantics(label: tr('Vince la squadra {vince}!', {'vince': e['vince']}), excludeSemantics: true,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.star_rounded, size: 18, color: kOro),
+                    const SizedBox(width: 3),
+                    Text('${e['vince']}', style: const TextStyle(color: kOro, fontWeight: FontWeight.w800)),
+                  ])),
+            ]),
             const SizedBox(height: 6),
             for (final r in (e['righe'] as List).cast<Map>())
               Padding(
