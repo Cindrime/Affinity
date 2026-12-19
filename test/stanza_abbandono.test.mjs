@@ -64,3 +64,19 @@ test("Battaglia: chi è assente per timeout può riconnettersi e giocare", async
   assert.equal(io.uscito, false);
   assert.equal(io.best, 47);
 });
+
+test("2v2: il dettaglio conserva i decimali anche se la somma arrotondata differisce", async (t) => {
+  const { giocatori, chiama } = await avvia(t, "2v2");
+  for (const g of giocatori) {
+    assert.equal((await chiama(g, "mossa", { best: 64.4, arreso: true })).status, 200);
+  }
+  const { stanza } = (await chiama(giocatori[0], "stato")).j;
+  const esito = stanza.esiti[0];
+  assert.equal(esito.A, 129);
+  assert.equal(esito.B, 129);
+  assert.equal(esito.vince, "-");
+  for (const r of esito.righe) {
+    assert.equal(r.valore, 64);
+    assert.equal(r.contributo, 64.4);
+  }
+});

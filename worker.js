@@ -5774,7 +5774,12 @@ export class Utenti extends DurableObject {
       const somma = (sq) => sa.giocatori.filter((g) => g.squadra === sq).reduce((t, g) => t + valore(g), 0);
       const A = Math.round(somma("A")), B = Math.round(somma("B"));
       esito.A = A; esito.B = B; esito.vince = A === B ? "-" : A > B ? "A" : "B";
-      for (const g of sa.giocatori) { if (g.squadra === esito.vince) g.punti += 1; esito.righe.push({ nick: g.nick, squadra: g.squadra, valore: Math.round(valore(g)) }); }
+      for (const g of sa.giocatori) {
+        if (g.squadra === esito.vince) g.punti += 1;
+        const contributo = valore(g);
+        // Il totale arrotonda la somma. Conserva anche il contributo originale per il dettaglio.
+        esito.righe.push({ nick: g.nick, squadra: g.squadra, valore: Math.round(contributo), contributo });
+      }
     } else {
       const ord = [...sa.giocatori].sort((a, b) => valore(b) - valore(a)), premi = [10, 8, 6, 5, 4, 3, 2, 1, 1, 1];
       ord.forEach((g, i) => { const pt = valore(g) > 0 ? premi[i] : 0; g.punti += pt; esito.righe.push({ nick: g.nick, valore: Math.round(valore(g)), punti: pt }); });

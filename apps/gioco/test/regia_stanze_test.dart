@@ -7,6 +7,55 @@ import 'package:http/http.dart' as http;
 import 'ripasso_modalita_hub_test.dart' show apriVista;
 
 void main() {
+  testWidgets('2v2 distingue contributi precisi e vecchi valori arrotondati',
+      (t) async {
+    await apriVista(
+        t,
+        'it',
+        (g) => SchermataStanze(gioco: g, prova: const {
+              'modo': '2v2',
+              'round': 0,
+              'finito': true,
+              'vince': '-',
+              'giocatori': [
+                {'nick': 'Lyra', 'io': true, 'punti': 0, 'squadra': 'A'},
+                {'nick': 'Vega', 'punti': 0, 'squadra': 'B'},
+              ],
+              'esiti': [
+                {
+                  'round': 0,
+                  'A': 259,
+                  'B': 259,
+                  'vince': '-',
+                  'righe': [
+                    {
+                      'nick': 'Lyra',
+                      'squadra': 'A',
+                      'valore': 129,
+                      'contributo': 129.4
+                    },
+                    {
+                      'nick': 'Mira',
+                      'squadra': 'A',
+                      'valore': 129,
+                      'contributo': 129.3
+                    },
+                    {'nick': 'Vega', 'squadra': 'B', 'valore': 129},
+                    {'nick': 'Altair', 'squadra': 'B', 'valore': 129},
+                  ]
+                }
+              ],
+            }),
+        (_) async => http.Response('{}', 503));
+    await t.scrollUntilVisible(find.text('129,40 pt'), 80,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.text('129,30 pt'), findsOneWidget);
+    expect(find.text('≈ 129 pt'), findsNWidgets(2));
+    expect(t.takeException(), isNull);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
+  });
+
   testWidgets(
       'Contributo e urgenza restano leggibili anche nella squadra B in Eco',
       (t) async {

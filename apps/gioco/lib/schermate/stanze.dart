@@ -15,6 +15,22 @@ import '../servizi/lingua.dart';
 
 Color _tintaSquadra(Object? squadra) => squadra == 'A' ? kCiano : const Color(0xFFFFBBAA);
 
+// Il totale di squadra è arrotondato una sola volta, dopo la somma.
+String _puntiSquadra(Map riga, Map esito) {
+  final contributo = riga['contributo'];
+  if (contributo is num) {
+    return "${Lingua.decimale(contributo, contributo % 1 == 0 ? 0 : 2)} pt";
+  }
+  // I vecchi riepiloghi contengono solo gli interi, senza i decimali originali.
+  final squadra = riga['squadra'];
+  final totale = esito[squadra];
+  final somma = (esito['righe'] as List).whereType<Map>()
+      .where((r) => r['squadra'] == squadra)
+      .fold<num>(0, (v, r) => v + (r['valore'] as num));
+  final circa = totale is num && totale != somma;
+  return "${circa ? '≈ ' : ''}${riga['valore']} pt";
+}
+
 /// La classifica rispetta l'ordine del server a parità di punti. Per
 /// confrontarla con la precedente basta togliere l'ultimo accredito.
 /// Non si stimano piazzamenti durante il primo turno o in caso di ritiro.
@@ -519,16 +535,20 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
             for (final r in (e['righe'] as List).cast<Map>())
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(children: [
-                  if (due) Text("${r['squadra'] ?? ''}  ",
-                    style: TextStyle(color: _tintaSquadra(r['squadra']))),
-                  Expanded(child: Text("@${r['nick']}", style: TextStyle(
-                    color: r['nick'] == io?['nick'] ? kOroChiaro : kTesto))),
-                  Text(r['valore'] >= 100 ? tr('trovata') : "${r['valore']}%",
-                    style: const TextStyle(color: kTesto)),
-                  const SizedBox(width: 8),
-                  Text(due ? "${r['valore']} pt" : "+${r['punti']} pt",
-                    style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+                child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8, runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (due) Text("${r['squadra'] ?? ''}  ",
+                      style: TextStyle(color: _tintaSquadra(r['squadra']))),
+                    Flexible(child: Text("@${r['nick']}", style: TextStyle(
+                      color: r['nick'] == io?['nick'] ? kOroChiaro : kTesto))),
+                  ]),
+                  Wrap(spacing: 8, children: [
+                    Text(r['valore'] >= 100 ? tr('trovata') : "${r['valore']}%",
+                      style: const TextStyle(color: kTesto)),
+                    Text(due ? _puntiSquadra(r, e) : "+${r['punti']} pt",
+                      style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+                  ]),
                 ]),
               ),
           ]),
