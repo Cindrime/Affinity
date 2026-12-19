@@ -17,21 +17,16 @@ class _Astrolabio extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..shader = const SweepGradient(colors: [
-        Color(0xFFFFE6A7), Color(0x38786FAF), Color(0xEAC2ACFF),
-        Color(0x38786FAF), Color(0xFFFFE6A7),
+        Color(0xAAD8BE8A), Color(0x22786FAF), Color(0x88BCADEF),
+        Color(0x22786FAF), Color(0xAAD8BE8A),
       ]).createShader(anello);
     // Piccole aperture lungo l'asse verticale lasciano respiro al selettore.
     const pi = math.pi;
     for (final lato in [0.0, pi]) {
       canvas.drawArc(anello, lato - 1.39, 2.78, false, metallo);
-      for (var i = -10; i <= 10; i++) {
-        final a = lato + i * pi / 24;
-        final base = centro + Offset.fromDirection(a, r);
-        canvas.drawLine(base, base + Offset.fromDirection(a, i % 3 == 0 ? 5 : 2), metallo);
-      }
     }
     final oro = Paint()..color = const Color(0xFFFFE0A2);
-    final fondo = Paint()..color = const Color(0xFF211737);
+    final fondo = Paint()..color = const Color(0xD51A152D);
     final bordo = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.15
@@ -40,9 +35,8 @@ class _Astrolabio extends CustomPainter {
       final angolo = (i + .5) * 2 * pi / totale - pi / 2;
       final punto = centro + Offset.fromDirection(angolo, r);
       final attiva = i < tappe;
-      canvas.drawCircle(punto, 3.2, attiva ? oro : fondo);
-      canvas.drawCircle(punto, 3.2, bordo);
-      if (attiva) canvas.drawCircle(punto, 1.4, Paint()..color = Colors.white);
+      canvas.drawCircle(punto, attiva ? 3.2 : 2.5, attiva ? oro : fondo);
+      canvas.drawCircle(punto, attiva ? 3.2 : 2.5, bordo);
     }
   }
 
@@ -66,17 +60,59 @@ class _TitoloOggi extends StatelessWidget {
         colors: const [Color(0x00EEC47D), Color(0xCCF8D38D)],
       )),
     ));
-    const stella = Icon(Icons.auto_awesome, size: 12, color: kOroChiaro);
     return Semantics(header: true, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
       lato(true),
-      stella,
       Flexible(flex: 2, fit: FlexFit.loose, child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14),
         child: Text(tr('Oggi'), textAlign: TextAlign.center,
-          style: serif(largo ? 26 : 20, color: kOroTitolo)),
+          style: serif(largo ? 24 : 19, color: kOroTitolo).copyWith(shadows: const [])),
       )),
-      stella,
       lato(false),
     ]));
+  }
+}
+
+/// Reagisce alla pressione senza competere con i gesti del pulsante o
+/// dell'elenco. Il contenuto resta lo stesso durante il breve movimento.
+class _PressioneHome extends StatefulWidget {
+  final Widget child;
+  const _PressioneHome({required this.child});
+
+  @override
+  State<_PressioneHome> createState() => _PressioneHomeState();
+}
+
+class _PressioneHomeState extends State<_PressioneHome> {
+  int? _dito;
+  Offset _inizio = Offset.zero;
+
+  void _rilascia(PointerEvent e) {
+    if (_dito == e.pointer) setState(() => _dito = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final premuto = _dito != null;
+    final fermo = MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context) ||
+        GraficaVfx.qualita.value == QualitaVfx.eco;
+    return Listener(
+      onPointerDown: (e) {
+        if (_dito != null || e.buttons != 1) return;
+        _inizio = e.position;
+        setState(() => _dito = e.pointer);
+      },
+      onPointerMove: (e) {
+        if ((e.position - _inizio).distanceSquared > 144) _rilascia(e);
+      },
+      onPointerCancel: _rilascia,
+      onPointerUp: _rilascia,
+      child: AnimatedScale(
+        scale: premuto && !fermo ? .972 : 1,
+        duration: fermo ? Duration.zero : Duration(milliseconds: premuto ? 80 : 155),
+        curve: Curves.easeOutCubic,
+        child: widget.child,
+      ),
+    );
   }
 }

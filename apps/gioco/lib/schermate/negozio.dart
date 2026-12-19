@@ -10,6 +10,7 @@ import '../servizi/account.dart';
 import '../servizi/dati.dart';
 import '../servizi/premi.dart';
 import '../tema.dart';
+import '../widget/scelta_affinity.dart';
 import '../widget/vfx_cosmici.dart' show ApparizioneCosmica;
 import '../widget/collezione.dart';
 import '../widget/avatar.dart';
@@ -425,14 +426,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
             SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(children: [
                 for (final (i, nome) in [tr('Vetrina'), tr('Aiuti'), tr('Aspetto'), if (_guadagni) plusDisponibile ? tr('Monete e Plus') : tr('Monete') else if (plusDisponibile && serviziSurrexi.value.plus == 'monete') tr('Plus')].indexed)
-                  Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(
-                    selected: _reparto == i,
-                    showCheckmark: false,
-                    selectedColor: kOroChiaro,
-                    side: BorderSide(color: _reparto == i ? kOro : kBordoTasto),
-                    label: Text(nome, style: TextStyle(fontFamily: 'AffinitySans', fontWeight: FontWeight.w600,
-                        color: _reparto == i ? kInchiostro : kTesto)),
-                    onSelected: (_) => setState(() => _reparto = i))),
+                  Padding(padding: const EdgeInsets.only(right: 6), child: SceltaAffinity(
+                    testo: nome,
+                    attiva: _reparto == i,
+                    onTap: () => setState(() => _reparto = i))),
               ])),
             Expanded(
               child: ListView(key: PageStorageKey(_reparto), padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [

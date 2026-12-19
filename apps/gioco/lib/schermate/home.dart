@@ -994,7 +994,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       bottomNavigationBar: largo ? null : ValueListenableBuilder(valueListenable: serviziSurrexi, builder: (context, _, __) => _Dock(
         onHome: () {
           if (!_elenco.hasClients || _percorsoInScena != null) return;
-          if (MediaQuery.disableAnimationsOf(context)) {
+          if (MediaQuery.disableAnimationsOf(context) || GraficaVfx.qualita.value == QualitaVfx.eco) {
             _elenco.jumpTo(0);
           } else {
             _elenco.animateTo(0, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
@@ -1006,7 +1006,10 @@ class _SchermataHomeState extends State<SchermataHome> {
         onAethra: aethraDisponibile || g.account.admin ? () => _apri(SchermataParlaAethra(gioco: g)) : null,
       )),
       body: largo ? _corpoPc(monete: monete, menu: menu, prima: [...prima, ...oggi], eroe: eroe(diametroMassimo: 356), dopo: dopo, festa: festa) : Cosmo(scena: 'osservatorio',
-        intensitaNebulosa: .36,
+        // Una sola animazione di sfondo: la scena stagionale o la
+        // nebulosa lenta, entrambe governate da Ritmo e dal profilo Eco.
+        sfondoAnimato: festa?.effetto.isNotEmpty != true,
+        intensitaNebulosa: .10,
         accento: festa?.accento ?? kViola,
         // tema delle feste: sfondo e luce fatti apposta (eco/temi_feste.js), poi neve o coriandoli sopra il cielo
         sfondo: festa?.immagine('scena_osservatorio'),
@@ -1018,7 +1021,7 @@ class _SchermataHomeState extends State<SchermataHome> {
             decoration: BoxDecoration(gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xDC090A21), Color(0x30090A21), Color(0x12090A21), Color(0xA3090A21)],
+              colors: [Color(0xDC090A21), Color(0x62090A21), Color(0x49090A21), Color(0xCE090A21)],
               stops: [0, .16, .55, 1],
             )),
           ))),
@@ -1048,7 +1051,7 @@ class _SchermataHomeState extends State<SchermataHome> {
             Expanded(child: LayoutBuilder(builder: (context, spazio) {
               // Riserva spazio a Storie, al selettore e ai tre medaglioni.
               // Con caratteri grandi o poco spazio si può sempre scorrere.
-              final riserva = 290.0 + (_mostraGuida ? 88 : 0) + (iniziale ? 72 : 0);
+              final riserva = 300.0 + (_mostraGuida ? 100 : 0) + (iniziale ? 72 : 0);
               final diametro = ((spazio.maxHeight - riserva) / 1.12).clamp(184.0, 308.0).toDouble();
               return ListView(
                 controller: _elenco,
@@ -1130,7 +1133,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(30), border: Border.all(color: kBordoOro, width: 1.2)),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(30),
-                  child: Cosmo(scena: 'osservatorio', intensitaNebulosa: .36, accento: festa?.accento ?? kViola,
+                  child: Cosmo(scena: 'osservatorio', sfondoAnimato: festa?.effetto.isNotEmpty != true, intensitaNebulosa: .10, accento: festa?.accento ?? kViola,
                     sfondo: festa?.immagine('scena_osservatorio'), luce: festa?.luce,
                     child: LayoutBuilder(builder: (context, palco) => SingleChildScrollView(
                       controller: _elenco,
@@ -1304,27 +1307,30 @@ class _HeroState extends State<_Hero> {
           LayoutBuilder(builder: (_, bounds) {
             final d = math.min(bounds.maxWidth * .82,
                 math.min(widget.diametroMassimo, MediaQuery.sizeOf(context).height * .38));
-            return RepaintBoundary(child: CustomPaint(
-              foregroundPainter: trasformando ? null : _Astrolabio(
-                d, widget.enigmiSoloRisolti ?? widget.vittorie, _iniziale ? widget.totaleSolo : 10),
-              child: OrbGioca(key: _centro,
-            dimensione: d,
-            opacitaTitolo: trasformando ? 1 - faseOrbita(t, .35, 1.4) + faseOrbita(t, 13.78, 14.87) : 1,
-            ombraNucleo: trasformando ? faseOrbita(t, 11.42, 12.19) * (1 - faseOrbita(t, 13.64, 14.86)) : 0,
-            chiaveTitolo: _titoloOrbe,
-            rivelazioneTitolo: trasformando && classificata ? fuocoSulTitolo(t) : null,
-            chiaveScritta: _iniziale ? null : classificata ? 'home.orbe.classificata' : 'home.orbe.classica',
-            titolo: _iniziale ? tr('Gioca in Solo').toUpperCase() : classificata ? Scritte.t('home.orbe.classificata', tr('CLASSIFICATA')) : Scritte.t('home.orbe.classica', tr('CLASSICA')),
-            sotto: _iniziale ? tr('ENIGMA {numero} DI {totale}', {'numero': widget.enigmiSoloRisolti! + 1, 'totale': widget.totaleSolo}) : classificata ? '1V1' : Scritte.t('home.orbe.classica.sotto', tr('ONLINE · 1 CONTRO 1')),
-            trama: Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : Aspetto.orbe,
-            secondaTrama: trasformando && Aspetto.orbe == kImgSfondo ? _scena('anfiteatro') : null,
-            targhetta: true,
-            allineamentoTrama: allineamentoScena(Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : null),
-            fusione: faseOrbita(t, 6.85, 13.65),
-            carica: faseOrbita(t, 1.4, 5.2) * (1 - faseOrbita(t, 10.9, 14.7)),
-            onTap: trasformando ? completa : _iniziale ? widget.onSolo : classificata ? widget.onClassificata : widget.onClassica,
-              ),
-            ));
+            return _PressioneHome(child: Stack(alignment: Alignment.center, children: [
+              RepaintBoundary(child: OrbGioca(key: _centro,
+                dimensione: d,
+                opacitaTitolo: trasformando ? 1 - faseOrbita(t, .35, 1.4) + faseOrbita(t, 13.78, 14.87) : 1,
+                ombraNucleo: trasformando ? faseOrbita(t, 11.42, 12.19) * (1 - faseOrbita(t, 13.64, 14.86)) : 0,
+                chiaveTitolo: _titoloOrbe,
+                rivelazioneTitolo: trasformando && classificata ? fuocoSulTitolo(t) : null,
+                chiaveScritta: _iniziale ? null : classificata ? 'home.orbe.classificata' : 'home.orbe.classica',
+                titolo: _iniziale ? tr('Gioca in Solo').toUpperCase() : classificata ? Scritte.t('home.orbe.classificata', tr('CLASSIFICATA')) : Scritte.t('home.orbe.classica', tr('CLASSICA')),
+                sotto: _iniziale ? tr('ENIGMA {numero} DI {totale}', {'numero': widget.enigmiSoloRisolti! + 1, 'totale': widget.totaleSolo}) : classificata ? '1V1' : Scritte.t('home.orbe.classica.sotto', tr('ONLINE · 1 CONTRO 1')),
+                trama: Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : Aspetto.orbe,
+                secondaTrama: trasformando && Aspetto.orbe == kImgSfondo ? _scena('anfiteatro') : null,
+                targhetta: true,
+                allineamentoTrama: allineamentoScena(Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : null),
+                fusione: faseOrbita(t, 6.85, 13.65),
+                carica: faseOrbita(t, 1.4, 5.2) * (1 - faseOrbita(t, 10.9, 14.7)),
+                onTap: trasformando ? completa : _iniziale ? widget.onSolo : classificata ? widget.onClassificata : widget.onClassica,
+              )),
+              // I progressi sono statici durante l'animazione dell'orbe.
+              if (!trasformando) Positioned.fill(child: IgnorePointer(
+                child: RepaintBoundary(child: CustomPaint(painter: _Astrolabio(
+                  d, widget.enigmiSoloRisolti ?? widget.vittorie, _iniziale ? widget.totaleSolo : 10))),
+              )),
+            ]));
           }),
           if (_iniziale) ...[
             ScrittaStile(Scritte.t('home.prima', tr('La tua prima costellazione')), chiave: 'home.prima', textAlign: TextAlign.center, style: serif(22, color: kOroTitolo)),
@@ -1335,7 +1341,6 @@ class _HeroState extends State<_Hero> {
           ],
           IgnorePointer(ignoring: trasformando, child: Opacity(opacity: 1 - .93 * faseOrbita(t, 0, 1.1) * (1 - faseOrbita(t, 13, 14.7)), child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(
             color: const Color(0xF6100D26), borderRadius: BorderRadius.circular(28),
-            boxShadow: const [BoxShadow(color: Color(0x80040715), blurRadius: 12, offset: Offset(0, 4))],
             border: Border.all(color: kBordoOro)),
             child: Wrap(alignment: WrapAlignment.center, children: [
               _ModalitaHomeChip(testo: _iniziale || widget.vittorie >= 10 ? tr('Classificata') : tr('Classificata · {vittorie}/10', {'vittorie': widget.vittorie}),
@@ -1349,7 +1354,7 @@ class _HeroState extends State<_Hero> {
                 selezionata: !_iniziale && !classificata, onTap: _iniziale ? widget.onBloccato
                   : () => setState(() => _preferisceClassificata = false)),
             ])))),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
@@ -1388,8 +1393,7 @@ class _HeroState extends State<_Hero> {
     });
 }
 
-/// Ruota piccola sulla Home: entra girando quando il giro gratis è pronto, con un bagliore dorato
-/// leggero e un pallino; dopo il giro sparisce (resta sempre nel menu).
+/// Piccolo movimento iniziale quando il giro gratis è pronto.
 class _PulsanteRuotaHome extends StatelessWidget {
   final VoidCallback onTap;
   const _PulsanteRuotaHome({required this.onTap});
@@ -1404,29 +1408,23 @@ class _PulsanteRuotaHome extends StatelessWidget {
           if (MediaQuery.disableAnimationsOf(context) || qualita == QualitaVfx.eco) {
             return child!;
           }
-          // Solo l’ingresso. Nessun ciclo di ridisegno dopo il primo secondo.
           return TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 900),
-            curve: Curves.easeOutBack,
-            builder: (_, v, ruota) => Opacity(opacity: v.clamp(0, 1).toDouble(),
-              child: Transform.rotate(angle: (1 - v) * -math.pi,
-                child: Transform.scale(scale: .4 + .6 * v, child: ruota))),
+            tween: Tween(begin: -.18, end: 0),
+            duration: const Duration(milliseconds: 1050),
+            curve: Curves.easeOutCubic,
+            builder: (_, angolo, ruota) => Transform.rotate(angle: angolo, child: ruota),
             child: child,
           );
         },
-        child: Stack(clipBehavior: Clip.none, children: [
-          RepaintBoundary(child: DecoratedBox(
-            decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
-              BoxShadow(color: kOro.withValues(alpha: .28), blurRadius: 12, spreadRadius: 1),
-            ]),
+        child: _PressioneHome(child: RepaintBoundary(child: Stack(clipBehavior: Clip.none, children: [
+          Material(type: MaterialType.transparency, child: Ink.image(
+            image: const AssetImage('assets/grafica/arte/ruota_astrale.webp'), fit: BoxFit.contain, width: lato, height: lato,
             child: InkWell(customBorder: const CircleBorder(), onTap: onTap,
-              child: Image.asset('assets/grafica/arte/ruota_astrale.webp', width: lato, height: lato)))),
-          Positioned(top: 1, right: 1, child: IgnorePointer(child: Container(width: 13, height: 13,
+              highlightColor: const Color(0x25FFE7A8), splashFactory: NoSplash.splashFactory))),
+          Positioned(top: 1, right: 1, child: IgnorePointer(child: Container(width: 11, height: 11,
             decoration: BoxDecoration(color: kOroChiaro, shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF2A1F52), width: 2),
-              boxShadow: const [BoxShadow(color: Color(0x99FFE7A8), blurRadius: 6)])))),
-        ]),
+              border: Border.all(color: const Color(0xFF2A1F52), width: 2))))),
+        ]))),
       ));
   }
 }
@@ -1450,21 +1448,16 @@ class _OrbeAccessoHome extends StatelessWidget {
       Icons.emoji_events_rounded => ('anfiteatro', Emblema.arena, 'competizioni'),
       _ => ('atlante', Emblema.atlante, 'solo'),
     };
-    return Semantics(button: true, child: InkWell(onTap: tempo == null ? onTap : null,
+    return Semantics(button: true, child: _PressioneHome(child: Material(
+      type: MaterialType.transparency, child: InkWell(onTap: tempo == null ? onTap : null,
       borderRadius: BorderRadius.circular(20),
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: colore.withValues(alpha: .12),
       hoverColor: colore.withValues(alpha: .10),
       focusColor: colore.withValues(alpha: .18),
       child: Column(children: [
         SizedBox(key: sede, height: 76, width: double.infinity,
           child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-            if (tempo == null) Positioned(
-              width: 84, height: 84,
-              child: DecoratedBox(decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: colore.withValues(alpha: .62)),
-                color: const Color(0xB3090A21),
-              )),
-            ),
             Positioned.fill(child: OrbeInFormazione(tempo: tempo, gruppo: gruppo, evoluta: evoluta,
               scena: scena, segno: segno, colore: colore, medaglione: TemaFesta.medaglione(posto))),
             if (bloccata && tempo == null) const Align(
@@ -1479,28 +1472,13 @@ class _OrbeAccessoHome extends StatelessWidget {
         MediaQuery.withClampedTextScaling(maxScaleFactor: 1.15, child: Column(children: [
           // un filo di spazio tra le tre scritte: «Wettbewerbe» e «Solo-Modus» non si toccano
           Padding(padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(titolo, chiave: chiave, style: serif(LayoutPc.di(context) ? 20 : 17, spacing: 0)))),
+            child: FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(titolo, chiave: chiave, style: serif(LayoutPc.di(context) ? 20 : 17, spacing: 0).copyWith(shadows: const [])))),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
             child: ParoleIntere(bloccata ? Scritte.t('home.bloccata', tr('Dopo il Solo')) : sotto, righe: 2,
               stile: TextStyle(fontSize: LayoutPc.di(context) ? 14 : 12.5, height: 1.25, color: bloccata ? kOroChiaro : const Color(0xFFE0E0FC)))),
         ])),
-      ])));
+      ])))));
   }
-}
-
-class _PolvereCosmicaHome extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    for (var i = 0; i < 68; i++) {
-      final x = ((i * 97 + 31) % 997) / 997 * size.width;
-      final y = ((i * 193 + 17) % 991) / 991 * size.height;
-      final radius = i % 11 == 0 ? 1.5 : .65;
-      final color = i % 5 == 0 ? const Color(0xFFFFD894) : const Color(0xFFB9DFFF);
-      canvas.drawCircle(Offset(x, y), radius, Paint()..color = color.withValues(alpha: i % 3 == 0 ? .8 : .38));
-    }
-  }
-  @override
-  bool shouldRepaint(_PolvereCosmicaHome old) => false;
 }
 
 class _ModalitaHomeChip extends StatelessWidget {
@@ -1522,7 +1500,9 @@ class _ModalitaHomeChip extends StatelessWidget {
                 colors: [Color(0xFFFFEDB9), Color(0xFFF8CF83), Color(0xFFE1A669)]) : null,
             ),
             child: InkWell(
-            borderRadius: BorderRadius.circular(20), onTap: onTap,
+            borderRadius: BorderRadius.circular(23), onTap: onTap,
+            splashFactory: NoSplash.splashFactory,
+            highlightColor: selezionata ? const Color(0x30201832) : const Color(0x2BF7D6A9),
             // almeno 44 punti di altezza, la misura minima di un tasto consigliata da Apple
             child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icona, size: 15, color: selezionata ? const Color(0xFF28183C) : kCiano),

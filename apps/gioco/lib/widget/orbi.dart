@@ -225,6 +225,31 @@ class _OrbGiocaState extends State<OrbGioca> {
   }
 }
 
+/// Il numero è sempre il record. Le scie reagiscono alla temperatura del
+/// record, l'impulso breve anche a una parola che non lo migliora.
+enum _Energia {
+  ghiaccio(0xFF76CBFF, 6, 1, .18),
+  viola(0xFFBC9AFF, 9, 2, .28),
+  ambra(0xFFFFC45E, 12, 3, .46),
+  fiamma(0xFFFF873D, 18, 4, .64),
+  brace(0xFFFF554B, 24, 5, .82),
+  soluzione(0xFF66E9AE, 12, 6, 1);
+
+  final int tinta, battiti, scie;
+  final double intensita;
+  const _Energia(this.tinta, this.battiti, this.scie, this.intensita);
+  Color get colore => Color(tinta);
+
+  static _Energia di(double p) => switch (p) {
+    >= 100 => soluzione,
+    >= 90 => brace,
+    >= 75 => fiamma,
+    >= 50 => ambra,
+    >= 20 => viola,
+    _ => ghiaccio,
+  };
+}
+
 /// L'orbe dell'affinità della partita (meter del web), con anello colorato.
 class OrbAffinita extends StatelessWidget {
   final double percentuale;
@@ -233,16 +258,19 @@ class OrbAffinita extends StatelessWidget {
   final EventoVfx? evento;
   final int sequenza;
   final bool nucleoAnimato;
+  final int? ultimoTentativo;
+  final double? affinitaTentativo;
   const OrbAffinita({super.key, required this.percentuale, this.parola, this.dimensione = 150,
+    this.ultimoTentativo, this.affinitaTentativo,
     this.evento, this.sequenza = 0, this.nucleoAnimato = true});
 
   @override
   Widget build(BuildContext context) {
     final d = dimensione;
     final vinto = percentuale >= 100;
-    // anello e nucleo col colore della temperatura (freddo azzurro → bollente rosso), verde alla soluzione
-    final (temperatura, coloreCaldo) = temperaturaAffinita(percentuale);
-    final colore = vinto ? coloreAffinita(100) : parola == null ? coloreAffinita(0) : coloreCaldo;
+    final temperatura = temperaturaAffinita(percentuale).$1;
+    final energia = _Energia.di(percentuale);
+    final colore = parola == null ? coloreAffinita(0) : energia.colore;
     final movimento = !MediaQuery.disableAnimationsOf(context) && !MediaQuery.accessibleNavigationOf(context);
     return Semantics(
       container: true,
@@ -260,6 +288,10 @@ class OrbAffinita extends StatelessWidget {
         child: Stack(alignment: Alignment.center, children: [
           IgnorePointer(child: CustomPaint(size: Size(d * 1.4, d * 1.4),
             painter: _Orbita(inclinazione: -17, schiacciamento: .42))),
+          if (parola != null)
+            Positioned.fill(child: IgnorePointer(child: _CoronaEnergia(
+              energia: energia, movimento: movimento, diametro: d,
+            ))),
           Container(
             width: d,
             height: d,
@@ -268,7 +300,10 @@ class OrbAffinita extends StatelessWidget {
               border: Border.all(color: const Color(0xFFF4DBA4)),
               boxShadow: vinto
                 ? const [BoxShadow(color: Color(0x8CF4D78C), blurRadius: 28), BoxShadow(color: Color(0x55F5D992), spreadRadius: 5, blurRadius: 8)]
-                : const [BoxShadow(color: Color(0x44000000), blurRadius: 18)],
+                : parola == null
+                  ? const [BoxShadow(color: Color(0x44000000), blurRadius: 18)]
+                  : [BoxShadow(color: colore.withValues(alpha: .13 + .25 * energia.intensita),
+                      blurRadius: 9 + 9 * energia.intensita)],
             ),
             child: Stack(alignment: Alignment.center, fit: StackFit.expand, children: [
               Padding(
@@ -327,10 +362,96 @@ class OrbAffinita extends StatelessWidget {
           if (movimento && evento != null)
             Positioned.fill(child: ImpulsoCosmico(key: ValueKey(sequenza), evento: evento!,
               temperatura: colore, percentuale: percentuale)),
+          if (movimento && !vinto && ultimoTentativo != null && affinitaTentativo != null &&
+              (ultimoTentativo == 1 || affinitaTentativo! < percentuale))
+            Positioned.fill(child: ImpulsoCosmico(
+              key: ValueKey(('parola', ultimoTentativo)),
+              evento: EventoVfx.vicino,
+              temperatura: _Energia.di(affinitaTentativo!).colore,
+              percentuale: affinitaTentativo!,
+            )),
         ]),
       ),
     ));
   }
+}
+
+/// Solo il bordo si ridisegna. L'orologio comune si ferma a riposo e
+/// quando l'app è in secondo piano. Non si aggiungono ticker allo schermo.
+class _CoronaEnergia extends StatefulWidget {
+  final _Energia energia;
+  final bool movimento;
+  final double diametro;
+  const _CoronaEnergia({required this.energia, required this.movimento, required this.diametro});
+
+  @override
+  State<_CoronaEnergia> createState() => _CoronaEnergiaState();
+}
+
+class _CoronaEnergiaState extends State<_CoronaEnergia> {
+  final _tempo = CicloRitmo(36, fpsMassimi: 12);
+
+  @override
+  void dispose() {
+    _tempo.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RitmoVisibile(
+    child: ValueListenableBuilder<QualitaVfx>(
+      valueListenable: GraficaVfx.qualita,
+      builder: (context, qualita, _) {
+        final anima = widget.movimento && qualita != QualitaVfx.eco && TickerMode.of(context);
+        return RepaintBoundary(child: CustomPaint(
+          painter: _ScieEnergia(widget.energia, widget.diametro, anima ? _tempo : null),
+        ));
+      },
+    ),
+  );
+}
+
+class _ScieEnergia extends CustomPainter {
+  final _Energia energia;
+  final double diametro;
+  final Animation<double>? tempo;
+  _ScieEnergia(this.energia, this.diametro, this.tempo) : super(repaint: tempo);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty || diametro <= 0) return;
+    final centro = size.center(Offset.zero);
+    final fase = (tempo?.value ?? 0) * 2 * math.pi;
+    final impulso = .5 + .5 * math.sin(fase * energia.battiti);
+    final forza = energia.intensita;
+    // Ellisse appena allungata ai lati per non invadere il testo sotto.
+    final rx = diametro * (.535 + forza * (.026 + .024 * impulso));
+    final ry = diametro * .508;
+    final bordo = Rect.fromCenter(center: centro, width: rx * 2, height: ry * 2);
+    final pennello = Paint()..strokeCap = StrokeCap.round;
+    final colore = energia.colore;
+    final lunghezza = .23 + forza * .46;
+    final giro = fase * (2 + energia.index);
+    for (var i = 0; i < energia.scie; i++) {
+      final a = giro + i * 2 * math.pi / energia.scie;
+      final punta = centro + Offset(rx * math.cos(a), ry * math.sin(a));
+      pennello
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1 + forza * impulso
+        ..color = colore.withValues(alpha: .32 + .46 * impulso);
+      canvas.drawArc(bordo, a - lunghezza, lunghezza, false, pennello);
+      pennello
+        ..style = PaintingStyle.fill
+        ..color = colore.withValues(alpha: .18 + .19 * impulso);
+      canvas.drawCircle(punta, 3 + 2.5 * forza, pennello);
+      pennello.color = energia == _Energia.soluzione ? kOroChiaro : Colors.white;
+      canvas.drawCircle(punta, 1.1 + .85 * forza, pennello);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScieEnergia old) =>
+      old.tempo != tempo || old.energia != energia || old.diametro != diametro;
 }
 
 /// Anello di avanzamento attorno all'orbe (il conic-gradient del web).

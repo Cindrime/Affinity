@@ -10,6 +10,7 @@ import '../widget/icona_ricompensa.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
+import '../widget/scelta_affinity.dart';
 import '../widget/avatar.dart';
 import '../widget/collezione.dart';
 import '../widget/cosmetici.dart';
@@ -362,15 +363,11 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                     ])
                       Padding(
                         padding: const EdgeInsets.only(right: 6),
-                        child: ChoiceChip(
-                          label: Text(titolo, style: const TextStyle(fontFamily: 'AffinitySans')),
-                          avatar: Icon(icona, size: 17, color: _scheda == i ? const Color(0xFF21132A) : kCiano),
-                          selected: _scheda == i,
-                          showCheckmark: false,
-                          selectedColor: kOro,
-                          backgroundColor: const Color(0xFF211B48),
-                          labelStyle: TextStyle(color: _scheda == i ? const Color(0xFF21132A) : kTesto, fontWeight: FontWeight.w700),
-                          onSelected: (_) => setState(() => _scheda = i),
+                        child: SceltaAffinity(
+                          testo: titolo,
+                          icona: icona,
+                          attiva: _scheda == i,
+                          onTap: () => setState(() => _scheda = i),
                         ),
                       ),
                   ]),
@@ -392,18 +389,18 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 ),
                 const SizedBox(height: 8),
                 ListTile(
-                  tileColor: const Color(0xFF1B1738),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFF3F3578))),
-                  leading: const Icon(Icons.tune, color: kOro),
+                  tileColor: const Color(0xFF131C35),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: kBordoTasto)),
+                  leading: const IconaAffinity(Icons.tune_rounded, lato: 30),
                   title: Text(tr('Impostazioni e account'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                   trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataImpostazioni(gioco: g))),
                 ),
                 const SizedBox(height: 8),
                 ListTile(
-                  tileColor: const Color(0xFF1B1738),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFF3F3578))),
-                  leading: const Icon(Icons.history, color: kOro),
+                  tileColor: const Color(0xFF131C35),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: kBordoTasto)),
+                  leading: const IconaAffinity(Icons.history_rounded, lato: 30),
                   title: Text(tr('Storico partite'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                   subtitle: Text(pr.storico.isEmpty ? tr('Ancora nessuna partita') : trN(pr.storico.length, '{n} partita registrata', '{n} partite registrate'), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                   trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
@@ -413,7 +410,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 if (_scheda == 1) ...[
                 _sezione(tr('Statistiche')),
                 GridView.count(
-                  crossAxisCount: LarghezzaPc.colonne(context, 2, pc: 3),
+                  crossAxisCount: LarghezzaPc.colonne(context, MediaQuery.sizeOf(context).width < 360 || MediaQuery.textScalerOf(context).scale(12) > 16 ? 1 : 2, pc: 3),
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 8,
@@ -429,14 +426,13 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                           gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
                             colors: [Color(0xC9342A64), Color(0xF01B1738), Color(0xF20F102A)]),
                           border: Border.all(color: const Color(0x88D8B978), width: .9),
-                          boxShadow: const [BoxShadow(color: Color(0x333C9CC8), blurRadius: 12, offset: Offset(0, 4))],
                         ),
                         child: Row(children: [
-                          Icon(s[2] as IconData, color: kCiano, size: 22, shadows: const [Shadow(color: Color(0xAA70E8FF), blurRadius: 10)]),
+                          IconaAffinity(s[2] as IconData, colore: kCiano),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(s[1] as String, style: serif(18, color: kOroTitolo, spacing: 0)),
+                              FittedBox(fit: BoxFit.scaleDown, child: Text(s[1] as String, style: serif(18, color: kOroTitolo, spacing: 0))),
                               ParoleIntere(s[0] as String, righe: 2, allineamento: TextAlign.start, stile: const TextStyle(color: kSmorto, fontSize: 12)),
                             ]),
                           ),

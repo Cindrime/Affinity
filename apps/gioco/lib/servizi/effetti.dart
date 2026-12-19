@@ -20,9 +20,12 @@ class Effetti {
   /// Nelle prove automatiche non c'è audio.
   static final bool _prova = !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
 
-  static final _voci = List<AudioPlayer?>.filled(2, null);
-  static int _voce = 0;
-  static final _varianti = <String, int>{};
+  // Tre tasti brevi, una voce per le risposte e due code indipendenti
+  // per esito e premio. La digitazione non tronca una vittoria.
+  static final _voci = List.generate(6, (_) => _Voce());
+  static int _timbro = 0;
+  static final _tempoTasti = Stopwatch();
+  static Timer? _eco, _finale;
   static final _casuale = math.Random();
   static AudioPlayer? _calma, _calda;
   static Future<void> _operazioneMusica = Future.value();
@@ -46,7 +49,15 @@ class Effetti {
   }
 
   static Future<void> imposta({bool? suoni, bool? vibrazioni, bool? musica}) async {
-    if (suoni != null) Effetti.suoni = suoni;
+    if (suoni != null) {
+      Effetti.suoni = suoni;
+      if (!suoni) {
+        _fermaEffetti();
+      } else {
+        unawaited(preparaTasti());
+      }
+    }
+    if (vibrazioni == false) _annullaEco();
     if (vibrazioni != null) Effetti.vibrazioni = vibrazioni;
     if (musica != null) {
       Effetti.musica = musica;
@@ -59,7 +70,7 @@ class Effetti {
 
   /// forza: 0 selezione, 1 leggera, 2 media, 3 forte.
   static void vibra([int forza = 2]) {
-    if (!vibrazioni) return;
+    if (!vibrazioni || !_inVista) return;
     switch (forza) {
       case 0:
         HapticFeedback.selectionClick();
@@ -80,24 +91,40 @@ class Effetti {
   /// vicino. La soluzione usa [vibraSoluzione].
   static int forzaTentativo(double percentuale) => percentuale >= sogliaCaldo ? 2 : 1;
 
-  /// Suono e vibrazione di un tentativo valido, con la stessa soglia.
-  static void tentativo(double percentuale) {
-    if (percentuale >= sogliaCaldo) {
-      // vicino: doppio colpetto medio, ben diverso dal tocco leggero del «lontano»
-      vibra(2);
-      Timer(const Duration(milliseconds: 120), () => vibra(2));
-    } else {
-      vibra(1);
-    }
-    suono(percentuale >= sogliaCaldo ? 'vicino' : 'freddo');
+  static void _annullaEco() {
+    _eco?.cancel();
+    _finale?.cancel();
   }
 
-  /// Parola trovata: tre colpi forti, così non si confonde con il doppio colpetto «vicino».
+  /// Sei gradi nella stessa tonalità delle due basi musicali. Più la
+  /// soluzione è vicina, più il secondo impulso si avvicina al primo.
+  static void tentativo(double percentuale) {
+    _annullaEco();
+    final forza = forzaTentativo(percentuale);
+    vibra(forza);
+    if (vibrazioni && forza == 2) {
+      final intervallo = percentuale >= 95 ? 83 : percentuale >= 80 ? 108 : 142;
+      _eco = Timer(Duration(milliseconds: intervallo), () => vibra(2));
+    }
+    final grado = switch (percentuale) {
+      >= 95 => 5,
+      >= 80 => 4,
+      >= sogliaCaldo => 3,
+      >= 40 => 2,
+      >= 20 => 1,
+      _ => 0,
+    };
+    const note = ['freddo', 'freddo_2', 'freddo_3', 'vicino', 'vicino_2', 'vicino_3'];
+    unawaited(_riproduci(3, note[grado], .46 + .045 * grado));
+  }
+
+  /// I tre accenti cadono sul basso, sulla quinta e sulla risoluzione.
   static void vibraSoluzione() {
-    if (!vibrazioni) return;
+    _annullaEco();
+    if (!vibrazioni || !_inVista) return;
     vibra(3);
-    Timer(const Duration(milliseconds: 140), () => vibra(3));
-    Timer(const Duration(milliseconds: 280), () => vibra(3));
+    _eco = Timer(const Duration(milliseconds: 225), () => vibra(3));
+    _finale = Timer(const Duration(milliseconds: 360), () => vibra(3));
   }
 
   /// Fa sentire in fila i tre livelli (leggera, media, soluzione) quando si
@@ -109,35 +136,70 @@ class Effetti {
     Timer(const Duration(milliseconds: 1100), vibraSoluzione);
   }
 
-  /// Nomi: tocco, freddo, vicino, trovata, moneta, persa.
-  static Future<void> suono(String nome) async {
-    if (!suoni || _prova) return;
-    try {
-      var file = nome;
-      if (const {'freddo', 'vicino', 'tocco'}.contains(nome)) {
-        final precedente = _varianti[nome];
-        final indice = precedente == null ? 0 : (precedente + 1 + _casuale.nextInt(2)) % 3;
-        _varianti[nome] = indice;
-        if (indice != 0) file = '${nome}_${indice + 1}';
-      }
-      final i = _voce++ % _voci.length;
-      final player = _voci[i] ??= AudioPlayer();
-      await player.stop();
-      if (suoni) await player.play(AssetSource('suoni/$file.mp3'), volume: .7);
-    } catch (_) { /* Un effetto audio mancante non interrompe la partita. */ }
+  static const _tasti = ['tocco', 'tocco_2', 'tocco_3'];
+  static const _livelliTasti = [.28, .28, .43];
+  static bool _preparati = false;
+
+  /// I tre timbri si preparano in parallelo senza aspettare la prima lettera.
+  static Future<void> preparaTasti() async {
+    if (_preparati || !suoni || _prova || !_inVista) return;
+    _preparati = true;
+    _osservaVisibilita();
+    await _contestoAudio();
+    if (!suoni || !_inVista) return;
+    for (var i = 0; i < _tasti.length; i++) {
+      unawaited(_voci[i].suona(_tasti[i], _livelliTasti[i], breve: true, prepara: true));
+    }
+  }
+
+  /// Non sommare i clic in caso di ripetizione automatica o multi-touch.
+  static void tasto({bool invio = false}) {
+    if (!invio && _tempoTasti.isRunning && _tempoTasti.elapsedMilliseconds < 44) return;
+    _tempoTasti..reset()..start();
+    vibra(invio ? 1 : 0);
+    final i = invio ? 2 : (_timbro++ % 2);
+    unawaited(_riproduci(i, _tasti[i], _livelliTasti[i]));
+  }
+
+  static Future<void> suono(String nome) => switch (nome) {
+    'tocco' => _riproduci(2, 'tocco_3', .48),
+    'moneta' => _riproduci(4, nome, .55),
+    'trovata' => _riproduci(5, nome, .73),
+    'persa' => _riproduci(5, nome, .49),
+    'vicino' => _riproduci(3, nome, .61),
+    _ => _riproduci(3, nome, .47),
+  };
+
+  static void _fermaEffetti() {
+    for (final voce in _voci) {
+      voce.ferma();
+    }
+  }
+
+  static void _osservaVisibilita() {
+    _ciclo ??= AppLifecycleListener(
+      onHide: () => _visibilita(false),
+      onShow: () => _visibilita(true),
+    );
+  }
+
+  static Future<void> _riproduci(int canale, String file, double livello) async {
+    if (!suoni || _prova || !_inVista) return;
+    _osservaVisibilita();
+    await _contestoAudio();
+    if (!suoni || !_inVista) return;
+    await _voci[canale].suona(file, livello, breve: canale < 3);
   }
 
   /// Accende la musica: i brani del server se ce ne sono già sul telefono (eco/musica.js, [MusicaRemota]),
   /// altrimenti i due strati dentro l'app. Su iPhone rispetta il tasto silenzioso.
   static Future<void> avviaMusica() {
+    unawaited(preparaTasti());
     if (!musica || _prova) return Future.value();
     _ascoltaManifesto();
     return _operazioneMusica = _operazioneMusica.then((_) async {
       if (!musica || _musicaAccesa) return;
-      _ciclo ??= AppLifecycleListener(
-        onHide: () => _visibilita(false),
-        onShow: () => _visibilita(true),
-      );
+      _osservaVisibilita();
       await _contestoAudio();
       if (!_remotoFallito && await MusicaRemota.haPronti()) {
         if (await _avviaRemota()) return;
@@ -325,6 +387,10 @@ class Effetti {
 
   static void _visibilita(bool visibile) {
     _inVista = visibile;
+    if (!visibile) {
+      _annullaEco();
+      _fermaEffetti();
+    }
     _applicaPausa();
   }
 
@@ -444,5 +510,50 @@ class Effetti {
         if (passo < 12) await Future<void>.delayed(const Duration(milliseconds: 60));
       }
     } catch (_) { /* La musica è facoltativa e il gioco prosegue in silenzio. */ }
+  }
+}
+
+
+/// Un lettore per voce, conservato a fine riproduzione. Solo l'ultimo
+/// comando può partire: un download lento non crea una coda di clic.
+class _Voce {
+  AudioPlayer? _player;
+  String? _file;
+  double? _volume;
+  int _richiesta = 0;
+  Future<void> _coda = Future.value();
+
+  Future<void> suona(String file, double volume, {required bool breve, bool prepara = false}) {
+    final id = ++_richiesta;
+    final attesa = Stopwatch()..start();
+    return _coda = _coda.then((_) async {
+      if (id != _richiesta) return;
+      try {
+        final p = _player ??= AudioPlayer();
+        if (_file == null) await p.setReleaseMode(ReleaseMode.stop);
+        if (p.state == PlayerState.playing) await p.stop();
+        if (_file != file) {
+          _file = null;
+          await p.setSource(AssetSource('suoni/$file.mp3'));
+          _file = file;
+        }
+        if (_volume != volume) {
+          await p.setVolume(volume);
+          _volume = volume;
+        }
+        if (prepara || id != _richiesta || (breve && attesa.elapsedMilliseconds > 120)) return;
+        await p.resume();
+      } catch (_) {
+        _file = null;
+        _volume = null;
+      }
+    });
+  }
+
+  void ferma() {
+    ++_richiesta;
+    _coda = _coda.then((_) async {
+      try { await _player?.stop(); } catch (_) { /* Lettore già chiuso. */ }
+    });
   }
 }

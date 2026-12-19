@@ -137,6 +137,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   }
   double? _saltoRecord;
   int? _recordInScena;
+  int? _ultimoInScena;
   String? _motivoRecord;
   Timer? _timerRecord;
   EventoVfx? _eventoVfx;
@@ -506,6 +507,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         _motivoRecord = _p.risolta ? null : _saltoRecord != null
             ? a.legame ?? a.motivo ?? tr('Nuovo record')
             : recordPrima == null ? a.legame : null;
+        _ultimoInScena = tentativo.ordine;
         _recordInScena = _saltoRecord != null || _p.risolta ? tentativo.ordine : null;
         if (_p.risolta) {
           _impulso(_p.tentativi.length == 1 && _p.indiziUsati == 1 ? EventoVfx.perfetto : EventoVfx.soluzione);
@@ -1079,11 +1081,13 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                       RiquadroAffinita(
                         diametro: diametroOrbe,
                         tentativi: _p.tentativi,
-                        impulso: _recordInScena,
+                        impulso: _ultimoInScena,
+                        salto: _saltoRecord,
                         ancoraRecord: _stellaRecord,
                         risolta: _p.risolta,
                         orbe: Stack(alignment:Alignment.center,children:[
                           OrbAffinita(percentuale: migliore?.percentuale ?? 0, parola: migliore?.parola,
+                            ultimoTentativo: ultimo?.ordine, affinitaTentativo: ultimo?.percentuale,
                             dimensione: diametroOrbe, evento: _eventoVfx, sequenza: _sequenzaVfx,
                             nucleoAnimato: false),
                           if (_saltoRecord case final delta?)
@@ -1274,7 +1278,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
             if (_saltoRecord != null && !_p.finita)
               Positioned.fill(child: SciaRecord(
                 key: ValueKey(_recordInScena), campo: _campoPartita,
-                parola: _parolaRecord, stella: _stellaRecord,
+                parola: _parolaRecord, stella: _stellaRecord, salto: _saltoRecord!,
               )),
             if (_p.tentativi.isEmpty && !MediaQuery.disableAnimationsOf(context))
               IngressoCosmetico(ingresso: sceltaCosmetica(pr, 'ingressi')),
@@ -1593,7 +1597,8 @@ class _Variazione extends StatelessWidget {
         ),
       ),
     );
-    if (MediaQuery.disableAnimationsOf(context) || GraficaVfx.qualita.value == QualitaVfx.eco) return etichetta;
+    if (MediaQuery.disableAnimationsOf(context) || MediaQuery.accessibleNavigationOf(context) ||
+        GraficaVfx.qualita.value == QualitaVfx.eco) return etichetta;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 1.0, end: 0.0),
       duration: const Duration(seconds: 3),

@@ -12,10 +12,11 @@ class RiquadroAffinita extends StatelessWidget {
   final List<Tentativo> tentativi;
   final Widget orbe;
   final int? impulso;
+  final double? salto;
   final bool risolta;
   final Key? ancoraRecord;
 
-  const RiquadroAffinita({super.key, required this.diametro, required this.tentativi, required this.orbe, this.impulso, this.ancoraRecord, this.risolta = false});
+  const RiquadroAffinita({super.key, required this.diametro, required this.tentativi, required this.orbe, this.impulso, this.salto, this.ancoraRecord, this.risolta = false});
 
   @override
   Widget build(BuildContext context) {
@@ -94,10 +95,13 @@ class RiquadroAffinita extends StatelessWidget {
                       ),
                     ),
                   ),
-                if (impulso != null && risolta)
+                if (indiceRecord >= 0)
                   Positioned.fill(child: _ImpulsoCostellazione(
                     key: ValueKey(impulso),
-                    punti: punti,
+                    punti: risolta ? punti : [punti[indiceRecord]],
+                    tinta: salto != null || risolta ? kOroChiaro : coloreAffinita(recenti[indiceRecord].percentuale),
+                    salto: salto,
+                    raggio: diametro * .48,
                     centro: centro,
                     risolta: risolta,
                   )),
@@ -139,17 +143,24 @@ class _ImpulsoCostellazione extends StatelessWidget {
   final List<Offset> punti;
   final Offset centro;
   final bool risolta;
-  const _ImpulsoCostellazione({super.key, required this.punti, required this.centro, required this.risolta});
+  final Color tinta;
+  final double raggio;
+  final double? salto;
+  const _ImpulsoCostellazione({super.key, required this.punti, required this.centro,
+    required this.risolta, required this.tinta, required this.raggio, this.salto});
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: GraficaVfx.qualita,
     builder: (context, qualita, _) {
-      if (qualita == QualitaVfx.eco || MediaQuery.disableAnimationsOf(context)) return const SizedBox.shrink();
+      if (qualita == QualitaVfx.eco || MediaQuery.disableAnimationsOf(context) ||
+          MediaQuery.accessibleNavigationOf(context)) return const SizedBox.shrink();
+      final durata = risolta ? 760 : salto != null ? 720 : 480;
       return IgnorePointer(child: RepaintBoundary(child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: Duration(milliseconds: risolta ? 760 : 530),
-        builder: (_, fase, __) => CustomPaint(painter: _ScintilleCostellazione(punti, centro, fase, risolta)),
+        duration: Duration(milliseconds: durata),
+        builder: (_, fase, __) => fase >= 1 ? const SizedBox.shrink() : CustomPaint(
+          painter: _ScintilleCostellazione(punti, centro, fase * durata, risolta, tinta, raggio, salto)),
       )));
     },
   );
@@ -158,28 +169,47 @@ class _ImpulsoCostellazione extends StatelessWidget {
 class _ScintilleCostellazione extends CustomPainter {
   final List<Offset> punti;
   final Offset centro;
-  final double fase;
+  final double tempo, raggio;
   final bool risolta;
-  const _ScintilleCostellazione(this.punti, this.centro, this.fase, this.risolta);
+  final Color tinta;
+  final double? salto;
+  const _ScintilleCostellazione(this.punti, this.centro, this.tempo, this.risolta, this.tinta, this.raggio, this.salto);
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (fase >= 1) return;
-    final tratta = Curves.easeOutCubic.transform((fase / .7).clamp(0, 1));
-    final colore = risolta ? kOroChiaro : kCiano;
-    final luce = (1 - fase) * .9;
-    final pennello = Paint()..strokeWidth = (risolta ? 2 : 1.4)..strokeCap = StrokeCap.round;
+    // Con un record la prima scia raggiunge la stella in 240 ms.
+    final inizio = salto != null && !risolta ? 240 : 0;
+    if (tempo <= inizio) return;
+    final fase = (tempo - inizio) / 480;
+    final forza = risolta ? 1.0 : salto == null ? .14 : .35 + .65 * (salto! / 35).clamp(0.0, 1.0);
+    final tratta = Curves.easeInOut.transform((fase * 2).clamp(0.0, 1.0));
+    final luce = 1 - (fase * 2 - 1).clamp(0.0, 1.0);
+    final penna = Paint()..strokeWidth = 1.2 + forza..strokeCap = StrokeCap.round;
     for (final punto in punti) {
-      final scintilla = Offset.lerp(centro, punto, tratta)!;
-      final coda = Offset.lerp(centro, punto, (tratta - .25).clamp(0, 1))!;
-      canvas.drawLine(coda, scintilla, pennello..color = colore.withValues(alpha: luce * .55));
-      canvas.drawCircle(scintilla, risolta ? 3.2 : 2.5, pennello..color = colore.withValues(alpha: luce));
+      final vettore = punto - centro;
+      if (vettore.distance <= raggio) continue;
+      final bordo = centro + vettore * (raggio / vettore.distance);
+      final testa = Offset.lerp(punto, bordo, tratta)!;
+      final coda = Offset.lerp(punto, bordo, (tratta - .28 * luce).clamp(0.0, 1.0))!;
+      canvas.drawLine(coda, testa, penna..color = tinta.withValues(alpha: luce * .78));
+      canvas.drawCircle(testa, 4 + 3 * forza, penna..color = tinta.withValues(alpha: luce * .2));
+      canvas.drawCircle(testa, 1.5 + 1.5 * forza, penna..color = kTesto.withValues(alpha: luce));
+      if (risolta && fase > .5) {
+        final uscita = ((tempo - 240) / 520).clamp(0.0, 1.0);
+        final stella = Offset.lerp(bordo, punto, Curves.easeOutCubic.transform(uscita))!;
+        canvas.drawCircle(stella, 3.2, penna..color = tinta.withValues(alpha: 1 - uscita));
+      }
+    }
+    if (fase > .5 && luce > 0) {
+      canvas.drawCircle(centro, raggio + (1 - luce) * (4 + 10 * forza), penna
+        ..style = PaintingStyle.stroke..color = tinta.withValues(alpha: luce * (.32 + .5 * forza)));
     }
   }
 
   @override
   bool shouldRepaint(covariant _ScintilleCostellazione prima) =>
-      fase != prima.fase || centro != prima.centro || risolta != prima.risolta || !listEquals(punti, prima.punti);
+      tempo != prima.tempo || centro != prima.centro || risolta != prima.risolta ||
+      tinta != prima.tinta || raggio != prima.raggio || salto != prima.salto || !listEquals(punti, prima.punti);
 }
 
 class _StelleTentativi extends CustomPainter {

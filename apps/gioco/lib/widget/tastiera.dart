@@ -217,12 +217,17 @@ class _TastieraFisicaState extends State<_TastieraFisica> {
     final hw = HardwareKeyboard.instance;
     if (hw.isControlPressed || hw.isMetaPressed || hw.isAltPressed) return no;
     if (evento.logicalKey == LogicalKeyboardKey.backspace) {
+      Effetti.tasto();
       widget.onCancella();
     } else if (evento.logicalKey == LogicalKeyboardKey.enter || evento.logicalKey == LogicalKeyboardKey.numpadEnter) {
-      if (evento is KeyDownEvent) widget.onInvio();
+      if (evento is KeyDownEvent) {
+        Effetti.tasto(invio: true);
+        widget.onInvio();
+      }
     } else {
       final lettera = evento.character?.toLowerCase();
       if (lettera == null || !widget.accettata(lettera)) return no;
+      Effetti.tasto();
       widget.onLettera(lettera);
     }
     return KeyEventResult.handled;
@@ -261,7 +266,7 @@ class _TastoState extends State<_Tasto> {
 
   void _premi() {
     if (!mounted || !widget.attiva) return;
-    Effetti.vibra(widget.invio ? 1 : 0);
+    Effetti.tasto(invio: widget.invio);
     widget.onPremi();
   }
 

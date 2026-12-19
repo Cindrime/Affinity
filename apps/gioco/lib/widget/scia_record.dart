@@ -8,11 +8,14 @@ import '../tema.dart';
 class SciaRecord extends StatelessWidget {
   final GlobalKey campo, parola, stella;
 
+  final double salto;
+
   const SciaRecord({
     super.key,
     required this.campo,
     required this.parola,
     required this.stella,
+    this.salto = 0,
   });
 
   @override
@@ -27,11 +30,11 @@ class SciaRecord extends StatelessWidget {
         }
         return TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
-          duration: const Duration(milliseconds: 720),
+          duration: const Duration(milliseconds: 480),
           builder: (_, fase, __) => fase == 1
               ? const SizedBox.shrink()
               : RepaintBoundary(child: CustomPaint(
-                  painter: _Scia(campo, parola, stella, fase),
+                  painter: _Scia(campo, parola, stella, fase, (salto / 35).clamp(0.0, 1.0)),
                 )),
         );
       },
@@ -41,9 +44,9 @@ class SciaRecord extends StatelessWidget {
 
 class _Scia extends CustomPainter {
   final GlobalKey campo, parola, stella;
-  final double fase;
+  final double fase, intensita;
 
-  _Scia(this.campo, this.parola, this.stella, this.fase);
+  _Scia(this.campo, this.parola, this.stella, this.fase, this.intensita);
 
   // Le due ancore scorrono in liste diverse, anche durante il volo.
   Offset? _centroVisibile(GlobalKey ancora, RenderBox superficie) {
@@ -70,26 +73,26 @@ class _Scia extends CustomPainter {
     final percorso = Path()..moveTo(da.dx, da.dy)
       ..cubicTo(lato, da.dy - 30, lato, a.dy + 42, a.dx, a.dy);
     final curva = percorso.computeMetrics().first;
-    final volo = Curves.easeInOutCubic.transform((fase / .75).clamp(0, 1));
+    final volo = Curves.easeInOutCubic.transform((fase / .5).clamp(0, 1));
     final testa = curva.length * volo;
-    final coda = curva.length * (volo - .13).clamp(0, 1);
+    final coda = curva.length * (volo - .12 - .12 * intensita).clamp(0, 1);
     final punto = curva.getTangentForOffset(testa)?.position ?? a;
-    final arrivo = ((fase - .75) / .25).clamp(0.0, 1.0);
+    final arrivo = ((fase - .5) / .5).clamp(0.0, 1.0);
     final luce = 1 - arrivo;
     final penna = Paint()..strokeCap = StrokeCap.round;
     canvas.drawPath(curva.extractPath(coda, testa), penna
-      ..style = PaintingStyle.stroke..strokeWidth = 2
+      ..style = PaintingStyle.stroke..strokeWidth = 1.4 + intensita * 1.6
       ..color = kOro.withValues(alpha: .75 * luce));
-    canvas.drawCircle(punto, 5, penna..style = PaintingStyle.fill
+    canvas.drawCircle(punto, 4 + 3 * intensita, penna..style = PaintingStyle.fill
       ..color = kOro.withValues(alpha: .25 * luce));
     canvas.drawCircle(punto, 2.4, penna..color = kOroChiaro.withValues(alpha: luce));
     if (arrivo > 0) {
-      canvas.drawCircle(a, 5 + 9 * arrivo, penna..style = PaintingStyle.stroke
+      canvas.drawCircle(a, 5 + (6 + intensita * 10) * arrivo, penna..style = PaintingStyle.stroke
         ..strokeWidth = 1.3..color = kOroChiaro.withValues(alpha: luce));
     }
   }
 
   @override
-  bool shouldRepaint(_Scia prima) => fase != prima.fase ||
+  bool shouldRepaint(_Scia prima) => fase != prima.fase || intensita != prima.intensita ||
       campo != prima.campo || parola != prima.parola || stella != prima.stella;
 }

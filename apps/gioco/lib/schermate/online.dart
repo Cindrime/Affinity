@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
+import '../widget/scelta_affinity.dart';
 import 'sociale.dart';
 import 'negozio.dart' show Intestazione;
 import 'partita.dart';
@@ -63,16 +64,10 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
 
   Widget _scelta(String valore, String testo, String attuale, void Function(String) cambia) => Padding(
         padding: const EdgeInsets.only(right: 8),
-        child: ChoiceChip(
-          materialTapTargetSize: MaterialTapTargetSize.padded,
-          label: Text(testo, style: const TextStyle(fontFamily: 'AffinitySans', fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'])),
-          selected: attuale == valore,
-          selectedColor: kOro,
-          showCheckmark: false,
-          backgroundColor: const Color(0xFF1B1738),
-          side: const BorderSide(color: Color(0xFF4E4392)),
-          labelStyle: TextStyle(color: attuale == valore ? const Color(0xFF21132A) : kTesto, fontWeight: FontWeight.w600),
-          onSelected: (_) {
+        child: SceltaAffinity(
+          testo: testo,
+          attiva: attuale == valore,
+          onTap: () {
             cambia(valore);
             _aggiorna();
           },
@@ -92,16 +87,16 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
           child: Column(children: [
             Intestazione(gioco: g, titolo: tr('Classifica')),
             SizedBox(
-              height: 52,
+              height: 32 + MediaQuery.textScalerOf(context).scale(20),
               child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
+                _scelta('duelli', tr('Classificata 1v1'), _tipo, (v) => _tipo = v),
                 _scelta('livello', tr('Abilità enigmi'), _tipo, (v) => _tipo = v),
                 _scelta('settimana', tr('Settimana'), _tipo, (v) => _tipo = v),
                 _scelta('mese', tr('Stagione (mese)'), _tipo, (v) => _tipo = v),
-                _scelta('duelli', tr('Classificata 1v1'), _tipo, (v) => _tipo = v),
               ]),
             ),
             SizedBox(
-              height: 52,
+              height: 32 + MediaQuery.textScalerOf(context).scale(20),
               child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
                 _scelta('tutti', tr('🌍 Tutti'), _ambito, (v) => _ambito = v),
                 _scelta('amici', tr('👥 Amici'), _ambito, (v) => _ambito = v),
@@ -123,9 +118,17 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                         ? ErroreCaricamento(_errore!, riprova: _aggiorna)
                         : lista.isEmpty
                             ? Center(
-                                child: Text(tr('Ancora nessuno qui: gioca una partita!'), style: TextStyle(color: kSmorto)))
+                                child: SingleChildScrollView(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Pannello(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                    const IconaAffinity(Icons.emoji_events_outlined, lato: 40),
+                                    const SizedBox(height: 10),
+                                    Text(tr('Ancora nessuno qui: gioca una partita!'), textAlign: TextAlign.center, style: serif(17)),
+                                  ])),
+                                ))
                             : RefreshIndicator(
                                 color: kOro,
+                                backgroundColor: kInchiostro,
                                 onRefresh: _aggiorna,
                                 child: ListView.builder(
                                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
@@ -146,44 +149,95 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                       ),
                                     );
                                     final x = lista[indice - (mia == null ? 0 : 1)] as Map;
-                                    return Container(
-                                      margin: const EdgeInsets.only(bottom: 6),
-                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                      decoration: BoxDecoration(
-                                        color: x['io'] == true ? const Color(0x33E9C88D) : const Color(0xFF1B1738),
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(color: x['io'] == true ? kOro : const Color(0xFF3F3578)),
-                                      ),
-                                      child: Row(children: [
-                                        SizedBox(
-                                          width: 40,
-                                          child: x['pos'] is int && x['pos'] >= 1 && x['pos'] <= 3
-                                              ? MedagliaPodio(x['pos'] as int)
-                                              : Text("${x['pos']}°",style:const TextStyle(color:kOroChiaro)),
-                                        ),
-                                        Expanded(
-                                            child: GestureDetector(
-                                          onTap: () => Navigator.of(context).push(
-                                              MaterialPageRoute(builder: (_) => SchermataProfiloPubblico(gioco: g, nick: x['nick'].toString()))),
-                                          child: Text.rich(TextSpan(children: [
-                                            if (_bandiere[x['lingua']] != null)
-                                              TextSpan(
-                                                  text: '${_bandiere[x['lingua']]} ',
-                                                  semanticsLabel: '',
-                                                  style: const TextStyle(fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'])),
-                                            if ((x['sigla'] ?? '').toString().isNotEmpty)
-                                              TextSpan(text: '[${x['sigla']}] ', style: const TextStyle(color: kCiano, fontSize: 13, fontWeight: FontWeight.w800)),
-                                            TextSpan(text: '@${x['nick']}'),
+                                    return _RigaClassifica(
+                                      posto: x['pos'],
+                                      personale: x['io'] == true,
+                                      punti: _valore(x['valore'] as num),
+                                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                                        builder: (_) => SchermataProfiloPubblico(gioco: g, nick: x['nick'].toString()))),
+                                      nome: Text.rich(TextSpan(children: [
+                                        if (_bandiere[x['lingua']] != null)
+                                          TextSpan(
+                                              text: '${_bandiere[x['lingua']]} ',
+                                              semanticsLabel: '',
+                                              style: const TextStyle(fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'])),
+                                        if ((x['sigla'] ?? '').toString().isNotEmpty)
+                                          TextSpan(text: '[${x['sigla']}] ', style: const TextStyle(color: kCiano, fontSize: 13, fontWeight: FontWeight.w800)),
+                                        TextSpan(text: '@${x['nick']}'),
                                           ]), style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w600)),
-                                        )),
-                                        Text(_valore(x['valore'] as num), style: const TextStyle(color: kOro, fontWeight: FontWeight.w700)),
-                                      ]),
                                     );
                                   },
                                 ),
                               ),
               ),
           ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// La medaglia resta riconoscibile anche quando si evidenzia la propria riga.
+class _RigaClassifica extends StatelessWidget {
+  final Object? posto;
+  final bool personale;
+  final Widget nome;
+  final String punti;
+  final VoidCallback? onTap;
+  const _RigaClassifica({required this.posto, required this.personale, required this.nome, required this.punti, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final metallo = switch (posto) {
+      1 => kOro,
+      2 => const Color(0xFFCEE0FD),
+      3 => const Color(0xFFF2A87E),
+      _ => null,
+    };
+    final accento = personale ? kOro : metallo;
+    final compatta = MediaQuery.sizeOf(context).width < 380 || MediaQuery.textScalerOf(context).scale(14) > 18;
+    final valore = Text(punti, style: TextStyle(
+      color: personale ? kOroChiaro : metallo ?? kCiano,
+      fontWeight: FontWeight.w700,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ));
+    final contenuto = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      child: Row(children: [
+        SizedBox(
+          width: 38,
+          child: metallo != null && posto is int
+              ? MedagliaPodio(posto as int, lato: 36)
+              : FittedBox(fit: BoxFit.scaleDown, child: Text('$posto°', style: const TextStyle(color: kOroChiaro))),
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: compatta
+            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [nome, valore])
+            : Row(children: [
+                Expanded(child: nome),
+                const SizedBox(width: 8),
+                ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .34), child: valore),
+              ])),
+      ]),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 7),
+      child: Material(
+        color: kInchiostro,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+          side: BorderSide(color: personale ? kOro : accento?.withValues(alpha: .6) ?? kBordoTasto, width: personale ? 1.6 : 1),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: BoxDecoration(gradient: LinearGradient(colors: [
+            (accento ?? kCiano).withValues(alpha: accento == null ? .08 : .21),
+            const Color(0xFF141931),
+          ])),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 50),
+            child: onTap == null ? contenuto : Semantics(button: true, child: InkWell(onTap: onTap, child: contenuto)),
+          ),
         ),
       ),
     );
@@ -324,16 +378,11 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                               Text(tr('Classifica del torneo'), style: serif(19)),
                               const SizedBox(height: 8),
                               for (var k = 0; k < lista.length; k++)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 4),
-                                  child: Row(children: [
-                                    SizedBox(width: 36, child: Text('${k + 1}°', style: const TextStyle(color: kOroChiaro))),
-                                    Expanded(
-                                        child: Text('@${lista[k]['nick']}',
-                                            style: TextStyle(
-                                                color: lista[k]['io'] == true ? kOro : kTesto, fontWeight: FontWeight.w600))),
-                                    Text(tr('{punti} pt · {fatti}/5', {'punti': lista[k]['punti'], 'fatti': lista[k]['fatti']}), style: const TextStyle(color: kSmorto)),
-                                  ]),
+                                _RigaClassifica(
+                                  posto: k + 1,
+                                  personale: lista[k]['io'] == true,
+                                  nome: Text('@${lista[k]['nick']}', style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                                  punti: tr('{punti} pt · {fatti}/5', {'punti': lista[k]['punti'], 'fatti': lista[k]['fatti']}),
                                 ),
                             ],
                           ],

@@ -63,11 +63,18 @@ class _Cielo extends CustomPainter {
   final Animation<double> a;
   final QualitaVfx q;
   final Color? accento;
+  // Le coordinate delle stelle non cambiano tra fotogrammi o tra pagine.
+  static final _stelle = _creaStelle();
+  static List<(double, double, double)> _creaStelle() {
+    final r = math.Random(271);
+    return List.generate(GraficaVfx.particelle(QualitaVfx.cinematic),
+        (_) => (r.nextDouble(), r.nextDouble(), r.nextDouble() * 2 * math.pi));
+  }
+
   _Cielo(this.a, this.q, this.accento): super(repaint: a);
   @override
   void paint(Canvas canvas, Size size) {
     final t = a.value * math.pi * 2;
-    final r = math.Random(271);
     final p = Paint();
     for (var i = 0; i < 2; i++) {
       final c = Offset(size.width * (.5 + .31 * math.sin(t + i * 2.8)), size.height * (.36 + .23 * math.cos(t + i * 2.1)));
@@ -78,9 +85,9 @@ class _Cielo extends CustomPainter {
     }
     p.shader = null;
     for (var i = 0; i < GraficaVfx.particelle(q); i++) {
-      final x = r.nextDouble(), y = r.nextDouble(), phase = r.nextDouble() * 6.28;
+      final (x, y, phase) = _stelle[i];
       final center = Offset(size.width * (x + .009 * math.sin(t + phase)), size.height * (y + .012 * math.cos(t + phase)));
-      p.color = const Color(0xFFCEDEFF).withValues(alpha: .12 + .30 * (.5 + .5 * math.sin(t * 3 + phase)));
+      p.color = const Color(0xFFCEDEFF).withValues(alpha: .09 + .24 * (.5 + .5 * math.sin(t * 3 + phase)));
       canvas.drawCircle(center, i % 7 == 0 ? 1.3 : .65, p);
     }
     // Due meteore brevi per ciclo, senza lampi a pieno schermo.

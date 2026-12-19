@@ -13,6 +13,7 @@ import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
 import '../servizi/qualita_vfx.dart';
 import '../tema.dart';
+import '../widget/scelta_affinity.dart';
 import '../servizi/coach.dart';
 import '../widget/coach_scelte.dart';
 import 'tutorial.dart';
@@ -97,7 +98,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
           onChanged: cambia,
           activeThumbColor: kInchiostro,
           activeTrackColor: kOro,
-          secondary: _spazioRidotto ? null : Icon(icona, color: valore ? kOro : kSmorto),
+          secondary: _spazioRidotto ? null : IconaAffinity(icona, colore: valore ? kOro : kSmorto, lato: 30),
           title: Text(titolo, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
           subtitle: Text(testo, style: const TextStyle(color: kSmorto, fontSize: 12.5)),
           ),
@@ -110,7 +111,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF3F3578))),
         clipBehavior: Clip.antiAlias,
         child: ListTile(
-          leading: _spazioRidotto ? null : const Icon(Icons.translate, color: kOro),
+          leading: _spazioRidotto ? null : const IconaAffinity(Icons.translate, lato: 30),
           title: Text(tr('Lingua'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
           // la lingua scelta sta sotto il titolo, non a destra: con nomi lunghi («Português (Brasil)»)
           // e testo grande la colonna del titolo restava larga una lettera (prova 320 pt, dicembre 2026)
@@ -280,17 +281,13 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                     child: Text(tr('Colori più caldi e meno luce blu, per giocare a letto'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(left: 38),
+                    padding: EdgeInsets.only(left: _spazioRidotto ? 0 : 38),
                     child: Wrap(spacing: 8, children: [
                       for (final (v, t) in [('spenta', tr('Spenta')), ('auto', tr('Dalle 22 alle 7')), ('accesa', tr('Sempre'))])
-                        ChoiceChip(
-                          label: Text(t, style: const TextStyle(fontFamily: 'AffinitySans')),
-                          selected: Notte.modo.value == v,
-                          selectedColor: kOro,
-                          showCheckmark: false,
-                          backgroundColor: const Color(0xFF221C45),
-                          labelStyle: TextStyle(color: Notte.modo.value == v ? const Color(0xFF21132A) : kTesto),
-                          onSelected: (_) async {
+                        SceltaAffinity(
+                          testo: t,
+                          attiva: Notte.modo.value == v,
+                          onTap: () async {
                             await Notte.imposta(v);
                             if (mounted) setState(() {});
                           },
@@ -472,6 +469,8 @@ class _PreferenzeNotificheState extends State<_PreferenzeNotifiche> with Widgets
       ),
       for(final voce in {'daily':tr('Daily'),'tornei':tr('Tornei'),'amici':tr('Amici')}.entries)
         SwitchListTile(title:Text(voce.value),value:valori[voce.key]!,
+          activeThumbColor: kInchiostro,
+          activeTrackColor: kOro,
           onChanged:_occupato?null:(v)=>_leggi({voce.key:v})),
     ])));
   }
@@ -481,7 +480,7 @@ class _PreferenzeNotificheState extends State<_PreferenzeNotifiche> with Widgets
 Widget _titoloPreferenza(String testo, IconData icona) => Semantics(
   header: true,
   child: Row(children: [
-    Icon(icona, color: kOro, size: 20),
+    IconaAffinity(icona, lato: 28),
     const SizedBox(width: 8),
     Expanded(child: Text(testo, style: serif(18))),
   ]),

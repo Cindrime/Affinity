@@ -1,4 +1,6 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'movimento.dart';
 import '../servizi/grafica_nuova.dart';
 import '../servizi/lingua.dart';
 import '../servizi/consigli.dart';
@@ -54,14 +56,19 @@ class _AvvioAllusiveState extends State<AvvioAllusive> with SingleTickerProvider
   Widget build(BuildContext context) {
     final conSfondo = GraficaNuova.c(AvvioAllusive.sfondo);
     final conSimbolo = GraficaNuova.c(AvvioAllusive.simbolo);
-    final ridotto = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final ridotto = movimentoRidotto(context);
     return ColoredBox(
       color: const Color(0xFF0D1020),
       child: Stack(fit: StackFit.expand, children: [
         if (conSfondo) Image.asset(AvvioAllusive.sfondo, fit: BoxFit.fill, gaplessPlayback: true) else const Cosmo(child: SizedBox.expand()),
         AnimatedBuilder(
           animation: _c,
-          builder: (context, _) {
+          child: RepaintBoundary(
+            child: conSimbolo
+                ? Image.asset(AvvioAllusive.simbolo, gaplessPlayback: true, semanticLabel: tr('Allusive'))
+                : const Center(child: MarchioAffinity(altezza: 150)),
+          ),
+          builder: (context, marchio) {
             final t = ridotto ? 1.0 : _c.value;
             final luce = _fase(t, .05, .45) * (1 - _fase(t, .55, 1) * .6);
             final scritta = _fase(t, .35, .7);
@@ -70,13 +77,9 @@ class _AvvioAllusiveState extends State<AvvioAllusive> with SingleTickerProvider
               Center(
                 child: SizedBox.square(
                   dimension: AvvioAllusive.lato,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
-                      BoxShadow(color: kOro.withValues(alpha: .28 * luce), blurRadius: 60, spreadRadius: 6),
-                    ]),
-                    child: conSimbolo
-                        ? Image.asset(AvvioAllusive.simbolo, gaplessPlayback: true, semanticLabel: tr('Allusive'))
-                        : const Center(child: MarchioAffinity(altezza: 150)),
+                  child: CustomPaint(
+                    painter: _Alba(t, luce),
+                    child: marchio,
                   ),
                 ),
               ),
@@ -156,4 +159,39 @@ class _AvvioAllusiveState extends State<AvvioAllusive> with SingleTickerProvider
       ]),
     );
   }
+}
+
+/// Due punti di luce percorrono l'anello e si spengono all'apparire del nome.
+/// Nessun filtro sfocato a pieno schermo, nessun tempo di attesa aggiuntivo.
+class _Alba extends CustomPainter {
+  final double t, luce;
+  const _Alba(this.t, this.luce);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide * .46;
+    if (r <= 0 || luce <= 0) return;
+    final p = Paint()..shader = RadialGradient(
+      colors: [kOro.withValues(alpha: .31 * luce), kOro.withValues(alpha: 0)],
+    ).createShader(Rect.fromCircle(center: c, radius: r));
+    canvas.drawCircle(c, r, p);
+    final u = ((t - .05) / .70).clamp(0.0, 1.0);
+    if (u <= 0 || u >= 1) return;
+    final intensita = math.sin(math.pi * u);
+    final angolo = Curves.easeInOutCubic.transform(u) * math.pi;
+    p.shader = null;
+    for (final lato in [-1, 1]) {
+      for (var i = 0; i < 15; i++) {
+        final peso = 1 - i / 15;
+        final posizione = c + Offset.fromDirection(
+            math.pi / 2 + lato * angolo * (1 - i * .012), r * .93);
+        p.color = kOroChiaro.withValues(alpha: intensita * peso * .84);
+        canvas.drawCircle(posizione, i == 0 ? 2.2 : peso * 1.3, p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Alba old) => old.t != t || old.luce != luce;
 }

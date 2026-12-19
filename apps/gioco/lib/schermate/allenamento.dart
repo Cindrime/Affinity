@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
+import '../servizi/effetti.dart';
 import '../tema.dart';
 import '../widget/orbi.dart';
 import '../widget/costellazione_tentativi.dart';
@@ -94,6 +95,12 @@ class _AllenamentoState extends State<Allenamento> {
   late int indizio = primoIndizio;
   bool svelata = false;
 
+  @override
+  void initState() {
+    super.initState();
+    Effetti.preparaTasti();
+  }
+
   // ---- prima partita guidata
   /// Il primo indizio mostrato: nella partita guidata si parte dai più chiari (gli ultimi).
   late final int primoIndizio = widget.guidata
@@ -137,8 +144,12 @@ class _AllenamentoState extends State<Allenamento> {
     if (parola.trim().isEmpty) return;
     final esito = partita.prova(parola.trim(), valutazione: valutaAllenamento(widget.gioco.sasd, widget.enigma, parola.trim()));
     if (esito.tipo == TipoEsito.risolto) {
+      Effetti.vibraSoluzione();
+      Effetti.suono('trovata');
       widget.risolta?.call(widget.enigma, partita.tentativi.last.parola);
       _concludi('vinta');
+    } else if (esito.tipo == TipoEsito.valido && esito.tentativo != null) {
+      Effetti.tentativo(esito.tentativo!.percentuale);
     }
     setState(() {
       avviso = switch (esito.tipo) {

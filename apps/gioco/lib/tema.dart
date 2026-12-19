@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'widget/vfx_cosmici.dart';
+import 'widget/movimento.dart';
 import 'widget/pc_largo.dart' show TransizionePc;
 import 'servizi/lingua.dart';
 import 'servizi/qualita_vfx.dart';
@@ -130,8 +131,8 @@ final temaAffinity = ThemeData(
   dividerTheme: const DividerThemeData(color: Color(0x668D79C8), thickness: 1),
   pageTransitionsTheme: const PageTransitionsTheme(
     builders: {
-      TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
-      TargetPlatform.iOS: FadeUpwardsPageTransitionsBuilder(),
+      TargetPlatform.android: TransizioneScena(),
+      TargetPlatform.iOS: TransizioneScena(),
       // computer: stesso passaggio, ma sul sito largo le schermate stanno in una colonna centrale
       TargetPlatform.macOS: TransizionePc(),
       TargetPlatform.windows: TransizionePc(),
@@ -280,7 +281,7 @@ class Cosmo extends StatelessWidget {
         else
           // quando lo sfondo cambia (es. le tre scene della pagina di benvenuto) sfuma invece di saltare
           AnimatedSwitcher(
-            duration: MediaQuery.disableAnimationsOf(context) || !sfondoAnimato ? Duration.zero : _durataCambioSfondo,
+            duration: movimentoRidotto(context) || !sfondoAnimato ? Duration.zero : _durataCambioSfondo,
             layoutBuilder: (attuale, prima) => Stack(fit: StackFit.expand, children: [...prima, if (attuale != null) attuale]),
             child: Image.asset(Aspetto.sfondo ?? sfondo ?? kImgScena(scena), key: ValueKey(Aspetto.sfondo ?? sfondo ?? scena),
               fit: BoxFit.cover, alignment: Alignment.topCenter, gaplessPlayback: true),
@@ -417,9 +418,7 @@ class PulsanteOro extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Opacity(
         opacity: onTap == null ? .5 : 1,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
+        child: SuperficieTattile(
             borderRadius: _angoliComando,
             highlightColor: const Color(0x30200D03),
             hoverColor: const Color(0x30FFFFFF),
@@ -447,7 +446,6 @@ class PulsanteOro extends StatelessWidget {
                 ),
               ),
             ),
-          ),
         ),
       );
 }
@@ -501,9 +499,7 @@ class PulsanteScuro extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Opacity(
         opacity: onTap == null ? .45 : 1,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
+        child: SuperficieTattile(
             borderRadius: _angoliScheda,
             onTap: onTap,
             child: Ink(
@@ -532,7 +528,6 @@ class PulsanteScuro extends StatelessWidget {
                   Text(dettaglio!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, height: 1.15, color: kTesto)),
               ]),
             ),
-          ),
         ),
       );
 }

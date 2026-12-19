@@ -51,14 +51,16 @@ class BarraInferiore extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: v.onTap,
-          hoverColor: const Color(0x24FFE6AC),
+          splashFactory: NoSplash.splashFactory,
+          highlightColor: const Color(0x38FFE6AC),
+          hoverColor: const Color(0x1DFFE6AC),
           focusColor: const Color(0x40FFE6AC),
           borderRadius: BorderRadius.circular(14),
           child: Stack(alignment: Alignment.center, children: [
             if (v.attiva) const Positioned.fill(child: DecoratedBox(
               decoration: BoxDecoration(gradient: RadialGradient(
                 radius: .72,
-                colors: [Color(0x68EEA948), Color(0x00F2A854)],
+                colors: [Color(0x31EEA948), Color(0x00F2A854)],
               )),
             )),
             SizedBox(
@@ -74,7 +76,7 @@ class BarraInferiore extends StatelessWidget {
                     style: TextStyle(
                       color: v.attiva ? const Color(0xFFFFE4A1) : const Color(0xFFFFFAFE),
                       fontSize: 12, fontWeight: FontWeight.w700, height: 1,
-                      shadows: const [Shadow(color: Colors.black, blurRadius: 4, offset: Offset(0, 1))],
+                      shadows: const [Shadow(color: Colors.black, blurRadius: 2, offset: Offset(0, 1))],
                     ),
                   )),
                 ),
@@ -114,7 +116,6 @@ class BarraInferiore extends StatelessWidget {
             final a = _scompartiQuattro.first, b = _scompartiQuattro.last, n = voci.isEmpty ? 1 : voci.length;
             scomparti = [for (var i = 0; i < voci.length; i++) [a + (b - a) * i / n, a + (b - a) * (i + 1) / n]];
           }
-          // icona grande quanto lo permette il riquadro (un po' di respiro sopra e sotto), mai oltre 40 punti
           // Estendi il tocco attorno all’icona senza spostare la grafica.
           // I confini a metà fra i centri evitano che due voci si sovrappongano.
           final centri = [for (final s in scomparti) (s.first + s.last) * w / 2];
@@ -139,7 +140,10 @@ class BarraInferiore extends StatelessWidget {
             child: FocusTraversalGroup(
               policy: OrderedTraversalPolicy(),
               child: Stack(children: [
-                Positioned.fill(child: Image.asset(cinque ? percorsoCinque : percorsoQuattro, fit: BoxFit.fill)),
+                Positioned.fill(child: RepaintBoundary(
+                  child: Image.asset(cinque ? percorsoCinque : percorsoQuattro, fit: BoxFit.fill,
+                    color: const Color(0x280A0C20), colorBlendMode: BlendMode.srcATop),
+                )),
                 for (var i = 0; i < voci.length; i++)
                   Positioned(
                     left: centri[i] - latoTocco(i) / 2, width: latoTocco(i),

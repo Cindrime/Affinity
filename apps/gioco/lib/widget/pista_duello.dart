@@ -2,7 +2,54 @@ import 'package:flutter/material.dart';
 import '../tema.dart';
 import '../servizi/qualita_vfx.dart';
 import 'sigillo_stellare.dart';
+import 'effetto_vittoria.dart';
 import '../servizi/lingua.dart';
+
+bool movimentoArena(BuildContext context) =>
+    GraficaVfx.qualita.value != QualitaVfx.eco &&
+    !MediaQuery.disableAnimationsOf(context) &&
+    !MediaQuery.accessibleNavigationOf(context);
+
+/// Il valore letto è subito quello nuovo. Si anima solo il suo ingresso,
+/// senza copie del testo durante la transizione o interpolazioni del dato.
+class CambioArena extends StatefulWidget {
+  final Object valore;
+  final Widget child;
+  const CambioArena({super.key, required this.valore, required this.child});
+
+  @override
+  State<CambioArena> createState() => _CambioArenaState();
+}
+
+class _CambioArenaState extends State<CambioArena> {
+  int cambio = 0;
+  double direzione = 1;
+
+  @override
+  void didUpdateWidget(CambioArena oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.valore == oldWidget.valore) return;
+    final prima = oldWidget.valore, dopo = widget.valore;
+    direzione = prima is num && dopo is num && dopo < prima ? -1 : 1;
+    cambio++;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (cambio == 0 || !movimentoArena(context)) return widget.child;
+    return RepaintBoundary(child: TweenAnimationBuilder<double>(
+      key: ValueKey('arena-$cambio'),
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, child) => Transform.translate(
+        offset: Offset(0, direzione * 5 * (1 - v)),
+        child: Transform.scale(scale: 1 + .06 * (1 - v), child: child),
+      ),
+      child: widget.child,
+    ));
+  }
+}
 
 /// I due cursori avanzano verso lo stesso traguardo mantenendo riservate le parole.
 class PistaDuello extends StatefulWidget {
@@ -52,8 +99,7 @@ class _PistaDuelloState extends State<PistaDuello> {
   @override
   Widget build(BuildContext context) {
     final leader = posizione(widget);
-    final animato = !MediaQuery.disableAnimationsOf(context) &&
-        !MediaQuery.accessibleNavigationOf(context) && GraficaVfx.qualita.value != QualitaVfx.eco;
+    final animato = movimentoArena(context);
     final vicino = (widget.altro ?? 0) >= 90;
     final tintaRivale = vicino ? const Color(0xFFFF9985) : kCiano;
     final stato = widget.altro == null ? tr('In attesa del rivale') :
@@ -143,17 +189,15 @@ class _Corsia extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: colore, fontWeight: FontWeight.w700)),
-          FittedBox(fit: BoxFit.scaleDown, child: Text(testo,
+          FittedBox(fit: BoxFit.scaleDown, child: CambioArena(valore: valore ?? -1, child: Text(testo,
               style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700,
-                fontFeatures: [FontFeature.tabularFigures()], fontSize: 13))),
+                fontFeatures: [FontFeature.tabularFigures()], fontSize: 13)))),
           SizedBox(
               height: 12,
               child: LayoutBuilder(
                   builder: (_, box) => TweenAnimationBuilder<double>(
                       tween: Tween(end: (valore ?? 0).clamp(0, 100) / 100),
-                      duration: MediaQuery.disableAnimationsOf(context) ||
-                              MediaQuery.accessibleNavigationOf(context) ||
-                              GraficaVfx.qualita.value == QualitaVfx.eco
+                      duration: !movimentoArena(context)
                           ? Duration.zero
                           : const Duration(milliseconds: 480),
                       curve: Curves.easeOutCubic,
@@ -215,9 +259,7 @@ class TestataEsito extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tinta = vittoria ? kOro : kCiano;
-    final ridotto = MediaQuery.disableAnimationsOf(context) ||
-        MediaQuery.accessibleNavigationOf(context) ||
-        GraficaVfx.qualita.value == QualitaVfx.eco;
+    final ridotto = !movimentoArena(context);
     Widget raggio(bool sinistra) => Expanded(child: Container(
       height: 1,
       decoration: BoxDecoration(gradient: LinearGradient(
@@ -238,7 +280,12 @@ class TestataEsito extends StatelessWidget {
             const Color(0xFF272042), const Color(0xFF111229)],
         ),
       ),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
+      child: Stack(alignment: Alignment.topCenter, children: [
+        if (vittoria && !ridotto)
+          const Positioned.fill(child: ClipRect(child: ExcludeSemantics(
+            child: EffettoVittoriaAnimato(colore: kOroChiaro, motivo: 2, centroY: .2, velocita: 1.4),
+          ))),
+        Column(mainAxisSize: MainAxisSize.min, children: [
         ExcludeSemantics(child: Row(children: [
           raggio(true),
           Icon(Icons.auto_awesome, size: 12, color: tinta),
@@ -266,6 +313,7 @@ class TestataEsito extends StatelessWidget {
         Semantics(header: true, child: Text(titolo, textAlign: TextAlign.center,
           style: serif(24, color: vittoria ? kOroChiaro : kTesto))),
         if (dettaglio != null) ...[const SizedBox(height: 8), dettaglio!],
+        ]),
       ]),
     );
   }

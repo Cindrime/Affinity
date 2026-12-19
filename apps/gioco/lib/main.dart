@@ -20,6 +20,7 @@ import 'servizi/dati.dart';
 import 'servizi/lingua.dart';
 import 'servizi/notifiche.dart';
 import 'servizi/qualita_vfx.dart';
+import 'widget/movimento.dart';
 import 'servizi/ritmo.dart';
 import 'tema.dart';
 import 'widget/avvio_allusive.dart';
@@ -229,7 +230,12 @@ class _AvvioState extends State<_Avvio> {
           } else {
             schermata = const Scaffold(key: ValueKey('avvio'), body: AvvioAllusive());
           }
-          return AnimatedSwitcher(duration: const Duration(milliseconds: 450), child: schermata);
+          return AnimatedSwitcher(
+            duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 320),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeIn,
+            child: schermata,
+          );
         },
       ));
 }
