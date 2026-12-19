@@ -59,7 +59,9 @@
   let muto = false, sbloccato = false, sintesi = false;
   const sintetizzatore = window.speechSynthesis;
   const italiana = () => sintetizzatore?.getVoices().find(v => v.localService && /^it(-|$)/i.test(v.lang));
+  let saluto;
   function interrompi() {
+    clearTimeout(saluto);
     if (uscita) { uscita.disconnect(); uscita = null; }
     if (audio) { audio.pause(); audio = null; }
     if (frase) { sintetizzatore.cancel(); frase = null; }
@@ -68,8 +70,30 @@
     if (!contesto || !melodie[tipo] || contesto.state === "closed") return;
     uscita = contesto.createGain();
     uscita.connect(contesto.destination);
+    // Il rullo anticipa il vincitore. La coda di applausi è rumore filtrato,
+    // condiviso dalle singole percussioni e fermato dal comando Silenzia.
+    const ritardo = tipo === "fine" && !riduci.matches ? 3 : 0;
+    if (tipo === "fine") {
+      const colpo = contesto.createBuffer(1, Math.ceil(contesto.sampleRate * .19), contesto.sampleRate);
+      const dati = colpo.getChannelData(0);
+      for (let k=0; k<dati.length; k++) dati[k] = (Math.random()*2-1) * (1-k/dati.length)**4;
+      function battito(tempo, hz, volume) {
+        const fonte = contesto.createBufferSource(), filtro = contesto.createBiquadFilter(), livello = contesto.createGain();
+        fonte.buffer = colpo;
+        filtro.type = "bandpass";
+        filtro.frequency.value = hz;
+        livello.gain.value = volume;
+        fonte.connect(filtro).connect(livello).connect(uscita);
+        fonte.start(contesto.currentTime + tempo);
+      }
+      for (let t=.2; t<ritardo-.08; t+=.16-t*.04) battito(t, 480+t*110, .1+t*.055);
+      for (let i=0; i<72; i++) {
+        const t = Math.random()*2.2;
+        battito(ritardo+t, 950+Math.random()*1200, .085*(1-t/2.3));
+      }
+    }
     melodie[tipo].forEach((n, i) => {
-      const t = contesto.currentTime + i * (tipo === "voto" ? .26 : .12);
+      const t = contesto.currentTime + ritardo + i * (tipo === "voto" ? .26 : .12);
       const osc = contesto.createOscillator(), inviluppo = contesto.createGain();
       osc.frequency.value = 293.665 * 2 ** (n / 12);
       inviluppo.gain.setValueAtTime(0, t);
@@ -208,7 +232,8 @@
     }
     if (!muto && sbloccato && !document.hidden) {
       suona(tipo);
-      recita(battuta);
+      if (tipo === "fine" && !riduci.matches) saluto = setTimeout(() => recita(battuta), 4200);
+      else recita(battuta);
     }
   }
   window.regiaParty = { aggiorna, attiva, copione };

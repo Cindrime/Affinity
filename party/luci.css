@@ -1,0 +1,57 @@
+/* Quinte dietro il tabellone. Il fascio parte dalla lente, sopra il bordo. */
+#luci-party {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 2% 55%, #c143ff39, transparent 33%),
+    radial-gradient(ellipse at 96% 65%, #00e9ff30, transparent 34%);
+}
+#luci-party[hidden], body:not(:has(.tv)) #luci-party { display: none; }
+#luci-party i {
+  position: absolute;
+  top: -3vh;
+  left: var(--origine);
+  width: 21vw;
+  height: 115vh;
+  margin-left: -10.5vw;
+  transform-origin: 50% 0;
+  transform: rotate(var(--da));
+  background:
+    radial-gradient(ellipse 8% 12% at 50% 3%, #fff8ccba, transparent),
+    conic-gradient(from 180deg at 50% 0, currentColor, transparent 9deg, transparent 351deg, currentColor);
+  mask-image: linear-gradient(black, transparent 92%);
+  opacity: .46;
+}
+#luci-party i:nth-child(1) { --origine: 6%; --da: -32deg; --a: 6deg; color: #b979ff; }
+#luci-party i:nth-child(2) { --origine: 92%; --da: 29deg; --a: -6deg; color: #50edff; }
+#luci-party i:nth-child(3) { --origine: 36%; --da: 22deg; --a: -12deg; color: #fe75ae; animation-delay: -5s; }
+#luci-party i:nth-child(4) { --origine: 67%; --da: -22deg; --a: 10deg; color: #ffca67; animation-delay: -4s; }
+#luci-party[data-fase="fine"] {
+  background:
+    radial-gradient(ellipse at 50% 94%, #ffd65a38, transparent 42%),
+    radial-gradient(ellipse at 50% 20%, #8e53f444, transparent 70%);
+}
+#luci-party canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  #luci-party i { animation: fasci-party 8s ease-in-out infinite alternate; }
+  #luci-party[data-fase="fine"] i { animation-duration: 5.2s; }
+  @keyframes fasci-party { to { transform: rotate(var(--a)); } }
+
+  /* Le stelle restano intorno all’avatar. */
+  .tv .carta.benvenuto-party { position: relative; }
+  .tv .carta.benvenuto-party::after {
+    content: "✦";
+    position: absolute; left: 2vw; top: 50%; pointer-events: none;
+    color: transparent; font-size: 1.4vw; line-height: 1;
+    text-shadow: -2vw -.7vw #ffe289, .1vw -2vw #58eef4, 1.4vw 1.1vw #ff8ec7, -1.6vw 1.5vw #ffdf97;
+    animation: benvenuto-party 1.45s .1s ease-out both;
+  }
+  @keyframes benvenuto-party {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(-35deg); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.42) rotate(23deg); }
+  }
+}

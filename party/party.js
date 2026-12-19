@@ -80,10 +80,10 @@ setInterval(() => {
   for (const el of document.querySelectorAll("[data-scade]")) {
     const s = Math.max(0, Math.ceil((+el.dataset.scade - (colleg ? colleg.ora() : Date.now())) / 1000));
     el.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-    el.style.color = s <= 5 ? "var(--rosso)" : "";
+    window.contoParty.tick(el, s);
   }
 }, 250);
-const orologio = (st) => st.scadenza ? '<span class="orologio" data-scade="' + st.scadenza + '"></span>' : "";
+const orologio = (st) => st.scadenza ? '<span class="orologio" data-fase="' + st.fase + '" data-scade="' + st.scadenza + '"></span>' : "";
 
 // ridisegna senza perdere quello che si sta scrivendo
 let ultimoHtml = "";
@@ -230,12 +230,81 @@ function qrSvg(testo) {
   catch { return ""; }
 }
 
+function palco(st) {
+  const o = ordinati(st);
+  const vincitore = o[0]?.nome;
+  const posti = o.length > 2 ? [1,0,2] : [1,0];
+  const premi = st.titoli || [];
+  return `<div class="corpo finale">
+    <div class="tag">${esc(st.serata.nome)} · ${st.durataMinuti} ${st.durataMinuti === 1 ? "minuto" : "minuti"}</div>
+    <div class="invito-premio"><div class="s attesa-premio" aria-hidden="true">E vince…</div>
+      <h1 class="s ${vincitore?.length > 12 ? "lungo" : ""}">${vincitore ? "Vince " + esc(vincitore) + "!" : "Fine serata"}</h1></div>
+    <div class="podio">${posti.map(i => {
+      const g = o[i];
+      if (!g) return "";
+      return `<div class="posto posto-${i+1}" style="--ritardo:${[3,1.35,.2][i]}s">
+        <div class="ritratto"><img src="${imgAv(g.avatar)}" alt=""><span class="rango">${i+1}</span></div>
+        <div class="gradino"><div class="nome ${g.nome.length>10 ? "lungo" : ""}">${esc(g.nome)}</div>
+          <div class="punti"><span>${g.punti}</span> <small>punti</small></div></div></div>`;
+    }).join("")}</div>
+    <div class="onorificenze">
+      ${premi.map((t,i) => `<div class="premio" ${i ? "hidden" : ""}><b class="s">${esc(t.nome)}</b>${esc(t.testo)}</div>`).join("") || "Grazie per aver giocato!"}
+      ${premi.length>1 ? `<button type="button" aria-label="Premio successivo">1 / ${premi.length} ›</button>` : ""}
+    </div></div>`;
+}
+
+// Il polling può richiamare la vista ogni secondo. La cerimonia parte una volta sola.
+let ultimoPalco, giroPremi;
+function animaPalco(debutto) {
+  const palco = $app.querySelector(".finale");
+  if (palco === ultimoPalco) return;
+  ultimoPalco = palco;
+  clearInterval(giroPremi);
+  if (!palco) return;
+  const moto = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (debutto && moto) {
+    palco.classList.add("debutto");
+    const inizio = performance.now();
+    const contatori = [...palco.querySelectorAll(".posto")].map(el => {
+      const nodo = el.querySelector(".punti span");
+      return { nodo, valore:Number(nodo.textContent), ritardo:parseFloat(el.style.getPropertyValue("--ritardo"))*1000 };
+    });
+    function conta(ora) {
+      if (!palco.isConnected) return;
+      for (const {nodo,valore,ritardo} of contatori) {
+        const f = Math.max(0, Math.min(1,(ora-inizio-ritardo)/850));
+        nodo.textContent = Math.round(valore*(1-(1-f)**3));
+      }
+      if (ora-inizio<3900) requestAnimationFrame(conta);
+    }
+    requestAnimationFrame(conta);
+  }
+  const voci = palco.querySelectorAll(".premio"), avanti = palco.querySelector("button");
+  if (!avanti) return;
+  let indice = 0;
+  function prossimo() {
+    voci[indice].hidden = true;
+    indice = (indice+1)%voci.length;
+    voci[indice].hidden = false;
+    avanti.textContent = (indice+1)+" / "+voci.length+" ›";
+  }
+  avanti.onclick = () => { clearInterval(giroPremi); clearTimeout(timerFinale); prossimo(); };
+  if (moto) {
+    let attesa = debutto;
+    giroPremi = setInterval(() => {
+      if (!attesa) prossimo();
+      attesa = false;
+    }, 4200);
+  }
+}
+
 function disegnaTv(st) {
+  const debutto = st.fase === "fine" && ultimaTv?.fase !== "fine";
   if (st.missioni && st.fase === "fine" && ultimaTv?.fase !== "fine") {
     timerFinale = setTimeout(() => {
       paginaFinale = 1;
       disegnaTv(ultimaTv);
-    }, 14000);
+    }, Math.max(14000, 4500 + (st.titoli?.length || 0) * 4200));
   }
   if (st.fase !== "fine") clearTimeout(timerFinale);
   ultimaTv = st;
@@ -279,19 +348,14 @@ function disegnaTv(st) {
         <div class="s oro" style="font-size:2.4vw">${g.punti}</div></div>`).join("")}</div>
       <div class="smo" style="margin-top:1vw">${(st.numeroRound ?? st.indice + 1) < st.totale ? "Prossimo round tra poco…" : "Ultimo round finito: il podio!"}</div></div>`;
   } else if (st.fase === "fine") {
-    const o = ordinati(st), p = [o[1], o[0], o[2]];
-    corpo = `<div class="corpo" style="flex-direction:column;align-items:center;text-align:center">
-      <div class="tag">Fine serata · ${st.durataMinuti} ${st.durataMinuti === 1 ? "minuto" : "minuti"}</div>
-      <div class="s" style="font-size:4.6vw">${o[0] ? "Vince " + esc(o[0].nome) + "!" : "Fine!"}</div>
-      <div class="podio">${p.map((g, k) => g ? `<div class="entra" style="animation-delay:${[200, 0, 400][k]}ms"><img class="av" style="width:${[5.4, 7, 5][k]}vw;height:${[5.4, 7, 5][k]}vw" src="${imgAv(g.avatar)}" alt="">
-        <div class="pan gradino" style="width:14vw;height:${[7, 10, 5.5][k]}vw;margin-top:.6vw"><div class="s oro" style="font-size:${[3.4, 4.4, 3][k]}vw">${[2, 1, 3][k]}</div>${esc(g.nome)} · ${g.punti}</div></div>` : "").join("")}</div>
-      <div class="pan premi">${(st.titoli || []).map((t) => `<div><b>${esc(t.nome)}</b> · ${esc(t.testo)}</div>`).join("") || "Grazie per aver giocato!"}</div>
-      <div class="smo" style="margin-top:1vw">📲 Il riepilogo è su ogni telefono, pronto da condividere.</div></div>`;
+    corpo = palco(st);
   } else {
     corpo = tvRound(st);
   }
   if (paginaFinale && st.missioni) corpo = `<div class="corpo epilogo"><div class="s">Le missioni segrete</div>${carteFinali(st)}</div>`;
   disegna(`<div class="tv fase-${st.fase} tipo-${R?.tipo || "sala"}">${testa(st.fase === "attesa" ? "Serata " + st.codice : st.round ? "Round " + (st.numeroRound ?? st.indice + 1) + " di " + st.totale + " · " + esc(st.round.titolo) : "")}${corpo}${comandi}</div>`);
+  animaPalco(debutto);
+  window.luciParty.aggiorna(st);
   window.regiaParty.aggiorna(st);
 }
 

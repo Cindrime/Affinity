@@ -101,7 +101,6 @@ select.campo option { background:#15102b }
 .tv.tipo-indovina .carta { padding:.18vw .6vw; font-size:1.14vw; gap:.5vw }
 .tv.tipo-indovina .carta .av { width:2.65vw !important; height:2.65vw !important }
 .tv.tipo-indovina .carta .barra { height:.26vw }
-.tv .premi { display:grid; grid-template-columns:1fr 1fr; text-align:left; font-size:1.18vw; gap:.48vw 2vw; padding:.9vw 1.5vw; margin-top:1vw; overflow-wrap:anywhere }
 .tv.fase-fine .corpo { gap:.45vw }
 .tv .epilogo, .tv .verdetto { display:block; text-align:center }
 .tv .epilogo .s, .tv .verdetto .s { font-size:3.8vw; margin:1vw auto }
