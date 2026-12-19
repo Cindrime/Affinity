@@ -671,6 +671,8 @@ test("tornei pubblici: solo enigmi riservati ai tornei, mai distribuiti, usati u
   const admin = await a.giocatore("admin1", { admin: true });
   await a.enigmi(30, { da: 1 });
   await attiva(a, admin);
+  // qui si prova il comportamento con «Tornei pescano dal catalogo» spento
+  await a.R.ctx.storage.put("cfg:tornei-catalogo:v1", { version: 1, attivo: false });
   const g = await a.giocatore("zeno", { monete: 1000 });
   const prova = async () => {
     const pr = (await a.chiama("/api/acc/torneo-preventivo", { token: g.token, corpo: { formato: "punteggio", visibilita: "pubblico", capienza: 8 } })).j;
@@ -688,6 +690,49 @@ test("tornei pubblici: solo enigmi riservati ai tornei, mai distribuiti, usati u
   assert.ok(usati.every((id) => nuovi.includes(id)));
   assert.equal((await a.chiama("/api/gestione/tornei-pool", { token: admin.token })).j.liberi, 2);
   assert.equal((await prova()).status, 503, "gli stessi enigmi non servono un secondo torneo");
+});
+
+test("tornei pubblici mai senza enigmi: prima i riservati, poi il catalogo in 6 lingue, evitando i recenti", async () => {
+  const a = crea();
+  const admin = await a.giocatore("admin1", { admin: true });
+  await attiva(a, admin);
+  const g = await a.giocatore("zeno", { monete: 5000 });
+  const crea1 = async (corpo = { formato: "punteggio", visibilita: "pubblico", capienza: 8 }) => {
+    const pr = (await a.chiama("/api/acc/torneo-preventivo", { token: g.token, corpo })).j;
+    return a.chiama("/api/acc/torneo-crea", { token: g.token, corpo: { preventivo: pr.nonce } });
+  };
+  const LINGUE6 = ["en", "es", "pt", "fr", "de"];
+  // nessun enigma riservato: il torneo parte lo stesso, con enigmi del catalogo completi in 6 lingue
+  const r1 = await crea1(); assert.equal(r1.status, 200, JSON.stringify(r1.j));
+  const e1 = (await a.U.ctx.storage.get("tr:" + r1.j.torneo.id)).enigmiRiserva;
+  assert.equal(e1.length, C.ENIGMI_PUNTEGGIO);
+  for (const e of e1) {
+    assert.ok(LINGUE6.every((l) => e.lingue?.[l]?.accettate?.length && e.lingue[l].indizi?.length >= 5), "6 lingue: " + e.id);
+    assert.ok(!percorsi.classica.includes(e.id) && !Object.values(percorsi.espansioni).flat().includes(e.id), "mai Classica né espansioni: " + e.id);
+  }
+  // il torneo dopo non ripete gli enigmi appena usati
+  const r2 = await crea1(); assert.equal(r2.status, 200);
+  const e2 = (await a.U.ctx.storage.get("tr:" + r2.j.torneo.id)).enigmiRiserva.map((x) => x.id);
+  assert.ok(e2.every((id) => !e1.some((x) => x.id === id)), "niente enigmi ripetuti dal torneo prima");
+  // un torneo a eliminazione grande e le qualificazioni/finali (stessa rotta interna) partono anche loro
+  const r3 = await crea1({ formato: "eliminazione", visibilita: "pubblico", capienza: 32 }); assert.equal(r3.status, 200, JSON.stringify(r3.j));
+  const fin = await a.R.fetch(new Request("https://x/api/eco-int/torneo-enigmi?pubblico=1&n=5&min=5&finale=finale20261219", { headers: { "x-admin": a.env.AFFINITY_TOKEN } }));
+  const jf = await fin.json(); assert.equal(jf.enigmi.length, 5);
+  const fin2 = await (await a.R.fetch(new Request("https://x/api/eco-int/torneo-enigmi?pubblico=1&n=5&min=5&finale=finale20261219", { headers: { "x-admin": a.env.AFFINITY_TOKEN } }))).json();
+  assert.deepEqual(fin2.enigmi.map((x) => x.id), jf.enigmi.map((x) => x.id), "la stessa finale ha sempre gli stessi enigmi per tutti");
+  // gli enigmi riservati dall'admin passano sempre davanti
+  const nuovi = await a.enigmi(3, { da: 70, stato: "nuovo" });
+  for (const id of nuovi) assert.equal((await a.chiama("/api/gestione/enigma", { token: admin.token, corpo: { id, stato: "ok", destinazione: "tornei" } })).status, 200);
+  const r4 = await crea1(); assert.equal(r4.status, 200);
+  const e4 = (await a.U.ctx.storage.get("tr:" + r4.j.torneo.id)).enigmiRiserva.map((x) => x.id);
+  assert.deepEqual(new Set(e4.slice(0, 3)), new Set(nuovi), "prima i 3 riservati, poi 2 dal catalogo");
+  const pool = (await a.chiama("/api/gestione/tornei-pool", { token: admin.token })).j;
+  assert.equal(pool.liberi, 0); assert.equal(pool.ripiegoCatalogo, true); assert.ok(pool.catalogo > 50, "catalogo disponibile: " + pool.catalogo);
+  const pronti = (await a.chiama("/api/tornei-pronti")).j;
+  assert.equal(pronti.pronti, true); assert.equal(pronti.riservatiLiberi, 0); assert.ok(!JSON.stringify(pronti).includes("parola"));
+  await a.R.ctx.storage.put("cfg:tornei-catalogo:v1", { version: 1, attivo: false });
+  assert.equal((await a.chiama("/api/tornei-pronti")).j.pronti, false, "spento e senza riservati: non pronti");
+  assert.equal((await crea1()).status, 503, "spento: si torna ai soli riservati");
 });
 
 test("duelli e lega: vittoria solo con la risposta giusta, la stessa parola non conta due volte", async () => {
@@ -1614,6 +1659,8 @@ test("web: risposte personali fuori dalla cache, risorse del gioco disponibili o
 
 test("Circuito su quattro qualificati: prenotazione atomica, rimborso, orario e podio", async () => {
   const a = crea(), st = a.U.ctx.storage;
+  // qui si prova l'attesa dei riservati: «Tornei pescano dal catalogo» spento (acceso è provato sopra)
+  await a.R.ctx.storage.put("cfg:tornei-catalogo:v1", { version: 1, attivo: false });
   const g = await Promise.all(["bellatrix","deneb","arturo","polare"].map(n => a.giocatore(n)));
   const api = (u, route, corpo) => a.chiama("/api/acc/" + route, {token:u.token, corpo});
   const circuito = async () => (await api(g[0],"tornei")).j.circuito_annuale;
