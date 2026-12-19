@@ -35,6 +35,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
   bool _inPartita = false, _conCodice = false;
   bool _occupato = false, _leggo = false;
   int _roundGiocato = -1;
+  Map<String, dynamic>? _finaleDaConfermare;
+  bool _invioFinale = false;
   int _richiesta = 0, _applicata = 0;
   // La partita e la stanza osservano la stessa risposta del server.
   ValueNotifier<bool>? _fineRound;
@@ -123,7 +125,33 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
     if (nuova['finito'] == true || nuova['round'] != _roundGiocato) {
       _fineRound?.value = true;
     }
+    final sospesa = _finaleDaConfermare;
+    if (sospesa != null) {
+      if (!_stessoRound(sospesa) || (nuova['giocatori'] as List).whereType<Map>().any((g) => g['io'] == true && g['risolta'] == true)) {
+        _finaleDaConfermare = null;
+        _invioFinale = false;
+      } else if (!_invioFinale) {
+        unawaited(_inviaFinale(sospesa));
+      }
+    }
     _forseGioca();
+  }
+
+  bool _stessoRound(Map<String, dynamic> dati) => _s?['finito'] != true &&
+      _s?['codice'] == dati['codice'] && _s?['round'] == dati['round'] && _s?['enigma'] == dati['enigma'];
+
+  // Una sola mossa terminale per round. Un errore di rete si recupera al
+  // prossimo aggiornamento della stanza, senza ripetere mosse già scadute.
+  Future<void> _inviaFinale(Map<String, dynamic> dati) async {
+    if (!mounted || _invioFinale || !_stessoRound(dati)) return;
+    _invioFinale = true;
+    if (_finaleDaConfermare == null) setState(() => _finaleDaConfermare = dati);
+    final (j, errore) = await g.account.accOnline('stanza-mossa', dati);
+    if (!mounted || !identical(_finaleDaConfermare, dati)) return;
+    _invioFinale = false;
+    if (errore == null && j?['ok'] == true) {
+      setState(() => _finaleDaConfermare = null);
+    }
   }
 
   Future<void> _crea(String modo) => _esegui(() async {
@@ -182,6 +210,23 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
     _inPartita = true;
     _roundGiocato = round;
     final codice = s['codice'];
+    void invia(Partita p, {bool arreso = false}) {
+      final dati = <String, dynamic>{
+        'codice': codice,
+        'round': round,
+        'enigma': e.id,
+        'best': p.migliore,
+        'risolta': p.risolta,
+        if (p.risolta && p.tentativi.isNotEmpty) 'parola': p.tentativi.last.parola,
+        if (arreso) 'arreso': true,
+      };
+      if (p.risolta || arreso) {
+        unawaited(_inviaFinale(dati));
+      } else {
+        g.account.accOnline('stanza-mossa', dati);
+      }
+    }
+
     final fineRound = ValueNotifier(false);
     _fineRound = fineRound;
     await Navigator.of(context).push(MaterialPageRoute(
@@ -195,25 +240,10 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
           valueListenable: _diretta,
           builder: (context, stato, child) => BarraStanza(stanza: stato ?? s, round: round),
         ),
-        onMossa: (p) => g.account.accOnline('stanza-mossa', {
-          'codice': codice,
-          'round': round,
-          'enigma': e.id,
-          'best': p.tentativi.isEmpty ? 0 : p.tentativi.map((t) => t.percentuale).reduce(math.max),
-          'risolta': p.risolta,
-          if (p.risolta && p.tentativi.isNotEmpty) 'parola': p.tentativi.last.parola,
-        }),
+        onMossa: invia,
         onFine: (p) {
           // La soluzione viene già inviata da onMossa, senza aspettare i premi.
-          if (p.risolta) return;
-          g.account.accOnline('stanza-mossa', {
-            'codice': codice,
-            'round': round,
-            'enigma': e.id,
-            'best': p.tentativi.isEmpty ? 0 : p.tentativi.map((t) => t.percentuale).reduce(math.max),
-            'risolta': false,
-            'arreso': true,
-          });
+          if (!p.risolta) invia(p, arreso: true);
         },
       ),
     ));
@@ -387,7 +417,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
       if (s['finito'] == true && s['motivo'] == 'ritiro')
         Padding(
           padding: EdgeInsets.only(bottom: 10),
-          child: Text(tr('Gli avversari hanno lasciato la partita: la vittoria va a chi è rimasto. Il premio è nella Posta.'),
+          child: Text(tr('Gli avversari hanno lasciato la partita.'),
               textAlign: TextAlign.center, style: TextStyle(color: kOroChiaro)),
         ),
       if (due && round >= 0 && !fine)
@@ -417,7 +447,10 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
           padding: const EdgeInsets.only(top: 12),
           child: Text(tr('Aspetta che @{host} avvii la partita.', {'host': s['host']}), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
         ),
-      if (!_inPartita && round >= 0 && s['finito'] != true && (s['attesa'] as num) == 0 && round == _roundGiocato)
+      if (_finaleDaConfermare != null)
+        Semantics(liveRegion: true, child: Text(tr('Una mossa è in attesa di conferma.'),
+          textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)))
+      else if (!_inPartita && round >= 0 && s['finito'] != true && (s['attesa'] as num) == 0 && round == _roundGiocato)
         Padding(
           padding: EdgeInsets.only(top: 12),
           child: Text(tr('Hai finito questo enigma: aspetta gli altri.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),

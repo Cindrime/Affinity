@@ -5129,7 +5129,9 @@ export class Utenti extends DurableObject {
         io = { id: s.id, nick: s.u.nick, squadra: a <= bb ? "A" : "B", punti: 0 };
         sa.giocatori.push(io);
       }
-      if (!io) return J({ errore: "Non sei in questa stanza." }, 403);
+      // Dopo l'abbandono il profilo resta nel tabellone ma non partecipa più.
+      // Solo l'assenza per timeout è reversibile alla richiesta successiva.
+      if (!io || io.uscito) return J({ errore: "Non sei in questa stanza." }, 403);
       // Presenze (01/12): chi esce a partita iniziata o non dà notizie da 45 secondi (app chiusa) è «uscito»:
       // i round non lo aspettano più e, se resta una sola squadra o un solo giocatore, la partita finisce subito.
       // In sala d'attesa chi sparisce da 60 secondi viene tolto dalla stanza.
