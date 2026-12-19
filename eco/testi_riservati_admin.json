@@ -1,0 +1,818 @@
+{
+  "aehtra-886": {
+    "parola": "camoscio",
+    "lingue": {
+      "it": {
+        "accettate": [
+          "camoscio",
+          "camosci"
+        ],
+        "indizi": [
+          "Mi muovo con sicurezza su pendii molto ripidi.",
+          "I miei zoccoli fanno presa sulle rocce dei pascoli montani.",
+          "Sul muso chiaro ho due strisce scure che attraversano gli occhi.",
+          "Le mie corna sottili si piegano all’indietro sulla punta.",
+          "Sono un agile ungulato delle montagne europee del genere Rupicapra."
+        ],
+        "spiegazioni": [
+          "L’equilibrio mi aiuta a superare i tratti scoscesi.",
+          "Il bordo duro degli zoccoli offre appoggio sulle sporgenze.",
+          "Le bande scure risaltano ai lati del muso.",
+          "Maschi e femmine hanno corna a uncino.",
+          "Il genere comprende sia la specie alpina sia quella dei Pirenei."
+        ]
+      },
+      "en": {
+        "accettate": [
+          "chamois"
+        ],
+        "indizi": [
+          "I move sure-footedly on steep slopes.",
+          "My hooves grip the rocks in mountain pastures.",
+          "Two dark stripes cross my eyes against a pale face.",
+          "The tips of my slender horns curve backwards.",
+          "I am an agile hoofed mammal of the European mountains belonging to the genus Rupicapra."
+        ],
+        "spiegazioni": [
+          "Good balance helps me negotiate steep terrain.",
+          "Hard hoof edges find purchase on small ledges.",
+          "Dark bands stand out on either side of my face.",
+          "Both males and females have hooked horns.",
+          "The genus includes both Alpine and Pyrenean species."
+        ]
+      },
+      "fr": {
+        "accettate": [
+          "chamois",
+          "isard",
+          "isards"
+        ],
+        "indizi": [
+          "Je me déplace d’un pas sûr sur les pentes raides.",
+          "Mes sabots accrochent les rochers des pâturages de montagne.",
+          "Deux bandes sombres passent sur mes yeux et contrastent avec ma face claire.",
+          "Mes cornes fines se recourbent vers l’arrière à leur extrémité.",
+          "Je suis un ongulé agile des montagnes européennes du genre Rupicapra."
+        ],
+        "spiegazioni": [
+          "Mon équilibre m’aide à franchir les passages escarpés.",
+          "Le bord dur des sabots prend appui sur les aspérités.",
+          "Les bandes foncées ressortent de chaque côté du museau.",
+          "Mâles et femelles portent des cornes en crochet.",
+          "Le genre comprend une espèce alpine et une espèce pyrénéenne."
+        ]
+      },
+      "de": {
+        "accettate": [
+          "Gämse",
+          "Gämsen",
+          "Gams",
+          "Gamswild",
+          "Gemse",
+          "Gemsen"
+        ],
+        "indizi": [
+          "Ich bewege mich trittsicher an steilen Hängen.",
+          "Meine Hufe finden Halt auf den Felsen der Bergweiden.",
+          "Zwei dunkle Streifen verlaufen über die Augen in meinem hellen Gesicht.",
+          "Meine schlanken Hörner biegen sich an der Spitze nach hinten.",
+          "Ich bin ein flinkes Huftier der europäischen Berge aus der Gattung Rupicapra."
+        ],
+        "spiegazioni": [
+          "Mein Gleichgewicht hilft mir in steilem Gelände.",
+          "Die harten Hufränder geben Halt auf kleinen Vorsprüngen.",
+          "Die dunklen Bänder heben sich seitlich vom hellen Gesicht ab.",
+          "Männchen und Weibchen tragen hakenförmige Hörner.",
+          "Zur Gattung gehören eine Art aus den Alpen und eine aus den Pyrenäen."
+        ]
+      },
+      "es": {
+        "accettate": [
+          "rebeco",
+          "rebecos",
+          "gamuza",
+          "gamuzas",
+          "sarrio",
+          "sarrios"
+        ],
+        "indizi": [
+          "Camino con paso seguro por pendientes muy pronunciadas.",
+          "Mis pezuñas se agarran a las rocas de los pastos de montaña.",
+          "Dos franjas oscuras cruzan mis ojos y contrastan con mi cara clara.",
+          "Mis cuernos delgados se curvan hacia atrás en las puntas.",
+          "Soy un ungulado ágil de las montañas europeas del género Rupicapra."
+        ],
+        "spiegazioni": [
+          "El equilibrio me ayuda a superar terrenos escarpados.",
+          "El borde duro de las pezuñas se apoya en pequeños salientes.",
+          "Las bandas oscuras destacan a ambos lados del hocico.",
+          "Machos y hembras tienen cuernos en forma de gancho.",
+          "El género incluye una especie alpina y otra pirenaica."
+        ]
+      },
+      "pt": {
+        "accettate": [
+          "camurça",
+          "camurças"
+        ],
+        "indizi": [
+          "Ando com segurança em encostas muito íngremes.",
+          "Meus cascos se firmam nas rochas dos pastos de montanha.",
+          "Duas faixas escuras passam pelos olhos e contrastam com meu rosto claro.",
+          "Meus chifres finos se curvam para trás nas pontas.",
+          "Sou um ungulado ágil das montanhas europeias do gênero Rupicapra."
+        ],
+        "spiegazioni": [
+          "O equilíbrio me ajuda a vencer trechos íngremes.",
+          "A borda dura dos cascos se apoia em pequenas saliências.",
+          "As faixas escuras se destacam dos dois lados do focinho.",
+          "Machos e fêmeas têm chifres em forma de gancho.",
+          "O gênero inclui uma espécie dos Alpes e outra dos Pireneus."
+        ]
+      }
+    },
+    "originali": [
+      "Mi sposto con sicurezza su pendii molto ripidi.",
+      "Le mie zampe sono adatte a muovermi tra rocce e prati montani.",
+      "Il mio muso presenta spesso marcature scure e chiare.",
+      "Porto corna sottili con estremità ricurve all'indietro.",
+      "Sono un ungulato agile tipico delle montagne europee, appartenente al genere Rupicapra."
+    ]
+  },
+  "aehtra-883": {
+    "parola": "flora",
+    "lingue": {
+      "it": {
+        "accettate": [
+          "flora"
+        ],
+        "indizi": [
+          "Cambio con il clima e con l’altitudine.",
+          "Mi si può studiare su un’isola o in un intero continente.",
+          "Le specie vegetali autoctone fanno parte di me.",
+          "Per descrivermi i botanici censiscono le piante di un territorio.",
+          "Sono l’insieme delle specie vegetali di un’area, in contrapposizione alla fauna."
+        ],
+        "spiegazioni": [
+          "Temperatura e quota influenzano le specie presenti.",
+          "L’area di studio può avere qualunque dimensione.",
+          "Le piante originarie della zona rientrano nel censimento.",
+          "Ogni specie identificata entra nell’elenco.",
+          "La fauna comprende gli animali, mentre io comprendo le piante."
+        ]
+      },
+      "en": {
+        "accettate": [
+          "flora",
+          "plant life"
+        ],
+        "indizi": [
+          "I vary with climate and altitude.",
+          "You can study me on an island or across a whole continent.",
+          "Native plant species are part of me.",
+          "Botanists describe me by surveying the plants in a region.",
+          "I am the set of plant species in an area, in contrast to its fauna."
+        ],
+        "spiegazioni": [
+          "Temperature and elevation affect which species grow there.",
+          "The study area can be any size.",
+          "The survey includes plants native to the region.",
+          "Each species identified goes on the list.",
+          "Fauna covers animals, while I cover plants."
+        ]
+      },
+      "fr": {
+        "accettate": [
+          "flore"
+        ],
+        "indizi": [
+          "Je varie selon le climat et l’altitude.",
+          "On peut m’étudier sur une île ou à l’échelle d’un continent.",
+          "Les espèces végétales indigènes font partie de moi.",
+          "Pour me décrire, les botanistes recensent les plantes d’un territoire.",
+          "Je suis l’ensemble des espèces végétales d’une région, par opposition à la faune."
+        ],
+        "spiegazioni": [
+          "La température et l’altitude influencent les espèces présentes.",
+          "La zone étudiée peut être de toute taille.",
+          "Les plantes originaires de la région figurent dans le relevé.",
+          "Chaque espèce identifiée rejoint la liste.",
+          "La faune regroupe les animaux et moi les végétaux."
+        ]
+      },
+      "de": {
+        "accettate": [
+          "Flora",
+          "Pflanzenwelt"
+        ],
+        "indizi": [
+          "Ich verändere mich mit Klima und Höhenlage.",
+          "Man kann mich auf einer Insel oder auf einem ganzen Kontinent untersuchen.",
+          "Heimische Pflanzenarten gehören zu mir.",
+          "Um mich zu beschreiben, erfassen Botaniker die Pflanzen eines Gebiets.",
+          "Ich umfasse alle Pflanzenarten einer Region und bilde das Gegenstück zur Fauna."
+        ],
+        "spiegazioni": [
+          "Temperatur und Höhenlage bestimmen mit, welche Arten vorkommen.",
+          "Das untersuchte Gebiet kann beliebig groß sein.",
+          "Einheimische Pflanzen werden mitgezählt.",
+          "Jede bestimmte Art kommt auf die Liste.",
+          "Die Fauna umfasst Tiere, ich umfasse Pflanzen."
+        ]
+      },
+      "es": {
+        "accettate": [
+          "flora"
+        ],
+        "indizi": [
+          "Varío con el clima y la altitud.",
+          "Se me puede estudiar en una isla o en un continente entero.",
+          "Las especies vegetales autóctonas forman parte de mí.",
+          "Para describirme, los botánicos hacen un inventario de las plantas de un territorio.",
+          "Soy el conjunto de especies vegetales de una zona, en contraste con la fauna."
+        ],
+        "spiegazioni": [
+          "La temperatura y la altitud influyen en las especies presentes.",
+          "El área de estudio puede tener cualquier tamaño.",
+          "El inventario incluye las plantas originarias del lugar.",
+          "Cada especie identificada se añade a la lista.",
+          "La fauna comprende los animales y yo las plantas."
+        ]
+      },
+      "pt": {
+        "accettate": [
+          "flora"
+        ],
+        "indizi": [
+          "Mudo conforme o clima e a altitude.",
+          "Posso ser estudada em uma ilha ou em um continente inteiro.",
+          "As espécies vegetais nativas fazem parte de mim.",
+          "Para me descrever, os botânicos fazem um levantamento das plantas de uma região.",
+          "Sou o conjunto das espécies vegetais de uma área, em contraste com a fauna."
+        ],
+        "spiegazioni": [
+          "A temperatura e a altitude influenciam as espécies presentes.",
+          "A área de estudo pode ter qualquer tamanho.",
+          "O levantamento inclui as plantas originárias da região.",
+          "Cada espécie identificada entra na lista.",
+          "A fauna reúne os animais e eu reúno as plantas."
+        ]
+      }
+    },
+    "originali": [
+      "Cambio con il clima e con l'altitudine.",
+      "Posso essere studiata in un'isola o in un intero continente.",
+      "Le specie autoctone fanno parte di me.",
+      "Mi descrivono raccogliendo informazioni sulle piante di un territorio.",
+      "Sono l'insieme delle specie vegetali di una determinata area, contrapposto alla fauna."
+    ]
+  },
+  "aehtra-904": {
+    "parola": "monolite",
+    "lingue": {
+      "it": {
+        "accettate": [
+          "monolite",
+          "monoliti",
+          "monolito"
+        ],
+        "indizi": [
+          "Posso essere di origine naturale oppure lavorato dall'uomo.",
+          "Per trasportarmi intero, gli antichi ricorrevano anche a slitte e funi.",
+          "Nelle opere monumentali non ho bisogno di giunti tra blocchi sovrapposti.",
+          "Alcune antiche strutture furono ricavate da un singolo masso.",
+          "Sono un grande blocco costituito da un unico pezzo di pietra."
+        ],
+        "spiegazioni": [
+          "Una roccia può restare grezza o essere scolpita.",
+          "Spostare una sola pietra di grandi dimensioni richiedeva tecniche adatte al suo peso.",
+          "La pietra continua da un’estremità all’altra.",
+          "Molti obelischi antichi furono scolpiti in un solo blocco.",
+          "L’intera struttura è un pezzo di roccia indiviso."
+        ]
+      },
+      "en": {
+        "accettate": [
+          "monolith",
+          "monoliths"
+        ],
+        "indizi": [
+          "I may be natural or shaped by people.",
+          "My sheer size can make me imposing.",
+          "As a monument I need no joints between stacked blocks.",
+          "Ancient builders sometimes carved me from one boulder.",
+          "I am a massive block made of a single piece of stone."
+        ],
+        "spiegazioni": [
+          "Rock may be raw or carved.",
+          "A huge mass dominates the landscape.",
+          "The stone runs continuously from end to end.",
+          "Many ancient obelisks were carved in one piece.",
+          "The structure consists of undivided rock."
+        ]
+      },
+      "fr": {
+        "accettate": [
+          "monolithe",
+          "monolithes"
+        ],
+        "indizi": [
+          "Je peux être naturel ou façonné par des humains.",
+          "Ma taille peut me rendre imposant.",
+          "Je n’ai pas besoin de joints entre des blocs superposés.",
+          "Des bâtisseurs anciens me taillaient dans un seul rocher.",
+          "Je suis un grand bloc de pierre d’un seul tenant."
+        ],
+        "spiegazioni": [
+          "La roche peut être brute ou sculptée.",
+          "La masse domine le paysage.",
+          "La pierre est continue d’un bout à l’autre.",
+          "Beaucoup d’obélisques anciens étaient taillés d’une pièce.",
+          "La structure entière est en roche indivise."
+        ]
+      },
+      "de": {
+        "accettate": [
+          "Monolith",
+          "Monolithen"
+        ],
+        "indizi": [
+          "Ich kann natürlich oder von Menschen bearbeitet sein.",
+          "Meine Größe kann beeindruckend wirken.",
+          "Ich brauche keine Fugen zwischen gestapelten Blöcken.",
+          "Antike Baumeister schlugen mich aus einem einzigen Felsen.",
+          "Ich bin ein großer Steinblock aus einem Stück."
+        ],
+        "spiegazioni": [
+          "Der Fels kann roh oder behauen sein.",
+          "Die Masse beherrscht die Landschaft.",
+          "Der Stein ist durchgehend.",
+          "Viele antike Obelisken entstanden aus einem Stück.",
+          "Das Gestein bildet eine ungeteilte Einheit."
+        ]
+      },
+      "es": {
+        "accettate": [
+          "monolito",
+          "monolitos"
+        ],
+        "indizi": [
+          "Puedo ser natural o tallado por personas.",
+          "Mi tamaño puede hacerme imponente.",
+          "No necesito juntas entre bloques superpuestos.",
+          "En la Antigüedad me tallaban en una sola roca.",
+          "Soy un gran bloque de piedra de una sola pieza."
+        ],
+        "spiegazioni": [
+          "La roca puede quedar en bruto o esculpirse.",
+          "La masa domina el paisaje.",
+          "La piedra es continua de extremo a extremo.",
+          "Muchos obeliscos antiguos se tallaron de una pieza.",
+          "La estructura es de roca indivisa."
+        ]
+      },
+      "pt": {
+        "accettate": [
+          "monólito",
+          "monólitos",
+          "monolito",
+          "monolitos"
+        ],
+        "indizi": [
+          "Posso ser natural ou talhado por pessoas.",
+          "Meu tamanho pode me tornar imponente.",
+          "Dispenso juntas entre blocos empilhados.",
+          "Na Antiguidade, eu podia ser esculpido em uma só rocha.",
+          "Sou um grande bloco de pedra formado por uma peça única."
+        ],
+        "spiegazioni": [
+          "A rocha pode ser bruta ou esculpida.",
+          "A massa domina a paisagem.",
+          "A pedra é contínua de ponta a ponta.",
+          "Muitos obeliscos antigos foram talhados em uma só peça.",
+          "A rocha forma uma unidade indivisa."
+        ]
+      }
+    },
+    "originali": [
+      "Posso essere di origine naturale oppure lavorato dall'uomo.",
+      "La mia imponenza dipende anche dalle dimensioni del materiale che mi forma.",
+      "Nelle opere monumentali non ho bisogno di giunti tra blocchi sovrapposti.",
+      "Alcune antiche strutture furono ricavate da un singolo masso.",
+      "Sono un grande blocco costituito da un unico pezzo di pietra."
+    ]
+  },
+  "aehtra-901": {
+    "parola": "steppa",
+    "lingue": {
+      "it": {
+        "accettate": [
+          "steppa",
+          "steppe"
+        ],
+        "indizi": [
+          "Posso estendermi su distanze enormi con pochi rilievi.",
+          "Le precipitazioni sono generalmente scarse.",
+          "Le erbe dominano un paesaggio con pochi alberi.",
+          "Sono diffusa nelle aree continentali dell’Eurasia.",
+          "Sono la prateria semiarida tipica delle regioni temperate."
+        ],
+        "spiegazioni": [
+          "Le pianure possono proseguire per centinaia di chilometri.",
+          "Il clima è piuttosto secco.",
+          "La scarsità d’acqua limita la crescita delle foreste.",
+          "In Asia centrale occupo vaste regioni.",
+          "Graminacee ed erbe resistono ai periodi asciutti."
+        ]
+      },
+      "en": {
+        "accettate": [
+          "steppe",
+          "steppes"
+        ],
+        "indizi": [
+          "I can stretch for miles with few hills.",
+          "I get little rainfall.",
+          "Grasses dominate and trees are scarce.",
+          "I am common in inland Eurasia.",
+          "I am the semi-arid grassland of temperate regions."
+        ],
+        "spiegazioni": [
+          "Plains extend for great distances.",
+          "My climate is dry.",
+          "Limited water restricts forest growth.",
+          "I cover much of Central Asia.",
+          "Grasses here withstand dry spells."
+        ]
+      },
+      "fr": {
+        "accettate": [
+          "steppe",
+          "steppes"
+        ],
+        "indizi": [
+          "Je peux m’étendre très loin avec peu de relief.",
+          "Les pluies sont rares.",
+          "Les herbes dominent et les arbres sont rares.",
+          "Je suis répandue à l’intérieur de l’Eurasie.",
+          "Je suis la prairie semi-aride des régions tempérées."
+        ],
+        "spiegazioni": [
+          "Les plaines couvrent de grandes distances.",
+          "Le climat est sec.",
+          "Le manque d’eau limite les forêts.",
+          "J’occupe de vastes régions d’Asie centrale.",
+          "Les graminées résistent aux périodes sèches."
+        ]
+      },
+      "de": {
+        "accettate": [
+          "Steppe",
+          "Steppen"
+        ],
+        "indizi": [
+          "Ich kann mich mit wenigen Erhebungen sehr weit erstrecken.",
+          "Bei mir fällt wenig Niederschlag.",
+          "Gräser überwiegen und Bäume sind selten.",
+          "Ich bin im Inneren Eurasiens verbreitet.",
+          "Ich bin das halbtrockene Grasland der gemäßigten Breiten."
+        ],
+        "spiegazioni": [
+          "Ebenen reichen bis zum Horizont.",
+          "Mein Klima ist trocken.",
+          "Wassermangel begrenzt das Waldwachstum.",
+          "Große Gebiete liegen in Zentralasien.",
+          "Gräser überstehen dort lange Trockenzeiten."
+        ]
+      },
+      "es": {
+        "accettate": [
+          "estepa",
+          "estepas"
+        ],
+        "indizi": [
+          "Puedo extenderme enormes distancias con pocas elevaciones.",
+          "Recibo pocas precipitaciones.",
+          "Dominan las hierbas y escasean los árboles.",
+          "Soy común en el interior de Eurasia.",
+          "Soy el pastizal semiárido típico de las regiones templadas."
+        ],
+        "spiegazioni": [
+          "Las llanuras se prolongan hasta el horizonte.",
+          "El clima es seco.",
+          "La falta de agua limita los bosques.",
+          "Ocupo grandes zonas de Asia central.",
+          "Las gramíneas resisten períodos secos."
+        ]
+      },
+      "pt": {
+        "accettate": [
+          "estepe",
+          "estepes"
+        ],
+        "indizi": [
+          "Posso me estender por grandes distâncias com poucas elevações.",
+          "Recebo pouca chuva.",
+          "Predominam as gramíneas e há poucas árvores.",
+          "Sou comum no interior da Eurásia.",
+          "Sou a formação de campos semiáridos típica das regiões temperadas."
+        ],
+        "spiegazioni": [
+          "As planícies chegam ao horizonte.",
+          "O clima é seco.",
+          "A falta de água limita as florestas.",
+          "Ocupo grandes áreas da Ásia Central.",
+          "As gramíneas resistem aos períodos secos."
+        ]
+      }
+    },
+    "originali": [
+      "Posso estendermi su distanze enormi con pochi rilievi.",
+      "Le precipitazioni sono generalmente scarse.",
+      "Le erbe dominano un paesaggio con pochi alberi.",
+      "Sono frequente in aree continentali dell'Eurasia.",
+      "Sono la formazione vegetale di praterie semiaride tipica di regioni temperate."
+    ]
+  },
+  "aehtra-892": {
+    "parola": "palma",
+    "lingue": {
+      "it": {
+        "accettate": [
+          "palma",
+          "palme"
+        ],
+        "indizi": [
+          "La mia sagoma è spesso associata a climi caldi.",
+          "Molte mie specie hanno un fusto non ramificato.",
+          "Le mie grandi foglie formano una corona alla sommità.",
+          "Datteri e noci di cocco provengono da specie della mia famiglia.",
+          "Sono una pianta della famiglia delle Arecaceae."
+        ],
+        "spiegazioni": [
+          "Molte specie crescono nelle regioni tropicali.",
+          "Il fusto di molte specie si sviluppa senza rami laterali.",
+          "Le foglie si raccolgono in cima al fusto.",
+          "Le due specie producono frutti molto diversi.",
+          "Il nome botanico della famiglia è Arecaceae."
+        ]
+      },
+      "en": {
+        "accettate": [
+          "palm",
+          "palms",
+          "palm tree",
+          "palm trees"
+        ],
+        "indizi": [
+          "My outline often brings warm climates to mind.",
+          "Many of my species have an unbranched stem.",
+          "My large leaves form a crown at the top.",
+          "Dates and coconuts come from different members of my family.",
+          "I belong to the plant family Arecaceae."
+        ],
+        "spiegazioni": [
+          "Many species grow in the tropics.",
+          "The stem often grows without side branches.",
+          "The leaves cluster at the top of the stem.",
+          "The two species produce very different fruits.",
+          "Arecaceae is the botanical name of the family."
+        ]
+      },
+      "fr": {
+        "accettate": [
+          "palmier",
+          "palmiers"
+        ],
+        "indizi": [
+          "Ma silhouette évoque souvent les climats chauds.",
+          "Beaucoup de mes espèces ont une tige sans branches.",
+          "Mes grandes feuilles forment une couronne au sommet.",
+          "Les dattes et les noix de coco viennent de deux espèces de ma famille.",
+          "J’appartiens à la famille des Arécacées."
+        ],
+        "spiegazioni": [
+          "De nombreuses espèces poussent sous les tropiques.",
+          "La tige pousse souvent sans ramifications latérales.",
+          "Les feuilles se regroupent en haut de la tige.",
+          "Ces deux espèces donnent des fruits très différents.",
+          "Le nom botanique de la famille est Arecaceae."
+        ]
+      },
+      "de": {
+        "accettate": [
+          "Palme",
+          "Palmen"
+        ],
+        "indizi": [
+          "Mein Umriss erinnert oft an warme Länder.",
+          "Viele meiner Arten haben einen unverzweigten Stamm.",
+          "Meine großen Blätter bilden oben eine Krone.",
+          "Datteln und Kokosnüsse stammen von verschiedenen Arten meiner Familie.",
+          "Ich gehöre zur Pflanzenfamilie der Arecaceae."
+        ],
+        "spiegazioni": [
+          "Viele Arten wachsen in den Tropen.",
+          "Der Stamm wächst oft ohne Seitenäste.",
+          "Die Blätter sitzen oben am Stamm.",
+          "Die beiden Arten tragen sehr unterschiedliche Früchte.",
+          "Arecaceae ist der botanische Name der Familie."
+        ]
+      },
+      "es": {
+        "accettate": [
+          "palmera",
+          "palmeras",
+          "palma",
+          "palmas"
+        ],
+        "indizi": [
+          "Mi silueta suele evocar climas cálidos.",
+          "Muchas de mis especies tienen un tallo sin ramas.",
+          "Mis grandes hojas forman una corona en lo alto.",
+          "Los dátiles y los cocos proceden de distintas especies de mi familia.",
+          "Pertenezco a la familia de las arecáceas."
+        ],
+        "spiegazioni": [
+          "Muchas especies crecen en los trópicos.",
+          "El tallo suele crecer sin ramas laterales.",
+          "Las hojas se agrupan en lo alto del tallo.",
+          "Las dos especies producen frutos muy distintos.",
+          "El nombre botánico de la familia es Arecaceae."
+        ]
+      },
+      "pt": {
+        "accettate": [
+          "palmeira",
+          "palmeiras"
+        ],
+        "indizi": [
+          "Minha silhueta costuma lembrar climas quentes.",
+          "Muitas das minhas espécies têm um caule sem ramos.",
+          "Minhas folhas grandes formam uma coroa no alto.",
+          "Tâmaras e cocos vêm de espécies diferentes da minha família.",
+          "Sou uma planta da família Arecaceae."
+        ],
+        "spiegazioni": [
+          "Muitas espécies crescem nos trópicos.",
+          "O caule costuma crescer sem ramos laterais.",
+          "As folhas se agrupam no topo do caule.",
+          "As duas espécies produzem frutos bem diferentes.",
+          "Arecaceae é o nome botânico da família."
+        ]
+      }
+    },
+    "originali": [
+      "La mia sagoma è spesso associata a climi caldi.",
+      "Molte mie specie hanno un fusto non ramificato.",
+      "Le mie grandi foglie formano una corona alla sommità.",
+      "Datteri e noci di cocco provengono da specie della mia famiglia.",
+      "Sono una pianta della famiglia delle Arecaceae."
+    ]
+  },
+  "aehtra-891": {
+    "parola": "ferrovia",
+    "lingue": {
+      "it": {
+        "accettate": [
+          "ferrovia",
+          "ferrovie"
+        ],
+        "indizi": [
+          "Collego località anche molto distanti.",
+          "Posso attraversare ponti, gallerie e pianure.",
+          "Le stazioni permettono di accedere alla mia rete.",
+          "I binari guidano i veicoli che mi percorrono.",
+          "Sono la via di comunicazione costruita per il passaggio dei treni."
+        ],
+        "spiegazioni": [
+          "Una linea può unire città di regioni diverse.",
+          "Ponti e gallerie consentono di superare ostacoli naturali.",
+          "I viaggiatori salgono e scendono alle stazioni.",
+          "Le ruote seguono il percorso delle rotaie.",
+          "La linea comprende binari, opere civili e impianti di segnalazione."
+        ]
+      },
+      "en": {
+        "accettate": [
+          "railway",
+          "railways",
+          "railroad",
+          "railroads",
+          "rail line",
+          "railway line"
+        ],
+        "indizi": [
+          "I link places that may be far apart.",
+          "I can cross bridges and plains and pass through tunnels.",
+          "Stations give access to my network.",
+          "Rails guide the vehicles that travel along me.",
+          "I am the infrastructure on which trains and other rail vehicles run."
+        ],
+        "spiegazioni": [
+          "A line can connect distant cities.",
+          "Bridges and tunnels overcome natural obstacles.",
+          "Passengers board and leave at stations.",
+          "Wheels follow the rails.",
+          "The infrastructure includes tracks, structures and signals."
+        ]
+      },
+      "fr": {
+        "accettate": [
+          "chemin de fer",
+          "chemins de fer",
+          "voie ferrée",
+          "ligne ferroviaire"
+        ],
+        "indizi": [
+          "Je relie des lieux parfois très éloignés.",
+          "Je peux traverser des ponts, des tunnels et des plaines.",
+          "Les gares donnent accès à mon réseau.",
+          "Les rails guident les véhicules qui me parcourent.",
+          "Je suis l’infrastructure empruntée par les trains et autres véhicules sur rails."
+        ],
+        "spiegazioni": [
+          "Une ligne peut relier des villes lointaines.",
+          "Ponts et tunnels franchissent les obstacles naturels.",
+          "Les voyageurs montent et descendent en gare.",
+          "Les roues suivent les rails.",
+          "Le réseau comprend voies, ouvrages et signaux."
+        ]
+      },
+      "de": {
+        "accettate": [
+          "Eisenbahn",
+          "Bahn",
+          "Bahnstrecke",
+          "Schienenweg",
+          "Eisenbahnstrecke"
+        ],
+        "indizi": [
+          "Ich verbinde auch weit entfernte Orte.",
+          "Ich kann über Brücken, durch Tunnel und über Ebenen führen.",
+          "Bahnhöfe geben Zugang zu meinem Netz.",
+          "Schienen führen die Fahrzeuge auf mir.",
+          "Ich bin die Infrastruktur, auf der Züge und andere Schienenfahrzeuge verkehren."
+        ],
+        "spiegazioni": [
+          "Eine Strecke verbindet oft weit entfernte Städte.",
+          "Brücken und Tunnel überwinden natürliche Hindernisse.",
+          "Reisende steigen an Bahnhöfen ein und aus.",
+          "Die Räder folgen den Schienen.",
+          "Zum Netz gehören Gleise, Bauwerke und Signale."
+        ]
+      },
+      "es": {
+        "accettate": [
+          "ferrocarril",
+          "ferrocarriles",
+          "vía férrea",
+          "línea ferroviaria"
+        ],
+        "indizi": [
+          "Conecto lugares que pueden estar muy alejados.",
+          "Puedo atravesar puentes, túneles y llanuras.",
+          "Las estaciones dan acceso a mi red.",
+          "Los raíles guían a los vehículos que me recorren.",
+          "Soy la infraestructura por la que circulan trenes y otros vehículos sobre raíles."
+        ],
+        "spiegazioni": [
+          "Una línea puede unir ciudades lejanas.",
+          "Los puentes y túneles salvan obstáculos naturales.",
+          "Los pasajeros suben y bajan en las estaciones.",
+          "Las ruedas siguen los raíles.",
+          "La red incluye vías, obras y señales."
+        ]
+      },
+      "pt": {
+        "accettate": [
+          "ferrovia",
+          "ferrovias",
+          "estrada de ferro",
+          "linha férrea"
+        ],
+        "indizi": [
+          "Ligo lugares que podem ficar muito distantes.",
+          "Posso atravessar pontes, túneis e planícies.",
+          "As estações dão acesso à minha rede.",
+          "Os trilhos guiam os veículos que passam por mim.",
+          "Sou a infraestrutura por onde circulam trens e outros veículos sobre trilhos."
+        ],
+        "spiegazioni": [
+          "Uma linha pode unir cidades distantes.",
+          "Pontes e túneis vencem obstáculos naturais.",
+          "Os passageiros embarcam e desembarcam nas estações.",
+          "As rodas seguem os trilhos.",
+          "A rede inclui vias, estruturas e sinais."
+        ]
+      }
+    },
+    "originali": [
+      "Collego località anche molto distanti.",
+      "Posso attraversare ponti, gallerie e pianure.",
+      "Le stazioni permettono di accedere alla mia rete.",
+      "I binari guidano i veicoli che mi percorrono.",
+      "Sono l'infrastruttura sulla quale viaggiano treni e altri mezzi ferroviari."
+    ]
+  }
+}
