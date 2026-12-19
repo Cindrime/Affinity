@@ -26,7 +26,7 @@ per i contenuti. Dopo ogni modifica: `node --import ./test/registra.mjs --test t
 
 | campo | cosa fa | predefinito |
 |---|---|---|
-| `tipo` | uno dei 5 mattoni qui sotto | (obbligatorio) |
+| `tipo` | uno dei 13 tipi qui sotto | (obbligatorio) |
 | `titolo`, `testo` | cosa dice la TV quando presenta il round (accetta `{primo}`, `{ultimo}`, `{secondo}`, `{casuale}`, `{capo}`) | |
 | `presentaSecondi` | quanto resta la presentazione (0 = niente presentazione) | 8 |
 | `svelaSecondi`, `classificaSecondi` | durata dello svelamento e della classifica dopo il round | 14, 10 |
@@ -38,7 +38,7 @@ per i contenuti. Dopo ogni modifica: `node --import ./test/registra.mjs --test t
 
 Il capo (o la TV) può sempre premere «Avanti» per non aspettare il tempo.
 
-## I 5 mattoni (tipi di round)
+## Tipi di round
 
 - **`indovina`**: parola segreta dagli indizi del catalogo di Allusive; sulla TV si vede solo quanto ognuno è vicino.
   Campi: `secondi` (90), `indizi` quanti indizi mostrare (3), `indiziOgni` secondi tra un indizio e l'altro (0 = tutti subito),
@@ -65,3 +65,26 @@ Nei testi: `{nome}`, `{valore}`, `{parola}`.
 - Niente contenuti 18+ (After Dark è stato tolto). Sfide leggere, che tutti possono fare; il capo può spegnerle.
 - Tipi di round nuovi (un mattone che non c'è) vanno chiesti: servono modifiche al motore, non solo al file.
 - Testi per ora in italiano.
+
+## Giochi da salotto
+
+I sette giochi seguenti pescano dal proprio elenco `spunti`. Usare `{nome}` nelle scene per il protagonista.
+
+- **chi_di_noi** richiede almeno tre giocatori. Ciascuno vota un’altra persona. Ogni voto ricevuto vale 25 punti.
+- **processo** propone un’accusa. Il protagonista si difende a voce o per iscritto, poi la giuria vota per `secondiVoto` secondi.
+- **non_ridere** propone una scena dal vivo. Il pubblico dichiara se ha riso. Come nel processo, 25 punti a chi vota e fino a 100 per chi si esibisce, in proporzione ai voti favorevoli.
+- **mimo** e **disegno** usano parole concrete. Solo il protagonista riceve la soluzione. Nel disegno ogni tratto parte quando si solleva il dito.
+- **intesa** usa domande personali leggere. Ognuno prova ad anticipare la risposta del protagonista.
+- **storia** usa incipit. Il tempo in `secondi` vale per ciascun partecipante.
+
+## Missioni e traditore
+
+Il capo può disattivare le missioni prima di partire. La lista globale `missioni` deve contenere almeno dieci testi distinti. La conferma è personale e non assegna punti. Le carte si rivelano dopo il podio e restano accessibili dal riepilogo.
+
+Per includere **traditore** inserire un solo round verso la fine con `opzione` uguale a `missioni` e `minGiocatori` uguale a 3. La carta speciale viene assegnata alla partenza. Ogni voto corretto vale 50 punti. Se il traditore vota e non è il solo più votato, ottiene 100 punti con almeno due voti validi.
+
+## Regia
+
+La TV attiva l’audio al primo gesto. Il copione in `party/regia.js` usa identificatori stabili per scena e posizione a partire da 1. Per associare la prima registrazione della sigla, salvare `party/voci/inizio-1.mp3` e inserire `inizio-1` nel Set `clip`. Aggiungere le battute in coda per preservare le associazioni. In assenza di clip restano i sottotitoli e, su richiesta, una voce italiana locale se disponibile. I nomi sono mostrati a schermo.
+
+Per provare il catalogo e i giochi eseguire `node --import ./test/registra.mjs --test test/party*.test.mjs`.

@@ -8,6 +8,10 @@
 // Il server chiama:  nuovaStanza → entra → azione(...) → scaduto(...) quando finisce il tempo,
 // e manda a ognuno vista(stanza, chi): la TV vede il tabellone, il telefono solo ciò che gli serve.
 
+import { assegna, mostraCarte, traditore } from "./party_missioni.js";
+import { creaAttivita } from "./party_attivita.js";
+import { disegno } from "./party_disegno.js";
+
 export const MAX_GIOCATORI = 10;
 export const MIN_GIOCATORI = 2;
 const MAX_TESTO = 60;
@@ -81,6 +85,9 @@ export function avvia(s, { formati, ora, rnd, servizi }) {
   if (s.fase !== "attesa") return { errore: "La serata è già cominciata." };
   if (presenti(s).length < MIN_GIOCATORI) return { errore: "Servono almeno " + MIN_GIOCATORI + " giocatori." };
   s.iniziata = ora;
+  if (s.opzioni.missioni !== false && formati.missioni?.length >= presenti(s).length) {
+    assegna(s, mescola(formati.missioni, rnd), rnd, definizioneSerata(s, formati).round.some(r => r.tipo === "traditore"));
+  }
   return prossimoRound(s, { formati, ora, rnd, servizi });
 }
 
@@ -115,11 +122,18 @@ async function iniziaTipo(s, ctx) {
 
 function chiudiRound(s, ctx) {
   const d = defRound(s, ctx.formati);
+  const prima = classifica(s);
   const molt = num(d.moltiplicatore, 1, 0, 10);
   for (const g of presenti(s)) {
     const p = Math.round((s.round.punti[g.id] || 0) * molt);
     g.ultimiPunti = p; g.punti += p;
   }
+  classifica(s).forEach((g, i) => {
+    const pos = prima.indexOf(g);
+    if (pos > i && prima[i].punti - prima[i].ultimiPunti > g.punti - g.ultimiPunti) {
+      statMax(g, "rimonta", pos - i);
+    }
+  });
   s.storia.push({ tipo: s.round.tipo, titolo: s.round.titolo, punti: { ...s.round.punti } });
   s.fase = "svela";
   s.scadenza = ctx.ora + num(d.svelaSecondi, 14, 3, 120) * 1000;
@@ -169,6 +183,9 @@ export async function azione(s, id, a, ctx) {
 const pronti = (s, campo) => online(s).every((g) => s.round.dati[campo]?.[g.id] != null);
 
 export const TIPI = {
+  ...creaAttivita({ normalizza, pulisci }),
+  disegno,
+  traditore,
   // Indovina la parola segreta dagli indizi. Sulla TV si vede solo quanto ognuno è vicino.
   indovina: {
     async inizia(s, d, { ora, rnd, servizi }) {
@@ -246,6 +263,10 @@ export const TIPI = {
       for (let i = 0; i < chi.length; i++) for (let j = i + 1; j < chi.length; j++) {
         const a = r.parole[chi[i].id], b = r.parole[chi[j].id];
         const pct = a === b ? 100 : ((await servizi.vicinanza({ a, b, lingua: s.lingua })) ?? 0);
+        if (a === b) {
+          stat(chi[i], "gemella");
+          stat(chi[j], "gemella");
+        }
         coppie.push({ a: chi[i].id, b: chi[j].id, pct });
       }
       r.coppie = coppie;
@@ -443,6 +464,15 @@ export function titoli(s, formati) {
     const g = c[0];
     out.push({ nome: t.nome, id: g.id, testo: riempi(t.testo, { valore: Math.round(g.stat[t.stat]), parola: g.stat.miglioreParola ?? "", nome: g.nome }) });
   }
+  for (const [stat, nome, frase] of [
+    ["rimonta", "La rimonta impossibile", "posizioni recuperate in un round"],
+    ["gemella", "Mente gemella", "coincidenze perfette"],
+    ["risate", "Risata contagiosa", "risate strappate alla sala"],
+    ["scene", "Stella del palco", "scene da protagonista"],
+  ]) {
+    const g = presenti(s).filter(g => g.stat[stat] > 0).sort((a,b) => b.stat[stat] - a.stat[stat])[0];
+    if (g) out.push({ nome, id: g.id, testo: g.nome + " · " + frase + " " + g.stat[stat] });
+  }
   return out;
 }
 
@@ -450,16 +480,21 @@ export function titoli(s, formati) {
 export function vista(s, chi, formati, ora) {
   const serata = definizioneSerata(s, formati);
   const d = s.indice >= 0 ? serata.round[s.indice] : null;
+  const numero = Math.max(MIN_GIOCATORI, presenti(s).length);
+  const previsti = serata.round.filter((r,i) => i <= s.indice ||
+    (!(r.opzione && s.opzioni[r.opzione] === false) && numero >= (r.minGiocatori || TIPI[r.tipo]?.minGiocatori || 0)));
+  const giocati = s.storia.length + (d && !["classifica","svela"].includes(s.fase) ? 1 : 0);
   const giocatori = s.giocatori.filter((g) => !g.uscito).map((g) => ({ id: g.id, nome: g.nome, avatar: g.avatar, punti: g.punti, ultimiPunti: g.ultimiPunti, capo: !!g.capo, online: g.online !== false }));
   const out = {
     codice: s.codice, fase: s.fase, ora, scadenza: s.scadenza,
-    serata: { id: serata.id, nome: serata.nome, durata: serata.durata, round: serata.round.filter((r) => !(r.opzione && s.opzioni[r.opzione] === false)).map((r) => r.titolo) },
+    serata: { id: serata.id, nome: serata.nome, durata: serata.durata, round: previsti.map((r) => r.titolo) },
     serate: s.fase === "attesa" ? formati.serate.map((x) => ({ id: x.id, nome: x.nome, descrizione: x.descrizione, durata: x.durata, minimo: x.minimo })) : undefined,
     opzioni: s.fase === "attesa" ? (formati.opzioni || []).map((o) => ({ ...o, acceso: s.opzioni[o.id] !== false })) : undefined,
-    indice: s.indice, totale: serata.round.length, giocatori,
+    indice: s.indice, numeroRound: giocati, totale: giocati + previsti.length - Math.min(s.indice + 1, serata.round.length), giocatori,
     round: s.round ? { tipo: s.round.tipo, titolo: s.round.titolo, testo: s.round.testo, aspetto: d?.aspetto || s.round.tipo, ...(s.fase === "presenta" ? {} : TIPI[s.round.tipo].vista(s, chi, !chi)) } : null,
   };
   if (s.fase === "fine") out.titoli = titoli(s, formati), out.durataMinuti = Math.max(1, Math.round(((s.finita || ora) - (s.iniziata || ora)) / 60000));
   if (chi) out.io = { id: chi.id, nome: chi.nome, capo: !!chi.capo, punti: chi.punti };
+  mostraCarte(s, chi, out);
   return out;
 }

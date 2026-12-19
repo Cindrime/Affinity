@@ -1,0 +1,43 @@
+/* Cinque luci sotto le cifre, senza cambiare la misura della testata. */
+.testa .orologio {
+  white-space: nowrap;
+  text-align: center;
+  font-variant-numeric: tabular-nums lining-nums;
+  flex: none;
+  min-width: 2em;
+}
+.testa.in-volata .conto {
+  --bagliore: #70ebff;
+  position: relative;
+  color: #fff7de !important;
+  text-shadow: 0 0 .23em var(--bagliore);
+}
+.testa.in-volata .conto:is([data-passo="2"],[data-passo="1"],[data-passo="0"]) {
+  --bagliore: #ff9a69;
+}
+.conto::before, .conto::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.conto::before {
+  inset: -.02em -.14em -.13em;
+  border-radius: .32em;
+  box-shadow: inset 0 0 .24em #9380f545, 0 0 .19em #181035;
+  border: 1px solid var(--bagliore);
+  opacity: .68;
+}
+.conto::after {
+  inset: auto 0 -.046em;
+  height: .14em;
+  background: linear-gradient(90deg, var(--bagliore) var(--residuo), #615b81 var(--residuo));
+  -webkit-mask: radial-gradient(circle closest-side, #000 86%, transparent 100%) 0 0 / 20% 100% repeat-x;
+  mask: radial-gradient(circle closest-side, #000 86%, transparent 100%) 0 0 / 20% 100% repeat-x;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .conto:not([data-passo="0"])::before { animation: conto-battito 1s ease-out infinite; }
+  @keyframes conto-battito {
+    0% { opacity: 1; box-shadow: 0 0 .25em var(--bagliore); }
+    65%, 100% { opacity: .54; }
+  }
+}
