@@ -3,14 +3,14 @@
   "versione": 1,
   "predefinita": "classica",
   "opzioni": [
-    { "id": "sfide", "nome": "Sfide tra amici", "descrizione": "Ogni tanto chi vince sceglie una sfida leggera per l'ultimo." }
+    { "id": "sfide", "nome": "Sfide tra amici", "descrizione": "Piccole scene da fare insieme, senza punti. Si può sempre passare." }
   ],
   "serate": [
     {
       "id": "classica",
       "nome": "Serata classica",
       "descrizione": "Un po' di tutto: parole segrete, telepatia, impostore e gran finale.",
-      "durata": "circa 25 minuti",
+      "durata": "circa 10 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "indovina", "titolo": "Classica", "testo": "Una parola segreta, tre indizi sulla TV. Scrivete dal telefono: più siete vicini, più punti.", "secondi": 90, "indizi": 3 },
@@ -25,13 +25,533 @@
       "id": "veloce",
       "nome": "Serata veloce",
       "descrizione": "Quattro round rapidi, per scaldarsi.",
-      "durata": "circa 10 minuti",
+      "durata": "circa 6 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "indovina", "titolo": "Lampo", "testo": "Trovate la parola in un minuto!", "secondi": 60, "indizi": 3 },
         { "tipo": "telepatia", "titolo": "Telepatia", "testo": "Prima parola che vi viene in mente.", "secondi": 30 },
         { "tipo": "indovina", "titolo": "Indizi a goccia", "testo": "Gli indizi arrivano uno alla volta.", "secondi": 75, "indizi": 5, "indiziOgni": 15 },
         { "tipo": "indovina", "titolo": "Gran finale", "testo": "Punti doppi!", "secondi": 60, "indizi": 3, "moltiplicatore": 2 }
+      ]
+    },
+    {
+      "id": "cena",
+      "nome": "La cena è servita",
+      "descrizione": "Dal primo boccone al brindisi. In tre o più, occhio a chi bluffa.",
+      "durata": "circa 8 minuti",
+      "minimo": 2,
+      "round": [
+        { "tipo": "telepatia", "titolo": "Telepatia", "testo": "Una parola a testa, in segreto. Cosa scriveranno gli altri?", "secondi": 35, "classifica": false,
+          "temi": [
+            "Cosa sparisce sempre dal frigorifero di notte?",
+            "Un profumo che ti porta subito a tavola",
+            "Cosa si mangia direttamente dal barattolo?",
+            "Cosa finisce sulla tovaglia appena lavata?",
+            "Un ingrediente che divide gli amanti della pizza",
+            "Qualcosa che scrocchia sotto i denti",
+            "Il dolce per cui trovi sempre posto",
+            "Una cosa che si mangia con le mani"
+          ]
+        },
+        { "tipo": "scrivi_vota", "titolo": "La frase maledetta", "testo": "Scrivete una battuta. Poi votate quella che vi farebbe andare l’acqua di traverso.", "secondi": 55, "minGiocatori": 3, "secondiVoto": 25, "lunghezza": 60,
+          "spunti": [
+            "Come si intitola l’autobiografia di {casuale}?",
+            "{casuale} apre un ristorante sulla Luna. Come si chiama?",
+            "La frase che nessuno vorrebbe sentire dalla cucina",
+            "Il cameriere porta un casco. Come si chiama il piatto?",
+            "La recensione a una stella scritta dalla forchetta",
+            "La scusa per aver tagliato la torta prima delle foto",
+            "Cosa sussurra l’ultimo raviolo al cucchiaio?",
+            "Un cartello per difendere gli avanzi da {casuale}"
+          ]
+        },
+        { "tipo": "impostore", "titolo": "L’impostore", "testo": "Uno di voi ignora la parola. Scrivete un’associazione, poi votate chi bluffa.", "secondi": 40, "minGiocatori": 3, "secondiVoto": 25, "secondiUltima": 20 },
+        { "tipo": "momento", "titolo": "Un momento insieme", "testo": "Posate i telefoni. Chi vuole può prendere la parola o passare.", "secondi": 20, "opzione": "sfide", "classifica": false, "svelaSecondi": 4,
+          "testi": [
+            "{casuale}, fai un brindisi solenne in onore del telecomando.",
+            "Un brindisi a chi ha inventato la scarpetta. In rima!",
+            "{casuale}, presenta il pane come un gioiello da un milione di euro.",
+            "A turno, aggiungete un ingrediente alla zuppa più assurda del mondo.",
+            "{casuale}, fai la telecronaca dell’ultima patatina rimasta.",
+            "Tutti insieme, fate il rumore di un ristorante un secondo prima di chiudere."
+          ]
+        },
+        { "tipo": "indovina", "titolo": "Gran finale", "testo": "Tre indizi, uno alla volta. Trovate la parola segreta per chiudere in bellezza. Punti doppi!", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
+      ]
+    },
+    {
+      "id": "amici",
+      "nome": "Amici per caso",
+      "descrizione": "Un rompighiaccio per chi si incontra per la prima volta.",
+      "durata": "circa 10 minuti",
+      "minimo": 2,
+      "round": [
+        { "tipo": "telepatia", "titolo": "Squillo", "testo": "Qualcuno ha suonato alla porta. Rispondete con una parola, in segreto.", "secondi": 30,
+          "temi": [
+            "Una cosa che si nasconde prima di aprire agli ospiti",
+            "Uno stuzzichino che sparisce prima che tutti si siedano",
+            "Un animale che accoglie gli ospiti meglio di noi",
+            "Una cosa da chiedere in prestito ai vicini",
+            "Un profumo che si sente già sulle scale"
+          ]
+        },
+        { "tipo": "scrivi_vota", "titolo": "La chat", "testo": "Date un nome alla chat di stasera. Poi votate quello che terreste davvero.", "secondi": 55, "secondiVoto": 25, "minGiocatori": 3, "lunghezza": 60, "punti": {"voto": 35},
+          "spunti": [
+            "Come si chiama la nostra chat se ci siamo conosciuti in ascensore?",
+            "Un nome per la chat di chi porta sempre il dolce",
+            "Il nome della nostra chat dopo una gita finita nel paese sbagliato",
+            "Come chiameremmo la chat se fossimo tutti investigatori in incognito?"
+          ]
+        },
+        { "tipo": "momento", "titolo": "Piacere mio", "testo": "Chi se la sente va in scena. Si può anche passare!", "secondi": 30, "opzione": "sfide", "classifica": false,
+          "testi": [
+            "{casuale}, presenta la stanza come se fosse la reggia di un sovrano. Gli altri fanno un inchino.",
+            "{casuale}, inventa un saluto con le mani. Il resto del gruppo prova a copiarlo al volo.",
+            "{casuale}, fai il verso di un animale appena sveglio. Chi lo riconosce risponde nello stesso modo.",
+            "{casuale}, presenta un oggetto vicino come ospite d’onore. Applausi dal pubblico!",
+            "{casuale}, mima un mestiere impossibile. Gli altri inventano il nome del mestiere.",
+            "{casuale}, batti un ritmo sul tavolo. Tutti insieme, ripetetelo sempre più piano."
+          ]
+        },
+        { "tipo": "indovina", "titolo": "Ci siamo quasi", "testo": "Tre indizi, una parola segreta. Vediamo chi ci arriva per primo.", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 1 },
+        { "tipo": "telepatia", "titolo": "Si esce", "testo": "Una sola parola per decidere la prossima uscita. Provate a scegliere la stessa.", "secondi": 30,
+          "temi": [
+            "Una meta per una gita improvvisata",
+            "Una cosa da mettere al centro del tavolo per tutti",
+            "Uno sport che possiamo provare anche senza allenamento",
+            "Uno strumento per la nostra band appena nata",
+            "Una cosa da portare a un picnic al tramonto"
+          ]
+        },
+        { "tipo": "scrivi_vota", "titolo": "Venerdì", "testo": "Scrivete una battuta per chiudere la chat. Votate quella che vi fa ridere di più.", "secondi": 55, "secondiVoto": 25, "minGiocatori": 3, "lunghezza": 60, "punti": {"voto": 35},
+          "spunti": [
+            "La scusa più creativa per arrivare in anticipo di tre ore",
+            "Completa «La prossima volta porto io il dolce, ma voi portate…»",
+            "Quale regola assurda entrerà in vigore alla prossima cena?",
+            "Il messaggio del vicino che vuole unirsi alla festa"
+          ]
+        },
+        { "tipo": "indovina", "titolo": "Parola d’ordine", "testo": "Chiudiamo con tre indizi e una parola segreta. Punti doppi!", "secondi": 50, "indizi": 3, "moltiplicatore": 2 }
+      ]
+    },
+    {
+      "id": "famiglia",
+      "nome": "Famiglia cosmica",
+      "descrizione": "Il salotto è in orbita. Chi ha dato le chiavi dell’astronave al gatto?",
+      "durata": "circa 10 minuti",
+      "minimo": 2,
+      "round": [
+        { "tipo": "telepatia", "titolo": "Bagagli", "testo": "Decolliamo tra poco. Scrivi una parola che pensi abbiano in mente anche gli altri.", "secondi": 35, "classifica": false,
+          "temi": [
+            "Una merenda da portare sulla Luna",
+            "Un animale da scegliere come pilota",
+            "Qualcosa di morbido per dormire in orbita",
+            "Un gioco da fare durante il viaggio",
+            "Una cosa che si dimentica sempre a casa"
+          ]
+        },
+        { "tipo": "scrivi_vota", "titolo": "Pronto, Terra?", "testo": "Scrivi un messaggio di bordo. Poi vota quello che ti fa più ridere.", "secondi": 60, "secondiVoto": 30, "lunghezza": 60, "minGiocatori": 3, "punti": {"voto": 30},
+          "spunti": [
+            "Il frigo fluttua. Che avviso appendi allo sportello?",
+            "Il gatto è al comando. Qual è il suo primo ordine?",
+            "Perché siamo già in ritardo di tre anni luce?",
+            "Manda una cartolina dalla Luna in cinque parole."
+          ]
+        },
+        { "tipo": "momento", "titolo": "Gravità zero", "testo": "Telefoni a riposo. Chi vuole entra in scena, anche da seduto.", "secondi": 25, "opzione": "sfide", "classifica": false, "svelaSecondi": 5,
+          "testi": [
+            "Provate tutti a mangiare spaghetti che volano via dalla forchetta.",
+            "{casuale} saluta in alieno. Gli altri traducono a turno.",
+            "Mimate il decollo con le mani. Al via fate il rumore dei motori."
+          ]
+        },
+        { "tipo": "telepatia", "titolo": "A tavola", "testo": "Avete fame anche voi? Scrivi una sola parola in sintonia con il resto della ciurma.", "secondi": 35, "classifica": false,
+          "temi": [
+            "Un cibo a forma di pianeta",
+            "Un ingrediente verde per la pizza di Marte",
+            "Un dolce bianco come la Luna",
+            "Qualcosa che scoppietta in pentola",
+            "Una bevanda da offrire agli alieni"
+          ]
+        },
+        { "tipo": "scrivi_vota", "titolo": "I terrestri", "testo": "Spiega le nostre strane abitudini agli alieni. Votate la spiegazione più buffa.", "secondi": 60, "secondiVoto": 30, "lunghezza": 60, "minGiocatori": 3, "punti": {"voto": 30},
+          "spunti": [
+            "Dove vanno i calzini che spariscono in lavatrice?",
+            "A cosa serve davvero il telecomando secondo un alieno?",
+            "Perché i terrestri soffiano su una torta in fiamme?",
+            "Come spiegheresti il singhiozzo a un marziano?"
+          ]
+        },
+        { "tipo": "momento", "titolo": "Saluti lunari", "testo": "Ultimo collegamento con casa. Chi vuole può improvvisare.", "secondi": 25, "opzione": "sfide", "classifica": false, "svelaSecondi": 5,
+          "testi": [
+            "Fate una foto di gruppo immaginaria. Al tre, facce da alieni!",
+            "{casuale} annuncia il meteo lunare. Gli altri fanno gli effetti sonori.",
+            "Inventate un saluto di famiglia con le mani e ripetetelo insieme."
+          ]
+        },
+        { "tipo": "indovina", "titolo": "Si torna", "testo": "Tre indizi per ritrovare la parola che ci riporta a casa. Punti doppi!", "indizi": 3, "secondi": 75, "indiziOgni": 15, "difficolta": "facile", "moltiplicatore": 2 }
+      ]
+    },
+    {
+      "id": "intesa",
+      "nome": "Quanto ci conosciamo?",
+      "descrizione": "Pensate alla stessa parola? Provateci anche in due. Gli enigmi decidono chi vince.",
+      "durata": "da 5 a 8 minuti",
+      "minimo": 2,
+      "round": [
+        { "tipo": "telepatia", "titolo": "Colazione al buio", "testo": "Scrivete una parola a testa. A risposte svelate, raccontatevi perché proprio quella.", "secondi": 30,
+          "temi": [
+            "Il primo rumore che si sente la mattina",
+            "Una cosa che compriamo appena sfornata",
+            "Un frutto che finisce spesso nello yogurt",
+            "Un oggetto che cerchiamo sempre prima di uscire",
+            "Un profumo che ci mette di buonumore"
+          ]
+        },
+        { "tipo": "indovina", "titolo": "Chi lo dice prima?", "testo": "Seguite gli indizi sulla TV. Stavolta conviene battere gli altri sul tempo.", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 1 },
+        { "tipo": "momento", "titolo": "Come in uno specchio", "testo": "Chi se la sente va in scena. Si può anche passare!", "secondi": 30, "opzione": "sfide", "classifica": false,
+          "testi": [
+            "{casuale}, mima il tuo risveglio senza sveglia. Gli altri fanno da specchio.",
+            "{casuale}, mima un piatto che ami cucinare o mangiare. Vediamo chi lo riconosce.",
+            "{casuale}, racconta un viaggio in tre gesti. Gli altri provano a indovinare la meta.",
+            "{casuale}, canticchia una canzone senza parole. Chi la riconosce si unisce.",
+            "{casuale}, mima una cosa che fai quando piove. Gli altri provano ad anticipare il finale.",
+            "{casuale}, fai una faccia da foto ricordo. Gli altri la copiano. Restate seri per cinque secondi!"
+          ]
+        },
+        { "tipo": "telepatia", "titolo": "Un giorno tutto per noi", "testo": "Immaginate di avere domani libero. Scegliete in silenzio una sola parola.", "secondi": 30,
+          "temi": [
+            "Una meta per sparire un giorno intero",
+            "Un gusto di gelato da prendere in due",
+            "Un mezzo per girare una città sconosciuta",
+            "Un gioco da tirare fuori se piove",
+            "Il posto perfetto per guardare le stelle"
+          ]
+        },
+        { "tipo": "scrivi_vota", "titolo": "Album dei ricordi", "testo": "Inventate una didascalia per una foto mai scattata. Votate quella da incorniciare.", "secondi": 55, "secondiVoto": 25, "minGiocatori": 3, "lunghezza": 60, "punti": {"voto": 35},
+          "spunti": [
+            "Tutti eleganti, ma in pantofole. Cosa dice la didascalia?",
+            "La nostra foto in cima al mondo, accanto a una fermata del bus",
+            "La foto di gruppo in cui il gatto è l’unico a fuoco",
+            "Il nostro primo concerto davanti a tre piccioni",
+            "La foto di un picnic un secondo prima del temporale",
+            "Noi con un trofeo a forma di forchetta. Che cosa abbiamo vinto?",
+            "Una foto di gruppo nel futuro. Che cosa è rimasto uguale?",
+            "La foto di una torta storta con cento candeline accese"
+          ]
+        },
+        { "tipo": "indovina", "titolo": "L’ultima scintilla", "testo": "Un ultimo enigma a punti doppi. Tenete la soluzione per voi fino allo scadere!", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
+      ]
+    },
+    {
+      "id": "giallo",
+      "nome": "Nessuno è innocente",
+      "descrizione": "È sparita la Luna. Da tre giocatori si aprono anche gli interrogatori.",
+      "durata": "circa 11 minuti",
+      "minimo": 2,
+      "round": [
+        { "tipo": "telepatia", "titolo": "La scena del furto", "testo": "La Luna è sparita alle tre. Scrivete una parola per ricostruire la scena.", "secondi": 35, "classifica": false,
+          "temi": [
+            "Una traccia sul davanzale",
+            "Un rumore nel buio",
+            "Qualcosa che illumina la notte",
+            "Un posto dove nascondere la Luna",
+            "Un animale sveglio alle tre",
+            "Un oggetto da detective"
+          ]
+        },
+        { "tipo": "impostore", "titolo": "Il testimone", "testo": "Solo una persona ignora la parola. Lasciate un indizio e votate chi finge.", "secondi": 40, "minGiocatori": 3, "secondiVoto": 25, "secondiUltima": 20 },
+        { "tipo": "scrivi_vota", "titolo": "Alibi di ferro", "testo": "Convincete la giuria con una frase. Votate l’alibi più fantasioso.", "secondi": 55, "minGiocatori": 3, "secondiVoto": 25, "lunghezza": 60,
+          "spunti": [
+            "Perché avevi una scala lunga 400 mila chilometri?",
+            "Come spieghi la polvere di stelle nel tuo zaino?",
+            "Perché hai cercato «come spegnere la Luna»?",
+            "Perché il tuo gatto indossa un casco spaziale?",
+            "Cosa ci facevi sul tetto alle tre di notte?",
+            "Spiega lo scontrino per dodici tonnellate di formaggio."
+          ]
+        },
+        { "tipo": "indovina", "titolo": "Messaggio in codice", "testo": "Il ladro ha lasciato un enigma. Scoprite la parola dai tre indizi.", "secondi": 60, "indizi": 3, "indiziOgni": 15 },
+        { "tipo": "momento", "titolo": "Identikit", "testo": "{ultimo} sceglie la scena da ricostruire insieme. Si può passare.", "secondi": 20, "opzione": "sfide", "classifica": false, "svelaSecondi": 20, "sceglie": "ultimo", "opzioni": 3,
+          "testi": [
+            "Tutti immobili come se vi avessero appena colti sul fatto!",
+            "A turno fate il rumore della fuga. Chiudete con una sirena.",
+            "Mimate tutti il furto della Luna al rallentatore.",
+            "Fate la faccia di chi ha appena trovato la Luna in tasca."
+          ]
+        },
+        { "tipo": "impostore", "titolo": "La soffiata", "testo": "Una nuova parola, un nuovo sorteggio. Scrivete un indizio e smascherate chi improvvisa.", "secondi": 40, "minGiocatori": 3, "secondiVoto": 25, "secondiUltima": 20 },
+        { "tipo": "indovina", "titolo": "La cassaforte", "testo": "La Luna è qui dentro! La combinazione è una parola. Tre tentativi a testa, punti doppi.", "secondi": 60, "indizi": 3, "maxTentativi": 3, "moltiplicatore": 2 }
+      ]
+    },
+    {
+      "id": "caos",
+      "nome": "Caos controllato",
+      "descrizione": "Riflessi, mimica e titoli improbabili.",
+      "durata": "circa 4 minuti",
+      "minimo": 2,
+      "round": [
+        { "tipo": "telepatia", "titolo": "Senza filtro", "testo": "Una sola parola. Seguite l’istinto del gruppo.", "secondi": 20, "classifica": false,
+          "temi": [
+            "Una cosa che rimbalza",
+            "Un animale lentissimo",
+            "Una cosa che esplode",
+            "Un oggetto con i buchi",
+            "Qualcosa che puzza",
+            "Un oggetto che fischia"
+          ]
+        },
+        { "tipo": "momento", "titolo": "Tre, due, uno…", "testo": "Al via di {capo}, indicate insieme chi vi viene in mente. Si può passare.", "secondi": 20, "opzione": "sfide", "classifica": false, "svelaSecondi": 4,
+          "testi": [
+            "Chi di noi partirebbe per Marte in ciabatte?",
+            "Chi farebbe amicizia con un fantasma in ascensore?",
+            "Chi riuscirebbe a vendere un ombrello a un pesce?",
+            "Chi insegnerebbe a un drago a fare la pizza?"
+          ]
+        },
+        { "tipo": "scrivi_vota", "titolo": "Ultim’ora", "testo": "Inventate un titolo da prima pagina in poche parole. Votate il più assurdo.", "secondi": 35, "minGiocatori": 3, "secondiVoto": 25, "lunghezza": 60,
+          "spunti": [
+            "I piccioni hanno comprato la città. Titolo?",
+            "Le sveglie entrano in sciopero. Titolo?",
+            "Un criceto vince il Giro d’Italia. Titolo?",
+            "Il mare sparisce per ferie. Titolo?",
+            "Le statue cambiano posto di notte. Titolo?",
+            "Vietato camminare di lunedì. Titolo?"
+          ]
+        },
+        { "tipo": "momento", "titolo": "Cinema muto", "testo": "Chi vuole sceglie in segreto cosa mimare. Gli altri provano a indovinare.", "secondi": 20, "opzione": "sfide", "classifica": false, "svelaSecondi": 4,
+          "testi": [
+            "{casuale}, mima uno sport come se fossi sott’acqua.",
+            "{casuale}, mima un mestiere usando solo le mani.",
+            "{casuale}, mima un animale che sta per starnutire.",
+            "{casuale}, mima uno strumento musicale invisibile."
+          ]
+        },
+        { "tipo": "indovina", "titolo": "Fuori tempo", "testo": "Trenta secondi per trovare la parola. Tutti gli indizi subito, punti doppi!", "secondi": 30, "indizi": 3, "difficolta": "facile", "moltiplicatore": 2 }
+      ]
+    },
+    {
+      "id": "compleanno",
+      "nome": "Il compleanno del secolo",
+      "descrizione": "Una festa a sorpresa e un desiderio da esprimere tutti insieme.",
+      "durata": "circa 10 minuti",
+      "minimo": 2,
+      "round": [
+        { "tipo": "telepatia", "titolo": "Il piano", "testo": "Si prepara la sorpresa. Scegli una parola che potrebbe venire in mente a tutti.", "secondi": 35, "classifica": false,
+          "temi": [
+            "Una decorazione da appendere alla porta",
+            "Un posto dove nascondere il regalo",
+            "Un gusto per la torta",
+            "Un animale che rovinerebbe la sorpresa",
+            "Qualcosa che fa rumore a una festa"
+          ]
+        },
+        { "tipo": "momento", "titolo": "Le prove", "testo": "Appoggiate i telefoni. Chi vuole prova la grande entrata.", "secondi": 25, "opzione": "sfide", "classifica": false, "svelaSecondi": 5,
+          "testi": [
+            "Fate una faccia da sorpresa al rallentatore, come in un film.",
+            "{casuale} dirige un coro di auguri usando solo la sillaba «la».",
+            "Immaginate di aprire un pacco grande come una casa. Cosa c’è dentro?"
+          ]
+        },
+        { "tipo": "impostore", "titolo": "L’imbucato", "testo": "Una persona ignora la parola. Scrivi un’associazione senza tradirti, poi vota chi si è imbucato.", "secondi": 45, "secondiVoto": 30, "secondiUltima": 25, "difficolta": "facile", "minGiocatori": 3 },
+        { "tipo": "scrivi_vota", "titolo": "Gli auguri", "testo": "Sfoderate la vostra battuta migliore. Il biglietto più votato vince il round.", "secondi": 60, "secondiVoto": 30, "lunghezza": 60, "minGiocatori": 3, "punti": {"voto": 30},
+          "spunti": [
+            "Completa «Ti auguro una montagna di…»",
+            "Cosa scriverebbe la torta sul suo biglietto di addio?",
+            "Inventa un augurio che faccia rima con «festa».",
+            "Che scusa ha il regalo per essere arrivato tardi?",
+            "Scrivi un augurio da parte di un dinosauro.",
+            "Completa «Da oggi hai il permesso di…»",
+            "Qual è il sogno segreto di una candelina?",
+            "Scrivi il titolo del film di questa festa."
+          ]
+        },
+        { "tipo": "telepatia", "titolo": "Il pacco", "testo": "Provate a immaginare lo stesso regalo. Scrivi una sola parola.", "secondi": 35, "classifica": false,
+          "temi": [
+            "Un regalo che respira",
+            "Un regalo che entra in una tasca",
+            "Un regalo che non si può incartare",
+            "Un regalo che si scioglie",
+            "Un regalo con le ruote"
+          ]
+        },
+        { "tipo": "momento", "titolo": "Un desiderio", "testo": "Prima del gran finale, un piccolo regalo da parte di tutta la sala.", "secondi": 25, "opzione": "sfide", "classifica": false, "svelaSecondi": 5,
+          "testi": [
+            "Dite a turno una parola gentile per chi compie gli anni.",
+            "Mimate una candelina con un dito. Al soffio di chi festeggia, spegnetevi tutti!",
+            "Inventate un applauso di compleanno. {casuale} dà il ritmo e gli altri lo seguono."
+          ]
+        },
+        { "tipo": "indovina", "titolo": "La ciliegina", "testo": "Sotto la ciliegina si nasconde una parola. Tre indizi e punti doppi!", "indizi": 3, "secondi": 75, "indiziOgni": 15, "difficolta": "facile", "moltiplicatore": 2 }
+      ]
+    },
+    {
+      "id": "torneo",
+      "nome": "La grande sfida",
+      "descrizione": "Sfida tra tavoli. Scegliete un nome e usate un telefono per tavolo.",
+      "durata": "circa 19 minuti",
+      "minimo": 2,
+      "round": [
+        { "tipo": "indovina", "titolo": "Gong", "testo": "Consultatevi a bassa voce. Ogni tavolo invia le sue risposte dal proprio telefono.", "secondi": 75, "indizi": 3, "difficolta": "facile" },
+        { "tipo": "telepatia", "titolo": "Sintonia", "testo": "Mettetevi nei panni degli altri tavoli. Quale parola scriveranno?", "secondi": 40, "classifica": false,
+          "temi": [
+            "Una cosa che porta fortuna",
+            "Un premio da alzare al cielo",
+            "Un simbolo di velocità",
+            "Un animale da mettere sulla bandiera",
+            "Un colore da campioni",
+            "Uno sport che riempie gli stadi"
+          ]
+        },
+        { "tipo": "scrivi_vota", "titolo": "Inno", "testo": "Inventate un motto in una riga. Poi votate quello che vorreste cantare.", "secondi": 55, "minGiocatori": 3, "secondiVoto": 25, "lunghezza": 60,
+          "spunti": [
+            "Il motto di una squadra che arriva sempre seconda",
+            "Il grido di battaglia dei pinguini del deserto",
+            "Il coro di chi è qui solo per il buffet",
+            "Lo slogan di chi si allena dormendo",
+            "Il motto di una squadra di maghi senza bacchetta",
+            "Il coro di chi ha già perso il trofeo"
+          ]
+        },
+        { "tipo": "impostore", "titolo": "La talpa", "testo": "Un tavolo ignora la parola. Mandate un indizio, poi votate il tavolo sospetto.", "secondi": 50, "minGiocatori": 3, "secondiVoto": 25, "secondiUltima": 20 },
+        { "tipo": "indovina", "titolo": "Frecce", "testo": "Tre indizi in arrivo, tre tentativi in tutto per tavolo. Aspettate o rischiate?", "secondi": 75, "indizi": 3, "indiziOgni": 20, "maxTentativi": 3 },
+        { "tipo": "momento", "titolo": "Pausa", "testo": "{capo} sceglie come scaldare la sala. Chi vuole partecipa.", "secondi": 20, "opzione": "sfide", "classifica": false, "svelaSecondi": 20, "sceglie": "capo", "opzioni": 3,
+          "testi": [
+            "Fate partire un’onda di applausi da un tavolo all’altro.",
+            "Ogni tavolo inventa una posa da foto ufficiale.",
+            "Un tavolo batte un ritmo. Gli altri lo ripetono in coro.",
+            "A turno, ogni tavolo aggiunge un suono al rumore dello stadio."
+          ]
+        },
+        { "tipo": "telepatia", "titolo": "Trasferta", "testo": "La sala parte in trasferta. Provate a scegliere la stessa parola degli avversari.", "secondi": 40, "classifica": false,
+          "temi": [
+            "La prima cosa da mettere in valigia",
+            "Un mezzo per attraversare il deserto",
+            "Una merenda da viaggio",
+            "Un souvenir da portare a casa",
+            "Una cosa che si perde in aeroporto",
+            "Qualcosa da fotografare a Parigi"
+          ]
+        },
+        { "tipo": "scrivi_vota", "titolo": "Stampa", "testo": "Rispondete in una frase al cronista. Votate la risposta più memorabile.", "secondi": 60, "minGiocatori": 3, "secondiVoto": 25, "lunghezza": 60,
+          "spunti": [
+            "Perché la vostra mascotte è in pigiama?",
+            "Dove avete nascosto la coppa?",
+            "Che cosa avete promesso al pubblico in caso di vittoria?",
+            "Perché il vostro allenatore porta un salvagente?",
+            "A cosa serve il cucchiaio sulla panchina?",
+            "Qual è il vostro allenamento segreto?"
+          ]
+        },
+        { "tipo": "indovina", "titolo": "Un colpo", "testo": "Tutti gli indizi subito. Avete un solo tentativo per tavolo. Scegliete con cura.", "secondi": 40, "indizi": 3, "maxTentativi": 1 },
+        { "tipo": "impostore", "titolo": "Il bluff", "testo": "Un tavolo ignora la parola. Scrivete un indizio e votate chi bluffa.", "secondi": 45, "minGiocatori": 3, "secondiVoto": 25, "secondiUltima": 20 },
+        { "tipo": "indovina", "titolo": "Volata", "testo": "Quarantacinque secondi. Provate tutte le parole che vi vengono in mente.", "secondi": 45, "indizi": 3 },
+        { "tipo": "indovina", "titolo": "La coppa", "testo": "L’ultimo enigma vale doppio. Gli indizi arrivano ogni venti secondi. Buona fortuna!", "secondi": 80, "indizi": 3, "indiziOgni": 20, "moltiplicatore": 2 }
+      ]
+    },
+    {
+      "id": "mezzanotte",
+      "nome": "Mezzanotte",
+      "descrizione": "La Luna ha perso le chiavi. Il turno di notte è vostro, tra alibi e annunci improbabili.",
+      "durata": "circa 10 minuti",
+      "minimo": 2,
+      "round": [
+        { "tipo": "telepatia", "titolo": "Le chiavi", "testo": "La Luna ha perso le chiavi. Scrivete una parola e vediamo se cercate nello stesso posto.", "secondi": 30,
+          "temi": [
+            "Un posto assurdo dove ritrovare le chiavi",
+            "Un oggetto che luccica in fondo a una borsa",
+            "Un animale capace di rubare un mazzo di chiavi",
+            "Qualcosa che tintinna quando cammini"
+          ]
+        },
+        { "tipo": "impostore", "titolo": "Il sospetto", "testo": "Una persona ignora la parola segreta. Scrivete un’associazione e poi votate chi bluffa.", "secondi": 40, "secondiVoto": 25, "secondiUltima": 20, "minGiocatori": 3 },
+        { "tipo": "momento", "titolo": "Radio Luna", "testo": "Chi se la sente va in scena. Si può anche passare!", "secondi": 30, "opzione": "sfide", "classifica": false,
+          "testi": [
+            "{casuale}, annuncia sottovoce la fuga di tre stelle dal planetario. Gli altri fanno la sirena in sordina.",
+            "{casuale}, fai la telecronaca di una lumaca che cerca le chiavi. Il pubblico esulta al ritrovamento.",
+            "{casuale}, intervista una sedia che ha visto tutto. Chi vuole le presta la voce.",
+            "{casuale}, imita un cucù che ha perso il conto dei rintocchi. Il gruppo cerca di aiutarti.",
+            "{casuale}, annuncia il meteo sulla Luna. Gli altri imitano il tempo previsto.",
+            "{casuale}, vendi un cuscino invisibile in una televendita. Gli altri fingono di addormentarsi."
+          ]
+        },
+        { "tipo": "indovina", "titolo": "Il codice", "testo": "Forse c’è una copia delle chiavi. Per aprire la cassaforte trovate la parola segreta.", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 1 },
+        { "tipo": "telepatia", "titolo": "Piano B", "testo": "Serve un’idea. Scrivete una parola che potrebbe venire in mente anche agli altri.", "secondi": 30,
+          "temi": [
+            "Qualcosa da usare al posto di una scala per raggiungere la Luna",
+            "Un mestiere utile per aprire una porta bloccata",
+            "Un materiale per fabbricare una chiave lunare",
+            "Un posto dove dormire se si rimane chiusi fuori"
+          ]
+        },
+        { "tipo": "scrivi_vota", "titolo": "Ultim’ora", "testo": "Le chiavi sono ricomparse! Scrivete il titolo di prima pagina e votate il più irresistibile.", "secondi": 55, "secondiVoto": 25, "minGiocatori": 3, "lunghezza": 60, "punti": {"voto": 35},
+          "spunti": [
+            "Le chiavi erano in tasca al Sole. Che titolo esce domani?",
+            "Le chiavi sono tornate da sole e chiedono ferie. Un titolo da prima pagina!",
+            "Un cratere starnutisce e sputa le chiavi. Come titola il giornale?",
+            "Le chiavi erano appese al cielo. Chi le ha tirate giù?",
+            "Le chiavi erano sotto lo zerbino. Perché nessuno ha guardato lì?",
+            "Un piccione consegna le chiavi. Che ricompensa pretende?",
+            "Le chiavi ricompaiono ma la porta è sparita. Scrivi il titolo!",
+            "Le chiavi aprono anche un pianeta. Cosa c’è dentro?"
+          ]
+        },
+        { "tipo": "indovina", "titolo": "I rintocchi", "testo": "Chiudiamo con tre indizi e una parola segreta. Punti doppi!", "secondi": 50, "indizi": 3, "moltiplicatore": 2 }
+      ]
+    },
+    {
+      "id": "natale",
+      "nome": "Speciale Natale",
+      "descrizione": "Turno di notte al Polo Nord tra renne in sciopero, pacchi smarriti e cori improvvisati.",
+      "durata": "circa 10 minuti",
+      "minimo": 2,
+      "round": [
+        { "tipo": "telepatia", "titolo": "Gli elfi", "testo": "Gli elfi leggono nel pensiero. Provateci anche voi con una parola sola.", "secondi": 35, "classifica": false,
+          "temi": [
+            "Un colore per le palline dell’albero",
+            "Un giocattolo di legno",
+            "Una cosa che luccica",
+            "Qualcosa da mettere in cima all’albero",
+            "Un profumo che sa di Natale"
+          ]
+        },
+        { "tipo": "scrivi_vota", "titolo": "La posta", "testo": "Scrivi una riga per il giornale degli elfi. Votate quella da mettere in prima pagina.", "secondi": 60, "secondiVoto": 30, "lunghezza": 60, "minGiocatori": 3, "punti": {"voto": 30},
+          "spunti": [
+            "Perché le renne sono in sciopero?",
+            "Inventa un titolo per la fuga di un biscotto.",
+            "Che cosa ha trovato Babbo Natale nel camino?",
+            "Che multa ha preso la slitta?",
+            "Scrivi l’annuncio di un pupazzo di neve in cerca di casa.",
+            "Qual è la nuova regola della fabbrica dei giocattoli?",
+            "Inventa uno slogan per i calzini spaiati di Natale.",
+            "Cosa ha chiesto Babbo Natale per Natale?"
+          ]
+        },
+        { "tipo": "momento", "titolo": "Radio Slitta", "testo": "In diretta dal salotto. Chi vuole presta la voce alla radio degli elfi.", "secondi": 25, "opzione": "sfide", "classifica": false, "svelaSecondi": 5,
+          "testi": [
+            "Fate il rumore di una slitta che parte, accelera e frena sul tetto.",
+            "{casuale} canticchia una canzone natalizia a bocca chiusa. Chi la riconosce?",
+            "Fate una risata da Babbo Natale, prima sottovoce e poi tutti in coro."
+          ]
+        },
+        { "tipo": "impostore", "titolo": "In incognito", "testo": "Un elfo non conosce la parola. Scrivi un’associazione e poi vota chi sta improvvisando.", "secondi": 45, "secondiVoto": 30, "secondiUltima": 25, "difficolta": "facile", "minGiocatori": 3 },
+        { "tipo": "telepatia", "titolo": "Il cenone", "testo": "La slitta è in ritardo. Intanto scegliete il menù, una parola a testa.", "secondi": 35, "classifica": false,
+          "temi": [
+            "Un dolce da dividere a fette",
+            "Una spezia per i biscotti",
+            "Un frutto da sbucciare a tavola",
+            "Qualcosa di caldo da bere",
+            "Uno spuntino per le renne"
+          ]
+        },
+        { "tipo": "momento", "titolo": "Mezzanotte", "testo": "Una piccola scena di Natale per chi vuole partecipare.", "secondi": 25, "opzione": "sfide", "classifica": false, "svelaSecondi": 5,
+          "testi": [
+            "Scartate un regalo immaginario facendo meno rumore possibile. Il gatto dorme!",
+            "{casuale} mima un regalo senza parlare. Gli altri provano a indovinarlo.",
+            "Fate i pupazzi di neve. È spuntato il sole, scioglietevi al rallentatore!"
+          ]
+        },
+        { "tipo": "indovina", "titolo": "Il pacco", "testo": "È rimasto un pacco senza etichetta. Scopri la parola con tre indizi. Punti doppi!", "indizi": 3, "secondi": 75, "indiziOgni": 15, "difficolta": "facile", "moltiplicatore": 2 }
       ]
     }
   ],
@@ -47,23 +567,40 @@
     "Qualcosa che vola",
     "Un mezzo di trasporto",
     "Qualcosa che si regala a un compleanno",
-    "Una parola legata all'inverno"
+    "Una parola legata all'inverno",
+    "Una cosa che fa rumore in biblioteca",
+    "Qualcosa che si scioglie al sole",
+    "Un oggetto che si trova in fondo a una borsa",
+    "Una cosa che profuma di casa",
+    "Un animale con le strisce",
+    "Qualcosa che si apre quando piove",
+    "Una cosa che si gonfia",
+    "Un oggetto che luccica sulla spiaggia"
   ],
   "spunti": [
     "Inventa il titolo di un film su «{parola}»",
     "La scusa migliore per arrivare in ritardo a una festa",
     "Cosa direbbe un gatto se potesse parlare per un minuto",
     "Il nome perfetto per un ristorante di {casuale}",
-    "Una cosa che non diresti mai al primo appuntamento"
+    "Il messaggio di addio di un calzino alla lavatrice",
+    "La prima legge di {casuale} sul pianeta Marte",
+    "Una password che solo un gatto potrebbe ricordare",
+    "Una fiaba in una riga con la parola «{parola}»",
+    "La scritta sulla porta di un museo degli sbadigli",
+    "Una domanda da fare a chi vivrà tra mille anni",
+    "Il nome di una band composta da tre nonni e un robot",
+    "Il consiglio di una stella cadente a chi esprime desideri"
   ],
   "momenti": {
     "sfide": [
-      "{ultimo} imita un animale per 10 secondi",
-      "{ultimo} racconta la sua figuraccia più grande",
-      "{ultimo} canta il ritornello di una canzone scelta da {primo}",
-      "{ultimo} fa un complimento sincero a ognuno",
-      "{ultimo} parla con un accento straniero fino al prossimo round",
-      "{ultimo} mima un film e gli altri indovinano"
+      "{ultimo}, mima un animale. Gli altri provano a indovinarlo.",
+      "{ultimo}, dirigi un’orchestra. Gli altri imitano gli strumenti.",
+      "{ultimo}, presenta {primo} come una leggenda dello sport.",
+      "{ultimo}, fai un complimento a un oggetto della stanza.",
+      "{ultimo}, fai il rumore della pioggia. Gli altri aggiungono i tuoni.",
+      "{ultimo}, mima un film e lascia che gli altri indovinino.",
+      "{ultimo}, dai un nome a una stella. Gli altri inventano il suo pianeta.",
+      "{ultimo}, inventa un passo di danza con le dita. Tutti lo copiano."
     ]
   },
   "titoli": [
