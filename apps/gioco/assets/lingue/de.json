@@ -3251,5 +3251,10 @@
  "Giochi come @{nick}. Crea un account per salvare vittorie e classifica.": "Du spielst als @{nick}. Erstelle ein Konto, um Siege und Rangliste zu speichern.",
  "Crea un account per salvare vittorie e classifica.": "Erstelle ein Konto, um Siege und Rangliste zu speichern.",
  "ospite": "Gast",
- "Sessione scaduta: riprova.": "Sitzung abgelaufen: versuch es noch einmal."
+ "Sessione scaduta: riprova.": "Sitzung abgelaufen: versuch es noch einmal.",
+ "Sfida del giorno": "Tagesrätsel",
+ "Sfida del giorno risolta! +{n} monete": "Tagesrätsel gelöst! +{n} Münzen",
+ "Non è la parola giusta. Riprova!": "Das ist nicht das richtige Wort. Versuch es noch mal!",
+ "Scrivi la parola": "Schreib das Wort",
+ "Conferma (+{n} monete)": "Bestätigen (+{n} Münzen)"
 }

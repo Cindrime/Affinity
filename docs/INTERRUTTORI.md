@@ -97,12 +97,13 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | conferma-email.premiValore | giocatori | spento | Chi non ha confermato l'email non riceve i premi di valore. |
 | funzioni.domanda_eta | giocatori | spento | Dopo 3 partite il giocatore sceglie una volta la sua fascia d'età (serve per il tono dei coach); si cambia da Impostazioni. |
 | funzioni.avviso_genitori | giocatori | spento | Chi dice di avere meno di 14 anni vede un avviso per chiedere a un genitore (non blocca nulla). |
+| tornei-catalogo | eventi | acceso | Se gli enigmi che hai riservato ai tornei con monete (qualificazioni, finali, mondiale, tornei dei giocatori) non bastano, il server completa da solo con enigmi approvati del catalogo, in tutte e 6 le lingue, evitando quelli usati da poco nei tornei. Prima usa sempre i tuoi riservati. Spento = senza riservati il torneo non parte. |
 | orari-locali | eventi | acceso | Aggiunge giorno e ora delle qualificazioni nel fuso del giocatore. |
 | torneo-pieno | eventi | acceso | Avvia i tornei ordinari appena si riempiono. Le competizioni a orario fisso mantengono la loro data. |
 | regioni | eventi | acceso | Filtra i punteggi per fascia di fuso dichiarata durante la sessione. |
 | fasce | eventi | spento | Chi gioca dalle Americhe vede le qualificazioni nelle fasce Est, Ovest e Sud invece che all'ora di Roma. |
 | posta-programmata | eventi | acceso | Consegna i messaggi programmati senza premi alla prima apertura della posta. |
-| annuncio-giorno | eventi | spento | Rende disponibile in Home il messaggio nelle date scelte. |
+| annuncio-giorno | eventi | spento | Non arriva al gioco: l'app non lo legge. Per i messaggi in Home usa «Avvisi in Home» (Allusive dal server). |
 | eventi | eventi | spento | Mostra ai giocatori gli eventi programmati (ognuno va anche acceso nel calendario). |
 | badge | eventi | spento | Il server assegna da solo i badge (podi, tornei vinti, traguardi) quando si raggiungono. |
 | sfida-diretta | eventi | spento | Chi apre un link di sfida da ospite gioca subito l'enigma, senza l'introduzione. |

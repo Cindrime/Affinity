@@ -2216,6 +2216,7 @@ export class Raccolta extends DurableObject {
       for (const [k, d] of await st.list({ prefix: "uso:", reverse: true, limit: 7 })) { giorni.push(k.slice(4)); for (const [x, n] of Object.entries(d)) tot[x] = (tot[x] || 0) + n; }
       return Response.json({ giorni, uso: Object.entries(tot).sort((a, b) => b[1] - a[1]) });
     }
+    if (pth === "/api/tornei-pronti") return Response.json(await EcoR.torneiPronti(this.ctx.storage));
     if (pth === "/api/evento") {
       const st = this.ctx.storage;
       if (req.method === "POST") {
@@ -7097,6 +7098,10 @@ const Principale = {
     }
     if (u.pathname === "/api/evento" && req.method === "GET") {
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/evento"));
+    }
+    // 19/12/2026: i tornei con monete possono partire adesso? (riservati liberi o catalogo acceso) Solo numeri, niente enigmi.
+    if (u.pathname === "/api/tornei-pronti" && req.method === "GET") {
+      return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/tornei-pronti"));
     }
     // QR del profilo: la fotocamera apre questa pagina, il tasto apre AFFINITY e manda la richiesta d'amicizia
     if (u.pathname.startsWith("/a/")) {
