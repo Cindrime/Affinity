@@ -174,10 +174,12 @@ class _CartaAccesso extends StatelessWidget {
           const SizedBox(height: 2),
           Text(tr('Giorno {giorno} di 7 · torna domani per il premio dopo', {'giorno': giorno}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
           const SizedBox(height: 10),
-          Wrap(alignment: WrapAlignment.center, spacing: 5, runSpacing: 5, children: [
+          // i sette giorni sempre su una riga (prima il settimo andava a capo da solo sugli iPhone da 390 punti)
+          Row(children: [
             for (var i = 1; i <= 7; i++)
-              Container(
-                width: 44,
+              Expanded(child: Container(
+                constraints: const BoxConstraints(maxWidth: 44),
+                margin: const EdgeInsets.symmetric(horizontal: 2.5),
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
@@ -188,7 +190,7 @@ class _CartaAccesso extends StatelessWidget {
                   Text(i == 7 ? '🎁' : '$i', style: serif(14, spacing: 0)),
                   Text('${Obiettivi.premiAccesso[i - 1]}', style: const TextStyle(color: kOroChiaro, fontSize: Scala.minima)),
                 ]),
-              ),
+              )),
           ]),
           const SizedBox(height: 12),
           Text(trN(Obiettivi.premiAccesso[giorno - 1], '{n} moneta', '{n} monete'),

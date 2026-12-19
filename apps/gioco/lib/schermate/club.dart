@@ -524,7 +524,7 @@ class _SchermataClubState extends State<SchermataClub> {
       else ...[
         Row(children: [
           Expanded(child: Text(tr('Noi {noi}', {'noi': g0['noi']}), style: serif(18, color: kOro))),
-          Text('${g0['loro']}  «${g0['avversario']}»', style: serif(15, color: const Color(0xFFFF8FB1))),
+          Text('${g0['loro']}  ${Lingua.cita(g0['avversario'])}', style: serif(15, color: const Color(0xFFFF8FB1))),
         ]),
         const SizedBox(height: 4),
         _barra((g0['noi'] as num) / math.max(1, (g0['noi'] as num) + (g0['loro'] as num)), colore: kOro),
@@ -556,7 +556,7 @@ class _SchermataClubState extends State<SchermataClub> {
       else ...[
         Row(children: [
           Expanded(child: Text(tr('Noi {punti}', {'punti': punti}), style: serif(17, color: kOro))),
-          Text('${riv['punti']}  «${riv['nome']}»', style: serif(15, color: const Color(0xFFFF8FB1))),
+          Text('${riv['punti']}  ${Lingua.cita(riv['nome'])}', style: serif(15, color: const Color(0xFFFF8FB1))),
         ]),
         const SizedBox(height: 4),
         _barra(punti / math.max(1, punti + (riv['punti'] as num).toInt())),
@@ -568,7 +568,7 @@ class _SchermataClubState extends State<SchermataClub> {
         _riga(Icons.emoji_events_outlined, '${i + 1}° ${x['nome']}', destra: '${x['punti']}', bottino: i < 3 ? Bottino.coppa : null),
       if ((c['aethra'] as Map?)?['commento'].toString().isNotEmpty == true) ...[
         _titolo(tr('Il commento di Surrexi')),
-        Text('«${testoDellaGuida((c['aethra'] as Map)['commento'].toString())}»', style: const TextStyle(color: kCiano, fontStyle: FontStyle.italic)),
+        Text('${Lingua.cita(testoDellaGuida((c['aethra'] as Map)['commento'].toString()))}', style: const TextStyle(color: kCiano, fontStyle: FontStyle.italic)),
       ],
       if ((c['onori'] as List? ?? const []).isNotEmpty) ...[
         _titolo(tr('Onori della settimana scorsa')),
@@ -623,7 +623,7 @@ class _SchermataClubState extends State<SchermataClub> {
     return [
       _titolo(tr('Il club')),
         if ((c['motto'] ?? '').toString().isNotEmpty)
-          Padding(padding: const EdgeInsets.only(top: 8), child: Text('«${c['motto']}»', style: const TextStyle(color: kSmorto, fontStyle: FontStyle.italic))),
+          Padding(padding: const EdgeInsets.only(top: 8), child: Text('${Lingua.cita(c['motto'])}', style: const TextStyle(color: kSmorto, fontStyle: FontStyle.italic))),
         if ((c['annuncio'] ?? '').toString().isNotEmpty)
           Container(
             margin: const EdgeInsets.only(top: 10),

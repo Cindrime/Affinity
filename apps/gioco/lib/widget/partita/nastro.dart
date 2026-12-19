@@ -75,7 +75,7 @@ class _Nastro extends StatelessWidget {
                       style: TextStyle(fontSize: 11, color: accento, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 3),
                     Text(
-                      '«${commento.frase}»',
+                      '${Lingua.cita(commento.frase)}',
                       textAlign: TextAlign.right,
                       style: TextStyle(fontSize: compatto ? 14 : 16, height: 1.2, color: kTesto, fontStyle: FontStyle.italic),
                     ),

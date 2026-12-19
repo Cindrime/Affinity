@@ -716,7 +716,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
       }
       final percentuale = j?['percentuale'] as num?;
       _esito = e ?? (j?['giusta'] == true ? tr('Esatto! 100,00%') : percentuale != null
-          ? '«${dati['parola']}» · ${formattaPct(percentuale.toDouble())}' : null);
+          ? '${Lingua.cita(dati['parola'])} · ${formattaPct(percentuale.toDouble())}' : null);
     });
   }
 

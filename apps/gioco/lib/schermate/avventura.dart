@@ -639,7 +639,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
       _provate.insert(0, (w, pct));
       // più sei vicino, più tessere si aprono
       _apri(1 + (pct / 15).floor());
-      _msg = '«$w» ${formattaPct(pct)}';
+      _msg = '${Lingua.cita(w)} ${formattaPct(pct)}';
       Effetti.tentativo(pct);
       if (_tentativi >= _maxTentativi) {
         _risolta = true;

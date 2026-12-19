@@ -51,6 +51,8 @@ class Lingua {
 
   static Map<String, String> _testi = const {};
 
+  /// Una frase tra virgolette giuste per la lingua: «…» (it, es, pt, fr), “…” (en), „…“ (de).
+  static String cita(String frase) => switch (codice.value) { 'en' => '“$frase”', 'de' => '„$frase“', _ => '«$frase»' };
   static Locale get locale => codice.value == 'pt' ? const Locale('pt', 'BR') : Locale(codice.value);
 
   static List<Locale> get locali => [for (final c in supportate) c == 'pt' ? const Locale('pt', 'BR') : Locale(c)];

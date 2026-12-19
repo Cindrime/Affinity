@@ -203,7 +203,8 @@ class _AllenamentoState extends State<Allenamento> {
                     ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(widget.titolo, style: serif(21)),
-                        trailing: Tooltip(
+                        // a parola trovata (o svelata) «Salta» non ha più senso: resta solo «Continua» in basso
+                        trailing: fine ? null : Tooltip(
                             message: "${tr('Salta')} · ${widget.titolo}",
                             child: TextButton(
                             onPressed: widget.esci, child: Text(tr('Salta'))))),

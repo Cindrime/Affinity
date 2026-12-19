@@ -4698,7 +4698,8 @@ export class Utenti extends DurableObject {
          "torneo-crea", "qualificazione-iscriviti", "finale-iscriviti", "torneo-unisciti", "torneo-esito", "serale-esito", "torneo-mossa", "sfida-crea", "sfida-esito",
          "stanza-crea", "stanza-entra", "stanza-avvia", "stanza-mossa", "club-enigma"].includes(p) && !s.ospite) {
       const progressi = await percorsoUtente(st, s.id);
-      if (progressi.solo.length < 10) return J({ errore: "Completa prima i dieci enigmi in Solo." }, 403);
+      // dal PC il gioco apre tutte le modalità subito (interruttore funzioni.pc_senza_percorso): il client lo dice con pc
+      if (progressi.solo.length < 10 && b.pc !== true) return J({ errore: "Completa prima i dieci enigmi in Solo." }, 403);
       if ((p === "duello-cerca" || p === "duello-crea" || p === "duello-invita" && !b.amichevole) && progressi.vittorie < 10)
         return J({ errore: "Vinci dieci duelli classici per sbloccare la Classificata." }, 403);
     }

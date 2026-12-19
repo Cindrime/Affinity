@@ -68,7 +68,7 @@ class _SceltaTonoLokiState extends State<SceltaTonoLoki> {
         if (esempio != null)
           Padding(
             padding: const EdgeInsets.only(left: 38, top: 8),
-            child: Text('${CoachGioco.testo('loki.esempio', 'Esempio')}: «$esempio»',
+            child: Text('${CoachGioco.testo('loki.esempio', 'Esempio')}: ${Lingua.cita(esempio)}',
                 style: const TextStyle(color: kOroChiaro, fontSize: 12.5, fontStyle: FontStyle.italic)),
           ),
         if (!aMano)

@@ -180,7 +180,7 @@ class _Fine extends StatelessWidget {
           if (CoachGioco.finaleDi(p) case final coach?)
             VoceCoachFine(frase: coach, gioco: g)
           else if (commento case final c?)
-            Text('${c.chi.nome} · «${c.frase}»', textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
+            Text('${c.chi.nome} · ${Lingua.cita(c.frase)}', textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
           if (p.risolta) ...[
             const SizedBox(height: 6),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [

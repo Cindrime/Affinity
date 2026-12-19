@@ -1,3 +1,4 @@
+import '../servizi/lingua.dart';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 
@@ -52,7 +53,7 @@ class VoceCoachFine extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(frase.chi.nome, style: serif(13, color: kOro, spacing: .1)),
-                Text('«${frase.frase}»', style: const TextStyle(color: kOroChiaro, fontSize: 14, height: 1.25)),
+                Text('${Lingua.cita(frase.frase)}', style: const TextStyle(color: kOroChiaro, fontSize: 14, height: 1.25)),
               ]),
             ),
           ]),
