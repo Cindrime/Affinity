@@ -1,3 +1,4 @@
+import '../widget/effetto_vittoria.dart';
 import '../widget/pc_largo.dart' show ColonnaPc;
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
@@ -9,7 +10,7 @@ import 'allenamento.dart';
 import 'tutorial.dart';
 import '../servizi/lingua.dart';
 
-/// La prima partita, prima ancora dell'account (primi 3 minuti, 13/12/2026).
+/// La prima partita guidata dopo la scelta tra ospite e account.
 ///
 /// Regole dal pannello admin, senza build:
 /// - `funzioni.primi_guidati` (true): partita guidata (indizi chiari, aiuti gentili, frasi brevi);
@@ -95,7 +96,9 @@ class _SchermataIntroState extends State<SchermataIntro> {
             _aiuti = aiuti;
           }),
       esci: chiudi,
-      azioni: (_) => Column(mainAxisSize: MainAxisSize.min, children: [
+      azioni: (context) => Column(mainAxisSize: MainAxisSize.min, children: [
+            if (_esito == 'vinta' && MediaQuery.sizeOf(context).height >= 540)
+              _Soluzione(parola: enigma.parola),
             if (_esito == 'vinta' && SchermataTutorial.daMostrare(widget.gioco))
               Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -109,4 +112,40 @@ class _SchermataIntroState extends State<SchermataIntro> {
               ),
             PulsanteOro(tr('Continua'), onTap: chiudi),
           ])));
+}
+
+/// La parola si accende una volta sola. L'effetto non blocca il tasto Continua.
+class _Soluzione extends StatelessWidget {
+  final String parola;
+  const _Soluzione({required this.parola});
+
+  @override
+  Widget build(BuildContext context) {
+    final animata = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final titolo = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(parola.toUpperCase(), style: serif(34, spacing: 2), maxLines: 1),
+    );
+    // La guida ha già annunciato la soluzione.
+    return ExcludeSemantics(child: SizedBox(
+      height: 100,
+      width: double.infinity,
+      child: Stack(alignment: Alignment.center, children: [
+        if (animata)
+          const Positioned.fill(child: EffettoVittoriaAnimato(colore: kOro, motivo: 2, centroY: .5)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: animata
+              ? TweenAnimationBuilder<double>(
+                  tween: Tween(begin: .78, end: 1.0),
+                  duration: const Duration(milliseconds: 520),
+                  curve: Curves.easeOutBack,
+                  builder: (_, scala, child) => Transform.scale(scale: scala, child: child),
+                  child: titolo,
+                )
+              : titolo,
+        ),
+      ]),
+    ));
+  }
 }

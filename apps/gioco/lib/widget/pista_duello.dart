@@ -54,6 +54,8 @@ class _PistaDuelloState extends State<PistaDuello> {
     final leader = posizione(widget);
     final animato = !MediaQuery.disableAnimationsOf(context) &&
         !MediaQuery.accessibleNavigationOf(context) && GraficaVfx.qualita.value != QualitaVfx.eco;
+    final vicino = (widget.altro ?? 0) >= 90;
+    final tintaRivale = vicino ? const Color(0xFFFF9985) : kCiano;
     final stato = widget.altro == null ? tr('In attesa del rivale') :
         leader == 0 ? tr('In parità') : leader > 0 ? tr('Sei in vantaggio') : tr('Rivale in vantaggio');
     return Column(children: [
@@ -63,9 +65,9 @@ class _PistaDuelloState extends State<PistaDuello> {
           const SizedBox(width: 6),
           Expanded(child: _Corsia(tr('TU'), widget.mio, kOroChiaro, false)),
           const SizedBox(width: 12),
-          Expanded(child: _Corsia(widget.rivale, widget.altro, kCiano, true)),
+          Expanded(child: _Corsia(widget.rivale, widget.altro, tintaRivale, true)),
           const SizedBox(width: 6),
-          _Stemma(attivo: leader < 0, tinta: kCiano, vittorie: widget.vinteRivale),
+          _Stemma(attivo: leader < 0, tinta: tintaRivale, vittorie: widget.vinteRivale),
         ]),
         if (mostraScia && animato)
           Positioned.fill(child: IgnorePointer(child: TweenAnimationBuilder<double>(
@@ -81,8 +83,19 @@ class _PistaDuelloState extends State<PistaDuello> {
                 )))),
           ))),
       ]),
-      Semantics(liveRegion: true, child: Text(stato,
-        style: TextStyle(color: leader == 0 ? kSmorto : kOroChiaro, fontSize: 12))),
+      Semantics(liveRegion: true, child: AnimatedSwitcher(
+        duration: animato ? const Duration(milliseconds: 260) : Duration.zero,
+        child: Row(key: ValueKey((leader, vicino)), mainAxisSize: MainAxisSize.min, children: [
+          if (leader != 0) ...[
+            Icon(leader > 0 ? Icons.trending_up_rounded : vicino ? Icons.local_fire_department_rounded : Icons.bolt,
+                color: leader > 0 ? kOroChiaro : tintaRivale, size: 15),
+            const SizedBox(width: 4),
+          ],
+          Flexible(child: Text(stato, textAlign: TextAlign.center, style: TextStyle(
+            color: leader == 0 ? kSmorto : leader > 0 ? kOroChiaro : tintaRivale,
+            fontWeight: FontWeight.w600, fontSize: 12))),
+        ]),
+      )),
     ]);
   }
 }

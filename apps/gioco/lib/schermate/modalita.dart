@@ -729,7 +729,15 @@ class _SchermataDuelloState extends State<SchermataDuello> {
           TextButton(onPressed:()=>Navigator.pop(c,_Fine.lobby),child:Text(tr('Torna alla lobby'),style:TextStyle(color:kSmorto))),
         if (rivincita)
           TextButton(onPressed:()=>Navigator.pop(c,_Fine.rivincita),child:Text(tr('Rivincita amichevole'))),
-        TextButton(onPressed:()=>Navigator.pop(c,_Fine.continua),child:Text(tr('Continua'))),
+        if (nuovaRicerca)
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(c, _Fine.continua),
+            style: FilledButton.styleFrom(backgroundColor: kOroChiaro, foregroundColor: kInchiostro),
+            icon: const Icon(Icons.person_search_rounded),
+            label: Text(tr('Cerca avversario')),
+          )
+        else
+          TextButton(onPressed:()=>Navigator.pop(c,_Fine.continua),child:Text(tr('Continua'))),
       ])));
 
   @override

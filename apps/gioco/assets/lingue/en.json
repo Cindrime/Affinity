@@ -3256,5 +3256,9 @@
  "Sfida del giorno risolta! +{n} monete": "Daily challenge solved! +{n} coins",
  "Non è la parola giusta. Riprova!": "That's not the right word. Try again!",
  "Scrivi la parola": "Type the word",
- "Conferma (+{n} monete)": "Confirm (+{n} coins)"
+ "Conferma (+{n} monete)": "Confirm (+{n} coins)",
+ "Gioca subito": "Play now",
+ "Compagno": "Teammate",
+ "Quattro giocatori, 3 enigmi. A ogni enigma si sommano i punti dei compagni. Vince chi conquista più enigmi.": "4 players, 3 puzzles. Teammates combine their scores for each puzzle. The team that wins the most puzzles wins the match.",
+ "Da 3 a 10 giocatori, 5 enigmi. I primi tre guadagnano 10, 8 e 6 punti. Vince chi totalizza più punti.": "3 to 10 players, 5 puzzles. The top three earn 10, 8 and 6 points. The highest total wins."
 }

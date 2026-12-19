@@ -66,6 +66,7 @@ class SchermataPartita extends StatefulWidget implements PaginaLargaPc {
   /// Partita singola: chi la apre non ha un enigma dopo (Enigma della settimana, Sfida di Loki…), quindi
   /// la fine partita mostra solo «Continua» e non un «Prossimo enigma» che in realtà farebbe uscire.
   final bool unoSolo;
+  final ValueNotifier<bool>? fineRound;
 
   /// Chiamato a fine partita con il risultato (sfide tra amici, Detective…).
   final void Function(Partita p)? onFine;
@@ -89,7 +90,7 @@ class SchermataPartita extends StatefulWidget implements PaginaLargaPc {
       required this.gioco, this.percorsoSolo = false, this.pistaAllenamento, this.allenamentoOffline = false,
       required this.enigma,
       required this.modo,
-      this.titolo, this.etichettaUscita, this.etichettaContinua, this.avventura = false, this.classica = false, this.unoSolo = false,
+      this.titolo, this.etichettaUscita, this.etichettaContinua, this.avventura = false, this.classica = false, this.unoSolo = false, this.fineRound,
       this.onFine,
       this.stelleDi,
       this.regolaStelle,
@@ -192,14 +193,18 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       _p.extraSvelati = (ripresa['extra'] as int? ?? 0).clamp(0, _p.indiziExtra.length);
     }
     widget.duelloConcluso?.addListener(_esitoRemoto);
+    widget.fineRound?.addListener(_esitoRemoto);
     if (widget.limite != null) {
       _restano = widget.limite!.inSeconds;
+      final scadenza = DateTime.now().add(widget.limite!);
       _orologio = Timer.periodic(const Duration(seconds: 1), (t) async {
         if (!mounted || _p.finita) {
           t.cancel();
           return;
         }
-        setState(() => _restano = _restano! - 1);
+        setState(() => _restano = widget.fineRound == null
+            ? _restano! - 1
+            : math.max(0, (scadenza.difference(DateTime.now()).inMilliseconds / 1000).ceil()));
         if (_restano! <= 5 && _restano! > 0) Effetti.vibra(1);
         if (_restano! <= 0) {
           t.cancel();
@@ -238,7 +243,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   }
 
   void _esitoRemoto() {
-    if (!mounted || _uscendo || _p.finita || widget.duelloConcluso?.value != true) return;
+    if (!mounted || _uscendo || _p.finita || (widget.duelloConcluso?.value != true && widget.fineRound?.value != true)) return;
     final rotta = ModalRoute.of(context);
     if (rotta == null || !rotta.isActive) return;
     Navigator.of(context).popUntil((r) => r == rotta);
@@ -264,6 +269,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   void dispose() {
     _timerRecord?.cancel();
     widget.duelloConcluso?.removeListener(_esitoRemoto);
+    widget.fineRound?.removeListener(_esitoRemoto);
     Effetti.vicinanza(0);
     _orologio?.cancel();
     _timerCommento?.cancel();
@@ -543,6 +549,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       widget.modo != Modo.daily && widget.onFine == null && widget.onMossa == null && widget.duelloConcluso == null &&
       widget.salvaDuello == null && widget.ripresaDuello == null && widget.pistaAllenamento == null && !widget.allenamentoOffline;
   bool _conclusioneAvviata = false;
+  bool _esitoStanza = false;
 
   Future<void> _concludi({bool mostraFine = true}) async {
     if (_conclusioneAvviata) return;
@@ -558,6 +565,17 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     if (!mounted) return;
     if (!mostraFine || widget.duelloConcluso != null) {
       await _chiudi(true);
+      return;
+    }
+    // La stanza continua sul server. Lascia spazio al prossimo round senza
+    // bloccare gli altri con domande, condivisioni o richieste di recensione.
+    if (widget.fineRound != null) {
+      final rotta = ModalRoute.of(context);
+      if (rotta == null || !rotta.isActive) return;
+      Navigator.of(context).popUntil((r) => r == rotta);
+      setState(() => _esitoStanza = true);
+      await Future<void>.delayed(const Duration(milliseconds: 2200));
+      if (mounted && rotta.isCurrent) await _chiudi(true);
       return;
     }
     if (sbloccata) {
@@ -925,6 +943,33 @@ class _SchermataPartitaState extends State<SchermataPartita> {
 
   @override
   Widget build(BuildContext context) {
+    if (_esitoStanza) {
+      return PopScope(
+        canPop: _uscendo,
+        child: Scaffold(
+          backgroundColor: const Color(0xff0c1026),
+          body: SafeArea(child: Center(child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Semantics(liveRegion: true, child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Icon(_p.risolta ? Icons.auto_awesome : Icons.hourglass_bottom_rounded,
+                  color: _p.risolta ? kOro : kCiano, size: 44),
+              const SizedBox(height: 18),
+              Text(_p.risolta ? tr('Hai trovato la parola') : tr('La parola era'),
+                  textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18)),
+              const SizedBox(height: 8),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(widget.enigma.parola.toUpperCase(),
+                  style: serif(38, color: kOro))),
+              const SizedBox(height: 24),
+              SizedBox(width: 144, child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0.0, end: 1.0), duration: const Duration(milliseconds: 2100),
+                builder: (_, v, __) => LinearProgressIndicator(value: v, color: kCiano,
+                    backgroundColor: Colors.white12, minHeight: 2),
+              )),
+            ])),
+          ))),
+        ),
+      );
+    }
     final premio = _premioSblocco;
     if (premio != null) {
       final g = widget.gioco;

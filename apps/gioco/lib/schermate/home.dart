@@ -814,19 +814,27 @@ class _SchermataHomeState extends State<SchermataHome> {
                     ))),
                   if (riprendiSolo != null) riprendiSolo,
                   if (_mostraGuida && !largo)
-                    Pannello(child: Row(key: const ValueKey('guida-barra'), children: [
-                      Expanded(child: Text(tr('{home} per tornare qui, {modi} per scegliere come giocare, {shop} per gli acquisti e {club} per giocare insieme.', {
-                        'home': tr('Home'), 'modi': tr('Modalità'),
-                        'shop': tr('Shop'), 'club': tr('Club'),
-                      }))),
-                      IconButton(
-                        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                        onPressed: () => setState(() => _mostraGuida = false),
-                        icon: const Icon(Icons.close),
-                      ),
-                    ])),
-                  // riquadri della Home: ordine e voci nascoste dal pannello (ordine.home_sopra / nascosti.home_sopra)
-                  ...AspettoRemoto.ordina<Widget>('home_sopra', {
+                    Pannello(
+                      opaco: true,
+                      padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
+                      child: Row(key: const ValueKey('guida-barra'), children: [
+                        Expanded(child: ConstrainedBox(
+                          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .22),
+                          child: SingleChildScrollView(primary: false,
+                            child: Text(tr('{home} per tornare qui, {modi} per scegliere come giocare, {shop} per gli acquisti e {club} per giocare insieme.', {
+                          'home': tr('Home'), 'modi': tr('Modalità'),
+                          'shop': tr('Shop'), 'club': tr('Club'),
+                        }))))),
+                        IconButton(
+                          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                          onPressed: () => setState(() => _mostraGuida = false),
+                          icon: const Icon(Icons.close),
+                        ),
+                      ])),
+    ];
+    // I contenuti del giorno caricati in rete non spostano i tasti di gioco
+    // sotto il dito. Mantengono le visibilità e l'ordine scelti dal pannello.
+    final oggi = AspettoRemoto.ordina<Widget>('home_sopra', {
                   'avvisi': AvvisiHome(key: const ValueKey('home-avvisi'), prefs: g.prefs),
                   'frase': KeyedSubtree(key: const ValueKey('home-frase'), child: FraseInHome(FraseGiorno(g.prefs, (via) async {
                     final r = await g.server.get(via, attesa: const Duration(seconds: 6));
@@ -877,7 +885,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 const Icon(Icons.lightbulb_outline, color: kOroChiaro, size: 18),
                                 const SizedBox(width: 8),
-                                Text(tr('Enigma consigliato'), style: const TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600)),
+                                Flexible(child: Text(tr('Enigma consigliato'), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600))),
                                 const SizedBox(width: 4),
                                 const Icon(Icons.chevron_right, color: kOroChiaro, size: 18),
                               ])),
@@ -886,10 +894,10 @@ class _SchermataHomeState extends State<SchermataHome> {
                       );
                     },
                   ),
-                  }),
-    ];
-    final eroe = ApparizioneCosmica(
-                    child: _Hero(gioco: g,
+                  });
+    Widget eroe({double diametroMassimo = 308}) => ApparizioneCosmica(
+                    key: const ValueKey('home-gioca'),
+                    child: _Hero(gioco: g, diametroMassimo: diametroMassimo,
                       vittorie: g.vittorieClassiche,
                       percorso: _percorsoInScena == g.scenaClassificataInAttesa ? _percorsoInScena : null,
                       inAttesa: g.scenaClassificataInAttesa != null,
@@ -983,13 +991,20 @@ class _SchermataHomeState extends State<SchermataHome> {
       // l'admin lo vede sempre, per poterla provare.
       // PC largo: niente barra da telefono, le stesse voci stanno in alto (_MenuPc)
       bottomNavigationBar: largo ? null : ValueListenableBuilder(valueListenable: serviziSurrexi, builder: (context, _, __) => _Dock(
-        onHome: () {},
+        onHome: () {
+          if (!_elenco.hasClients || _percorsoInScena != null) return;
+          if (MediaQuery.disableAnimationsOf(context)) {
+            _elenco.jumpTo(0);
+          } else {
+            _elenco.animateTo(0, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+          }
+        },
         onModes: () => _apri(SchermataAltreModalita(gioco: g)),
         onShop: _negozio,
         onClub: () => _apri(SchermataClub(gioco: g)),
         onAethra: aethraDisponibile || g.account.admin ? () => _apri(SchermataParlaAethra(gioco: g)) : null,
       )),
-      body: largo ? _corpoPc(monete: monete, menu: menu, prima: prima, eroe: eroe, dopo: dopo, festa: festa) : Cosmo(scena: 'osservatorio', 
+      body: largo ? _corpoPc(monete: monete, menu: menu, prima: [...prima, ...oggi], eroe: eroe(), dopo: dopo, festa: festa) : Cosmo(scena: 'osservatorio',
         intensitaNebulosa: .36,
         accento: festa?.accento ?? kViola,
         // tema delle feste: sfondo e luce fatti apposta (eco/temi_feste.js), poi neve o coriandoli sopra il cielo
@@ -998,13 +1013,10 @@ class _SchermataHomeState extends State<SchermataHome> {
         child: Stack(fit: StackFit.expand, children: [
           if (festa != null && festa.effetto.isNotEmpty && !MediaQuery.disableAnimationsOf(context))
             Positioned.fill(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento)),
-          // niente margine fisso sopra la barra: l'elenco scorre fin sotto la targa (che è trasparente ai lati)
-          // e ha in fondo lo spazio della barra, così l'ultima voce non resta mai tagliata a metà.
-          Padding(
-          padding: EdgeInsets.zero,
-          child: SafeArea(
-          bottom: false,
-          child: Column(children: [
+          // Con extendBody la SafeArea include la misura effettiva della
+          // targa, anche quando compare il quinto pulsante. Solo il cielo
+          // e le particelle continuano dietro la barra.
+          SafeArea(child: Column(children: [
             // intestazione: logo, monete e livello, menu
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
@@ -1024,23 +1036,38 @@ class _SchermataHomeState extends State<SchermataHome> {
                 ]),
               ),
             ),
-            Expanded(
-              child: ListView(
+            Expanded(child: LayoutBuilder(builder: (context, spazio) {
+              // Riserva spazio a Storie, al selettore e ai tre medaglioni.
+              // Con caratteri grandi o poco spazio si può sempre scorrere.
+              final riserva = 290.0 + (_mostraGuida ? 88 : 0) + (iniziale ? 72 : 0);
+              final diametro = ((spazio.maxHeight - riserva) / 1.12).clamp(184.0, 308.0).toDouble();
+              return ListView(
                 controller: _elenco,
                 physics: _percorsoInScena == null ? null : const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(16, 12, 16, 18 + BarraInferiore.altezza(context, cinque: aethraDisponibile || g.account.admin)),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
                 children: [
                   ...prima,
-                  // un po' d'aria tra i riquadri e il tasto Storie, che stava attaccato
-                  if (prima.isNotEmpty) const SizedBox(height: 6),
-                  eroe,
+                  if (prima.isNotEmpty) const SizedBox(height: 8),
+                  eroe(diametroMassimo: diametro),
+                  if (oggi.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(children: [
+                        const Expanded(child: Divider(color: kBordoOro)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: Semantics(header: true, child: Text(tr('Oggi'), style: serif(19, color: kOroTitolo))),
+                        ),
+                        const Expanded(child: Divider(color: kBordoOro)),
+                      ]),
+                    ),
+                    ...oggi,
+                  ],
                   ...dopo,
                 ],
-              ),
-            ),
-
-          ]),
-        )),
+              );
+            })),
+          ])),
         ]),
       ),
     );
@@ -1220,7 +1247,8 @@ class _Hero extends StatefulWidget {
   final int? enigmiSoloRisolti;
   final VoidCallback onBloccato;
   final Gioco gioco;
-  const _Hero({required this.gioco,
+  final double diametroMassimo;
+  const _Hero({required this.gioco, required this.diametroMassimo,
     required this.vittorie, required this.percorso, required this.inAttesa, required this.concludi,
     required this.enigmiSoloRisolti,
     required this.totaleSolo,
@@ -1261,7 +1289,7 @@ class _HeroState extends State<_Hero> {
       return Stack(key: _campo, children: [
         Padding(padding: const EdgeInsets.fromLTRB(6, 48, 6, 16), child: Column(children: [
           LayoutBuilder(builder: (_, bounds) => OrbGioca(key: _centro,
-            dimensione: math.min(bounds.maxWidth * .82, math.min(308, MediaQuery.sizeOf(context).height * .38)),
+            dimensione: math.min(bounds.maxWidth * .82, math.min(widget.diametroMassimo, MediaQuery.sizeOf(context).height * .38)),
             opacitaTitolo: trasformando ? 1 - faseOrbita(t, .35, 1.4) + faseOrbita(t, 13.78, 14.87) : 1,
             ombraNucleo: trasformando ? faseOrbita(t, 11.42, 12.19) * (1 - faseOrbita(t, 13.64, 14.86)) : 0,
             chiaveTitolo: _titoloOrbe,
@@ -1271,7 +1299,7 @@ class _HeroState extends State<_Hero> {
             sotto: _iniziale ? tr('ENIGMA {numero} DI {totale}', {'numero': widget.enigmiSoloRisolti! + 1, 'totale': widget.totaleSolo}) : classificata ? '1V1' : Scritte.t('home.orbe.classica.sotto', tr('ONLINE · 1 CONTRO 1')),
             trama: Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : Aspetto.orbe,
             secondaTrama: trasformando && Aspetto.orbe == kImgSfondo ? _scena('anfiteatro') : null,
-            targhetta: Aspetto.orbe == kImgSfondo && TemaFesta.attivo != null,
+            targhetta: true,
             allineamentoTrama: allineamentoScena(Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : null),
             fusione: faseOrbita(t, 6.85, 13.65),
             carica: faseOrbita(t, 1.4, 5.2) * (1 - faseOrbita(t, 10.9, 14.7)),
@@ -1299,16 +1327,29 @@ class _HeroState extends State<_Hero> {
                   : () => setState(() => _preferisceClassificata = false)),
             ])))),
           const SizedBox(height: 16),
-          EvidenzaSettimana(gioco: widget.gioco, builder: (scelta) => Row(children: [
-            Expanded(child: _OrbeAccessoHome(sede: _sedi[0], gruppo: 0, tempo: tempo, evoluta: evoluta, chiave: 'home.competizioni', titolo: Scritte.t('home.competizioni', tr('Competizioni')), sotto: Scritte.t('home.competizioni.sotto', tr('Tornei e leghe')),
-              icona: Icons.emoji_events_rounded, colore: kOroChiaro, bloccata: _iniziale,
-              onTap: _iniziale ? widget.onBloccato : widget.onTornei)),
-            Expanded(child: evidenziaCarta(scelta, 'solo', _OrbeAccessoHome(sede: _sedi[1], gruppo: 1, tempo: tempo, evoluta: evoluta, chiave: 'home.solo', titolo: Scritte.t('home.solo', tr('Solo Mode')), sotto: Scritte.t('home.solo.sotto', _iniziale ? tr('Percorso iniziale') : tr('Catalogo')),
-              icona: Icons.person_rounded, colore: kViola, onTap: widget.onSolo))),
-            Expanded(child: evidenziaCarta(_iniziale ? null : scelta, 'party', _OrbeAccessoHome(sede: _sedi[2], gruppo: 2, tempo: tempo, evoluta: evoluta, chiave: 'home.party', titolo: Scritte.t('home.party', tr('Party Mode')), sotto: Scritte.t('home.party.sotto', tr('Con gli amici')),
-              icona: Icons.groups_rounded, colore: const Color(0xFFFF9ACD), bloccata: _iniziale,
-              onTap: _iniziale ? widget.onBloccato : widget.onParty))),
-          ])),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x00100D24), Color(0x90100D24), Color(0xDE100D24)],
+                stops: [0, .52, 1],
+              ),
+            ),
+            child: Padding(padding: const EdgeInsets.only(bottom: 10),
+              child: EvidenzaSettimana(gioco: widget.gioco, builder: (scelta) => Row(children: [
+                Expanded(child: _OrbeAccessoHome(sede: _sedi[0], gruppo: 0, tempo: tempo, evoluta: evoluta, chiave: 'home.competizioni', titolo: Scritte.t('home.competizioni', tr('Competizioni')), sotto: Scritte.t('home.competizioni.sotto', tr('Tornei e leghe')),
+                  icona: Icons.emoji_events_rounded, colore: kOroChiaro, bloccata: _iniziale,
+                  onTap: _iniziale ? widget.onBloccato : widget.onTornei)),
+                Expanded(child: evidenziaCarta(scelta, 'solo', _OrbeAccessoHome(sede: _sedi[1], gruppo: 1, tempo: tempo, evoluta: evoluta, chiave: 'home.solo', titolo: Scritte.t('home.solo', tr('Solo Mode')), sotto: Scritte.t('home.solo.sotto', _iniziale ? tr('Percorso iniziale') : tr('Catalogo')),
+                  icona: Icons.person_rounded, colore: kViola, onTap: widget.onSolo))),
+                Expanded(child: evidenziaCarta(_iniziale ? null : scelta, 'party', _OrbeAccessoHome(sede: _sedi[2], gruppo: 2, tempo: tempo, evoluta: evoluta, chiave: 'home.party', titolo: Scritte.t('home.party', tr('Party Mode')), sotto: Scritte.t('home.party.sotto', tr('Con gli amici')),
+                  icona: Icons.groups_rounded, colore: const Color(0xFFFF9ACD), bloccata: _iniziale,
+                  onTap: _iniziale ? widget.onBloccato : widget.onParty))),
+              ])),
+            ),
+          ),
         ])),
         if (trasformando) Positioned.fill(child: IgnorePointer(child: RepaintBoundary(child: CustomPaint(
           painter: OrbiteClassificate(t, _campo, _centro, _sedi, _titoloOrbe))))),
@@ -1393,7 +1434,7 @@ class _OrbeAccessoHome extends StatelessWidget {
           child: OrbeInFormazione(tempo: tempo, gruppo: gruppo, evoluta: evoluta,
             scena: scena, segno: segno, colore: colore, medaglione: TemaFesta.medaglione(posto))),
         const SizedBox(height: 7),
-        // la Home non scorre: col testo grande le scritte sotto gli orbi crescono al massimo del 15%
+        // Col testo grande le scritte sotto gli orbi crescono al massimo del 15%
         // e vanno a capo solo tra le parole («Tournamen-ts» su iPhone SE, prova di dicembre 2026)
         MediaQuery.withClampedTextScaling(maxScaleFactor: 1.15, child: Column(children: [
           // un filo di spazio tra le tre scritte: «Wettbewerbe» e «Solo-Modus» non si toccano

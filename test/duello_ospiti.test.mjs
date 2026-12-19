@@ -129,3 +129,43 @@ test('Stanze: un ospite può entrare nella stanza di un account', async () => {
   assert.equal(e.status, 200, JSON.stringify(e.j));
   assert.ok(e.j.stanza.giocatori.some(x => x.nick === o.nick));
 });
+
+for (const modo of ['2v2', 'battaglia']) {
+  test(modo + ': soluzione duplicata, resa tardiva e mosse fuori tempo non passano al round successivo', async t => {
+    let ora = Date.now();
+    t.mock.method(Date, 'now', () => ora);
+    const a = crea();
+    const giocatori = [];
+    for (let i = 0; i < (modo === '2v2' ? 4 : 3); i++) {
+      giocatori.push(await ospite(a, '10.0.0.' + (i + 1)));
+    }
+    const ids = percorsi.classica.slice(0, modo === '2v2' ? 3 : 5);
+    const host = giocatori[0];
+    const c = await api(a, host, 'stanza-crea', {modo, enigmi: ids});
+    const {codice} = c.j.stanza;
+    for (const g of giocatori.slice(1)) await api(a, g, 'stanza-entra', {codice});
+    await api(a, host, 'stanza-avvia', {codice});
+    const mossa = async (g, dati) => {
+      const r = await api(a, g, 'stanza-mossa', {codice, ...dati});
+      assert.equal(r.status, 200);
+      return r.j.stanza;
+    };
+    const risposta = {round: 0, enigma: ids[0], risolta: true, best: 100, parola: enigmi.get(ids[0]).parola};
+    assert.equal((await mossa(host, risposta)).giocatori[0].best, 0);
+    ora += 4000;
+    for (const g of giocatori) await mossa(g, risposta);
+    const ultimo = giocatori.at(-1);
+    const pulita = stanza => {
+      assert.equal(stanza.round, 1);
+      assert.equal(stanza.esiti.length, 1);
+      assert.ok(stanza.giocatori.every(g => g.best === 0 && !g.risolta));
+    };
+    pulita(await mossa(ultimo, risposta));
+    ora += 7000;
+    pulita(await mossa(ultimo, risposta));
+    pulita(await mossa(host, {...risposta, round: 1}));
+    for (const g of giocatori) pulita(await mossa(g, {round: 0, enigma: ids[0], arreso: true, best: 90}));
+    const seconda = await mossa(host, {round: 1, enigma: ids[1], best: 42});
+    assert.equal(seconda.giocatori[0].best, 42);
+  });
+}

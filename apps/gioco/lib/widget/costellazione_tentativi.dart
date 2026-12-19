@@ -271,24 +271,41 @@ class CostellazioneFinale extends StatelessWidget {
         builder: (_, fase, __) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (var i = 0; i < tappe.length; i++) Expanded(child: Builder(builder: (_) {
             final t = tappe[i].tentativo;
-            final luce = (fase * tappe.length - i).clamp(0.0, 1.0);
-            final decisiva = tappe[i].salto > 0 || tappe.length == 1 && t.percentuale == 100;
+            final luce = (fase * tappe.length - i).clamp(0.0, 1.0).toDouble();
+            final soluzione = t.percentuale == 100;
+            final decisiva = tappe[i].salto > 0 || soluzione;
             final colore = Color.lerp(kSmorto, decisiva || i == tappe.length - 1 ? kOroChiaro : kCiano, luce)!;
             final apribile = frase != null && migliore == t;
             return Semantics(button: apribile, label: '${tr(tappe[i].titolo)}, ${t.parola}, ${formattaPct(t.percentuale)}',
               excludeSemantics: true, onTap: apribile ? apriLegame : null,
               child: InkWell(onTap: apribile ? apriLegame : null, child: Column(children: [
-                Row(children: [
+                // I collegamenti restano alla stessa altezza anche quando si
+                // accende l'ultima stella. Riutilizza la fase della sequenza.
+                SizedBox(height: 34, child: Row(children: [
                   Expanded(child: Divider(color: i == 0 ? Colors.transparent : colore, thickness: 1)),
-                  Icon(decisiva ? Icons.star_rounded : Icons.auto_awesome_rounded,
-                    size: decisiva ? 30 : 22, color: colore,
-                    shadows: decisiva ? [Shadow(color: kOro.withValues(alpha: .75 * luce), blurRadius: 9)] : null),
+                  SizedBox.square(dimension: 32, child: Center(
+                    child: Transform.scale(
+                      scale: soluzione ? .78 + .22 * Curves.easeOutBack.transform(luce) : 1,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: soluzione ? Border.all(color: kOro.withValues(alpha: .85 * luce)) : null,
+                          color: soluzione ? kOro.withValues(alpha: .18 * luce) : null,
+                        ),
+                        child: Icon(decisiva ? Icons.star_rounded : Icons.auto_awesome_rounded,
+                          size: soluzione ? 28 : decisiva ? 26 : 22, color: colore,
+                          shadows: decisiva ? [Shadow(color: kOro.withValues(alpha: .75 * luce), blurRadius: 9)] : null),
+                      ),
+                    ),
+                  )),
                   Expanded(child: Divider(color: i == tappe.length - 1 ? Colors.transparent : colore, thickness: 1)),
-                ]),
+                ])),
                 Text(tr(tappe[i].titolo), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kSmorto)),
                 // una parola lunga si stringe invece di andare a capo a metà («lampad-a»)
                 FittedBox(fit: BoxFit.scaleDown, child: Text(t.parola, maxLines: 1, style: TextStyle(color: colore, fontWeight: FontWeight.bold))),
-                Text(formattaPct(t.percentuale), style: const TextStyle(fontSize: 12, color: kTesto)),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(formattaPct(t.percentuale),
+                  style: TextStyle(fontSize: 12, color: soluzione ? kOroChiaro : kTesto,
+                    fontWeight: soluzione ? FontWeight.bold : FontWeight.normal))),
               ])));
           })),
         ]),

@@ -177,7 +177,10 @@ enum EventoVfx { indizio, freddo, vicino, soluzione, perfetto }
 /// Effetti discreti nel solo spazio dell'orbe: non coprono input o indizi.
 class ImpulsoCosmico extends StatelessWidget {
   final EventoVfx evento;
-  const ImpulsoCosmico({super.key, required this.evento});
+  final Color temperatura;
+  final double percentuale;
+  const ImpulsoCosmico({super.key, required this.evento,
+    this.temperatura = const Color(0xFFC09BFF), this.percentuale = 0});
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<QualitaVfx>(
     valueListenable: GraficaVfx.qualita,
@@ -185,7 +188,7 @@ class ImpulsoCosmico extends StatelessWidget {
       ? const SizedBox.shrink()
       : IgnorePointer(child: RepaintBoundary(child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1), duration: const Duration(milliseconds: 850),
-        builder: (_, t, __) => CustomPaint(painter: _Impulso(t, evento, GraficaVfx.particelle(q)), size: Size.infinite),
+        builder: (_, t, __) => CustomPaint(painter: _Impulso(t, evento, GraficaVfx.particelle(q), temperatura, percentuale), size: Size.infinite),
       ))),
   );
 }
@@ -193,13 +196,15 @@ class _Impulso extends CustomPainter {
   final double t;
   final EventoVfx e;
   final int n;
-  _Impulso(this.t, this.e, this.n);
+  final Color temperatura;
+  final double percentuale;
+  _Impulso(this.t, this.e, this.n, this.temperatura, this.percentuale);
   @override
   void paint(Canvas canvas, Size size) {
     if (t >= 1 || size.isEmpty) return;
     final col = switch (e) {
       EventoVfx.indizio => const Color(0xFF81E9FF), EventoVfx.freddo => const Color(0xFF859ACD),
-      EventoVfx.vicino => const Color(0xFFC09BFF), EventoVfx.soluzione => const Color(0xFF66E9AE),
+      EventoVfx.vicino => temperatura, EventoVfx.soluzione => const Color(0xFF66E9AE),
       EventoVfx.perfetto => const Color(0xFFFFDA82),
     };
     final c = size.center(Offset.zero);
@@ -208,13 +213,26 @@ class _Impulso extends CustomPainter {
     final p = Paint()..color = col.withValues(alpha: (1-t) * .8)..style = PaintingStyle.stroke..strokeWidth = 1.5;
     canvas.drawCircle(c, r * (.58 + u * .36), p);
     if (e == EventoVfx.soluzione || e == EventoVfx.perfetto) canvas.drawCircle(c, r * (.42 + u * .5), p);
-    final count = e == EventoVfx.freddo ? 8 : n;
+    final vittoria = e == EventoVfx.soluzione || e == EventoVfx.perfetto;
+    final record = e == EventoVfx.vicino;
+    final calore = (percentuale / 100).clamp(0.0, 1.0).toDouble();
+    // Un secondo battito solo sul nuovo record caldo o sulla soluzione.
+    // L'onda rimane sul bordo, senza attraversare il numero al centro.
+    if ((vittoria || (record && calore >= .75)) && t > .28) {
+      final onda = (t - .28) / .72;
+      final luce = math.sin(onda * math.pi) * .75;
+      canvas.drawCircle(c, r * (.82 + .19 * onda), Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = (vittoria ? const Color(0xFFFFDA82) : col).withValues(alpha: luce));
+    }
+    final count = e == EventoVfx.freddo ? 8 : record ? (n * (.35 + .65 * calore)).round() : n;
     final random = math.Random(140 + e.index);
     for (var i = 0; i < count; i++) {
       final angle = random.nextDouble() * math.pi * 2;
-      final d = e == EventoVfx.indizio ? r * (1 - .5 * u) : r * (.45 + .5 * u);
+      final d = e == EventoVfx.indizio ? r * (1 - .5 * u) : r * (.66 + .33 * u);
       final q = c + Offset.fromDirection(angle, d * (.75 + random.nextDouble() * .25));
-      final tail = q - Offset.fromDirection(angle, 2 + 8 * (1-t));
+      final tail = q - Offset.fromDirection(angle, 2 + (record ? 4 + 8 * calore : 8) * (1-t));
       canvas.drawLine(tail, q, p);
       p.style = PaintingStyle.fill;
       canvas.drawCircle(q, 1.2, p);
@@ -222,5 +240,6 @@ class _Impulso extends CustomPainter {
     }
   }
   @override
-  bool shouldRepaint(covariant _Impulso o) => o.t != t || o.e != e || o.n != n;
+  bool shouldRepaint(covariant _Impulso o) => o.t != t || o.e != e || o.n != n ||
+      o.temperatura != temperatura || o.percentuale != percentuale;
 }

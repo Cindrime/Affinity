@@ -5158,7 +5158,14 @@ export class Utenti extends DurableObject {
         if (sa.modo === "battaglia" && sa.giocatori.length < 3) return J({ errore: "La battaglia si gioca da 3 a 10 giocatori." }, 400);
         if (sa.round < 0) { sa.round = 0; sa.inizio = Date.now() + 3000; }
       }
-      if (p === "stanza-mossa" && sa.round >= 0 && !sa.finito) {
+      // I client aggiornati identificano il round. Una notifica tardiva non
+      // deve trasferire il record (o una resa) all'enigma successivo.
+      const adesso = Date.now();
+      if (p === "stanza-mossa" && sa.round >= 0 && !sa.finito &&
+          adesso >= sa.inizio && adesso < sa.inizio + 120000 &&
+          (b.round === undefined || b.round === sa.round) &&
+          (b.enigma === undefined || b.enigma === sa.enigmi[sa.round]) &&
+          !sa.mosse[sa.round]?.[s.id]?.risolta && !sa.mosse[sa.round]?.[s.id]?.arreso) {
         const m = (sa.mosse[sa.round] = sa.mosse[sa.round] || {});
         const x = m[s.id] || { best: 0, risolta: false, arreso: false, ms: 0 };
         x.best = Math.max(x.best, Math.min(99.99, +b.best || 0));

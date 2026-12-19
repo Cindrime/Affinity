@@ -3256,5 +3256,9 @@
  "Sfida del giorno risolta! +{n} monete": "¡Reto del día resuelto! +{n} monedas",
  "Non è la parola giusta. Riprova!": "No es la palabra correcta. ¡Inténtalo de nuevo!",
  "Scrivi la parola": "Escribe la palabra",
- "Conferma (+{n} monete)": "Confirmar (+{n} monedas)"
+ "Conferma (+{n} monete)": "Confirmar (+{n} monedas)",
+ "Gioca subito": "Jugar ahora",
+ "Compagno": "Compañero",
+ "Quattro giocatori, 3 enigmi. A ogni enigma si sommano i punti dei compagni. Vince chi conquista più enigmi.": "4 jugadores, 3 enigmas. En cada enigma se suman los puntos de los compañeros. Gana el equipo que gane más enigmas.",
+ "Da 3 a 10 giocatori, 5 enigmi. I primi tre guadagnano 10, 8 e 6 punti. Vince chi totalizza più punti.": "De 3 a 10 jugadores, 5 enigmas. Los tres primeros reciben 10, 8 y 6 puntos. Gana quien más puntos sume."
 }

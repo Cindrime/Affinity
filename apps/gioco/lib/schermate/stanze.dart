@@ -12,7 +12,7 @@ import 'negozio.dart' show Intestazione;
 import 'partita.dart';
 import '../servizi/lingua.dart';
 
-/// Idee 6 e 7: stanze online. «2 contro 2» (4 giocatori, 3 enigmi, si sommano le squadre)
+/// Idee 6 e 7: stanze online. «2 contro 2» (4 giocatori, 3 enigmi, un punto per enigma vinto)
 /// e «Battaglia» (da 3 a 10, 5 enigmi, punti per posizione). 2 minuti a enigma, tutti nello stesso momento.
 class SchermataStanze extends StatefulWidget {
   final Gioco gioco;
@@ -33,6 +33,10 @@ class _SchermataStanzeState extends State<SchermataStanze> {
   Timer? _t;
   bool _inPartita = false, _conCodice = false;
   int _roundGiocato = -1;
+  int _richiesta = 0, _applicata = 0;
+  // La partita e la stanza osservano la stessa risposta del server.
+  ValueNotifier<bool>? _fineRound;
+  final _diretta = ValueNotifier<Map<String, dynamic>?>(null);
 
   Gioco get g => widget.gioco;
 
@@ -51,6 +55,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
   @override
   void dispose() {
     _t?.cancel();
+    _diretta.dispose();
     _codice.dispose();
     // chi lascia la stanza (anche a partita iniziata) esce davvero: i round non lo aspettano più
     if (_s != null && _s!['finito'] != true) g.account.accOnline('stanza-esci', {'codice': _s!['codice']});
@@ -63,17 +68,25 @@ class _SchermataStanzeState extends State<SchermataStanze> {
   }
 
   Future<void> _chiama(String rotta, [Map<String, dynamic>? extra]) async {
+    final richiesta = ++_richiesta;
     final (j, e) = await g.account.accOnline(rotta, {if (_s != null) 'codice': _s!['codice'], ...?extra});
-    if (!mounted) return;
+    if (!mounted || richiesta <= _applicata || _s?['finito'] == true) return;
     if (e != null) {
       setState(() => _errore = e);
       return;
     }
+    final nuova = Map<String, dynamic>.from(j!['stanza'] as Map);
+    if ((nuova['round'] as num) < (_s?['round'] as num? ?? -1)) return;
+    _applicata = richiesta;
     setState(() {
       _errore = null;
-      _s = Map<String, dynamic>.from(j!['stanza'] as Map);
+      _s = nuova;
     });
     if (_s!['finito'] == true) _t?.cancel();
+    _diretta.value = nuova;
+    if (nuova['finito'] == true || nuova['round'] != _roundGiocato) {
+      _fineRound?.value = true;
+    }
     _forseGioca();
   }
 
@@ -115,38 +128,51 @@ class _SchermataStanzeState extends State<SchermataStanze> {
   Future<void> _forseGioca() async {
     final s = _s!;
     final round = (s['round'] as num).toInt();
-    if (_inPartita || s['finito'] == true || round < 0 || round == _roundGiocato || (s['attesa'] as num) > 0) return;
+    if (_inPartita || s['finito'] == true || round < 0 || round <= _roundGiocato || (s['attesa'] as num) > 0) return;
     final e = g.catalogo.liberi.where((x) => x.id == s['enigma']).firstOrNull;
     if (e == null) return;
     _inPartita = true;
     _roundGiocato = round;
     final codice = s['codice'];
+    final fineRound = ValueNotifier(false);
+    _fineRound = fineRound;
     await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SchermataPartita(unoSolo: true, 
+      builder: (_) => SchermataPartita(unoSolo: true, fineRound: fineRound,
         gioco: g,
         enigma: e,
         modo: Modo.classic,
         titolo: '${s['modo'] == '2v2' ? '2 CONTRO 2' : 'BATTAGLIA'} · ${round + 1}/${s['totale']}',
-        limite: Duration(seconds: math.max(10, (s['resta'] as num).toInt())),
-        sopra: _BarraStanza(gioco: g, codice: codice.toString()),
+        limite: Duration(seconds: math.max(1, (s['resta'] as num).toInt())),
+        sopra: ValueListenableBuilder<Map<String, dynamic>?>(
+          valueListenable: _diretta,
+          builder: (context, stato, child) => BarraStanza(stanza: stato ?? s, round: round),
+        ),
         onMossa: (p) => g.account.accOnline('stanza-mossa', {
           'codice': codice,
+          'round': round,
+          'enigma': e.id,
           'best': p.tentativi.isEmpty ? 0 : p.tentativi.map((t) => t.percentuale).reduce(math.max),
           'risolta': p.risolta,
           if (p.risolta && p.tentativi.isNotEmpty) 'parola': p.tentativi.last.parola,
         }),
-        onFine: (p) => g.account.accOnline('stanza-mossa', {
-          'codice': codice,
-          'best': p.tentativi.isEmpty ? 0 : p.tentativi.map((t) => t.percentuale).reduce(math.max),
-          'risolta': p.risolta,
-          // il server controlla la parola prima di contare la vittoria per le monete (QA 7/12)
-          if (p.risolta && p.tentativi.isNotEmpty) 'parola': p.tentativi.last.parola,
-          if (!p.risolta) 'arreso': true,
-        }),
+        onFine: (p) {
+          // La soluzione viene già inviata da onMossa, senza aspettare i premi.
+          if (p.risolta) return;
+          g.account.accOnline('stanza-mossa', {
+            'codice': codice,
+            'round': round,
+            'enigma': e.id,
+            'best': p.tentativi.isEmpty ? 0 : p.tentativi.map((t) => t.percentuale).reduce(math.max),
+            'risolta': false,
+            'arreso': true,
+          });
+        },
       ),
     ));
+    _fineRound = null;
+    fineRound.dispose();
     _inPartita = false;
-    if (mounted) _chiama('stanza-stato');
+    if (mounted && _s?['finito'] != true) _chiama('stanza-stato');
   }
 
   Widget _inizio() => ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
@@ -162,11 +188,11 @@ class _SchermataStanzeState extends State<SchermataStanze> {
         const SizedBox(height: 12),
         if (!_conCodice) ...[
         CartaDestinazione(titolo: tr('2 contro 2'), principale: true,
-          descrizione: tr('Quattro giocatori, due squadre, 3 enigmi. Vince la squadra che somma più punti.'),
+          descrizione: tr('Quattro giocatori, 3 enigmi. A ogni enigma si sommano i punti dei compagni. Vince chi conquista più enigmi.'),
           arte: kImgArte('lanterne'), icona: Icons.groups_2_rounded, accento: kCiano,
           azione: tr('Crea la stanza'), onTap: () => _crea('2v2')),
         const SizedBox(height: 14),
-        CartaDestinazione(titolo: tr('Battaglia'), descrizione: tr('Da 3 a 10 giocatori, 5 enigmi. Ogni posizione assegna punti.'),
+        CartaDestinazione(titolo: tr('Battaglia'), descrizione: tr('Da 3 a 10 giocatori, 5 enigmi. I primi tre guadagnano 10, 8 e 6 punti. Vince chi totalizza più punti.'),
           arte: kImgArte('arena'), icona: Icons.military_tech_rounded,
           azione: tr('Crea la battaglia'), onTap: () => _crea('battaglia')),
         ] else ...[
@@ -220,11 +246,13 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     final esiti = [for (final x in s['esiti'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final ord = [...gioc]..sort((a, b) => (b['punti'] as num).compareTo(a['punti'] as num));
     final due = s['modo'] == '2v2';
+    final io = gioc.where((x) => x['io'] == true).firstOrNull;
+    final compagno = gioc.where((x) => x['io'] != true && x['squadra'] == io?['squadra']).firstOrNull;
     final presenti = gioc.where((x) => x['uscito'] != true).toList();
     final mancanti = math.max(0, (due ? 4 : 3) - presenti.length);
     int squadra(String q) => gioc.where((x) => x['squadra'] == q).fold<int>(0, (t, x) => math.max(t, (x['punti'] as num).toInt()));
     return ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
-      Pannello(
+      if (s['finito'] != true) Pannello(
         child: Column(children: [
           Text(due ? tr('2 contro 2') : tr('Battaglia'), style: serif(22)),
           const SizedBox(height: 4),
@@ -262,6 +290,10 @@ class _SchermataStanzeState extends State<SchermataStanze> {
               textAlign: TextAlign.center, style: TextStyle(color: kOroChiaro)),
         ),
       if (due && round >= 0) Text(tr('Squadra A {squadra}  ·  Squadra B {squadra2}  (enigmi vinti)', {'squadra': squadra('A'), 'squadra2': squadra('B')}), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
+      if (due && compagno != null)
+        Padding(padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text("${tr('Compagno')} · @${compagno['nick']}", textAlign: TextAlign.center,
+            style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700))),
       if (round < 0) _TavoloStellare(giocatori: presenti, posti: due ? 4 : 10),
       Text(round < 0 ? tr('Nella stanza') : tr('Classifica'), style: serif(18)),
       for (final x in round < 0 ? gioc : ord)
@@ -284,15 +316,33 @@ class _SchermataStanzeState extends State<SchermataStanze> {
           padding: EdgeInsets.only(top: 12),
           child: Text(tr('Hai finito questo enigma: aspetta gli altri.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
         ),
-      for (final e in esiti.reversed) ...[
-        const SizedBox(height: 12),
-        Text(
-            tr('Enigma {e}{testo}', {'e': (e['round'] as num) + 1, 'testo': due ? ' · A ${e['A']} – B ${e['B']}${e['vince'] == '-' ? ' · pari' : ' · vince ${e['vince']}'}' : ''}),
-            style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
-        for (final r in e['righe'] as List)
-          Text('@${(r as Map)['nick']}: ${r['valore'] >= 100 ? tr('trovata') : '${r['valore']}%'}${due ? '' : ' · +${r['punti']}'}',
-              style: const TextStyle(color: kSmorto, fontSize: 13.5)),
-      ],
+      for (final e in esiti.reversed)
+        Pannello(
+          margin: const EdgeInsets.only(top: 12),
+          opaco: true,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(
+              tr('Enigma {e}{testo}', {'e': (e['round'] as num) + 1,
+                'testo': due ? ' · A ${e['A']} – B ${e['B']}  ${e['vince'] == '-' ? '=' : '★ ${e['vince']}'}' : ''}),
+              style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            for (final r in (e['righe'] as List).cast<Map>())
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(children: [
+                  if (due) Text("${r['squadra'] ?? ''}  ",
+                    style: TextStyle(color: r['squadra'] == 'A' ? kCiano : const Color(0xFFFFAAAA))),
+                  Expanded(child: Text("@${r['nick']}", style: TextStyle(
+                    color: r['nick'] == io?['nick'] ? kOroChiaro : kTesto))),
+                  Text(r['valore'] >= 100 ? tr('trovata') : "${r['valore']}%",
+                    style: const TextStyle(color: kTesto)),
+                  const SizedBox(width: 8),
+                  Text(due ? "${r['valore']} pt" : "+${r['punti']} pt",
+                    style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+                ]),
+              ),
+          ]),
+        ),
     ]);
   }
 
@@ -341,82 +391,77 @@ class _TavoloStellare extends StatelessWidget {
   ]));
 }
 
-/// Sopra la partita: come vanno gli altri nella stanza (aggiornato ogni 3 secondi).
-class _BarraStanza extends StatefulWidget {
-  final Gioco gioco;
-  final String codice;
-  const _BarraStanza({required this.gioco, required this.codice});
-  @override
-  State<_BarraStanza> createState() => _BarraStanzaState();
-}
+/// Un solo aggiornamento della stanza alimenta anche la barra. Alla fine
+/// lasciamo che il normale riepilogo della parola restituisca il controllo
+/// alla classifica, senza aprire un secondo dialogo sopra il primo.
+class BarraStanza extends StatelessWidget {
+  final Map<String, dynamic> stanza;
+  final int round;
+  const BarraStanza({super.key, required this.stanza, required this.round});
 
-class _BarraStanzaState extends State<_BarraStanza> {
-  Timer? _t;
-  List<Map<String, dynamic>> _g = [];
   @override
-  void initState() {
-    super.initState();
-    _t = Timer.periodic(const Duration(seconds: 3), (_) { if (Ritmo.inPrimoPiano) _leggi(); });
-    _leggi();
-  }
+  Widget build(BuildContext context) {
+    if (stanza['finito'] == true || stanza['round'] != round) {
+      return Center(child: TextButton.icon(
+        icon: const Icon(Icons.leaderboard_outlined),
+        label: Text(tr('Classifica')),
+        onPressed: () {
+          if (ModalRoute.of(context)?.isCurrent == true) Navigator.of(context).pop();
+        },
+      ));
+    }
+    final giocatori = (stanza['giocatori'] as List).cast<Map>();
+    final io = giocatori.where((x) => x['io'] == true).firstOrNull;
+    final altri = giocatori.where((x) => x['io'] != true).toList();
+    final due = stanza['modo'] == '2v2';
+    final compagno = due ? altri.where((x) => x['squadra'] == io?['squadra']).firstOrNull : null;
+    final rivali = altri.where((x) => x != compagno).toList();
 
-  Future<void> _leggi() async {
-    final (j, _) = await widget.gioco.account.accOnline('stanza-stato', {'codice': widget.codice});
-    if (!mounted || j == null) return;
-    final st = Map<String, dynamic>.from(j['stanza'] as Map);
-    setState(() => _g = [for (final x in st['giocatori'] as List) Map<String, dynamic>.from(x as Map)]);
-    // la partita è finita mentre giocavo (gli altri sono usciti): lo dico e torno alla stanza
-    if (st['finito'] == true && !_chiusa) {
-      _chiusa = true;
-      _t?.cancel();
-      final due = st['modo'] == '2v2';
-      final mia = _g.firstWhere((x) => x['io'] == true, orElse: () => const {});
-      final vinto = due ? st['vince'] == mia['squadra'] : st['vince'].toString().toLowerCase() == widget.gioco.account.nickOnline.toLowerCase();
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF1C1838),
-          title: Text(vinto ? tr('Hai vinto!') : tr('Partita finita'), style: serif(22)),
-          content: Text(
-            st['motivo'] == 'ritiro'
-                ? (vinto ? tr('Gli avversari hanno lasciato la partita: hai vinto! Il premio è nella Posta.') : tr('La partita è finita perché gli altri sono usciti.'))
-                : (vinto ? tr('Hai vinto la partita! Il premio è nella Posta.') : tr('La partita è finita.')),
-            style: const TextStyle(color: kTesto, height: 1.4),
-          ),
-          actions: [SizedBox(width: 120, child: PulsanteOro(tr('Continua'), altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c)))],
+    Widget scheda(Map x, Color colore) {
+      final valore = x['uscito'] == true ? '–' : x['risolta'] == true ? '✓'
+          : formattaPct((x['best'] as num? ?? 0).toDouble());
+      final nick = x['nick'].toString();
+      return Tooltip(
+        message: '@$nick · $valore',
+        child: Container(
+          margin: const EdgeInsets.all(2),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          decoration: BoxDecoration(color: const Color(0xEE15122C),
+            border: Border.all(color: colore.withAlpha(135)), borderRadius: BorderRadius.circular(10)),
+          child: Row(children: [
+            Expanded(child: Text(nick, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: kTesto, fontSize: 12))),
+            const SizedBox(width: 4),
+            Text(valore, style: TextStyle(color: colore, fontWeight: FontWeight.w700, fontSize: 12)),
+          ]),
         ),
       );
-      if (mounted) Navigator.of(context).maybePop();
     }
-  }
 
-  bool _chiusa = false;
-
-  @override
-  void dispose() {
-    _t?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => _g.isEmpty
-      ? const SizedBox.shrink()
-      : SizedBox(
-          height: 30,
-          child: ListView(scrollDirection: Axis.horizontal, children: [
-            for (final x in _g.where((x) => x['io'] != true))
-              Container(
-                margin: const EdgeInsets.only(right: 6, top: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(99),
-                  color: x['squadra'] == 'B' ? const Color(0x33FF9B9B) : const Color(0x3371E1F4),
-                ),
-                child: Text('${x['nick']} ${x['risolta'] == true ? '✓' : formattaPct((x['best'] as num).toDouble())}',
-                    style: const TextStyle(color: kTesto, fontSize: 12.5)),
-              ),
+    return LayoutBuilder(builder: (context, box) {
+      final colonne = box.maxWidth >= MediaQuery.textScalerOf(context).scale(137) * 2 ? 2 : 1;
+      final larghezza = box.maxWidth / colonne;
+      return Column(mainAxisSize: MainAxisSize.min, children: [
+        if (compagno != null)
+          Row(children: [
+            const Icon(Icons.group_rounded, color: kCiano, size: 18),
+            const SizedBox(width: 4),
+            Flexible(child: Text("${tr('Compagno')} · ${io?['squadra']}",
+              style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 12))),
+            Expanded(flex: 2, child: scheda(compagno, kCiano)),
           ]),
-        );
+        if (rivali.isNotEmpty)
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.textScalerOf(context).scale(64)),
+            child: SingleChildScrollView(
+              primary: false,
+              child: Wrap(children: [
+                for (final x in rivali)
+                  SizedBox(width: larghezza, child: scheda(x, due ? const Color(0xFFFFBBAA) : kOroChiaro)),
+              ]),
+            ),
+          ),
+      ]);
+    });
+  }
 }

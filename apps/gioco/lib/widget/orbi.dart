@@ -243,6 +243,7 @@ class OrbAffinita extends StatelessWidget {
     // anello e nucleo col colore della temperatura (freddo azzurro → bollente rosso), verde alla soluzione
     final (temperatura, coloreCaldo) = temperaturaAffinita(percentuale);
     final colore = vinto ? coloreAffinita(100) : parola == null ? coloreAffinita(0) : coloreCaldo;
+    final movimento = !MediaQuery.disableAnimationsOf(context) && !MediaQuery.accessibleNavigationOf(context);
     return Semantics(
       container: true,
       label: parola == null
@@ -280,7 +281,7 @@ class OrbAffinita extends StatelessWidget {
                   ),
                   child: const DecoratedBox(decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [Color(0x661D123A), Color(0xAD1A1033)], stops: [0, .7]),
+                    gradient: RadialGradient(colors: [Color(0xBA130F2C), Color(0x941A1033)], stops: [.35, .9]),
                   )),
                 ),
               ),
@@ -288,7 +289,7 @@ class OrbAffinita extends StatelessWidget {
                 valueListenable: GraficaVfx.qualita,
                 builder: (context, qualita, didascalia) => TweenAnimationBuilder<double>(
                   tween: Tween(end: percentuale),
-                  duration: MediaQuery.disableAnimationsOf(context) || qualita == QualitaVfx.eco
+                  duration: !movimento || qualita == QualitaVfx.eco
                     ? Duration.zero : const Duration(milliseconds: 320),
                   curve: Curves.easeOutCubic,
                   child: didascalia,
@@ -301,7 +302,7 @@ class OrbAffinita extends StatelessWidget {
                           parola == null ? '—' : Lingua.decimale(valore, 2),
                           maxLines: 1,
                           style: serif(d * (vinto ? .22 : .24), color: const Color(0xFFFFF4D2), spacing: -.03).copyWith(
-                            shadows: const [Shadow(color: Color(0xFF9865EF), blurRadius: 12), Shadow(color: kInchiostro, blurRadius: 5)],
+                            shadows: [Shadow(color: colore.withValues(alpha: .64), blurRadius: 12), const Shadow(color: kInchiostro, blurRadius: 5)],
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         )),
@@ -321,10 +322,11 @@ class OrbAffinita extends StatelessWidget {
               ),
             ]),
           ),
-          if (nucleoAnimato)
+          if (movimento && nucleoAnimato)
             Positioned.fill(child: NucleoCosmico(colore: colore, potenza: percentuale / 100)),
-          if (evento != null)
-            Positioned.fill(child: ImpulsoCosmico(key: ValueKey(sequenza), evento: evento!)),
+          if (movimento && evento != null)
+            Positioned.fill(child: ImpulsoCosmico(key: ValueKey(sequenza), evento: evento!,
+              temperatura: colore, percentuale: percentuale)),
         ]),
       ),
     ));
@@ -340,7 +342,7 @@ class _Anello extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final r = Rect.fromLTWH(2, 2, s.width - 4, s.height - 4);
     final centro = s.center(Offset.zero);
-    final p = frazione.clamp(0.0, 1.0);
+    final p = frazione.clamp(0.0, 1.0).toDouble();
     if (p > 0) {
       canvas.drawArc(
         r,
@@ -361,7 +363,7 @@ class _Anello extends CustomPainter {
         false,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 4
+          ..strokeWidth = 3.0 + 2.0 * p
           ..strokeCap = StrokeCap.round
           ..color = colore,
       );
@@ -380,6 +382,20 @@ class _Anello extends CustomPainter {
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
       canvas.drawCircle(punto, raggio, Paint()
         ..color = acceso ? const Color(0xFFFFF3C9) : const Color(0xFFA8B5DC).withValues(alpha: .68));
+    }
+    // La punta segue l'anello già animato. Resta leggibile anche senza
+    // movimento o percezione del colore, senza introdurre un secondo ciclo.
+    if (p > 0) {
+      final punta = centro + Offset.fromDirection((2 * p - .5) * math.pi, r.width / 2);
+      final luce = 3.0 + 3.0 * p + (p >= .9 ? 1.5 : 0.0);
+      final pennello = Paint()..color = colore.withValues(alpha: .55);
+      canvas.drawCircle(punta, luce, pennello);
+      canvas.drawCircle(punta, 2.2, pennello..color = Colors.white);
+      if (p >= .6) {
+        pennello..strokeWidth = 1.2..strokeCap = StrokeCap.round;
+        canvas.drawLine(punta.translate(-luce, 0), punta.translate(luce, 0), pennello);
+        canvas.drawLine(punta.translate(0, -luce), punta.translate(0, luce), pennello);
+      }
     }
   }
 
