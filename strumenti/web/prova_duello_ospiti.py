@@ -192,6 +192,11 @@ with sync_playwright() as pw:
                     break
                 clic(A, "Indietro")
                 A.wait_for_timeout(2000)
+            # 19/12/2026: con la Home di Codex i tre accessi (Party compreso) stanno in «Modalità»
+            if "party mode" not in albero(A).casefold():
+                clic(A, "Modalità")
+                attendi(A, "Party Mode", 20)
+                A.wait_for_timeout(1500)
             clic(A, "Party Mode")
             attendi(A, "Ognuno dal suo telefono", 20)
             scatta(A, "A_7_party")
@@ -205,7 +210,9 @@ with sync_playwright() as pw:
             clic(A, "Crea la battaglia")
             A.wait_for_timeout(5000)
             scatta(A, "A_9_battaglia_creata")
-            registra("Stanze: l'ospite crea una Battaglia", "(tu)" in albero(A).casefold(), albero(A)[:300])
+            # 19/12/2026: la stanza di Codex scrive «@nick · TU» al posto di «(tu)»
+            testo = albero(A).casefold()
+            registra("Stanze: l'ospite crea una Battaglia", "(tu)" in testo or "· tu" in testo, albero(A)[:300])
         except Exception as e:  # noqa: BLE001
             registra("Stanze da ospite", False, e)
             scatta(A, "A_stanze_errore")
