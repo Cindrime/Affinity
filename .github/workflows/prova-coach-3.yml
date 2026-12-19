@@ -1,0 +1,36 @@
+name: prova-coach-3
+on:
+  push:
+    branches: [claude/project-thread-rie3bx]
+    paths: ['.github/workflows/prova-coach-3.yml']
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: granite41-3b
+            url: https://huggingface.co/unsloth/granite-4.1-3b-GGUF/resolve/main/granite-4.1-3b-Q4_K_M.gguf
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            strumenti/prova_coach_piccoli
+            apps/gioco/assets/dati/coach_frasi.json
+          sparse-checkout-cone-mode: false
+      - name: llama.cpp
+        run: |
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp.git /tmp/llama
+          cd /tmp/llama && git log -1 --format='%h %cd'
+          cmake -B build -DLLAMA_CURL=OFF -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=ON > /dev/null
+          cmake --build build -j4 --target llama-server > /dev/null
+      - name: modello
+        run: curl -sSL --retry 4 -o /tmp/m.gguf "${{ matrix.url }}" && ls -l /tmp/m.gguf
+      - name: prova
+        run: |
+          /tmp/llama/build/bin/llama-server -m /tmp/m.gguf --port 8090 -c 4096 -t 4 --jinja > /tmp/server.log 2>&1 &
+          for i in $(seq 1 90); do curl -s localhost:8090/health | grep -q ok && break; sleep 2; done
+          curl -s localhost:8090/health || { tail -40 /tmp/server.log; exit 1; }
+          python3 strumenti/prova_coach_piccoli/prova2.py ${{ matrix.nome }} 8090 /tmp/${{ matrix.nome }}.jsonl
