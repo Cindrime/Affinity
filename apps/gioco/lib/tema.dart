@@ -120,8 +120,6 @@ TextStyle serif(double size, {Color color = kOroTitolo, double spacing = .035, F
       fontWeight: weight,
       color: color,
       letterSpacing: spacing.abs() > .3 ? spacing : size * spacing,
-      // numeri «normali»: con le cifre antiche del Cormorant 11 sembrava il romano II e 0 una o (giro da giocatore 18/12/2026)
-      fontFeatures: const [FontFeature.liningFigures()],
       shadows: const [Shadow(color: Color(0xD5070918), blurRadius: 4, offset: Offset(0, 1))],
     );
 

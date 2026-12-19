@@ -1,0 +1,8 @@
+name: verifica-ramo-34fo4p
+# Temporaneo: prove Flutter sul ramo di Codex unito a main, prima dell'unione. Da togliere.
+on:
+  push:
+    branches: [claude/project-thread-34fo4p]
+permissions:
+  contents: read
+jobs:
