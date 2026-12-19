@@ -1164,6 +1164,39 @@ function indiziSegnalati(b, quanti) {
   return out;
 }
 
+// 19/12/2026 (Andrei, prova Battaglia): indizi sbagliati negli enigmi già approvati, corretti una volta sola
+// sul server. SCIMMIA (aehtra-167) aveva «Ogni sera mi prendo con la cena.», «Sono piccolissima», «Giro la coda
+// quando ho fame»: indizi fuorvianti scritti male, non scambiati con un altro enigma. Si riscrivono gli indizi
+// italiani; le traduzioni fatte da quelli vecchi si tolgono e le rifà Mira. Si cambia solo se c'è ancora il testo vecchio.
+export const CORREZIONI_INDIZI = [{
+  id: "aehtra-167", vecchio: "Ogni sera mi prendo con la cena.",
+  indizi: [
+    "Mi piace stare in gruppo e pulire il pelo di chi mi sta vicino.",
+    "Sono curiosa e imito volentieri quello che vedo fare.",
+    "Passo gran parte del tempo sugli alberi delle foreste calde.",
+    "Con mani, piedi e a volte la coda mi aggrappo ai rami e vado matta per la frutta.",
+    "Sono un primate agile che salta di ramo in ramo nella giungla.",
+  ],
+}];
+export async function correggiIndiziUnaVolta(st, correzioni = CORREZIONI_INDIZI) {
+  const segno = "indizi-corretti:20261219";
+  if (await st.get(segno)) return 0;
+  let fatte = 0;
+  for (const c of correzioni) {
+    const k = chiaveEnigma(c.id), v = k && (await st.get(k));
+    if (!v || !Array.isArray(v.indizi) || v.indizi[0] !== c.vecchio) continue;
+    const ora = new Date().toISOString();
+    v.storia = [...(v.storia || []), ...v.indizi.map((prima, indice) => ({ indice, prima, dopo: c.indizi[indice], motivo: "indizio fuorviante (prova Battaglia 18/12)", quando: ora }))];
+    v.indizi = [...c.indizi];
+    v.lingue = { it: { accettate: (v.lingue && v.lingue.it && v.lingue.it.accettate) || v.forme || [v.parola], indizi: [...c.indizi] } };
+    delete v.lingueAggiunte; delete v.traduzioneFallita;
+    await st.put(k, v);
+    fatte++;
+  }
+  if (fatte) await st.put("qVersione", ((await st.get("qVersione")) || 0) + 1);
+  await st.put(segno, { quando: new Date().toISOString(), fatte });
+  return fatte;
+}
 function chiaveEnigma(id) {
   const t = String(id || "");
   if (t.startsWith("aehtra-")) { const n = +t.slice(7); return n > 0 ? "q:" + String(n).padStart(9, "0") : null; }
@@ -1652,7 +1685,7 @@ export class Raccolta extends DurableObject {
     const pth = new URL(req.url).pathname;
     if (pth === "/esiti-detective-int" && req.method === "POST")
       return Response.json(await verificaCasi(this.ctx.storage, await req.json()));
-    if (!this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) { await Interruttori.accendiUnaVolta(this.ctx.storage, "raccolta"); await Interruttori.accendiUnaVoltaC(this.ctx.storage, "raccolta"); } }
+    if (!this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) { await Interruttori.accendiUnaVolta(this.ctx.storage, "raccolta"); await Interruttori.accendiUnaVoltaC(this.ctx.storage, "raccolta"); await correggiIndiziUnaVolta(this.ctx.storage); } }
     if (pth === "/api/acc/admin-conteggi-settimana") {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return new Response(null,{status:403});
       return Response.json(await settimanaAdmin(this.ctx.storage,Number(new URL(req.url).searchParams.get("ora")),false));
