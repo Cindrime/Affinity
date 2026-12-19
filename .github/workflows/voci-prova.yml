@@ -18,19 +18,19 @@ jobs:
         include:
           - nome: kokoro
             pacchetti: kokoro-onnx soundfile
-            comando: python strumenti/voci_prova/kokoro.py if_sara im_nicola af_heart
+            comando: python strumenti/voci_prova/voce_kokoro.py if_sara im_nicola af_heart
           - nome: piper
             pacchetti: piper-tts soundfile huggingface_hub
-            comando: python strumenti/voci_prova/piper.py
+            comando: python strumenti/voci_prova/voce_piper.py
           - nome: qwen3-17
             pacchetti: qwen-tts soundfile
-            comando: python strumenti/voci_prova/qwen3.py 1.7B
+            comando: python strumenti/voci_prova/voce_qwen3.py 1.7B
           - nome: qwen3-06
             pacchetti: qwen-tts soundfile
-            comando: python strumenti/voci_prova/qwen3.py 0.6B
+            comando: python strumenti/voci_prova/voce_qwen3.py 0.6B
           - nome: chatterbox
             pacchetti: chatterbox-tts soundfile
-            comando: python strumenti/voci_prova/chatterbox.py
+            comando: python strumenti/voci_prova/voce_chatterbox.py
     name: ${{ matrix.nome }}
     steps:
       - uses: actions/checkout@v4
