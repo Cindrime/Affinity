@@ -1,0 +1,77 @@
+{
+  "_leggimi": "Contenuti di Allusive Party. Guida completa in party/LEGGIMI.md. Si cambia SOLO questo file per inventare serate, round, testi, tempi e punti. Tipi di round disponibili: indovina, telepatia, impostore, scrivi_vota, momento.",
+  "versione": 1,
+  "predefinita": "classica",
+  "opzioni": [
+    { "id": "sfide", "nome": "Sfide tra amici", "descrizione": "Ogni tanto chi vince sceglie una sfida leggera per l'ultimo." }
+  ],
+  "serate": [
+    {
+      "id": "classica",
+      "nome": "Serata classica",
+      "descrizione": "Un po' di tutto: parole segrete, telepatia, impostore e gran finale.",
+      "durata": "circa 25 minuti",
+      "minimo": 2,
+      "round": [
+        { "tipo": "indovina", "titolo": "Classica", "testo": "Una parola segreta, tre indizi sulla TV. Scrivete dal telefono: più siete vicini, più punti.", "secondi": 90, "indizi": 3 },
+        { "tipo": "telepatia", "titolo": "Telepatia", "testo": "Vi do un tema: scrivete di nascosto la prima parola che vi viene in mente. Più pensate uguale, più punti.", "secondi": 40 },
+        { "tipo": "momento", "titolo": "Sfida per l'ultimo", "testo": "{primo} sceglie una sfida per {ultimo}.", "sceglie": "primo", "lista": "sfide", "opzioni": 3, "opzione": "sfide" },
+        { "tipo": "impostore", "titolo": "Impostore", "testo": "Tutti conoscono la parola tranne uno. Scrivete un'associazione, poi votate chi finge.", "secondi": 45, "secondiVoto": 30 },
+        { "tipo": "scrivi_vota", "titolo": "La più bella", "testo": "Rispondete allo spunto, poi votate la risposta migliore (non la vostra).", "secondi": 60, "secondiVoto": 30 },
+        { "tipo": "indovina", "titolo": "Gran finale", "testo": "Ultimo round: i punti valgono doppio!", "secondi": 90, "indizi": 3, "moltiplicatore": 2 }
+      ]
+    },
+    {
+      "id": "veloce",
+      "nome": "Serata veloce",
+      "descrizione": "Quattro round rapidi, per scaldarsi.",
+      "durata": "circa 10 minuti",
+      "minimo": 2,
+      "round": [
+        { "tipo": "indovina", "titolo": "Lampo", "testo": "Trovate la parola in un minuto!", "secondi": 60, "indizi": 3 },
+        { "tipo": "telepatia", "titolo": "Telepatia", "testo": "Prima parola che vi viene in mente.", "secondi": 30 },
+        { "tipo": "indovina", "titolo": "Indizi a goccia", "testo": "Gli indizi arrivano uno alla volta.", "secondi": 75, "indizi": 5, "indiziOgni": 15 },
+        { "tipo": "indovina", "titolo": "Gran finale", "testo": "Punti doppi!", "secondi": 60, "indizi": 3, "moltiplicatore": 2 }
+      ]
+    }
+  ],
+  "temi": [
+    "Qualcosa che trovi in cucina",
+    "Una cosa che porti sempre con te",
+    "Qualcosa di freddo",
+    "Un animale che vive nel mare",
+    "La cosa più bella di una domenica",
+    "Qualcosa che brilla",
+    "Un posto dove andresti in vacanza",
+    "Qualcosa di dolce",
+    "Qualcosa che vola",
+    "Un mezzo di trasporto",
+    "Qualcosa che si regala a un compleanno",
+    "Una parola legata all'inverno"
+  ],
+  "spunti": [
+    "Inventa il titolo di un film su «{parola}»",
+    "La scusa migliore per arrivare in ritardo a una festa",
+    "Cosa direbbe un gatto se potesse parlare per un minuto",
+    "Il nome perfetto per un ristorante di {casuale}",
+    "Una cosa che non diresti mai al primo appuntamento"
+  ],
+  "momenti": {
+    "sfide": [
+      "{ultimo} imita un animale per 10 secondi",
+      "{ultimo} racconta la sua figuraccia più grande",
+      "{ultimo} canta il ritornello di una canzone scelta da {primo}",
+      "{ultimo} fa un complimento sincero a ognuno",
+      "{ultimo} parla con un accento straniero fino al prossimo round",
+      "{ultimo} mima un film e gli altri indovinano"
+    ]
+  },
+  "titoli": [
+    { "nome": "✨ Il Poeta", "stat": "migliorePct", "testo": "{nome} · la parola più vicina: «{parola}»" },
+    { "nome": "🔎 Il Detective", "stat": "trovate", "testo": "{nome} · parole trovate: {valore}" },
+    { "nome": "🧠 Mente telepatica", "stat": "telepatia", "testo": "{nome} · punti in Telepatia: {valore}" },
+    { "nome": "🎭 Impostore perfetto", "stat": "fatteFranche", "testo": "{nome} · l'ha fatta franca da impostore" },
+    { "nome": "🏆 Il più votato", "stat": "votiRicevuti", "testo": "{nome} · voti alle sue risposte: {valore}" },
+    { "nome": "💬 Il Chiacchierone", "stat": "tentativi", "testo": "{nome} · parole provate: {valore}" }
+  ]
+}
