@@ -314,16 +314,28 @@ for (const [s, r] of [...italiano].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
   }
 }
 // una sola versione per tutte le lingue: cambia se cambia anche solo una lingua
-const versione = createHash('sha256').update(JSON.stringify([uscite, nuove])).digest('hex').slice(0, 12);
+// JSON a pezzi (19/12/2026: con il secondo giro «più parole» una lingua supera il limite di lunghezza di una stringa di V8):
+// stessi byte di JSON.stringify, ma gli oggetti fino a «livelli» di profondità sono scritti voce per voce.
+function* jsonPezzi(v, livelli) {
+  if (livelli <= 0 || v === null || typeof v !== 'object' || Array.isArray(v)) { yield JSON.stringify(v); return; }
+  yield '{'; let primo = true;
+  for (const [k, x] of Object.entries(v)) {
+    if (x === undefined || typeof x === 'function') continue;
+    yield (primo ? '' : ',') + JSON.stringify(k) + ':'; primo = false; yield* jsonPezzi(x, livelli - 1);
+  }
+  yield '}';
+}
+const jsonBuffer = (v, livelli) => Buffer.concat(Array.from(jsonPezzi(v, livelli), (t) => Buffer.from(t)));
+const versione = (() => { const h = createHash('sha256'); h.update('['); for (const t of jsonPezzi(uscite, 3)) h.update(t); h.update(','); h.update(JSON.stringify(nuove)); h.update(']'); return h.digest('hex').slice(0, 12); })();
 for (const l of LINGUE) {
   const file = { formato: 1, versione, lingua: l, scala: SCALA[l], tetto: TETTO,
     nota: 'Punteggi di affinità dati da Mira (centesimi), uguali in tutte le lingue. Vedi strumenti/affinita_mira/LEGGIMI.md.', soluzioni: uscite[l],
     nuove: nuove[l], // parola fuori vocabolario → equivalente conosciuto (vale come lui dove Mira non l'ha giudicata)
   };
-  writeFileSync(uscita + 'mira-' + l + '.json.gz', gzipSync(JSON.stringify(file), { level: 9 }));
+  writeFileSync(uscita + 'mira-' + l + '.json.gz', gzipSync(jsonBuffer(file, 3), { level: 9 }));
   // origine (da quale parola italiana viene ogni punteggio): solo per prove e strumenti, in un file a parte
   // (14/12 sera: dentro il file dell'app ne raddoppiava la memoria sul telefono)
-  if (l !== 'it') writeFileSync(uscita + 'mira-' + l + '.origine.json.gz', gzipSync(JSON.stringify({ versione, lingua: l, origine: origini[l] }), { level: 9 }));
+  if (l !== 'it') writeFileSync(uscita + 'mira-' + l + '.origine.json.gz', gzipSync(jsonBuffer({ versione, lingua: l, origine: origini[l] }, 3), { level: 9 }));
   // file del server: testa + PARTI_MIRA pezzi, ogni enigma una stringa (eco/affinita_mira.js; il server non legge mai il file intero)
   const srv = uscita + 'mira-srv/' + l + '/';
   rmSync(srv, { recursive: true, force: true }); mkdirSync(srv, { recursive: true });

@@ -115,4 +115,13 @@ Passaggio su B300 (vLLM FP8, 256 richieste insieme, ~13.500 token/s scritti, ~55
 - `avvia.sh` gira sul pod (prima fascia, rigiudica, parole nuove, resto, controllo, uscita compressa con MD5); `controlla.py` conta lotti attesi/presenti/mancanti.
 - Esito: 9.933.000 coppie (66.220 lotti, 0 mancanti), 644.157 rigiudicate (247.290 cambiate, 28.975 tolte), 17.328 parole sconosciute riconosciute su 28.714.
 - Le liste di ingresso e le uscite del pod stanno nella cartella privata del progetto (`allusive-affinita-mira/piu_parole_20261218/`), non nella repo.
-- Rigenerare: `bash strumenti/affinita_mira/piu_parole/rigenera.sh <cartella uscita>`.
+### Secondo giro (19/12/2026)
+
+Seconda B300 (00:52-03:50 UTC, ~27,5 $), stessa Mira e stesse impostazioni:
+- `prepara.py` con `CODA=1 GIA=… NUOVE_FATTE=… ZERI=60 ZERI_LINGUE=150 RIG=0` scrive per ogni lingua la maschera delle parole del vocabolario mai mandate (`coda_<l>.npy`) e gli «zeri»: parole vicine per vettori, o forti nella stessa soluzione in un'altra lingua, ma senza punteggio.
+- Sul pod `espandi.py` ricostruisce l'elenco completo (in ordine di frequenza, fino a 3.000 parole per soluzione oltre al primo giro), `avvia2.sh` lancia zeri, parole nuove e resto fino alla scadenza, `blocchi.sh` salva l'uscita a blocchi ogni 10 minuti, `estendi2.sh` allunga l'elenco se Mira finisce prima.
+- Esito: 95.191.650 coppie (634.611 lotti su 662.200, fermati alla scadenza in ordine: 0 mancanti), 192.528 zeri rigiudicati (93.276 con un legame), ~60 lotti/s, 10.000-15.000 token/s scritti, 40.000-55.000 letti.
+- Nel gioco entrano del secondo giro solo i legami da 20 in su (`MINIMO=20`): l'85% dei voti nuovi è 10-19 («legame debole» tra parole comuni) e tenerli tutti triplicherebbe il file che il telefono scarica e legge intero.
+- Ingressi e uscite: `allusive-affinita-mira/piu_parole_20261219/` (cartella privata).
+
+- Rigenerare (dati in uso): `MINIMO=20 bash strumenti/affinita_mira/piu_parole/rigenera.sh <…>/piu_parole_20261218 <…>/piu_parole_20261219/uscita`.

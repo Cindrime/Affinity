@@ -6,7 +6,8 @@
 #               una: solo i numeri sopra 0, lo 0 vuol dire «nessun legame» come prima)
 #   --rigiudica out_rig (punteggi sospetti rigiudicati: il nuovo giudizio sostituisce il vecchio)
 #   --vicine    out_nuove (parole che il gioco non conosceva, con l'equivalente)
-# Uso (dalla radice della repo): bash strumenti/affinita_mira/piu_parole/rigenera.sh cartella_uscita [cartella_uscita2 …]
+# Uso (dalla radice della repo): [MINIMO=20] bash strumenti/affinita_mira/piu_parole/rigenera.sh cartella_uscita [cartella_uscita2 …]
+# Dati in uso dal 19/12: MINIMO=20 bash … piu_parole_20261218 piu_parole_20261219/uscita
 set -eu
 [ $# -ge 1 ] || { echo "serve almeno una cartella di uscita"; exit 1; }
 P=${DATI_PRIVATI:-/mnt/project-files/allusive-affinita-mira}; TR=${TRADUZIONI:-$P/traduzioni}; T=$(mktemp -d)
@@ -25,6 +26,18 @@ with open(sys.argv[2], 'w') as o:
     for r in open(sys.argv[1]):
         d = json.loads(r); d['r'] = {w: v for w, v in d.get('r', {}).items() if v > 0}; d.pop('w', None)
         if d['r']: o.write(json.dumps(d, ensure_ascii=False) + '\n')" $T/out_zeri.$k.jsonl $T/zeri.$k.jsonl
+  # MINIMO (19/12): dalla seconda cartella in poi tiene solo i legami da MINIMO in su (le parole lontane e comuni del secondo giro
+  # sono per l'85% legami «deboli» 10-19: tenerli tutti porterebbe il file dell'app da ~50 a ~150 MB e il telefono lo legge intero)
+  if [ $k -ge 2 ] && [ ${MINIMO:-0} -gt 0 ]; then
+    python3 -c "
+import json, sys
+m = int(sys.argv[3]); n = t = 0
+with open(sys.argv[2], 'w') as o:
+    for r in open(sys.argv[1]):
+        d = json.loads(r); t += len(d['r']); d['r'] = {w: v for w, v in d['r'].items() if v >= m}; n += len(d['r'])
+        o.write(json.dumps(d, ensure_ascii=False) + '\n')
+print(f'giro {sys.argv[4]}: tenuti {n} legami su {t} (da {m} in su)')" $T/out_piu.$k.jsonl $T/out_piu_f.$k.jsonl $MINIMO $k && mv $T/out_piu_f.$k.jsonl $T/out_piu.$k.jsonl
+  fi
   TRI=$TRI,$T/out_piu.$k.jsonl,$T/zeri.$k.jsonl; RIG=${RIG:+$RIG,}$T/out_rig.$k.jsonl; VIC=$VIC,$T/out_nuove.$k.jsonl
 done
 python3 strumenti/traduzioni_enigmi/server_con_traduzioni.py ${SERVER_ENIGMI:-$P/server_enigmi.json} $TR/traduzioni_filtrate.json $T/server.json
