@@ -19,10 +19,7 @@ jobs:
           - nome: zonos3
             pacchetti: torch torchaudio git+https://github.com/huggingface/transformers zyphra-textnorm soundfile safetensors librosa
             comando: python strumenti/voci_prova/voce_zonos3.py
-          - nome: voxcpm2
-            pacchetti: '"torch==2.11.0" "torchaudio==2.11.0" voxcpm soundfile'
-            comando: SOLO=1,2,5,7,9 python strumenti/voci_prova/voce_voxcpm2.py
-          # già registrate il 19/12: libra, pocket, kokoro, piper, qwen3 1.7B e 0.6B, chatterbox
+          # già registrate il 19/12: voxcpm2 (torch 2.11, SOLO=1,2,5,7,9), libra, pocket, kokoro, piper, qwen3 1.7B e 0.6B, chatterbox
     name: ${{ matrix.nome }}
     steps:
       - uses: actions/checkout@v4

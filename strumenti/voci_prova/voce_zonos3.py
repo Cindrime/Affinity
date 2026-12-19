@@ -12,7 +12,7 @@ torch.set_num_threads(os.cpu_count())
 M = "Zyphra/ZONOS3-Mini"
 proc = AutoProcessor.from_pretrained(M)
 mod = Zonos3MiniForConditionalGeneration.from_pretrained(M, dtype=torch.float32)
-voci = {"zonos3_ginevra": {"speaker_audio_codes": [load_file(hf_hub_download(M, "voices/Ginevra_it_F_1.safetensors"))["codes"]]}}
+voci = {"zonos3_ginevra": {"speaker_audio_codes": [load_file(hf_hub_download(M, "voices/Ginevra.safetensors"))["codes"]]}}
 campione_mira()
 sr_in = proc.feature_extractor.sampling_rate
 f = proc.feature_extractor(load_audio("rif.wav", sampling_rate=sr_in), sampling_rate=sr_in, return_tensors="pt")
