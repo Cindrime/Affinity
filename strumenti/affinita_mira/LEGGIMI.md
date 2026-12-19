@@ -125,3 +125,17 @@ Seconda B300 (00:52-03:50 UTC, ~27,5 $), stessa Mira e stesse impostazioni:
 - Ingressi e uscite: `allusive-affinita-mira/piu_parole_20261219/` (cartella privata).
 
 - Rigenerare (dati in uso): `MINIMO=20 bash strumenti/affinita_mira/piu_parole/rigenera.sh <…>/piu_parole_20261218 <…>/piu_parole_20261219/uscita`.
+
+## Tutti i legami letti dal server (19/12/2026 pomeriggio)
+Andrei: «tutti i legami letti dal server; se sei offline quelli scaricati».
+- I voti sotto `MINIMO` del secondo giro non si buttano più: `rigenera.sh` li passa ad `applica.mjs --solo-server` e finiscono
+  **solo nei pezzi del server** (`mira-srv`), non nel file del telefono (che resta ~17 MB). Riempiono solo le parole senza numero.
+  Esito 19/12: 14,2 milioni di legami in più (it 2.828.311, en 2.921.542, es 1.842.122, pt 2.051.411, fr 1.946.681, de 2.659.804).
+  `SOLO_APP=1` = come prima (deboli buttati).
+- Pezzi del server: 128 (prima 32), così ogni pezzo resta ~0,7-2 MB in memoria. `ridividi_srv.mjs` ridivide senza rifare tutto.
+- `GET /api/affinita/mira/<lingua>/enigma/<id>` → `{ formato, versione, lingua, id, scala, tetto, righe }` (righe = "\nparola\tcentesimi…",
+  tutti i legami dell'enigma; null = enigma senza punteggi). 404 se spenti «Affinità di Mira» o «Legami di affinità dal server».
+- App (`dati.dart` › `preparaLegamiDalServer`): all'inizio di ogni partita chiede i legami dell'enigma, li salva sul telefono
+  (`mira-enigmi-v1/<lingua>/<versione>-<id>.json`) e li mette nel motore sopra il file scaricato (`PunteggiMira.mettiDalServer`).
+  Al primo tentativo aspetta al massimo 2,5 s. Senza rete: legami già salvati di quell'enigma, sennò il file scaricato.
+- Anche il server (tornei, classica dei registrati, rivali) legge i pezzi, quindi usa già tutti i legami.

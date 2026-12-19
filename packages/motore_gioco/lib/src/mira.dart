@@ -36,13 +36,51 @@ class PunteggiMira {
     }
   }
 
+  /// Punteggi vuoti con i parametri del server: per quando il file della lingua non è ancora sul telefono ma il
+  /// server risponde (i legami arrivano enigma per enigma con [mettiDalServer]).
+  static PunteggiMira soloServer(String versione, String lingua, double scala, double tetto) =>
+      PunteggiMira._(versione, lingua, scala, tetto, {});
+
+  // Legami letti dal server (19/12/2026, Andrei: «tutti i legami letti dal server; quelli scaricati solo se offline»):
+  // per gli enigmi che il server ha mandato valgono quelli (tutti, anche i deboli che il file non ha), per gli altri
+  // il file scaricato.
+  final Map<String, Map<String, int>> _dalServer = {};
+
+  /// Mette i legami di un enigma arrivati dal server (GET /api/affinita/mira/<lingua>/enigma/<id>, campo `righe`:
+  /// "\nparola\tcentesimi…"; null = Mira non ha punteggi per quell'enigma).
+  void mettiDalServer(String id, String? righe) {
+    final m = <String, int>{};
+    if (righe != null) {
+      for (final r in righe.split('\n')) {
+        final t = r.indexOf('\t');
+        if (t <= 0) continue;
+        final v = int.tryParse(r.substring(t + 1));
+        if (v != null) m[r.substring(0, t)] = v;
+      }
+    }
+    if (righe == null && !_soluzioni.containsKey(id)) return; // nessun punteggio né qui né sul server: resta il motore di base
+    _dalServer[id] = m;
+    if (_dalServer.length > 64) _dalServer.remove(_dalServer.keys.first); // solo gli ultimi enigmi giocati
+  }
+
+  /// Tiene i legami arrivati dal server nel file nuovo che prende il posto di [vecchio] (stessa lingua).
+  void ereditaDalServer(PunteggiMira? vecchio) {
+    if (vecchio == null || identical(vecchio, this) || vecchio.lingua != lingua) return;
+    vecchio._dalServer.forEach((id, m) => _dalServer.putIfAbsent(id, () => m));
+  }
+
+  /// Il server ha già mandato i legami di questo enigma?
+  bool dalServer(String id) => _dalServer.containsKey(id);
+
+  Map<String, int>? _di(String id) => _dalServer[id] ?? _soluzioni[id];
+
   int get enigmi => _soluzioni.length;
-  bool ha(String id) => _soluzioni.containsKey(id);
+  bool ha(String id) => _di(id) != null;
 
   /// Percentuale finale (0-100) di [parola] per l'enigma [id], dato il motore di base [base]
   /// (null se manca). Enigma senza punteggi: torna [base] com'è.
   double? applica(String id, String parola, double? base) {
-    final s = _soluzioni[id];
+    final s = _di(id);
     if (s == null) return base;
     final v = s[parola];
     if (v != null) return v / 100;
@@ -52,5 +90,5 @@ class PunteggiMira {
   }
 
   /// La parola è stata giudicata da Mira per questo enigma?
-  bool giudicata(String id, String parola) => _soluzioni[id]?.containsKey(parola) ?? false;
+  bool giudicata(String id, String parola) => _di(id)?.containsKey(parola) ?? false;
 }

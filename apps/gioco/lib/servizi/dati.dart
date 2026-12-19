@@ -950,6 +950,9 @@ class Gioco {
       Enigma(id: 'parola-$parola', parola: parola, indizi: const [], lingua: catalogo.lingua);
 
   Future<Affinita> valutaEnigma(Enigma e, String t) async {
+    // legami dal server (tutti, anche i deboli): al primo tentativo si aspettano al massimo pochi secondi,
+    // di solito sono già arrivati dall'inizio della partita (preparaLegamiDalServer)
+    await preparaLegamiDalServer(e);
     final locale = sasd.valuta(e, t);
     if (sasd.percentuali == null || !locale.datiMancanti || !await caricaPercentuali(e.parola)) return locale;
     return sasd.valuta(e, t);
@@ -1021,7 +1024,7 @@ class Gioco {
       final f = File('${d.path}/$l-$v.json');
       if (!await f.exists()) return;
       final p = PunteggiMira.daJson(await f.readAsString());
-      if (p != null && p.lingua == l && p.versione == v) m.mira = p;
+      if (p != null && p.lingua == l && p.versione == v) m.mira = p..ereditaDalServer(m.mira);
     } catch (_) {}
   }
 
@@ -1056,6 +1059,8 @@ class Gioco {
       if (prefs.getString('mira.versione') != v) {
         // versione nuova: via i file vecchi di tutte le lingue
         if (d != null && await d.exists()) await d.delete(recursive: true);
+        final dl = cartella == null ? null : Directory('${cartella!.path}/mira-enigmi-v1');
+        if (dl != null && await dl.exists()) await dl.delete(recursive: true);
         await prefs.setString('mira.versione', v);
       }
       await prefs.setBool('mira.acceso', true);
@@ -1068,7 +1073,7 @@ class Gioco {
           final testo = utf8.decode(r.bodyBytes);
           final p = PunteggiMira.daJson(testo);
           if (p == null || p.lingua != l || p.versione != v) continue;
-          m.mira = p;
+          m.mira = p..ereditaDalServer(m.mira);
           if (d != null) {
             await d.create(recursive: true);
             final f = File('${d.path}/$l-$v.json');
@@ -1082,6 +1087,78 @@ class Gioco {
     } finally {
       _sincronizzandoMira = false;
     }
+  }
+
+  // ── Legami di affinità letti dal server (19/12/2026, Andrei: «tutti i legami letti dal server; se sei offline quelli
+  // scaricati») ──────────────────────────────────────────────────────────────────────────────────────────
+  // All'inizio di ogni partita l'app chiede al server i legami dell'enigma (GET /api/affinita/mira/<lingua>/enigma/<id>):
+  // sono TUTTI, anche quelli deboli che il file del telefono non ha. Li salva sul telefono (stessa versione = valgono
+  // anche senza rete) e li mette nel motore sopra il file scaricato. Senza rete, server spento o interruttore
+  // «Legami di affinità dal server» spento: resta il file scaricato, come prima.
+  final _legamiInCorso = <String, Future<void>>{};
+  final _legamiFalliti = <String, DateTime>{};
+
+  Directory? _cartellaLegami(String l) => cartella == null ? null : Directory('${cartella!.path}/mira-enigmi-v1/$l');
+
+  Future<void> preparaLegamiDalServer(Enigma e, {Duration attesa = const Duration(milliseconds: 2500)}) {
+    if (kIsWeb || Platform.environment.containsKey('FLUTTER_TEST')) return Future.value();
+    final l = linguaMotore, m = _motorePer(l);
+    if (m == null || (m.mira?.dalServer(e.id) ?? false)) return Future.value();
+    final chiave = '$l/${e.id}';
+    final fallito = _legamiFalliti[chiave];
+    if (fallito != null && DateTime.now().difference(fallito) < const Duration(minutes: 2)) return Future.value();
+    final f = _legamiInCorso.putIfAbsent(chiave, () => _legamiDalServer(l, e.id).whenComplete(() => _legamiInCorso.remove(chiave)));
+    return f.timeout(attesa, onTimeout: () {});
+  }
+
+  Future<void> _legamiDalServer(String l, String id) async {
+    final m = _motorePer(l);
+    if (m == null) return;
+    final d = _cartellaLegami(l);
+    final nome = base64Url.encode(utf8.encode(id));
+    File? file(String v) => d == null ? null : File('${d.path}/$v-$nome.json');
+    bool metti(Map j) {
+      final v = j['versione'], righe = j['righe'];
+      if (j['formato'] != 1 || v is! String || j['lingua'] != l || j['id'] != id || (righe != null && righe is! String)) return false;
+      var p = m.mira;
+      if (p == null || p.lingua != l) {
+        // file della lingua non ancora scaricato: bastano i parametri del server
+        p = PunteggiMira.soloServer(v, l, (j['scala'] as num? ?? 0).toDouble(), (j['tetto'] as num? ?? 30).toDouble());
+        m.mira = p;
+      }
+      p.mettiDalServer(id, righe as String?);
+      return true;
+    }
+    for (final s in [server, Server(base: kServerRiserva)]) {
+      try {
+        final r = await s.get('/api/affinita/mira/$l/enigma/${Uri.encodeComponent(id)}', attesa: const Duration(seconds: 8));
+        if (r.statusCode == 404) return; // spento (interruttore) o niente sul server: resta il file scaricato
+        if (r.statusCode != 200) continue;
+        final testo = utf8.decode(r.bodyBytes);
+        final j = jsonDecode(testo);
+        if (j is! Map || !metti(j)) continue;
+        _legamiFalliti.remove('$l/$id');
+        final fv = file(j['versione'] as String);
+        if (fv != null) {
+          try {
+            await d!.create(recursive: true);
+            await File('${fv.path}.tmp').writeAsString(testo, flush: true);
+            await File('${fv.path}.tmp').rename(fv.path);
+          } catch (_) {}
+        }
+        return;
+      } catch (_) {}
+    }
+    // senza rete: i legami di questo enigma già salvati, se sono della versione in uso; sennò il file scaricato
+    _legamiFalliti['$l/$id'] = DateTime.now();
+    final v = prefs.getString('mira.versione');
+    final fv = v == null ? null : file(v);
+    try {
+      if (fv != null && await fv.exists()) {
+        final j = jsonDecode(await fv.readAsString());
+        if (j is Map) metti(j);
+      }
+    } catch (_) {}
   }
 
   Future<void> _tornaArchivioIncluso() async {

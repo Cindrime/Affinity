@@ -179,6 +179,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   void initState() {
     super.initState();
     _input.addListener(_mostraInput);
+    // legami di affinità dell'enigma dal server (tutti, anche i deboli): si chiedono subito, in sottofondo
+    unawaited(widget.gioco.preparaLegamiDalServer(widget.enigma, attesa: const Duration(seconds: 10)));
     final ripresa = widget.ripresaDuello;
     if (ripresa != null) {
       for (final t in (ripresa['parole'] as List? ?? const []).whereType<Map>()) {

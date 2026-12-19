@@ -36,6 +36,11 @@ const fileTriage = opz('--triage');
 // {l, s, w: [parole mandate], r: {parola: 0-100}}). Il nuovo giudizio SOSTITUISCE quello vecchio in quella lingua:
 // 0 = nessun legame (la parola esce, vale 0%); parola mandata ma senza risposta = resta com'era. Più file separati da virgola.
 const fileRigiudica = opz('--rigiudica');
+// legami deboli SOLO SUL SERVER (19/12/2026, Andrei: «tutti i legami letti dal server, quelli scaricati solo se offline»):
+// stesso formato di --triage ({l, s, r}), di solito i voti sotto MINIMO del secondo giro «più parole». Non entrano nel file
+// dell'app (resterebbe enorme): vanno solo nei pezzi del server (mira-srv), dove l'app li chiede enigma per enigma
+// (GET /api/affinita/mira/<lingua>/enigma/<id>). Riempiono solo le parole che non hanno già un numero. Più file con virgola.
+const fileSoloServer = opz('--solo-server');
 // il nuovo giudizio cambia il numero solo se è molto diverso (25 punti o più, o «nessun legame»): così le coppie giuste
 // restano UGUALI in tutte le lingue e cambiano solo quelle sbagliate
 const RIGIUDICA_SOGLIA = 25;
@@ -170,6 +175,16 @@ for (const fi of fileTriage ? fileTriage.split(',') : []) {
     for (const [w, v] of Object.entries(d.r || {})) { const p = pulisci(w), tv = taratura(Math.min(100, Math.max(0, +v || 0))); if (tv > (m.get(p) ?? -1)) m.set(p, tv); }
   }
 }
+const deboli = Object.fromEntries(LINGUE.map(l => [l, new Map()])); // come triage, solo per i pezzi del server
+for (const fi of fileSoloServer ? fileSoloServer.split(',') : []) {
+  for (const riga of readFileSync(fi, 'utf8').split('\n')) {
+    if (!riga.trim()) continue;
+    let d; try { d = JSON.parse(riga); } catch { continue; }
+    if (!deboli[d.l]) continue;
+    const s = pulisci(d.s), m = deboli[d.l].get(s) || new Map(); deboli[d.l].set(s, m);
+    for (const [w, v] of Object.entries(d.r || {})) { const p = pulisci(w), tv = taratura(Math.min(100, Math.max(0, +v || 0))); if (tv > 0 && tv > (m.get(p) ?? -1)) m.set(p, tv); }
+  }
+}
 const rigiudica = Object.fromEntries(LINGUE.map(l => [l, new Map()])); // l -> soluzione -> Map(parola -> 0-100 tarato | 0)
 for (const fi of fileRigiudica ? fileRigiudica.split(',') : []) {
   for (const riga of readFileSync(fi, 'utf8').split('\n')) {
@@ -208,6 +223,7 @@ for (const e of server) {
 for (const s of triage.it.keys()) if (perParola.has(s) && !punti.has(s)) punti.set(s, new Map());
 const conti = { coppie: 0, verificateNo: 0, formeSoluzione: 0, ereditate: 0, fuori: 0, esatte: 0, senzaEnigma: 0 };
 const italiano = new Map(); // parola soluzione -> Map(parola -> 0-100, decimali)
+const italianoSrv = new Map(); // parola soluzione -> Map(parola -> 0-100): legami deboli solo per il server (--solo-server)
 for (const [s, m] of punti) {
   const info = perParola.get(s);
   if (!info) { conti.senzaEnigma++; continue; }
@@ -238,17 +254,27 @@ for (const [s, m] of punti) {
   const f = plurali.get(s);
   if (f && !ex.has(f) && voc.has(f)) { r.set(f, 99); conti.formeSoluzione++; }
   italiano.set(s, r); conti.coppie += r.size;
+  const xs = new Map();
+  for (const [w, v] of deboli.it.get(s) || []) {
+    if (r.has(w) || ex.has(w) || w === s || !conosce('it', w) || vuota('it', w) || no.has(s + '\t' + w)) continue;
+    xs.set(w, v);
+  }
+  if (xs.size) italianoSrv.set(s, xs);
 }
 
 // ---- le 6 lingue: stessi numeri per le stesse coppie
 const cent = (v) => Math.min(9999, Math.max(0, Math.round(v * 100)));
 const uscite = Object.fromEntries(LINGUE.map(l => [l, {}]));
+const soloServer = Object.fromEntries(LINGUE.map(l => [l, {}])); // l -> id -> { parola: centesimi } in più nei pezzi del server
+const contiServer = Object.fromEntries(LINGUE.map(l => [l, 0]));
 const origini = Object.fromEntries(LINGUE.map(l => [l, {}])); // per le prove: parola tradotta -> parola italiana
 const copertura = Object.fromEntries(LINGUE.slice(1).map(l => [l, { coppie: 0, tradotte: 0, soluzioniOk: 0, soluzioniTot: 0 }]));
 for (const [s, r] of [...italiano].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
   for (const id of [...perParola.get(s).ids].sort()) {
     const o = {}; for (const [w, v] of [...r].sort((a, b) => b[1] - a[1])) o[w] = cent(v);
     uscite.it[id] = o;
+    const xs = italianoSrv.get(s);
+    if (xs) { const q = {}; for (const [w, v] of [...xs].sort((a, b) => b[1] - a[1])) q[w] = cent(v); soloServer.it[id] = q; contiServer.it += xs.size; }
     const el = lingueEnigmi[id]?.lingue;
     if (!el) continue;
     for (const l of LINGUE.slice(1)) {
@@ -308,6 +334,14 @@ for (const [s, r] of [...italiano].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
         const v = cent(r.get(wi));
         if (!(f in x) || x[f] < v) { x[f] = v; da[f] = wi; }
       }
+      // legami deboli solo per il server, nella lingua stessa: solo parole senza numero
+      const q = {};
+      for (const [f, v] of deboli[l].get(pulisci((el[l].accettate || [])[0])) || []) {
+        if (f in x || acc.has(f) || !conosce(l, f) || vuota(l, f)) continue;
+        q[f] = cent(v);
+      }
+      const kq = Object.keys(q);
+      if (kq.length) { soloServer[l][id] = Object.fromEntries(Object.entries(q).sort((a, b) => b[1] - a[1])); contiServer[l] += kq.length; }
       uscite[l][id] = Object.fromEntries(Object.entries(x).sort((a, b) => b[1] - a[1]));
       origini[l][id] = da;
     }
@@ -326,7 +360,8 @@ function* jsonPezzi(v, livelli) {
   yield '}';
 }
 const jsonBuffer = (v, livelli) => Buffer.concat(Array.from(jsonPezzi(v, livelli), (t) => Buffer.from(t)));
-const versione = (() => { const h = createHash('sha256'); h.update('['); for (const t of jsonPezzi(uscite, 3)) h.update(t); h.update(','); h.update(JSON.stringify(nuove)); h.update(']'); return h.digest('hex').slice(0, 12); })();
+const versione = (() => { const h = createHash('sha256'); h.update('['); for (const t of jsonPezzi(uscite, 3)) h.update(t); h.update(','); h.update(JSON.stringify(nuove));
+  if (fileSoloServer) { h.update(',solo-server:'); for (const t of jsonPezzi(soloServer, 3)) h.update(t); } h.update(']'); return h.digest('hex').slice(0, 12); })();
 for (const l of LINGUE) {
   const file = { formato: 1, versione, lingua: l, scala: SCALA[l], tetto: TETTO,
     nota: 'Punteggi di affinità dati da Mira (centesimi), uguali in tutte le lingue. Vedi strumenti/affinita_mira/LEGGIMI.md.', soluzioni: uscite[l],
@@ -341,7 +376,11 @@ for (const l of LINGUE) {
   rmSync(srv, { recursive: true, force: true }); mkdirSync(srv, { recursive: true });
   writeFileSync(srv + 'testa.json', JSON.stringify({ formato: 1, versione, lingua: l, scala: SCALA[l], tetto: TETTO, parti: PARTI_MIRA, nuove: nuove[l] }));
   const parti = Array.from({ length: PARTI_MIRA }, () => ({}));
-  for (const [id, parole] of Object.entries(uscite[l])) parti[parteMira(id)][id] = righeMira(parole);
+  // nei pezzi del server: tutti i legami del file dell'app + quelli deboli (--solo-server), in ordine dal più alto
+  for (const [id, parole] of Object.entries(uscite[l])) {
+    const q = soloServer[l][id];
+    parti[parteMira(id)][id] = righeMira(q ? Object.fromEntries(Object.entries({ ...parole, ...q }).sort((a, b) => b[1] - a[1])) : parole);
+  }
   parti.forEach((x, n) => writeFileSync(srv + 'p' + n + '.json.gz', gzipSync(JSON.stringify(x), { level: 9 })));
 }
 console.log(`versione ${versione}; italiano: ${Object.keys(uscite.it).length} enigmi, ${conti.coppie} coppie. Verificate «no» (al 5%): ${conti.verificateNo}; ` +
@@ -352,6 +391,7 @@ console.log(`controlli automatici: parole vuote tolte ${controlli.vuote}; traduz
   `forme flesse ereditate ${controlli.formeEreditate}, uguagliate ${controlli.formeUguagliate}; parole straniere dalle ritradotte ${controlli.ritradotte || 0}; ` +
   `giudizio rapido di Mira: italiano ${controlli.triage || 0}, altre lingue ${controlli.triageEstero || 0}; ` +
   `rigiudicate ${controlli.rigiudicate || 0} (tolte ${controlli.rigiudicateTolte || 0})`);
+if (fileSoloServer) console.log('legami solo sul server (deboli): ' + LINGUE.map(l => `${l} ${contiServer[l]}`).join(', '));
 const fileRicontrollo = opz('--ricontrollo') || process.env.RICONTROLLO;
 if (fileRicontrollo) writeFileSync(fileRicontrollo, daRicontrollare.map((r) => JSON.stringify(r)).join('\n') + '\n');
 for (const [l, c] of Object.entries(copertura)) console.log(`${l}: ${Object.keys(uscite[l]).length} enigmi, coppie tradotte nel vocabolario ${c.tradotte}/${c.coppie}` +
