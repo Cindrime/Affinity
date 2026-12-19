@@ -13,6 +13,26 @@ import 'negozio.dart' show Intestazione;
 import 'partita.dart';
 import '../servizi/lingua.dart';
 
+Color _tintaSquadra(Object? squadra) => squadra == 'A' ? kCiano : const Color(0xFFFFBBAA);
+
+/// La classifica rispetta l'ordine del server a parità di punti. Per
+/// confrontarla con la precedente basta togliere l'ultimo accredito.
+/// Non si stimano piazzamenti durante il primo turno o in caso di ritiro.
+Map<Object?, int> _posizioniPrecedenti(List<Map<String, dynamic>> giocatori, List<Map<String, dynamic>> esiti) {
+  if (esiti.length < 2) return const {};
+  final righe = esiti.last['righe'];
+  if (righe is! List) return const {};
+  final accrediti = {for (final r in righe.whereType<Map>())
+    if (r['punti'] is num) r['nick']: r['punti'] as num};
+  if (!giocatori.every((g) => accrediti.containsKey(g['nick']))) return const {};
+  num prima(int i) => (giocatori[i]['punti'] as num) - accrediti[giocatori[i]['nick']]!;
+  final indici = List.generate(giocatori.length, (i) => i)..sort((a, b) {
+    final confronto = prima(b).compareTo(prima(a));
+    return confronto == 0 ? a.compareTo(b) : confronto;
+  });
+  return {for (final (posto, i) in indici.indexed) giocatori[i]['nick']: posto + 1};
+}
+
 /// Idee 6 e 7: stanze online. «2 contro 2» (4 giocatori, 3 enigmi, un punto per enigma vinto)
 /// e «Battaglia» (da 3 a 10, 5 enigmi, punti per posizione). 2 minuti a enigma, tutti nello stesso momento.
 class SchermataStanze extends StatefulWidget {
@@ -304,10 +324,11 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
         ],
       ]);
 
-  Widget _riga(Map giocatore, {int? posizione}) {
+  Widget _riga(Map giocatore, {int? posizione, int? precedente}) {
     final squadra = _s!['modo'] == '2v2' ? giocatore['squadra'] : null;
     final io = giocatore['io'] == true;
-    final colore = squadra == 'A' ? kCiano : squadra == 'B' ? const Color(0xFFFFBBAA)
+    final variazione = posizione == null || precedente == null ? 0 : precedente - posizione;
+    final colore = squadra != null ? _tintaSquadra(squadra)
         : switch (posizione) {
             1 => kOroChiaro, 2 => const Color(0xFFDCE4FF),
             3 => const Color(0xFFFFBF96), _ => kSmorto,
@@ -318,7 +339,10 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
       margin: const EdgeInsets.symmetric(vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        color: io ? const Color(0xFF353053) : const Color(0xF114152C),
+        gradient: LinearGradient(colors: [
+          Color.alphaBlend(colore.withAlpha(io ? 48 : 22), const Color(0xFF14132D)),
+          const Color(0xF114152C),
+        ]),
         border: Border.all(color: io ? kBordoOro : Colors.transparent),
       ),
       child: Row(children: [
@@ -337,6 +361,19 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
         Expanded(child: Text("@${giocatore['nick']}${io ? ' · ${tr('TU')}' : ''}${giocatore['uscito'] == true ? ' · ${tr('uscito')}' : ''}",
             style: TextStyle(color: io ? kOroChiaro : kTesto, fontWeight: io ? FontWeight.w800 : FontWeight.w500))),
         if (posizione != null) ...[
+          if (variazione != 0) Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Semantics(
+              label: "${tr('Classifica')} · $precedente → $posizione",
+              excludeSemantics: true,
+              child: CambioArena(valore: variazione, child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(variazione > 0 ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+                  size: 15, color: variazione > 0 ? kCiano : const Color(0xFFFFBBAA)),
+                Text('${variazione.abs()}', style: TextStyle(fontWeight: FontWeight.w700,
+                  fontSize: 13, color: variazione > 0 ? kCiano : const Color(0xFFFFBBAA))),
+              ])),
+            ),
+          ),
           const SizedBox(width: 6),
           CambioArena(valore: giocatore['punti'] ?? 0,
             child: Text("${giocatore['punti']} pt", style: TextStyle(color: colore, fontWeight: FontWeight.w700))),
@@ -367,6 +404,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
       if (due) return a['squadra'].toString().compareTo(b['squadra'].toString());
       return gioc.indexOf(a).compareTo(gioc.indexOf(b));
     });
+    final precedenti = due || s['motivo'] == 'ritiro'
+        ? const <Object?, int>{} : _posizioniPrecedenti(gioc, esiti);
     final risultato = tr('Squadra A {squadra}  ·  Squadra B {squadra2}  (enigmi vinti)',
         {'squadra': squadra('A'), 'squadra2': squadra('B')});
     return ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
@@ -401,8 +440,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
                     for (final q in ['A', 'B'])
                       (nome: q, valore: '${squadra(q)}',
                         livello: s['vince'] == '-' ? 2 : s['vince'] == q ? 1 : 3,
-                        tinta: q == 'A' ? kCiano : const Color(0xFFFFBBAA)),
-                  ]))
+                        tinta: _tintaSquadra(q)),
+                  ], turni: [for (final e in esiti) e['vince']?.toString() ?? '-']))
               : Column(mainAxisSize: MainAxisSize.min, children: [
                   Text(tr('Battaglia'), style: const TextStyle(color: kSmorto, fontWeight: FontWeight.w600)),
                   if (ord.length >= 3 && s['vince'] != '-' && s['motivo'] != 'ritiro')
@@ -426,14 +465,16 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
       if (due && compagno != null)
         Padding(padding: const EdgeInsets.symmetric(vertical: 8),
           child: Text("${tr('Compagno')} · @${compagno['nick']}", textAlign: TextAlign.center,
-            style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700))),
+            style: TextStyle(color: _tintaSquadra(compagno['squadra']), fontWeight: FontWeight.w700,
+              shadows: const [Shadow(color: kInchiostro, blurRadius: 5)]))),
       if (round < 0) _TavoloStellare(giocatori: presenti, posti: due ? 4 : 10),
       Semantics(header: true, child: Text(round < 0 ? tr('Nella stanza') : tr('Classifica'), style: serif(19))),
       const SizedBox(height: 6),
       if (round < 0)
         for (final x in gioc) _riga(x)
       else
-        for (final (i, x) in ord.indexed) _riga(x, posizione: due ? null : i + 1),
+        for (final (i, x) in ord.indexed)
+          _riga(x, posizione: due ? null : i + 1, precedente: precedenti[x['nick']]),
       if (round < 0 && s['ioHost'] == true) ...[
         const SizedBox(height: 14),
         Text(mancanti == 0 ? tr('Il tavolo è pronto') :
@@ -480,7 +521,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(children: [
                   if (due) Text("${r['squadra'] ?? ''}  ",
-                    style: TextStyle(color: r['squadra'] == 'A' ? kCiano : const Color(0xFFFFAAAA))),
+                    style: TextStyle(color: _tintaSquadra(r['squadra']))),
                   Expanded(child: Text("@${r['nick']}", style: TextStyle(
                     color: r['nick'] == io?['nick'] ? kOroChiaro : kTesto))),
                   Text(r['valore'] >= 100 ? tr('trovata') : "${r['valore']}%",
@@ -533,7 +574,7 @@ class _TavoloStellare extends StatelessWidget {
     Text('${giocatori.length}/$posti', style: serif(21, color: kOroChiaro)),
     for (var i = 0; i < posti; i++)
       Align(alignment: Alignment(.87 * math.sin(2 * math.pi * i / posti), -.88 * math.cos(2 * math.pi * i / posti)),
-        child: AnimatedSwitcher(duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 320),
+        child: AnimatedSwitcher(duration: movimentoArena(context) ? const Duration(milliseconds: 320) : Duration.zero,
           child: Tooltip(key: ValueKey((i, i < giocatori.length ? giocatori[i]['nick'] : null)),
             message: i < giocatori.length ? '@${giocatori[i]['nick']}' : tr('Posto libero'),
             child: Container(width: 30, height: 30, alignment: Alignment.center,
@@ -577,8 +618,10 @@ class BarraStanza extends StatelessWidget {
       final valore = x['uscito'] == true ? '–' : x['risolta'] == true ? '✓'
           : formattaPct((x['best'] as num? ?? 0).toDouble());
       final nick = x['nick'].toString();
+      final progresso = x['uscito'] == true ? 0.0 : risolta ? 1.0
+          : ((x['best'] as num? ?? 0) / 100).clamp(0.0, 1.0);
       final descrizione = "@$nick · ${x['uscito'] == true ? tr('uscito') : risolta ? tr('trovata') : valore}";
-      return Semantics(label: descrizione, excludeSemantics: true, child: Tooltip(
+      return Semantics(key: ValueKey(nick), label: descrizione, excludeSemantics: true, child: Tooltip(
         message: descrizione,
         child: Container(
           margin: const EdgeInsets.all(2),
@@ -589,12 +632,16 @@ class BarraStanza extends StatelessWidget {
               const Color(0xFF15122C),
             ]),
             border: Border.all(color: colore.withAlpha(risolta ? 220 : 110)), borderRadius: BorderRadius.circular(10)),
-          child: Row(children: [
-            Expanded(child: Text(nick, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: kTesto, fontSize: 12))),
-            const SizedBox(width: 4),
-            CambioArena(valore: valore,
-              child: Text(valore, style: TextStyle(color: colore, fontWeight: FontWeight.w700, fontSize: 12))),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(children: [
+              Expanded(child: Text(nick, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: kTesto, fontSize: 12))),
+              const SizedBox(width: 4),
+              CambioArena(valore: valore,
+                child: Text(valore, style: TextStyle(color: colore, fontWeight: FontWeight.w700, fontSize: 12))),
+            ]),
+            const SizedBox(height: 1),
+            _TracciaArena(valore: progresso, tinta: colore),
           ]),
         ),
       ));
@@ -608,21 +655,16 @@ class BarraStanza extends StatelessWidget {
           Semantics(liveRegion: true, child: Text(avviso, textAlign: TextAlign.center,
             style: const TextStyle(color: kArancio, fontSize: 13))),
         if (resta != null && resta <= 10 && resta > 0)
-          ExcludeSemantics(child: RepaintBoundary(child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: resta / 10, end: resta / 10),
-            duration: movimentoArena(context) ? const Duration(milliseconds: 420) : Duration.zero,
-            builder: (_, v, child) => LinearProgressIndicator(
-              minHeight: 3, value: v.clamp(0, 1).toDouble(),
-              color: resta <= 5 ? const Color(0xFFFF897B) : kArancio,
-              backgroundColor: const Color(0xFF3B263D)),
-          ))),
+          Semantics(label: tr('Tempo rimasto: {secondiRimasti} s', {'secondiRimasti': resta}),
+            child: _TracciaArena(valore: resta / 10, tinta: resta <= 5 ? const Color(0xFFFF897B) : kArancio,
+              urgente: true)),
         if (compagno != null)
           Row(children: [
-            const Icon(Icons.group_rounded, color: kCiano, size: 18),
+            Icon(Icons.group_rounded, color: _tintaSquadra(compagno['squadra']), size: 18),
             const SizedBox(width: 4),
             Flexible(child: Text("${tr('Compagno')} · ${io?['squadra']}",
-              style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 12))),
-            Expanded(flex: 2, child: scheda(compagno, kCiano)),
+              style: TextStyle(color: _tintaSquadra(compagno['squadra']), fontWeight: FontWeight.w700, fontSize: 12))),
+            Expanded(flex: 2, child: scheda(compagno, _tintaSquadra(compagno['squadra']))),
           ]),
         if (rivali.isNotEmpty)
           ConstrainedBox(
@@ -631,7 +673,7 @@ class BarraStanza extends StatelessWidget {
               primary: false,
               child: Wrap(children: [
                 for (final x in rivali)
-                  SizedBox(width: larghezza, child: scheda(x, due ? const Color(0xFFFFBBAA) : kOroChiaro)),
+                  SizedBox(key: ValueKey(x['nick']), width: larghezza, child: scheda(x, due ? _tintaSquadra(x['squadra']) : kOroChiaro)),
               ]),
             ),
           ),
@@ -640,11 +682,44 @@ class BarraStanza extends StatelessWidget {
   }
 }
 
+/// L'ultima lettura viene interpolata solo per la pittura. Nessun timer
+/// aggiuntivo: il dato accessibile segue lo stesso aggiornamento della stanza.
+class _TracciaArena extends StatelessWidget {
+  final double valore;
+  final Color tinta;
+  final bool urgente;
+  const _TracciaArena({required this.valore, required this.tinta, this.urgente = false});
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(end: valore),
+      duration: movimentoArena(context) ? const Duration(milliseconds: 340) : Duration.zero,
+      curve: Curves.easeOutCubic,
+      builder: (_, v, __) => Container(
+        height: urgente ? 4 : 2,
+        alignment: Alignment.centerLeft,
+        decoration: BoxDecoration(color: tinta.withAlpha(35), borderRadius: BorderRadius.circular(4)),
+        child: FractionallySizedBox(widthFactor: v, child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: [tinta.withAlpha(140), tinta, Colors.white],
+              stops: const [0, .92, 1]),
+            boxShadow: urgente && v > 0 ? [BoxShadow(color: tinta.withAlpha(125), blurRadius: 6)] : null,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: const SizedBox.expand(),
+        )),
+      ),
+    ),
+  );
+}
+
 /// Il podio usa sempre l'ordine ufficiale, senza ricalcolare i punteggi.
 /// Per i nomi completi e i caratteri grandi resta la classifica sottostante.
 class _PodioStanza extends StatelessWidget {
   final List<({String nome, String valore, int livello, Color tinta})> posti;
-  const _PodioStanza(this.posti);
+  final List<String> turni;
+  const _PodioStanza(this.posti, {this.turni = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -656,29 +731,41 @@ class _PodioStanza extends StatelessWidget {
           Expanded(child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              if (p.livello == 1) const Icon(Icons.workspace_premium_rounded, color: kOroChiaro, size: 20),
+              if (p.livello == 1) const Icon(Icons.workspace_premium_rounded, color: kOroChiaro,
+                size: 23, shadows: [Shadow(color: kOro, blurRadius: 9)]),
               Text(p.nome, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: p.tinta)),
               const SizedBox(height: 4),
               RepaintBoundary(child: TweenAnimationBuilder<double>(
                 tween: Tween(begin: animato ? 0 : 1, end: 1),
-                duration: animato ? Duration(milliseconds: 720 - 85 * p.livello) : Duration.zero,
-                curve: Curves.easeOutCubic,
+                duration: animato ? const Duration(milliseconds: 650) : Duration.zero,
+                curve: Interval((3 - p.livello) * .16, 1, curve: Curves.easeOutCubic),
                 builder: (_, v, child) => ClipRect(
-                  child: Transform.translate(offset: Offset(0, 60 * (1 - v)), child: child)),
+                  child: Transform.translate(offset: Offset(0, 72 * (1 - v)), child: child)),
                 child: Container(
                   alignment: Alignment.topCenter,
                   padding: const EdgeInsets.fromLTRB(2, 6, 2, 5),
-                  constraints: BoxConstraints(minHeight: 72.0 - 12 * p.livello),
+                  constraints: BoxConstraints(minHeight: 82.0 - 12 * p.livello),
                   decoration: BoxDecoration(
                     borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
                     gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                      colors: [p.tinta.withAlpha(84), p.tinta.withAlpha(12)]),
-                    border: Border.all(color: p.tinta.withAlpha(135)),
+                      colors: [p.tinta.withAlpha(185), p.tinta.withAlpha(72),
+                        const Color(0xED14132E), const Color(0xFF111328)],
+                      stops: const [0, .07, .66, 1]),
+                    border: Border.all(color: p.tinta.withAlpha(150)),
                   ),
-                  child: FittedBox(fit: BoxFit.scaleDown,
-                    child: Text(p.valore, style: const TextStyle(
-                      color: kTesto, fontSize: 16, fontWeight: FontWeight.w800))),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    FittedBox(fit: BoxFit.scaleDown,
+                      child: Text(p.valore, style: const TextStyle(
+                        color: kTesto, fontSize: 16, fontWeight: FontWeight.w800,
+                        shadows: [Shadow(color: kInchiostro, blurRadius: 4)]))),
+                    if (turni.isNotEmpty)
+                      FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        for (final vincente in turni)
+                          Icon(vincente == p.nome ? Icons.star_rounded : Icons.star_border_rounded,
+                            color: vincente == p.nome ? p.tinta : kSmorto.withAlpha(140), size: 14),
+                      ])),
+                  ]),
                 ),
               )),
             ]),

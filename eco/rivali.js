@@ -135,6 +135,7 @@ async function classificaDuello(tx, primo, secondo, ora, rif) {
     if (attiva) await L.muoviTxn(tx,id,{chiave:'rt:'+id+':'+rif,tipo:'duello-classificato',ratingA:valore,rif},ora);
     await tx.put('de:'+id,valore);
   }
+  return {primaA:a.rating, primaB:b.rating, rating};
 }
 const statVuote = () => ({partite:0,vinte:0,pari:0});
 const schedaKey = id => 'rivali:scheda:'+id;
@@ -342,7 +343,9 @@ export async function partitaRivale(st,env,d,uid,b,ora) {
         if (gara.vincitore!=='-') {
           const umana=gara.vincitore===io.nick;
           const vincente=umana?io.id:bot.id, rif='duello:'+gara.codice+':'+gara.t;
-          await classificaDuello(tx,vincente,umana?bot.id:io.id,ora,rif);
+          const esito=await classificaDuello(tx,vincente,umana?bot.id:io.id,ora,rif);
+          io.ratingPrima=umana?esito.primaA:esito.primaB;
+          io.ratingDopo=umana?esito.rating.vincitore:esito.rating.perdente;
           if ((await tx.get('cfg:eco'))?.scritture)
             await L.muoviTxn(tx,vincente,{chiave:'premio:'+rif,tipo:'duello',monete:25,rif},ora);
         }

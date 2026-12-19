@@ -10,6 +10,7 @@ import '../servizi/aspetto_remoto.dart';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/ritmo.dart';
+import '../servizi/qualita_vfx.dart';
 import '../servizi/aehtra_gioco.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
@@ -618,7 +619,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       final sbloccoInHome = !widget.classificata && !widget.amichevole && stato['serie'] == null &&
           (stato['invitato'] ?? '') == '' && g.scenaClassificataInAttesa != null;
       final nuovaRicerca = dati['daRicerca'] == true && !widget.amichevole && !sbloccoInHome;
-      final scelta = await _riepilogo(esito, soluzione: e?.parola,
+      final scelta = await _riepilogo(esito, stato: stato, soluzione: e?.parola,
         rivincita: nome != null && stato['rivincitaDisponibile'] == true,
         nuovaRicerca: nuovaRicerca,
         dettagli: _punteggioSerie(stato, esito, nome));
@@ -691,6 +692,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     final amichevole = widget.amichevole || d['serie'] is Map;
     final classica = !widget.classificata && !amichevole && (d['invitato'] ?? '') == '';
     final chiave = SchermataDuello.chiaveRipresa(g);
+    final sessione = g.account.token;
     final riprendibile = g.account.registrato && d['creato'] != null;
     final base = {'codice':codice,'creato':d['creato'],'enigma':e.id,
       'classificata': widget.classificata && !amichevole, 'amichevole': amichevole, 'daRicerca': daRicerca};
@@ -727,6 +729,9 @@ class _SchermataDuelloState extends State<SchermataDuello> {
           final dati = {'codice':codice,'best':p.migliore,'tentativi':p.tentativi.length,'risolta':p.risolta,if(p.risolta)'parola':t.parola};
           invii = invii.then((_) async {
             final (j, _) = await g.account.accOnline('duello-mossa', dati);
+            // Il controllo periodico può confermare l'esito mentre una mossa
+            // precedente è ancora in volo. Non ripristinare lo stato parziale.
+            if (vincitore != null) return;
             if (j?['duello'] case final Map ultimo) stato = Map<String,dynamic>.from(ultimo);
           });
         },
@@ -748,6 +753,18 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     if (!mounted) return;
     final nome = (stato['avversario'] as Map?)?['nick']?.toString();
     final esito = (vincitore ?? stato['vincitore'] ?? '').toString();
+    // Un risultato storico o una risposta di un'altra sessione non devono
+    // riportare indietro il rating già sincronizzato del giocatore.
+    if (widget.classificata && !amichevole && esito.isNotEmpty && esito != '-' &&
+        sessione != null && g.account.token == sessione && stato['codice'] == codice &&
+        stato['creato'] == d['creato']) {
+      final io = stato['io'] as Map?;
+      final prima = io?['ratingPrima'], dopo = io?['ratingDopo'];
+      if (prima is int && dopo is int &&
+          (g.account.ratingServer == null || g.account.ratingServer == prima)) {
+        g.account.ratingServer = dopo;
+      }
+    }
     if (classica && g.vittorieClassiche < 10 && esito.isNotEmpty && esito.toLowerCase() == g.account.nickOnline.toLowerCase()) {
       await g.sincronizzaPercorso();
       if (!mounted) return;
@@ -758,7 +775,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     if (ModalRoute.of(context)?.isCurrent != true) return;
     final nuovaRicerca = _daRicerca && esito.isNotEmpty && !widget.amichevole && !sbloccoInHome;
     _daRicerca = false;
-    final scelta = await _riepilogo(esito,soluzione:e.parola,
+    final scelta = await _riepilogo(esito, stato: stato, soluzione: e.parola,
       nuovaRicerca:nuovaRicerca,
       rivincita:nome!=null && esito.isNotEmpty && stato['rivincitaDisponibile']==true,
       dettagli:Column(mainAxisSize:MainAxisSize.min,children:[
@@ -794,7 +811,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
 
   /// [nuovaRicerca]: il duello veniva dalla ricerca casuale, quindi «Continua» cerca subito
   /// un altro avversario e «Torna alla lobby» resta come uscita.
-  Future<_Fine?> _riepilogo(String esito, {String? soluzione, Widget? dettagli, bool rivincita = false, bool nuovaRicerca = false}) =>
+  Future<_Fine?> _riepilogo(String esito, {Map? stato, String? soluzione, Widget? dettagli, bool rivincita = false, bool nuovaRicerca = false}) =>
     showDialog<_Fine>(context:context, barrierDismissible:false, builder:(c)=>PopScope(canPop:false,child:AlertDialog(
       scrollable: true,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
@@ -814,6 +831,8 @@ class _SchermataDuelloState extends State<SchermataDuello> {
             const Divider(height: 12, color: Color(0x40585A89)),
             Text(tr('La soluzione'), style: const TextStyle(color: kSmorto, fontSize: 13)),
             Text(soluzione.toUpperCase(), style: serif(28, color: kOroChiaro), textAlign: TextAlign.center),
+            if (stato != null) _ConfrontoDuello(stato, esito,
+              classificata: widget.classificata && !widget.amichevole && stato['serie'] == null),
           ]),
         ),
         const SizedBox(height: 12),
@@ -859,57 +878,27 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                     InvitoAccount(g, widget.amichevole ? tr('Accedi per invitare un amico al duello.') : tr('Accedi per cercare un avversario e giocare un duello online.')),
                   ]
                   else if (_cerca != null) ...[
-                    Pannello(
-                      child: Column(children: [
-                        const SizedBox(height: 6),
-                        const CircularProgressIndicator(color: kOro),
-                        const SizedBox(height: 14),
-                        Text(tr('Cerco un avversario del tuo livello…'), style: serif(19)),
-                        const SizedBox(height: 4),
-                        Text('${_secondi ~/ 60}:${(_secondi % 60).toString().padLeft(2, '0')}',
-                            style: const TextStyle(color: kOroChiaro, fontSize: 22, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
-                        const SizedBox(height: 10),
-                        TextButton(
-                            onPressed: () {
-                              _attesa?.cancel();
-                              ++_ricercaId;
-                              if (_d != null) g.account.accOnline('duello-annulla', {'codice': _d!['codice']});
-                              setState(() {
-                                _cerca = null;
-                                _d = null;
-                              });
-                            },
-                            child: Text(tr('Annulla'), style: TextStyle(color: kOroChiaro))),
-                      ]),
-                    ),
+                    _AttesaDuello(secondi: _secondi, onAnnulla: () {
+                      _attesa?.cancel();
+                      ++_ricercaId;
+                      if (_d != null) g.account.accOnline('duello-annulla', {'codice': _d!['codice']});
+                      setState(() {
+                        _cerca = null;
+                        _d = null;
+                      });
+                    }),
                   ] else if (_d != null && (_d!['invitato'] ?? '').toString().isNotEmpty) ...[
-                    // invito a un amico: si aspetta che accetti
-                    Pannello(
-                      child: Column(children: [
-                        const SizedBox(height: 6),
-                        const CircularProgressIndicator(color: kOro),
-                        const SizedBox(height: 14),
-                        Text(tr('Ho invitato @{invitato}', {'invitato': _d!['invitato']}), style: serif(20)),
-                        const SizedBox(height: 4),
-                        Text(tr('Aspetto che accetti: il duello parte appena entra.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
-                        const SizedBox(height: 8),
-                        Text('${_secondi ~/ 60}:${(_secondi % 60).toString().padLeft(2, '0')}',
-                            style: const TextStyle(color: kOroChiaro, fontSize: 22, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
-                        const SizedBox(height: 8),
-                        TextButton(
-                            onPressed: _occupato ? null : _annullaInvito,
-                            child: Text(_occupato ? tr('Caricamento…') : tr('Annulla'), style: TextStyle(color: kOroChiaro))),
-                      ]),
-                    ),
+                    _AttesaDuello(secondi: _secondi, invitato: _d!['invitato'].toString(),
+                        onAnnulla: _occupato ? null : _annullaInvito),
                   ] else if (_d != null) ...[
                     Pannello(
                       child: Column(children: [
                         Text(tr('DAI QUESTO CODICE AL TUO AVVERSARIO'), style: TextStyle(color: kSmorto, letterSpacing: 1.6, fontSize: 11)),
                         const SizedBox(height: 8),
-                        Text(_d!['codice'].toString(), style: serif(54, spacing: .3)),
+                        FittedBox(fit: BoxFit.scaleDown, child: Text(_d!['codice'].toString(), style: serif(54, spacing: .3))),
                         const SizedBox(height: 10),
                         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: kOro)),
+                          const Icon(Icons.hourglass_top_rounded, color: kOro, size: 18),
                           SizedBox(width: 10),
                           Flexible(child: Text(tr('Aspetto che entri…'), style: const TextStyle(color: kTesto))),
                         ]),

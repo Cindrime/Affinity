@@ -537,6 +537,10 @@ test("rating classificata: dal registro, K 32 poi 20, una volta per duello; amic
   const ev = (await saldo(a, v)).saldo, ep = (await saldo(a, p)).saldo;
   const atteso = C.nuovoRating(1100, 1000, 0, 0);
   assert.equal(ev.rating, atteso.vincitore); assert.equal(ep.rating, atteso.perdente);
+  const vista = a.U.vistaDuello(d, v.id), altra = a.U.vistaDuello(d, p.id);
+  assert.deepEqual([vista.io.ratingPrima, vista.io.ratingDopo], [1100, ev.rating]);
+  assert.deepEqual([altra.io.ratingPrima, altra.io.ratingDopo], [1000, ep.rating]);
+  assert.equal(vista.avversario.ratingPrima, undefined);
   assert.equal(ev.duelliClassificati, 1);
   assert.equal(await a.U.ctx.storage.get("de:" + v.id), atteso.vincitore, "classifica duelli allineata");
   await a.U.eloDuello({ ...d, codice: "9999", amichevole: true }, v.id);

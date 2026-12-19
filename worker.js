@@ -5604,7 +5604,9 @@ export class Utenti extends DurableObject {
     const v2 = enigmiV2.get(d.enigma), dati = v2 && inLingua(v2, io.lingua || "it");
     return { ...(dati ? { enigmaDati: { id: dati.id, parola: dati.parola, forme: dati.forme || [], indizi: dati.indizi, difficolta: dati.difficolta, portata: "internazionale", autore: "aehtra", ...(dati.spiegazioni ? { spiegazioni: dati.spiegazioni } : {}) } } : {}), ...(d.serie && lui ? { serie: {
       io: d.serie[io.id] || 0, rivale: d.serie[lui.id] || 0,
-    } } : {}), rivincitaDisponibile: !!(lui && !lui.bot && !Ospiti.eOspite(lui.id) && !Ospiti.eOspite(mio)), ospite: Ospiti.eOspite(mio), creato: d.t, codice: d.codice, enigma: d.enigma, iniziato: !!d.b, vincitore: d.vincitore || "", motivo: d.motivo || "", rifiutato: !!d.rifiutato, invitato: d.invitatoNick || "", io: { nick: io.nick, best: io.best || 0, tent: io.tent || 0, risolta: !!io.risolta },
+    } } : {}), rivincitaDisponibile: !!(lui && !lui.bot && !Ospiti.eOspite(lui.id) && !Ospiti.eOspite(mio)), ospite: Ospiti.eOspite(mio), creato: d.t, codice: d.codice, enigma: d.enigma, iniziato: !!d.b, vincitore: d.vincitore || "", motivo: d.motivo || "", rifiutato: !!d.rifiutato, invitato: d.invitatoNick || "", io: { nick: io.nick, best: io.best || 0, tent: io.tent || 0, risolta: !!io.risolta,
+        ...(Number.isFinite(io.ratingPrima) && Number.isFinite(io.ratingDopo)
+          ? { ratingPrima: io.ratingPrima, ratingDopo: io.ratingDopo } : {}) },
       ...(d.annullato ? { annullato: true } : {}),
       avversario: lui ? { nick: lui.nick, best: lui.best || 0, tent: lui.tent || 0, risolta: !!lui.risolta, arreso: !!lui.arreso } : null };
   }
@@ -5845,25 +5847,35 @@ export class Utenti extends DurableObject {
     if (Ospiti.eOspite(d.a.id) || Ospiti.eOspite(d.b.id)) return; // gli ospiti non hanno rating
     if (d.nonVerificata) return; // vittoria non verificata: il rating classificato non cambia
     const st = this.ctx.storage, perdenteId = d.a.id === vincitoreId ? d.b.id : d.a.id;
+    // Il riepilogo conserva il rating di questo duello anche alla riapertura.
+    const vincente = d.a.id === vincitoreId ? d.a : d.b;
+    const perdente = vincente === d.a ? d.b : d.a;
     const rv = (await st.get("de:" + vincitoreId)) || 1000, rp = (await st.get("de:" + perdenteId)) || 1000;
     if (!(await EcoU.scrittureAttive(st))) {
       // come prima (K = 32) finché l'economia sul server non è attiva
       const atteso = 1 / (1 + Math.pow(10, (rp - rv) / 400)), delta = Math.round(32 * (1 - atteso));
       await st.put("de:" + vincitoreId, rv + delta); await st.put("de:" + perdenteId, Math.max(100, rp - delta));
+      Object.assign(vincente, { ratingPrima: rv, ratingDopo: rv + delta });
+      Object.assign(perdente, { ratingPrima: rp, ratingDopo: Math.max(100, rp - delta) });
       d.eloDelta = delta;
       return;
     }
     // rating classificata nel registro: K = 32 nei primi 10 duelli classificati, poi 20; una sola volta per duello (chiave unica)
     const ora = this.adesso(), rif = "duello:" + d.codice + ":" + d.t;
-    await st.transaction(async (txn) => {
+    const esito = await st.transaction(async (txn) => {
       const ev = await EcoL.assicuraTxn(txn, vincitoreId, ora), ep = await EcoL.assicuraTxn(txn, perdenteId, ora);
       const r = EcoC.nuovoRating(ev.rating, ep.rating, ev.duelliClass || 0, ep.duelliClass || 0);
       const m1 = await EcoL.muoviTxn(txn, vincitoreId, { chiave: "rt:" + vincitoreId + ":" + rif, tipo: "duello-classificato", ratingA: r.vincitore, rif }, ora);
       if (m1.duplicato) return; // duello già registrato
       await EcoL.muoviTxn(txn, perdenteId, { chiave: "rt:" + perdenteId + ":" + rif, tipo: "duello-classificato", ratingA: r.perdente, rif }, ora);
       await txn.put("de:" + vincitoreId, r.vincitore); await txn.put("de:" + perdenteId, r.perdente); // la classifica «duelli» resta allineata
-      d.eloDelta = r.deltaVincitore;
+      return { primaV: ev.rating, primaP: ep.rating, r };
     });
+    if (esito) {
+      Object.assign(vincente, { ratingPrima: esito.primaV, ratingDopo: esito.r.vincitore });
+      Object.assign(perdente, { ratingPrima: esito.primaP, ratingDopo: esito.r.perdente });
+      d.eloDelta = esito.r.deltaVincitore;
+    }
   }
   // ================= CLUB (dicembre 2026): obiettivi, capo, livello, leghe, guerre, missioni, negozio e altro =================
   clubNorm(c) {
