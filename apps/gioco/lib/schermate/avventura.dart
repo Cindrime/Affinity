@@ -83,6 +83,24 @@ class SchermataAvventura extends StatefulWidget {
 class _SchermataAvventuraState extends State<SchermataAvventura> {
   late final List<Mondo> _mondi = mondiAvventura(widget.gioco);
   int _aperto = 0;
+  final _tappaAttiva = GlobalKey(), _mondoAttivo = GlobalKey();
+
+  // Sul sentiero rovesciato la tappa successiva può essere fuori schermo.
+  // Al rientro posizioniamo la visuale direttamente, senza un secondo volo.
+  void _orienta() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      for (final punto in [_mondoAttivo, _tappaAttiva]) {
+        final c = punto.currentContext;
+        if (c == null) continue;
+        final vista = Scrollable.of(c);
+        final nodo = c.findRenderObject();
+        if (nodo != null && nodo.attached && vista.position.hasContentDimensions) {
+          vista.position.ensureVisible(nodo, alignment: .5);
+        }
+      }
+    });
+  }
   late final Modi _modi = Modi(widget.gioco.progressi);
 
   Map<String, int> get _stelle => widget.gioco.progressi.avventura;
@@ -92,6 +110,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
   @override
   void initState() {
     super.initState();
+    _orienta();
     final b = SegnalibroStorie.leggi(widget.gioco, 'mondo');
     final i = _mondi.indexWhere((m) => m.tema == b['tema']);
     if (i < 0 || !_sbloccato(i)) return;
@@ -107,6 +126,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
   }
   Future<void> _gioca(Mondo m, int k) async {
     final g = widget.gioco, e = m.livelli[k];
+    final giaRisolto = (_stelle[e.id] ?? 0) > 0;
     _segna(m, k);
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => SchermataPartita(
@@ -138,7 +158,9 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
         },
       ),
     ));
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    if (!giaRisolto && (_stelle[e.id] ?? 0) > 0) _orienta();
   }
 
   bool _bossAperto(Mondo m) => m.livelli.every((e) => (_stelle[e.id] ?? 0) > 0);
@@ -279,16 +301,22 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
             Intestazione(gioco: widget.gioco, titolo: tr('Avventura')),
             SizedBox(
               height: 30 + scalaTesto.scale(78),
-              child: ListView.builder(
+              // Al massimo otto mondi. La scheda salvata deve esistere già
+              // al primo frame, anche se si trova in fondo allo scaffale.
+              child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                itemCount: _mondi.length,
-                itemBuilder: (_, i) {
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children:
+                  List.generate(_mondi.length, (i) {
                   final ok = _sbloccato(i);
                   final tema = nomeTema(_mondi[i].tema);
-                  return Semantics(button: true, selected: i == _aperto, child: InkWell(
+                  return Semantics(key: i == _aperto ? _mondoAttivo : null,
+                    button: true, selected: i == _aperto, child: InkWell(
                     borderRadius: BorderRadius.circular(14),
-                    onTap: () => setState(() => _aperto = i),
+                    onTap: () {
+                      if (_aperto != i) setState(() => _aperto = i);
+                      _orienta();
+                    },
                     child: Container(
                       constraints: BoxConstraints(minWidth: 108, maxWidth: larghezzaMondo),
                       margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
@@ -297,12 +325,14 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                         borderRadius: BorderRadius.circular(14),
                         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
                           colors: i == _aperto
-                            ? const [Color(0xFF573F47), Color(0xFF211933)]
-                            : const [Color(0xF32C2755), Color(0xF3121229)]),
+                            ? const [Color(0xFF235065), Color(0xFF17273F), Color(0xFF242044)]
+                            : const [Color(0xEF252B50), Color(0xEE10132A)]),
                         border: Border.all(color: i == _aperto ? kOro : const Color(0xFF3F3578)),
                       ),
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text(tr('Mondo {i}', {'i': i + 1}), style: const TextStyle(color: kSmorto, fontSize: 11)),
+                        Text(tr('Mondo {i}', {'i': i + 1}), style: TextStyle(
+                            color: i == _aperto ? kCiano : kSmorto, fontSize: 11,
+                            letterSpacing: .45, fontWeight: FontWeight.w600)),
                         Tooltip(
                           message: tema,
                           child: Text(tema, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: serif(14, spacing: .02)),
@@ -317,8 +347,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                       ]),
                     ),
                   ));
-                },
-              ),
+                }))),
             ),
             if (apertoOk) _premiMondo(m),
             if (!apertoOk)
@@ -355,6 +384,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                           left: w / 2 + math.sin(k * 1.1) * (w * .28) - 32,
                           top: passo * (m.livelli.length - 1 - k) + 10,
                           child: _Nodo(
+                            key: k == (prossima >= 0 ? prossima : apertoOk ? m.livelli.length - 1 : 0)
+                                ? _tappaAttiva : null,
                             suggerimento: apertoOk && k > 0 && (_stelle[m.livelli[k - 1].id] ?? 0) == 0
                                 ? tr('Completa prima il livello {liv}.', {'liv': k}) : null,
                             numero: k + 1,
@@ -425,11 +456,23 @@ class _Sentiero extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final pennello = Paint()..style = PaintingStyle.stroke;
     for (var k = 1; k < risolti.length; k++) {
-      final tinta = risolti[k] ? kOroChiaro : risolti[k - 1] ? kCiano : const Color(0xFFA8BDF3);
+      final tinta = risolti[k] ? kOroChiaro : risolti[k - 1] ? kCiano : const Color(0xFF9BAACF);
       final arco = _tratto(k, risolti.length, passo, size.width);
       final meta = arco.getBounds().center;
-      canvas.drawPath(arco, pennello..strokeWidth = 6..color = tinta.withValues(alpha: .13));
-      canvas.drawPath(arco, pennello..strokeWidth = 1.4..color = tinta.withValues(alpha: .78));
+      final inVista = risolti[k - 1] || risolti[k];
+      canvas.drawPath(arco, pennello..strokeWidth = inVista ? 6 : 3
+        ..color = tinta.withValues(alpha: inVista ? .16 : .10));
+      if (inVista) {
+        canvas.drawPath(arco, pennello..strokeWidth = 1.6..color = tinta);
+      } else {
+        // I passi ancora da scoprire sono punteggiati anche senza colore.
+        final metrica = arco.computeMetrics().first;
+        final inchiostro = Paint()..color = tinta;
+        for (double d = 0; d < metrica.length; d += 7) {
+          final t = metrica.getTangentForOffset(d);
+          if (t != null) canvas.drawCircle(t.position, 1.1, inchiostro);
+        }
+      }
       canvas.drawPath(Path()..moveTo(meta.dx, meta.dy - 6)
         ..relativeLineTo(3, 6)..relativeLineTo(-3, 6)..relativeLineTo(-3, -6)..close(),
         Paint()..color = tinta);
@@ -441,12 +484,44 @@ class _Sentiero extends CustomPainter {
       risolti.asMap().entries.any((e) => old.risolti[e.key] != e.value);
 }
 
+/// Incisioni della bussola. Solo la prossima tappa ha le quattro punte.
+class _RosaDeiVenti extends CustomPainter {
+  final bool aperta, inedita;
+  const _RosaDeiVenti(this.aperta, this.inedita);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centro = size.center(Offset.zero);
+    canvas.save();
+    canvas.translate(centro.dx, centro.dy);
+    final tinta = aperta ? const Color(0xFF6D3822) : const Color(0xAA8CA5D5);
+    final segno = Paint()..style = PaintingStyle.stroke..strokeWidth = .85..color = tinta;
+    canvas.drawCircle(Offset.zero, 22, segno..color = tinta.withValues(alpha: .48));
+    segno.color = tinta;
+    for (var i = 0; i < 32; i++) {
+      if (i % 8 == 0 && aperta && inedita) {
+        final punta = Path()..moveTo(0, -31)..lineTo(3.2, -24)
+          ..lineTo(0, -18)..lineTo(-3.2, -24)..close();
+        canvas.drawPath(punta, Paint()..color = kCiano);
+        canvas.drawPath(punta, segno);
+      } else {
+        canvas.drawLine(Offset(0, i % 4 == 0 ? -23 : -26), const Offset(0, -29), segno);
+      }
+      canvas.rotate(math.pi / 16);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_RosaDeiVenti old) => old.aperta != aperta || old.inedita != inedita;
+}
+
 class _Nodo extends StatelessWidget {
   final int numero, stelle;
   final bool aperto;
   final VoidCallback onTap;
   final String? suggerimento;
-  const _Nodo({this.suggerimento, required this.numero, required this.stelle, required this.aperto, required this.onTap});
+  const _Nodo({super.key, this.suggerimento, required this.numero, required this.stelle, required this.aperto, required this.onTap});
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
@@ -459,7 +534,9 @@ class _Nodo extends StatelessWidget {
         child: GestureDetector(
           onTap: aperto ? onTap : null,
           child: SizedBox(width: 64, child: Column(children: [
-            Container(
+            CustomPaint(
+              foregroundPainter: _RosaDeiVenti(aperto, stelle == 0),
+              child: Container(
               width: 64,
               height: 64,
               alignment: Alignment.center,
@@ -475,8 +552,8 @@ class _Nodo extends StatelessWidget {
               ),
               child: aperto
                   ? Text('$numero', style: const TextStyle(color: Color(0xFF21132A), fontSize: 22, fontWeight: FontWeight.w800))
-                  : const Icon(Icons.lock_outline, color: kSmorto),
-            ),
+                  : const Icon(Icons.lock_outline_rounded, color: kSmorto, size: 19),
+            )),
             if (aperto)
               Container(
                 margin: const EdgeInsets.only(top: 2),

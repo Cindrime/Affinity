@@ -12,7 +12,8 @@ import '../widget/icona_ricompensa.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
-import '../widget/scelta_affinity.dart';
+import '../widget/salone.dart';
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../widget/avatar.dart';
 import '../widget/collezione.dart';
 import '../widget/cosmetici.dart';
@@ -212,6 +213,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
 
   @override
   Widget build(BuildContext context) {
+    final fermo = movimentoRidotto(context);
     final trovate = pr.risolti.length;
     final sfondo = _sfondoStudio?.immagine ?? _sfondoProfilo.immagine;
     final statistiche = [
@@ -235,23 +237,23 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 ScenaDestinazione(
                   arte: sfondo, accento: kViola, altezzaArte: 116,
                   arteViva: FondaleInsegna(arte: sfondo, tinta: kViola,
-                    animazione: _sfondoStudio?.video == null || MediaQuery.disableAnimationsOf(context)
+                    animazione: _sfondoStudio?.video == null || fermo
                         ? null
                         : SfondoAnimato(
                             impronta: _sfondoStudio!.video,
                             immagine: Image.asset(sfondo, fit: BoxFit.cover, alignment: const Alignment(0, -.2))),
                   ),
                   simbolo: AuraCosmetica(
-                        aura: MediaQuery.disableAnimationsOf(context) ? null : sceltaCosmetica(pr, 'aure'),
+                        aura: fermo ? null : sceltaCosmetica(pr, 'aure'),
                         dimensione: 84,
                         child: Stack(clipBehavior: Clip.none, children: [
-                          AvatarCornice(cornice: pr.cornice, ritratto: pr.ritratto, dimensione: 84, vivo: !MediaQuery.disableAnimationsOf(context)),
+                          AvatarCornice(cornice: pr.cornice, ritratto: pr.ritratto, dimensione: 84, vivo: !fermo),
                           // cornice con stemma (negozio del club)
                           if (clubSalvato(g) case final cl? when (cl['acquisti'] as List? ?? const []).contains('cornice_stemma'))
                             Positioned(
                                 right: -6,
                                 bottom: -6,
-                                child: Stemma(dati: cl['stemma'] as Map?, dimensione: 34, animato: !MediaQuery.disableAnimationsOf(context) && (cl['acquisti'] as List).contains('stemma_animato'))),
+                                child: Stemma(dati: cl['stemma'] as Map?, dimensione: 34, animato: !fermo && (cl['acquisti'] as List).contains('stemma_animato'))),
                         ]),
                       ),
                   child: Column(children: [
@@ -314,58 +316,18 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       ),
                     ]),
                     const SizedBox(height: 14),
-                    ProgressoSociale(
+                    SizedBox(width: double.infinity, child: ProgressoSociale(
                       valore: pr.livello >= 99 ? 1.0 : pr.progressoLivello,
                       etichetta: '${Lingua.numero(pr.punti)} XP',
                       altezza: 5,
                       colore: pr.livello >= 99 ? kOro : kCiano,
-                      fondo: const Color(0x22FFFFFF),
-                    ),
+                      fondo: const Color(0x28FFFFFF),
+                    )),
                     const SizedBox(height: 6),
                     SizedBox(width: double.infinity, child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 12, runSpacing: 4, children: [
                       Text('${Lingua.numero(pr.punti)} XP', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13)),
                       if (pr.livello < 99) Text(tr('{puntiAlProssimo} XP al livello {livello}', {'puntiAlProssimo': pr.puntiAlProssimo, 'livello': pr.livello + 1}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                     ])),
-                    if (_scheda == 1) ...[
-                    const SizedBox(height: 12),
-                    Row(children: [
-                      Expanded(child: _Capsula(figlio: Monete(pr.monete, dimensione: 16), etichetta: tr('monete'))),
-                      const SizedBox(width: 8),
-                      Expanded(child: _Capsula(figlio: Text('${pr.perfetti}', style: serif(18, spacing: 0)), etichetta: tr('perfetti'))),
-                      const SizedBox(width: 8),
-                      Expanded(child: _Capsula(figlio: Row(mainAxisSize: MainAxisSize.min, children: [
-                        // grafica nuova: emblema della serie più lunga raggiunta
-                        if (emblemaSerie(pr.recordSerie) case final e?) ...[Image.asset(e, width: 22, height: 22), const SizedBox(width: 4)],
-                        Text('${pr.recordSerie}', style: serif(18, spacing: 0)),
-                      ]), etichetta: tr('record serie'))),
-                    ]),
-                    const SizedBox(height: 8),
-                    Row(children: [
-                      Expanded(child: _Capsula(
-                          figlio: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const IconaRicompensa(Bottino.gettone, ripiego: Icons.confirmation_number_outlined, colore: kCiano, lato: 18),
-                            const SizedBox(width: 6),
-                            Text('${pr.gettoni}', style: serif(18, spacing: 0)),
-                          ]),
-                          etichetta: tr('gettoni indizio'))),
-                      const SizedBox(width: 8),
-                      Expanded(child: _Capsula(
-                          figlio: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const IconaRicompensa(Bottino.scudo, ripiego: Icons.shield_outlined, colore: Color(0xFFFF9E40), lato: 18),
-                            const SizedBox(width: 6),
-                            Text('${pr.scudi}', style: serif(18, spacing: 0)),
-                          ]),
-                          etichetta: tr('scudi serie'))),
-                      const SizedBox(width: 8),
-                      Expanded(child: _Capsula(
-                          figlio: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const Icon(Icons.insights, color: kOro, size: 18),
-                            const SizedBox(width: 6),
-                            Text('${pr.livelloOnesto}', style: serif(18, spacing: 0)),
-                          ]),
-                          etichetta: tr('abilità enigmi'))),
-                    ]),
-                    ],
                   ]),
                 ),
                 const SizedBox(height: 12),
@@ -379,7 +341,8 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                     ])
                       Padding(
                         padding: const EdgeInsets.only(right: 6),
-                        child: SceltaAffinity(
+                        child: SceltaSalone(
+                          tinta: const Color(0xFFC0A5FF),
                           testo: titolo,
                           icona: icona,
                           attiva: _scheda == i,
@@ -404,27 +367,62 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                     builder: (_) => SchermataRaccolta(gioco: g))),
                 ),
                 const SizedBox(height: 8),
-                ListTile(
-                  tileColor: const Color(0xFF131C35),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: kBordoTasto)),
+                TargaSalone(tinta: const Color(0xFFC0A5FF), child: ListTile(
                   leading: const IconaAffinity(Icons.tune_rounded, lato: 30),
                   title: Text(tr('Impostazioni e account'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                  trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
+                  trailing: const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataImpostazioni(gioco: g))),
-                ),
+                )),
                 const SizedBox(height: 8),
-                ListTile(
-                  tileColor: const Color(0xFF131C35),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: kBordoTasto)),
+                TargaSalone(tinta: const Color(0xFFC0A5FF), child: ListTile(
                   leading: const IconaAffinity(Icons.history_rounded, lato: 30),
                   title: Text(tr('Storico partite'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                   subtitle: Text(pr.storico.isEmpty ? tr('Ancora nessuna partita') : trN(pr.storico.length, '{n} partita registrata', '{n} partite registrate'), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-                  trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
+                  trailing: const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataStorico(gioco: g))),
-                ),
+                )),
                 ],
                 if (_scheda == 1) ...[
                 _sezione(tr('Statistiche')),
+                const SizedBox(height: 12),
+                Row(children: [
+                  Expanded(child: _Capsula(figlio: Monete(pr.monete, dimensione: 16), etichetta: tr('monete'))),
+                  const SizedBox(width: 8),
+                  Expanded(child: _Capsula(figlio: Text('${pr.perfetti}', style: serif(18, spacing: 0)), etichetta: tr('perfetti'))),
+                  const SizedBox(width: 8),
+                  Expanded(child: _Capsula(figlio: Row(mainAxisSize: MainAxisSize.min, children: [
+                    // grafica nuova: emblema della serie più lunga raggiunta
+                    if (emblemaSerie(pr.recordSerie) case final e?) ...[Image.asset(e, width: 22, height: 22), const SizedBox(width: 4)],
+                    Text('${pr.recordSerie}', style: serif(18, spacing: 0)),
+                  ]), etichetta: tr('record serie'))),
+                ]),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Expanded(child: _Capsula(
+                      figlio: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const IconaRicompensa(Bottino.gettone, ripiego: Icons.confirmation_number_outlined, colore: kCiano, lato: 18),
+                        const SizedBox(width: 6),
+                        Text('${pr.gettoni}', style: serif(18, spacing: 0)),
+                      ]),
+                      etichetta: tr('gettoni indizio'))),
+                  const SizedBox(width: 8),
+                  Expanded(child: _Capsula(
+                      figlio: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const IconaRicompensa(Bottino.scudo, ripiego: Icons.shield_outlined, colore: Color(0xFFFF9E40), lato: 18),
+                        const SizedBox(width: 6),
+                        Text('${pr.scudi}', style: serif(18, spacing: 0)),
+                      ]),
+                      etichetta: tr('scudi serie'))),
+                  const SizedBox(width: 8),
+                  Expanded(child: _Capsula(
+                      figlio: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.insights, color: kOro, size: 18),
+                        const SizedBox(width: 6),
+                        Text('${pr.livelloOnesto}', style: serif(18, spacing: 0)),
+                      ]),
+                      etichetta: tr('abilità enigmi'))),
+                ]),
+                const SizedBox(height: 8),
                 GridView.count(
                   crossAxisCount: LarghezzaPc.colonne(context, MediaQuery.sizeOf(context).width < 360 || MediaQuery.textScalerOf(context).scale(12) > 16 ? 1 : 2, pc: 3),
                   shrinkWrap: true,

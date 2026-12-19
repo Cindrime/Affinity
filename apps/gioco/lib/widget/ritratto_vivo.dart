@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import '../servizi/ritmo.dart';
-import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import '../servizi/qualita_vfx.dart';
@@ -66,10 +65,17 @@ class _RitrattoVivoState extends State<RitrattoVivo> {
 
   // batte col Ritmo comune (30 fps), non a ogni fotogramma dello schermo
   bool _attivo = false;
-  ValueListenable<bool>? _visibile;
+  bool _visibile = false, _inCaricamento = false;
   void _suRitmo() {
-    if (_visibile != null && !_visibile!.value) return; // pagina coperta da un'altra: niente lavoro
-    _passo(Duration(microseconds: (Ritmo.secondi * 1e6).round()));
+    if (!_attivo || !mounted) return;
+    final ora = Ritmo.secondi;
+    // Un avatar a riposo occupa pochi pixel. Durante una battuta, invece,
+    // seguiamo il ritmo completo della voce e delle palpebre.
+    final parla = (widget.battuta != 0 || widget.stato == StatoVivo.parla) &&
+        _t - _inizio <= widget.parlaPer + .4;
+    if (widget.cerchio != null && !parla && _battito < 0 &&
+        ora - _ultimoElapsed < .078) return;
+    _passo(ora);
   }
   final _rnd = math.Random();
   ui.FragmentShader? _shader;
@@ -93,7 +99,6 @@ class _RitrattoVivoState extends State<RitrattoVivo> {
   void initState() {
     super.initState();
     GraficaVfx.qualita.addListener(_cambiaQualita);
-    _prepara();
   }
 
   bool get _fermo => _riduci || GraficaVfx.qualita.value == QualitaVfx.eco;
@@ -107,13 +112,18 @@ class _RitrattoVivoState extends State<RitrattoVivo> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _riduci = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    _visibile = TickerMode.getNotifier(context);
+    _riduci = (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
+    _visibile = TickerMode.of(context);
     _sincronizzaTicker();
   }
 
   void _sincronizzaTicker() {
-    if (_fermo || _shader == null || _img == null) {
+    // Non compilare né decodificare per pagine coperte e modalità statica.
+    if (!_fermo && _visibile && !_fallito && !_inCaricamento && _img == null) {
+      _prepara();
+    }
+    if (!_visibile || _fermo || _shader == null || _img == null) {
       if (_attivo) {
         Ritmo.togli(_suRitmo);
         _attivo = false;
@@ -126,13 +136,15 @@ class _RitrattoVivoState extends State<RitrattoVivo> {
   }
 
   Future<void> _prepara() async {
+    _inCaricamento = true;
     final richiesta = ++_richiesta;
     final id = widget.id;
     try {
       _programma ??= ui.FragmentProgram.fromAsset('shaders/ritratto_vivo.frag');
       final prog = await _programma!;
+      if (!mounted || richiesta != _richiesta || !_visibile || _fermo) return;
       final img = await (_immagini[id] ??= _carica(id));
-      if (!mounted || richiesta != _richiesta) return;
+      if (!mounted || richiesta != _richiesta || !_visibile || _fermo) return;
       setState(() {
         _shader?.dispose();
         _shader = prog.fragmentShader();
@@ -142,6 +154,8 @@ class _RitrattoVivoState extends State<RitrattoVivo> {
       _sincronizzaTicker();
     } catch (_) {
       if (mounted && richiesta == _richiesta) setState(() => _fallito = true);
+    } finally {
+      if (richiesta == _richiesta) _inCaricamento = false;
     }
   }
 
@@ -154,18 +168,23 @@ class _RitrattoVivoState extends State<RitrattoVivo> {
         Ritmo.togli(_suRitmo);
         _attivo = false;
       }
+      ++_richiesta;
+      _inCaricamento = _fallito = false;
+      _shader?.dispose();
+      _shader = null;
       _img = null;
+      _emozione = _lx = _ly = 0;
+      _luce = .35;
       _t = 0;
       _inizio = 0;
       _battito = -1;
       _prossimoBattito = 2.5;
       _talk = 0;
-      _prepara();
+      _sincronizzaTicker();
     }
   }
 
-  void _passo(Duration d) {
-    final ora = d.inMicroseconds / 1e6;
+  void _passo(double ora) {
     final dt = (ora - _ultimoElapsed).clamp(0, .1).toDouble();
     _ultimoElapsed = ora;
     _t += dt;
@@ -209,7 +228,7 @@ class _RitrattoVivoState extends State<RitrattoVivo> {
   Widget _quadro() {
     final fermo = _fallito || _shader == null || _img == null || _fermo;
     final Widget dentro = fermo
-        ? Image.asset(immagineViva(widget.id), fit: BoxFit.fill, gaplessPlayback: true)
+        ? Image.asset(immagineViva(widget.id), fit: BoxFit.fill, gaplessPlayback: false)
         : RepaintBoundary(child: CustomPaint(
             painter: _Pittore(
               shader: _shader!,

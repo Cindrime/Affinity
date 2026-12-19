@@ -7,44 +7,26 @@ class _ArenaDuello extends StatelessWidget {
   const _ArenaDuello({required this.classificata, required this.amichevole, required this.abilita});
 
   @override
-  Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF482381), Color(0xFF18295C), Color(0xFF30144D)],
-          ),
-          border: Border.all(color: kBordoOro),
-          boxShadow: const [BoxShadow(color: Color(0x445F32B0), blurRadius: 20)],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(25),
-          child: Stack(children: [
-            Positioned.fill(child: Image.asset(kImgArte('anfiteatro'), fit: BoxFit.cover)),
-            const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                colors: [Color(0xBD101225), Color(0xA4161A35), Color(0xF6101225)])))),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Column(children: [
-                Text(amichevole ? tr('ARENA AMICHEVOLE') : classificata ? tr('ARENA CLASSIFICATA') : tr('ARENA CLASSICA'),
-                    textAlign: TextAlign.center, style: const TextStyle(color: kCiano, letterSpacing: 1.6, fontSize: 11, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 8),
-                const _CieloDuello(),
-                const SizedBox(height: 8),
-                Text(tr('Stesso enigma · una sola parola vincente'), style: serif(17, color: kTesto), textAlign: TextAlign.center),
-                const SizedBox(height: 4),
-                // lo stesso numero della classifica «Classificata 1v1» (rating dei duelli sul server),
-                // non l'abilità stimata dalle partite in solitaria
-                Text(amichevole ? tr('Sfida fra amici · nessun punto classificata')
-                    : classificata ? tr('Rating classificata {abilita} · sfida in tempo reale', {'abilita': abilita})
-                    : tr('Classica online · il rating classificata non cambia'),
-                    textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontSize: 13, fontWeight: FontWeight.w600)),
-              ]),
-            ),
-          ]),
-        ),
+  Widget build(BuildContext context) => CartiglioArena(
+        arte: amichevole ? 'lanterne' : classificata ? 'anfiteatro' : 'arena',
+        sinistra: amichevole ? const Color(0xFFDEADFF) : kOroChiaro,
+        destra: classificata && !amichevole ? const Color(0xFFFFB45A) : kCiano,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(children: [
+          Text(amichevole ? tr('ARENA AMICHEVOLE') : classificata ? tr('ARENA CLASSIFICATA') : tr('ARENA CLASSICA'),
+              textAlign: TextAlign.center, style: TextStyle(color: classificata && !amichevole ? kOroChiaro : kCiano, letterSpacing: 1.6, fontSize: 11, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          const _CieloDuello(),
+          const SizedBox(height: 8),
+          Text(tr('Stesso enigma · una sola parola vincente'), style: serif(17, color: kTesto), textAlign: TextAlign.center),
+          const SizedBox(height: 4),
+          // lo stesso numero della classifica «Classificata 1v1» (rating dei duelli sul server),
+          // non l'abilità stimata dalle partite in solitaria
+          Text(amichevole ? tr('Sfida fra amici · nessun punto classificata')
+              : classificata ? tr('Rating classificata {abilita} · sfida in tempo reale', {'abilita': abilita})
+              : tr('Classica online · il rating classificata non cambia'),
+              textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontSize: 13, fontWeight: FontWeight.w600)),
+        ]),
       );
 }
 
@@ -158,17 +140,19 @@ class _OrbiteDuello extends CustomPainter {
 class _AttesaDuello extends StatelessWidget {
   final int secondi;
   final String? invitato;
+  final bool classificata;
   final VoidCallback? onAnnulla;
-  const _AttesaDuello({required this.secondi, required this.onAnnulla, this.invitato});
+  const _AttesaDuello({required this.secondi, required this.onAnnulla, required this.classificata, this.invitato});
 
   @override
-  Widget build(BuildContext context) => Pannello(
-    raggio: 24,
+  Widget build(BuildContext context) => CartiglioArena(
+    arte: invitato != null ? 'lanterne' : classificata ? 'anfiteatro' : 'arena',
+    destra: classificata && invitato == null ? const Color(0xFFFFB45A) : kCiano,
     child: Column(children: [
       _CieloDuello(secondi: secondi),
       const SizedBox(height: 10),
       Semantics(header: true, liveRegion: true, child: Text(
-        invitato == null ? tr('Cerco un avversario del tuo livello…')
+        invitato == null ? (classificata ? tr('Cerco un avversario del tuo livello…') : tr('Cerchiamo un avversario per te.'))
             : tr('Ho invitato @{invitato}', {'invitato': invitato}),
         textAlign: TextAlign.center, style: serif(19, color: kOroChiaro))),
       if (invitato != null) ...[

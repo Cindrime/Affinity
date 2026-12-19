@@ -38,6 +38,7 @@ class SchermataDetective extends StatefulWidget {
 enum _Fase { lettura, grandeIndizio, accusa, movente, esito }
 
 class _SchermataDetectiveState extends State<SchermataDetective> {
+  static const _rame = Color(0xFFFFCB98);
   Gioco get g => widget.gioco;
   Caso? _caso;
   bool _carica = false;
@@ -446,17 +447,12 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
                     if (_caso != null && _fase == _Fase.lettura) Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text('${_capitolo + 1}/${_caso!.capitoli.length}', style: const TextStyle(
-                        color: kCiano, fontWeight: FontWeight.w600, fontSize: 13, fontFeatures: [FontFeature.tabularFigures()]))),
+                        color: _rame, fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: [FontFeature.tabularFigures()]))),
                   ])),
               if (_caso != null && _fase == _Fase.lettura && _caso!.capitoli.isNotEmpty)
-                Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
-                  child: ExcludeSemantics(child: Row(children: [
-                    for (var i = 0; i < _caso!.capitoli.length; i++)
-                      Expanded(child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 2), height: 3,
-                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(3),
-                          color: i < _capitolo ? kOro : i == _capitolo ? kCiano : const Color(0xFF555373)))),
-                  ]))),
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
+                  child: CustomPaint(size: const Size(double.infinity, 9),
+                    painter: _FiloIndagine(_capitolo, _caso!.capitoli.length))),
               Expanded(
                   child: _caso == null
                       ? _scelta()
@@ -616,9 +612,10 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
                   constraints: const BoxConstraints(minHeight: 48),
                   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1B1738),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: _scartati.contains(s.nome) ? const Color(0xFF4A4370) : kOro.withValues(alpha: .4)),
+                    gradient: const LinearGradient(colors: [Color(0xFF3B2536), Color(0xFF1F192A)]),
+                    borderRadius: const BorderRadius.only(topLeft: Radius.circular(4),
+                        topRight: Radius.circular(12), bottomLeft: Radius.circular(4), bottomRight: Radius.circular(4)),
+                    border: Border.all(color: _scartati.contains(s.nome) ? const Color(0xFF695E76) : _rame.withValues(alpha: .45)),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     Text(s.nome,
@@ -639,8 +636,14 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   Widget _introduzione() => Text(_caso!.intro,
       style: const TextStyle(color: kTesto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.4));
 
-  Widget _lettura() => ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), children: [
-        if (_copertina != null && _capitolo == 0) ...[
+  Widget _lettura() {
+    // Con la tastiera aperta una copertina intera può nascondere la frase.
+    // Sul telefono piccolo apriamo il fascicolo direttamente sulla lacuna.
+    final inTesta = _tastiera && (MediaQuery.sizeOf(context).height < 720 ||
+        MediaQuery.textScalerOf(context).scale(16) > 19);
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), children: [
+        if (inTesta) ...[_foglioDaRisolvere(), const SizedBox(height: 10)],
+        if (_copertina != null && _capitolo == 0 && !_tastiera) ...[
           Center(child: Container(
             constraints: const BoxConstraints(maxHeight: 300),
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: kBordoOro),
@@ -650,7 +653,14 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           const SizedBox(height: 12),
         ],
         if (_capitolo == 0)
-          _introduzione()
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (_copertina != null && _tastiera) ...[
+              ClipRRect(borderRadius: BorderRadius.circular(5), child:
+                Image.memory(_copertina!, fit: BoxFit.cover, width: 48, height: 64, gaplessPlayback: true)),
+              const SizedBox(width: 10),
+            ],
+            Expanded(child: _introduzione()),
+          ])
         else
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
@@ -670,17 +680,14 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           ),
         const SizedBox(height: 12),
         if (_caso!.sospettati.isNotEmpty) ...[_sospettati(), const SizedBox(height: 14)],
-        if (!_trovata) ..._parolaNascosta() else ..._indiziCapitolo(),
+        if (!_trovata) ...[
+          if (!inTesta) _foglioDaRisolvere(),
+          ..._aiutiParola(),
+        ] else ..._indiziCapitolo(),
       ]);
+  }
 
-  List<Widget> _parolaNascosta() => [
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: const Color(0xFF1B1738),
-            border: Border.all(color: kOro.withValues(alpha: .7)),
-          ),
+  Widget _foglioDaRisolvere() => _FoglioCaso(
           // lo spazio della parola nascosta: una riga dorata (i quadratini ▢ sembravano un carattere rotto)
           child: Text.rich(
             TextSpan(style: const TextStyle(color: kTesto, fontSize: 16, height: 1.45), children: [
@@ -693,7 +700,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               ],
             ]),
           ),
-        ),
+        );
+
+  List<Widget> _aiutiParola() => [
         const SizedBox(height: 6),
         Text(tr('Trova la parola nascosta per sbloccare gli indizi del capitolo.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
         const SizedBox(height: 8),
@@ -727,13 +736,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       ];
 
   List<Widget> _indiziCapitolo() => [
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: const Color(0xFF1B1738),
-            border: Border.all(color: kOro.withValues(alpha: .7)),
-          ),
+        _FoglioCaso(
           child: Text(_c.svelato, style: const TextStyle(color: kTesto, fontSize: 16, height: 1.45)),
         ),
         const SizedBox(height: 14),
@@ -742,6 +745,11 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             const Icon(Icons.search_rounded, color: kOroChiaro, size: 18),
             const SizedBox(width: 6),
             Expanded(child: Semantics(header: true, child: Text(tr('Indizi del capitolo'), style: serif(17, color: kOroTitolo)))),
+            const SizedBox(width: 6),
+            Semantics(liveRegion: true, child: Text(
+              '${_c.indizi.asMap().keys.where((i) => _scelte.containsKey("$_capitolo-$i")).length}/${_c.indizi.length}',
+              style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()], fontSize: 13,
+                fontWeight: FontWeight.w700, color: _rame))),
           ]),
           Text(tr('Tieni gli indizi che portano alla verità, scarta le piste false.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
           const SizedBox(height: 8),
@@ -755,16 +763,17 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     final k = '$_capitolo-$i';
     final scelta = _scelte[k];
     Widget bottone(String testo, bool valore, IconData icona, Color colore) => Expanded(
-          child: OutlinedButton.icon(
+          child: Semantics(selected: scelta == valore, child: OutlinedButton.icon(
             onPressed: () => _aggiornaCaso(() => _scelte[k] = valore),
             icon: Icon(icona, size: 17, color: scelta == valore ? kInchiostro : colore),
             label: Text(testo, style: TextStyle(color: scelta == valore ? kInchiostro : colore, fontWeight: FontWeight.w700)),
             style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
               backgroundColor: scelta == valore ? colore : Colors.transparent,
               side: BorderSide(color: colore.withValues(alpha: .7)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
-          ),
+          )),
         );
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -772,7 +781,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       decoration: BoxDecoration(
         color: const Color(0xE6141029),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: scelta == null ? const Color(0xFF4E4392) : (scelta ? const Color(0xFF8EE6B0) : const Color(0xFF6A5A7A))),
+        border: Border.all(color: scelta == null ? const Color(0xFF876058) : (scelta ? const Color(0xFF8EE6B0) : const Color(0xFF6A5A7A))),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(_c.indizi[i].testo,
@@ -964,4 +973,45 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
         ? tr('Si apre quando finisci l\'episodio {n}.', {'n': prima})
         : tr('Si apre quando finisci l\'episodio {n} di «{saga}».', {'n': prima, 'saga': saga});
   }
+}
+
+/// Il filo rosso di un fascicolo. L'anello segnala il capitolo in lettura.
+class _FiloIndagine extends CustomPainter {
+  final int capitolo, totale;
+  const _FiloIndagine(this.capitolo, this.totale);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final colore = Paint()..strokeWidth = 1.4;
+    final passo = size.width / totale;
+    final y = size.height / 2;
+    canvas.drawLine(Offset(0, y), Offset(size.width, y), colore..color = const Color(0xFF705664));
+    canvas.drawLine(Offset(0, y), Offset((capitolo + .5) * passo, y), colore..color = const Color(0xFFFF837A));
+    for (var i = 0; i < totale; i++) {
+      final punto = Offset((i + .5) * passo, y);
+      canvas.drawCircle(punto, i == capitolo ? 4.5 : 2.8,
+          colore..color = i <= capitolo ? const Color(0xFFFFCB98) : const Color(0xFFA698AD));
+      if (i == capitolo) canvas.drawCircle(punto, 2.5, colore..color = const Color(0xFF842F49));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FiloIndagine old) => old.capitolo != capitolo || old.totale != totale;
+}
+
+class _FoglioCaso extends StatelessWidget {
+  final Widget child;
+  const _FoglioCaso({required this.child});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(16, 13, 14, 13),
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0xFF422937), Color(0xFF271C31), Color(0xFF19172B)]),
+      borderRadius: BorderRadius.horizontal(left: Radius.circular(4), right: Radius.circular(13)),
+      border: Border.fromBorderSide(BorderSide(color: Color(0xBBDEAE80))),
+      boxShadow: [BoxShadow(color: Color(0xFFCE745E), offset: Offset(-3, 0))]),
+    child: child,
+  );
 }

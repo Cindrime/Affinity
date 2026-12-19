@@ -1,3 +1,5 @@
+import '../widget/cartiglio_arena.dart';
+import '../widget/scelta_affinity.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import '../widget/scena_destinazione.dart';
 import '../widget/pista_duello.dart' show TestataEsito, CambioArena, movimentoArena, BaglioreArena;
@@ -31,6 +33,10 @@ String _puntiSquadra(Map riga, Map esito) {
   return "${circa ? '≈ ' : ''}${riga['valore']} pt";
 }
 
+// In Cormorant le cifre da testo scendono sotto la riga. Codici e posti
+// usano cifre allineate di uguale larghezza, leggibili anche a distanza.
+const _cifreArena = [FontFeature.liningFigures(), FontFeature.tabularFigures()];
+
 /// La tessera conserva anche i codici con zeri iniziali.
 class CodiceInvito extends StatelessWidget {
   final String codice;
@@ -50,7 +56,7 @@ class CodiceInvito extends StatelessWidget {
       // Anche se il browser blocca gli appunti si può selezionare il codice.
       await showDialog<void>(context: context, builder: (c) => AlertDialog(
         title: Text(tr('Copia il codice')),
-        content: SelectableText(codice, style: serif(24, color: kOroChiaro)),
+        content: SelectableText(codice, style: serif(24, color: kOroChiaro).copyWith(fontFeatures: _cifreArena)),
         actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Chiudi')))],
       ));
     }
@@ -67,7 +73,7 @@ class CodiceInvito extends StatelessWidget {
       onPressed: () => _copia(context),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Flexible(child: Text(testo ?? codice, textAlign: TextAlign.center,
-          style: serif(dimensione, color: kOroChiaro, spacing: .08))),
+          style: serif(dimensione, color: kOroChiaro, spacing: .045).copyWith(fontFeatures: _cifreArena))),
         const SizedBox(width: 8),
         const Icon(Icons.copy_rounded, size: 17, color: kCiano),
       ]),
@@ -427,18 +433,18 @@ class _SchermataStanzeState extends State<SchermataStanze> {
           style: const TextStyle(color: kOroChiaro))),
         Wrap(spacing: 8, runSpacing: 4, children: [
           for (final (codice, titolo) in [(false, tr('Crea stanza')), (true, tr('Entra con codice'))])
-            ChoiceChip(label: Text(titolo), selected: _conCodice == codice,
-              onSelected: (_) => setState(() { _conCodice = codice; _errore = null; })),
+            SceltaAffinity(testo: titolo, attiva: _conCodice == codice,
+              onTap: () => setState(() { _conCodice = codice; _errore = null; })),
         ]),
         const SizedBox(height: 12),
         if (!_conCodice) ...[
-        CartaDestinazione(titolo: tr('2 contro 2'), principale: true,
+        CartaDestinazione(titolo: tr('2 contro 2'),
           descrizione: tr('Quattro giocatori, 3 enigmi. A ogni enigma si sommano i punti dei compagni. Vince chi conquista più enigmi.'),
           arte: kImgArte('lanterne'), icona: Icons.groups_2_rounded, accento: kCiano,
           azione: tr('Crea la stanza'), onTap: () => _crea('2v2')),
         const SizedBox(height: 14),
         CartaDestinazione(titolo: tr('Battaglia'), descrizione: tr('Da 3 a 10 giocatori, 5 enigmi. I primi tre guadagnano 10, 8 e 6 punti. Vince chi totalizza più punti.'),
-          arte: kImgArte('arena'), icona: Icons.military_tech_rounded,
+          arte: kImgArte('arena'), icona: Icons.military_tech_rounded, accento: const Color(0xFFFFB084),
           azione: tr('Crea la battaglia'), onTap: () => _crea('battaglia')),
         ] else ...[
         Semantics(header: true, child: Text(tr('Codice della stanza'), style: serif(18))),
@@ -566,10 +572,14 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     final risultato = tr('Squadra A {squadra}  ·  Squadra B {squadra2}  (enigmi vinti)',
         {'squadra': puntiA, 'squadra2': puntiB});
     return ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
-      if (!fine) Pannello(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      if (!fine) CartiglioArena(
+        arte: due ? 'lanterne' : 'arena',
+        sinistra: due ? _tintaSquadra('A') : const Color(0xFFFF926E),
+        destra: due ? _tintaSquadra('B') : kOroChiaro,
+        turno: round, totale: (s['totale'] as num?)?.toInt() ?? 0,
+        padding: const EdgeInsets.fromLTRB(14, 9, 14, 13),
         child: Column(children: [
-          Text(due ? tr('2 contro 2') : tr('Battaglia'), style: serif(20)),
+          Semantics(header: true, child: Text(due ? tr('2 contro 2') : tr('Battaglia'), style: serif(20))),
           CodiceInvito('${s['codice']}', testo: tr('Codice {codice}', {'codice': s['codice']}), dimensione: 22),
           CambioArena(valore: attesa, child: Text(
               round < 0
@@ -716,16 +726,17 @@ class _SchermataStanzeState extends State<SchermataStanze> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Cosmo(scena: 'lanterne', 
+        body: Cosmo(
+          scena: _s?['modo'] == 'battaglia' ? 'arena' : 'lanterne',
+          luce: _s?['modo'] == 'battaglia' ? const Color(0xFFFF7340) : const Color(0xFF278DCA),
+          sfondoAnimato: false,
           child: SafeArea(
             child: Column(children: [
               Intestazione(gioco: g, titolo: tr('Stanze')),
               if (_occupato) Semantics(liveRegion: true, child: movimentoArena(context)
                   ? LinearProgressIndicator(semanticsLabel: tr('Caricamento…'), color: kOro)
                   : Text(tr('Caricamento…'), style: const TextStyle(color: kOroChiaro))),
-              if (_errore != null) Semantics(liveRegion: true, child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Text(_errore!, textAlign: TextAlign.center, style: const TextStyle(color: kArancio)))),
+              if (_errore != null) AvvisoArena(_errore!, rete: _s != null),
               // 16/12/2026: anche gli ospiti (senza account) giocano nelle stanze col codice, come nel duello online;
               // le stanze del club restano agli account. Interruttore admin «Duello online senza account».
               if (!g.account.registrato && widget.prova == null && (widget.perClub || g.account.ospitiSpenti))
@@ -753,10 +764,10 @@ class _TavoloStellare extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(height: 160, child: Stack(alignment: Alignment.center, children: [
     FractionallySizedBox(widthFactor: .82, heightFactor: .78, child: DecoratedBox(
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(80), border: Border.all(color: kBordoOro),
-        image: DecorationImage(image: AssetImage(kImgArte('osservatorio')), fit: BoxFit.cover,
+        image: DecorationImage(image: AssetImage(kImgArte(posti == 4 ? 'lanterne' : 'arena')), fit: BoxFit.cover,
           colorFilter: const ColorFilter.mode(Color(0xBB17132C), BlendMode.srcATop))))),
     CambioArena(valore: giocatori.length, child: Text('${giocatori.length}/$posti',
-      style: serif(21, color: kOroChiaro).copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
+      style: serif(21, color: kOroChiaro).copyWith(fontFeatures: _cifreArena))),
     for (var i = 0; i < posti; i++)
       Align(alignment: Alignment(.87 * math.sin(2 * math.pi * i / posti), -.88 * math.cos(2 * math.pi * i / posti)),
         child: AnimatedSwitcher(duration: movimentoArena(context) ? const Duration(milliseconds: 320) : Duration.zero,
@@ -860,8 +871,7 @@ class BarraStanza extends StatelessWidget {
       final larghezza = box.maxWidth / colonne;
       return Column(mainAxisSize: MainAxisSize.min, children: [
         if (stanza['avvisoRete'] case final String avviso)
-          Semantics(liveRegion: true, child: Text(avviso, textAlign: TextAlign.center,
-            style: const TextStyle(color: kArancio, fontSize: 13))),
+          AvvisoArena(avviso, compatto: true),
         if (resta != null && resta <= 10 && resta > 0)
           Semantics(label: tr('Tempo rimasto: {secondiRimasti} s', {'secondiRimasti': resta}),
             child: _TracciaArena(valore: resta / 10, tinta: resta <= 5 ? const Color(0xFFFF897B) : kArancio,

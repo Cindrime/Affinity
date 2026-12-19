@@ -58,7 +58,7 @@ class MusicaRemota {
 
   /// Scarica in sottofondo, uno alla volta, i brani che mancano e toglie dal telefono quelli finiti
   /// (es. quelli di Natale dopo il 6/1). Si chiama dopo ogni aggiornamento del manifesto.
-  static Future<void> prepara() async {
+  static Future<void> prepara({bool Function()? prosegui}) async {
     if (kIsWeb || _prova) return;
     try {
       final elenco = [
@@ -72,11 +72,18 @@ class MusicaRemota {
       if (await cartella.exists()) {
         final tenere = {for (final b in validi) b.nomeFile};
         await for (final f in cartella.list()) {
-          if (f is File && !tenere.contains(f.uri.pathSegments.last)) await f.delete();
+          if (prosegui?.call() == false) return;
+          final nome = f.uri.pathSegments.last;
+          // Un altro aggiornamento può stare salvando lo stesso brano.
+          final chiave = nome.endsWith('.part') ? nome.substring(0, nome.length - 5) : nome;
+          if (f is File && !tenere.contains(nome) && !_scaricamenti.containsKey(chiave)) {
+            await f.delete();
+          }
         }
       }
       if (!AspettoRemoto.funzione('musica_server')) return;
       for (final b in brani()) {
+        if (prosegui?.call() == false) return;
         await _file(b);
       }
     } catch (_) { /* Resta la musica inclusa quando il download non è disponibile. */ }
@@ -123,9 +130,10 @@ class MusicaRemota {
       } catch (_) {
         return null;
       }
-    }()
-      ..then((f) {
-        if (f == null) _scaricamenti.remove(chiave); // si riprova la volta dopo
-      });
+    }().whenComplete(() {
+      // Una traccia scaduta può essere rimossa e ripubblicata in seguito.
+      // Solo richieste ancora in corso condividono la stessa operazione.
+      _scaricamenti.remove(chiave);
+    });
   }
 }

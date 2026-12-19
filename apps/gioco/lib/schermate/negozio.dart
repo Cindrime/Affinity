@@ -13,7 +13,7 @@ import '../servizi/account.dart';
 import '../servizi/dati.dart';
 import '../servizi/premi.dart';
 import '../tema.dart';
-import '../widget/scelta_affinity.dart';
+import '../widget/salone.dart';
 import '../widget/vfx_cosmici.dart' show ApparizioneCosmica;
 import '../widget/collezione.dart';
 import '../widget/avatar.dart';
@@ -510,7 +510,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
             SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(children: [
                 for (final (i, nome) in [tr('Vetrina'), tr('Aiuti'), tr('Aspetto'), if (_guadagni) plusDisponibile ? tr('Monete e Plus') : tr('Monete') else if (plusDisponibile && serviziSurrexi.value.plus == 'monete') tr('Plus')].indexed)
-                  Padding(padding: const EdgeInsets.only(right: 6), child: SceltaAffinity(
+                  Padding(padding: const EdgeInsets.only(right: 6), child: SceltaSalone(
                     testo: nome,
                     attiva: _reparto == i,
                     onTap: () => setState(() => _reparto = i))),
@@ -536,9 +536,13 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(22),
                             border: Border.all(color: kOro.withValues(alpha: .74)),
-                            color: kInchiostro,
+                            gradient: LinearGradient(
+                              begin: Alignment.centerLeft, end: Alignment.centerRight,
+                              colors: [const Color(0xFF12122A), const Color(0xFF1F1939),
+                                Color.alphaBlend(c.coloreRarita.withValues(alpha: .35), kInchiostro)],
+                            ),
                             image: DecorationImage(image: AssetImage(kImgArte('emporio')), fit: BoxFit.cover,
-                              colorFilter: const ColorFilter.mode(Color(0xBA101027), BlendMode.srcATop)),
+                              opacity: .14),
                             boxShadow: const [BoxShadow(color: Color(0x2AE9C88D), blurRadius: 19)],
                           ),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -548,7 +552,11 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                               Expanded(child: Text(tr('Offerta del giorno'), style: serif(18, color: kOroChiaro))),
                               const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
                             ]),
-                            const Divider(height: 14, color: kBordoOro),
+                            Padding(padding: const EdgeInsets.symmetric(vertical: 6.5),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(gradient: LinearGradient(
+                                  colors: [kOro, c.coloreRarita, Colors.transparent])),
+                                child: const SizedBox(height: 1))),
                             Row(children: [
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -639,7 +647,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                         if (GraficaNuova.se(percorsoRicompensa(Bottino.scrigno)) case final img?)
                           Image.asset(img, width: 52, height: 52, fit: BoxFit.contain)
                         else
-                          const Text('🧭', style: TextStyle(fontSize: 38)),
+                          const Icon(Icons.explore_rounded, color: kOroChiaro, size: 38),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

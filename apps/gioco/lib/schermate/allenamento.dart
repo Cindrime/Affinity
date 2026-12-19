@@ -130,12 +130,15 @@ class _AllenamentoState extends State<Allenamento> {
     } else {
       return false;
     }
+    if (!automatico) Effetti.suono(widget.guidata ? 'surrexi' : 'indizio');
     aiuti++;
     _battuta++;
     _consiglio = null;
     tentativiDaAiuto = 0;
     messaggioAiuto = !automatico
-        ? null
+        ? (!widget.guidata ? null : lettere > 0
+            ? tr('Guarda come inizia la parola. Ti viene in mente qualcosa?')
+            : tr('Metti insieme gli indizi. A cosa ti fanno pensare?'))
         : lettere > 0
             ? tr('Ti do una mano: guarda le lettere qui sopra.')
             : tr('Ti do una mano: ecco un altro indizio.');
@@ -192,11 +195,14 @@ class _AllenamentoState extends State<Allenamento> {
   /// La frase di Surrexi sotto l'indizio.
   String fraseSurrexi(Tentativo? t) {
     if (partita.risolta && widget.guidata) {
+      if (partita.tentativi.length == 1) {
+        return tr('«{parola}» al primo colpo! Domani ti aspetta una nuova parola.', {'parola': widget.enigma.parola});
+      }
       return tr('Bravissimo! «{parola}» trovata in {n} tentativi. Ogni giorno c’è una parola nuova da scoprire.', {'parola': widget.enigma.parola, 'n': partita.tentativi.length});
     }
     if (partita.risolta || svelata) return tr('La parola è «{parola}».', {'parola': widget.enigma.parola});
-    if (t == null) return tr('Sono Surrexi. Leggi l’indizio e prova la prima parola che ti viene in mente.');
     if (messaggioAiuto != null) return messaggioAiuto!;
+    if (t == null) return tr('Sono Surrexi. Leggi l’indizio e prova la prima parola che ti viene in mente.');
     if (_consiglio != null) return _consiglio!;
     if (consigli && partita.tentativi.length > 1) {
       final migliore = partita.classifica.first;
@@ -220,7 +226,11 @@ class _AllenamentoState extends State<Allenamento> {
     final t = partita.tentativi.lastOrNull;
     final frase = fraseSurrexi(t);
     final incoraggia = partita.risolta || (t != null && t.percentuale >= 60 && t == partita.classifica.first);
-    final umore = incoraggia ? StatoVivo.felice : messaggioAiuto != null || t != null ? StatoVivo.pensa : StatoVivo.parla;
+    final umore = partita.risolta ? StatoVivo.felice
+        : svelata ? StatoVivo.riposo
+        : messaggioAiuto != null ? StatoVivo.pensa
+        : incoraggia ? StatoVivo.felice
+        : t != null ? StatoVivo.pensa : StatoVivo.parla;
     // schermi bassi (iPhone SE) o testo grande: orbe e tasti più bassi, così la frase di Surrexi si vede senza scorrere
     final basso = MediaQuery.sizeOf(context).height < 760 || MediaQuery.textScalerOf(context).scale(16) > 20;
     final vittoria = partita.risolta && widget.celebrazione != null;

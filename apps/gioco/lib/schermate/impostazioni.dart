@@ -15,7 +15,7 @@ import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
 import '../servizi/qualita_vfx.dart';
 import '../tema.dart';
-import '../widget/scelta_affinity.dart';
+import '../widget/salone.dart';
 import '../servizi/coach.dart';
 import '../widget/coach_scelte.dart';
 import 'tutorial.dart';
@@ -91,10 +91,8 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
 
   Widget _interruttore(String titolo, String testo, IconData icona, bool valore, ValueChanged<bool> cambia) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: Material(
-          color: const Color(0xFF1B1738),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: valore ? kOro.withValues(alpha: .38) : kBordoTasto)),
-          clipBehavior: Clip.antiAlias,
+        child: TargaSalone(
+          attiva: valore,
           child: SwitchListTile(
           value: valore,
           onChanged: cambia,
@@ -106,10 +104,8 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
       );
 
   /// Lingue (dicembre 2026): la lingua del gioco. All'inizio segue quella del telefono.
-  Widget _lingua() => Material(
-        color: const Color(0xFF1B1738),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF3F3578))),
-        clipBehavior: Clip.antiAlias,
+  Widget _lingua() => TargaSalone(
+        tinta: kCiano,
         child: ListTile(
           leading: _spazioRidotto ? null : const IconaAffinity(Icons.translate, lato: 30),
           title: Text(tr('Lingua'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
@@ -207,17 +203,17 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                       final scelto = q == valore;
                       return Expanded(child: Semantics(selected: scelto, button: true, child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: scelto ? const Color(0xFF413246) : null,
-                          foregroundColor: scelto ? kOroChiaro : kTesto,
+                          backgroundColor: scelto ? kOroChiaro : kInchiostro,
+                          foregroundColor: scelto ? kInchiostro : kTesto,
                           side: BorderSide(color: scelto ? kOro : kBordoTasto, width: scelto ? 1.25 : 1),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: BordoInciso(attivo: scelto),
                           minimumSize: const Size(0, 48),
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                         ),
                         onPressed: () => GraficaVfx.imposta(valore),
                         child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
                           if (scelto && !_spazioRidotto) ...[
-                            const SegnoComando(SegnoCeleste.conferma, colore: kOro, lato: 16),
+                            const SegnoComando(SegnoCeleste.conferma, colore: kInchiostro, lato: 16),
                             const SizedBox(width: 4),
                           ],
                           Text(titolo, maxLines: 1,
@@ -312,7 +308,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                     padding: EdgeInsets.only(left: _spazioRidotto ? 0 : 38),
                     child: Wrap(spacing: 8, children: [
                       for (final (v, t) in [('spenta', tr('Spenta')), ('auto', tr('Dalle 22 alle 7')), ('accesa', tr('Sempre'))])
-                        SceltaAffinity(
+                        SceltaSalone(
                           testo: t,
                           attiva: Notte.modo.value == v,
                           onTap: () async {

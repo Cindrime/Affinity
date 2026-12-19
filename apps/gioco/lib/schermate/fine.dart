@@ -3,6 +3,7 @@ import '../servizi/aspetto_remoto.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../servizi/effetti.dart';
 import '../widget/regia_esito.dart';
+import '../widget/fregio_esito.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../widget/atlante_partita.dart';
 import '../widget/nascita_orbe.dart';
@@ -67,7 +68,10 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
     enableDrag: false,
     backgroundColor: Colors.transparent,
     barrierColor: const Color(0xB208091E),
-    builder: (c) => RegiaEsito(child: _Fine(invitoParere: invito, unoSolo: unoSolo, p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle)),
+    builder: (c) => RegiaEsito(
+      allArrivo: p.risolta && !senzaPremi && (r.esperienza > 0 || r.totale > 0)
+          ? () => unawaited(Effetti.suono('costellazione')) : null,
+      child: _Fine(invitoParere: invito, unoSolo: unoSolo, p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle)),
   );
   // fascia d'età (13/12/2026): una volta sola dalla terza partita, se l'admin l'ha accesa; mai insieme
   // all'invito a dare un parere né alla finestra della recensione. Altrimenti manda ciò che è rimasto indietro.
@@ -166,9 +170,9 @@ class _Fine extends StatelessWidget {
           ])))),
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Stack(children: [
-        SingleChildScrollView(
+          child: SingleChildScrollView(
           child: Pannello(
+        opaco: true,
         padding: compatto ? const EdgeInsets.fromLTRB(12, 10, 12, 12) : const EdgeInsets.fromLTRB(16, 14, 16, 16),
         raggio: 22,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -303,9 +307,6 @@ class _Fine extends StatelessWidget {
         ]),
           ),
         ),
-        if (p.risolta && anima)
-          Positioned.fill(child: EffettoVittoriaAnimato.di(cosmetico('effetti', g.progressi.effetto))),
-          ]),
         ),
       ),
     );
@@ -328,8 +329,10 @@ class _QuadroEsito extends StatelessWidget {
   Widget build(BuildContext context) {
     final parola = p.enigma.parola.toUpperCase();
     final accento = p.risolta ? kOroChiaro : const Color(0xFFB7EBFF);
-    final stile = serif(31, color: accento).copyWith(
-      shadows: const [Shadow(color: kInchiostro, blurRadius: 8)]);
+    final tinta = p.risolta ? sceltaCosmetica(g.progressi, 'vittorie')?.colore : null;
+    final stile = serif(31, color: tinta == null ? accento : Color.lerp(tinta, Colors.white, .6)!).copyWith(
+      shadows: [const Shadow(color: kInchiostro, blurRadius: 8),
+        if (tinta != null) Shadow(color: tinta.withValues(alpha: .75), blurRadius: 12)]);
     final dati = [
       _Dato(tr('Tentativi'), '${p.tentativi.length}'),
       _Dato(tr('Indizi usati'), '${p.indiziUsati}/${p.indiziTotali}'),
@@ -344,7 +347,14 @@ class _QuadroEsito extends StatelessWidget {
           fit: BoxFit.cover, alignment: const Alignment(0, -.25),
         ),
       ),
-      child: Container(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(children: [
+        // Le scintille restano nella scena, dietro parola e numeri.
+        if (p.risolta && anima)
+          Positioned.fill(child: EffettoVittoriaAnimato.di(
+            cosmetico('effetti', g.progressi.effetto), centroY: .38)),
+        Container(
         margin: const EdgeInsets.all(1),
         padding: compatto ? const EdgeInsets.all(7) : const EdgeInsets.fromLTRB(8, 13, 8, 12),
         decoration: BoxDecoration(
@@ -356,8 +366,11 @@ class _QuadroEsito extends StatelessWidget {
           ),
         ),
         child: Column(children: [
-          Text(p.risolta ? tr('Hai trovato la parola') : tr('La parola era'),
-            textAlign: TextAlign.center, style: serif(17, color: kTesto, spacing: 0)),
+          FregioEsito(
+            vittoria: p.risolta,
+            child: Text(p.risolta ? tr('Hai trovato la parola') : tr('La parola era'),
+              textAlign: TextAlign.center, style: serif(17, color: kTesto, spacing: 0)),
+          ),
           const SizedBox(height: 4),
           Stack(alignment: Alignment.center, children: [
             if (p.risolta) const Positioned.fill(child: AuroraEsito()),
@@ -369,10 +382,8 @@ class _QuadroEsito extends StatelessWidget {
                   return Opacity(opacity: .32 + .68 * luce,
                     child: Transform.translate(offset: Offset(0, 4 * (1 - luce)), child: child));
                 },
-                child: Semantics(header: true, child: p.risolta
-                  ? TitoloVittoria(testo: parola, stile: stile,
-                      vittoria: anima ? sceltaCosmetica(g.progressi, 'vittorie') : null)
-                  : Text(parola, textAlign: TextAlign.center, style: stile)),
+                child: Semantics(header: true, child:
+                    Text(parola, textAlign: TextAlign.center, style: stile)),
               ),
             ),
           ]),
@@ -407,6 +418,8 @@ class _QuadroEsito extends StatelessWidget {
                 ],
               ]);
           }),
+        ]),
+        ),
         ]),
       ),
     );

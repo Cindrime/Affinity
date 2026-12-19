@@ -337,7 +337,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     });
     if (t != null) {
       // L'indizio richiesto precede sempre i commenti automatici.
-      _riscontroIndizio(t);
+      _riscontroIndizio(t, guida: true);
       _codaCommenti.clear();
       _visualizzaCommento(Commento(Personaggio.aehtra, t), indizio: true);
       await pr.salva();
@@ -416,8 +416,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     final positivo = _p.risolta || _saltoRecord != null ||
         (ultimo != null && ultimo.percentuale >= 70 && ultimo.percentuale == _p.migliore);
     setState(() {
-      _umore = indizio || c.frase.endsWith('?') ? StatoVivo.pensa :
-          positivo ? StatoVivo.felice : StatoVivo.parla;
+      _umore = indizio ? StatoVivo.pensa : positivo ? StatoVivo.felice :
+          c.frase.endsWith('?') ? StatoVivo.pensa : StatoVivo.parla;
       _commento = c;
       _spento = false;
       _chiaveCommento++;
@@ -680,9 +680,9 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     return tr('Se trovi la parola al prossimo tentativo, il premio base passa da {punti} a {punti2} punti e da {monete} a {monete2} monete.', {'punti': prima.punti, 'punti2': dopo.punti, 'monete': prima.monete, 'monete2': dopo.monete});
   }
 
-  void _riscontroIndizio(String testo) {
+  void _riscontroIndizio(String testo, {bool guida = false}) {
     Effetti.vibra(1);
-    Effetti.suono('indizio');
+    Effetti.suono(guida ? 'surrexi' : 'indizio');
     _annuncia(testo);
   }
 

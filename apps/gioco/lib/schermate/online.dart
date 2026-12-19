@@ -66,10 +66,10 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
     });
   }
 
-  Widget _scelta(String valore, String testo, String attuale, void Function(String) cambia) => Padding(
+  Widget _scelta(String valore, String testo, String attuale, void Function(String) cambia, {IconData? icona}) => Padding(
         padding: const EdgeInsets.only(right: 8),
         child: SceltaAffinity(
-          testo: testo,
+          testo: testo, icona: icona,
           attiva: attuale == valore,
           onTap: () {
             if (attuale == valore && _carica) return;
@@ -107,7 +107,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
       nome: Text.rich(nome(x), style: const TextStyle(color: kTesto, fontSize: 15, fontWeight: FontWeight.w600)),
     );
     return Scaffold(
-      body: Cosmo(scena: 'anfiteatro', 
+      body: Cosmo(scena: 'anfiteatro', luce: kOro, sfondoAnimato: false,
         child: SafeArea(
           child: Column(children: [
             Intestazione(gioco: g, titolo: tr('Classifica')),
@@ -123,8 +123,8 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
             SizedBox(
               height: 32 + MediaQuery.textScalerOf(context).scale(20),
               child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
-                _scelta('tutti', tr('🌍 Tutti'), _ambito, (v) => _ambito = v),
-                _scelta('amici', tr('👥 Amici'), _ambito, (v) => _ambito = v),
+                _scelta('tutti', tr('Tutti'), _ambito, (v) => _ambito = v, icona: Icons.public_rounded),
+                _scelta('amici', tr('Amici'), _ambito, (v) => _ambito = v, icona: Icons.people_alt_rounded),
               ]),
             ),
             if (_tipo == 'mese')
@@ -385,7 +385,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
     final enigmi = [for (final id in (d?['enigmi'] as List? ?? const [])) g.catalogo.perId(id.toString())];
     final lista = [for (final x in d?['classifica'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     return Scaffold(
-      body: Cosmo(scena: 'anfiteatro', 
+      body: Cosmo(scena: 'torneo', luce: kViola, sfondoAnimato: false,
         child: SafeArea(
           child: Column(children: [
             Intestazione(gioco: g, titolo: widget.soloParty ? tr('Tornei Party') : tr('Tornei')),
@@ -544,10 +544,10 @@ class _BarraLokiState extends State<_BarraLoki> {
         border: Border.all(color: const Color(0x55FF7A7A)),
       ),
       child: Row(children: [
-        const Icon(Icons.bolt, color: Color(0xFFFF9B9B), size: 20),
+        Icon(fatto ? Icons.emoji_events_rounded : Icons.bolt, color: fatto ? kOroChiaro : const Color(0xFFFF9B9B), size: 20),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(fatto ? tr('🏆 LOKI ha trovato la parola') : 'LOKI: ${formattaPct(pct)}',
+          child: Text(fatto ? tr('LOKI ha trovato la parola') : 'LOKI: ${formattaPct(pct)}',
               style: const TextStyle(color: kTesto, fontSize: 14, fontWeight: FontWeight.w600,
                 fontFeatures: [FontFeature.tabularFigures()])),
         ),

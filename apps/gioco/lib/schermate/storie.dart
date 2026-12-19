@@ -105,6 +105,7 @@ extension _PaginaStorie on _EspansioniNegozioState {
     if (scegliCaso) {
       vetrina = _CopertinaStoria(
           titolo: caso['caso']['titolo'].toString(),
+          fascicolo: true,
           arte: 'cittadella',
           sfondo: ImmagineCaso(gioco: g, id: caso['caso']['id']?.toString(), alignment: const Alignment(0, -.3),
               riserva: Image.asset(kImgArte('cittadella'), fit: BoxFit.cover, width: double.infinity, height: double.infinity)),
@@ -200,8 +201,15 @@ extension _PaginaStorie on _EspansioniNegozioState {
                                       catalogoProva: widget.catalogoProva))),
                             ],
                             const SizedBox(height: 18),
-                            Semantics(header: true, child: Text(tr('La mia biblioteca'),
-                                style: serif(19, color: kOroChiaro))),
+                            Row(children: [
+                              const Icon(Icons.auto_stories_rounded, color: kOro, size: 17),
+                              const SizedBox(width: 8),
+                              Flexible(flex: 4, child: Semantics(header: true, child: Text(tr('La mia biblioteca'),
+                                  style: serif(19, color: kOroChiaro)))),
+                              const SizedBox(width: 12),
+                              const Expanded(child: Divider(color: kBordoOro, height: 1)),
+                              const Icon(Icons.auto_awesome, size: 12, color: kOro),
+                            ]),
                             const SizedBox(height: 8),
                             if (!account)
                               InvitoAccount(g, tr('Accedi per ritrovare le espansioni del tuo account.'))
@@ -386,6 +394,19 @@ class _IngressoRacconto extends StatelessWidget {
                                   gradient: LinearGradient(begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter, stops: const [0, .66, 1],
                                     colors: [Colors.transparent, base.withValues(alpha: .08), base]))),
+                                // La chiusura del volume anticipa il tipo di avventura.
+                                Positioned(left: 12, right: 12, bottom: 1,
+                                  child: Row(children: [
+                                    Expanded(child: Divider(color: tinta.withValues(alpha: .45), height: 1)),
+                                    Container(
+                                      width: 30, height: 30, alignment: Alignment.center,
+                                      decoration: BoxDecoration(shape: BoxShape.circle, color: base,
+                                        border: Border.all(color: tinta),
+                                        boxShadow: [BoxShadow(color: tinta.withValues(alpha: .18), blurRadius: 9)]),
+                                      child: Icon(detective ? Icons.fingerprint_rounded : Icons.explore_outlined,
+                                          color: tinta, size: 18)),
+                                    Expanded(child: Divider(color: tinta.withValues(alpha: .45), height: 1)),
+                                  ])),
                                 if (segnalibro.isNotEmpty)
                                   Positioned(right: 10, top: -4,
                                     child: Icon(Icons.bookmark_rounded, color: tinta, size: 31,
@@ -396,8 +417,12 @@ class _IngressoRacconto extends StatelessWidget {
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(detective ? tr('Detective') : tr('Avventura'),
-                                    style: serif(19, color: tinta)),
+                                Row(children: [
+                                  Expanded(child: Text(detective ? tr('Detective') : tr('Avventura'),
+                                      style: serif(19, color: tinta))),
+                                  const SizedBox(width: 4),
+                                  Icon(Icons.arrow_forward_rounded, size: 16, color: tinta),
+                                ]),
                                 const SizedBox(height: 4),
                                 Text(
                                     detective
@@ -556,7 +581,10 @@ class _Scaffale extends StatelessWidget {
                                               const EdgeInsets.only(right: 2),
                                           alignment: Alignment.center,
                                           decoration: BoxDecoration(
-                                              color: colore,
+                                              gradient: LinearGradient(
+                                                colors: [Color.lerp(colore, Colors.black, .45)!,
+                                                  colore, Color.lerp(colore, kOroChiaro, .18)!, colore],
+                                                stops: const [0, .28, .42, 1]),
                                               border:
                                                   Border.all(color: kOroChiaro),
                                               borderRadius:

@@ -1,3 +1,4 @@
+import '../widget/cartiglio_arena.dart';
 import 'stanze.dart' show CodiceInvito, CicloMultiplayer;
 import '../widget/modalita/campo_parola.dart';
 import '../widget/modalita/fregi_mini.dart';
@@ -890,13 +891,15 @@ class _SchermataDuelloState extends State<SchermataDuello> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Cosmo(scena: 'anfiteatro', 
+        body: Cosmo(
+          scena: widget.amichevole ? 'lanterne' : widget.classificata ? 'anfiteatro' : 'arena',
+          luce: widget.amichevole ? kViola : widget.classificata ? const Color(0xFFDA8943) : kCiano,
+          sfondoAnimato: false,
           child: SafeArea(
             child: Column(children: [
               Intestazione(gioco: g, titolo: widget.amichevole || _d?['rivincitaInAttesa'] == true ? tr('Duello amichevole') : widget.classificata ? tr('Duello classificato') : tr('Duello classico online')),
               if (_erroreRete != null && _d != null)
-                Semantics(liveRegion: true, child: Padding(padding: const EdgeInsets.all(8),
-                  child: Text(_erroreRete!, textAlign: TextAlign.center, style: const TextStyle(color: kArancio)))),
+                AvvisoArena(_erroreRete!),
               Expanded(
                 child: ListView(padding: const EdgeInsets.all(16), children: [
                   if (!g.account.registrato && !_ospite) ...[
@@ -905,7 +908,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                     InvitoAccount(g, widget.amichevole ? tr('Accedi per invitare un amico al duello.') : tr('Accedi per cercare un avversario e giocare un duello online.')),
                   ]
                   else if (_cerca != null) ...[
-                    _AttesaDuello(secondi: _secondi, onAnnulla: () {
+                    _AttesaDuello(secondi: _secondi, classificata: widget.classificata, onAnnulla: () {
                       _attesa?.cancel();
                       _orologio?.cancel();
                       ++_ricercaId;
@@ -916,10 +919,11 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                       });
                     }),
                   ] else if (_d != null && (_d!['invitato'] ?? '').toString().isNotEmpty) ...[
-                    _AttesaDuello(secondi: _secondi, invitato: _d!['invitato'].toString(),
+                    _AttesaDuello(secondi: _secondi, classificata: widget.classificata, invitato: _d!['invitato'].toString(),
                         onAnnulla: _occupato ? null : _annullaInvito),
                   ] else if (_d != null) ...[
-                    Pannello(
+                    CartiglioArena(
+                      arte: 'arena',
                       child: Column(children: [
                         Text(tr('DAI QUESTO CODICE AL TUO AVVERSARIO'), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, letterSpacing: 1.6, fontSize: 11)),
                         const SizedBox(height: 8),
@@ -1091,8 +1095,7 @@ class _BarraDuelloState extends State<_BarraDuello> {
           vinteRivale: ((_d?['serie'] as Map?)?['rivale'] as num?)?.toInt(),
           altro: (a?['best'] as num?)?.toDouble(), rivale: a == null ? tr('In attesa…') : '@${a['nick']}'))),
         if (_erroreRete != null)
-          Semantics(liveRegion: true, child: Text(_erroreRete!, textAlign: TextAlign.center,
-            style: const TextStyle(color: kArancio, fontSize: 13))),
+          AvvisoArena(_erroreRete!, compatto: true),
         if (vincitore.isNotEmpty || a?['arreso'] == true)
           Text(vincitore == '-' ? tr('Nessun vincitore') : vincitore.isNotEmpty ? tr('Vince @{vincitore}', {'vincitore': vincitore}) : tr('Il rivale si è arreso'),
             style: const TextStyle(color: kOroChiaro)),

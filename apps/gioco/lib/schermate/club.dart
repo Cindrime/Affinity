@@ -1,6 +1,7 @@
 import '../widget/progresso_sociale.dart';
 import '../widget/fondale_insegna.dart';
-import '../widget/scelta_affinity.dart';
+import '../widget/salone.dart';
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
 import '../servizi/disponibilita_aethra.dart';
@@ -407,7 +408,7 @@ class _SchermataClubState extends State<SchermataClub> {
   }
 
   Widget _barra(double v, {Color colore = kOro, double altezza = 8}) =>
-      ProgressoSociale(valore: v, colore: colore, altezza: altezza);
+      SizedBox(width: double.infinity, child: ProgressoSociale(valore: v, colore: colore, altezza: altezza));
 
   Widget _riga(IconData i, String t, {String? destra, Color colore = kOro, VoidCallback? onTap, Widget? fine, Bottino? bottino}) => InkWell(
         onTap: onTap,
@@ -427,13 +428,17 @@ class _SchermataClubState extends State<SchermataClub> {
 
   Widget _badgeLega(int l) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: coloriLeghe[l.clamp(0, 3)])),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          color: coloriLeghe[l.clamp(0, 3)].withValues(alpha: .12),
+          border: Border.all(color: coloriLeghe[l.clamp(0, 3)]),
+        ),
         child: Text(nomiLeghe[l.clamp(0, 3)], style: TextStyle(color: coloriLeghe[l.clamp(0, 3)], fontSize: 11.5, fontWeight: FontWeight.w700)),
       );
 
   Widget _intestazioneClub(Map<String, dynamic> c) {
     final acq = (c['acquisti'] as List? ?? const []);
-    final liv = (c['livello'] as num).toInt(), xp = (c['xp'] as num).toInt(), prossimo = (c['xpProssimo'] as num).toInt(), base = 4 * (liv - 1) * (liv - 1);
+    final liv = (c['livello'] as num).toInt(), xp = (c['xp'] as num).toInt(), prossimo = (c['xpProssimo'] as num).toInt();
     final stemma = c['stemma'] as Map?;
     final indice = (stemma?['c2'] as num?)?.toInt() ?? 5;
     return Padding(
@@ -443,7 +448,7 @@ class _SchermataClubState extends State<SchermataClub> {
         arteViva: FondaleInsegna(arte: kImgArte('castello'), stendardi: true,
           tinta: coloriStemma[indice % coloriStemma.length]),
         simbolo: Stemma(dati: stemma, dimensione: 44,
-          animato: !MediaQuery.disableAnimationsOf(context) && acq.contains('stemma_animato')),
+          animato: !movimentoRidotto(context) && acq.contains('stemma_animato')),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Center(child: Column(children: [
               Text(c['nome'].toString(), textAlign: TextAlign.center, style: serif(23, spacing: .02)),
@@ -459,7 +464,8 @@ class _SchermataClubState extends State<SchermataClub> {
           Text(tr('{xp}/{prossimo} xp', {'xp': xp, 'prossimo': prossimo}), style: const TextStyle(color: kTesto, fontSize: 11.5)),
         ]),
         const SizedBox(height: 6),
-        _barra((xp - base) / math.max(1, prossimo - base), colore: kCiano, altezza: 6),
+        // Il rapporto e la lettura vocale seguono gli XP complessivi mostrati sopra.
+        _barra(xp / math.max(1, prossimo), colore: kCiano, altezza: 6),
       ])),
     );
   }
@@ -518,8 +524,16 @@ class _SchermataClubState extends State<SchermataClub> {
     final punti = (c['punti'] as num).toInt();
     final g0 = c['guerra'] is Map ? Map<String, dynamic>.from(c['guerra'] as Map) : null;
     final ev = c['evento'] as Map?, riv = c['rivale'] as Map?, stanza = c['stanza'] as Map?;
+    final serie = (c['serie'] as num?)?.toInt() ?? 0;
     return [
-      _titolo(tr('Missioni di oggi'), destra: (c['serie'] as num) > 0 ? Text(tr('🔥 serie di {serie} giorni', {'serie': c['serie']}), style: const TextStyle(color: Color(0xFFFFB566))) : null),
+      _titolo(tr('Missioni di oggi'), destra: serie > 0
+          ? Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.local_fire_department_rounded, color: Color(0xFFFFB566), size: 18),
+              const SizedBox(width: 4),
+              Flexible(child: Text(trN(serie, 'Serie di {n} giorno', 'Serie di {n} giorni'),
+                style: const TextStyle(color: Color(0xFFFFB566)))),
+            ])
+          : null),
       for (final m in c['missioni'] as List? ?? const [])
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -703,8 +717,8 @@ class _SchermataClubState extends State<SchermataClub> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Flexible(child: Text('@${m['nick']}', overflow: TextOverflow.ellipsis, style: TextStyle(color: m['io'] == true ? kCiano : kTesto, fontWeight: FontWeight.w600))),
-                    if (m['ruolo'] == 'capo') const Text(' 👑'),
-                    if (m['ruolo'] == 'vice') const Text(' ⭐'),
+                    if (m['ruolo'] == 'capo') const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.workspace_premium_rounded, size: 17, color: kOroChiaro)),
+                    if (m['ruolo'] == 'vice') const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.star_rounded, size: 17, color: kOroChiaro)),
                   ]),
                   Text(
                       [
@@ -1121,7 +1135,8 @@ class _SchermataClubState extends State<SchermataClub> {
                     final (titolo, icona) = sezioni[i];
                     final selezionata = s == i;
                     return Center(
-                      child: SceltaAffinity(
+                      child: SceltaSalone(
+                        tinta: kCiano,
                         icona: icona,
                         testo: tr(titolo),
                         attiva: selezionata,
@@ -1194,7 +1209,7 @@ class _TitoloClub extends StatelessWidget {
         tr('Costellazione del club'): Icons.hub_rounded,
         tr('Obiettivo della settimana'): Icons.flag_rounded,
       }[titolo] ?? Icons.shield_moon_rounded, color: kCiano, size: 19),
-      Semantics(header: true, child: Text(titolo, style: serif(18, spacing: .02))),
+      Semantics(header: true, child: Text(titolo, style: serif(18, spacing: .02, color: kOroChiaro))),
       if (destra != null) destra!,
     ]),
   );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../tema.dart';
+import 'rosa_celeste.dart';
 
 /// Da inserire nella lista scorrevole. I testi sono tradotti dalla schermata.
 class StatoVuoto extends StatelessWidget {
@@ -30,7 +31,12 @@ class StatoVuoto extends StatelessWidget {
             margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: kPannello,
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [kPannello, kPannello, Color(0xFF0D1228)],
+                stops: [0, .45, 1],
+              ),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                   color: MediaQuery.highContrastOf(context) ? kOro : kBordoOro),
@@ -43,7 +49,11 @@ class StatoVuoto extends StatelessWidget {
                       fit: BoxFit.cover,
                       alignment: const Alignment(0, -.2),
                       excludeFromSemantics: true,
-                      cacheWidth: 800),
+                      cacheWidth: (MediaQuery.sizeOf(context).width *
+                              MediaQuery.devicePixelRatioOf(context))
+                          .ceil()
+                          .clamp(320, 800),
+                      errorBuilder: (_, __, ___) => const SizedBox.expand()),
                   const DecoratedBox(
                       decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -60,6 +70,10 @@ class StatoVuoto extends StatelessWidget {
                           1
                         ]),
                   )),
+                  const Align(
+                    alignment: Alignment(0, .91),
+                    child: RosaCeleste(lato: 32, ali: true),
+                  ),
                 ]),
               ),
               Padding(
@@ -73,7 +87,7 @@ class StatoVuoto extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                           height: 1.4)),
                   if (azione case final testo?) ...[
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: kOroChiaro,

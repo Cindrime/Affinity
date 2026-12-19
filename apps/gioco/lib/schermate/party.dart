@@ -2,7 +2,7 @@ import '../widget/sigillo_stellare.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../widget/icona_ricompensa.dart';
+import '../widget/palco_party.dart';
 import '../servizi/grafica_nuova.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/aehtra_gioco.dart';
@@ -15,6 +15,16 @@ import 'party_dati.dart';
 import '../servizi/lingua.dart';
 import '../servizi/listino.dart';
 import '../servizi/posizione_lingua.dart';
+
+// Gli stessi colori accompagnano la scelta e la presentazione del round.
+Color _accentoParty(String tipo) => switch (tipo) {
+  'telepatia' => const Color(0xFFC8ACFF),
+  'bomba' => const Color(0xFFFFB374),
+  'impostore' => const Color(0xFFFF8FA3),
+  'caos' => const Color(0xFFF3A6FF),
+  'finale' => kOro,
+  _ => kCiano,
+};
 
 /// Un partecipante della serata (si gioca su un solo telefono che passa di mano).
 class GiocatoreParty {
@@ -54,7 +64,10 @@ class ImpostazioniParty {
 }
 
 /// Nomi delle due squadre.
-List<String> get nomiSquadre => [tr('☀️ Sole'), tr('🌙 Luna')];
+List<String> get nomiSquadre => [
+  tr('☀️ Sole').replaceFirst('☀️ ', ''),
+  tr('🌙 Luna').replaceFirst('🌙 ', ''),
+];
 
 /// Punti di una squadra: la somma dei suoi giocatori.
 int puntiSquadra(ImpostazioniParty imp, int s) =>
@@ -142,13 +155,13 @@ class _SchermataPartyState extends State<SchermataParty> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Cosmo(scena: 'party', 
+        body: Cosmo(scena: 'party', accento: const Color(0xFFFA87D4),
           child: SafeArea(
             child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
               ClipRRect(borderRadius:BorderRadius.circular(22),child:Stack(children:[
-                Positioned.fill(child:Image.asset(kImgArte('lanterne'),fit:BoxFit.cover,alignment:const Alignment(0,-.25))),
+                Positioned.fill(child:Image.asset(GraficaNuova.banner('party'), fit: BoxFit.cover, alignment: Alignment.centerRight, excludeFromSemantics: true)),
                 const Positioned.fill(child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(
-                  begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0x35120D26),Color(0xED15132D)])))),
+                  begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0x10120D26),Color(0x4015132D),Color(0xF5121026)],stops:[0,.48,1])))),
                 Padding(padding:const EdgeInsets.fromLTRB(13,10,16,16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                   IconButton(tooltip:tr('Indietro'),onPressed:()=>Navigator.maybePop(context),
                       icon:const IconaAffinity(Icons.arrow_back_rounded,lato:34)),
@@ -231,7 +244,7 @@ class _SchermataPartyState extends State<SchermataParty> {
                   return Wrap(spacing:7,runSpacing:7,children:[
                     for (final (i,r) in _tuttiRound.indexed)
                       SizedBox(width:(box.maxWidth-(colonne-1)*7)/colonne,child:_SceltaRound(
-                        nome:r.$2,icona:const [Icons.auto_stories_rounded,Icons.psychology_rounded,Icons.timer_rounded,
+                        nome:r.$2,tinta:_accentoParty(r.$1),icona:const [Icons.auto_stories_rounded,Icons.psychology_rounded,Icons.timer_rounded,
                           Icons.theater_comedy_rounded,Icons.casino_rounded,Icons.stars_rounded][i],
                         scelto:_imp.round.contains(r.$1),bloccato:r.$1=='impostore' && _nomi.length<3,
                         tocca:()=>setState(() {
@@ -334,16 +347,17 @@ class _SceltaRound extends StatelessWidget {
   final String nome;
   final IconData icona;
   final bool scelto,bloccato;
+  final Color tinta;
   final VoidCallback tocca;
-  const _SceltaRound({required this.nome,required this.icona,required this.scelto,required this.bloccato,required this.tocca});
+  const _SceltaRound({required this.tinta,required this.nome,required this.icona,required this.scelto,required this.bloccato,required this.tocca});
   @override
   Widget build(BuildContext context) => Semantics(button:true,selected:scelto,enabled:!bloccato,
-    child:Material(color:scelto?const Color(0xFF29354B):const Color(0xFF17182C),
-      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(11),side:BorderSide(color:scelto?kBordoOro:const Color(0xFF49445B))),
+    child:Material(color:scelto?Color.lerp(kInchiostro,tinta,.145):const Color(0xFF17182C),
+      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(11),side:BorderSide(color:scelto?tinta.withAlpha(146):const Color(0xFF49445B))),
       child:InkWell(onTap:bloccato?null:tocca,child:Padding(padding:const EdgeInsets.symmetric(vertical:13,horizontal:6),
-        child:Row(children:[Icon(icona,color:scelto?kOroChiaro:kSmorto,size:16),const SizedBox(width:4),
+        child:Row(children:[Icon(icona,color:scelto?tinta:kSmorto,size:16),const SizedBox(width:4),
           Expanded(child:Text(nome,style:TextStyle(fontSize:13,color:scelto?kTesto:kSmorto))),
-          Icon(bloccato?Icons.lock_outline:scelto?Icons.check_rounded:Icons.add_rounded,size:14,color:scelto?kCiano:kSmorto)])))));
+          Icon(bloccato?Icons.lock_outline:scelto?Icons.check_rounded:Icons.add_rounded,size:14,color:scelto?tinta:kSmorto)])))));
 }
 
 class _Serata extends StatefulWidget {
@@ -386,7 +400,7 @@ class _SerataState extends State<_Serata> {
     if (!_classifica) return;
     if (_round + 1 >= imp.round.length) {
       _classifica = false;
-      Effetti.suono('trovata');
+      Effetti.suono('party_podio');
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => _Podio(gioco: widget.gioco, imp: imp)));
       return;
     }
@@ -409,7 +423,11 @@ class _SerataState extends State<_Serata> {
         testo: tr(p.$2),
         pulsante: tr('Via!'),
         banner: _tipo == 'classic' ? 'classica' : _tipo,
-        onTap: () => setState(() => _presentazione = false),
+        onTap: () {
+          if (!_presentazione) return;
+          Effetti.suono('party_round');
+          setState(() => _presentazione = false);
+        },
       );
     } else if (_classifica) {
       corpo = _Classifica(imp: imp, ultimo: _round + 1 >= imp.round.length, onAvanti: _prossimo);
@@ -441,11 +459,7 @@ class _SerataState extends State<_Serata> {
         if (esci == true && context.mounted) Navigator.of(context).pop();
       },
       child: Scaffold(body: Cosmo(scena: 'party', 
-        accento: switch (_tipo) {
-          'telepatia' => const Color(0xFF9562FF), 'bomba' => const Color(0xFFFF7438),
-          'impostore' => const Color(0xFFDC385E), 'caos' => const Color(0xFFB660EA),
-          'finale' => kOro, _ => kCiano,
-        },
+        accento: _accentoParty(_tipo),
         child: SafeArea(child: corpo))),
     );
   }
@@ -470,21 +484,34 @@ class _Annuncio extends StatelessWidget {
             raggio: 24,
             padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Stack(alignment: Alignment.bottomCenter, children: [
-                if (banner != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 34),
-                    child: ClipRRect(
+              SizedBox(
+                height: 120,
+                width: double.infinity,
+                child: Stack(alignment: Alignment.bottomCenter, children: [
+                  if (banner != null)
+                    Positioned.fill(top: 30, child: ClipRRect(
                       borderRadius: BorderRadius.circular(14),
-                      child: Image.asset(GraficaNuova.banner(banner!), height: 86, width: double.infinity, fit: BoxFit.cover),
+                      child: Image.asset(GraficaNuova.banner(banner!), fit: BoxFit.cover,
+                        alignment: Alignment.centerRight, excludeFromSemantics: true),
+                    )),
+                  Positioned.fill(child: PalcoParty(
+                    colore: _accentoParty(banner ?? 'finale'),
+                    child: Align(
+                      alignment: banner == null ? Alignment.center : const Alignment(-.84, 0),
+                      child: Image.asset(kImgPersonaggio('aehtra', banner == null ? 'posa2' : 'parla'),
+                        height: 120, cacheHeight: (120 * MediaQuery.devicePixelRatioOf(context)).ceil(),
+                        excludeFromSemantics: true),
                     ),
-                  ),
-                Image.asset(kImgPersonaggio('aehtra', 'base'), height: 120),
-              ]),
+                  )),
+                ]),
+              ),
               const SizedBox(height: 8),
-              Text(sopra, textAlign: TextAlign.center, style: const TextStyle(color: kCiano, letterSpacing: 1.5, fontSize: 12, fontWeight: FontWeight.w700)),
+              Text(sopra, textAlign: TextAlign.center, style: TextStyle(color: _accentoParty(banner ?? 'finale'), letterSpacing: 1.5, fontSize: 12, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
-              Semantics(header: true, child: Text(titolo, textAlign: TextAlign.center, style: serif(28, color: kOroChiaro))),
+              if (titolo.isNotEmpty)
+                Semantics(header: true, child: Text(titolo, textAlign: TextAlign.center, style: serif(28, color: kOroChiaro)))
+              else
+                const Icon(Icons.flare_rounded, color: Color(0xFFFFB374), size: 28),
               const SizedBox(height: 10),
               Text('«$testo»',
                   textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 16, fontStyle: FontStyle.italic, height: 1.4)),
@@ -549,8 +576,16 @@ class _TempoState extends State<_Tempo> {
     super.initState();
     _t = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) return;
-      setState(() => _resta--);
-      if (_resta <= 3 && _resta > 0 && WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) Effetti.vibra(1);
+      _resta--;
+      // Il testo della miccia segreta non cambia mai.
+      if (!widget.nascosto) setState(() {});
+      if (_resta <= 3 && _resta > 0 &&
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+          ModalRoute.isCurrentOf(context) == true) {
+        Effetti.vibra(1);
+        // Il conto alla rovescia della bomba è segreto.
+        if (!widget.nascosto) Effetti.suono('party_tick');
+      }
       if (_resta <= 0) {
         t.cancel();
         widget.onScaduto();
@@ -566,7 +601,7 @@ class _TempoState extends State<_Tempo> {
 
   @override
   Widget build(BuildContext context) => widget.nascosto
-      ? Text(tr('💣 tic… tac…'), style: TextStyle(color: Color(0xFFFF9B9B), fontSize: 18, fontWeight: FontWeight.w800))
+      ? Text(tr('💣 tic… tac…').replaceFirst('💣 ', ''), style: TextStyle(color: Color(0xFFFF9B9B), fontSize: 18, fontWeight: FontWeight.w800))
       : Row(children: [
           Expanded(
             child: ClipRRect(
@@ -787,7 +822,7 @@ class _RoundClassicState extends State<_RoundClassic> {
       final ev = descrizioneCaos[_evento]!;
       return _Passa(
         a: _chi,
-        nota: widget.caos ? '⚡ ${tr(ev.$1)}: ${tr(ev.$2)}' : null,
+        nota: widget.caos ? '${tr(ev.$1)}: ${tr(ev.$2)}' : null,
         onPronto: () => setState(() => _passa = false),
       );
     }
@@ -799,7 +834,7 @@ class _RoundClassicState extends State<_RoundClassic> {
           Text(tr('Tocca a {nome}', {'nome': _chi.nome}), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
         ]),
         if (widget.caos && _evento != EventoCaos.nessuno)
-          Text('⚡ ${tr(descrizioneCaos[_evento]!.$1)}', style: const TextStyle(color: Color(0xFFFFC46B), fontWeight: FontWeight.w700)),
+          Text('${tr(descrizioneCaos[_evento]!.$1)}', style: const TextStyle(color: Color(0xFFFFC46B), fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         _Tempo(key: ValueKey(_chiave), secondi: _secondi, onScaduto: () => _risposta(null)),
         const SizedBox(height: 8),
@@ -1014,7 +1049,7 @@ class _RoundBombaState extends State<_RoundBomba> {
     chi.bombe++;
     setState(() {
       _esplosa = true;
-      _esito = tr('💥 BOOM! La bomba è esplosa in mano a {nome}{testo}', {'nome': chi.nome, 'testo': protetto ? tr(' (lo scudo lo salva)') : ' · −50'});
+      _esito = tr('💥 BOOM! La bomba è esplosa in mano a {nome}{testo}', {'nome': chi.nome, 'testo': protetto ? tr(' (lo scudo lo salva)') : ' · −50'}).replaceFirst('💥 ', '');
     });
   }
 
@@ -1041,7 +1076,7 @@ class _RoundBombaState extends State<_RoundBomba> {
     if (_esplosa) {
       return _Annuncio(
           sopra: tr('BOMBA {numero} DI 3', {'numero': _bombe + 1}),
-          titolo: '💥',
+          titolo: '',
           testo: tr('{esito}\nLa parola era «{parola}».', {'esito': _esito ?? '', 'parola': _enigma.parola}),
           pulsante: _bombe >= 2 ? tr('Classifica') : tr('Nuova bomba'),
           onTap: _avanti);
@@ -1056,7 +1091,7 @@ class _RoundBombaState extends State<_RoundBomba> {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 30, 12, 8),
           child: Column(children: [
-            Text(tr('💣 {nome} · serve {soglia}%', {'nome': _g[_turno].nome, 'soglia': _soglia}), style: serif(19, color: const Color(0xFFFF9B9B))),
+            Text(tr('💣 {nome} · serve {soglia}%', {'nome': _g[_turno].nome, 'soglia': _soglia}).replaceFirst('💣 ', ''), style: serif(19, color: const Color(0xFFFF9B9B))),
             const SizedBox(height: 10),
             Expanded(
               child: ListView(children: [
@@ -1278,7 +1313,7 @@ class _Classifica extends StatelessWidget {
         child: Pannello(
           raggio: 22,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(tr('Classifica'), style: serif(26)),
+            Semantics(header: true, child: Text(tr('Classifica'), style: serif(26))),
             const SizedBox(height: 10),
             if (imp.squadre) ...[
               Row(children: [
@@ -1298,8 +1333,8 @@ class _Classifica extends StatelessWidget {
                     : Text(etichettaPosizione(_posto(ord, i), Lingua.codice.value), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
                   AvatarCornice(cornice: 'nessuna', ritratto: ord[i].ritratto, dimensione: 34),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(imp.squadre ? '${ord[i].nome} ${nomiSquadre[ord[i].squadra].characters.first}' : ord[i].nome,
-                      style: const TextStyle(color: kTesto, fontSize: 16))),
+                  Expanded(child: Text(imp.squadre ? '${ord[i].nome} · ${nomiSquadre[ord[i].squadra]}' : ord[i].nome,
+                      style: TextStyle(color: _posto(ord, i) == 1 ? kOroChiaro : kTesto, fontWeight: _posto(ord, i) == 1 ? FontWeight.w700 : FontWeight.w500, fontSize: 16))),
                   ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .23),
                     child: Text('${ord[i].punti}', style: serif(18, color: kOro), textAlign: TextAlign.end)),
                 ]),
@@ -1311,6 +1346,22 @@ class _Classifica extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Icone vettoriali anche nei browser che non incorporano un font emoji.
+class _VoceFesta extends StatelessWidget {
+  final IconData icona;
+  final String testo;
+  final bool titolo;
+  const _VoceFesta(this.icona, this.testo, {this.titolo = false});
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+    Icon(icona, color: kOro, size: titolo ? 20 : 16),
+    const SizedBox(width: 7),
+    Expanded(child: Text(testo, style: titolo ? serif(20, color: kOroChiaro)
+        : const TextStyle(color: kTesto, height: 1.5))),
+  ]);
 }
 
 class _Podio extends StatefulWidget {
@@ -1349,11 +1400,15 @@ class _PodioState extends State<_Podio> {
       body: Cosmo(scena: 'party', lettura: true,
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.all(18), children: [
-            if (GraficaNuova.se(percorsoRicompensa(Bottino.coppa)) case final coppa?)
-              Center(child: Image.asset(coppa, width: 96, height: 96))
-            else
-              Text('🏆', textAlign: TextAlign.center, style: const TextStyle(fontSize: 60)),
-            Text(vincitore, textAlign: TextAlign.center, style: serif(30)),
+            PalcoParty(
+              colore: kOroChiaro, podio: true,
+              child: Center(child: Image.asset('assets/grafica/coppe/coppa_party_oro.webp',
+                  width: 96, height: 96, excludeFromSemantics: true,
+                  cacheHeight: (96 * MediaQuery.devicePixelRatioOf(context)).ceil(),
+                  errorBuilder: (_, __, ___) => const Icon(Icons.emoji_events, size: 60, color: kOro))),
+            ),
+            Semantics(header: true, child: Text(vincitore, textAlign: TextAlign.center,
+                style: serif(30, color: kOroChiaro))),
             if (imp.squadre)
               Text('${nomiSquadre[0]} ${puntiSquadra(imp, 0)} · ${puntiSquadra(imp, 1)} ${nomiSquadre[1]}',
                   textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontSize: 16)),
@@ -1386,10 +1441,9 @@ class _PodioState extends State<_Podio> {
             Pannello(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 if (migliore.first.migliore.isNotEmpty)
-                  Text(tr('✨ Miglior risposta: «{migliore}» di {nome} ({migliorePct})', {'migliore': migliore.first.migliore, 'nome': migliore.first.nome, 'migliorePct': formattaPct(migliore.first.migliorePct)}),
-                      style: const TextStyle(color: kTesto, height: 1.5)),
-                if (telepate.first.telepatia > 0) Text(tr('🧠 Mente telepatica: {nome}', {'nome': telepate.first.nome}), style: const TextStyle(color: kTesto, height: 1.5)),
-                if (bombarolo.first.bombe > 0) Text(tr('💣 Calamita per bombe: {nome}', {'nome': bombarolo.first.nome}), style: const TextStyle(color: kTesto, height: 1.5)),
+                  _VoceFesta(Icons.auto_awesome_rounded, tr('✨ Miglior risposta: «{migliore}» di {nome} ({migliorePct})', {'migliore': migliore.first.migliore, 'nome': migliore.first.nome, 'migliorePct': formattaPct(migliore.first.migliorePct)}).replaceFirst('✨ ', '')),
+                if (telepate.first.telepatia > 0) _VoceFesta(Icons.psychology_rounded, tr('🧠 Mente telepatica: {nome}', {'nome': telepate.first.nome}).replaceFirst('🧠 ', '')),
+                if (bombarolo.first.bombe > 0) _VoceFesta(Icons.timer_rounded, tr('💣 Calamita per bombe: {nome}', {'nome': bombarolo.first.nome}).replaceFirst('💣 ', '')),
                 for (var i = 0; i < ord.length; i++) Text(tr('{i}° {nome} · {punti} punti', {'i': _posto(ord, i), 'nome': ord[i].nome, 'punti': ord[i].punti}), style: const TextStyle(color: kSmorto, height: 1.5)),
               ]),
             ),
@@ -1445,7 +1499,8 @@ class PagellaParty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pannello(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(tr('📜 Pagella della serata'), style: serif(20, color: kOroChiaro)),
+          _VoceFesta(Icons.workspace_premium_outlined,
+              tr('📜 Pagella della serata').replaceFirst('📜 ', ''), titolo: true),
           const SizedBox(height: 8),
           for (final v in pagella(imp.giocatori))
             Padding(

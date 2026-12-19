@@ -1,5 +1,5 @@
 import 'package:affinity/schermate/online.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'ripasso_modalita_hub_test.dart' show apriVista;
@@ -20,7 +20,10 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Riprova'), findsOneWidget);
     expect(find.text('Tu: 7° su 20'), findsOneWidget);
-    await t.tap(find.text('👥 Amici'));
+    expect(find.byIcon(Icons.public_rounded), findsOneWidget);
+    expect(find.text('Tutti'), findsOneWidget);
+    expect(find.byIcon(Icons.people_alt_rounded), findsOneWidget);
+    await t.tap(find.text('Amici'));
     await t.pumpAndSettle();
     expect(find.text('Tu: 7° su 20'), findsNothing);
     expect(find.text('Riprova'), findsOneWidget);

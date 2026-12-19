@@ -16,11 +16,13 @@ class SchermataCompetizioni extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: kInchiostro,
-    body: Cosmo(scena: 'anfiteatro', lettura: true, child: SafeArea(child: Column(children: [
+    body: Cosmo(scena: 'torneo', luce: kOro, lettura: true, sfondoAnimato: false, child: SafeArea(child: Column(children: [
       TestataScena(arte: 'anfiteatro', child: Row(children: [
         IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back_rounded)),
         Expanded(child: Semantics(header: true, child: Text(tr('Competizioni'), style: serif(23)))),
+        const Padding(padding: EdgeInsets.only(right: 16),
+          child: Icon(Icons.emoji_events_outlined, size: 20, color: kOroChiaro)),
       ])),
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 24), children: [
         TorneiOnline(gioco: gioco, esplora: () => Navigator.push(context, MaterialPageRoute(

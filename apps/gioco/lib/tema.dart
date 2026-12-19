@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'widget/vfx_cosmici.dart';
+import 'widget/rosa_celeste.dart';
 import 'widget/movimento.dart';
 import 'widget/pc_largo.dart' show TransizionePc;
 import 'servizi/lingua.dart';
@@ -131,6 +132,18 @@ class _CorniceAstrale extends RoundedRectangleBorder {
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
     super.paint(canvas, rect, textDirection: textDirection);
     if (rect.width < 136 || rect.height < 40) return;
+    if (rect.height > 100 && rect.width > 180) {
+      // Due brevi incisioni lungo i bordi alti, senza passare sui comandi.
+      final metallo = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = .8
+        ..color = const Color(0x99EBC988);
+      for (final dx in [rect.left + 21, rect.right - 21]) {
+        final arco = Rect.fromCircle(center: Offset(dx, rect.top + 21), radius: 16);
+        canvas.drawArc(arco, dx < rect.center.dx ? math.pi : -math.pi / 2,
+            math.pi / 2, false, metallo);
+      }
+    }
     final c = rect.topCenter + const Offset(0, 4);
     final r = math.min(88.0, rect.width * .30);
     final luce = Paint()
@@ -165,6 +178,23 @@ final temaAffinity = ThemeData(
   hoverColor: const Color(0x1DFFE4AF),
   highlightColor: const Color(0x21FFE4AF),
   disabledColor: const Color(0xFF9695AC),
+  segmentedButtonTheme: SegmentedButtonThemeData(
+    style: ButtonStyle(
+      backgroundColor: WidgetStateProperty.resolveWith((stati) =>
+          stati.contains(WidgetState.disabled) ? const Color(0x80212A44)
+          : stati.contains(WidgetState.selected) ? const Color(0xFFF3D49B)
+          : const Color(0xE70F122B)),
+      foregroundColor: WidgetStateProperty.resolveWith((stati) =>
+          stati.contains(WidgetState.disabled) ? const Color(0xFFB7B6CC)
+          : stati.contains(WidgetState.selected) ? const Color(0xFF20142E)
+          : kTesto),
+      side: WidgetStateProperty.resolveWith((stati) => BorderSide(
+          color: stati.contains(WidgetState.focused) ? kCiano : kBordoOro,
+          width: stati.contains(WidgetState.focused) ? 1.8 : 1)),
+      shape: const WidgetStatePropertyAll(RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(14)))),
+    ),
+  ),
   sliderTheme: const SliderThemeData(
     trackHeight: 3, activeTrackColor: kOro, inactiveTrackColor: Color(0xFF626787),
     thumbShape: _CursoreAstrale(), overlayColor: Color(0x228FEAFF)),
@@ -681,7 +711,7 @@ class MessaggioScena extends StatelessWidget {
     constraints: const BoxConstraints(maxWidth: 450),
     child: Pannello(opaco: true, margin: const EdgeInsets.symmetric(horizontal: _spazioPannello, vertical: 8),
       child: Row(children: [
-        ExcludeSemantics(child: IconaAffinity(icona,lato:30)),
+        RosaCeleste(lato: 30, accento: kOro, simbolo: Icon(icona, size: 16, color: kOroChiaro)),
         const SizedBox(width: _spazioPannello), Expanded(child: child),
       ]))));
 }
