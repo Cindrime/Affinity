@@ -1,0 +1,17 @@
+name: Prova partite anonime (temporanea)
+on:
+  push:
+    branches: [claude/project-thread-mp8ejt]
+jobs:
+  vivo:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -x
+          c1=$(curl -s -o /dev/null -w '%{http_code}' https://cindrime.eu/api/admin/partite-anonime)
+          c2=$(curl -s -o /dev/null -w '%{http_code}' 'https://cindrime.eu/api/admin/partite-anonime?k=sbagliato')
+          c3=$(curl -sL https://cindrime.eu/legale/privacy.html | grep -c 'Partite anonime')
+          c4=$(curl -sL https://cindrime.eu/legale/en/privacy.html | grep -c 'Anonymous games')
+          c5=$(curl -sL https://cindrime.eu/legale/de/privacy.html | grep -c 'Anonyme Spiele')
+          echo "senza-token=$c1 token-sbagliato=$c2 privacy-it=$c3 en=$c4 de=$c5"
+          [ "$c1" = 403 ] && [ "$c2" = 403 ] && [ "$c3" -ge 1 ] && [ "$c4" -ge 1 ] && [ "$c5" -ge 1 ]
