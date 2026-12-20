@@ -12,6 +12,8 @@ import 'party_hub.dart';
 import 'minigiochi.dart';
 import 'partita.dart';
 import '../servizi/lingua.dart';
+import 'avventura.dart' show SchermataAvventura;
+import 'archivio_daily.dart';
 
 /// Destinazioni principali e accesso diretto alle attività brevi.
 class SchermataAltreModalita extends StatefulWidget {
@@ -97,15 +99,32 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
           const SizedBox(height: 12),
           CartaDaily(gioco: g, inAttesa: _inAttesa, apri: _daily),
           const SizedBox(height: 12),
-          CartaDestinazione(titolo: tr('Storie'), descrizione: tr('Detective, Avventura e la tua biblioteca di espansioni.'),
-            arte: kImgArte('avventura'), icona: Icons.auto_stories_rounded, azione: tr('Apri Storie'),
+          CartaDestinazione(titolo: tr('Storie'), descrizione: tr('Casi da risolvere e mondi da esplorare'),
+            arte: kImgArte('carta_detective'), icona: Icons.auto_stories_rounded, azione: tr('Apri Storie'),
             onTap: () => _apri(SchermataStorie(gioco: g))),
           const SizedBox(height: 12),
-          if (SchermataMinigiochi.disponibili.isNotEmpty)
-            CartaDestinazione(titolo: tr('Minigiochi'), descrizione: iniziale ? Gioco.avvisoPercorsoSolo : SchermataMinigiochi.riepilogo,
-            arte: kImgArte('lanterne'), icona: Icons.sports_esports_rounded,
-            accento: kCiano, azione: iniziale ? tr('Dopo il Solo') : tr('Scegli un minigioco'),
-            onTap: iniziale ? null : () => _apri(SchermataMinigiochi(gioco: g))),
+          if (SchermataMinigiochi.disponibili.isNotEmpty) ...[
+            CartaDestinazione(titolo: tr('Minigiochi'), descrizione: iniziale ? Gioco.avvisoPercorsoSolo : tr('Sfide brevi, legami inattesi'),
+              arte: kImgArte('carte'), icona: Icons.sports_esports_rounded,
+              accento: kCiano, azione: iniziale ? tr('Dopo il Solo') : tr('Scegli un minigioco'),
+              onTap: iniziale ? null : () => _apri(SchermataMinigiochi(gioco: g))),
+            const SizedBox(height: 12),
+          ],
+          CartaDestinazione(titolo: tr('La Cittadella'), descrizione: iniziale ? Gioco.avvisoPercorsoSolo : tr('Cinque stelle sulla via del castello'),
+            arte: kImgArte('cittadella'), icona: Icons.castle_rounded, azione: tr('Inizia il viaggio'),
+            onTap: iniziale ? null : () => _apri(SchermataAvventura(gioco: g))),
+          const SizedBox(height: 12),
+          Pannello(padding: EdgeInsets.zero, child: Column(children: [
+            ListTile(leading: const IconaAffinity(Icons.style_rounded, lato: 40), title: Text(tr('Altri modi di giocare'), style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text(tr('Lampo, Infinito, allenamento e altro'), style: const TextStyle(color: Color(0xFFC5CCE6))),
+              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFFFDFA0)),
+              enabled: !iniziale, onTap: () => _apri(SchermataModalita(gioco: g))),
+            const Divider(height: 1, color: Color(0x33E1C287)),
+            ListTile(leading: const IconaAffinity(Icons.history_rounded, lato: 40), title: Text(tr('Archivio Daily'), style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text(tr('Recupera le sfide passate'), style: const TextStyle(color: Color(0xFFC5CCE6))),
+              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFFFDFA0)),
+              enabled: !iniziale, onTap: () => _apri(SchermataArchivioDaily(gioco: g))),
+          ])),
         ])),
       ]))),
     );
