@@ -58,6 +58,11 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | velocita-rotte | giocatori | acceso | Limita le scritture per giocatore e indirizzo IP sulle rotte account e sulle altre scritture del gioco. |
 | export-cataloghi | tecnico | acceso | Permette agli admin di scaricare i tredici cataloghi di base del pannello. |
 | coerenza-monete | giocatori | acceso | Mostra agli amministratori le differenze tra saldo e movimenti senza correggerle. |
+| funzioni.bivio | gioco | acceso | Tra i minigiochi, indovina partendo da un indizio condiviso e scegli quali piste seguire. |
+| funzioni.testimone_bugiardo | gioco | acceso | Casi speciali in Detective. Ricostruisci la parola e identifica chi mente. |
+| funzioni.intesa_2v2 | gioco | acceso | Permette di creare stanze con indizi diversi per i due compagni e un suggerimento a testa per round. |
+| funzioni.bluff_battaglia | gioco | acceso | Permette di creare battaglie con dichiarazione segreta, rischio e risposta finale. |
+| funzioni.daily_ieri | gioco | acceso | Mostra in Archivio le piste più comuni dopo la partita. Raccoglie solo tentativi del catalogo per statistiche aggregate degli account. |
 | funzioni.detective | gioco | acceso | Carta «Detective»: i gialli di Surrexi. |
 | funzioni.avventura | gioco | acceso | Carta «Avventura»: mondi e costellazioni. |
 | funzioni.categorie | gioco | acceso | Carta «Categorie» in «Altri modi di giocare». |
@@ -97,8 +102,8 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | conferma-email.premiValore | giocatori | spento | Chi non ha confermato l'email non riceve i premi di valore. |
 | funzioni.domanda_eta | giocatori | spento | Dopo 3 partite il giocatore sceglie una volta la sua fascia d'età (serve per il tono dei coach); si cambia da Impostazioni. |
 | funzioni.avviso_genitori | giocatori | spento | Chi dice di avere meno di 14 anni vede un avviso per chiedere a un genitore (non blocca nulla). |
-| tornei-catalogo | eventi | acceso | Se gli enigmi che hai riservato ai tornei con monete (qualificazioni, finali, mondiale, tornei dei giocatori) non bastano, il server completa da solo con enigmi approvati del catalogo, in tutte e 6 le lingue, evitando quelli usati da poco nei tornei. Prima usa sempre i tuoi riservati. Spento = senza riservati il torneo non parte. |
 | orari-locali | eventi | acceso | Aggiunge giorno e ora delle qualificazioni nel fuso del giocatore. |
+| tornei-catalogo | eventi | acceso | Se gli enigmi che hai riservato ai tornei con monete (qualificazioni, finali, mondiale, tornei dei giocatori) non bastano, il server completa da solo con enigmi approvati del catalogo, in tutte e 6 le lingue, evitando quelli usati da poco nei tornei. Prima usa sempre i tuoi riservati. Spento = senza riservati il torneo non parte. |
 | torneo-pieno | eventi | acceso | Avvia i tornei ordinari appena si riempiono. Le competizioni a orario fisso mantengono la loro data. |
 | regioni | eventi | acceso | Filtra i punteggi per fascia di fuso dichiarata durante la sessione. |
 | fasce | eventi | spento | Chi gioca dalle Americhe vede le qualificazioni nelle fasce Est, Ovest e Sud invece che all'ora di Roma. |
@@ -137,6 +142,7 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | ospiti-online | giocatori | acceso | Chi non ha un account (telefono o sito) può giocare il duello classico online (cerca un avversario o codice di 4 cifre) e le Stanze 2v2/Battaglia col codice, con un nome da ospite (es. @ospite_1234). Niente rating, classifiche, Classificata né monete o premi sul server per gli ospiti; vede la riga «Crea un account per salvare vittorie e classifica». Spento = per giocare online serve di nuovo l'account. |
 | funzioni.pc_senza_percorso | giocatori | acceso | Chi gioca dal sito su un computer (Windows, Mac, Linux; es. streamer) può giocare subito a tutte le modalità, senza finire prima i dieci enigmi di Solo. L'app iPhone e il sito aperto da telefono o tablet restano col percorso. Spento = anche dal PC servono i dieci enigmi di Solo. |
 | funzioni.party_tv | gioco | acceso | Il sito cindrime.eu/party: la TV (o un PC) fa da tabellone e gli amici giocano dal telefono col QR, dal browser, senza app né account. Round e testi delle serate da party/formati.json. Spento = non si possono creare serate nuove (quelle già aperte finiscono). |
+| funzioni.party_asta | gioco | acceso | Due squadre, da 4 a 10 persone. I capitani offrono sempre meno parole per far indovinare il segreto. Spento = serata nascosta nelle nuove sale, le partite già aperte continuano. |
 | funzioni.pc_largo | giocatori | acceso | Chi gioca dal sito su un computer (Windows, Mac, Linux; es. streamer) con la finestra larga vede il gioco a tutto schermo: sfondo del tema dappertutto, tutto un po' più grande sugli schermi grandi, Home a due colonne con il menu in alto (niente barra da telefono), le altre schermate in una colonna centrale. L'app iPhone e il sito da telefono o tablet non cambiano. Spento = anche dal PC la colonna stretta da telefono di prima. |
 | funzioni.classica_varia | contenuti | acceso | La Classica pesca anche da tutti gli enigmi approvati che esistono in 6 lingue (non solo dai 100 fissi), non ripropone quelli giocati di recente e fa contare poco la difficoltà, così escono sempre enigmi diversi. Spento = i 100 enigmi fissi di prima. |
 | funzioni.enigmi_v3 | contenuti | acceso | La produzione di enigmi di Mira sul pod usa la pipeline v3: 5 indizi con ruoli (contrasto, contesto, meccanismo, limite, chiusura), inglese come lingua base, solutore cieco (promossi solo se indovinati tra l'indizio 3 e il 5), traduzione nelle 6 lingue con risposte accettate e report degli scarti. Spento = pipeline v2 (scheda madre italiana con revisione per lingua). |

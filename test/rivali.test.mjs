@@ -223,24 +223,28 @@ async function torneoMisto(formato, opzioni={}) {
 }
 
 test('Torneo misto: quote da quattro saldi, il bot primo resta in classifica ma il premio va al giocatore vero',async(c)=>{
-  // Tempi dei rivali senza pari: con Math.random due bot potevano finire a pari tempo e il premio
-  // mostrato del primo posto si divideva (29 invece di 37), una volta ogni tanto.
+  // Mantieni ripetibile l’ordine dei piazzamenti, a prescindere dai premi.
   const caso=Math.random; let k=0;
   Math.random=()=>(++k*0.6180339887)%1;
   c.after(()=>{ Math.random=caso; });
-  const {a,st,t,leggi}=await torneoMisto('punteggio');
+  const {a,st,t,u,leggi}=await torneoMisto('punteggio');
   assert.equal((await leggi()).posti,4);
   const gara=await st.get('tr:'+t.id);
   assert.equal(gara.escrow,80);
   const bot=gara.iscritti.filter(g=>g.rivale);
   assert.equal(bot.length,3);
   for (const g of bot) assert.equal((await st.get('eco:'+g.id)).monete,100);
+  const saldoIniziale=(await st.get('eco:'+u.id)).monete;
   a.orologio.ora=Date.parse(gara.fine)+1;
   const fine=(await leggi()).risultato;
   nascosto(fine);
   assert.ok((await nickRivali(st)).has(fine.classifica[0].nick));
   assert.equal(fine.classifica[0].risolti,5);
-  assert.equal(fine.classifica[0].premio,37);
+  assert.equal(fine.classifica[0].premio,0);
+  for (const g of bot) assert.equal(fine.classifica.find(r=>r.nick===g.nick).premio,0);
+  assert.equal(fine.premiAccreditati,37);
+  assert.equal(fine.classifica.reduce((n,r)=>n+r.premio,0),37);
+  assert.equal((await st.get('eco:'+u.id)).monete,saldoIniziale+37);
   assert.deepEqual([fine.montepremi,fine.trattenuta],[72,8]);
   await leggi();
   // Il rivale primo in classifica non incassa: il premio del primo posto va al giocatore vero.
@@ -249,6 +253,36 @@ test('Torneo misto: quote da quattro saldi, il bot primo resta in classifica ma 
   assert.equal(fine.classifica.find(r=>r.nick===vero.nick).premio,37);
   const premi=[...(await st.list({prefix:'mv:'})).values()].filter(m=>m.tipo==='torneo-premio');
   assert.deepEqual(premi.map(m=>[m.monete,m.rif]),[[37,t.id]]);
+
+  // Un risultato salvato prima della correzione resta leggibile senza riaccrediti.
+  const vecchio=await st.get('tr:'+t.id);
+  delete vecchio.risultato.premiAccreditati;
+  vecchio.risultato.classifica[0].premio=37;
+  await st.put('tr:'+t.id,vecchio);
+  const pubblico=(await api(a,u,'torneo-risultato',{id:t.id})).j;
+  assert.deepEqual(pubblico.risultato,fine);
+  assert.deepEqual(pubblico.torneo.risultato,fine);
+  assert.deepEqual((await leggi()).risultato,fine);
+  assert.equal((await st.get('eco:'+u.id)).monete,saldoIniziale+37);
+  assert.equal((await st.get('tr:'+t.id)).risultato.classifica[0].premio,37);
+});
+
+test('Il premio pubblicato rispetta il limite del saldo anche con un accredito parziale',async()=>{
+  const {a,st,t,u,leggi}=await torneoMisto('punteggio');
+  await leggi();
+  const gara=await st.get('tr:'+t.id);
+  const {MONETE_MAX}=await import('../eco/config.js');
+  const k='eco:'+u.id;
+  await st.put(k,{...await st.get(k),monete:MONETE_MAX-7});
+  a.orologio.ora=Date.parse(gara.fine)+1;
+  const fine=(await leggi()).risultato;
+  assert.equal(fine.montepremi,72);
+  assert.equal(fine.premiAccreditati,7);
+  assert.equal(fine.classifica.find(r=>r.nick===u.nick).premio,7);
+  assert.equal((await st.get(k)).monete,MONETE_MAX);
+  assert.deepEqual((await leggi()).risultato,fine);
+  const premi=[...(await st.list({prefix:'mv:'})).values()].filter(m=>m.tipo==='torneo-premio');
+  assert.deepEqual(premi.map(m=>m.monete),[7]);
 });
 
 test('Il rivale vince il ticket di qualificazione, conserva il vantaggio e paga le stesse condizioni',async()=>{
@@ -276,6 +310,11 @@ test('Serie a eliminazione con bot: disputano le manche e compare il vincitore n
       assert.ok((await nickRivali(st)).has(d.risultato.classifica[0].nick));
       nascosto(d);
       assert.equal(d.tabellone.turno,2);
+      const premi=[...(await st.list({prefix:'mv:'})).values()].filter(m=>m.tipo==='torneo-premio');
+      assert.equal(premi.length,1);
+      assert.equal(d.risultato.classifica[0].premio,0);
+      assert.equal(d.risultato.premiAccreditati,premi[0].monete);
+      assert.equal(d.risultato.classifica.reduce((n,r)=>n+r.premio,0),premi[0].monete);
       const gara=await st.get('tr:'+t.id);
       const finale=gara.tabellone.sfide.at(-1)[0];
       assert.ok(finale.serie.giocate>=3);

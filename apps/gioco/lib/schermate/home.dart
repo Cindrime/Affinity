@@ -28,7 +28,7 @@ import '../servizi/aspetto_remoto.dart';
 import '../servizi/contenuti_server.dart';
 import '../servizi/dati.dart';
 import '../servizi/serie.dart';
-import 'archivio_daily.dart' show SchermataArchivioDaily;
+import 'archivio_daily.dart' show SchermataArchivioDaily, giocaDailyArchivio;
 import '../servizi/account.dart' show Regalo;
 import '../servizi/missioni.dart';
 import '../tema.dart';
@@ -82,7 +82,8 @@ part '../widget/home/riquadri.dart';
 /// castello e la rete, il grande GIOCA, le schede illustrate e la barra in basso.
 class SchermataHome extends StatefulWidget implements PaginaLargaPc {
   final Gioco gioco;
-  const SchermataHome({super.key, required this.gioco});
+  final Stream<Uri>? link;
+  const SchermataHome({super.key, required this.gioco, this.link});
   @override
   State<SchermataHome> createState() => _SchermataHomeState();
 }
@@ -114,12 +115,23 @@ class _SchermataHomeState extends State<SchermataHome> {
   /// (widget Detective: apre quel caso).
   StreamSubscription<Uri>? _link;
   String? _ultimoLink;
+  InvitoDaily? _dailyInAttesa;
 
   Future<void> _apriLink(Uri u) async {
     final testo = u.toString();
     // affinity://daily arriva dal widget della Home dell'iPhone: si può toccare più volte
-    if ((u.scheme == 'affinity' && u.host == 'daily') || schedaDailyValida(u)) {
-      return _apriDailyDalWidget();
+    if (u.scheme == 'affinity' && u.host == 'daily') return _apriDailyDalWidget();
+    if (invitoDaily(u) case final invito?) {
+      // Lo stream web emette una sola volta, anche mentre il tutorial copre la Home.
+      if (!_prontaPerNotifiche) {
+        _dailyInAttesa = invito;
+        return;
+      }
+      return _apriDailyDalWidget(invito);
+    }
+    if (u.path.startsWith('/daily/scheda/') || u.queryParameters.containsKey('daily')) {
+      if (mounted && ModalRoute.isCurrentOf(context) == true) _avvisa(tr('Questo link di sfida è scaduto.'));
+      return;
     }
     // affinity://caso/caso-N e affinity://detective arrivano dal widget Detective
     if (u.host == 'caso' || u.host == 'detective') {
@@ -183,16 +195,47 @@ class _SchermataHomeState extends State<SchermataHome> {
 
   /// Tocco sul widget Daily: apre la partita del Daily, se la Home è in primo piano.
   bool _dailyInApertura = false;
-  Future<void> _apriDailyDalWidget() async {
+  Future<void> _apriDailyDalWidget([InvitoDaily? invito]) async {
     if (!mounted || _dailyInApertura) return;
     // se si è già dentro un'altra schermata (magari a metà partita) non la si chiude
     if (ModalRoute.of(context)?.isCurrent != true) return;
-    if (g.percorsoBloccato) { _avvisa(tr('Completa prima i dieci enigmi in Solo.')); return; }
+    // Un invito dà accesso solo al Daily verificato, senza sbloccare il percorso.
+    if (invito == null && g.percorsoBloccato) { _avvisa(tr('Completa prima i dieci enigmi in Solo.')); return; }
     _dailyInApertura = true;
     try {
       final Enigma e;
       try {
+        // Il server decide il giorno e serve la lingua scelta dal destinatario.
         e = await g.dailyDiOggi();
+        if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
+        if (invito != null) {
+          final oggi = Progressi.giorno(g.oggiDaily);
+          final data = invito.giorno;
+          final eta = data == null ? null : Progressi.giorniTra(data, oggi);
+          if (eta != null && (eta < 0 || eta > 30)) {
+            _avvisa(tr('Questo link di sfida è scaduto.'));
+            return;
+          }
+          if (e.id != invito.id || (data != null && data != oggi)) {
+            // Le schede storiche senza data si recuperano per ID. Un link
+            // datato non deve mai aprire lo stesso ID in una giornata diversa.
+            if (data == oggi) {
+              _avvisa(tr('Daily non disponibile in questo momento. Riprova tra poco.'));
+              return;
+            }
+            final giorni = await g.archivioDaily();
+            if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
+            for (final (giorno, enigma) in giorni) {
+              if (enigma.id != invito.id || (data != null && giorno != data)) continue;
+              await giocaDailyArchivio(context, g, giorno, enigma, tr('Home'));
+              if (mounted) setState(() {});
+              return;
+            }
+            _avvisa(data == null ? tr('Questo link di sfida è scaduto.') :
+                tr('Daily non disponibile in questo momento. Riprova tra poco.'));
+            return;
+          }
+        }
       } on StateError {
         if (mounted && ModalRoute.isCurrentOf(context) == true) {
           _avvisa(tr('Daily non disponibile in questo momento. Riprova tra poco.'));
@@ -454,6 +497,11 @@ class _SchermataHomeState extends State<SchermataHome> {
       _sbloccaInHome();
       Notifiche.apertura.addListener(_toccoLocale);
       _prontaPerNotifiche = true;
+      if (_dailyInAttesa case final invito?) {
+        _dailyInAttesa = null;
+        await _apriDailyDalWidget(invito);
+        if (!mounted) return;
+      }
       _toccoLocale();
       if (mounted && ModalRoute.of(context)?.isCurrent == true &&
           _percorsoInScena == null && g.prefs.getBool(_guidaBarra) != true) {
@@ -488,11 +536,11 @@ class _SchermataHomeState extends State<SchermataHome> {
         if (!kIsWeb) unawaited(g.aggiornaPunteggiMira(seServe: true));
       });
     }
-    if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) {
+    if (widget.link != null || kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) {
       try {
-        _link = AppLinks().uriLinkStream.listen(_apriLink, onError: (_) {});
+        _link = (widget.link ?? AppLinks().uriLinkStream).listen(_apriLink, onError: (_) {});
       } catch (_) { Diagnostica.recuperoLocale('Ascolto dei link non disponibile'); }
-      unawaited(g.segnaAvvio());
+      if (widget.link == null) unawaited(g.segnaAvvio());
     }
     // La prima vista può usare l'evento già noto.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -1366,8 +1414,8 @@ class _HeroState extends State<_Hero> {
                 selezionata: classificata, onTap: () {
                   if (widget.vittorie >= 10) { setState(() => _preferisceClassificata = true); return; }
                   final testo = widget.gioco.account.registrato
-                      ? tr('Vinci 10 partite in Classica 1v1 per sbloccare la Classificata.')
-                      : tr('Accedi e vinci 10 partite in Classica 1v1 per sbloccare la Classificata.');
+                      ? tr('Vinci in Classica 1v1 su 10 enigmi diversi per sbloccare la Classificata.')
+                      : tr('Accedi e vinci in Classica 1v1 su 10 enigmi diversi per sbloccare la Classificata.');
                   ScaffoldMessenger.of(context)
                     ..hideCurrentSnackBar()
                     ..showSnackBar(SnackBar(content: Text(testo)));

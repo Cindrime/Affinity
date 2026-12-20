@@ -27,3 +27,23 @@ test("link preesistente, HEAD, limiti e input estranei",async()=>{
   for(const x of ["it/a/1/6","it/a/1/0","it/a/2/3","xx/a/1/2","it/%22/1/1","en/"+"x".repeat(81)+"/1/1"])
     assert.equal((await get("/daily/scheda/"+x)).status,404);
 });
+
+test("Il pulsante dell'invito raggiunge il Daily del giorno, mai la sfida generica", async()=>{
+  for (const lingua of ["it","en","fr","es","pt-BR","de"]) {
+    for (const giorno of [undefined,"2028-02-29"]) {
+      const s=scheda({lingua,id:"aehtra-2",risolta:true,indizi:2,giorno});
+      const u=new URL(s.url);
+      u.searchParams.set("extra","privato");
+      const pagina=await (await get(u.pathname+u.search)).text();
+      assert.ok(!pagina.includes("privato"));
+      const link=new URL(pagina.match(/<a href="([^"]+)"/)[1],u.origin);
+      assert.equal(link.pathname,"/gioco/");
+      assert.deepEqual(Object.fromEntries(link.searchParams),{
+        daily:"aehtra-2",l:lingua.slice(0,2),...(giorno ? {giorno} : {})
+      });
+    }
+  }
+  for(const g of ["2026-02-29","2026-01-00","2026-13-19","", "2026-01-01&giorno=2026-01-02","%3Cscript%3E"]){
+    assert.equal((await get("/daily/scheda/it/id/1/1?giorno="+g)).status,404);
+  }
+});

@@ -26,6 +26,8 @@ import 'effetti.dart';
 import 'qualita_vfx.dart';
 import 'widget_home.dart';
 import 'aspetto_remoto.dart';
+import 'daily_ieri.dart';
+import 'ricordo_stella.dart';
 import 'cornici_speciali.dart';
 import 'notifiche.dart';
 import 'serie.dart';
@@ -90,6 +92,7 @@ class Progressi {
   static const maxScudi = 3;
   final SharedPreferences _p;
   Set<String> risolti = {};
+  Map<String, RicordoStella> stelle = {};
 
   /// Gli ultimi enigmi giocati (risolti o no): per un po' non tornano, così le partite cambiano sempre.
   List<String> recenti = [];
@@ -207,9 +210,30 @@ class Progressi {
     } catch (_) {}
   }
 
+  /// Solo per due copie dello stesso profilo (o per la migrazione ospite).
+  /// Saldi e progressi seguono la copia scelta dall'account. Le scoperte
+  /// invece si sommano per ID, senza ripagare la stessa vittoria.
+  void ripristinaProfilo(Map<String, dynamic> j, {required bool usaCopia}) {
+    final Set<String> altri;
+    final Map<String, RicordoStella> ricordi;
+    if (usaCopia) {
+      altri = risolti;
+      ricordi = stelle;
+      applica(j);
+    } else {
+      altri = {for (final x in j['risolti'] as List? ?? const []) x.toString()};
+      ricordi = RicordoStella.carica(j, altri);
+    }
+    risolti.addAll(altri);
+    for (final e in ricordi.entries) {
+      stelle[e.key] = stelle[e.key]?.unisci(e.value) ?? e.value;
+    }
+  }
+
   /// Carica i progressi da un JSON (dal telefono o dall'account).
   void applica(Map<String, dynamic> j) {
     risolti = {for (final x in j['risolti'] as List? ?? const []) x.toString()};
+    stelle = RicordoStella.carica(j, risolti);
     recenti = [for (final x in j['recenti'] as List? ?? const []) x.toString()];
     storico = [for (final x in j['storico'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     votiEnigmi = {for (final e in (j['votiEnigmi'] as Map? ?? const {}).entries) e.key.toString(): (e.value as num).toInt()};
@@ -445,6 +469,7 @@ class Progressi {
         punti += esperienza;
         m = p.monete * moltMonete;
       }
+      stelle.putIfAbsent(p.enigma.id, () => RicordoStella.vinta(p, prima: !risolti.contains(p.enigma.id)));
       risolti.add(p.enigma.id);
       ultime = [p.enigma.parola, ...ultime.where((x) => x != p.enigma.parola)].take(20).toList();
     }
@@ -563,6 +588,7 @@ class Progressi {
 
   Map<String, dynamic> toJson() => {
         'risolti': risolti.toList(),
+        if (stelle.isNotEmpty) 'stelle': {for (final e in stelle.entries) e.key: e.value.toJson()},
         'recenti': recenti,
         'votiEnigmi': votiEnigmi,
         'storico': storico,
@@ -624,9 +650,12 @@ class Progressi {
       };
 
   /// [vuoto]: progressi azzerati (dopo Esci): data 0, così al nuovo accesso vince sempre il salvataggio dell'account.
-  Future<void> salva({bool vuoto = false}) async {
+  /// [verificaScrittura]: la Ruota deve conservare la richiesta in attesa se
+  /// la piattaforma non conferma il salvataggio del premio.
+  Future<void> salva({bool vuoto = false, bool verificaScrittura = false}) async {
     aggiornato = vuoto ? 0 : DateTime.now().millisecondsSinceEpoch;
-    await _p.setString(_k, jsonEncode(toJson()));
+    final scritto = await _p.setString(_k, jsonEncode(toJson()));
+    if (verificaScrittura && !scritto) throw StateError('Salvataggio non confermato');
     dopoSalvataggio?.call();
   }
 }
@@ -1472,8 +1501,13 @@ class Gioco {
         '/api/daily/esito',
         {
           'dispositivo': dispositivo,
+          if (account.registrato && AspettoRemoto.funzione('daily_ieri')) ...{
+            'lingua': catalogo.lingua,
+            'piste': pisteDaily(p, catalogo),
+          },
           'enigma': p.enigma.id,
           'risolta': p.risolta,
+          'extra': p.extraSvelati,
           'indizi': p.indiziUsati,
           'tentativi': p.tentativi.length,
           'secondi': p.durata.inSeconds,
@@ -1909,6 +1943,10 @@ class Gioco {
 
   /// Salva i progressi e manda al server il feedback della partita (per far crescere Surrexi).
   Future<Ricompensa> fine(Partita p, {bool avventura = false}) async {
+    if (p.modo == Modo.daily && AspettoRemoto.funzione('daily_ieri')) {
+      // Un confronto personale resta sul dispositivo, separato per profilo.
+      unawaited(ricordaPiste(prefs, Progressi.giorno(oggiDaily), p, catalogo));
+    }
     progressi.segnaGiocato(p.enigma.id);
     progressi.storico = [
       {

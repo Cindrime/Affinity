@@ -1,0 +1,84 @@
+/* Attività da salotto. Titolo e azioni restano leggibili anche con dieci ospiti. */
+.at-scena {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  overflow-wrap: anywhere;
+  gap: 14px;
+  line-height: 1.35;
+}
+.at-scena .tag { color: var(--oro); letter-spacing: .16em; }
+.at-scena .tag::before, .at-scena .tag::after { content: "✦"; margin: 0 .65em; color: var(--ciano); }
+.at-scena h2 { font-size: clamp(22px,6.6vw,29px); text-wrap: balance; line-height: 1.14; }
+.at-scena .pan { background: linear-gradient(125deg,#2c2552db,#13122de6); }
+.at-nota { color: var(--testo); }
+.at-scena blockquote { padding: .8em; font-style: italic; }
+.at-opzioni, .at-esito, .at-elenco {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  list-style: none;
+}
+.at-opzioni .scelta { min-height: 50px; border-radius: 15px; padding: 10px; justify-content: center; text-align: center; }
+.at-opzioni .scelta.su { background: #193550; border-color: var(--ciano); color: var(--ciano); }
+.at-opzioni .scelta:focus-visible, .at-scena summary:focus-visible { outline: 2px solid var(--ciano); }
+.at-esito .pan { padding: .7em; }
+.at-esito b { display: block; font-size: 1.6em; }
+.at-elenco { grid-template-columns: minmax(0,1fr); text-align: left; }
+.at-elenco li { display: flex; padding: .6em .8em; gap: .75em; align-items: center; border-radius: 1em; }
+.at-elenco li span { flex: 1; }
+.at-elenco b { max-width: 33%; }
+.at-scena details summary { cursor: pointer; padding: 16px; }
+.at-scena details .s { font-size: 29px; padding: 0 14px 18px; }
+
+.tv .corpo.at-scena {
+  justify-content: center;
+  align-items: center;
+  gap: 1.35vw;
+  padding-bottom: 3vw;
+}
+.tv .at-scena .tag { font-size: 1.42vw; }
+.tv .at-scena h2 { max-width: 83vw; font-size: 3.75vw; text-shadow: 0 .15em .5em #000; }
+.tv .at-scena blockquote { max-width: 72vw; font-size: 2.2vw; }
+.tv .at-scena .at-nota { font-size: 1.95vw; }
+.tv .at-progresso { margin-top: 2vw; color: var(--smorto); }
+.tv .at-progresso div { display: flex; justify-content: center; gap: 1.4vw; margin-top: 1vw; }
+.tv .at-progresso i { width: .9vw; height: .9vw; border: 1px solid var(--oro); transform: rotate(45deg); }
+.tv .at-progresso .acceso { background: var(--oroc); box-shadow: 0 0 .85vw var(--oro); }
+.tv .at-esito { width: 52vw; gap: 1vw; font-size: 2vw; }
+.tv .at-elenco {
+  width: 90vw;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .48vw .9vw;
+  font-size: 1.42vw;
+  line-height: 1.13;
+}
+.tv .at-elenco li { padding: .48vw .9vw; min-height: 3.7vw; }
+.tv .at-elenco li:only-child { grid-column: span 2; justify-self: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .tv .at-finale h2, .tv .at-finale li { animation: at-svela .42s ease-out both; }
+  .tv .at-finale li:nth-child(n+3) { animation-delay: .13s; }
+  .tv .at-finale li:nth-child(n+7) { animation-delay: .25s; }
+  @keyframes at-svela { from { opacity: 0; transform: translateY(.5vw); } }
+}
+/* A risposta aperta anche un solo nome lungo può occupare più righe. */
+.tv .at-intesa.at-finale h2, .tv .at-storia h2 { font-size: 2.65vw; }
+.tv .at-intesa .at-elenco { font-size: 1.21vw; }
+.tv .at-intesa .at-elenco b:first-child { width: 23%; }
+
+/* Asta · plance Sole e Luna. */
+.at-asta .rilanci { display:flex; gap:7px; justify-content:center }
+.at-asta .rilanci .btn { flex:1; padding-inline:0; max-width:76px; min-height:48px; font-size:21px }
+.at-asta .piste { display:flex; justify-content:center; flex-wrap:wrap; gap:.4em }
+.at-asta .piste b { padding:.34em .72em; line-height:1.15; color:var(--oroc) }
+.at-asta .lati { display:grid; gap:1em }
+.at-asta .lato { --luce:var(--oroc); padding:.75em 1em; border-color:#a17242; background:linear-gradient(135deg,#573923ed,#1c1631f0) }
+.at-asta .lato+.lato { --luce:var(--ciano); background:linear-gradient(135deg,#124660ed,#161633f0); border-color:#38819f }
+.at-asta .lato.acceso { border-color:var(--luce); box-shadow:0 0 1.2em #ffdc802b,inset 0 0 .85em #fff2 }
+.at-asta .lato .s { font-size:1.58em; color:var(--luce); display:flex; justify-content:space-between; align-items:center; gap:1em; margin-bottom:.2em }
+.at-asta .lato .s b { font:700 .77em PSans,sans-serif }
+.at-asta .lato p { color:var(--smorto); margin-top:.15em }
+.tv .at-asta .lati { width:82vw; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.5vw; margin-top:.5vw }
+.tv .at-asta .lato { text-align:left; font-size:1.65vw; line-height:1.15 }
+.tv .at-asta .piste { max-width:86vw; font-size:2.2vw }
+.tv .at-asta h2 { font-size:4.7vw }

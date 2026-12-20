@@ -13,6 +13,8 @@ import '../servizi/dati.dart';
 import '../tema.dart';
 import 'negozio.dart' show Intestazione;
 import 'partita.dart';
+import '../servizi/aspetto_remoto.dart';
+import 'round_stanza.dart';
 import '../servizi/lingua.dart';
 
 Color _tintaSquadra(Object? squadra) => squadra == 'A' ? kCiano : const Color(0xFFFFBBAA);
@@ -326,18 +328,30 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     }
   }
 
-  Future<void> _crea(String modo) => _esegui(() async {
-    final base = [...g.catalogo.liberi.where((e) => !e.parola.contains(' '))]..shuffle(math.Random());
-    if (base.isEmpty) {
+  Future<void> _crea(String modo, {String? variante}) => _esegui(() async {
+    final quanti = modo == 'battaglia' ? 5 : 3;
+    final catalogo = g.catalogo;
+    final base = [...catalogo.liberi.where((e) {
+      if (e.parola.contains(' ')) return false;
+      if (variante == null) return true;
+      // I due compagni possono giocare in lingue diverse: tutti devono
+      // avere gli stessi slot, anche dopo un cambio di lingua.
+      if (catalogo.aehtra.contains(e) || !e.inTutteLeLingue) return false;
+      return Enigma.lingueGioco.every((l) {
+        final versione = e.inLingua(l);
+        return versione.indizi.length >= (variante == 'intesa' ? 5 : 3) && !versione.parola.contains(' ');
+      });
+    })]..shuffle(math.Random());
+    if (base.isEmpty || (variante != null && base.length < quanti)) {
       setState(() => _errore = tr('Catalogo non disponibile.'));
       return;
     }
     final ord = base.take(40).toList()
       ..sort((a, b) => Progressi.valoreDifficolta(g.difficoltaDi(a)).compareTo(Progressi.valoreDifficolta(g.difficoltaDi(b))));
-    final quanti = modo == 'battaglia' ? 5 : 3;
     // dal più facile al più difficile, presi a intervalli regolari
     final enigmi = [for (var i = 0; i < quanti; i++) ord[(i * (ord.length - 1) / math.max(1, quanti - 1)).round()].id];
-    await _apri('stanza-crea', {'modo': modo, 'enigmi': enigmi});
+    await _apri('stanza-crea', {'modo': modo, 'enigmi': enigmi,
+      if (variante != null) 'variante': variante});
   });
 
   Future<void> _entra() => _esegui(() async {
@@ -352,7 +366,9 @@ class _SchermataStanzeState extends State<SchermataStanze> {
 
   Future<void> _apri(String rotta, Map<String, dynamic> dati) async {
     final account = g.account;
-    final (j, e) = await account.accOnline(rotta, dati);
+    final (j, e) = await account.accOnline(rotta, {
+      ...dati, 'varianti': true, 'lingua': Lingua.codice.value,
+    });
     final stanza = j?['stanza'];
     if (!mounted) {
       // Uscita durante l'attesa: non lasciare un posto occupato sul server.
@@ -365,6 +381,12 @@ class _SchermataStanzeState extends State<SchermataStanze> {
       setState(() => _errore = e ?? tr('Errore del server.'));
       return;
     }
+    if (dati['variante'] != null && stanza['variante'] != dati['variante']) {
+      // Un server precedente può ignorare la variante e creare un tavolo normale.
+      unawaited(account.accOnline('stanza-esci', {'codice': stanza['codice']}));
+      setState(() => _errore = tr('Questa variante non è ancora disponibile sul server.'));
+      return;
+    }
     setState(() => _s = Map<String, dynamic>.from(stanza));
     if (widget.perClub && rotta == 'stanza-crea') {
       account.acc('club-stanza', {'codice': _s!['codice']});
@@ -375,6 +397,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
   /// Appena il round in corso parte, si apre la partita su quell'enigma.
   Future<void> _forseGioca() async {
     final s = _s!;
+    if (s['variante'] == 'intesa' || s['variante'] == 'bluff') return;
     final round = (s['round'] as num).toInt();
     if (!Ritmo.inPrimoPiano || _inPartita || s['finito'] == true || round < 0 || round <= _roundGiocato || (s['attesa'] as num) > 0) return;
     final e = g.catalogo.liberi.where((x) => x.id == s['enigma']).firstOrNull;
@@ -442,10 +465,22 @@ class _SchermataStanzeState extends State<SchermataStanze> {
           descrizione: tr('Quattro giocatori, 3 enigmi. A ogni enigma si sommano i punti dei compagni. Vince chi conquista più enigmi.'),
           arte: kImgArte('lanterne'), icona: Icons.groups_2_rounded, accento: kCiano,
           azione: tr('Crea la stanza'), onTap: () => _crea('2v2')),
+        if (AspettoRemoto.funzione('intesa_2v2')) ...[
+          const SizedBox(height: 8),
+          CartaDestinazione(titolo: tr('2 contro 2 · Intesa'), descrizione: regoleIntesa,
+            arte: kImgArte('lanterne'), icona: Icons.handshake_outlined, accento: kCiano,
+            azione: tr('Crea la stanza'), onTap: () => _crea('2v2', variante: 'intesa')),
+        ],
         const SizedBox(height: 14),
         CartaDestinazione(titolo: tr('Battaglia'), descrizione: tr('Da 3 a 10 giocatori, 5 enigmi. I primi tre guadagnano 10, 8 e 6 punti. Vince chi totalizza più punti.'),
           arte: kImgArte('arena'), icona: Icons.military_tech_rounded, accento: const Color(0xFFFFB084),
           azione: tr('Crea la battaglia'), onTap: () => _crea('battaglia')),
+        if (AspettoRemoto.funzione('bluff_battaglia')) ...[
+          const SizedBox(height: 8),
+          CartaDestinazione(titolo: tr('Battaglia · Bluff'), descrizione: regoleBluff,
+            arte: kImgArte('arena'), icona: Icons.style_outlined, accento: const Color(0xFFFFB084),
+            azione: tr('Crea la battaglia'), onTap: () => _crea('battaglia', variante: 'bluff')),
+        ],
         ] else ...[
         Semantics(header: true, child: Text(tr('Codice della stanza'), style: serif(18))),
         const SizedBox(height: 6),
@@ -550,6 +585,26 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     final due = s['modo'] == '2v2';
     final fine = s['finito'] == true;
     final attesa = !fine && round >= 0 ? (s['attesa'] as num) : 0;
+    final intesa = s['variante'] == 'intesa', bluff = s['variante'] == 'bluff';
+    if ((intesa || bluff) && round >= 0 && !fine && attesa <= 0) {
+      final enigma = g.catalogo.liberi.where((e) => e.id == s['enigma']).firstOrNull;
+      if (enigma == null || s[intesa ? 'intesa' : 'bluff'] is! Map) {
+        return Center(child: AvvisoArena(tr('Catalogo non disponibile.')));
+      }
+      return RoundStanza(
+        key: ValueKey((s['codice'], round, enigma.id)),
+        gioco: g, stanza: s, enigma: enigma,
+        invia: (mossa) async {
+          final dati = {
+            'codice': s['codice'], 'round': round, 'enigma': enigma.id,
+            'lingua': Lingua.codice.value, ...mossa,
+          };
+          if (!_stessoRound(dati) || _occupato) return false;
+          await _esegui(() => _chiama('stanza-mossa', dati));
+          return mounted && _errore == null && _stessoRound(dati);
+        },
+      );
+    }
     final io = gioc.where((x) => x['io'] == true).firstOrNull;
     final compagno = gioc.where((x) => x['io'] != true && x['squadra'] == io?['squadra']).firstOrNull;
     final presenti = gioc.where((x) => x['uscito'] != true).toList();
@@ -557,9 +612,14 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     int squadra(String q) => gioc.where((x) => x['squadra'] == q).fold<int>(0, (t, x) => math.max(t, (x['punti'] as num).toInt()));
     bool haVinto(Map x) => fine && s['vince'] != '-' && s['vince'] == x[due ? 'squadra' : 'nick'];
     final vittoria = io != null && haVinto(io);
+    final ordineBluff = bluff && fine ? s['ordine'] as List? : null;
     final ord = [...gioc]..sort((a, b) {
       // Nei ritiri prevale il vincitore comunicato dal server, anche se era in svantaggio.
       if (haVinto(a) != haVinto(b)) return haVinto(a) ? -1 : 1;
+      // A parità di punti il server considera le risposte corrette e i tempi.
+      if (ordineBluff != null && ordineBluff.length == gioc.length) {
+        return ordineBluff.indexOf(a['nick']).compareTo(ordineBluff.indexOf(b['nick']));
+      }
       final punti = (b['punti'] as num).compareTo(a['punti'] as num);
       if (punti != 0) return punti;
       if (due) return a['squadra'].toString().compareTo(b['squadra'].toString());
@@ -571,7 +631,9 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     final vantaggio = puntiA.compareTo(puntiB);
     final risultato = tr('Squadra A {squadra}  ·  Squadra B {squadra2}  (enigmi vinti)',
         {'squadra': puntiA, 'squadra2': puntiB});
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
+    // Apri sempre dal codice d'invito, anche se la carta scelta era in fondo.
+    return ListView(key: ValueKey((s['codice'], round, fine)),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
       if (!fine) CartiglioArena(
         arte: due ? 'lanterne' : 'arena',
         sinistra: due ? _tintaSquadra('A') : const Color(0xFFFF926E),
@@ -579,7 +641,8 @@ class _SchermataStanzeState extends State<SchermataStanze> {
         turno: round, totale: (s['totale'] as num?)?.toInt() ?? 0,
         padding: const EdgeInsets.fromLTRB(14, 9, 14, 13),
         child: Column(children: [
-          Semantics(header: true, child: Text(due ? tr('2 contro 2') : tr('Battaglia'), style: serif(20))),
+          Semantics(header: true, child: Text(intesa ? tr('2 contro 2 · Intesa') : bluff ? tr('Battaglia · Bluff') :
+              due ? tr('2 contro 2') : tr('Battaglia'), style: serif(20))),
           CodiceInvito('${s['codice']}', testo: tr('Codice {codice}', {'codice': s['codice']}), dimensione: 22),
           CambioArena(valore: attesa, child: Text(
               round < 0
@@ -610,7 +673,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
                         tinta: _tintaSquadra(q)),
                   ], turni: [for (final e in esiti) e['vince']?.toString() ?? '-']))
               : Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(tr('Battaglia'), style: const TextStyle(color: kSmorto, fontWeight: FontWeight.w600)),
+                  Text(bluff ? tr('Battaglia · Bluff') : tr('Battaglia'), style: const TextStyle(color: kSmorto, fontWeight: FontWeight.w600)),
                   if (ord.length >= 3 && s['vince'] != '-' && s['motivo'] != 'ritiro')
                     _PodioStanza([
                       for (final i in [1, 0, 2])
@@ -651,6 +714,8 @@ class _SchermataStanzeState extends State<SchermataStanze> {
             ],
           ]),
         ),
+      if (round < 0 && (intesa || bluff))
+        Pannello(opaco: true, child: Text(intesa ? regoleIntesa : regoleBluff, style: const TextStyle(color: kTesto))),
       if (round < 0) _TavoloStellare(giocatori: presenti, posti: due ? 4 : 10),
       Semantics(header: true, child: Text(round < 0 ? tr('Nella stanza') : tr('Classifica'), style: serif(19))),
       const SizedBox(height: 6),
@@ -700,6 +765,9 @@ class _SchermataStanzeState extends State<SchermataStanze> {
                   ])),
             ]),
             const SizedBox(height: 6),
+            if (intesa || bluff)
+              if (g.catalogo.liberi.where((x) => x.id == e['enigma']).firstOrNull case final Enigma concluso)
+                Text(tr('La parola è «{parola}».', {'parola': concluso.parola}), style: const TextStyle(color: kCiano)),
             for (final r in (e['righe'] as List).cast<Map>())
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
@@ -712,9 +780,13 @@ class _SchermataStanzeState extends State<SchermataStanze> {
                       color: r['nick'] == io?['nick'] ? kOroChiaro : kTesto))),
                   ]),
                   Wrap(spacing: 8, children: [
-                    Text(r['valore'] >= 100 ? tr('trovata') : "${r['valore']}%",
+                    if (bluff && r['scelta'] != null)
+                      Text(r['scelta'] == 'rischia' ? tr('Rischio') : tr('Indizio'), style: const TextStyle(color: kSmorto)),
+                    Text(bluff ? (r['risolta'] == true ? tr('trovata') : '–') :
+                        r['valore'] >= 100 ? tr('trovata') : "${r['valore']}%",
                       style: const TextStyle(color: kTesto)),
-                    Text(due ? _puntiSquadra(r, e) : "+${r['punti']} pt",
+                    Text(due ? _puntiSquadra(r, e) :
+                        "${(r['punti'] as num) < 0 ? '' : '+'}${r['punti']} pt",
                       style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
                   ]),
                 ]),

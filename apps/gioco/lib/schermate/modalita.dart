@@ -956,7 +956,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                               style: const TextStyle(color: kOroChiaro)))
                           else if (!widget.classificata && g.vittorieClassiche < 10)
                             Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(
-                              tr('{vittorieClassiche}/10 vittorie per la Classificata. Conta ogni enigma risolto in un duello classico.', {'vittorieClassiche': g.vittorieClassiche}),
+                              tr('Classificata · {vittorieClassiche}/10 vittorie in Classica su enigmi diversi. Rese e abbandoni non contano.', {'vittorieClassiche': g.vittorieClassiche}),
                               style: const TextStyle(color: kOroChiaro))),
                           _occupato ? const SizedBox() : PulsanteOro(tr('Cerca avversario'), onTap: _cercaAvversario),
                           const SizedBox(height: 22),

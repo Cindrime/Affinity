@@ -1,0 +1,44 @@
+/* Fascia riservata alla regia. I comandi della TV rimangono a destra. */
+.tv { padding-bottom: 4.1vw; }
+#regia {
+  position: fixed; inset: auto 0 0; height: 4.1vw; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #110e2edb 34%, #130d2cdb 66%, transparent);
+  display: flex; align-items: center; padding-inline: 1.4vw;
+}
+#regia::before {
+  content: ""; position: absolute; inset: 0 18vw auto; height: 1px;
+  background: linear-gradient(90deg, transparent, #eac57c88, transparent);
+}
+#regia > div { pointer-events: auto; display: flex; gap: .55vw; }
+#regia button {
+  cursor: pointer; border: 1px solid #eac57c70; background: #120f2ed9;
+  padding: .6vw .85vw; border-radius: 2vw; font-size: 1.06vw; color: var(--oroc);
+}
+#regia button:focus-visible, #regia button:hover { outline: 2px solid var(--ciano); }
+#regia p {
+  position: absolute; left: 21vw; width: 49vw; font-size: 1.23vw; line-height: 1.3;
+  text-align: center; text-wrap: balance; overflow-wrap: anywhere;
+}
+#regia p b { color: var(--oro); font: 600 1.52vw/1.1 PSerif, Georgia, serif; }
+#regia p b::after { content: "  ✧"; font-size: 1.1vw; margin-right: .25vw; }
+#regia p:has(span:empty) { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #regia:is([data-scena="inizio"],[data-scena="ultimo"],[data-scena="rimonta"],[data-scena="fine"])::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 120%, #ffcd732b, transparent 48%),
+      conic-gradient(from 174deg at 50% 112%, transparent 0 100deg, #f8c77920 112deg, transparent 130deg 230deg, #a4efff25 248deg, transparent 260deg);
+    box-shadow: inset 0 0 5vw #efca8477;
+    animation: regia-luce 2.6s ease-out both;
+  }
+  #regia[data-scena="fine"]::after { animation-duration: 4s; }
+  @keyframes regia-luce {
+    0% { opacity: 0; transform: scale(1.09); }
+    28% { opacity: 1; transform: none; }
+    100% { opacity: 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv *, .tel *, #sfondo { animation: none !important; transition: none !important; }
+}
+body:not(:has(.tv)) #regia { display: none; }

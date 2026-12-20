@@ -18,6 +18,7 @@ const tipi = {
 async function assetLocale(request) {
   const path = new URL(request.url).pathname;
   if (!path.startsWith('/data/affinita/') &&
+      !/^\/data\/motore\/(de|en|es|fr|pt)\/(vocabolario\.txt|vettori\.bin)$/.test(path) &&
       !/^\/apps\/gioco\/assets\/dati\/(vocabolario\.txt|vettori\.bin)$/.test(path)) {
     return new Response(null, {status:404});
   }
@@ -53,7 +54,10 @@ async function rispondi(gioco,req,res) {
     }
     if (path.startsWith('/api/')) {
       res.setHeader('Content-Type','application/json; charset=utf-8');
-      if (!path.startsWith('/api/acc/') || !azioni.has(path.slice(9))) {
+      const ieri = path === '/api/daily/ieri' && req.method === 'GET';
+      const daily = ieri || (path === '/api/daily/archivio' && req.method === 'GET') ||
+        (path === '/api/daily/esito' && req.method === 'POST');
+      if (!daily && (!path.startsWith('/api/acc/') || !azioni.has(path.slice(9)))) {
         res.writeHead(404).end(JSON.stringify({errore:'Anteprima privata. Usa Gioca subito per giocare come ospite.'}));
         return;
       }
@@ -69,7 +73,9 @@ async function rispondi(gioco,req,res) {
       } catch {
         return res.writeHead(400).end(JSON.stringify({errore:'Richiesta non valida.'}));
       }
-      const {status,j} = await gioco.chiama(path,{
+      const lingua = new URL(req.url,'http://localhost').searchParams.get('lingua');
+      const rotta = ieri && lingua ? path + '?lingua=' + encodeURIComponent(lingua) : path;
+      const {status,j} = await gioco.chiama(rotta,{
         metodo:req.method, corpo,
         token:req.headers.authorization?.replace(/^Bearer /i,''),
         intestazioni:{'cf-connecting-ip':'127.0.0.1'},

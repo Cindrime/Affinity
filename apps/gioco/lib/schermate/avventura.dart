@@ -22,32 +22,61 @@ import '../servizi/lingua.dart';
 
 // ================================================================ idea 27: avventura a mondi
 
-/// Un mondo = un tema del catalogo, 10 livelli dal più facile al più difficile.
+/// I temi del catalogo sono indicizzati per parola italiana anche se la
+/// traduzione coincide con un'altra parola del dizionario italiano.
+String? temaDelCatalogo(Gioco g, Enigma e) =>
+    (e.tema?.isNotEmpty ?? false) ? e.tema : g.temi[e.parolaItaliana] ?? g.temaDi(e);
+
+/// Le stelle appartengono alla tappa, anche se per un periodo il server
+/// ritira il suo enigma. Non si aggiungono punti per la sola sostituzione.
 class Mondo {
   final String tema;
   final List<Enigma> livelli;
-  const Mondo(this.tema, this.livelli);
+  final List<String> tappe;
+  const Mondo(this.tema, this.livelli, this.tappe);
 }
 
 List<Mondo> mondiAvventura(Gioco g) {
-  final per = <String, List<Enigma>>{};
+  final per = <String, Map<String, Enigma>>{};
   for (final e in g.catalogo.liberi) {
-    final t = g.temaDi(e) ?? g.temi[e.parolaItaliana];
-    if (t == null || t == 'Varie' || e.parola.contains(' ')) continue;
-    per.putIfAbsent(t, () => []).add(e);
+    final t = temaDelCatalogo(g, e);
+    // «Patata» e «pomme de terre» sono la stessa tappa. La tastiera
+    // della partita, a differenza dei minigiochi, accetta gli spazi.
+    if (t == null || t == 'Varie' || e.parolaItaliana.contains(' ')) continue;
+    (per[t] ??= {})[e.id] = e;
   }
-  final temi = per.keys.where((t) => per[t]!.length >= 10).toList()..sort((a, b) => per[b]!.length.compareTo(per[a]!.length));
-  return [
-    for (final t in temi.take(8))
-      Mondo(
-          t,
-          (per[t]!..sort((a, b) {
-                final d = Progressi.valoreDifficolta(g.difficoltaDi(a)).compareTo(Progressi.valoreDifficolta(g.difficoltaDi(b)));
-                return d != 0 ? d : a.id.compareTo(b.id);
-              }))
-              .take(10)
-              .toList()),
-  ];
+  final tracciati = Modi(g.progressi).tracciati;
+  final temi = per.keys.where((t) => per[t]!.length >= 10).toList()
+    ..sort((a, b) => per[b]!.length.compareTo(per[a]!.length));
+  final ordine = {...tracciati.keys.where(temi.contains), ...temi};
+  final stelle = g.progressi.avventura;
+  final mondi = <Mondo>[];
+  for (final tema in ordine.take(8)) {
+    final disponibili = per[tema]!;
+    final candidati = disponibili.values.toList()..sort((a, b) {
+      // Migrazione dei salvataggi per id, inclusi livelli che in una
+      // lingua diversa avevano preso il posto di una risposta composta.
+      final sa = stelle[a.id] ?? 0, sb = stelle[b.id] ?? 0;
+      if ((sa > 0) != (sb > 0)) return sb.compareTo(sa);
+      final d = Progressi.valoreDifficolta(g.difficoltaDi(a)).compareTo(Progressi.valoreDifficolta(g.difficoltaDi(b)));
+      return d != 0 ? d : a.id.compareTo(b.id);
+    });
+    final tappe = tracciati[tema] ?? candidati.take(10).map((e) => e.id).toList();
+    // Una riserva distinta per ciascuna tappa temporaneamente assente.
+    // Nessun testo obsoleto o di un'altra lingua viene salvato o riproposto.
+    final riserve = candidati.where((e) => !tappe.contains(e.id)).iterator;
+    final livelli = <Enigma>[];
+    for (final id in tappe) {
+      final e = disponibili[id];
+      if (e != null) {
+        livelli.add(e);
+      } else if (riserve.moveNext()) {
+        livelli.add(riserve.current);
+      }
+    }
+    mondi.add(Mondo(tema, livelli, tappe));
+  }
+  return mondi;
 }
 
 /// Stelle di un livello: 3 se trovata con al massimo 2 indizi, 2 con 3-4, 1 altrimenti.
@@ -60,7 +89,7 @@ int stelleDa(Partita p) => !p.risolta ? 0 : p.indiziUsati <= 2 ? 3 : p.indiziUsa
 /// (o il più difficile dei 10), da risolvere in 2 minuti. Si apre quando tutti i livelli hanno una stella.
 Enigma bossDi(Gioco g, Mondo m) {
   final dentro = {for (final e in m.livelli) e.id};
-  final fuori = g.catalogo.liberi.where((e) => (g.temaDi(e) ?? g.temi[e.parolaItaliana]) == m.tema && !dentro.contains(e.id) && !e.parola.contains(' ')).toList();
+  final fuori = g.catalogo.liberi.where((e) => temaDelCatalogo(g, e) == m.tema && !dentro.contains(e.id) && !e.parolaItaliana.contains(' ')).toList();
   final pool = fuori.isNotEmpty ? fuori : m.livelli;
   return pool.reduce((a, b) {
     final d = Progressi.valoreDifficolta(g.difficoltaDi(a)).compareTo(Progressi.valoreDifficolta(g.difficoltaDi(b)));
@@ -104,29 +133,36 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
   late final Modi _modi = Modi(widget.gioco.progressi);
 
   Map<String, int> get _stelle => widget.gioco.progressi.avventura;
-  int _stelleMondo(Mondo m) => m.livelli.fold(0, (t, e) => t + (_stelle[e.id] ?? 0));
-  bool _sbloccato(int i) => i == 0 || _stelleMondo(_mondi[i - 1]) >= 15;
+  int _stelleMondo(Mondo m) => m.tappe.fold(0, (t, id) => t + (_stelle[id] ?? 0));
+  bool _sbloccato(int i) => i == 0 || _modi.mondiAperti.contains(_mondi[i].tema) ||
+      _stelleMondo(_mondi[i]) > 0 || _stelleMondo(_mondi[i - 1]) >= 15;
+
+  bool _ricordaPercorso() {
+    return _modi.ricordaMondi({for (final m in _mondi) m.tema: m.tappe},
+      {for (final (i, m) in _mondi.indexed) if (_sbloccato(i)) m.tema});
+  }
 
   @override
   void initState() {
     super.initState();
     _orienta();
+    if (_stelle.isNotEmpty && _ricordaPercorso()) widget.gioco.progressi.salva();
     final b = SegnalibroStorie.leggi(widget.gioco, 'mondo');
     final i = _mondi.indexWhere((m) => m.tema == b['tema']);
     if (i < 0 || !_sbloccato(i)) return;
     _aperto = i;
-    final m = _mondi[i], k = m.livelli.indexWhere((e) => e.id == b['enigma']);
-    if (widget.riprendi && k >= 0 && (k == 0 || (_stelle[m.livelli[k-1].id] ?? 0) > 0)) {
+    final m = _mondi[i], k = m.tappe.indexWhere((id) => id == b['enigma']);
+    if (widget.riprendi && k >= 0 && (k == 0 || (_stelle[m.tappe[k-1]] ?? 0) > 0)) {
       WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _gioca(m, k); });
     }
   }
   void _segna(Mondo m, int k) {
     SegnalibroStorie.tocca(widget.gioco, 'mondi');
-    SegnalibroStorie.scrivi(widget.gioco, 'mondo', {'tema': m.tema, 'livello': k, 'totale': m.livelli.length, 'enigma': m.livelli[k].id});
+    SegnalibroStorie.scrivi(widget.gioco, 'mondo', {'tema': m.tema, 'livello': k, 'totale': m.livelli.length, 'enigma': m.tappe[k]});
   }
   Future<void> _gioca(Mondo m, int k) async {
     final g = widget.gioco, e = m.livelli[k];
-    final giaRisolto = (_stelle[e.id] ?? 0) > 0;
+    final giaRisolto = (_stelle[m.tappe[k]] ?? 0) > 0;
     _segna(m, k);
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => SchermataPartita(
@@ -140,14 +176,15 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
         regolaStelle: regolaStelleAvventura,
         onFine: (p) {
           final s = stelleDa(p);
-          if (s > (_stelle[e.id] ?? 0)) {
-            final prima = _stelle[e.id] ?? 0;
-            _stelle[e.id] = s;
+          if (s > (_stelle[m.tappe[k]] ?? 0)) {
+            final prima = _stelle[m.tappe[k]] ?? 0;
+            _stelle[m.tappe[k]] = s;
             g.progressi.guadagna('avventura', (s - prima) * 5);
+            _ricordaPercorso();
             g.progressi.salva();
           }
           if (s > 0) {
-            final prossimo = m.livelli.indexWhere((e) => (_stelle[e.id] ?? 0) == 0);
+            final prossimo = m.tappe.indexWhere((id) => (_stelle[id] ?? 0) == 0);
             if (prossimo >= 0) { _segna(m, prossimo); }
             else {
               final indice = _mondi.indexOf(m) + 1;
@@ -160,10 +197,10 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
     ));
     if (!mounted) return;
     setState(() {});
-    if (!giaRisolto && (_stelle[e.id] ?? 0) > 0) _orienta();
+    if (!giaRisolto && (_stelle[m.tappe[k]] ?? 0) > 0) _orienta();
   }
 
-  bool _bossAperto(Mondo m) => m.livelli.every((e) => (_stelle[e.id] ?? 0) > 0);
+  bool _bossAperto(Mondo m) => _modi.stelleBoss(m.tema) > 0 || m.tappe.every((id) => (_stelle[id] ?? 0) > 0);
 
   Future<void> _apriForziere(Mondo m) async {
     final g = widget.gioco;
@@ -288,7 +325,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
     }
     final m = _mondi[_aperto];
     final apertoOk = _sbloccato(_aperto);
-    final prossima = apertoOk ? m.livelli.indexWhere((e) => (_stelle[e.id] ?? 0) == 0) : -1;
+    final prossima = apertoOk ? m.tappe.indexWhere((id) => (_stelle[id] ?? 0) == 0) : -1;
     final scalaTesto = MediaQuery.textScalerOf(context);
     final larghezzaMondo = math.max(
       108.0,
@@ -366,7 +403,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                     height: passo * m.livelli.length + 40,
                     child: Stack(children: [
                       Positioned.fill(child: RepaintBoundary(child: CustomPaint(
-                        painter: _Sentiero([for (final e in m.livelli) apertoOk && (_stelle[e.id] ?? 0) > 0], passo)))),
+                        painter: _Sentiero([for (final id in m.tappe) apertoOk && (_stelle[id] ?? 0) > 0], passo)))),
                       if (prossima > 0 && !movimentoRidotto(context))
                         Positioned.fill(child: IgnorePointer(child: RepaintBoundary(
                           child: TweenAnimationBuilder<double>(
@@ -386,11 +423,11 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                           child: _Nodo(
                             key: k == (prossima >= 0 ? prossima : apertoOk ? m.livelli.length - 1 : 0)
                                 ? _tappaAttiva : null,
-                            suggerimento: apertoOk && k > 0 && (_stelle[m.livelli[k - 1].id] ?? 0) == 0
+                            suggerimento: apertoOk && k > 0 && (_stelle[m.tappe[k - 1]] ?? 0) == 0
                                 ? tr('Completa prima il livello {liv}.', {'liv': k}) : null,
                             numero: k + 1,
-                            stelle: _stelle[m.livelli[k].id] ?? 0,
-                            aperto: apertoOk && (k == 0 || (_stelle[m.livelli[k - 1].id] ?? 0) > 0),
+                            stelle: _stelle[m.tappe[k]] ?? 0,
+                            aperto: apertoOk && (k == 0 || (_stelle[m.tappe[k - 1]] ?? 0) > 0),
                             onTap: () => _gioca(m, k),
                           ),
                         ),
@@ -579,7 +616,7 @@ class SchermataCostellazioni extends StatelessWidget {
   Widget build(BuildContext context) {
     final per = <String, List<Enigma>>{};
     for (final e in gioco.catalogo.tutti) {
-      per.putIfAbsent(gioco.temaDi(e) ?? 'Varie', () => []).add(e);
+      per.putIfAbsent(temaDelCatalogo(gioco, e) ?? 'Varie', () => []).add(e);
     }
     final temi = per.keys.toList()..sort();
     final ris = gioco.progressi.risolti;

@@ -6,13 +6,18 @@
 // Interruttore nel pannello admin: «Allusive Party (serate con TV)» = funzioni.party_tv (acceso).
 import { DurableObject } from "cloudflare:workers";
 import formati from "../party/formati.json" with { type: "json" };
+import { segna } from "./party_missioni.js";
 import * as M from "./party_motore.js";
+import { riprendiAsta } from "./party_asta.js";
 import { enigmi, inLingua, rispostaEsatta } from "./percorsi.js";
 import { valutaIpotesi } from "./utenti.js";
 import { percentualeTorneo } from "./affinita.js";
 import { percentualeConMira, regolaAccesa } from "./affinita_mira.js";
 
 export const CHIAVE_PARTY = "funzioni.party_tv";
+const CHIAVE_ASTA = "funzioni.party_asta";
+const senzaAsta = { ...formati, serate: formati.serate.filter(x => x.id !== "asta") };
+const catalogo = acceso => acceso ? formati : senzaAsta;
 const SCADE = 6 * 3600 * 1000;       // una serata ferma da 6 ore si cancella
 const PRESENTE = 15000;              // chi usa l'HTTP è «presente» se si è fatto sentire negli ultimi 15 s
 const J = (x, status = 200) => Response.json(x, { status, headers: { "cache-control": "no-store" } });
@@ -53,7 +58,7 @@ export function servizi(env) {
 const create = new Map(); // ip → [istanti]: massimo 20 serate all'ora per indirizzo
 export async function rottaParty(req, env) {
   const url = new URL(req.url), p = url.pathname;
-  if (p === "/api/party/config") return J({ attivo: await regolaAccesa(env, CHIAVE_PARTY), serate: formati.serate.map((s) => ({ id: s.id, nome: s.nome, durata: s.durata })) });
+  if (p === "/api/party/config") return J({ attivo: await regolaAccesa(env, CHIAVE_PARTY), serate: catalogo(await regolaAccesa(env, CHIAVE_ASTA)).serate.map((s) => ({ id: s.id, nome: s.nome, durata: s.durata })) });
   if (p === "/api/party/crea" && req.method === "POST") {
     if (!(await regolaAccesa(env, CHIAVE_PARTY))) return J({ errore: "Allusive Party è in pausa. Riprova più tardi." }, 403);
     const ip = req.headers.get("cf-connecting-ip") || "?", ora = Date.now();
@@ -93,7 +98,7 @@ export class Party extends DurableObject {
     const prossima = s.scadenza != null && s.fase !== "fine" ? s.scadenza : s.toccata + SCADE;
     await this.ctx.storage.setAlarm(Math.min(prossima, s.toccata + SCADE));
   }
-  ctxMotore() { return { formati, ora: this.adesso(), rnd: Math.random, servizi: this.servizi }; }
+  ctxMotore() { return { formati: catalogo(this.s.astaAttiva !== false), ora: this.adesso(), rnd: Math.random, servizi: this.servizi }; }
   presenze() {
     const s = this.s, ora = this.adesso();
     const conWs = new Set(this.ctx.getWebSockets().map((w) => w.deserializeAttachment?.()?.id).filter(Boolean));
@@ -101,7 +106,7 @@ export class Party extends DurableObject {
   }
   vistaPer(id) {
     const g = id && this.s.giocatori.find((x) => x.id === id);
-    return M.vista(this.s, g || null, formati, this.adesso());
+    return M.vista(this.s, g || null, catalogo(this.s.astaAttiva !== false), this.adesso());
   }
   trasmetti() {
     for (const ws of this.ctx.getWebSockets()) {
@@ -119,6 +124,7 @@ export class Party extends DurableObject {
       const { codice } = await req.json();
       this.s = M.nuovaStanza({ codice, ora, formati });
       this.s.tv = casuale();
+      this.s.astaAttiva = await regolaAccesa(this.env, CHIAVE_ASTA);
       await this.salva();
       return J({ ok: true, codice, tv: this.s.tv });
     });
@@ -132,11 +138,20 @@ export class Party extends DurableObject {
       return new Response(null, { status: 101, webSocket: cliente });
     }
     if (url.pathname === "/stato") {
-      const chi = this.riconosci({ ruolo: url.searchParams.get("ruolo"), id: url.searchParams.get("id"), chiave: url.searchParams.get("chiave") });
-      if (chi.errore) return J(chi, 403);
-      if (chi.id) { const g = s.giocatori.find((x) => x.id === chi.id); if (g) g.visto = this.adesso(); }
-      this.presenze();
-      return J({ stato: this.vistaPer(chi.id) });
+      return this.inFila(async () => {
+        const chi = this.riconosci({ ruolo: url.searchParams.get("ruolo"), id: url.searchParams.get("id"), chiave: url.searchParams.get("chiave") });
+        if (chi.errore) return J(chi, 403);
+        const prima = s.giocatori.map(g => g.online);
+        if (chi.id) { const g = s.giocatori.find((x) => x.id === chi.id); if (g) g.visto = this.adesso(); }
+        this.presenze();
+        // La TV può essere su WebSocket mentre il telefono rientra in HTTP.
+        // Avvisiamo il gruppo solo se la disponibilità è davvero cambiata.
+        if (riprendiAsta(s, this.adesso())) {
+          await this.salva();
+          this.trasmetti();
+        } else if (s.giocatori.some((g,i) => g.online !== prima[i])) this.trasmetti();
+        return J({ stato: this.vistaPer(chi.id) });
+      });
     }
     if (url.pathname === "/azione" && req.method === "POST") {
       let b; try { b = await req.json(); } catch { return J({ errore: "Dati non validi." }, 400); }
@@ -172,7 +187,7 @@ export class Party extends DurableObject {
       chi = { id };
       r.giocatore.visto = ctx.ora;
       if (ws) ws.serializeAttachment({ ruolo: "tel", id });
-      this.presenze(); await this.salva(); this.trasmetti();
+      this.presenze(); riprendiAsta(s, ctx.ora); await this.salva(); this.trasmetti();
       return { ok: true, id, chiave, stato: this.vistaPer(id) };
     }
     chi = this.riconosci(b);
@@ -184,10 +199,10 @@ export class Party extends DurableObject {
     const comanda = chi.tv || g?.capo;
     let r = { ok: true };
     switch (a.t) {
-      case "ciao": break;
+      case "ciao": riprendiAsta(s, ctx.ora); break;
       case "serata":
         if (!comanda || s.fase !== "attesa") return { errore: "Solo il capo sceglie la serata." };
-        if (!formati.serate.some((x) => x.id === a.id)) return { errore: "Serata sconosciuta." };
+        if (!ctx.formati.serate.some((x) => x.id === a.id)) return { errore: "Serata sconosciuta." };
         s.serata = a.id; break;
       case "opzione":
         if (!comanda || s.fase !== "attesa") return { errore: "Solo il capo cambia le opzioni." };
@@ -195,6 +210,10 @@ export class Party extends DurableObject {
         s.opzioni[a.id] = !!a.acceso; break;
       case "avvia": case "avanti":
         if (!comanda) return { errore: "Solo il capo può andare avanti." };
+        if (s.fase === "attesa" && s.serata === "asta" && s.giocatori.filter(x => !x.uscito && x.online).length < 4)
+          return { errore: "Per l’asta servono almeno quattro telefoni collegati." };
+        if (s.round?.tipo === "asta" && ["scelta", "gioco", "ultima"].includes(s.fase))
+          return { errore: "L’asta segue il tempo sul tabellone." };
         r = await M.avanti(s, ctx); break;
       case "espelli":
         if (!comanda) return { errore: "Solo il capo." };
@@ -204,9 +223,13 @@ export class Party extends DurableObject {
         M.esci(s, g.id); break;
       case "rivincita":
         if (!comanda || s.fase !== "fine") return { errore: "Solo il capo, a fine serata." };
+        if (s.squadreAsta) s.rivinciteAsta = (s.rivinciteAsta || 0) + 1;
         s.giocatori = s.giocatori.filter((x) => !x.uscito).map((x) => ({ ...x, punti: 0, ultimiPunti: 0, stat: {} }));
-        Object.assign(s, { fase: "attesa", indice: -1, scadenza: null, round: null, storia: [], iniziata: null, finita: null });
+        Object.assign(s, { fase: "attesa", indice: -1, scadenza: null, round: null, storia: [], squadreAsta: null, missioni: null, traditore: null, iniziata: null, finita: null });
         break;
+      case "missione":
+        if (!g) return { errore: "Non sei in questa serata." };
+        r = segna(s, g.id, a.fatta); break;
       case "risposta": case "voto": case "scelta":
         if (!g) return { errore: "Non sei in questa serata." };
         r = await M.azione(s, g.id, { testo: a.testo, voto: a.voto, scelta: a.scelta }, ctx); break;
@@ -228,7 +251,7 @@ export class Party extends DurableObject {
       if (!(await this.stato())) return;
       const a = ws.deserializeAttachment?.() || {};
       ws.serializeAttachment({});
-      if (a.id) { const g = this.s.giocatori.find((x) => x.id === a.id); if (g) g.visto = this.adesso() - PRESENTE + 5000; }
+      if (a.id) { const g = this.s.giocatori.find((x) => x.id === a.id); if (g) g.visto = this.adesso() - PRESENTE; }
       this.presenze(); this.trasmetti();
     });
   }

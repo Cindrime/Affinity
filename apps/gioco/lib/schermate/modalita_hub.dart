@@ -21,7 +21,7 @@ import 'filo.dart';
 import 'mappa.dart';
 import 'minigiochi.dart';
 import 'infinito.dart';
-import 'modalita.dart' show SchermataContrario, giocaAllenamento, giocaLampo;
+import 'modalita.dart' show SchermataContrario, SchermataCreaEnigma, giocaAllenamento, giocaLampo;
 import 'raccolta.dart';
 import 'partita.dart';
 import '../servizi/disponibilita_aethra.dart';
@@ -102,7 +102,13 @@ class _SchermataModalitaState extends State<SchermataModalita> {
     }
     if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
     if (e == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Questa settimana non ci sono ancora enigmi dei giocatori.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        duration: const Duration(seconds: 8),
+        content: Text(tr('Questa settimana non ci sono ancora enigmi dei giocatori.')),
+        action: SnackBarAction(label: tr('Crea il tuo enigma'), onPressed: () {
+          if (mounted) Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataCreaEnigma(gioco: g)));
+        }),
+      ));
       return;
     }
     await _partita(e, titolo: tr('ENIGMA DELLA SETTIMANA · @{autore}', {'autore': e.autore == 'aehtra' ? 'Surrexi' : e.autore}));

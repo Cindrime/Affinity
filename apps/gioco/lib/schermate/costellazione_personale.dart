@@ -3,9 +3,18 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
+import '../servizi/ricordo_stella.dart';
 import '../tema.dart';
 import '../servizi/lingua.dart';
 import '../servizi/categorie_nomi.dart';
+
+class _Stella {
+  final Enigma? enigma;
+  final RicordoStella? ricordo;
+  const _Stella(this.enigma, this.ricordo);
+
+  String get parola => enigma?.parola ?? ricordo?.parola ?? tr('Scoperta archiviata');
+}
 
 /// Usa esclusivamente progressi reali già salvati. Non rivela enigmi non risolti,
 /// non crea premi economici e non modifica il catalogo o la mappa mondiale.
@@ -15,17 +24,18 @@ class CostellazionePersonale extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pr = gioco.progressi;
-    final gruppi = <String, List<Enigma?>>{};
+    final gruppi = <String, List<_Stella>>{};
     final visti = <String>{};
     for (final e in gioco.catalogo.tutti) {
       if (!pr.risolti.contains(e.id) || !visti.add(e.id)) continue;
-      (gruppi[gioco.temaDi(e) ?? gioco.temi[e.parolaItaliana] ?? tr('Altre scoperte')] ??= []).add(e);
+      (gruppi[gioco.temaDi(e) ?? gioco.temi[e.parolaItaliana] ?? tr('Altre scoperte')] ??= []).add(_Stella(e, pr.stelle[e.id]));
     }
     // ID storici non più in catalogo: si conserva il conteggio senza inventare parole.
-    final mancanti = pr.risolti.length - visti.length;
-    if (mancanti > 0) gruppi[tr('Archivio')] = List<Enigma?>.filled(mancanti, null);
+    for (final id in pr.risolti.difference(visti)) {
+      (gruppi[tr('Archivio')] ??= []).add(_Stella(null, pr.stelle[id]));
+    }
     final temi = gruppi.keys.toList()..sort();
-    for (final parole in gruppi.values) { parole.sort((a, b) => (a?.parola ?? '').compareTo(b?.parola ?? '')); }
+    for (final parole in gruppi.values) { parole.sort((a, b) => a.parola.compareTo(b.parola)); }
     return Scaffold(body: Cosmo(scena: 'osservatorio', intensitaNebulosa: .56, accento: kCiano, child: SafeArea(child: Column(children: [
       TestataScena(arte: 'osservatorio', child: Row(children: [IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOro)), Expanded(child: Text(tr('La mia costellazione'), style: serif(21)))])),
       Text('${trN(pr.risolti.length, '{n} stella', '{n} stelle')} · ${trN(temi.length, '{n} costellazione', '{n} costellazioni')}', style: const TextStyle(color: kSmorto)),
@@ -38,13 +48,13 @@ class CostellazionePersonale extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTapUp: (gesto) {
               var distanza = 22.0;
-              Enigma? scelto;
+              _Stella? scelto;
               for (var i = 0; i < temi.length; i++) {
                 final parole = gruppi[temi[i]]!;
                 final punti = _Universo.posizioni(size, i, temi.length, parole.length);
                 for (var j = 0; j < punti.length; j++) {
                   final d = (punti[j] - gesto.localPosition).distance;
-                  if (parole[j] != null && d <= distanza) { distanza = d; scelto = parole[j]; }
+                  if (d <= distanza) { distanza = d; scelto = parole[j]; }
                 }
               }
               if (scelto != null) _dettaglio(context, scelto);
@@ -73,13 +83,12 @@ class CostellazionePersonale extends StatelessWidget {
                     onPressed: () => Navigator.pop(context)),
               ]),
               Expanded(child: ListView.builder(itemCount: parole.length, itemBuilder: (context, j) {
-                final enigma = parole[j];
+                final stella = parole[j];
                 return ListTile(
-                  enabled: enigma != null,
                   leading: Icon(Icons.star, color: _colore(i)),
-                  title: Text(enigma?.parola ?? tr('Scoperta archiviata')),
-                  trailing: enigma == null ? null : const Icon(Icons.chevron_right),
-                  onTap: enigma == null ? null : () => _dettaglio(context, enigma),
+                  title: Text(stella.parola),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _dettaglio(context, stella),
                 );
               })),
             ])))));
@@ -87,42 +96,45 @@ class CostellazionePersonale extends StatelessWidget {
       )),
     ]))));
   }
-  void _dettaglio(BuildContext context, Enigma e) {
-    Map<String, dynamic>? storico;
-    for (final r in gioco.progressi.storico) {
-      if (r['r'] == true && (r['id'] == e.id || (r['id'] == null && r['p'] == e.parola))) {
-        storico = r;
-        break;
-      }
-    }
-    final partita = storico;
+  void _dettaglio(BuildContext context, _Stella stella) {
+    final definizione = stella.enigma?.definizione ?? '';
+    final r = stella.ricordo;
+    final lingua = Lingua.nomi[r?.lingua];
+    final data = DateTime.tryParse(r?.quando ?? '');
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(e.parola, style: serif(24)),
-        content: SingleChildScrollView(child: Column(
+        title: Text(stella.parola, style: serif(24)),
+        scrollable: true,
+        content: Column(
           mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (e.definizione.isNotEmpty) Text(e.definizione),
-          if (partita != null) ...[
-            const SizedBox(height: 10),
-            Text(tr('{t} tentativi · {i} indizi', {'t': partita['t'], 'i': partita['i']})),
-            if (partita['s'] is num) Text(tr('Durata: {s} s', {'s': partita['s']})),
-            if (partita['q'] is String)
-              Text(tr('Trovata il {first}', {'first': partita['q'].toString().split('T').first})),
+          if (definizione.isNotEmpty) ...[
+            Text(definizione),
+            const SizedBox(height: 12),
+          ],
+          if (r != null) ...[
+            Text(r.prima ? tr('Prima vittoria') : tr('Vittoria nello storico'),
+                style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+            if (r.parola != stella.parola || lingua != null)
+              Text([if (r.parola != stella.parola) Lingua.cita(r.parola), if (lingua != null) lingua].join(' · ')),
+            if (data != null)
+              Text(tr('Trovata il {first}', {'first': MaterialLocalizations.of(context).formatShortDate(data)})),
+            if (r.tentativi != null && r.indizi != null)
+              Text(tr('{t} tentativi · {i} indizi', {'t': r.tentativi, 'i': r.indizi})),
+            if (r.secondi != null) Text(tr('Durata: {s} s', {'s': r.secondi})),
           ] else
             Text(tr('La parola è nella tua costellazione. Il dettaglio della partita non è più nello storico.'),
-              style: TextStyle(color: kSmorto)),
-        ])),
+              style: const TextStyle(color: kSmorto)),
+        ]),
         actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Chiudi')))],
       ),
     );
   }
-
 }
 Color _colore(int i) => const [kCiano, kViola, kOro, Color(0xFFEB89D2), Color(0xFF76E8AA), Color(0xFFFF986B)][i % 6];
 class _Universo extends CustomPainter {
   final List<String> temi;
-  final Map<String, List<Enigma?>> gruppi;
+  final Map<String, List<_Stella>> gruppi;
   _Universo(this.temi, this.gruppi);
   static Offset _centro(Size size, int i, int temi) =>
       size.center(Offset.zero) + Offset.fromDirection(i * 2.399963, size.shortestSide * .37 * math.sqrt((i + .5) / temi));

@@ -1000,9 +1000,12 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
   }
 
   Widget _testata(Map t) {
+    final assegnate = (t['risultato'] as Map?)?['premiAccreditati'];
     final premio = t['mondiale'] == true ? tr('Eliminazione diretta')
         : t['finaleCircuito'] == true ? (Pubblicita.guadagniAccesi ? tr('Podio · Ticket mondiale e giorni senza video') : tr('Podio · Ticket mondiale'))
         : t['qualificazione'] == true ? tr('In palio · Ticket e prossimo ingresso gratuito')
+        : t['stato'] == 'concluso' && assegnate is num && (t['montepremi'] as num? ?? 0) > assegnate
+            ? tr('Premi accreditati · {assegnate}/{totale} monete', {'assegnate': assegnate, 'totale': t['montepremi']})
         : (t['visibilita'] != 'party' && t['stato'] != 'iscrizioni' && t['stato'] != 'annullato' && (t['montepremi'] as num? ?? 0) > 0)
             ? tr('Montepremi: {montepremi} monete', {'montepremi': t['montepremi']}) : null;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1131,9 +1134,14 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     final classifica = ((t['risultato'] as Map?)?['classifica'] as List? ?? const []).whereType<Map>().toList();
     final io = widget.gioco.account.nick;
     final mia = classifica.where((r) => r['nick'] == io).firstOrNull;
+    final accreditato = mia?['premio'] as num? ?? 0;
     return Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Semantics(header: true, child: Text(tr('Torneo concluso'), style: serif(22, color: kOroChiaro))),
       if (mia != null) Text(tr('La tua posizione: {posizione}°', {'posizione': mia['posizione']}), style: const TextStyle(color: kCiano, fontSize: 16)),
+      if (accreditato > 0)
+        Text(tr('Premio accreditato · {premio}', {
+          'premio': trN(accreditato, '{n} moneta', '{n} monete'),
+        }), style: const TextStyle(color: kOroChiaro)),
       const SizedBox(height: 10),
       for (final r in classifica.take(3))
         Container(

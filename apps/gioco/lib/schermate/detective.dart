@@ -1,7 +1,8 @@
 import '../widget/modalita/campo_parola.dart';
 import '../widget/stato_vuoto.dart';
-import '../widget/movimento.dart' show movimentoRidotto;
+import '../widget/movimento.dart' show movimentoRidotto, SuperficieTattile;
 import '../servizi/caso_settimana.dart';
+import '../servizi/aspetto_remoto.dart';
 import '../widget/frase_giorno.dart';
 import 'dart:typed_data';
 import '../servizi/segnalibro_storie.dart';
@@ -17,6 +18,9 @@ import '../widget/copertina_caso.dart';
 import '../widget/tastiera.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../servizi/lingua.dart';
+import 'verbali_testimone.dart';
+
+part 'testimone_bugiardo.dart';
 
 /// Detective, versione giallo (2/12/2026): Surrexi scrive un caso con sospettati e capitoli.
 /// In ogni capitolo si trova la parola nascosta, che sblocca gli indizi: per ognuno si decide
@@ -507,6 +511,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       for (final x in _vetrina ?? const <Map<String, dynamic>>[])
         if (x['id']?.toString() != idSospeso && (x['lingua'] ?? 'it').toString() == lingua) x
     ];
+    final speciali = AspettoRemoto.funzione('testimone_bugiardo');
     final soloItaliano = lingua != 'it' && (_vetrina ?? const []).isNotEmpty && elenco.isEmpty;
     final conclusi = CopertineCasi.conclusi(g);
     int? chiuso(Map<String, dynamic> x) => CopertineCasi.bloccatoDa(x, elenco, conclusi);
@@ -541,6 +546,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             }),
             onTap: _riprendi,
           )),
+        if (speciali)
+          Padding(padding: const EdgeInsets.only(bottom: 16),
+            child: _InvitoTestimone(gioco: g)),
         if (elenco.isNotEmpty || sospeso != null)
           ContenutoDelGiorno<CasoSettimana>(
             carica: (lingua, _) => casoSettimana((via) async {
@@ -571,10 +579,10 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             Text(tr('Caricamento…'), style: const TextStyle(color: kSmorto)),
           ]))
         else if (_erroreVetrina && libri.isEmpty && sospeso == null)
-          ErroreCaricamento(tr('Errore del server.'), riprova: () => _cercaProssimo(forza: true))
+          ErroreCaricamento(speciali && lingua == 'it' ? 'Gli altri casi non sono disponibili.' : tr('Errore del server.'), riprova: () => _cercaProssimo(forza: true))
         else if (libri.isEmpty && sospeso == null)
           StatoVuoto(arte: 'carta_detective',
-            frase: soloItaliano ? tr('I casi della vetrina sono per ora disponibili solo in italiano.') : tr('Nessun caso disponibile.'),
+            frase: speciali && lingua == 'it' ? 'Nessun altro caso disponibile.' : soloItaliano ? tr('I casi della vetrina sono per ora disponibili solo in italiano.') : tr('Nessun caso disponibile.'),
             azione: tr('Riprova'), onTap: () => _cercaProssimo(forza: true))
         else
           Wrap(spacing: spazio, runSpacing: 24, children: [for (final l in libri) SizedBox(width: larghezza, child: l)]),

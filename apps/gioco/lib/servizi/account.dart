@@ -115,6 +115,10 @@ class Account {
     progressi.salva();
   }
 
+  /// Il saldo della ricevuta è valido anche durante il ripristino iniziale
+  /// del profilo. La Ruota lo salva insieme al premio, mai separatamente.
+  void applicaSaldoRuota(Map saldo) => _economia(saldo);
+
   static String nuovaChiave() {
     final r = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
     return '$r-${(r.hashCode ^ identityHashCode(Object())).toUnsigned(32).toRadixString(36)}';
@@ -326,8 +330,24 @@ class Account {
   /// Una rotta del server fuori da /api/acc/ (con la sessione dell'account), per esempio la chat con Surrexi.
   Future<(Map<String, dynamic>?, String?)> richiestaLibera(String percorso, Map<String, dynamic>? dati) => _richiesta(percorso, dati);
 
+  /// Soltanto i rifiuti espliciti chiudono un tentativo. Per un errore
+  /// temporaneo o una risposta illeggibile occorre verificare la ricevuta.
+  Future<({Map<String, dynamic>? risposta, String? errore, bool rifiutato, Map? saldoRifiuto})>
+      richiestaRuota(Map<String, dynamic> dati) async {
+    var rifiutato = false;
+    Map? saldoRifiuto;
+    final (j, e) = await _richiesta('/api/acc/ruota-gira',
+        {'lingua': Lingua.codice.value, ...dati},
+        erroreHttp: (stato, corpo) {
+          rifiutato = const {400, 402, 409, 429}.contains(stato);
+          if (stato == 402 && corpo['saldo'] is Map) saldoRifiuto = corpo['saldo'] as Map;
+        });
+    return (risposta: j, errore: e, rifiutato: rifiutato, saldoRifiuto: saldoRifiuto);
+  }
+
   Future<(Map<String, dynamic>?, String?)> _richiesta(String percorso, Map<String, dynamic>? dati,
-      {Map<String, String> extra = const {}, Duration attesa = const Duration(seconds: 20)}) async {
+      {Map<String, String> extra = const {}, Duration attesa = const Duration(seconds: 20),
+      void Function(int, Map<String, dynamic>)? erroreHttp}) async {
     int? stato;
     try {
       final h = {...auth, ...extra};
@@ -343,6 +363,7 @@ class Account {
         return (null, tr('Sessione scaduta: accedi di nuovo.'));
       }
       if (j['serveAccount'] == true || j['spento'] == true) ospitiSpenti = true;
+      if (r.statusCode >= 400 && j['errore'] is String) erroreHttp?.call(r.statusCode, j);
       if (r.statusCode >= 400 || j['errore'] != null) return (null, messaggioServizio(j['errore']));
       return (j, null);
     } catch (e) {
@@ -501,10 +522,8 @@ class Account {
     if (suoi != null) {
       // i progressi lasciati qui all'uscita (anche senza rete): valgono se sono più avanti di quelli sul telefono
       final piuAvanti = ((suoi['aggiornato'] ?? 0) as num) > progressi.aggiornato || ((suoi['punti'] ?? 0) as num) > progressi.punti;
-      if (piuAvanti) {
-        progressi.applica(suoi);
-        progressi.nome = nick;
-      }
+      progressi.ripristinaProfilo(suoi, usaCopia: piuAvanti);
+      if (piuAvanti) progressi.nome = nick;
     }
   }
 
@@ -528,7 +547,7 @@ class Account {
       if (piuRecente || _p.getBool('allusive-web-ripristino') == true) {
         final mio = nick;
         final accesso = progressi.accessoUltimo, serie = progressi.accessoSerie, daily = progressi.ultimaDaily;
-        progressi.applica(n);
+        progressi.ripristinaProfilo(n, usaCopia: true);
         progressi.nome = mio;
         // i giorni già ritirati/giocati non si perdono mai
         if (accesso != null && (progressi.accessoUltimo == null || accesso.compareTo(progressi.accessoUltimo!) > 0)) {
@@ -536,6 +555,8 @@ class Account {
           progressi.accessoSerie = serie;
         }
         if (daily != null && (progressi.ultimaDaily == null || daily.compareTo(progressi.ultimaDaily!) > 0)) progressi.ultimaDaily = daily;
+      } else {
+        progressi.ripristinaProfilo(n, usaCopia: false);
       }
     }
     ultimoSalvataggio = salvataggio['quando']?.toString();

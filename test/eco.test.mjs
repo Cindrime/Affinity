@@ -1304,18 +1304,23 @@ test("Atlante condiviso: una stella al giorno, autori unici e archivio dopo cinq
 test("Enigma giornaliero del club: una soluzione verificata accende il cielo comune",async()=>{
   const a=crea(),x=await a.giocatore("altair"),y=await a.giocatore("vega");
   const api=(u,rotta,corpo)=>a.chiama("/api/acc/"+rotta,{token:u.token,corpo});
-  const risposte=(await import("../eco/risposte.js")).default, id=Object.keys(risposte)[0];
+  const risposte=(await import("../eco/risposte.js")).default;
   assert.equal((await api(x,"club-crea",{nome:"Astrolabio"})).status,200);
   assert.equal((await api(y,"club-entra",{nome:"Astrolabio"})).status,200);
-  await api(x,"club-enigma",{enigma:id});
+  // La vecchia app propone un ID, ma gioca sempre quello restituito dal server.
+  const apertura=await api(x,"club-enigma",{enigma:Object.keys(risposte)[0]});
+  assert.equal(apertura.status,200);
+  const id=apertura.j.club.enigma.id;
+  const corretta=catalogoPercorsi.get(id)?.parola;
+  assert.ok(corretta);
   assert.equal((await api(x,"club-enigma",{id,risolta:true,parola:"errata"})).status,409);
-  const r=await api(x,"club-enigma",{id,risolta:true,parola:risposte[id][0]});
+  const r=await api(x,"club-enigma",{id,risolta:true,parola:corretta});
   assert.equal(r.status,200,JSON.stringify(r.j));
   const club=(await api(y,"club",{})).j.club;
   assert.deepEqual(club.enigma.autori,["altair"]);
   assert.equal(club.enigma.chiusaDaMe,false);
   assert.equal(r.j.club.enigma.chiusaDaMe,true);
-  const doppi = await Promise.all([y,y].map(u=>api(u,"club-enigma",{id,risolta:true,parola:risposte[id][0]})));
+  const doppi = await Promise.all([y,y].map(u=>api(u,"club-enigma",{id,risolta:true,parola:corretta})));
   assert.ok(doppi.every(r=>r.status===200));
   const dopo=(await api(x,"club",{})).j.club;
   assert.deepEqual(dopo.enigma.autori,["altair","vega"]);

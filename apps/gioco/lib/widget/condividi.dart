@@ -40,10 +40,16 @@ String? linkSchedaDaily({
   required String id,
   required bool risolta,
   required int indizi,
+  String? giorno,
 }) {
   final l = lingua == 'pt' ? 'pt-BR' : lingua;
   if (!attiva || !const {'it', 'en', 'es', 'fr', 'de', 'pt-BR'}.contains(l) ||
       !RegExp(r'^[\w-][\w.-]{0,79}$').hasMatch(id) ||
       indizi < 1 || indizi > 5) return null;
-  return 'https://cindrime.eu/daily/scheda/$l/$id/${risolta ? 1 : 0}/$indizi';
+  if (giorno != null) {
+    final d = DateTime.tryParse('${giorno}T00:00:00Z');
+    if (d == null || d.toIso8601String().split('T').first != giorno) return null;
+  }
+  final url = 'https://cindrime.eu/daily/scheda/$l/$id/${risolta ? 1 : 0}/$indizi';
+  return giorno == null ? url : '$url?giorno=$giorno';
 }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import 'dart:async' show unawaited;
 import '../servizi/dati.dart';
+import '../servizi/aspetto_remoto.dart';
+import '../widget/daily_ieri.dart';
 import '../servizi/serie.dart';
 import '../tema.dart';
 import 'partita.dart';
@@ -42,42 +44,15 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
     }
   }
 
-  String _data(BuildContext context, String giorno, {bool lunga = false}) {
-    final d = DateTime.parse(giorno);
-    final formato = MaterialLocalizations.of(context);
-    return lunga ? formato.formatMediumDate(d) : formato.formatShortMonthDay(d);
-  }
-
   Future<void> _gioca(String giorno, Enigma e) async {
     if (_inCorso) return;
     _inCorso = true;
-    Partita? finita;
-    await Navigator.of(context).push(MaterialPageRoute(
-      builder: (context) => SchermataPartita(unoSolo: true, 
-        gioco: g, enigma: e, modo: Modo.classic,
-        etichettaUscita: tr('Archivio Daily'),
-        titolo: 'DAILY · ${_data(context, giorno).toUpperCase()}',
-        onFine: (p) => finita = p,
-      ),
-    ));
-    _inCorso = false;
-    if (finita == null) {
+    try {
+      await giocaDailyArchivio(context, g, giorno, e, tr('Archivio Daily'));
+    } finally {
+      _inCorso = false;
       if (mounted) setState(() {});
-      return;
     }
-    final prima = g.progressi.statoSerie(Progressi.giorno(g.oggiDaily)), vecchia = g.progressi.serieDaily;
-    final serie = await g.progressi.recuperaDaily(giorno, g.oggiDaily);
-    // salvaserie: se il recupero ha ricucito una serie interrotta lo si conta (anonimo) e il promemoria si aggiorna
-    final dopo = g.progressi.statoSerie(Progressi.giorno(g.oggiDaily));
-    if ((prima.tipo == TipoSerie.interrotta && dopo.tipo != TipoSerie.interrotta) || g.progressi.serieDaily > vecchia + 1) {
-      unawaited(g.segnaSerie('ricucita', serie));
-    }
-    g.aggiornaWidget();
-    if (!mounted) return;
-    setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(serie > 0
-        ? tr('Daily del {giorno} recuperato. Serie: {serie} {testo}.', {'giorno': _data(context, giorno), 'serie': serie, 'testo': trN(serie, 'giorno', 'giorni')})
-        : tr('Daily del {giorno} giocato.', {'giorno': _data(context, giorno)}))));
   }
 
   @override
@@ -136,6 +111,9 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
             ),
           ])),
         )),
+        if (giorni != null && giorni.isNotEmpty && pr.dailyGiocato(giorni.first.$1) &&
+            AspettoRemoto.funzione('daily_ieri'))
+          SliverToBoxAdapter(child: DailyIeri(gioco: g, giorno: giorni.first.$1, enigma: giorni.first.$2)),
         if (giorni == null)
           const SliverToBoxAdapter(child: Center(child: AttesaCeleste(lato: 36, colore: kOroChiaro)))
         else if (giorni.isEmpty)
@@ -189,4 +167,42 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
       ]))),
     );
   }
+}
+
+String _data(BuildContext context, String giorno, {bool lunga = false}) {
+  final d = DateTime.parse(giorno);
+  final formato = MaterialLocalizations.of(context);
+  return lunga ? formato.formatMediumDate(d) : formato.formatShortMonthDay(d);
+}
+
+/// Lo stesso recupero da archivio e da invito scaduto dopo mezzanotte.
+/// Niente premio o classifica del Daily di oggi.
+Future<void> giocaDailyArchivio(BuildContext context, Gioco g, String giorno, Enigma e, String uscita) async {
+  if (g.progressi.dailyGiocato(giorno)) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
+        tr('Daily del {giorno} giocato.', {'giorno': _data(context, giorno)}))));
+    return;
+  }
+  Partita? finita;
+  await Navigator.of(context).push(MaterialPageRoute(
+    builder: (context) => SchermataPartita(unoSolo: true,
+      gioco: g, enigma: e, modo: Modo.classic,
+      etichettaUscita: uscita,
+      titolo: 'DAILY · ${_data(context, giorno).toUpperCase()}',
+      onFine: (p) => finita = p,
+    ),
+  ));
+  if (finita == null) return;
+  final prima = g.progressi.statoSerie(Progressi.giorno(g.oggiDaily)), vecchia = g.progressi.serieDaily;
+  final serie = await g.progressi.recuperaDaily(giorno, g.oggiDaily);
+  // salvaserie: se il recupero ha ricucito una serie interrotta lo si conta (anonimo) e il promemoria si aggiorna
+  final dopo = g.progressi.statoSerie(Progressi.giorno(g.oggiDaily));
+  if ((prima.tipo == TipoSerie.interrotta && dopo.tipo != TipoSerie.interrotta) || g.progressi.serieDaily > vecchia + 1) {
+    unawaited(g.segnaSerie('ricucita', serie));
+  }
+  g.aggiornaWidget();
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(serie > 0
+      ? tr('Daily del {giorno} recuperato. Serie: {serie} {testo}.', {'giorno': _data(context, giorno), 'serie': serie, 'testo': trN(serie, 'giorno', 'giorni')})
+      : tr('Daily del {giorno} giocato.', {'giorno': _data(context, giorno)}))));
 }

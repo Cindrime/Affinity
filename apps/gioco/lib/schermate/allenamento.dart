@@ -235,9 +235,28 @@ class _AllenamentoState extends State<Allenamento> {
     final basso = MediaQuery.sizeOf(context).height < 760 || MediaQuery.textScalerOf(context).scale(16) > 20;
     final vittoria = partita.risolta && widget.celebrazione != null;
     // Lascia spazio alle parole sui due lati dell'orbe anche a partita finita.
-    final massimo = vittoria ? (basso ? 130.0 : 174.0) : (basso ? 84.0 : 126.0);
+    final compatto = !fine && MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).vertical < 650;
+    // Prima del primo tentativo i lati dell'orbe sono ancora liberi.
+    // Sui telefoni bassi ospitano titolo e uscita, lasciando leggibile la guida.
+    final aperturaBreve = compatto && t == null;
+    final massimo = vittoria ? (basso ? 130.0 : 174.0) : (compatto ? 72.0 : basso ? 84.0 : 126.0);
     final diametro = ((MediaQuery.sizeOf(context).width - 32 - 2 * 72) / 1.5)
         .clamp(72.0, massimo).toDouble();
+    final salta = Tooltip(
+      message: "${tr('Salta')} · ${widget.titolo}",
+      child: TextButton(onPressed: widget.esci, child: Text(tr('Salta'))),
+    );
+    final quadro = RiquadroAffinita(
+        diametro: diametro,
+        tentativi: partita.tentativi,
+        risolta: partita.risolta,
+        impulso: t?.ordine,
+        orbe: OrbAffinita(
+          percentuale: t?.percentuale ?? 0,
+          parola: t?.parola,
+          dimensione: diametro,
+        ),
+      );
     return Scaffold(
         body: Cosmo(
             scena: 'atlante',
@@ -263,30 +282,22 @@ class _AllenamentoState extends State<Allenamento> {
                           style: serif(24, color: kOroChiaro),
                         )),
                       )
+                    else if (aperturaBreve)
+                      Row(children: [
+                        Expanded(child: Semantics(header: true, child: Text(widget.titolo, style: serif(18)))),
+                        SizedBox(width: diametro * 1.5, child: quadro),
+                        Expanded(child: Align(alignment: Alignment.centerRight, child: salta)),
+                      ])
                     else
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(widget.titolo, style: serif(21)),
-                        // a parola trovata (o svelata) «Salta» non ha più senso: resta solo «Continua» in basso
-                        trailing: fine ? null : Tooltip(
-                            message: "${tr('Salta')} · ${widget.titolo}",
-                            child: TextButton(
-                            onPressed: widget.esci, child: Text(tr('Salta'))))),
-                    RiquadroAffinita(
-                      diametro: diametro,
-                      tentativi: partita.tentativi,
-                      risolta: partita.risolta,
-                      impulso: t?.ordine,
-                      orbe: OrbAffinita(
-                        percentuale: t?.percentuale ?? 0,
-                        parola: t?.parola,
-                        dimensione: diametro,
-                      ),
-                    ),
+                        trailing: fine ? null : salta),
+                    if (!aperturaBreve) quadro,
                     if (vittoria) widget.celebrazione!,
                     Pannello(
-                        padding: EdgeInsets.fromLTRB(16, 13, 16, fine ? 16 : 4),
-                        margin: const EdgeInsets.only(top: 8),
+                        padding: compatto ? const EdgeInsets.fromLTRB(12, 8, 12, 0) : EdgeInsets.fromLTRB(16, 13, 16, fine ? 16 : 4),
+                        margin: EdgeInsets.only(top: compatto ? 4 : 8),
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -326,8 +337,8 @@ class _AllenamentoState extends State<Allenamento> {
                                             : tr('Svela la risposta'))),
                         ])),
                     Container(
-                      margin: const EdgeInsets.only(top: 10, bottom: 6),
-                      padding: const EdgeInsets.fromLTRB(6, 8, 12, 8),
+                      margin: EdgeInsets.only(top: compatto ? 6 : 10, bottom: 6),
+                      padding: compatto ? const EdgeInsets.all(6) : const EdgeInsets.fromLTRB(6, 8, 12, 8),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(colors: [
                           incoraggia ? const Color(0xFF382A35) : const Color(0xFF162944),
