@@ -2,7 +2,7 @@
 
 Questo registro distingue i lavori conclusi, le scelte già discusse e le proposte ancora da valutare. Prima di pianificare interventi controlla anche le modifiche successive alla revisione indicata, inclusi eventuali lavori di altri collaboratori.
 
-**Ultima revisione del gioco verificata** · [c3a93d3f](https://github.com/Cindrime/Affinity/commit/c3a93d3f8b30572109dff5c92f7ca506c561d149) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
+**Ultima revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 ## Conclusi sul ramo di consolidamento
 
@@ -14,7 +14,23 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 | `dd4a5b2b` | I due inviti del Daily aprono la partita corretta, anche dall’archivio entro 30 giorni. Gli extra valgono nello spareggio. Corretti gli accrediti mostrati nei tornei e i requisiti della Classificata. | Inviti datati e precedenti, annullamento degli aiuti, pari merito e limite di saldo. I vecchi client non comunicano gli extra, conteggiati come zero. |
 | `c3a93d3f` | Primo enigma compatto con guida di Surrexi interamente leggibile sopra la tastiera. | Controllo della posizione del testo a 320 × 568 e 430 × 932. Confronto visivo web prima e dopo a 320 × 568. |
 
-**Verifiche complessive del ciclo** · 328 test server superati. Nella suite Flutter estesa 857 test superati alla prima esecuzione e quattro superati alla ripetizione mirata. Verifiche aggiuntive sulla guida e sugli aiuti. Il confronto di `foto_test.dart` resta escluso perché mancano le immagini di riferimento. Prove web locali con dati di test. Nessuna prova termica su telefono fisico, nessuna build iOS.
+**Verifiche fino a c3a93d3f** · 328 test server superati. Nella suite Flutter estesa 857 test superati alla prima esecuzione e quattro superati alla ripetizione mirata. Verifiche aggiuntive sulla guida e sugli aiuti. Il confronto di `foto_test.dart` resta escluso perché mancano le immagini di riferimento. Prove web locali con dati di test. Nessuna prova termica su telefono fisico, nessuna build iOS.
+
+## Sei interventi sull’esistente completati dopo il primo registro
+
+| Revisione | Lavoro concluso | Verifiche e limiti |
+| --- | --- | --- |
+| [f7bcb627](https://github.com/Cindrime/Affinity/commit/f7bcb627ca0a84e073b06b45c307a4581e464a9f) | **Bomba su un solo telefono**. Il passaggio nasconde l’ultima risposta. Una parola già premiata, anche corretta automaticamente, non rende altri punti. La soluzione cambia l’enigma a miccia accesa. | Tre giocatori, risposte in ritardo, catalogo esaurito e soluzione svelata allo scoppio. [Prove Bomba](../apps/gioco/test/bomba_passaggi_test.dart). |
+| [f7bcb627](https://github.com/Cindrime/Affinity/commit/f7bcb627ca0a84e073b06b45c307a4581e464a9f) | **Impostore in TV**. La soluzione e le sue varianti restano fuori dalle associazioni pubbliche. L’impostore può correggere il testo senza ricevere conferme sulla parola segreta. | «La luna piena!» viene nascosta e «lunatico» rimane visibile. Verificati voto, ultima possibilità, rientro e rivelazione. [Prove Impostore](../test/party_impostore.test.mjs). |
+| [76f749bd](https://github.com/Cindrime/Affinity/commit/76f749bdae71e3cded2b2f704a4ce6c6f784de9c) | **Club multilingue**. Il server assegna l’enigma comune e le tre tappe della Guerra. Il telefono può ricevere la scheda nella lingua scelta anche se manca in locale. | Sei lingue, ordini di ingresso invertiti, esiti contemporanei e duplicati. Gli ID già assegnati conservano i contributi. Per un vecchio ID senza traduzione né copia locale compare un avviso. [Prove Club](../test/club_lingue.test.mjs). |
+| [76f749bd](https://github.com/Cindrime/Affinity/commit/76f749bdae71e3cded2b2f704a4ce6c6f784de9c) | **Catena del giorno**. Data di Roma e partenza restano fissate all’inizio della partita. La classifica confronta gli amici solo sulla stessa sfida. | Provate 68 partenze in sei dizionari con almeno tre continuazioni ciascuna, cambio di fuso e mezzanotte. Se manca la partenza si gioca liberamente fuori classifica. I risultati precedenti restano separati. [Prove Catena](../apps/gioco/test/catena_giorno_test.dart). |
+| [aae35cf9](https://github.com/Cindrime/Affinity/commit/aae35cf9446fc586f4ae826fd0111a68e06fb49a) | **Ruota interrotta**. Premio e ricevuta vengono salvati prima dell’animazione. Dopo una risposta persa il telefono verifica lo stesso giro e lo stesso profilo. | Interruzione, saldo insufficiente, richiesta tardiva, cambio di profilo e recuperi ripetuti. Il recupero richiede che il dispositivo conservi la chiave. [Prove app](../apps/gioco/test/ruota_recupero_test.dart) e [server](../test/ruota_recupero.test.mjs). |
+| [aae35cf9](https://github.com/Cindrime/Affinity/commit/aae35cf9446fc586f4ae826fd0111a68e06fb49a) | **Stelle personali**. Conservati parola, lingua, data, tentativi e indizi della prima vittoria per enigma. | Rivincita, altre 151 partite, enigma ritirato e unione di salvataggi del profilo. Per le vecchie partite si indica la vittoria documentabile senza attribuirle un primato incerto. [Prove Stelle](../apps/gioco/test/stelle_personali_test.dart). |
+| [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) | **Testi**. Aggiunti otto messaggi in inglese, francese, spagnolo, portoghese e tedesco. | Controllate le 23 chiavi di traduzione interessate e i segnaposti in tutti e cinque i file. |
+
+**Verifiche del ciclo** · Superati 278 test Node e 184 test Flutter selezionati. Analisi Dart senza errori, con otto avvisi preesistenti nella Home e segnalazioni informative. Compilazione web locale e controllo in Chromium a 320 × 568 e 430 × 932. Verificato Impostore con dieci partecipanti simulati, tabellone a 1280 × 720 e telefono a 320 × 568. Nessuna prova fisica, build iOS o pubblicazione.
+
+**Ordine di rilascio** · Aggiornare prima il Worker e poi l’app. Il client usa la nuova richiesta per le tappe della Guerra. Se il vecchio server non riconosce la verifica della Ruota, il telefono tiene in sospeso la ricevuta e blocca altri giri. I client precedenti continuano a comunicare gli esiti di Guerra senza inviare la parola.
 
 ## Interventi precedenti da tenere presenti
 
@@ -36,16 +52,3 @@ I riferimenti storici sono [anteprima app](https://github.com/Cindrime/Affinity/
 - Rispettare la gestione manuale degli interruttori commerciali. Il comportamento dei rivali è stato discusso separatamente.
 - Sono già stati discussi il parlato preregistrato di Surrexi, la musica da servizi esterni, i modelli locali e una campagna più ampia. Tenerli distinti dagli interventi richiesti sull’esistente.
 - Lavorare su un ramo separato, senza modificare `main`, avviare build iOS o effettuare rilasci in assenza di una nuova richiesta.
-
-## Proposte già presentate, da valutare
-
-Esame di `c3a93d3f`. Nessuna delle proposte seguenti è stata implementata in questo aggiornamento. Quando una voce viene completata, spostarla nella sezione dei lavori conclusi con riferimento alla modifica e alle prove.
-
-| Caso | Riscontro | Risultato da verificare |
-| --- | --- | --- |
-| Ruota interrotta | [Il client](../apps/gioco/lib/schermate/ruota.dart) genera una chiave per giro e applica i premi locali dopo l’animazione. [Il server](../eco/utenti.js) riconosce le ripetizioni della stessa chiave. | Interrompere il gioco dopo l’addebito o perdere la risposta di rete. Alla riapertura completare lo stesso giro con un solo costo e un solo premio. |
-| Bomba con telefono condiviso | [Il passaggio](../apps/gioco/lib/schermate/party.dart) mostra la risposta valida precedente. Anche la risposta esatta lascia attivo lo stesso enigma. | Tre giocatori ripetono la stessa parola. Una risposta già premiata non dà altri punti. Alla soluzione cambia l’enigma e la miccia continua. |
-| Impostore in TV | [Il controllo](../eco/party_motore.js) confronta tutta la frase. Con soluzione «luna», la prova locale ha accettato «luna!» e «la luna piena». | Impedire che la soluzione compaia sul tabellone dentro una frase, accettare «lunatico» e impedire che il messaggio di errore suggerisca la risposta all’impostore. |
-| Club multilingue | [Il telefono](../apps/gioco/lib/schermate/club.dart) propone gli enigmi dal proprio catalogo. [Il server](../worker.js) conserva gli identificativi ricevuti. | Due membri con cataloghi diversi devono poter completare l’enigma del Club e le tre tappe della Guerra nelle rispettive lingue, in qualunque ordine entrino. |
-| Stelle personali | [La costellazione](../apps/gioco/lib/schermate/costellazione_personale.dart) cerca nel [registro delle ultime 150 partite](../apps/gioco/lib/servizi/dati.dart). Le scoperte ritirate dal catalogo diventano anonime. | Conservare per ogni futura prima vittoria parola, lingua, data, tentativi e indizi anche dopo rivincite, altre 151 partite e ritiro dell’enigma. Per il passato usare solo dati documentabili. |
-| Catena del giorno tra amici | [La parola iniziale](../apps/gioco/lib/schermate/minigiochi.dart) dipende da data e catalogo locali. [Il salvataggio](../apps/gioco/lib/servizi/modi.dart) ricalcola il giorno a fine partita. La classifica usa il giorno di Roma. | Confrontare solo partenze equivalenti e mantenere il giorno di inizio anche se la partita supera mezzanotte. Provare due telefoni in fusi diversi e cataloghi diversi. |
