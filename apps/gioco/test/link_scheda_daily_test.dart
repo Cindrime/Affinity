@@ -1,3 +1,4 @@
+import 'package:affinity/servizi/sfida_diretta.dart';
 import 'package:affinity/widget/condividi.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,6 +34,37 @@ void main() {
     }
     for (final n in [0, 6]) {
       expect(link(indizi: n), isNull);
+    }
+  });
+  test('Scheda pubblica e apertura web indicano lo stesso Daily', () {
+    final link = linkSchedaDaily(
+        attiva: true,
+        lingua: 'pt',
+        id: 'aehtra-2',
+        risolta: true,
+        indizi: 2,
+        giorno: '2028-02-29');
+    expect(link,
+        'https://cindrime.eu/daily/scheda/pt-BR/aehtra-2/1/2?giorno=2028-02-29');
+    final invito = invitoDaily(Uri.parse(link!));
+    expect(invito, (id: 'aehtra-2', lingua: 'pt', giorno: '2028-02-29'));
+    expect(
+        invitoDaily(Uri.parse(
+            'https://cindrime.eu/gioco/?daily=aehtra-2&l=pt&giorno=2028-02-29')),
+        invito);
+  });
+  test('Date impossibili, duplicati e inviti ambigui non aprono una partita',
+      () {
+    for (final url in [
+      'https://cindrime.eu/daily/scheda/it/id/1/2?giorno=2027-02-29',
+      'https://cindrime.eu/gioco/?daily=id&l=it&giorno=2026-03-32',
+      'https://cindrime.eu/gioco/?daily=id&l=it&daily=id',
+      'https://cindrime.eu/gioco/?daily=id&l=it&e=id',
+      'https://altro.test/gioco/?daily=id&l=it',
+      'https://cindrime.eu/gioco/?daily=id&l=xx',
+    ]) {
+      expect(invitoDaily(Uri.parse(url)), isNull);
+      expect(richiestaSfida(Uri.parse(url)), isNull);
     }
   });
 }

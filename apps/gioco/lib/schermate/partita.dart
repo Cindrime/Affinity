@@ -853,6 +853,11 @@ class _SchermataPartitaState extends State<SchermataPartita> {
             Text(tr('Hai già tutti e 5 gli indizi. Sblocca un aiuto in più ({extraSvelati} di {indiziExtra}).', {'extraSvelati': _p.extraSvelati + 1, 'indiziExtra': _p.indiziExtra.length}),
                 style: const TextStyle(color: kSmorto)),
             const SizedBox(height: 8),
+            if (daily) ...[
+              Text(tr('A parità di indizi, vince chi usa meno extra. Poi contano i tentativi.'),
+                  style: const TextStyle(color: kTesto)),
+              const SizedBox(height: 8),
+            ],
             Text(_effettoPremio(extra: true), style: const TextStyle(color: kTesto)),
             const SizedBox(height: 14),
             if (!daily && widget.gioco.pubblicita.regole.value.premioIndizio && widget.gioco.videoDisponibile) ...[
@@ -868,11 +873,6 @@ class _SchermataPartitaState extends State<SchermataPartita> {
               testo: tr('Usa {prezzoExtra} monete (ne hai {monete})', {'prezzoExtra': prezzoExtra, 'monete': pr.monete}),
               onTap: pr.monete >= prezzoExtra ? () => Navigator.pop(c, 'monete') : null,
             ),
-            if (daily && widget.gioco.pubblicita.regole.value.videoAttivi)
-              Padding(
-                padding: EdgeInsets.only(top: 10),
-                child: Text(tr('Nel Daily niente video: è uguale per tutti.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
-              ),
           ]),
         ),
       ),

@@ -233,6 +233,15 @@ function condizioniIscrizione(t) {
     costoCreazione: t.costo, montepremiMassimo: t.montepremiMassimo, premi: t.premiPrevisti,
   };
 }
+// I tornei già conclusi possono avere importi di sola presentazione sulle righe
+// dei rivali. Correggiamo la vista senza riaprire il torneo né muovere il saldo.
+function risultatoPubblico(t) {
+  const r = t.risultato;
+  if (!r?.montepremi || r.premiAccreditati != null || !t.profiliRivali) return r;
+  const esclusi = new Set(t.iscritti.filter(g => t.profiliRivali[g.id]).map(g => g.nick));
+  const classifica = r.classifica.map(g => esclusi.has(g.nick) ? {...g, premio: 0} : g);
+  return {...r, classifica, premiAccreditati: classifica.reduce((n, g) => n + (g.premio || 0), 0)};
+}
 function vistaTorneo(t, uid, ora) {
   const io = t.iscritti.find((x) => x.id === uid);
   const base = { id: t.id, ...(t.mondiale ? {mondiale:true} : {}), ...(t.qualificazione ? {qualificazione:true, fascia:t.fascia} : {}), ...(t.finaleCircuito ? {finaleCircuito: true} : {}), formato: t.formato, visibilita: t.visibilita, capienza: t.capienza, posti: t.iscritti.length, stato: t.stato,
@@ -250,7 +259,7 @@ function vistaTorneo(t, uid, ora) {
     base.enigmiTotali = t.enigmi.length; base.fine = t.fine;
     if (io) base.mio = vistaGiocatorePunteggio(t, uid, ora);
   } else if (t.tabellone) base.tabellone = vistaTabellone(t, uid, ora);
-  if (t.risultato) base.risultato = t.risultato;
+  if (t.risultato) base.risultato = risultatoPubblico(t);
   return base;
 }
 
@@ -330,7 +339,7 @@ export async function collezioneMondiale(cx) {
   const biglietti = [];
   for (const id of p.mondiali || []) {
     const t = await cx.st.get(TK(id));
-    const podio = t?.risultato?.classifica?.slice(0,3) || [];
+    const podio = t ? risultatoPubblico(t)?.classifica?.slice(0,3) || [] : [];
     biglietti.push({id, nome:podio[0]?.nick || cx.nick, data:t?.risultato?.quando || null, podio,
       usatoPer:p.utilizzati?.[id] || null});
   }
@@ -820,9 +829,12 @@ async function premia(txn, t, ora) {
   // veri, in ordine tra loro: chi segue un rivale prende il premio del posto che il rivale occupa.
   const veri = classificaSenzaRivali(t, classifica);
   for (const g of veri) await conta(txn,g.id,"gara:"+t.id,{tornei:1,...piazzamento(g.posizione)},ora);
-  const quote = C.distribuisciPremi(veri, premi), mostrate = {...C.distribuisciPremi(classifica, premi), ...quote};
-  for (const [id, m] of Object.entries(quote)) if (m > 0)
-    await L.muoviTxn(txn, id, { chiave: "tp:" + id + ":" + t.id, tipo: "torneo-premio", monete: m, rif: t.id, nota: "piazzamento nel torneo" }, ora);
+  // La classifica espone l’incremento registrato, anche a ridosso del tetto del saldo.
+  const accrediti = new Map();
+  for (const [id, m] of Object.entries(C.distribuisciPremi(veri, premi))) if (m > 0) {
+    const movimento = await L.muoviTxn(txn, id, { chiave: "tp:" + id + ":" + t.id, tipo: "torneo-premio", monete: m, rif: t.id, nota: "piazzamento nel torneo" }, ora);
+    accrediti.set(id, movimento.voce?.monete ?? 0);
+  }
   if (t.qualificazione) await premiaQualificazione(txn,t,classifica,veri);
   if (t.finaleCircuito) {
     // Pari punti, soluzioni e tempo: vale l'ordine di iscrizione già usato dalla classifica.
@@ -843,7 +855,8 @@ async function premia(txn, t, ora) {
       await txn.put(k, p);
     }
   }
-  t.risultato = { classifica: classifica.map((g) => ({ nick: g.nick, posizione: g.posizione, ...(g.punti != null ? { punti: g.punti, risolti: g.risolti, tempo: g.tempo } : {}), ...(g.premioCircuito ? {premioCircuito:g.premioCircuito} : {}), premio: mostrate[g.id] || 0 })),
+  t.risultato = { classifica: classifica.map((g) => ({ nick: g.nick, posizione: g.posizione, ...(g.punti != null ? { punti: g.punti, risolti: g.risolti, tempo: g.tempo } : {}), ...(g.premioCircuito ? {premioCircuito:g.premioCircuito} : {}), premio: accrediti.get(g.id) ?? 0 })),
+    ...(montepremi ? { premiAccreditati: [...accrediti.values()].reduce((n, m) => n + m, 0) } : {}),
     montepremi, trattenuta: pubblico ? t.escrow - montepremi : 0, quando: iso(ora) };
   t.stato = "concluso"; t.escrow = 0;
 }
@@ -1236,7 +1249,8 @@ export async function torneoRisultato(cx, b) {
   if (!t) return no("Torneo non trovato.", 404);
   if (t.visibilita === "party" && t.creatore !== uid && !t.iscritti.some((x) => x.id === uid)) return no("Torneo privato.", 403);
   if (t.stato !== "concluso" && t.stato !== "annullato") return J({ concluso: false, stato: t.stato, torneo: vistaTorneo(t, uid, ora) });
-  return J({ concluso: true, stato: t.stato, risultato: t.risultato || null, annullato: t.annullato || null, torneo: vistaTorneo(t, uid, ora) });
+  const torneo = vistaTorneo(t, uid, ora);
+  return J({ concluso: true, stato: t.stato, risultato: torneo.risultato || null, annullato: t.annullato || null, torneo });
 }
 export async function torneoAnnulla(cx, b) {
   const id = String(b.id || "").replace(/[^\w]/g, "").slice(0, 40);
@@ -1614,5 +1628,5 @@ export async function torneoSpettatore(cx, b) {
   }
   eventi.sort((a, b) => b.t - a.t);
   return J({ torneo: (t.formato === "eliminazione" ? "Torneo a eliminazione" : "Torneo a punteggio") + " di @" + t.creatoreNick, turno,
-    duelli, eventi: eventi.slice(0, 60).map(({ t: _t, ...e }) => e), finita: t.stato === "concluso", stato: t.stato, ...(t.risultato ? { risultato: t.risultato } : {}) });
+    duelli, eventi: eventi.slice(0, 60).map(({ t: _t, ...e }) => e), finita: t.stato === "concluso", stato: t.stato, ...(t.risultato ? { risultato: risultatoPubblico(t) } : {}) });
 }

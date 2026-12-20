@@ -36,8 +36,21 @@ import 'dart:async' show unawaited;
 /// Fondo della fascia con Home / Prossimo enigma in fondo alla fine partita.
 const kFondoTastiFine = Color(0xFF0D1020);
 
-String _linkSfida(Enigma enigma) =>
-    'https://cindrime.eu/e/${Uri.encodeComponent(enigma.id)}';
+/// La cartolina e il racconto devono invitare alla stessa partita.
+String _linkSfida(Partita p, Gioco g) {
+  if (p.modo == Modo.daily) {
+    final scheda = linkSchedaDaily(
+      attiva: AspettoRemoto.funzione('scheda_daily'),
+      lingua: Lingua.codice.value,
+      id: p.enigma.id,
+      risolta: p.risolta,
+      giorno: Progressi.giorno(g.oggiDaily),
+      indizi: p.indiziUsati,
+    );
+    if (scheda != null) return scheda;
+  }
+  return 'https://cindrime.eu/e/${Uri.encodeComponent(p.enigma.id)}';
+}
 
 String? _statisticheDifficolta(Map<String, dynamic>? dati) {
   if (dati == null) return null;
@@ -256,7 +269,7 @@ class _Fine extends StatelessWidget {
           Builder(
             builder: (b) => TextButton.icon(
               onPressed: () => condividi(b,
-                  tr('Ti sfido su Allusive! Trova la parola nascosta di questo enigma{testo}: {e}', {'testo': p.risolta ? tr(' (io ce l\'ho fatta con {indiziUsati} indizi)', {'indiziUsati': p.indiziUsati}) : '', 'e': _linkSfida(e)}), immagine: () => cartolinaPartita(percorso, p.indiziUsati, p.risolta)),
+                  tr('Ti sfido su Allusive! Trova la parola nascosta di questo enigma{testo}: {e}', {'testo': p.risolta ? tr(' (io ce l\'ho fatta con {indiziUsati} indizi)', {'indiziUsati': p.indiziUsati}) : '', 'e': _linkSfida(p, g)}), immagine: () => cartolinaPartita(percorso, p.indiziUsati, p.risolta)),
               icon: const Icon(Icons.ios_share, color: kOroChiaro, size: 18),
               label: Text(tr('Sfida un amico su questo enigma'), style: TextStyle(color: kOroChiaro)),
             ),
@@ -666,6 +679,16 @@ class _ClassificaDailyState extends State<_ClassificaDaily> {
           final primi = righe is List
               ? righe.whereType<Map>().where((x) => x['chi'] is String && (x['chi'] as String).trim().isNotEmpty).take(3).toList()
               : const <Map>[];
+          String risultato(Map r) {
+            if (r['risolta'] != true) return tr('non trovata');
+            final indizi = r['indizi'], tentativi = r['tentativi'];
+            final extra = r['extra'];
+            return extra is int && extra > 0
+                ? tr('{indizi} indizi, {extra} extra, {tentativi} tentativi',
+                    {'indizi': indizi, 'extra': extra, 'tentativi': tentativi})
+                : tr('{indizi} indizi, {tentativi} tentativi',
+                    {'indizi': indizi, 'tentativi': tentativi});
+          }
           final sospetto = j['sospetto'];
           return Container(
             margin: const EdgeInsets.only(top: 10),
@@ -687,7 +710,11 @@ class _ClassificaDailyState extends State<_ClassificaDaily> {
                 Padding(
                   padding: const EdgeInsets.only(top: 3),
                   child: Text(
-                      tr('{i}. {chi} · {testo}', {'i': i + 1, 'chi': primi[i]['chi'], 'testo': primi[i]['risolta'] == true ? tr('{indizi} indizi, {tentativi} tentativi', {'indizi': primi[i]['indizi'], 'tentativi': primi[i]['tentativi']}) : tr('non trovata')}),
+                      tr('{i}. {chi} · {testo}', {
+                        'i': primi[i]['posto'] ?? i + 1,
+                        'chi': primi[i]['chi'],
+                        'testo': risultato(primi[i]),
+                      }),
                       style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ),
             ]),
@@ -801,9 +828,7 @@ class _RaccontoState extends State<_Racconto> {
         tr('Allusive · Daily {testo}', {'testo': p.risolta ? 'risolto' : tr('non risolto')}),
         tr('{tentativi} tentativi · {indiziUsati} indizi', {'tentativi': p.tentativi.length, 'indiziUsati': p.indiziUsati}),
         ...righe,
-        linkSchedaDaily(attiva: AspettoRemoto.funzione('scheda_daily'),
-            lingua: Lingua.codice.value, id: p.enigma.id, risolta: p.risolta,
-            indizi: p.indiziUsati) ?? _linkSfida(p.enigma),
+        _linkSfida(p, widget.g),
       ].join('\n');
     }
     final e = p.enigma;

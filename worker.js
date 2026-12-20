@@ -2035,12 +2035,16 @@ export class Raccolta extends DurableObject {
       const vDy = testoGioco(idDy ? await st.get("q:" + String(+String(idDy).replace("aehtra-", "")).padStart(9, "0")) : null);
       const idOggi = vDy && EcoR.completoIn6(vDy) ? idDy : null;
       const risolta = !!b.risolta, indizi = Math.floor(+b.indizi || 0), tent = Math.floor(+b.tentativi || 0), sec = Math.floor(+b.secondi || 0);
+      // Le vecchie versioni non riportano gli extra. Non penalizzare i loro esiti.
+      const extra = b.extra === undefined ? 0 : b.extra;
+      if (!Number.isInteger(extra) || extra < 0 || extra > 4 || (extra && indizi !== 5))
+        return Response.json({ errore: "Numero di aiuti extra non valido." }, { status: 400 });
       let sospetto = "";
       if (idOggi && b.enigma !== idOggi) sospetto = "enigma diverso da quello di oggi";
       else if (!(indizi >= 1 && indizi <= 5) || tent < (risolta ? 1 : 0) || tent > 300 || sec < 0 || sec > 86400) sospetto = "numeri impossibili";
       else if (risolta && (sec < 3 || (tent === 1 && indizi === 1 && sec < 6))) sospetto = "troppo veloce";
       if (!prima) {
-        await st.put(k, { chi, risolta, indizi, tentativi: tent, secondi: sec, sospetto, quando: new Date().toISOString() });
+        await st.put(k, { chi, risolta, indizi, extra, tentativi: tent, secondi: sec, sospetto, quando: new Date().toISOString() });
         if (sospetto) { const sk = "dsos:" + g; await st.put(sk, ((await st.get(sk)) || 0) + 1); }
         else if (chi.startsWith("@") && b.accountDaily) {
           // La classifica resta disponibile anche se il riepilogo è irraggiungibile.
@@ -2050,11 +2054,22 @@ export class Raccolta extends DurableObject {
       }
       const m = await st.list({ prefix: "de:" + g + ":" }), tutti = [];
       for (const [, v] of m) if (!v.sospetto) tutti.push(v);
-      tutti.sort((a, b) => (b.risolta - a.risolta) || (a.indizi - b.indizi) || (a.tentativi - b.tentativi) || (a.secondi - b.secondi));
-      const io = prima || (await st.get(k)), pos = tutti.findIndex((x) => x.chi === chi);
+      const confronta = (a, b) => (b.risolta - a.risolta) || (a.indizi - b.indizi) ||
+        ((a.extra ?? 0) - (b.extra ?? 0)) || (a.tentativi - b.tentativi) || (a.secondi - b.secondi);
+      tutti.sort(confronta);
+      // A parità anche di tempo, stessi posti nel podio e nel risultato personale.
+      let posto = 0, posizione = null;
+      const primi = [];
+      for (const [i, x] of tutti.entries()) {
+        if (!i || confronta(tutti[i - 1], x)) posto = i + 1;
+        if (x.chi === chi) posizione = posto;
+        if (i < 5) primi.push({ chi: x.chi.startsWith("@") ? x.chi : "ospite", risolta: x.risolta,
+          indizi: x.indizi, extra: x.extra ?? 0, tentativi: x.tentativi, posto });
+        if (posizione && i >= 4) break;
+      }
+      const io = prima || (await st.get(k));
       return Response.json({
-        giorno: g, ripetuta: !!prima, sospetto: io.sospetto || "", posizione: pos >= 0 ? pos + 1 : null, su: tutti.length,
-        primi: tutti.slice(0, 5).map((x) => ({ chi: x.chi.startsWith("@") ? x.chi : "ospite", risolta: x.risolta, indizi: x.indizi, tentativi: x.tentativi })),
+        giorno: g, ripetuta: !!prima, sospetto: io.sospetto || "", posizione, su: tutti.length, primi,
       });
     }
     if (pth === "/api/pagella") {

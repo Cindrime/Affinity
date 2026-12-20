@@ -1479,6 +1479,7 @@ class Gioco {
           },
           'enigma': p.enigma.id,
           'risolta': p.risolta,
+          'extra': p.extraSvelati,
           'indizi': p.indiziUsati,
           'tentativi': p.tentativi.length,
           'secondi': p.durata.inSeconds,
