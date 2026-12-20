@@ -13,3 +13,9 @@ Non basta «preparato», «in bozza» o «pronto altrove»: il lavoro è finito 
   `a_allusive.png`, icona app `assets/grafica/sigillo_affinity.png`). È una regola fissa di Andrei (13/12/2026):
   non si sostituisce MAI con un altro simbolo (orbe, stella, ecc.), al massimo si migliora la stessa A.
   Vale per icona dell'app, schermata di avvio, logo dentro il gioco e anteprima delle condivisioni.
+
+## Continuità del lavoro su Allusive
+
+Prima di proporre o iniziare migliorie ad Allusive, consulta [il registro del progetto](docs/REGISTRO_ALLUSIVE.md) e confrontalo con il codice e i commit successivi sul ramo di lavoro. Evita di riproporre interventi conclusi, già discussi o rinviati. Per riaprire un argomento indica il nuovo caso concreto o la richiesta del proprietario.
+
+Quando lavori su Allusive aggiorna il registro nello stesso ramo. Distingui le idee dai lavori eseguiti, annota le verifiche e i limiti e aggiorna le voci esistenti quando cambiano stato. Indica un rilascio solo se verificato.
