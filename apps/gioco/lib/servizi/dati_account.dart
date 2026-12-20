@@ -27,6 +27,7 @@ class DatiAccount {
     'affinity-coda-economia-v1',
     'affinity-club',
     'affinity-prima-sfida',
+    'affinity-piste-daily',
     'detective_casi_giocati',
     'detective_casi_conclusi',
   ];

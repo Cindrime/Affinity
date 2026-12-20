@@ -12,6 +12,7 @@ import '../widget/stato_vuoto.dart';
 import 'partita.dart';
 import 'avventura.dart' show SchermataSvela;
 import 'filo.dart';
+import 'bivio.dart';
 import '../servizi/modi.dart';
 import '../servizi/aspetto_remoto.dart';
 import 'negozio.dart' show Intestazione;
@@ -1137,6 +1138,7 @@ class SchermataMinigiochi extends StatelessWidget {
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 20), children: [
                 for (final id in disponibili) voce(id),
+                if (AspettoRemoto.funzione('bivio')) InvitoBivio(gioco: gioco),
               ]),
             ),
           ]),
