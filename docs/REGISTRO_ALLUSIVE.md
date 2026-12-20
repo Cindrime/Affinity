@@ -52,3 +52,7 @@ I riferimenti storici sono [anteprima app](https://github.com/Cindrime/Affinity/
 - Rispettare la gestione manuale degli interruttori commerciali. Il comportamento dei rivali è stato discusso separatamente.
 - Sono già stati discussi il parlato preregistrato di Surrexi, la musica da servizi esterni, i modelli locali e una campagna più ampia. Tenerli distinti dagli interventi richiesti sull’esistente.
 - Lavorare su un ramo separato, senza modificare `main`, avviare build iOS o effettuare rilasci in assenza di una nuova richiesta.
+
+## Celestial Edition · materiali di riferimento
+
+Ramo locale `codex/allusive-celestial-edition` basato su `db4998fe`. In [celestial-edition](../celestial-edition/README.md) si trovano il prototipo web, le 162 destinazioni mappate, il primo episodio del Corvo, le tavole, i tre prototipi animati e le 24 tracce e varianti. Il file risorse.csv identifica gli asset già presenti per contenuto. Consultare web/studio/verifiche.txt per i limiti delle prove browser e web/studio/App-Store.txt per le bozze. Il porting Flutter e il rilascio restano separati.

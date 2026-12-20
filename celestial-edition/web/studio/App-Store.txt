@@ -1,0 +1,23 @@
+ALLUSIVE · CELESTIAL EDITION
+Materiali di revisione per iPhone
+
+Il filmato e le due serie di immagini provengono dal prototipo privato nel browser. Sono bozze da rivedere. Non sono stati pubblicati e non rappresentano una cattura della versione iOS attualmente distribuita.
+
+VIDEO
+Allusive-Celestial.mp4
+Durata 29 secondi. Formato verticale 886 × 1920. 30 fotogrammi al secondo, 870 fotogrammi. H.264 High Level 4.0 progressivo, 11 Mbit/s circa, audio AAC stereo a 48 kHz, obiettivo 256 kbit/s. Registrazione del browser con azioni di gioco e musica di Allusive. Il montaggio usa la traccia già disponibile per la Sfera e i suoni di gioco. Nessuna voce o nuovo credito musicale.
+
+IMMAGINI
+Dieci schermate del prototipo a 1320 × 2868. Dieci varianti con titolo italiano alle stesse dimensioni. JPEG in RGB, senza trasparenza. Le due serie sono alternative. Scegli fino a dieci immagini per questa localizzazione e dimensione. Non affiancare le due versioni dello stesso scatto.
+L’ultima immagine mostra la soluzione dell’enigma illustrato nella prima. Per una pubblicazione senza anticipazioni si può sostituire la schermata finale con un altro enigma risolto.
+
+PRIMA DI PUBBLICARE
+1. Integrare e verificare nell’app tutte le funzionalità che si vogliono presentare. Mostrare solo servizi, modalità e interfacce che corrispondono alla versione destinata agli utenti.
+2. Registrare nuovamente il filmato direttamente nella versione iOS e ricontrollare le schermate. Il materiale di prova non certifica la corrispondenza con l’app disponibile sullo store.
+3. Verificare che siano identificabili gli eventuali acquisti necessari. Controllare nomi, ricompense, localizzazione, diritti sulle immagini e copertura commerciale della musica e degli effetti prima della distribuzione.
+4. Scegliere il fotogramma di copertina e verificare anche la leggibilità del filmato senza audio. Controllare in App Store Connect gli eventuali altri formati necessari per i dispositivi supportati.
+
+SPECIFICHE APPLE
+https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications/
+https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/
+https://developer.apple.com/app-store/review/guidelines/#accurate-metadata

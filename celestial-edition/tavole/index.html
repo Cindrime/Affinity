@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070c1e">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Allusive · Celestial Edition</title>
+<link rel="preload" href="assets/surrexi.png" as="image">
+<link rel="preload" href="assets/CormorantGaramond.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/DMSans.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="celestial.css">
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="play" viewBox="0 0 24 24"><path d="M5 4Q5 1 8 2.7L21 10.4Q23.5 12 21 13.6L8 21.3Q5 23 5 20Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="music" viewBox="0 0 24 24"><path d="M8 17V5l12-2v12M8 9l12-2"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></symbol>
+<symbol id="off" viewBox="0 0 24 24"><path d="M4 4l16 16M8 17v-6m0-5V5l12-2v11M12 8.3l8-1.3"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 2q2.3 8 10 10-7.7 2-10 10Q10 14 2 12 10 10 12 2Z" /></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.8 13C-2 6 6 0 12 6.7 18 0 26 6 20.2 13Z"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="M6.5 10h7M10 6.5v7m5.5 2 6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+</defs></svg>
+<div id="site">
+<header class="wrap"><a class="brand" href="#inizio"><img src="assets/logo_scritta.png" alt="Allusive"></a><nav><a href="#prove">Prototipi</a><a href="#raccolta">Galleria</a></nav><button class="heartBtn" id="openFav" aria-label="Preferite" title="Apri le preferite"><svg><use href="#heart"/></svg><span id="amount">0</span></button></header>
+<main id="inizio">
+<div class="hero">
+<div class="heroart"></div>
+<div class="wrap"><div class="lead">
+<div class="kicker"><i></i> Allusive <i></i></div>
+<h1>Celestial<br><em>Edition</em></h1>
+<p>Tre scene da giocare. <br>Venti tavole da esplorare.</p>
+<div class="actions"><a class="cta" href="#gioca/sfera"><svg><use href="#play"/></svg>Prova la sfera</a><a class="sub" href="#tavola/01">Sfoglia <svg><use href="#arrow"/></svg></a></div>
+</div></div></div>
+<section class="wrap" id="prove">
+<div class="blocktitle"><div><div class="kicker">01　/　Prototipi</div><h2>Entra in scena</h2></div><div class="explain"><svg><use href="#music"/></svg> Con la musica di Allusive</div></div>
+<div id="trio"></div>
+</section>
+<section class="wrap" id="raccolta">
+<div class="blocktitle"><div><div class="kicker">02　/　Galleria</div><h2 id="boardTitle">Le venti tavole</h2></div><a class="sub" href="../web/studio/">Gioco e galleria</a></div>
+<div id="filter" aria-label="Filtra le tavole"></div>
+<div id="gallery"></div>
+<div id="empty" hidden><h3>Nessuna preferita</h3><p>Usa il cuore su una tavola per ritrovarla qui.</p><button class="cta" id="allAgain">Torna alle 20 tavole</button></div>
+<div id="savedNote" hidden><p>Scelte salvate solo in questo browser.</p><button class="sub" id="copy">Copia la selezione</button><div id="copyText" role="status"></div></div>
+</section>
+</main>
+<footer class="wrap"><span>Allusive　✦　Celestial Edition</span><p>Anteprima privata con dati dimostrativi. Nessuna partita o ricompensa influisce sul gioco.</p><a href="#inizio">In alto ↑</a></footer>
+</div>
+<dialog id="viewer" aria-label="Tavole e prototipi">
+<div id="viewport">
+<div id="tools">
+<button id="exit" class="ico" aria-label="Chiudi"><svg><use href="#close"/></svg></button>
+<div id="counter"></div>
+<div id="name"></div>
+<button id="love" class="ico" title="Preferita" aria-label="Preferita"><svg><use href="#heart"/></svg></button>
+<button id="enlarge" class="ico" aria-label="Ingrandisci" title="Ingrandisci"><svg><use href="#zoom"/></svg></button>
+<button id="tune" class="ico" title="Musica" aria-label="Musica"><svg><use href="#music"/></svg></button>
+<button id="fullscreen" class="ico" aria-label="Schermo intero" title="Schermo intero"><svg><use href="#full"/></svg></button>
+</div>
+<div id="canvas"><div id="sheet"><img id="picture" alt="" draggable="false"></div><div id="game"></div></div>
+<div id="bottom">
+<button class="ico" id="prev" title="Precedente" aria-label="Tavola precedente"><svg class="flip"><use href="#next"/></svg></button>
+<div id="caption"></div>
+<a id="go" class="cta" href="#"><svg><use href="#play"/></svg>Gioca</a>
+<button class="ico" id="following" title="Successiva" aria-label="Tavola successiva"><svg><use href="#next"/></svg></button>
+</div>
+</div></dialog>
+<audio id="sound" preload="auto" loop playsinline></audio>
+<script src="js/galassia.js"></script>
+</body></html>

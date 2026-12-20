@@ -1,0 +1,254 @@
+[
+  {
+    "id": "p00",
+    "title": "Oltre l’orbita",
+    "mode": "Tema principale",
+    "art": "osservatorio.webp",
+    "note": "L’apertura più raccolta. Prova a immaginare il piano sotto il primo ingresso in Allusive.",
+    "credit": "Suno · Oltre l'orbita / A",
+    "length": 95.0,
+    "url": "https://suno.com/song/86d5473d-d2d7-4557-a8b9-a4e4db30a03c",
+    "file": "web/suoni/p00.mp3"
+  },
+  {
+    "id": "p01",
+    "title": "Gravità",
+    "mode": "Classica",
+    "art": "sfondo_nebulosa.jpg",
+    "note": "La sfera si muove al ritmo di un basso elettronico. Nel primo round accompagna i tre indizi.",
+    "credit": "Suno · Oltre l'orbita / B",
+    "length": 104.96,
+    "url": "https://suno.com/song/7ce61451-709e-40d5-a6f9-7b4da6a14288",
+    "file": "album/p01.mp3"
+  },
+  {
+    "id": "p10",
+    "title": "Stasera si gioca",
+    "mode": "Party · Sigla",
+    "art": "anfiteatro.webp",
+    "note": "La sigla entra nella sala a quaranta secondi dall’inizio. Il ritornello dura quanto la presentazione dei giocatori.",
+    "credit": "Suno · Stasera si gioca / A",
+    "length": 104.96,
+    "url": "https://suno.com/song/7015c045-6aca-4df8-b2f5-d295d47d40d7",
+    "file": "album/p10.mp3"
+  },
+  {
+    "id": "p11",
+    "title": "La sala si accende",
+    "mode": "Party · Accoglienza",
+    "art": "lanterne.webp",
+    "note": "Un basso sincopato e una risposta di sintetizzatore accompagnano l’ingresso dei quattro ospiti.",
+    "credit": "Suno · Stasera si gioca / B",
+    "length": 93.04,
+    "url": "https://suno.com/song/393365fd-2e88-4364-b232-2fd9e94862e9",
+    "file": "album/p11.mp3"
+  },
+  {
+    "id": "p20",
+    "title": "Sotto copertura",
+    "mode": "Party · Impostore",
+    "art": "sfondo_party.jpg",
+    "note": "Un passo regolare e un tema insistente mentre gli amici cercano di capire chi sta bluffando.",
+    "credit": "Suno · Sotto copertura / A",
+    "length": 94.8,
+    "url": "https://suno.com/song/367a17ac-bb89-41ad-a34c-1f3b35ac8678",
+    "file": "album/p20.mp3"
+  },
+  {
+    "id": "p21",
+    "title": "L’alibi",
+    "mode": "Detective",
+    "art": "cittadella.webp",
+    "note": "Una seconda lettura più rétro per inseguire la pista giusta.",
+    "credit": "Suno · Sotto copertura / B",
+    "length": 80.6,
+    "url": "https://suno.com/song/da92c8e2-b346-4625-8080-2961d3010310",
+    "file": "album/p21.mp3"
+  },
+  {
+    "id": "p30",
+    "title": "Sulla stessa onda",
+    "mode": "Party · Telepatia",
+    "art": "sfondo_aurora.jpg",
+    "note": "Il tema di chi indovina la stessa parola. Prova a seguire la linea melodica dal secondo 24.",
+    "credit": "Suno · Sulla stessa onda / A",
+    "length": 90.0,
+    "url": "https://suno.com/song/370004fe-a1ec-44ed-9c4a-3f7317666603",
+    "file": "album/p30.mp3"
+  },
+  {
+    "id": "p31",
+    "title": "Il voto segreto",
+    "mode": "Party · Scrivi e vota",
+    "art": "osservatorio.webp",
+    "note": "La pulsazione elettronica sostiene il tempo delle battute e del voto finale.",
+    "credit": "Suno · Sulla stessa onda / B",
+    "length": 76.0,
+    "url": "https://suno.com/song/bdb4d4b7-ed82-4265-b300-bbdaf1bca924",
+    "file": "album/p31.mp3"
+  },
+  {
+    "id": "p40",
+    "title": "L’ultima parola",
+    "mode": "Party · Gran finale",
+    "art": "arena.webp",
+    "note": "La sfida decisiva guadagna velocità. Il ritmo si fa più serrato con il terzo indizio.",
+    "credit": "Suno · L'ultima parola / A",
+    "length": 100.0,
+    "url": "https://suno.com/song/394bb022-d79d-4ce1-b3bb-10b593e9b0f1",
+    "file": "album/p40.mp3"
+  },
+  {
+    "id": "p41",
+    "title": "Il giro d’onore",
+    "mode": "Party · Premiazione",
+    "art": "sfondo_vittoria.jpg",
+    "note": "Il vincitore lascia il centro del palco ai premi speciali. È il tema che chiude la serata.",
+    "credit": "Suno · L'ultima parola / B",
+    "length": 102.0,
+    "url": "https://suno.com/song/9e5d8e82-63da-4e0b-a02e-7a70e4e4d13f",
+    "file": "album/p41.mp3"
+  },
+  {
+    "id": "p50",
+    "title": "L’atlante dei sogni",
+    "mode": "Avventura · Le rovine",
+    "art": "cittadella.webp",
+    "note": "Arpeggi e tappeti sonori per un passaggio misterioso fra le rovine.",
+    "credit": "Suno · L'atlante dei sogni / A",
+    "length": 99.2,
+    "url": "https://suno.com/song/c68dbab1-0071-4d04-9b00-b72f4af28d44",
+    "file": "album/p50.mp3"
+  },
+  {
+    "id": "p51",
+    "title": "La porta del cielo",
+    "mode": "Avventura · Il valico",
+    "art": "sfondo_torneo.jpg",
+    "note": "Un’apertura in piena corsa per il momento in cui si supera l’ultima salita.",
+    "credit": "Suno · L'atlante dei sogni / B",
+    "length": 97.72,
+    "url": "https://suno.com/song/e5fbd098-e082-4947-8f2b-73f6b1eeed17",
+    "file": "album/p51.mp3"
+  },
+  {
+    "id": "arco",
+    "title": "La terza parola",
+    "mode": "Tema di Allusive",
+    "art": "osservatorio.webp",
+    "note": "Piano e archi per l’istante prima di un’intuizione.",
+    "credit": "Suno · Versione da camera",
+    "length": 30.88,
+    "file": "web/suoni/arco.mp3"
+  },
+  {
+    "id": "solo",
+    "title": "Polvere di luna",
+    "mode": "Solo",
+    "art": "sfondo_aurora.jpg",
+    "note": "Un pianoforte morbido e un’arpa per ragionare senza fretta.",
+    "credit": "Studio Allusive",
+    "length": 72.0,
+    "file": "web/suoni/solo.mp3"
+  },
+  {
+    "id": "bosco",
+    "title": "Il sentiero di vetro",
+    "mode": "Avventura",
+    "art": "cittadella.webp",
+    "note": "Un sentiero nel bosco, una città oltre il ponte. Il tema passa dal vetro al fiato in sei ottavi.",
+    "credit": "Studio Allusive",
+    "length": 86.4,
+    "file": "web/suoni/bosco.mp3"
+  },
+  {
+    "id": "dance",
+    "title": "Cambio di rotta",
+    "mode": "Classica",
+    "art": "sfondo_nebulosa.jpg",
+    "note": "Il tema di Allusive cambia passo. Pulsazioni elettroniche per il duello.",
+    "credit": "Suno · Versione ritmica",
+    "length": 31.4,
+    "file": "web/suoni/dance.mp3"
+  },
+  {
+    "id": "battaglia",
+    "title": "Rotta di collisione",
+    "mode": "Battaglia",
+    "art": "arena.webp",
+    "note": "Arpeggi e basso pulsante per il momento in cui restano pochi secondi.",
+    "credit": "Studio Allusive",
+    "length": 80.0,
+    "file": "web/suoni/battaglia.mp3"
+  },
+  {
+    "id": "sala",
+    "title": "Luci in sala",
+    "mode": "Party · Sigla",
+    "art": "anfiteatro.webp",
+    "note": "Il tavolo si riempie, le luci si accendono. Un’apertura disco per la serata.",
+    "credit": "Studio Allusive",
+    "length": 80.0,
+    "file": "web/suoni/sala.mp3"
+  },
+  {
+    "id": "onda",
+    "title": "Una sola onda",
+    "mode": "Party · Telepatia",
+    "art": "lanterne.webp",
+    "note": "Legni e corde pizzicate si passano la stessa frase, come due amici che si capiscono al volo.",
+    "credit": "Studio Allusive",
+    "length": 80.0,
+    "file": "web/suoni/onda.mp3"
+  },
+  {
+    "id": "jazz",
+    "title": "Doppio gioco",
+    "mode": "Party · Impostore",
+    "art": "sfondo_party.jpg",
+    "note": "Un passo felpato e un sorriso sospetto. La colonna sonora del bluff.",
+    "credit": "Studio Allusive",
+    "length": 72.0,
+    "file": "web/suoni/jazz.mp3"
+  },
+  {
+    "id": "logo",
+    "title": "Quattro note",
+    "mode": "Firma sonora",
+    "art": "osservatorio.webp",
+    "note": "Re, La, Fa, Mi. La risposta torna sul Re.",
+    "credit": "Studio Allusive",
+    "length": 3.8,
+    "file": "album/logo.mp3"
+  },
+  {
+    "id": "lose",
+    "title": "Ci eri quasi",
+    "mode": "Sconfitta",
+    "art": "sfondo_aurora.jpg",
+    "note": "Un piccolo inciampo musicale per ripartire con il sorriso.",
+    "credit": "Studio Allusive",
+    "length": 3.4,
+    "file": "album/lose.mp3"
+  },
+  {
+    "id": "win",
+    "title": "Centro!",
+    "mode": "Vittoria",
+    "art": "sfondo_vittoria.jpg",
+    "note": "Lo stacco breve di una risposta esatta.",
+    "credit": "Studio Allusive",
+    "length": 5.0,
+    "file": "album/win.mp3"
+  },
+  {
+    "id": "crown",
+    "title": "La corona",
+    "mode": "Party · Podio",
+    "art": "sfondo_torneo.jpg",
+    "note": "La fanfara per il primo posto.",
+    "credit": "Studio Allusive",
+    "length": 6.8,
+    "file": "album/crown.mp3"
+  }
+]

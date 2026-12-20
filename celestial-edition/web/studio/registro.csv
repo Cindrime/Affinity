@@ -1,0 +1,163 @@
+﻿Schermata web;Sezione;Destinazione;File del gioco di riferimento;Apri;Formato
+Benvenuto;Primi passi;benvenuto;benvenuto.dart;../#benvenuto;Prototipo web locale
+Il primo enigma;Primi passi;intro;intro.dart;../#intro;Prototipo web locale
+Home;Osservatorio;home;home.dart;../#home;Prototipo web locale
+Oggi;Osservatorio;oggi;home.dart;../#oggi;Prototipo web locale
+Menu;Osservatorio;menu;home.dart;../#menu;Prototipo web locale
+Modalità;Osservatorio;modalita;modalita_hub.dart;../#modalita;Prototipo web locale
+Come si gioca;Primi passi;tutorial;tutorial.dart;../#tutorial;Prototipo web locale
+Surrexi;Osservatorio;surrexi;parla_aethra.dart;../#surrexi;Prototipo web locale
+Accedi;Primi passi;accesso;benvenuto.dart;../#accesso;Prototipo web locale
+Crea account;Primi passi;registrazione;benvenuto.dart;../#registrazione;Prototipo web locale
+Recupero accesso;Primi passi;recupero;benvenuto.dart;../#recupero;Prototipo web locale
+Conferma account;Primi passi;conferma;benvenuto.dart;../#conferma;Prototipo web locale
+Account;Preferenze;account;impostazioni.dart;../#account;Prototipo web locale
+Impostazioni;Preferenze;impostazioni;impostazioni.dart;../#impostazioni;Prototipo web locale
+Notifiche;Preferenze;notifiche;impostazioni.dart;../#notifiche;Prototipo web locale
+Età e pubblicità;Preferenze;consenso;impostazioni.dart;../#consenso;Prototipo web locale
+Lingua;Preferenze;lingua;impostazioni.dart;../#lingua;Prototipo web locale
+Segnala un problema;Preferenze;segnala;impostazioni.dart;../#segnala;Prototipo web locale
+Invia un parere;Preferenze;parere;impostazioni.dart;../#parere;Prototipo web locale
+Privacy e condizioni;Preferenze;privacy;impostazioni.dart;../#privacy;Prototipo web locale
+Crediti e licenze;Preferenze;crediti;crediti.dart;../#crediti;Prototipo web locale
+Novità;Osservatorio;novita;novita.dart;../#novita;Prototipo web locale
+In manutenzione;Stati di sistema;manutenzione;manutenzione.dart;../#manutenzione;Prototipo web locale
+Aggiorna Allusive;Stati di sistema;aggiornamento;aggiorna_app.dart;../#aggiornamento;Prototipo web locale
+Connessione interrotta;Stati di sistema;connessione;online.dart;../#connessione;Prototipo web locale
+Atlante delle schermate;Dietro le quinte;studio;Strumento Celestial;../#studio;Prototipo web locale
+Materiali e verifiche;Dietro le quinte;regia;Strumento Celestial;../#regia;Prototipo web locale
+Sistema visivo;Dietro le quinte;stile;Strumento Celestial;../#stile;Prototipo web locale
+Laboratorio;Laboratorio;admin;admin.dart;../#admin;Prototipo web locale
+Catalogo;Laboratorio;admin-catalogo;admin.dart;../#admin-catalogo;Prototipo web locale
+Importa JSON;Laboratorio;admin-importa;admin_importa.dart;../#admin-importa;Prototipo web locale
+Crea con ricerca;Laboratorio;admin-ricerca;admin_ricerca.dart;../#admin-ricerca;Prototipo web locale
+Enigmi;Laboratorio;admin-enigmi;admin.dart;../#admin-enigmi;Prototipo web locale
+Revisione cieca;Laboratorio;revisione-cieca;revisione_cieca.dart;../#revisione-cieca;Prototipo web locale
+Segnalati;Laboratorio;admin-segnalati;admin.dart;../#admin-segnalati;Prototipo web locale
+Categorie;Laboratorio;admin-categorie;admin.dart;../#admin-categorie;Prototipo web locale
+Espansioni;Laboratorio;admin-espansioni;admin.dart;../#admin-espansioni;Prototipo web locale
+Parole;Laboratorio;admin-parole;admin.dart;../#admin-parole;Prototipo web locale
+Casi Detective;Laboratorio;admin-casi;admin.dart;../#admin-casi;Prototipo web locale
+Pareri dei giocatori;Laboratorio;admin-pareri;admin.dart;../#admin-pareri;Prototipo web locale
+Pagella;Laboratorio;admin-pagella;admin.dart;../#admin-pagella;Prototipo web locale
+Numeri;Laboratorio;admin-numeri;admin.dart;../#admin-numeri;Prototipo web locale
+Età dei giocatori;Laboratorio;admin-eta;admin_eta.dart;../#admin-eta;Prototipo web locale
+Diagnostica;Laboratorio;admin-diagnostica;admin_diagnostica.dart;../#admin-diagnostica;Prototipo web locale
+Giocatori e regali;Laboratorio;admin-regali;admin.dart;../#admin-regali;Prototipo web locale
+Surrexi;Laboratorio;admin-surrexi;admin.dart;../#admin-surrexi;Prototipo web locale
+Guadagni e pubblicità;Laboratorio;admin-ricavi;admin.dart;../#admin-ricavi;Prototipo web locale
+Registro azioni;Laboratorio;admin-registro;admin_registro.dart;../#admin-registro;Prototipo web locale
+Backup;Laboratorio;admin-backup;admin.dart;../#admin-backup;Prototipo web locale
+Copertine Detective;Laboratorio;admin-copertine;admin_copertine.dart;../#admin-copertine;Prototipo web locale
+Aspetto e premi;Laboratorio;admin-aspetto;admin_aspetto.dart;../#admin-aspetto;Prototipo web locale
+Studio;Laboratorio;admin-studio;admin_studio.dart;../#admin-studio;Prototipo web locale
+Editor oggetti;Laboratorio;admin-editor;admin_studio.dart;../#admin-editor;Prototipo web locale
+Home e avvisi;Laboratorio;admin-contenuti;admin_contenuti.dart;../#admin-contenuti;Prototipo web locale
+Interruttori;Laboratorio;admin-interruttori;admin_interruttori.dart;../#admin-interruttori;Prototipo web locale
+Laboratorio effetti;Laboratorio;studio-vfx;studio_vfx.dart;../#studio-vfx;Prototipo web locale
+Revisione affiancata;Laboratorio;admin-revisione;admin_revisione.dart;../#admin-revisione;Prototipo web locale
+La sfera;Partita;partita;modalita.dart, partita.dart;../#partita;Prototipo web locale
+La costellazione dei tentativi;Partita;fine;fine.dart;../#fine;Prototipo web locale
+Daily;Partita;daily;modalita_hub.dart;../#daily;Prototipo web locale
+Archivio Daily;Partita;archivio-daily;archivio_daily.dart;../#archivio-daily;Prototipo web locale
+Prova di grado;Partita;prova;prova.dart;../#prova;Prototipo web locale
+Enigma infinito;Partita;infinito;infinito.dart;../#infinito;Prototipo web locale
+Allenamento guidato;Partita;allenamento;allenamento.dart;../#allenamento;Prototipo web locale
+Temi e progressi;Partita;allenamento-temi;allenamento_temi.dart;../#allenamento-temi;Prototipo web locale
+Arrivo della Classica;Partita;sblocco-classica;sblocco_classica.dart;../#sblocco-classica;Prototipo web locale
+Arrivo della Classificata;Partita;sblocco-classificata;sblocco_classificata.dart;../#sblocco-classificata;Prototipo web locale
+Competizioni;Competizioni;competizioni;competizioni_hub.dart;../#competizioni;Prototipo web locale
+Duello online;Duelli;online;modalita.dart, online.dart;../#online;Prototipo web locale
+Stanze;Stanze;stanze;stanze.dart;../#stanze;Prototipo web locale
+Podio di Battaglia;Stanze;podio-battaglia;stanze.dart;../#podio-battaglia;Prototipo web locale
+Esito 2 contro 2;Stanze;esito-squadre;stanze.dart;../#esito-squadre;Prototipo web locale
+2 contro 2;Stanze;squadre;stanze.dart;../#squadre;Prototipo web locale
+Battaglia;Stanze;battaglia;stanze.dart;../#battaglia;Prototipo web locale
+Intesa e Bluff;Stanze;round-stanza;round_stanza.dart;../#round-stanza;Prototipo web locale
+Classifiche;Competizioni;classifiche;competizioni_hub.dart;../#classifiche;Prototipo web locale
+Lega settimanale;Competizioni;lega;lega.dart;../#lega;Prototipo web locale
+Stagione in corso;Competizioni;stagione;stagione.dart;../#stagione;Prototipo web locale
+Archivio stagioni;Competizioni;archivio-stagioni;stagione.dart;../#archivio-stagioni;Prototipo web locale
+Evento speciale;Competizioni;evento;evento.dart;../#evento;Prototipo web locale
+Arena dei tornei;Tornei;tornei;tornei_online.dart, tornei_righe.dart;../#tornei;Prototipo web locale
+Invito al torneo;Tornei;invito-torneo;tornei_online.dart;../#invito-torneo;Prototipo web locale
+Crea torneo;Tornei;crea-torneo;tornei_online.dart;../#crea-torneo;Prototipo web locale
+Torneo online;Tornei;torneo;tornei_online.dart;../#torneo;Prototipo web locale
+Torneo serale;Tornei;torneo-serale;torneo_serale.dart;../#torneo-serale;Prototipo web locale
+Torneo del weekend;Tornei;torneo-weekend;tornei_online.dart;../#torneo-weekend;Prototipo web locale
+Spettatore;Tornei;spettatore;tornei_online.dart;../#spettatore;Prototipo web locale
+Circuito dei rivali;Amministrazione;rivali;rivali.dart;../#rivali;Prototipo web locale
+Solo Mode;Mondi;solo;modalita_hub.dart;../#solo;Prototipo web locale
+Categorie;Mondi;categorie;categorie.dart;../#categorie;Prototipo web locale
+Avventura;Mondi;avventura;avventura.dart;../#avventura;Prototipo web locale
+La Cittadella;Mondi;cittadella;avventura.dart;../#cittadella;Prototipo web locale
+Sentiero delle stelle;Mondi;mondo;avventura.dart;../#mondo;Prototipo web locale
+Mappa universale;Mondi;mappa;mappa.dart;../#mappa;Prototipo web locale
+Costellazioni dei temi;Mondi;costellazioni;mappa.dart;../#costellazioni;Prototipo web locale
+Detective;Storie;detective;detective.dart;../#detective;Prototipo web locale
+Un nuovo caso;Storie;nuovo-caso;detective.dart;../#nuovo-caso;Prototipo web locale
+Il fascicolo;Storie;indagine;detective.dart;../#indagine;Prototipo web locale
+Storie;Storie;storie;storie.dart;../#storie;Prototipo web locale
+Espansioni;Storie;espansioni;espansioni.dart;../#espansioni;Prototipo web locale
+Percorso di lettura;Storie;avventura-espansione;avventura_espansione.dart;../#avventura-espansione;Prototipo web locale
+Ricordi delle avventure;Storie;ricordi;storie.dart;../#ricordi;Prototipo web locale
+Il diario di Surrexi;Storie;diario;diario.dart;../#diario;Prototipo web locale
+Segnalibri;Storie;ripresa-lettura;ripresa_lettura.dart;../#ripresa-lettura;Prototipo web locale
+Fucina delle avventure;Redazione;progetto-avventura;progetto_avventura.dart;../#progetto-avventura;Prototipo web locale
+Revisione del percorso;Redazione;revisione-avventura;progetto_avventura.dart;../#revisione-avventura;Prototipo web locale
+Anteprima editoriale;Redazione;prova-avventura;progetto_avventura.dart;../#prova-avventura;Prototipo web locale
+Party Mode;Party Mode;party-hub;party_hub.dart;../#party-hub;Prototipo web locale
+Party Live;Party Mode;party-live;party_hub.dart;../#party-live;Prototipo web locale
+Party TV · Grande Teatro;Party Mode;party-tv;party_hub.dart;../#party-tv;Prototipo web locale
+Telefono della sala;Party Mode;party-telefono;party_hub.dart;../#party-telefono;Prototipo web locale
+Controller;Party Mode;controller;party_hub.dart;../#controller;Prototipo web locale
+Al tavolo;Party Mode;party;party.dart, party_dati.dart;../#party;Prototipo web locale
+Serata · Turni e podio;Party Mode;party-round;party.dart;../#party-round;Prototipo web locale
+Fascicoli del testimone;Storie;verbali-testimone;verbali_testimone.dart;../#verbali-testimone;Prototipo web locale
+Il testimone bugiardo;Storie;testimone-bugiardo;testimone_bugiardo.dart, traduzioni_testimone.dart;../#testimone-bugiardo;Prototipo web locale
+Il mio profilo;Profilo;profilo;profilo.dart;../#profilo;Prototipo web locale
+Le tue statistiche;Profilo;statistiche;profilo.dart;../#statistiche;Prototipo web locale
+Storico partite;Profilo;storico;modalita.dart;../#storico;Prototipo web locale
+Le guide celesti;Profilo;personaggi;profilo.dart;../#personaggi;Prototipo web locale
+Medaglie;Profilo;medaglie;profilo.dart;../#medaglie;Prototipo web locale
+Bacheca e ticket;Profilo;bacheca;bacheca.dart;../#bacheca;Prototipo web locale
+Raccolta;Profilo;raccolta;raccolta.dart;../#raccolta;Prototipo web locale
+Costellazione personale;Profilo;costellazione;costellazione_personale.dart;../#costellazione;Prototipo web locale
+Le mie parole;Profilo;parole;modalita.dart;../#parole;Prototipo web locale
+Catalogo e collezione;Shop;guardaroba;negozio.dart;../#guardaroba;Prototipo web locale
+Shop;Shop;negozio;negozio.dart;../#negozio;Prototipo web locale
+Personalizza il profilo;Profilo;personalizza;profilo.dart;../#personalizza;Prototipo web locale
+Ruota delle stelle;Premi;ruota;ruota.dart;../#ruota;Prototipo web locale
+Il forziere astrale;Premi;forziere;fine.dart;../#forziere;Prototipo web locale
+Posta e premi di accesso;Amici;posta;posta.dart;../#posta;Prototipo web locale
+Profilo pubblico;Amici;sociale;sociale.dart;../#sociale;Prototipo web locale
+Amici e sfide;Amici;amici;amici.dart;../#amici;Prototipo web locale
+Sfide ricevute;Amici;sfide-amici;amici.dart;../#sfide-amici;Prototipo web locale
+Inviti e codice;Amici;inviti;amici.dart;../#inviti;Prototipo web locale
+Attività degli amici;Amici;attivita;amici.dart;../#attivita;Prototipo web locale
+Sala delle alleanze;Club;club;club.dart;../#club;Prototipo web locale
+Costellazione del club;Club;club-stelle;club.dart;../#club-stelle;Prototipo web locale
+Membri e reclutamento;Club;club-membri;club.dart;../#club-membri;Prototipo web locale
+Attività e rivalità;Club;club-attivita;club.dart;../#club-attivita;Prototipo web locale
+Guerra tra club;Club;club-guerra;club.dart;../#club-guerra;Prototipo web locale
+Donazioni e indovinelli;Club;club-insieme;club.dart;../#club-insieme;Prototipo web locale
+Emporio del club;Club;club-negozio;club.dart;../#club-negozio;Prototipo web locale
+Disegna lo stemma;Club;club-stemma;club.dart;../#club-stemma;Prototipo web locale
+Gestione del club;Club;club-gestione;club.dart;../#club-gestione;Prototipo web locale
+Classifica e ricerca club;Club;cerca-club;club.dart;../#cerca-club;Prototipo web locale
+Fonda il tuo club;Club;fonda-club;club.dart;../#fonda-club;Prototipo web locale
+Minigiochi;Minigiochi;minigiochi;minigiochi.dart;../#minigiochi;Prototipo web locale
+Altre modalità;Minigiochi;altre-modalita;altre_modalita.dart;../#altre-modalita;Prototipo web locale
+Ponte;Minigiochi;ponte;minigiochi.dart;../#ponte;Prototipo web locale
+Catena;Minigiochi;catena;minigiochi.dart;../#catena;Prototipo web locale
+Intruso;Minigiochi;intruso;minigiochi.dart;../#intruso;Prototipo web locale
+Ordina;Minigiochi;ordina;minigiochi.dart;../#ordina;Prototipo web locale
+Il bivio;Minigiochi;bivio;bivio.dart;../#bivio;Prototipo web locale
+Svela;Minigiochi;svela;minigiochi.dart;../#svela;Prototipo web locale
+Lampo;Minigiochi;lampo;altre_modalita.dart;../#lampo;Prototipo web locale
+Filo;Minigiochi;filo;filo.dart;../#filo;Prototipo web locale
+Il tuo enigma;Minigiochi;personale;altre_modalita.dart;../#personale;Prototipo web locale
+Al contrario;Minigiochi;contrario;modalita.dart;../#contrario;Prototipo web locale
+Crea un enigma;Community;crea-enigma;modalita.dart;../#crea-enigma;Prototipo web locale
+Le mie proposte;Community;mie-proposte;modalita.dart;../#mie-proposte;Prototipo web locale
+Album per tema;Profilo;lessico;modalita.dart;../#lessico;Prototipo web locale

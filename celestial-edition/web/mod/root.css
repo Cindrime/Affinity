@@ -1,0 +1,104 @@
+.r-welcome,.r-hall,.r-sur{position:absolute;inset:0;isolation:isolate;overflow:hidden;text-align:center;padding-top:var(--top);padding-bottom:var(--bottom)}
+.r-welcome{background:linear-gradient(180deg,#060921f7 0%,#080d21da 10%,#080b270a 35%,transparent 51%,#06092199 64%,#080d21 79%),url(../assets/surrexi.png) 78% 39%/auto 75% no-repeat,#080d21;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.r-wmark{padding-top:clamp(15px,6dvh,60px);filter:drop-shadow(0 3px 8px #0009)}
+.r-wmark .r-logo{width:min(66vw,31dvh,302px)}
+.r-wact{width:85%;max-width:380px;padding:8px 0 clamp(12px,4dvh,52px);text-shadow:0 1px 5px #090922}
+.r-wact .ce-btn.primary{height:clamp(42px,6.3dvh,60px);border-radius:16px;font-size:17px}
+.r-wact .spread{margin:8px 0 15px;gap:0}
+.r-wact .ce-btn.ghost{padding:10px 0;font-size:14px}
+.r-disclaimer{color:#c6cbe8;font-size:12px;line-height:1.55}
+.r-caption{display:flex;align-items:center;justify-content:center;gap:12px;color:#ffe5a8;font-size:clamp(9px,1.25dvh,12px);text-shadow:0 0 8px #10051a,0 1px 4px #120e1c;letter-spacing:.23em}
+.r-caption i{background:linear-gradient(90deg,transparent,#ffcc85);height:1px;width:47px;position:relative}
+.r-caption i:after{content:'';position:absolute;right:0;top:-2px;height:5px;width:5px;background:#ffeac1;transform:rotate(45deg);box-shadow:0 0 8px #fbc267}
+.r-caption i:last-child{transform:rotate(180deg)}
+.r-stars{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.r-stars i{position:absolute;display:block;width:2px;height:2px;border-radius:100%;background:#fff5da;box-shadow:0 0 8px 2px #fbc879;animation:r-twinkle 4s infinite ease-in-out;opacity:.5}
+.r-stars i:nth-child(odd){box-shadow:0 0 7px 1px #8af3ff}
+.r-stars i:nth-child(3n):before,.r-stars i:nth-child(3n):after{content:'';width:1px;height:15px;left:.5px;top:-6px;background:linear-gradient(transparent,#fff,transparent);position:absolute}
+.r-stars i:nth-child(3n):after{transform:rotate(90deg)}
+@keyframes r-twinkle{0%,100%{opacity:.07;transform:scale(.6)}55%{opacity:1;transform:scale(1.13)}}
+.r-hall{background:linear-gradient(180deg,#04081fcc 1%,transparent 16%,transparent 49%,#04082170 55%,#05081aba 64%,#08091c46 70%,#06081dc7 91%),url(../assets/home.png) center 38%/auto max(100%,150vw) no-repeat,#080c26}
+@media(min-aspect-ratio:1/2){.r-hall{background-size:cover,auto 100%}}
+.r-bar,.r-links,.r-brand{display:flex;align-items:center;justify-content:space-between}
+.r-bar{height:9%;min-height:48px;padding:0 4%;gap:3%;background:linear-gradient(#080a21f5,#080d20be);border-bottom:1px solid var(--line)}
+.r-brand{justify-content:flex-start;gap:6px;max-width:49%;flex:1}
+.r-brand img:first-child{width:21%;max-width:37px}.r-brand .r-logo{width:74%;max-width:134px}
+.r-money{margin-left:auto;text-align:right;line-height:1}
+.r-money .ce-balance{min-height:25px;margin-left:auto;font-size:15px}.r-money small{letter-spacing:.7px;font-size:11px;color:#d6defb}
+.r-bar>.ce-btn{border-radius:13px}
+.r-links{padding:0 5%;position:relative;z-index:3;height:8%}.r-links .ce-btn{border-radius:12px;min-height:clamp(31px,4.2dvh,42px);background:#0d1026ce}
+.r-links button:first-child{font:670 clamp(16px,2.1dvh,21px)/1 var(--serif)}
+.r-links button:last-child svg{color:#9df2fa;filter:drop-shadow(0 0 4px #39e3f7)}
+.r-orbit{position:absolute;left:50%;top:37.5%;transform:translate(-50%,-50%);border-radius:100%;height:30%;aspect-ratio:1;display:grid;place-items:center}
+.r-orbit:active:not(:disabled){transform:translate(-50%,-50%) scale(.97)}
+.r-core{height:23%;aspect-ratio:1;border:1.5px solid #ffe4a4;border-radius:100%;display:grid;place-items:center;background:radial-gradient(ellipse at 32% 0%,#fff5deac,#18183bcb 41%,#0a0d26db);color:#fff1b7;box-shadow:0 0 12px #fff2bd99,0 0 0 4px #fff1bc29,inset 0 0 17px #eac5724d;animation:r-pulse 4.8s ease-in-out infinite}
+.r-core svg{margin-left:7%;width:40%;height:40%}
+@keyframes r-pulse{0%,100%{transform:scale(.98)}50%{transform:scale(1.04)}}
+.r-comet,.r-inlay{position:absolute;inset:0;animation:r-spin 29s linear infinite;pointer-events:none}
+.r-inlay{inset:-12%;animation-duration:48s;animation-direction:reverse;transform:rotate(39deg)}
+.r-comet:before,.r-inlay:before{content:'';position:absolute;left:50%;top:-2px;height:5px;width:5px;border-radius:50%;box-shadow:0 0 9px 3px #8cdaff; background:#fff}
+.r-inlay:before{box-shadow:0 0 9px 3px #ffda7c}
+@keyframes r-spin{to{transform:rotate(360deg)}}
+.r-rated .r-hall:before{content:'';position:absolute;inset:13% 0 43%;background:radial-gradient(circle,#fff4d857,#f4953b4a 42%,transparent 68%);mix-blend-mode:color-dodge;pointer-events:none}
+.r-rated .r-core{box-shadow:0 0 33px #fff4bb,0 0 0 5px #f9d1796b,inset 0 0 12px #fff5c7bf}
+.r-choice{position:absolute;top:56%;left:0;right:0;text-shadow:0 1px 7px #040a1d,0 0 13px #04091e}
+.r-title{font:650 clamp(32px,5.25dvh,53px)/1 var(--serif);display:block;text-shadow:inherit;margin:.5dvh auto .33dvh}
+.r-choice p{font-size:clamp(12px,1.7dvh,16px);color:#e6e9ff;letter-spacing:.6px}
+.r-switch{display:flex;align-items:center;gap:4px;padding:4px;width:min(78%,288px);background:#090e28ed;margin:1.5dvh auto 0;border-radius:32px;border:1px solid #e1bc7d9c;box-shadow:0 5px 16px #02061f93}
+.r-switch button{font-weight:680;flex:1;font-size:clamp(13px,1.65dvh,15px);border-radius:28px;min-height:clamp(32px,4.5dvh,43px)}
+.r-switch [aria-pressed=true]{color:#150f27;background:linear-gradient(#ffebbf,#e4b979);box-shadow:0 1px 7px #02051554}
+.r-today{position:absolute;top:78.5%;height:8.4%;left:6%;right:6%}
+.r-today .ce-row{height:100%;background:linear-gradient(100deg,#181537ef,#141832ca 67%,#403150bd),url(../art/sfondi/sfondo_aurora.jpg) center 30%/cover;color:#cfd9ef;box-shadow:0 7px 22px #05092099;gap:8px;padding:0 13px}
+.r-today b{font:650 clamp(18px,2.45dvh,23px)/1 var(--serif);color:var(--ivory)}
+.r-today small{margin-top:1px;line-height:1.13;font-size:clamp(12px,1.6dvh,14px)}
+.r-today .ce-icon{background:none;box-shadow:none;border:0}
+.r-hall .celnav{position:absolute;left:6px;bottom:max(2.2%,var(--bottom));margin:0}
+.r-sur{display:flex;flex-direction:column;align-items:center;background:linear-gradient(#090c22e8 0%,transparent 17%,transparent 46%,#090c24 69%),url(../assets/surrexi.png) 80% 6dvh/auto 64% no-repeat,url(../art/sfondi/sfondo_nebulosa.jpg) center/cover;padding-inline:5%}
+.r-sur header{min-height:9%;width:100%;margin-bottom:auto}
+.r-conv{max-height:46%;overflow-y:auto;line-height:1.25;text-shadow:0 2px 6px #0008;width:100%;padding:20px 4px 5px;scrollbar-width:none}
+.r-conv h1{font-size:clamp(26px,4.2dvh,40px);margin:1.6dvh auto;color:#ffedc8}
+.r-conv p{font:610 clamp(17px,2.3dvh,23px)/1.35 var(--serif)}
+.r-suggest{display:flex;justify-content:center;gap:10px;margin:1.8dvh auto}
+.r-suggest .ce-btn{padding:8px 12px}
+.r-type{background:#121834ef;width:100%;padding:7px;border-radius:16px;border:1px solid #ffe7b948;margin-bottom:3dvh;margin-top:1.2dvh}
+.r-type input{outline:none;border:none;background:none;padding:0 12px;flex:1;font-size:16px}
+.r-type input::placeholder{color:var(--muted)}
+.r-type .ce-btn{background:linear-gradient(#ffeebe,#eac68c);color:#100e26;border-radius:12px}
+.r-talk .r-conv p{padding:12px 14px;border:1px solid var(--line);border-radius:19px;font:510 15px/1.44 var(--sans);width:fit-content;max-width:90%;overflow-wrap:anywhere;margin-top:10px;text-align:left}
+.r-ask{background:#342d54ed;margin-left:auto}.r-answer{background:#11172df5}
+.r-intro .ce-head{background-position:center,75% 30%;min-height:34dvh}
+.r-avatar{width:60px;height:60px;border-radius:50%;border:1px solid var(--gold)}
+#r-profile{text-align:left}#r-profile>svg{margin-left:auto}
+.r-label{padding:13px 0 1px 5px}
+.r-mainmodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:3px 0 14px}
+.r-mainmodes button{font:670 clamp(15px,4.1vw,20px)/1.2 var(--serif);letter-spacing:-.3px;color:#ffedc1;overflow-wrap:normal;word-break:normal;text-shadow:0 2px 5px #070921}
+.r-mainmodes span{display:grid;place-items:center;margin:5px auto 13px;width:min(69%,88px);aspect-ratio:1;border-radius:50%;outline:1px solid #e5ba7088;outline-offset:4px;border:1px solid #ffdc8a;background-size:cover;box-shadow:inset 0 0 17px 3px #fff2cf70,0 0 18px #ffa76652}
+.r-mainmodes svg{background:#161234d9;border:1px solid #fff4a8cc;border-radius:50%;color:var(--gold);padding:16%;width:73%;height:73%}
+.r-bubble{aspect-ratio:1;width:min(34dvh,84%);margin:1dvh auto;background:url(../art/skin/orbe_galassia.webp) center/contain no-repeat;display:grid;align-content:center;justify-items:center;filter:drop-shadow(0 0 20px #fbcb8352);text-shadow:0 2px 7px #000;font:670 31px/1.15 var(--serif);overflow-wrap:anywhere;text-align:center;padding:12px}
+.r-toggle{text-align:left}.r-toggle i{border-radius:22px;width:46px;height:26px;flex:none;background:#434662;border:1px solid #cecff755;padding:3px}
+.r-toggle i:before{content:'';border-radius:100%;background:#e8e8fd;width:18px;height:18px;display:block;transition:transform .23s}
+.r-toggle[aria-checked=true] i{background:var(--gold)}.r-toggle[aria-checked=true] i:before{transform:translateX(20px);background:#201934}
+.r-radio,.r-symbols{display:flex;gap:7px;flex-wrap:wrap}
+.r-radio button{padding:8px 12px;font-size:13px;border:1px solid var(--line);border-radius:20px}
+.r-radio button[aria-pressed=true]{background:var(--gold);color:#12152a}
+.r-group summary{font:640 22px/1.3 var(--serif);cursor:pointer}
+.r-group .pill{float:right}
+.r-group .stack{gap:0;padding-top:9px}
+.r-dest{width:100%;padding:12px 0;text-align:left;border-top:1px solid #edc78330}
+.r-dest svg,.r-symbols{color:var(--gold)}
+.r-symbols{gap:19px}
+body.warm #app{filter:sepia(.27) brightness(.93)}
+body.eco .r-stars,body.eco .r-comet,body.eco .r-inlay{display:none}
+body.eco .r-core{animation:none}
+@media(max-height:700px){.r-today{top:79.4%}.r-switch{margin-top:1dvh}.r-hall .celnav{bottom:max(.4%,var(--bottom))}.r-hall .ce-icon{width:32px}.r-wmark{padding-top:4dvh}.r-wact .spread{margin:4px 0}.r-wact{padding-bottom:11px}.r-caption{font-size:9px}}
+@media(min-aspect-ratio:1/2){.r-hall{background-size:cover,100% 100%}}
+@media(min-aspect-ratio:3/5){.r-hall{background-size:cover,auto 100%}}
+@media(min-width:500px) and (min-height:750px){.r-hall{background-size:cover,100% 100%}}
+@media(max-height:535px){.r-hall .r-links,.r-hall .r-caption,.r-choice p,.r-today,.r-wact .r-disclaimer{display:none}.r-choice{top:52%}.r-title{font-size:27px}.r-core{height:35%}.r-orbit{top:33%}.r-hall .celnav{height:52px;padding-top:7px}.r-sur header{min-height:48px}.r-suggest{margin:3px 0}.r-type{margin:4px 0}.r-conv{max-height:60%}.r-start .r-wact .spread{margin:0}.r-wmark{padding-top:10px}.r-wact .ce-btn{min-height:32px;padding:5px}}
+
+@media(min-aspect-ratio:1/2){
+ .r-hall{background:linear-gradient(180deg,#04081fcc 1%,transparent 16%,transparent 49%,#04082170 55%,#05081aba 64%,#08091c46 70%,#06081dc7 91%),url(../assets/home.png) center 38%/auto 100% no-repeat,url(../art/sfondi/sfondo_nebulosa.jpg) center/cover}
+ .r-hall:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(to right,#080d21bd,transparent 11%,transparent 89%,#080d21bd)}
+}
+@media(min-aspect-ratio:3/5) and (min-height:540px){#app.r-home,#app.r-start,#app.r-surrexi{max-width:min(500px,max(320px,52dvh))}}
+@media(max-height:700px){.r-switch{margin-top:.7dvh}.r-hall .r-links{height:9%}}

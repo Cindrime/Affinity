@@ -1,0 +1,308 @@
+# Allusive · Celestial Edition
+
+Registro privato della prova nel browser basata sulla revisione db4998fe.
+Il confronto ha incluso 76 file in lib/schermate. I file sono mappati a 162 destinazioni, comprese le sezioni aggiuntive per le prove. Il numero di destinazioni non misura la parità con il gioco nativo.
+Il collaudo ha aperto ogni destinazione in Chromium sia a 320 × 568 sia a 430 × 932. La verifica esplorativa ha azionato 1138 controlli in scenari locali. Non è una certificazione esaustiva delle azioni né delle loro combinazioni. I percorsi specifici sono documentati di seguito.
+Il registro CSV associa ogni destinazione ai file Dart di riferimento e la galleria contiene immagini catturate dal browser.
+
+# Il percorso principale
+
+Questa è una versione browser indipendente. Il riferimento locale è il gioco Flutter in apps/gioco, revisione db4998fe. Le schermate possono avere più stati. Alcune classi Dart sono componenti condivisi o file dati, altre riuniscono più pagine.
+
+## Osservatorio
+
+- Home statica con Sfera, modalità Classica e Classificata, stato iniziale Solo, scorciatoie per Storie, Oggi e profilo, negozio e menu. Le due cerimonie sono disponibili anche dall’atlante.
+- Oggi con Daily, prova, sfida personale, ruota, attività ed eventi. Modalità con ingressi principali e catalogo delle altre sezioni.
+- Surrexi con suggerimenti, campo libero, risposta preparata, conversazione salvata e cancellazione. Nessuna inferenza su un server.
+- Introduzione a Spiaggia, tutorial pratico, passaggi da ospite o accesso locale, creazione di un’identità, verifica di prova, recupero, cambio profilo ed esportazione. Email, password e accessi esterni reali esclusi.
+- Volume, audio, vibrazioni compatibili, livelli di qualità grafica, notte, contrasto, movimento, lingua, consenso, promemoria, note, privacy, crediti e stati di sistema. Le traduzioni disponibili provengono dal catalogo originale. Il testo nuovo e le partite della prova sono in italiano. Le preferenze relative a servizi remoti non inviano dati.
+- Laboratorio con 19 voci dell’amministrazione e scorciatoie Studio e Home. Sono simulazioni protette dal legame con la sola memoria locale. Include ricerca, importazione, revisione cieca, confronto degli indizi nelle lingue del catalogo, bozze, premi, segnalazioni, statistiche, diagnostica, impostazioni, interruttori, registro, copia locale, anteprime ed effetti. Il backup del laboratorio riguarda solo i campi indicati nell’interfaccia. Non sostituisce un backup del gioco.
+- Sistema visivo con tipografia, icone, pannelli, controlli, tastiere, sfondi, animazioni, musica per ambiente e preferenze. L’atlante si trova nel menu.
+
+## Controlli
+
+Il percorso integrato in Chromium verifica la navigazione da browser e da interfaccia, consenso alle preferenze locali, salvataggi, musica, catalogo, pannelli, abilitazione e blocco, creazione e passaggio tra profili di prova, introduzione e prima parola, controllo degli sblocchi, conversazione con la guida e ritorno alla ricerca. La verifica indipendente ha riprodotto i problemi del primo accesso e della cronologia, poi ha ritestato i casi corretti.
+
+Nessun servizio di produzione è stato interpellato. Non è una ricostruzione delle API né della logica economica lato server. Le prove non certificano la parità di ogni combinazione di stati, il comportamento termico su telefoni reali o la compatibilità nativa iOS.
+
+## Animazioni e consumi
+
+In Chromium a 430 × 932 con densità 2, la seconda misura ha contato circa 22 richiami JavaScript al secondo per la sfera in Eco durante i primi secondi, contro circa 60 prima della correzione. Il dato misura il lavoro richiesto al browser, non la temperatura, il consumo energetico o i fotogrammi effettivamente disegnati. Dopo tre cicli da dieci schermate, il rientro in Home ha mantenuto 14 gestori di eventi e 161 nodi nella misurazione del browser dopo la raccolta della memoria. Non sono rimasti richiami requestAnimationFrame in primo piano nel documento principale in attesa. Le animazioni CSS decorative non sono incluse nel conteggio.
+
+
+# La Sfera e le sfide giornaliere
+
+Prototipo separato in web/mod/sfera.js e web/mod/sfera.css. Stato salvato sul dispositivo, per profilo. La raccolta usa i 390 enigmi italiani di assets/dati/enigmi.json, le motivazioni degli indizi e gli abbinamenti di temi.json. Il tutorial ha un enigma originale sulla spiaggia. Le parole di partenza del profilo dimostrativo sono le stesse della corte. Il percorso dei principianti ha un contatore separato.
+
+## Corrispondenza con il gioco
+
+| Fonte in apps/gioco/lib | Destinazioni | Interazioni e stati |
+|---|---|---|
+| schermate/partita.dart, widget/partita/aurora.dart, widget/partita/indizio.dart, widget/partita/nastro.dart | partita | Sfera in tela interattiva con rotazione, galassia, rifrazione, variazione cromatica, tentativi e cronologia ordinabile, tastiera fisica e su schermo con accenti, parola duplicata o assente, assistenza e libro degli indizi, voti locali, aiuti di Surrexi, monete, gettoni, video premio facoltativo simulato, abbandono, sospensione e ripresa |
+| schermate/partita.dart, schermate/online.dart, schermate/stanze.dart, schermate/tornei_online.dart | partita | Percorso Solo, Classica, Classificata, squadre, Battaglia, torneo, boss a tempo, risultato a tempo esaurito, ritorno alla stanza o alla storia, registrazione nel profilo, agli amici e al club |
+| schermate/fine.dart | fine | Costellazione animata fino a cinque tappe, parola, confronto, premio, passaggio di livello, forziere, spiegazione completa degli indizi, riepilogo copiabile senza soluzione, rivincita e ritorno al percorso |
+| schermate/sblocco_classica.dart, schermate/sblocco_classificata.dart | sblocco-classica, sblocco-classificata | Dieci soluzioni iniziali in Solo, dieci vittorie diverse in duelli Classica validi, costellazioni delle parole, orbite, musica dedicata e riepilogo |
+| schermate/archivio_daily.dart, servizi/serie.dart, schermate/home.dart | daily, archivio-daily | Enigma del giorno, orologio italiano, bonus, classifica locale, settimana, recupero dei trenta giorni precedenti, serie, consumo degli scudi e avviso recupero |
+| schermate/prova.dart | prova | Tre enigmi, salvataggio, ripresa, vittoria, 100 monete e nuovo grado, fallimento e attesa del giorno successivo |
+| schermate/allenamento.dart, schermate/allenamento_temi.dart | allenamento, allenamento-temi | Aiuti ogni tre tentativi, lettere progressive, tema consigliato, scelta fra 25 temi, medie per tema, prova personale tramite il modulo minigiochi |
+| schermate/infinito.dart | infinito | Ricerca locale per tema o parola, spunti, controllo del tema, recenti, nuovi enigmi e tetto di 50 monete al giorno |
+
+## Verifiche
+
+- Controllo di sintassi con node --check web/mod/sfera.js.
+- qa/sfera-tests.py controlla suggerimenti, ripresa, tastiera, affinità, duplicati, cronologia, risultati, indizi, recupero, prova completa, allenamento, infinito, stati di uscita, sfide, tempo, tutorial, avanzamento da 1.199 XP al livello 4, lettura dal profilo e limite al livello 99. Misura le dieci pagine nei formati 320×568, 375×667, 390×844, 430×932, 768×1024 e 1920×1080.
+- qa/sfera-progression.py percorre il tutorial, controlla il blocco prima delle soglie, completa le dieci parole e dieci duelli via tastiera reale del browser, controlla che ripetizioni e amichevoli non avanzino il contatore e apre la Classificata.
+- qa/sfera-extra.py verifica il giorno coperto da scudo, il recupero senza scudo, la simulazione premio gratuita e le partite orizzontali su 667×320, 812×375 e 932×430.
+- Tutti i test usano Chromium headless, risorse del workspace servite tramite intercettazione locale Playwright e profili di prova temporanei.
+
+## Limiti
+
+La versione web usa i dati dimostrativi del modulo MiniLex. Per le parole fuori campione mostra una fascia di prossimità, senza calcolare né modificare affinità di produzione. Il tutorial contiene alcuni valori illustrativi dedicati. I rivali e le classifiche sono locali e non ci sono annunci, transazioni, servizi vocali o invii reali. Infinito cerca enigmi nella raccolta disponibile. I premi, l’ora del Daily e gli aiuti locali sono una simulazione e non attestano la parità con il backend. Le verifiche non misurano batteria o prestazioni native iOS.
+
+
+# Celestial Edition · Duelli, stanze e competizioni
+
+21 viste autonome. La partita condivisa e il risultato fanno parte di Sfera. Le tavole 05, 06 e 16 sono state ricostruite con testo, ritratti, premi e controlli interattivi. Il ranking e i risultati usano esclusivamente dati locali.
+
+| Sorgente | Percorsi web | Stati e interazioni |
+| --- | --- | --- |
+| competizioni_hub.dart | competizioni | Arena, accesso alle stanze, classifiche, lega, pass di stagione, torneo serale ed evento. |
+| home.dart e partita.dart | online | Ricerca e annullamento, duello libero, amichevole, Classificata, avversario simulato, tempo, ritorno e rivincita. Con profilo nuovo la Classificata richiede dieci vittorie in Classica su parole diverse. |
+| stanze.dart | stanze, squadre, battaglia | Creazione, codice di prova, convalida e copia, quattro giocatori per 2 contro 2, da tre a dieci per Battaglia, selezione del compagno, abbandono e ripresa. |
+| round_stanza.dart | round-stanza | Intesa con indizi separati, passaggio di una parola provata e ultimo indizio comune. Bluff con scelta segreta, tentativo singolo e conferma. Tastiera del gioco, tasti alternativi, scadenza, ripresa e conteggi. |
+| stanze.dart | esito-squadre, podio-battaglia | Esempi di finale raggiungibili direttamente. In partita i risultati vengono calcolati dai turni giocati con compagni e rivali virtuali, inclusi i riepiloghi espandibili. |
+| online.dart | classifiche, torneo-weekend | Classificata, abilità, settimana, stagione, tutti o amici, podio e profili, torneo su cinque parole. |
+| lega.dart | lega | Posizione e soglie, premi, promozione, permanenza, retrocessione e collegamento al Daily. |
+| stagione.dart e servizi/stagioni.dart | stagione, archivio-stagioni | I testi italiani del catalogo stagioni, capitoli aperti e chiusi, missioni, 20 livelli, riscossione singola, monete, scudi, cornice e archivio. |
+| evento.dart e online.dart | evento | Sfida speciale di Loki, vittorie e premio locale. |
+| tornei_online.dart e tornei_righe.dart | tornei, crea-torneo, invito-torneo, torneo, spettatore | Qualificazioni, fasce, finale, Mondiale, ticket, creazione pubblica o privata, capienze e preventivo, quote e rimborsi. Esempio di invito 58219. Sfide a punteggio ed eliminazione, regolamento, manche, tabellone, abbandono, annullamento e riproduzione dimostrativa di un duello. |
+| torneo_serale.dart | torneo-serale | Cinque enigmi, preferenza locale del promemoria, classifica e nuova prova. |
+| rivali.dart | rivali | Controlli del laboratorio, ricerca, profili, difficoltà e parametri, stima locale, verifica, aggiunta, modifica, archivio, riattivazione e storico. |
+
+## Prove
+
+- node --check web/mod/sfide.js. Chromium sul server locale dell’anteprima. Dati di prova e profilo isolato per ciascuna suite.
+- sfide.py apre tutti i 21 percorsi in tre formati (430 × 932, 320 × 620 e 320 × 568) e fotografa i risultati. Le cornici dei ritratti e la base dei podi sporgono intenzionalmente dentro il margine di scena.
+- sfideFlow.py percorre 3 enigmi in squadra e 5 in Battaglia, prova Intesa e Bluff inclusa la penalità, iscrizione e rimborso, Party con codice, creazione e annullamento. Gioca qualificazione ed eliminazione fino al podio, prova weekend e serale, Classificata, stagione, archivio, Loki, spettatore e taratura rivali.
+- sfideBonus.py parte da un profilo con i dieci Solo già predisposti. Gioca dieci Classiche a tastiera, controlla il blocco e il conseguente sblocco della Classificata. Verifica rimborso dei quattro ticket, finale a punteggio e tredici manche fino al titolo mondiale. Prova anche la tastiera visiva, la scadenza simulata di Intesa e il ripristino di Bluff dopo il ricaricamento.
+
+## Confini della prova
+
+La simulazione funziona in un browser. Gli altri giocatori, le classifiche, gli abbinamenti, la latenza, la tempistica dei calendari e i premi sono dimostrativi. Nessuna comunicazione con utenti, notifiche di sistema, server di gioco o pagamenti. La demo non replica le verifiche antifrode né la rete di produzione. Le stanze usano gruppi di enigmi locali, la Classica attinge al catalogo delle 390 parole. Le regole e i conteggi sono rappresentativi della prova, con punteggi degli avversari, pareggi e spareggi semplificati. Le prove automatizzate verificano percorsi specifici nel browser e non certificano la parità con la versione nativa.
+
+
+# Mondi e Storie
+
+Edizione dimostrativa del browser in italiano. Le risorse sono separate dai repository e usano il catalogo locale di 390 parole. Lo stato di lettura appartiene alla sessione locale persistente di Celestial Edition.
+
+| Fonte Flutter | Percorsi web | Funzioni e stati |
+|---|---|---|
+| modalita_hub.dart, modalità Solo | #solo | Avvio della partita e accessi a Daily, archivio, Storie, Detective, Avventura, Infinito, categorie, allenamento, Lampo, Al contrario, minigiochi e collezioni |
+| categorie.dart | #categorie | Dodici categorie e relative sottocategorie, scelta casuale, progresso e medaglie con bonus una tantum |
+| avventura.dart | #avventura, #mondo, #costellazioni | Otto mondi del catalogo, dieci tappe ciascuno, stelle in base agli indizi, ripetizioni, blocco e sblocco, premio a trenta stelle, boss di due minuti, costellazioni tematiche. Svela è nel modulo Minigiochi |
+| Atlante di Celestial Edition | #cittadella | Cinque tappe, indizi, risposte, percorso animato persistente, finale con lanterne e riavvio |
+| mappa.dart | #mappa | Mappa universale con 390 stelle, trascinamento e zoom, ricerca, scoperte, stelle calde e schede |
+| storie.dart | #storie | Vetrina, segnalibro dinamico, scaffale, collegamento ai casi del Testimone, biblioteca e diario |
+| detective.dart | #detective, #indagine, #nuovo-caso | In primo piano La caduta del Corvo, primo episodio italiano di L’eredità del Corvo dal catalogo Allusive (eco/saghe/eredita-del-corvo.json), completo di sei capitoli, 17 indizi, quattro sospettati e immagini originali. Selezione di un singolo episodio, senza collegamento al server. In aggiunta, nove racconti di prova offline. Prologo, incarico, 22 capitoli, testimonianze, quaderno cronologico ed epilogo. Il faro è un mistero da sbloccare. Lacune, suggerimenti, rivelazione, sospettati e quaderno, indizi da tenere e scartare, unione degli indizi, accusa, movente, esito e premio locale una tantum |
+| espansioni.dart, avventura_espansione.dart | #espansioni, #avventura-espansione, #ricordi | Tre volumi narrativi e un album, prima tappa gratuita, acquisto dimostrativo, tappe libere o sequenziali, scene, riepilogo al rientro, rivelazione, ricordi ed epilogo |
+| ripresa_lettura.dart | #ripresa-lettura | Segnalibri e ripresa locale. In Flutter è un servizio di rete, qui una schermata di consultazione dei segnalibri |
+| diario.dart | #diario | Tre pagine illustrate dimostrative con date settimanali |
+| progetto_avventura.dart | #progetto-avventura, #revisione-avventura, #prova-avventura | Modelli da 5, 10 e 20 tappe, modello vuoto, importazione JSON, verifica del catalogo, revisione, modifica e prova senza premio |
+
+## Verifiche
+
+- `node --check web/mod/mondi.js` superato.
+- `qa/mondi.py` in Chromium verifica le schermate principali su 430 × 932 e 320 × 620, completa l’indagine di quattro capitoli con scelte miste e accusa, prova la ricerca delle stelle e risolve tutte e cinque le tappe della Cittadella.
+- `qa/mondi2.py` prova importazione, revisione e anteprima, rivela e risolve tappe di un volume, acquista con valuta di prova, gioca avventura e categoria attraverso il modulo Sfera, verifica il ripristino del caso dopo il ricaricamento e il quaderno.
+- `qa/mondi3.py` apre i 19 percorsi su 320 × 620, 390 × 844 e 430 × 932. Risolve da tastiera tutte le dieci tappe del primo mondo, apre il forziere, supera il boss, entra nel secondo mondo, completa un volume fino al ricordo e importa tutti e tre i formati editoriali.
+- Non sono stati verificati con combinazioni esaustive tutti i singoli enigmi. Le verifiche usano Chromium e dati locali. Senza connessioni di produzione, le statistiche mondiali e i tentativi vicini sono illustrativi. La Fucina ricombina contenuti locali e il diario è preparato per la demo. Nessuna generazione in rete, approvazione pubblica, sincronizzazione remota o acquisto reale.
+
+
+
+# Laboratorio di stelle
+
+Il modulo browser si trova in `web/mod/giochi.js`, `web/mod/giochi.css` e `web/mod/giochi/`. Ho consultato in sola lettura il codice di Allusive in `apps/gioco/lib/schermate/`. Le 15 destinazioni hanno collegamenti diretti nella galleria del laboratorio e condividono la navigazione, la tastiera di Sfera, il saldo, l’audio e la preferenza di movimento ridotto. Le azioni e le ricompense restano nel browser.
+
+| Sorgente | Destinazione | Stati nel prototipo |
+|---|---|---|
+| altre_modalita.dart | #altre-modalita | Accessi a Solo, competizioni e Party. Daily, Storie e prove brevi. |
+| minigiochi.dart, servizi/modi.dart | #minigiochi | Sette sfide, rotazione delle sei con il bonus, record personali, accesso ad Al contrario. |
+| filo.dart, motore_gioco/filo.dart | #filo | Cinque enigmi, cinque indizi, ipotesi singola dalla seconda parola, bonus 40/25/15 e 20 per il percorso completo. |
+| minigiochi.dart, servizi/catena_giorno.dart | #catena | Data di Roma e 68 partenze. Collegamenti al 25%, bonus tempo, chiusura, record e amici dimostrativi, rivincita giornaliera o libera. |
+| minigiochi.dart | #intruso | Dieci gruppi di cinque parole, difficoltà progressiva, punteggio a tempo, risposta corretta e spiegazione del tema. |
+| minigiochi.dart | #ponte | Cinque coppie, tre prove, percentuale minima, possibilità di chiudere prima e confronto con Surrexi. La prima coppia riprende la tavola 13. |
+| minigiochi.dart | #ordina | Cinque manche, cinque posizioni, trascinamento, frecce a schermo e da tastiera, controllo e correzione. |
+| avventura.dart, servizi/svela_dati.dart | #svela | 33 immagini e altrettanti indovinelli, cinque estrazioni, mosaico 6×6, dodici tentativi, cronologia ed esito. |
+| bivio.dart, servizi/bivio.dart | #bivio | Tutte le sei terne originali in italiano. Tre enigmi per mano, indizi condivisi, apertura di altre piste, nove stelle massime, senza premi in monete. |
+| modalita.dart | #lampo | Cinque prove da 90 secondi, indizi, serie, rivelazione, tempo scaduto, classifica locale e rivincita. |
+| modalita.dart | #contrario | Due difficoltà, cinque indizi, da una a tre ipotesi di Surrexi, ricompensa e riepilogo. |
+| minigiochi.dart, allenamento.dart | #personale | Scelta del tema con meno risolti, rotazione del giorno, collegamento alla partita guidata e premio di 40 monete una sola volta. |
+| modalita.dart | #crea-enigma | Lingua, parola, cinque indizi, bozza persistente, verifica locale, anteprima e invio alla coda amministrativa locale. |
+| modalita.dart | #mie-proposte | Lista, dettaglio indizi, ritiro, rielaborazione, stato del laboratorio e premio una tantum. |
+| modalita.dart | #lessico | Album dei 390 enigmi italiani, temi, parole rare, medaglie, ricerca e passaggio all’allenamento del tema. Integrato con #parole e #storico di Corte. |
+
+## Dati e scelte di prova
+
+Il dizionario locale contiene 80.174 voci. MiniLex espone per Sfera 416 righe di esempio prese dall’archivio statico in sola lettura, limitate alle parole del catalogo e alle associazioni dal 3% in su. I minigiochi usano le coppie d’archivio tra parole del catalogo, un sottoinsieme dei legami e, per immagini di Svela fuori catalogo, un campione indicativo da vettori locali disponibili. Se il legame non è presente nel campione il risultato può valere zero. Nessun aggiornamento dal server o modifica a Mira, al motore o agli archivi originali. Surrexi qui confronta parole locali. Il prototipo non spedisce messaggi né proposte ad altre persone.
+
+La Catena inizia al primo invio e sospende il tempo quando la pagina è nascosta. In assenza di continuazioni nell’estratto offre di tornare all’anello precedente. Intruso e Ponte lasciano leggere il responso prima di avanzare. Il selettore dei termini e i tempi possono differire dal gioco pubblicato. Le coppie di Ponte sono curate, le classifiche degli amici sono simulate. Le prove sono in italiano. La revisione e le valute hanno valore illustrativo, senza transazioni o sincronizzazione.
+
+## Verifiche
+
+- `node --check web/mod/giochi.js`.
+- `python3 qa/giochi-check.py` apre le 15 destinazioni in Chromium a 320×620, 390×760 e 430×932. Controlla immagini, messaggi di errore, dimensioni del contenuto e salva schermate.
+- `python3 qa/giochi-test.py` percorre le partite dall’ingresso all’esito in Chromium, incluse tastiera, trascinamento, punteggi, ritiro di una proposta, rielaborazione, approvazione locale e riapertura senza doppio premio. Verifica gli esiti di Catena e Lampo a tempo scaduto spostando l’orologio solo nel contesto di prova.
+- `python3 qa/giochi-compact.py` ripete i percorsi a 320×568. Le sezioni lunghe, come la storia dei tentativi e le classifiche estese, possono scorrere in verticale.
+- Nessun dispositivo iOS fisico o collegamento in produzione. Le prove sono locali in Chromium.
+
+
+
+# Celestial Edition · Profili, social, club e negozio
+
+Versione dimostrativa locale. Le schermate di riferimento sono quelle del gioco Flutter nel ramo di consolidamento consultato in sola lettura. Le illustrazioni di profilo, club e negozio riprendono le tavole 14, 15 e 17. I dati iniziali di partite pregresse, livello, amici, classifiche e premi servono alla simulazione.
+
+## Registro dei percorsi
+
+| Sorgente | Percorsi web | Stati e interazioni |
+| --- | --- | --- |
+| profilo.dart | profilo, statistiche, storico, personaggi, personalizza | Modifica del nickname con validazione, stati, titolo, ritratto, cornice, sfondo, anteprime degli effetti, statistiche, storico vuoto e con partite, collegamenti all’account e alle sfide. |
+| raccolta.dart, costellazione_personale.dart | raccolta, costellazione, parole | Stelle interattive, pagine di venti stelle, temi, parole scoperte e nascoste, ricerca anche vuota, accesso all’album di maestria. |
+| bacheca.dart, servizi/premi.dart | bacheca, medaglie | Medaglie, trofei, badge e biglietti dei tornei, requisiti, premi raccolti, filtro e paginazione. |
+| negozio.dart, widget/avatar.dart, widget/collezione.dart | negozio, guardaroba | Vetrina, anteprima, monete insufficienti, conferma o annullamento, applicazione di orbi e sfondi alla partita, ritratti, cornici, sconti, gettoni, scudi, pacchetti, saldo, Plus e ripristino dimostrativi. |
+| ruota.dart, servizi/missioni.dart | ruota, forziere | Pesi e premi della ruota, giro quotidiano, nuovi giri con monete, scrigno della vittoria, accesso progressivo di sette giorni, registrazione di premi già riscossi. |
+| amici.dart, sociale.dart | amici, inviti, sfide-amici, sociale, attivita | Codice e QR di prova, inviti copiabili, aggiunta, blocco e sblocco, segnalazione locale, regali con limite giornaliero, sfide, reazioni e attività. |
+| posta.dart | posta | Casella, premio quotidiano, lettura, collegamenti, eliminazione confermata, casella vuota. |
+| club.dart | club, club-stelle, club-membri, club-attivita, club-guerra, club-insieme | Obiettivo, avanzamento nelle missioni, classifica del gruppo, ruoli, reclutamento, costellazione, rivalità, tre enigmi di guerra, sfide, date, indovinelli, richieste, donazioni, grafico e diario. |
+| club.dart | club-negozio, club-stemma, club-gestione, cerca-club, fonda-club | Emporio con gettoni del club, stemma, nome breve, regole di accesso, cassa, fusione di prova, uscita, ricerca con filtri, adesione e fondazione. |
+
+## Risorse e verifiche
+
+- 31 percorsi propri nel modulo corte.js. Il collegamento lessico appartiene al modulo giochi.
+- 420 risorse Studio censite nel catalogo locale, con 100 badge, 100 medaglie, 60 trofei, 60 cornici e 100 ritratti. Controllata l’esistenza dei relativi file e dei 48 ritratti e cornici standard indicizzati. Le immagini sono caricate su richiesta.
+- Controllo di sintassi Node e prove su Chromium in locale con il server di anteprima privato. Gli script di prova sono in qa, separati dal materiale distribuito.
+- corte_test.py apre ogni percorso su 430 × 932 e 320 × 568 e verifica il margine orizzontale, gli errori della pagina e le risposte HTTP. Il bordo a diamante sulla punta delle barre di progresso sporge intenzionalmente di pochi pixel all’interno dei margini.
+- corte_flow.py prova interazioni a 390 × 844 con tocco e movimento ridotto. Verifica nome non valido e salvataggio, stato, effetti, ricerca, ticket, acquisti, saldo, indizi, forziere, premio di accesso, ruota, posta, regali, blocco, sblocco, stemma, donazioni, indovinelli, acquisti di club, uscita, fondazione e persistenza. In questo script le tre risposte di partita vengono iniettate direttamente nel registro.
+- corte_real.py completa anche gli stessi tre flussi tramite la tastiera della partita integrata. Risolve l’enigma del club, la sfida di un amico e un enigma di guerra. Verifica i risultati e il ritorno alla pagina corretta.
+
+## Limiti della prova
+
+La rubrica, le richieste sociali, gli avversari, i sincronismi settimanali, lo storico e l’economia sono dimostrativi. Nessuna comunicazione, segnalazione o transazione lascia il browser. Le modalità senza pubblicità sono attive. Il QR codifica solo una stringa di esempio. Non si esegue un acquisto reale, un abbonamento, un ripristino Apple o una verifica delle ricevute. Gli effetti di vittoria, ingresso, scia e colore sono studi visivi nell’editor. Le prove riguardano il browser simulato e i percorsi indicati, non una certificazione di parità con il gioco in produzione o un test su hardware iOS.
+
+
+## Verifica incrociata dei profili
+
+- Andrei conserva il profilo dimostrativo con 186 partite pregresse, 124 vittorie e 19 parole. Le parole sono condivise con il catalogo Solo e il pannello Statistiche separa lo storico preesistente dal progresso in anteprima.
+- I profili appena registrati iniziano senza partite, parole, serie, premi ottenuti, scudi, amici e club ereditati. Il forziere della prima vittoria richiede una partita vinta in giornata. Un recupero dell’archivio non lo apre. Andrei conserva un forziere disponibile come esempio.
+- Il limite di tre scudi vale anche per la ruota. Quando il giocatore ha già tre scudi riceve un gettone di prova al posto di un quarto scudo. La schermata Probabilità esplicita questa scelta.
+- Ogni profilo dispone di un codice amico di prova persistente e di un QR generato in locale. Per il nuovo profilo registrato con un codice amico, il quinto risultato accredita una sola volta 100 monete dimostrative. Non viene effettuato alcun accredito remoto.
+- corte_novice.py ha verificato in Chromium la creazione locale e i passaggi tra due profili, il codice e il QR distinti, la cronologia pulita, il limite scudi, la prima vittoria digitando la soluzione di un enigma, la riscossione unica, l’esclusione di un recupero, la scadenza al giorno successivo e l’accredito singolo per il codice amico. Il test usa dati temporali e risultati di prova per coprire i casi limite.
+
+
+
+# Il Grande Teatro e i fascicoli
+
+Area indipendente del prototipo Celestial Edition. Lingua italiana. Fonti lette dal progetto integrato di Allusive, senza modifiche alla base Flutter, alle risorse originali o ai servizi.
+
+| Riferimento | Destinazione | Stati e interazioni |
+| --- | --- | --- |
+| party_hub.dart | #party-hub | Gran finale, tabellone, gioco sul tavolo, controller, Stanze, sfide amichevoli, torneo privato, inviti, club. |
+| party.dart, party_dati.dart | #party | Da due a sei giocatori. Nomi e 22 ritratti, squadre Sole e Luna in quattro o sei, ritmi Rapido, Cosmico e Caos, scelta libera dei round, difficoltà e timer da 10 a 40 secondi. Impostazioni conservate in locale. |
+| party.dart | #party-round | Presentazione, passaggio privato, indizi, tastiera, voti, punteggi per persona e per squadra, podio, pagelle e rivincita. Classica, Telepatia con 40 temi, Bomba con tre micce e soglie crescenti, Impostore con eventuale ultima possibilità, Caos totale con 11 eventi e Gran finale. |
+| party/formati.json, eco/party_motore.js e relativi moduli | #party-tv | Copia isolata del motore puro e del catalogo. 22 serate, 14 tipi di round, missioni, ruoli, disegno, asta a squadre, scelta guidata, voto, svelamento, premi e rivincita. Regia con sottotitoli, effetti e sintesi vocale locale opzionale sui dispositivi compatibili. |
+| party/party.js e viste aggiuntive | #party-telefono, #controller | Controller da passarsi sul tabellone o aprire in una seconda scheda. Usare il codice a cinque cifre e scegliere il ritratto. Ogni scheda riceve la vista del suo giocatore. |
+| Prima galleria Celestial, tavole 19 e 20 | #party-live, #controller | Sei finali giocabili, tre rivali virtuali, luci e sorpassi. Se entrambe le viste sono aperte nello stesso browser, il controller cambia l’esito sul palco. In assenza di palco la prova locale funziona anche sul solo controller. |
+| testimone_bugiardo.dart, verbali_testimone.dart, traduzioni_testimone.dart | #testimone-bugiardo, #verbali-testimone | Edizione italiana dei 5 casi. Deposizioni, risposta errata, lettera iniziale, documento d’archivio, scelta e conferma, esclusione dei sospetti, verdetto, segnalibro e replay. |
+
+## Prove
+
+- Chromium senza interfaccia, con dimensioni simulate da 320 × 568 a 1920 × 1080. Le prove sono eseguibili dalla cartella cielo con l’anteprima locale attiva sul percorso /edition/.
+- festa-local.py percorre tutti i 5 casi, errore e recupero, i sei round del tavolo, tempo accelerato per le tre micce, scelta avatar, squadre, punteggi e rivincita.
+- festa-test.py verifica il passaggio dal tabellone al controller, la serata classica fino al podio, la rivincita e il finale sincronizzato.
+- festa-coppia.py collega al tabellone due schede separate nello stesso browser, invia parole e controlla le barre sul tabellone.
+- festa-audio.py verifica l’avvio della traccia, la distinzione tra effetti di sala e musica, la sospensione, lo schermo intero, la conferma di uscita e la preferenza mantenuta nel passaggio tra scene.
+- festa-mobile.py controlla l’ingombro delle nove destinazioni su display stretto e prova tastiera, accenti, cancellazione e asta al tocco.
+- festa-catalogo.mjs percorre 44 simulazioni del motore locale. Le 22 serate sono state avviate al minimo dei posti consentiti e a dieci posti. Il test raggiunge il finale attraversando 268 round e 14 tipi distinti, usa risposte di prova per Indovina e Telepatia e avanza le scadenze degli altri turni.
+
+## Confini della prova
+
+Il collegamento tra schede richiede lo stesso browser, lo stesso profilo e lo stesso dispositivo. Per la TV si può duplicare lo schermo. La stanza rimane in memoria finché il tabellone resta aperto. Nessun collegamento tra dispositivi su internet. Le valutazioni delle parole sono dimostrative, con un campione di 389 enigmi italiani di una parola. Le partite restano nella prova locale. Nessuna voce cloud, invio a terzi, API di produzione o premio reale. Le verifiche coprono i percorsi indicati, senza certificare ogni combinazione di voti, tempi, abilità o hardware fisico.
+
+
+## Corrispondenza dei file
+
+admin.dart → admin, admin-enigmi, admin-catalogo, admin-categorie, admin-parole, admin-numeri, admin-pagella, admin-casi, admin-regali, admin-surrexi, admin-pareri, admin-segnalati, admin-ricavi, admin-backup, admin-espansioni
+admin_aspetto.dart → admin-aspetto
+admin_contenuti.dart → admin-contenuti
+admin_copertine.dart → admin-copertine
+admin_diagnostica.dart → admin-diagnostica
+admin_eta.dart → admin-eta
+admin_importa.dart → admin-importa
+admin_interruttori.dart → admin-interruttori
+admin_registro.dart → admin-registro
+admin_revisione.dart → admin-revisione
+admin_ricerca.dart → admin-ricerca
+admin_studio.dart → admin-studio, admin-editor
+aggiorna_app.dart → aggiornamento
+allenamento.dart → allenamento
+allenamento_temi.dart → allenamento-temi
+altre_modalita.dart → altre-modalita, lampo, personale
+amici.dart → amici, sfide-amici, inviti, attivita
+archivio_daily.dart → archivio-daily
+avventura.dart → avventura, mondo, cittadella
+avventura_espansione.dart → avventura-espansione
+bacheca.dart → bacheca
+benvenuto.dart → benvenuto, accesso, registrazione, recupero, conferma
+bivio.dart → bivio
+categorie.dart → categorie
+club.dart → club, club-stelle, club-membri, club-attivita, club-negozio, club-guerra, club-insieme, club-stemma, club-gestione, cerca-club, fonda-club
+competizioni_hub.dart → competizioni, classifiche
+costellazione_personale.dart → costellazione
+crediti.dart → crediti
+detective.dart → detective, nuovo-caso, indagine
+diario.dart → diario
+espansioni.dart → espansioni
+evento.dart → evento
+filo.dart → filo
+fine.dart → fine, forziere
+home.dart → home, menu, oggi
+impostazioni.dart → impostazioni, consenso, lingua, notifiche, parere, segnala, privacy, account
+infinito.dart → infinito
+intro.dart → intro
+lega.dart → lega
+manutenzione.dart → manutenzione
+mappa.dart → mappa, costellazioni
+minigiochi.dart → minigiochi, catena, ponte, ordina, intruso, svela
+modalita.dart → contrario, online, partita, crea-enigma, mie-proposte, lessico, storico, parole
+modalita_hub.dart → modalita, solo, daily
+negozio.dart → negozio, guardaroba
+novita.dart → novita
+online.dart → online, connessione
+parla_aethra.dart → surrexi
+partita.dart → partita
+party.dart → party, party-round
+party_dati.dart → party
+party_hub.dart → party-hub, controller, party-live, party-tv, party-telefono
+posta.dart → posta
+profilo.dart → profilo, medaglie, statistiche, personalizza, personaggi
+progetto_avventura.dart → progetto-avventura, revisione-avventura, prova-avventura
+prova.dart → prova
+raccolta.dart → raccolta
+revisione_cieca.dart → revisione-cieca
+ripresa_lettura.dart → ripresa-lettura
+rivali.dart → rivali
+round_stanza.dart → round-stanza
+ruota.dart → ruota
+sblocco_classica.dart → sblocco-classica
+sblocco_classificata.dart → sblocco-classificata
+sociale.dart → sociale
+stagione.dart → stagione, archivio-stagioni
+stanze.dart → stanze, squadre, esito-squadre, battaglia, podio-battaglia
+storie.dart → storie, ricordi
+studio_vfx.dart → studio-vfx
+testimone_bugiardo.dart → testimone-bugiardo
+tornei_online.dart → tornei, crea-torneo, torneo, torneo-weekend, spettatore, invito-torneo
+tornei_righe.dart → tornei
+torneo_serale.dart → torneo-serale
+traduzioni_testimone.dart → testimone-bugiardo
+tutorial.dart → tutorial
+verbali_testimone.dart → verbali-testimone

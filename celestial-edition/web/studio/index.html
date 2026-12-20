@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Allusive · Sala di proiezione</title><meta name="theme-color" content="#070a1d"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../art/marchio/icona.svg"><link rel="stylesheet" href="sala.css">
+<script defer src="registry.js"></script><script defer src="sala.js"></script>
+</head>
+<body>
+<header><a href="../#home"><img src="../art/marchio/logo_scritta.png" alt="Allusive"></a><nav><a href="#store">App Store</a><a href="#atlante">Atlante</a><a href="#prove">Verifiche</a></nav></header>
+<main>
+<section id="cinema">
+<div class="intro">
+<small>Edizione privata</small><h1>Celestial <em>Edition</em></h1>
+<p>Dal primo indizio al gran finale sul palco. Una prova interattiva di Allusive con progressi salvati in questo browser.</p>
+<div class="buttons"><a class="gold" href="../#benvenuto">Gioca ad Allusive</a><a href="../#party-hub">Party Mode</a></div>
+</div>
+<figure><video id="film" playsinline preload="none" poster="appstore/02-home.jpg" aria-label="Allusive, anteprima del prototipo web" src="appstore/Allusive-Celestial.mp4"></video><button id="watch" aria-label="Riproduci il filmato"><svg width="29" height="29" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/></svg></button></figure>
+<aside><small>Filmato · 29 s</small><h2>Una parola<br>alla volta</h2><p>Guarda la sfera prendere luce, attraversa la Cittadella e prova la rimonta in Party Live.</p><div class="buttons"><a href="appstore/Allusive-Celestial.mp4" download>Scarica il video</a></div><p id="filmState" role="status"></p></aside>
+</section>
+<section id="store">
+<small>01　/　iPhone</small><h2>La vetrina</h2>
+<p>Dieci scene del prototipo web a 1320 × 2868 pixel. Scegli il formato, tocca una schermata e sfoglia le altre.</p>
+<div class="buttons"><button id="design" aria-pressed="true">Con titoli</button><button id="plain" aria-pressed="false">Gioco a schermo intero</button></div>
+<div class="screens" id="covers"></div>
+<div class="buttons"><a class="gold" href="appstore/">Cartella immagini</a><a href="App-Store.txt">Note per App Store</a></div>
+<p class="notice">Bozze per la revisione. Prima della pubblicazione, registra il video nell’app iOS e verifica le immagini rispetto alla versione distribuita.</p>
+</section>
+<section id="atlante">
+<small>02　/　Atlante interattivo</small><h2 id="n"></h2>
+<p>Esplora una scena e avviala dal suo ritratto. Alcuni passaggi dipendono dai progressi del profilo attivo. Con Andrei puoi entrare subito nelle modalità competitive.</p>
+<div class="filters"><input type="search" id="find" placeholder="Cerca per titolo o file Dart" aria-label="Cerca nell’atlante"><select id="category" aria-label="Sezione"><option value="">Tutte le sezioni</option></select><button id="liked" aria-pressed="false">Preferite</button></div>
+<div class="spread"><p id="result" role="status"></p><button id="copy" hidden>Copia la selezione</button></div>
+<div class="screens" id="catalog"></div>
+<div class="buttons"><button id="more" class="gold">Mostra altre schermate</button><button id="showall">Mostra tutte</button><a href="#atlante">Torna ai filtri</a></div>
+</section>
+<section id="prove">
+<small>03　/　Registro</small><h2>Dietro le quinte</h2>
+<p id="stat"></p>
+<div class="notes"><article><h3>La sessione</h3><p>Questa anteprima usa profili, monete, acquisti e avversari simulati. La guida risponde con testi preparati. Le affinità sono dimostrative. Le partite restano sul dispositivo.</p><a href="../#account">Gestisci i profili →</a></article>
+<article><h3>Sul televisore</h3><p>Apri Party TV e duplica lo schermo sulla TV. Puoi passare un solo dispositivo oppure usare schede dello stesso browser sullo stesso dispositivo per il tabellone e i controller.</p><a href="../#party-tv">Apri il teatro →</a></article>
+<article><h3>Le prove</h3><p>Il confronto riguarda la revisione locale db4998fe. Le dimensioni sono simulate in Chromium. Le prestazioni su iPhone, la temperatura e i servizi reali richiedono prove separate.</p><a href="verifiche.txt">Leggi il registro →</a></article></div>
+<div class="buttons"><a href="registro.csv" download>Indice CSV</a><a href="../#stile">Sistema visivo</a><a href="../../tavole/">Tavole e animazioni</a></div>
+</section></main>
+<footer><span>Allusive　✦　Celestial Edition</span><a href="#cinema">Torna al filmato ↑</a></footer>
+<dialog id="viewer"><div class="viewer">
+<div class="tools"><button id="close" aria-label="Chiudi">×</button><b id="name"></b><button id="save" aria-label="Preferita">♡</button></div>
+<div id="glass"><img id="frame" alt=""></div>
+<div class="tools"><button id="prev" aria-label="Indietro">‹</button><a id="open" class="gold" href="../#home">Apri nel gioco</a><a id="full" target="_blank" rel="noopener" href="#">Originale</a><button id="next" aria-label="Avanti">›</button></div>
+</div></dialog>
+</body></html>

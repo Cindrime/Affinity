@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex,nofollow">
+<title>Allusive · La sfera</title>
+<link rel="preload" href="../assets/CormorantGaramond.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="past" viewBox="0 0 24 24"><path d="M3 4v5h5m-5 0A9.3 9.3 0 1 1 4.4 17M12 6v6l4 2"/></symbol>
+<symbol id="ask" viewBox="0 0 24 24"><path d="M7.5 8a4.5 4.5 0 1 1 6.7 3.9C12.4 13 12 13.5 12 15M12 19h.01" stroke-width="2.2"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12,0 Q13,11 24,12 Q13,13 12,24 Q11,13 0,12 Q11,11 12,0"/></symbol>
+<symbol id="hint" viewBox="0 0 24 24"><path d="M9 17c0-3.5-3.6-4-3.6-8a6.6 6.6 0 1 1 13.2 0c0 4-3.6 4.7-3.6 8Zm2 5h2m-3-2.6h4m-2-2.7V11m-2-2 2 2 2-2"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 5v6h-6m6 0A8.3 8.3 0 1 0 19 16"/></symbol>
+</defs>
+</svg>
+<main id="stage">
+<img src="arena.webp" id="arena" alt="" fetchpriority="high">
+<div id="glass"></div>
+<header><button id="history" class="medal" aria-label="Tentativi"><svg><use href="#past"/></svg></button><img class="logo" src="../assets/logo_scritta.png" alt="Allusive"><button id="help" class="medal" aria-label="Come giocare"><svg><use href="#ask"/></svg></button></header>
+<div id="rank" class="label"><i></i><span id="rankText">Enigma 1 di 3</span><i></i></div>
+<canvas id="sky" width="860" height="752" aria-hidden="true"></canvas>
+<div id="core" aria-hidden="true"><div id="selected"></div><div id="value"></div><div id="measure"></div></div>
+<div class="overlay" id="flare"></div>
+<div role="status" id="status" class="hidden"></div>
+<div id="response"><svg><use href="#star"/></svg><span></span><svg><use href="#star"/></svg></div>
+<div id="action">
+<div id="clue"><div class="band label"><span id="step"></span></div><div class="clue-text" id="text"></div>
+<div id="diamonds"></div></div>
+<div id="choice-title" class="title">Quale parola proveresti?</div>
+<div id="choices"></div>
+<div id="controls">
+<button class="medal" id="earlier" aria-label="Indizio precedente"><svg><use href="#back"/></svg></button>
+<button id="extra" class="cta"><svg><use href="#hint"/></svg><span>Altro indizio</span></button>
+</div>
+</div>
+<div id="success" hidden>
+<h1 id="won"></h1><p id="quote"></p>
+<div id="stats"></div>
+<button id="next" class="cta"><span>Prossimo enigma</span><svg><use href="#right"/></svg></button>
+</div>
+<dialog id="modal" aria-labelledby="modal-heading"><div><button id="exit" class="medal" aria-label="Chiudi"><svg><use href="#close"/></svg></button><div class="label">La sfera</div><h2 id="modal-heading"></h2><div id="info"></div><button class="cta" id="resume">Torna alla partita</button></div></dialog>
+</main>
+<script>
+function size(){document.getElementById('stage').style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/430,innerHeight/932)+')'}
+size();addEventListener('resize',size);
+</script>
+<script src="sphere.js"></script><script src="play.js"></script>
+</body></html>
