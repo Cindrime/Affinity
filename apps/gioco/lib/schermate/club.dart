@@ -152,23 +152,25 @@ class _SchermataClubState extends State<SchermataClub> {
   }
 
   // ---------------------------------------------------------------- partite del club
-  List<String> _treEnigmi() {
-    final base = [...g.catalogo.liberi.where((e) => !e.parola.contains(' '))]..shuffle(math.Random());
-    if (base.length < 3) return const [];
-    final ord = base.take(30).toList()
-      ..sort((a, b) => Progressi.valoreDifficolta(g.difficoltaDi(a)).compareTo(Progressi.valoreDifficolta(g.difficoltaDi(b))));
-    return [for (var i = 0; i < 3; i++) ord[(i * (ord.length - 1) / 2).round()].id];
+  // Il server decide le tappe per entrambi i club, anche se il primo
+  // telefono ha già scaricato un catalogo diverso da quello degli altri.
+  void _cercaGuerra() => _fai('club-guerra-cerca');
+
+  void _mancaEnigma() => _avviso(context, tr('Questo enigma del club non è disponibile nella tua lingua. Riprova più tardi.'));
+
+  Enigma? _enigma(String id, Object? scheda) {
+    final lingua = Lingua.codice.value;
+    if (scheda is Map && scheda['id'] == id && scheda['lingua'] == lingua) {
+      try {
+        final e = Enigma.daJson(Map<String, dynamic>.from(scheda));
+        if (e.parola.isNotEmpty && e.indizi.length >= 3 && e.disponibileIn(lingua)) return e;
+      } on Object {
+        // Una scheda incompleta non deve impedire di usare la copia inclusa.
+      }
+    }
+    final locale = g.catalogo.liberi.where((x) => x.id == id && x.disponibileIn(lingua)).firstOrNull;
+    return locale?.inLingua(lingua);
   }
-
-  void _cercaGuerra() {
-    final enigmi = _treEnigmi();
-    if (enigmi.isEmpty) return _mancaEnigma();
-    _fai('club-guerra-cerca', {'enigmi': enigmi});
-  }
-
-  void _mancaEnigma() => _avviso(context, tr('Enigma non disponibile su questo telefono: aggiorna l\'app.'));
-
-  Enigma? _enigma(String id) => g.catalogo.liberi.where((x) => x.id == id).firstOrNull;
 
   Future<Partita?> _gioca(Enigma e, String titolo) async {
     Partita? fatta;
@@ -180,39 +182,35 @@ class _SchermataClubState extends State<SchermataClub> {
 
   Future<void> _enigmaDelGiorno() async {
     if (g.percorsoBloccato) return _avviso(context, Gioco.avvisoPercorsoSolo);
-    final c = _c!;
-    var id = (c['enigma'] as Map?)?['id']?.toString();
-    if (id == null) {
-      // tutti i membri dello stesso club oggi ricevono lo stesso enigma
-      final base = g.catalogo.liberi.where((e) => !e.parola.contains(' ')).toList();
-      if (base.isEmpty) return _mancaEnigma();
-      final oggi = Progressi.giorno(DateTime.now());
-      var h = 0;
-      for (final ch in (oggi + c['nome'].toString()).codeUnits) {
-        h = (h * 31 + ch) & 0x7fffffff;
-      }
-      id = base[h % base.length].id;
-      final risposta = await _fai('club-enigma', {'enigma': id});
-      if (risposta == null) return;
-      id = (_c?['enigma'] as Map?)?['id']?.toString() ?? id;
-    }
-    final e = _enigma(id);
-    if (!mounted) return;
+    final sessione = g.account.token;
+    final risposta = await _fai('club-enigma', {'apri': true});
+    if (risposta == null || !mounted || ModalRoute.isCurrentOf(context) != true) return;
+    final oggi = _c?['enigma'] as Map?;
+    if (oggi?['fatto'] == true) return;
+    final id = oggi?['id']?.toString();
+    final e = id == null ? null : _enigma(id, risposta['scheda']);
     if (e == null) return _mancaEnigma();
     final p = await _gioca(e, tr('ENIGMA DEL CLUB'));
-    if (p != null && mounted) {
-      final prima = (c['enigma'] as Map?)?['bonus'] == true;
-      if (p.risolta && !prima) _chiusuraAppenaVista = (_c?['enigma'] as Map?)?['giorno']?.toString();
-      await _fai('club-enigma', {'risolta': p.risolta, 'id': e.id, if(p.risolta) 'parola':e.parola});
+    if (p != null && mounted && sessione == g.account.token) {
+      if (p.risolta && oggi?['bonus'] != true) _chiusuraAppenaVista = oggi?['giorno']?.toString();
+      await _fai('club-enigma', {'risolta': p.risolta, 'id': e.id, 'lingua': e.lingua, if (p.risolta) 'parola': e.parola});
     }
   }
 
   Future<void> _giocaGuerra(int i, String id) async {
     if (g.percorsoBloccato) return _avviso(context, Gioco.avvisoPercorsoSolo);
-    final e = _enigma(id);
+    final sessione = g.account.token;
+    final guerra = (_c?['guerra'] as Map?)?['id'];
+    final tappa = {'guerra': guerra, 'indice': i, 'id': id};
+    final risposta = await _fai('club-guerra-tappa', tappa);
+    if (risposta == null || !mounted || ModalRoute.isCurrentOf(context) != true) return;
+    final e = _enigma(id, risposta['scheda']);
     if (e == null) return _mancaEnigma();
-    final p = await _gioca(e, 'GUERRA · ${i + 1}/3');
-    if (p != null) await _fai('club-guerra-esito', {'indice': i, 'risolta': p.risolta, 'indizi': p.indiziUsati});
+    final p = await _gioca(e, "${tr('Guerra tra club').toUpperCase()} · ${i + 1}/3");
+    if (p != null && mounted && sessione == g.account.token) {
+      await _fai('club-guerra-esito', {...tappa, 'risolta': p.risolta, 'indizi': p.indiziUsati,
+        'lingua': e.lingua, if (p.risolta) 'parola': e.parola});
+    }
   }
 
   // ---------------------------------------------------------------- finestre

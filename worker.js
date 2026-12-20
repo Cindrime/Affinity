@@ -64,6 +64,7 @@ import { casiPerLingua, linguaCaso, motivoTraduzioneNonValida, soloTesto, titolo
 import { SAGHE, pulisciSaga, pulisciMistero, importaSaga, sbloccoInSequenza, soloTipiNoti } from "./eco/saghe.js";
 import { percorsi, scegliDuello, percorsoUtente, registraSolo, registraVittoria, rispostaEsatta, internazionale, enigmi as catalogoEditoriale, enigmiV2, inLingua, linguaValida, inPoolDuello } from './eco/percorsi.js';
 import { accendiGiorno, atlanteClub } from "./eco/cielo_club.js";
+import { idGiornalieroClub, schedaClub, tappeGuerraClub } from "./eco/enigmi_club.js";
 import {nomeAmmesso as nomeValido6, gestisciEccezioni} from "./eco/nomi6.js";
 import { rivincita } from "./eco/rivincita.js";
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
@@ -5614,15 +5615,22 @@ export class Utenti extends DurableObject {
     // e i punti della Catena del giorno (stessa parola di partenza per tutti), solo di oggi
     if (p === "lampo-amici" || p === "catena-amici") {
       const out = [], oggi = oggiRoma();
+      // Separare le vecchie partite senza ID dalle catene sincronizzate.
+      const sincronizzata = p === "catena-amici" && (b.giorno !== undefined || b.partenza !== undefined);
+      if (sincronizzata && (typeof b.partenza !== "string" || !/^[\w-]{1,80}$/.test(b.partenza)))
+        return J({ errore: "Partenza non valida." }, 400);
+      if (sincronizzata && b.giorno !== oggi) return J({ giorno: oggi, amici: [] });
       for (const id of ((await st.get("am:" + s.id)) || []).slice(0, 100)) {
         const v = await st.get("u:" + id);
         if (!v || v.bloccato) continue;
         const d = await st.get("d:" + id), n = (d && d.dati && d.dati.nativa) || {}, m = n.modi || {};
-        const r = Math.floor(+(p === "lampo-amici" ? m.lampo && m.lampo.record : m.catena && m.catena.giorno === oggi && m.catena.punti) || 0);
+        const catena = sincronizzata ? m.catenaSfida : m.catena;
+        if (sincronizzata && catena?.partenza !== b.partenza) continue;
+        const r = Math.floor(+(p === "lampo-amici" ? m.lampo?.record : catena?.giorno === oggi && catena.punti) || 0);
         if (r > 0) out.push({ nick: v.nick, record: Math.min(r, 9999) });
       }
       out.sort((a, b) => b.record - a.record);
-      return J({ amici: out.slice(0, 20) });
+      return J({ ...(sincronizzata ? { giorno: oggi, partenza: b.partenza } : {}), amici: out.slice(0, 20) });
     }
     if (p === "lega") {
       await this.chiudiLeghe(); await this.chiudiMeseInfinity(); await this.chiudiStagione();
@@ -6519,7 +6527,8 @@ export class Utenti extends DurableObject {
     if (p === "club-stanza") { c.stanza = { codice: String(b.codice || "").replace(/\D/g, "").slice(0, 5), nick: s.u.nick, t: Date.now() }; this.clubDiario(c, "@" + s.u.nick + " ha aperto una stanza del club"); return await fine(); }
     if (p === "club-enigma") {
       const sett = settimana(), oggi = oggiRoma(), ck = "cs:" + sett + ":" + c.nome.toLowerCase();
-      const verificata = !!(b.risolta && b.id && b.parola && await this.rispostaGiusta(b.id, b.parola, linguaValida(b.lingua)) === true);
+      const verificata = !!(b.risolta && b.id && typeof b.parola === "string" && b.parola.length <= 160 &&
+        await this.rispostaGiusta(b.id, b.parola, linguaValida(linguaClub)) === true);
       if (b.risolta && !verificata) return no("Soluzione del club non confermata.", 409);
       const esito = await st.transaction(async txn => {
         const clubKey = "cl:" + c.nome.toLowerCase(), club = await txn.get(clubKey);
@@ -6527,7 +6536,13 @@ export class Utenti extends DurableObject {
         this.clubNorm(club);
         const cs = await txn.get(ck) || { bonus: 0, giorni: {}, parole: {}, partite: {}, giocato: {}, stelle: [], m: {}, donati: {} };
         cs.enigma ||= {};
-        if (!cs.enigma[oggi] && b.enigma) cs.enigma[oggi] = {id: String(b.enigma).slice(0, 80), risolti: []};
+        // Anche le app precedenti (b.enigma) leggono l'ID scelto dal server.
+        // Una partita in corso mantiene l'ID e tutti i contributi già registrati.
+        if (!cs.enigma[oggi] && (b.apri === true || b.enigma)) {
+          const id = idGiornalieroClub(club.nome, oggi);
+          if (!id) return {errore: "Enigma del club non disponibile."};
+          cs.enigma[oggi] = {id, risolti: []};
+        }
         const e = cs.enigma[oggi];
         if (verificata && e?.id !== b.id) return {errore: "L’enigma del giorno è cambiato."};
         let premia = false, ultima = [];
@@ -6554,7 +6569,10 @@ export class Utenti extends DurableObject {
       if (esito.premia) for (const id of c.membri) await this.regalo(id, {monete: 20, chiave: "club-enigma:" + c.creato + ":" + c.nome + ":" + oggi + ":" + id, messaggio: "Metà del club ha risolto l'enigma del giorno: +20 monete a tutti!"});
       if (verificata) await accendiGiorno(st, c, settimana(new Date(oggi + "T12:00:00Z")), oggi, s.id, s.u.nick);
       this.cache?.delete("club");
-      return J({ok:true, club:await this.vistaClubPiena(c, s.id), classifica:await this.clubClassifica()});
+      const club = await this.vistaClubPiena(c, s.id);
+      if (b.apri === true && club.enigma && /^aehtra-/.test(club.enigma.id) && !catalogoEditoriale.has(club.enigma.id)) await this.poolV2();
+      return J({ok:true, club, classifica:await this.clubClassifica(),
+        ...(b.apri === true && club.enigma ? {scheda: schedaClub(club.enigma.id, linguaValida(linguaClub))} : {})});
     }
     if (p === "club-chiedi") {
       c.donaz = c.donaz.filter((x) => Date.now() - x.t < 86400000 && x.id !== s.id);
@@ -6597,8 +6615,6 @@ export class Utenti extends DurableObject {
     if (p === "club-guerra-cerca") {
       if (!staff) return no("Solo il capo e i vice dichiarano guerra.", 403);
       if (c.guerra) { const g = await this.guerraAggiorna(c); if (g && !g.chiusa) return no("C'è già una guerra in corso.", 409); }
-      const enigmi = (Array.isArray(b.enigmi) ? b.enigmi : []).map((x) => String(x).slice(0, 80)).slice(0, 3);
-      if (enigmi.length < 3) return no("Servono 3 enigmi.");
       const coda = ((await st.get("gwq")) || []);
       let g = null;
       for (const id of coda) { const x = await st.get("gw:" + id); if (x && x.cerca && x.a.nome !== c.nome && Date.now() - x.t < 600000) { g = x; break; } }
@@ -6608,6 +6624,8 @@ export class Utenti extends DurableObject {
         const altro = await st.get("cl:" + g.a.nome.toLowerCase());
         if (altro) await this.clubATutti(this.clubNorm(altro), { messaggio: "Guerra iniziata contro «" + c.nome + "»: 24 ore, 3 enigmi a testa!" });
       } else {
+        const enigmi = tappeGuerraClub();
+        if (enigmi.length < 3) return no("Servono 3 enigmi.", 503);
         g = { id: hex(crypto.getRandomValues(new Uint8Array(5))), a: { nome: c.nome }, b: null, enigmi, cerca: true, t: Date.now(), punti: {} };
         await st.put("gwq", [...coda, g.id].slice(-30));
       }
@@ -6616,13 +6634,32 @@ export class Utenti extends DurableObject {
       await this.clubATutti(c, { messaggio: "Il club «" + c.nome + "» è in guerra: giocate i 3 enigmi della guerra nella sezione Club!" });
       return await fine();
     }
-    if (p === "club-guerra-esito") {
+    if (p === "club-guerra-esito" || p === "club-guerra-tappa") {
       const g = await this.guerraAggiorna(c); if (!g || g.cerca || g.chiusa) return no("Nessuna guerra in corso.", 404);
-      const i = Math.floor(+b.indice), indizi = Math.floor(+b.indizi || 0);
-      if (!(i >= 0 && i < 3) || !(indizi >= 1 && indizi <= 5)) return no("dati");
-      g.punti = g.punti || {}; const pc = (g.punti[c.nome] = g.punti[c.nome] || {}), mio = (pc[s.id] = pc[s.id] || [0, 0, 0]);
-      if (!mio[i]) mio[i] = b.risolta ? Math.max(20, 100 - 15 * (indizi - 1)) : 1;
-      await st.put("gw:" + g.id, g); return await fine();
+      const i = b.indice, indizi = b.indizi;
+      if (!Number.isInteger(i) || i < 0 || i >= 3) return no("dati");
+      const id = g.enigmi[i], lingua = linguaValida(linguaClub);
+      // Le vecchie versioni comunicavano solo indice, esito e numero di indizi.
+      const precedente = p === "club-guerra-esito" && b.guerra == null && b.id == null && b.parola == null;
+      if (!precedente && (b.guerra !== g.id || b.id !== id)) return no("La guerra è cambiata.", 409);
+      if (!precedente && /^aehtra-/.test(id) && !catalogoEditoriale.has(id)) await this.poolV2();
+      if (p === "club-guerra-tappa") return J({ ok:true, scheda: schedaClub(id, lingua) });
+      if (!Number.isInteger(indizi) || indizi < 1 || indizi > 5 || typeof b.risolta !== "boolean") return no("dati");
+      if (!precedente && b.risolta && (typeof b.parola !== "string" || b.parola.length > 160 || await this.rispostaGiusta(id, b.parola, lingua) !== true))
+        return no("Soluzione del club non confermata.", 409);
+      // Membri di due telefoni possono chiudere una tappa contemporaneamente.
+      const registrata = await st.transaction(async txn => {
+        const gara = await txn.get("gw:" + g.id);
+        if (!gara || gara.chiusa || gara.fine < Date.now() || gara.enigmi[i] !== id) return false;
+        gara.punti ||= {};
+        const pc = gara.punti[c.nome] ||= {}, mio = pc[s.id] ||= [0, 0, 0];
+        if (!mio[i]) {
+          mio[i] = b.risolta ? Math.max(20, 100 - 15 * (indizi - 1)) : 1;
+          await txn.put("gw:" + g.id, gara);
+        }
+        return true;
+      });
+      return registrata ? await fine() : no("Nessuna guerra in corso.", 409);
     }
     if (p === "club-negozio") {
       const cat = { titolo_club: 30, cornice_stemma: 60, sigla_oro: 40, stemma_animato: 90 };

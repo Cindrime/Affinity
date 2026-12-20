@@ -1,3 +1,4 @@
+import 'catena_giorno.dart';
 import 'dati.dart';
 import 'lingua.dart';
 
@@ -166,17 +167,16 @@ class Modi {
 
   // ------------------------------------------------------------ Catena del giorno
 
-  /// Punti migliori nella Catena di oggi (0 se non giocata).
-  int get catenaOggi {
-    final c = _sezione('catena');
-    return c['giorno'] == oggi() ? (c['punti'] as num? ?? 0).toInt() : 0;
+  // Un vecchio risultato senza ID non documenta la parola di partenza.
+  // Non trasferirne i punti alla sfida sincronizzata con gli amici.
+  int puntiCatena(CatenaGiorno sfida) {
+    final c = _sezione('catenaSfida');
+    return sfida.corrisponde(c) ? (c['punti'] as num? ?? 0).toInt() : 0;
   }
 
-  Future<bool> salvaCatenaOggi(int punti) async {
-    final c = _sezione('catena');
-    if (punti <= catenaOggi) return false;
-    c['giorno'] = oggi();
-    c['punti'] = punti;
+  Future<bool> salvaCatena(CatenaGiorno sfida, int punti) async {
+    if (punti <= puntiCatena(sfida)) return false;
+    p.modi['catenaSfida'] = {...sfida.toJson(), 'punti': punti};
     await p.salva();
     return true;
   }

@@ -14,6 +14,7 @@ import 'avventura.dart' show SchermataSvela, temaDelCatalogo;
 import 'filo.dart';
 import 'bivio.dart';
 import '../servizi/modi.dart';
+import '../servizi/catena_giorno.dart';
 import '../servizi/aspetto_remoto.dart';
 import 'negozio.dart' show Intestazione;
 import '../servizi/lingua.dart';
@@ -192,39 +193,27 @@ class _SchermataCatenaState extends State<SchermataCatena> {
     _nuova();
   }
 
-  /// Catena del giorno (dicembre 2026): la stessa parola di partenza per tutti, per confrontarsi
-  /// con gli amici; dopo la prima, «Ancora» fa una catena libera o riprova quella del giorno.
-  bool _delGiorno = true;
-
-  /// [buona]: la parola ha abbastanza vicine per fare almeno qualche anello (QA 7/12: con «tram» nessuna
-  /// parola sensata arrivava alla soglia). Si prende la prima buona a partire da quella del giorno.
-  static String parolaDelGiorno(List<(String, String)> p, DateTime giorno, {bool Function(String)? buona}) {
-    final parole = [for (final x in p) x.$1]..sort();
-    final n = DateTime.utc(giorno.year, giorno.month, giorno.day).difference(DateTime.utc(2026, 1, 1)).inDays;
-    final i0 = (n * 7919) % parole.length;
-    if (buona != null) {
-      for (var k = 0; k < parole.length; k++) {
-        final w = parole[(i0 + k * 37) % parole.length];
-        if (buona(w)) return w;
-      }
-    }
-    return parole[i0];
-  }
+  CatenaGiorno? _sfida;
+  bool get _delGiorno => _sfida != null;
 
   /// Almeno 3 parole del gioco legate oltre la soglia: la catena ha davvero dove andare.
   bool _buonaPartenza(List<(String, String)> p, String w) => p.where((x) => x.$1 != w && _sim(g, w, x.$1) >= _soglia).length >= 3;
 
-  void _nuova() {
+  void _nuova({bool giornaliera = true}) {
     _valutando = false;
-    final p = _parole(g);
-    if (p.isEmpty) {
-      _disponibile = false;
-      return;
+    final sfida = giornaliera ? CatenaGiorno.inizio(DateTime.now()) : null;
+    var prima = sfida?.parola(g.catalogo, g.sasd);
+    _sfida = prima != null ? sfida : null;
+    if (prima == null) {
+      final p = _parole(g);
+      if (p.isEmpty) {
+        _disponibile = false;
+        return;
+      }
+      final libere = [for (final x in p) x.$1]..shuffle(_rnd);
+      prima = libere.firstWhere((w) => _buonaPartenza(p, w), orElse: () => libere.first);
     }
-    final libere = [for (final x in p) x.$1]..shuffle(_rnd);
-    _catena = [(_delGiorno
-        ? parolaDelGiorno(p, DateTime.now(), buona: (w) => _buonaPartenza(p, w))
-        : libere.firstWhere((w) => _buonaPartenza(p, w), orElse: () => libere.first), 100)];
+    _catena = [(prima, 100)];
     _resta = _secondi;
     _punti = 0;
     _fine = false;
@@ -236,7 +225,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
       if (_resta <= 0) {
         t.cancel();
         final r = await _salvaRecord(g, 'catena', _punti);
-        if (_delGiorno) await Modi(g.progressi).salvaCatenaOggi(_punti);
+        if (_sfida case final partita?) await Modi(g.progressi).salvaCatena(partita, _punti);
         if (mounted) setState(() {
           _fine = true;
           _record = r;
@@ -310,10 +299,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                       testo: _catena.map((x) => x.$1).join(' → '),
                       punti: _punti,
                       record: _record,
-                      onAncora: () => setState(() {
-                        _delGiorno = false;
-                        _nuova();
-                      })),
+                      onAncora: () => setState(() => _nuova(giornaliera: false))),
                     if (_delGiorno)
                       Padding(padding: const EdgeInsets.fromLTRB(22, 0, 22, 20),
                         child: _PianoMini(padding: const EdgeInsets.symmetric(vertical: 8),
@@ -321,7 +307,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                             TextButton(onPressed: () => setState(_nuova),
                               child: Text(tr('Riprova la catena del giorno'), textAlign: TextAlign.center,
                                   style: const TextStyle(color: kOroChiaro))),
-                            _AmiciCatena(gioco: g),
+                            if (g.account.registrato) _AmiciCatena(gioco: g, sfida: _sfida!),
                           ]),
                         ),
                       ),
@@ -1156,19 +1142,29 @@ class SchermataMinigiochi extends StatelessWidget {
 }
 
 /// I punti degli amici nella Catena del giorno (stessa parola di partenza per tutti).
-class _AmiciCatena extends StatelessWidget {
+class _AmiciCatena extends StatefulWidget {
   final Gioco gioco;
-  const _AmiciCatena({required this.gioco});
+  final CatenaGiorno sfida;
+  const _AmiciCatena({required this.gioco, required this.sfida});
+
+  @override
+  State<_AmiciCatena> createState() => _AmiciCatenaState();
+}
+
+class _AmiciCatenaState extends State<_AmiciCatena> {
+  late final _classifica = widget.gioco.account.acc('catena-amici', widget.sfida.toJson());
 
   @override
   Widget build(BuildContext context) {
-    if (!gioco.account.registrato) return const SizedBox.shrink();
-    final mio = Modi(gioco.progressi).catenaOggi;
+    final mio = Modi(widget.gioco.progressi).puntiCatena(widget.sfida);
     return FutureBuilder<(Map<String, dynamic>?, String?)>(
-      future: gioco.account.acc('catena-amici'),
+      future: _classifica,
       builder: (c, snap) {
-        if (snap.connectionState != ConnectionState.done) return const SizedBox.shrink();
-        final amici = [for (final x in snap.data?.$1?['amici'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+        final dati = snap.data?.$1;
+        // Ieri, server vecchio o rete assente: conserva l'esito personale
+        // senza mostrare confronti con una sfida differente.
+        if (!widget.sfida.corrisponde(dati)) return const SizedBox.shrink();
+        final amici = [for (final x in dati?['amici'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
         if (amici.isEmpty) {
           return Padding(
             padding: EdgeInsets.symmetric(horizontal: 24),
