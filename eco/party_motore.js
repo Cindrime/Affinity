@@ -199,6 +199,18 @@ export async function azione(s, id, a, ctx) {
 // ---------------------------------------------------------------- mattoni (tipi di round)
 const pronti = (s, campo) => online(s).every((g) => s.round.dati[campo]?.[g.id] != null);
 
+// Confronta parole intere, comprese le risposte composte. La punteggiatura
+// separa le parole, i segni invisibili no. «Luna!» è uno spoiler, «lunatico» no.
+function contieneSoluzione(r, testo) {
+  const chiave = x => normalizza(x).normalize("NFKD")
+    .replace(/[\p{M}\p{Cf}]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const frase = " " + chiave(testo) + " ";
+  return [r.parola, ...r.forme].some(f => {
+    const forma = chiave(f);
+    return forma && frase.includes(" " + forma + " ");
+  });
+}
+
 export const TIPI = {
   ...creaAttivita({ normalizza, pulisci }),
   asta,
@@ -323,7 +335,10 @@ export const TIPI = {
       if (s.fase === "gioco") {
         const p = pulisci(a.testo, 30);
         if (!p) return { errore: "Scrivi un'associazione." };
-        if (r.forme.some((f) => normalizza(f) === normalizza(p))) return { errore: "Non puoi scrivere la parola!" };
+        // Solo chi conosce la soluzione può ricevere la correzione.
+        // L'impostore non deve poter verificare ipotesi prima del voto.
+        if (g.id !== r.impostore && contieneSoluzione(r, p))
+          return { errore: "La risposta contiene la parola segreta. Prova un’altra associazione." };
         r.associazioni[g.id] = p;
         return { ok: true };
       }
@@ -348,7 +363,16 @@ export const TIPI = {
     },
     async fineFase(s, d, { ora }) {
       const r = s.round.dati, P = { scoperto: 50, franca: 150, indovinata: 100, ...(d.punti || {}) };
-      if (s.fase === "gioco") { s.fase = "vota"; s.scadenza = ora + num(d.secondiVoto, 30, 10, 300) * 1000; return false; }
+      if (s.fase === "gioco") {
+        // Solo quando le modifiche sono chiuse, oscura le rivelazioni.
+        // Vale anche per risposte già accettate da una versione precedente.
+        for (const [id, testo] of Object.entries(r.associazioni)) {
+          if (contieneSoluzione(r, testo)) delete r.associazioni[id];
+        }
+        r.associazioniVerificate = true;
+        s.fase = "vota"; s.scadenza = ora + num(d.secondiVoto, 30, 10, 300) * 1000;
+        return false;
+      }
       if (s.fase === "vota") {
         const conta = {};
         for (const v of Object.values(r.voti)) conta[v] = (conta[v] || 0) + 1;
@@ -370,10 +394,17 @@ export const TIPI = {
     },
     vista(s, chi) {
       const r = s.round.dati, svelato = s.fase === "svela" || s.fase === "classifica";
+      // Una stanza ripristinata potrebbe essere già al voto al momento
+      // dell'aggiornamento. Proteggere anche il rientro e la vista privata.
+      const visibile = id => {
+        const testo = r.associazioni[id] ?? null;
+        if (testo && s.fase !== "gioco" && !r.associazioniVerificate && contieneSoluzione(r, testo)) return null;
+        return testo;
+      };
       const out = {
         associazioni: s.fase === "gioco"
           ? presenti(s).map((g) => ({ id: g.id, fatto: r.associazioni[g.id] != null }))
-          : presenti(s).map((g) => ({ id: g.id, testo: r.associazioni[g.id] ?? null })),
+          : presenti(s).map((g) => ({ id: g.id, testo: visibile(g.id) })),
         votato: presenti(s).map((g) => ({ id: g.id, fatto: r.voti[g.id] != null })),
       };
       if (s.fase === "ultima") out.impostore = r.impostore;
@@ -381,7 +412,7 @@ export const TIPI = {
       if (chi) {
         out.ruolo = chi.id === r.impostore ? "impostore" : "sa";
         if (chi.id !== r.impostore) out.parola = r.parola;
-        out.mia = r.associazioni[chi.id] ?? null; out.mioVoto = r.voti[chi.id] ?? null;
+        out.mia = visibile(chi.id); out.mioVoto = r.voti[chi.id] ?? null;
       }
       return out;
     },

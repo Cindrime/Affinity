@@ -394,6 +394,20 @@ class _SerataState extends State<_Serata> {
     return e;
   }
 
+  // Una parola premiata per vicinanza non può diventare la soluzione
+  // successiva. A catalogo esaurito si chiude il round senza penalità.
+  Enigma? _enigmaBomba(Set<String> escluse) {
+    final g = widget.gioco;
+    bool valido(Enigma e) => !g.catalogoFermi.contains(e.id) &&
+        e.indizi.isNotEmpty && !escluse.contains(normalizza(e.parola));
+    final riserva = g.catalogo.liberi.where(valido).firstOrNull;
+    if (riserva == null) return null;
+    final e = _enigma();
+    if (valido(e)) return e;
+    _giaUsate.add(riserva.parola);
+    return riserva;
+  }
+
   void _fineRound() => setState(() => _classifica = true);
 
   void _prossimo() {
@@ -434,7 +448,7 @@ class _SerataState extends State<_Serata> {
     } else {
       corpo = switch (_tipo) {
         'telepatia' => _RoundTelepatia(key: ValueKey('t$_round'), gioco: widget.gioco, imp: imp, onFine: _fineRound, rnd: _rnd),
-        'bomba' => _RoundBomba(key: ValueKey('b$_round'), gioco: widget.gioco, imp: imp, nuovo: _enigma, onFine: _fineRound, rnd: _rnd),
+        'bomba' => _RoundBomba(key: ValueKey('b$_round'), gioco: widget.gioco, imp: imp, nuovo: _enigmaBomba, onFine: _fineRound, rnd: _rnd),
         'impostore' => _RoundImpostore(key: ValueKey('i$_round'), gioco: widget.gioco, imp: imp, enigma: _corrente ??= _enigma(extra: -100), onFine: _fineRound, rnd: _rnd),
         'caos' => _RoundClassic(key: ValueKey('c$_round'), gioco: widget.gioco, imp: imp, enigma: _corrente ??= _enigma(), onFine: _fineRound, caos: true, rnd: _rnd, nuovo: _enigma),
         'finale' => _RoundClassic(key: ValueKey('f$_round'), gioco: widget.gioco, imp: imp, enigma: _corrente ??= _enigma(extra: 120), onFine: _fineRound, finale: true, rnd: _rnd, nuovo: _enigma),
@@ -986,7 +1000,7 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
 class _RoundBomba extends StatefulWidget {
   final Gioco gioco;
   final ImpostazioniParty imp;
-  final Enigma Function() nuovo;
+  final Enigma? Function(Set<String> escluse) nuovo;
   final VoidCallback onFine;
   final math.Random rnd;
   const _RoundBomba({super.key, required this.gioco, required this.imp, required this.nuovo, required this.onFine, required this.rnd});
@@ -999,8 +1013,18 @@ class _RoundBombaState extends State<_RoundBomba> {
   int _turno = 0, _passaggi = 0, _bombe = 0, _chiave = 0;
   bool _passa = true, _esplosa = false;
   late int _miccia;
-  late Enigma _enigma = widget.nuovo();
+  final _premiate = <String>{};
+  final _svelate = <String>{};
+  Enigma? _enigma;
   String? _esito;
+
+  // Anche quando la bomba esplode senza soluzione, la risposta viene
+  // rivelata a tutti. Non riproporla nelle bombe successive.
+  void _cambiaEnigma() {
+    final precedente = _enigma;
+    if (precedente != null) _svelate.add(normalizza(precedente.parola));
+    _enigma = widget.nuovo({..._premiate, ..._svelate});
+  }
 
   List<GiocatoreParty> get _g => widget.imp.giocatori;
   int get _soglia => _soglie[math.min(_passaggi, _soglie.length - 1)];
@@ -1009,25 +1033,54 @@ class _RoundBombaState extends State<_RoundBomba> {
   void initState() {
     super.initState();
     _turno = widget.rnd.nextInt(_g.length);
+    _cambiaEnigma();
     _miccia = 25 + widget.rnd.nextInt(30);
   }
 
   bool _valutando = false;
   Future<void> _risposta(String w) async {
-    if (_esplosa || _passa || _valutando) return;
-    final turno = _chiave;
+    final enigma = _enigma;
+    if (enigma == null || _esplosa || _passa || _valutando) return;
+    final bomba = _chiave;
+    final scritta = normalizza(w);
+    if (_premiate.contains(scritta)) {
+      _ripetuta();
+      return;
+    }
     _valutando = true;
-    final a = await widget.gioco.valutaEnigma(_enigma, w);
-    if (!mounted || turno != _chiave) return;
-    _valutando = false;
-    if (_esplosa || _passa) return;
+    final Affinita a;
+    try {
+      a = await widget.gioco.valutaEnigma(enigma, w);
+    } catch (_) {
+      if (mounted && bomba == _chiave && !_esplosa) {
+        setState(() => _esito = tr('Riprova'));
+      }
+      return;
+    } finally {
+      if (bomba == _chiave) _valutando = false;
+    }
+    if (!mounted || bomba != _chiave || _esplosa || _passa) return;
+    // Anche la correzione di un refuso può ricondurre a una risposta premiata.
+    final parola = normalizza(a.parola);
+    if (_premiate.contains(parola)) {
+      _ripetuta();
+      return;
+    }
     final pct = a.percentuale ?? 0;
     if (a.percentuale != null) _g[_turno].segna(a.parola, pct);
     if (pct >= _soglia || a.esatta) {
       Effetti.suono('vicino');
       _g[_turno].punti += 20;
       setState(() {
-        _esito = tr('«{parola}» {pct}: la bomba passa!', {'parola': a.parola, 'pct': formattaPct(pct)});
+        _premiate.addAll([scritta, parola]);
+        if (a.esatta) {
+          _g[_turno].trovate++;
+          _cambiaEnigma();
+          _esito = tr('+20 punti · Nuovo enigma. La miccia continua!');
+        } else {
+          _esito = tr('+20 punti · La bomba passa!');
+        }
+        // Solo una nuova bomba cambia _chiave e ricrea il timer.
         _passaggi++;
         _turno = (_turno + 1) % _g.length;
         _passa = true;
@@ -1038,8 +1091,12 @@ class _RoundBombaState extends State<_RoundBomba> {
     }
   }
 
+  void _ripetuta() {
+    setState(() => _esito = tr('Parola già premiata. Provane un’altra!'));
+  }
+
   Future<void> _esplodi() async {
-    if (_esplosa) return;
+    if (_esplosa || _enigma == null) return;
     Effetti.vibra(3);
     Effetti.suono('persa');
     final chi = _g[_turno];
@@ -1054,13 +1111,14 @@ class _RoundBombaState extends State<_RoundBomba> {
   }
 
   void _avanti() {
+    if (!_esplosa) return;
     _bombe++;
     if (_bombe >= 3) {
       widget.onFine();
       return;
     }
     setState(() {
-      _enigma = widget.nuovo();
+      _cambiaEnigma();
       _valutando = false;
       _esplosa = false;
       _passaggi = 0;
@@ -1073,11 +1131,21 @@ class _RoundBombaState extends State<_RoundBomba> {
 
   @override
   Widget build(BuildContext context) {
+    final enigma = _enigma;
+    if (enigma == null) {
+      return _Annuncio(
+        sopra: tr('BOMBA {numero} DI 3', {'numero': _bombe + 1}),
+        titolo: '',
+        testo: tr('Enigmi esauriti. Nessuna penalità per l’ultima bomba.'),
+        pulsante: tr('Classifica'),
+        onTap: widget.onFine,
+      );
+    }
     if (_esplosa) {
       return _Annuncio(
           sopra: tr('BOMBA {numero} DI 3', {'numero': _bombe + 1}),
           titolo: '',
-          testo: tr('{esito}\nLa parola era «{parola}».', {'esito': _esito ?? '', 'parola': _enigma.parola}),
+          testo: tr('{esito}\nLa parola era «{parola}».', {'esito': _esito ?? '', 'parola': enigma.parola}),
           pulsante: _bombe >= 2 ? tr('Classifica') : tr('Nuova bomba'),
           onTap: _avanti);
     }
@@ -1086,7 +1154,10 @@ class _RoundBombaState extends State<_RoundBomba> {
       Positioned(
           left: 0, right: 0, top: 0, child: Center(child: _Tempo(key: ValueKey('m$_chiave'), secondi: _miccia, nascosto: true, onScaduto: _esplodi))),
       if (_passa)
-        _Passa(a: _g[_turno], nota: _esito ?? tr('Hai la bomba! Serve almeno {soglia}% per passarla.', {'soglia': _soglia}), onPronto: () => setState(() => _passa = false))
+        _Passa(a: _g[_turno], nota: _esito ?? tr('Hai la bomba! Serve almeno {soglia}% per passarla.', {'soglia': _soglia}), onPronto: () => setState(() {
+          _passa = false;
+          _esito = null;
+        }))
       else
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 30, 12, 8),
@@ -1095,12 +1166,13 @@ class _RoundBombaState extends State<_RoundBomba> {
             const SizedBox(height: 10),
             Expanded(
               child: ListView(children: [
-                for (var i = 0; i < math.min(_enigma.indizi.length, 2 + _passaggi ~/ 2); i++)
+                if (_esito != null) Semantics(liveRegion: true, child: Text(_esito!,
+                    style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700))),
+                for (var i = 0; i < math.min(enigma.indizi.length, 2 + _passaggi ~/ 2); i++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
-                    child: Text('${i + 1}. ${_enigma.indizi[i]}', style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.3)),
+                    child: Text('${i + 1}. ${enigma.indizi[i]}', style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.3)),
                   ),
-                if (_esito != null) Text(_esito!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
               ]),
             ),
             _Scrivi(suggerimento: tr('Veloce!'), onInvio: _risposta),
