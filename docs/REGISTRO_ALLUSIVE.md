@@ -55,4 +55,4 @@ I riferimenti storici sono [anteprima app](https://github.com/Cindrime/Affinity/
 
 ## Celestial Edition · materiali di riferimento
 
-Ramo locale `codex/allusive-celestial-edition` basato su `db4998fe`. In [celestial-edition](../celestial-edition/README.md) si trovano il prototipo web, le 162 destinazioni mappate, il primo episodio del Corvo, le tavole, i tre prototipi animati e le 24 tracce e varianti. Il file risorse.csv identifica gli asset già presenti per contenuto. Consultare web/studio/verifiche.txt per i limiti delle prove browser e web/studio/App-Store.txt per le bozze. Il porting Flutter e il rilascio restano separati.
+Ramo `codex/allusive-celestial-edition` basato su `db4998fe`. In [celestial-edition](../celestial-edition/README.md) si trovano il prototipo web, le 162 destinazioni mappate, il primo episodio del Corvo, le tavole, i tre prototipi animati e le 24 tracce e varianti. Il file risorse.csv identifica gli asset già presenti per contenuto. Consultare web/studio/verifiche.txt per i limiti delle prove browser e web/studio/App-Store.txt per le bozze. Il porting Flutter e il rilascio restano separati.

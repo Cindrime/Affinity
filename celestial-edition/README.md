@@ -1,6 +1,16 @@
 # Allusive · Celestial Edition
 
-Consegna privata per il porting Flutter. Il riferimento per l'interfaccia è il prototipo nel browser. Il comportamento reale di account, rete, premi, cataloghi, interruttori e acquisti resta quello dell'app. La base di confronto è Cindrime/Affinity al commit `db4998fe946eb52f75d2e6574b0e7a2adb3582d1`. Verificare anche le modifiche successive sul ramo scelto per l'integrazione.
+Materiali di riferimento per il porting Flutter. Il riferimento per l'interfaccia è il prototipo nel browser. Il comportamento reale di account, rete, premi, cataloghi, interruttori e acquisti resta quello dell'app. La base di confronto è Cindrime/Affinity al commit `db4998fe946eb52f75d2e6574b0e7a2adb3582d1`. Verificare anche le modifiche successive sul ramo scelto per l'integrazione.
+
+## Per Claude
+
+Il ramo `codex/allusive-celestial-edition` contiene la versione completa del prototipo. Le modifiche rispetto alla base riguardano questa cartella e il registro del progetto. Per valutare il porting, confrontare con il Flutter aggiornato prima di integrare.
+
+1. Aprire [la mappa delle schermate](web/studio/registro.csv) e [le verifiche](web/studio/verifiche.txt).
+2. Consultare [i moduli web](web/mod/), [le schermate di riferimento](web/studio/viste/) e [le tavole animate](tavole/).
+3. Per grafica e musica, confrontare [l'inventario delle risorse](risorse.csv) con [l'indice audio](album.json).
+
+Le diciture di revisione privata nei materiali descrivono l'anteprima originale. La pubblicazione dei sorgenti su questo ramo è separata dalla distribuzione dell'app.
 
 ## Apertura
 
