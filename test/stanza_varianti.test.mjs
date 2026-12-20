@@ -112,7 +112,8 @@ test("Bluff nasconde e blocca scelte e risposte, anche su reinvii o mosse concor
   await mossa(1, giusta);
   const fine = await mossa(2, giusta);
   assert.equal(fine.round, 1);
-  assert.deepEqual(fine.giocatori.map(g => g.punti), [15, -5, 10]);
+  const puntiDi = Object.fromEntries(fine.giocatori.map(g => [g.nick ?? g.nome ?? g.id, g.punti]));
+  assert.deepEqual([0, 1, 2].map(i => puntiDi["orione" + i]), [15, -5, 10]);
   assert.deepEqual(fine.esiti[0].righe.map(r => [r.scelta, r.risolta]), [["rischia", true], ["indizio", true], ["rischia", false]]);
   assert.deepEqual(fine.bluff.dichiarati, []);
   assert.equal(fine.bluff.scelta, null);
