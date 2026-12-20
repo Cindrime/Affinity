@@ -1,4 +1,12 @@
 {
+ "Vittoria nello storico": "Victoire dans l’historique",
+ "Verifica il giro precedente": "Vérifier le tour précédent",
+ "Giro non effettuato. Puoi riprovare.": "La roue n’a pas tourné. Tu peux réessayer.",
+ "Parola già premiata. Provane un’altra!": "Ce mot a déjà rapporté des points. Essaie un autre mot !",
+ "+20 punti · Nuovo enigma. La miccia continua!": "+20 points · Nouvelle énigme. La mèche brûle toujours !",
+ "+20 punti · La bomba passa!": "+20 points · Passe la bombe !",
+ "Enigmi esauriti. Nessuna penalità per l’ultima bomba.": "Plus d’énigmes. Aucune pénalité pour la dernière bombe.",
+ "Questo enigma del club non è disponibile nella tua lingua. Riprova più tardi.": "Cette énigme du club n’est pas disponible dans ta langue. Réessaie plus tard.",
  "Classificata · {vittorieClassiche}/10 vittorie in Classica su enigmi diversi. Rese e abbandoni non contano.": "Classé · {vittorieClassiche}/10 victoires en Classique sur des énigmes différentes. Les forfaits et abandons ne comptent pas.",
  "Premi accreditati · {assegnate}/{totale} monete": "Gains crédités · {assegnate}/{totale} pièces",
  "Premio accreditato · {premio}": "Gain crédité · {premio}",

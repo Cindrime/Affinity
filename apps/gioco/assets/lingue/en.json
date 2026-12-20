@@ -1,4 +1,12 @@
 {
+ "Vittoria nello storico": "Win from match history",
+ "Verifica il giro precedente": "Check the previous spin",
+ "Giro non effettuato. Puoi riprovare.": "The wheel didn’t spin. You can try again.",
+ "Parola già premiata. Provane un’altra!": "That word already scored. Try another!",
+ "+20 punti · Nuovo enigma. La miccia continua!": "+20 points · New puzzle. The fuse is still burning!",
+ "+20 punti · La bomba passa!": "+20 points · Pass the bomb!",
+ "Enigmi esauriti. Nessuna penalità per l’ultima bomba.": "No puzzles left. No penalty for the last bomb.",
+ "Questo enigma del club non è disponibile nella tua lingua. Riprova più tardi.": "This club puzzle isn’t available in your language. Try again later.",
  "Classificata · {vittorieClassiche}/10 vittorie in Classica su enigmi diversi. Rese e abbandoni non contano.": "Ranked · {vittorieClassiche}/10 Classic wins on different puzzles. Surrenders and dropouts do not count.",
  "Premi accreditati · {assegnate}/{totale} monete": "Prizes credited · {assegnate}/{totale} coins",
  "Premio accreditato · {premio}": "Prize credited · {premio}",
