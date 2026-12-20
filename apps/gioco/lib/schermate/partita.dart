@@ -32,6 +32,7 @@ import '../servizi/lingua.dart';
 import '../servizi/aiuti_extra.dart';
 import '../servizi/diagnostica.dart';
 
+import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
 part '../widget/partita/indizio.dart';
 part '../widget/partita/nastro.dart';
 
@@ -44,7 +45,9 @@ class SchermataPartita extends StatefulWidget implements PaginaLargaPc {
     double fisso(double d, double n, double k) =>
         24 + d * 1.05 + 8 + (conTentativi ? 22 : 0) + 17 + 6 + n + 6 + 6 + 50 + 8 + Tastiera.righeTasti * (k + 10) + 11 + 52;
     const minimoLista = 96.0;
+    // Celestial: sui telefoni alti la sfera cresce fino a 200 (prima si fermava a 112 e restava un vuoto)
     final passi = <(double, double, double)>[
+      (200, 70, 48), (176, 70, 48), (150, 70, 48), (130, 70, 48),
       (112, 70, 48), (112, 70, 44), (90, 70, 44), (90, 57, 44), (72, 57, 42), (72, 57, 40),
       (72, 0, 40), (58, 0, 38), (58, 0, 36), (50, 0, 34), (44, 0, 32), (40, 0, 30),
     ];
@@ -1092,7 +1095,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     final schermo = MediaQuery.sizeOf(context);
     final compatta = schermo.height < 700;
     final misure = SchermataPartita.misurePartita(schermo.height - MediaQuery.paddingOf(context).vertical, ultimo != null);
-    final diametroOrbe = math.min(compatta || schermo.width < 365 ? 82.0 : 112.0, misure.$1);
+    final diametroOrbe = math.min(compatta || schermo.width < 365 ? 82.0 : math.min(200.0, schermo.width * .47), misure.$1);
     final duello = widget.duelloConcluso != null;
     final indizi = [
       for (var i = 0; i < _p.indiziVisibili; i++)
@@ -1388,8 +1391,17 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                         ),
                       );
                     }
+                    // Celestial: intestazione in alto, sfera e indizio al centro dello spazio libero
                     return Column(children: [
-                      Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 6), children: campi)),
+                      campi.first,
+                      Expanded(child: LayoutBuilder(builder: (context, libero) => SingleChildScrollView(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: math.max(0, libero.maxHeight - 6)),
+                          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: campi.skip(1).toList()),
+                        ),
+                      ))),
                       ...comandi,
                     ]);
                   }),
@@ -1558,18 +1570,44 @@ class _FasciaIndizi extends StatelessWidget {
     final ultimo = indizi.last;
     final statico = MediaQuery.disableAnimationsOf(context) ||
         MediaQuery.accessibleNavigationOf(context) || GraficaVfx.qualita.value == QualitaVfx.eco;
-    return Row(children: [
-      Expanded(child: ClipRect(child: AnimatedSwitcher(
+    // Celestial (20/12/2026): l'ultimo indizio in un pannello notte, centrato e in serif,
+    // con «INDIZIO n DI totale» sopra; il libro degli indizi letti resta nell'angolo.
+    final totale = indizi.where((i) => !i.extra).length + restanti;
+    final scheda = Semantics(
+      label: ultimo.extra ? tr('Indizio extra {numero}', {'numero': ultimo.numero}) : tr('Indizio {numero}', {'numero': ultimo.numero}),
+      hint: ultimo.onVoto == null ? null : tr('Tocca per leggere e valutare'),
+      child: Material(
+        color: const Color(0xED141832),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: ultimo.extra ? kBordoOro : const Color(0x59E1C287))),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: ultimo.onVoto == null ? null : () => ultimo._valuta(context),
+          child: Padding(padding: const EdgeInsets.fromLTRB(44, 12, 44, 14), child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ExcludeSemantics(child: DidascaliaCeleste(ultimo.extra
+                ? tr('Indizio extra')
+                : tr('Indizio {numero} di {totale}', {'numero': ultimo.numero, 'totale': totale}), dimensione: 10.5)),
+            const SizedBox(height: 8),
+            Text(ultimo.testo, textAlign: TextAlign.center,
+              style: serif(21, color: const Color(0xFFFFF3DB), spacing: 0, weight: FontWeight.w600).copyWith(height: 1.2)),
+            if (ultimo.voto != null) Padding(padding: const EdgeInsets.only(top: 4), child: Icon(
+              ultimo.voto! ? Icons.thumb_up_alt_rounded : Icons.thumb_down_alt_rounded, size: 16, color: kCiano)),
+          ])),
+        ),
+      ),
+    );
+    return Stack(children: [
+      ClipRect(child: AnimatedSwitcher(
         duration: statico ? Duration.zero : const Duration(milliseconds: 250),
         transitionBuilder: _transizione,
-        child: KeyedSubtree(key: ValueKey(ultimo.numero), child: ultimo),
-      ))),
+        child: KeyedSubtree(key: ValueKey(ultimo.numero), child: scheda),
+      )),
       // Il libro si apre sempre (dicembre 2026: con un solo indizio era spento e sembrava rotto):
       // tutti gli indizi letti, dal più recente, e quanti ne restano.
-      IconButton(tooltip: tr('Indizi già letti'), iconSize: 34,
-        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-        icon: SigilloStellare(Emblema.atlante, kOroChiaro, 31),
-        onPressed: () => apriLibro(context)),
+      Positioned(top: 0, right: 0, child: IconButton(tooltip: tr('Indizi già letti'), iconSize: 26,
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        icon: SigilloStellare(Emblema.atlante, kOroChiaro, 24),
+        onPressed: () => apriLibro(context))),
     ]);
   }
 }

@@ -43,7 +43,10 @@
  "Metti insieme gli indizi. A cosa ti fanno pensare?": "Une las pistas. ¿En qué te hacen pensar?",
  "«{parola}» al primo colpo! Domani ti aspetta una nuova parola.": "¡«{parola}» a la primera! Mañana te espera otra palabra.",
  "adesso": "ahora",
- "@meta": {"version": 1, "lingua": "es"},
+ "@meta": {
+  "version": 1,
+  "lingua": "es"
+ },
  "Questa pagina non è più disponibile.": "Esta página ya no está disponible.",
  "Ancora {n} per la Classica": "Faltan {n} para el modo clásico",
  "uscito": "salió",
@@ -3322,5 +3325,25 @@
  "Compagno": "Compañero",
  "Quattro giocatori, 3 enigmi. A ogni enigma si sommano i punti dei compagni. Vince chi conquista più enigmi.": "4 jugadores, 3 enigmas. En cada enigma se suman los puntos de los compañeros. Gana el equipo que gane más enigmas.",
  "Da 3 a 10 giocatori, 5 enigmi. I primi tre guadagnano 10, 8 e 6 punti. Vince chi totalizza più punti.": "De 3 a 10 jugadores, 5 enigmas. Los tres primeros reciben 10, 8 y 6 puntos. Gana quien más puntos sume.",
- "Crea il tuo enigma": "Crea tu enigma"
+ "Crea il tuo enigma": "Crea tu enigma",
+ "Casi da risolvere e mondi da esplorare": "Casos por resolver y mundos por explorar",
+ "Sfide brevi, legami inattesi": "Retos breves, vínculos inesperados",
+ "La Cittadella": "La Ciudadela",
+ "Cinque stelle sulla via del castello": "Cinco estrellas en el camino al castillo",
+ "Inizia il viaggio": "Empieza el viaje",
+ "Lampo, Infinito, allenamento e altro": "Relámpago, Infinito, entrenamiento y más",
+ "Recupera le sfide passate": "Recupera los retos pasados",
+ "Hai risolto l’enigma con {n} tentativo.": "Has resuelto el enigma en {n} intento.",
+ "Hai risolto l’enigma con {n} tentativi.": "Has resuelto el enigma en {n} intentos.",
+ "La prossima è tua: riprova con un nuovo enigma.": "La próxima es tuya: prueba con un nuevo enigma.",
+ "Riprendi Solo Mode": "Reanudar Modo Solo",
+ "Gioca {modalita}": "Jugar {modalita}",
+ "La prima costellazione": "La primera constelación",
+ "Duello online": "Duelo en línea",
+ "{risolti} di {totale} risolti · Sblocca Classica": "{risolti} de {totale} resueltos · Desbloquea Clásica",
+ "1 contro 1": "1 contra 1",
+ "Hai giocato il Daily · Scopri le sfide": "Has jugado el Daily · Descubre los retos",
+ "La sfida del giorno ti aspetta": "El reto del día te espera",
+ "Indizio {numero} di {totale}": "Pista {numero} de {totale}",
+ "La stessa parola per tutti. Ogni giorno.": "La misma palabra para todos. Cada día."
 }

@@ -43,7 +43,10 @@
  "Metti insieme gli indizi. A cosa ti fanno pensare?": "Verbinde die Hinweise. Was fällt dir ein?",
  "«{parola}» al primo colpo! Domani ti aspetta una nuova parola.": "„{parola}“ auf Anhieb! Morgen wartet ein neues Wort auf dich.",
  "adesso": "jetzt",
- "@meta": {"version": 1, "lingua": "de"},
+ "@meta": {
+  "version": 1,
+  "lingua": "de"
+ },
  "Questa pagina non è più disponibile.": "Diese Seite ist nicht mehr verfügbar.",
  "Ancora {n} per la Classica": "Noch {n} bis zum Klassikmodus",
  "uscito": "verlassen",
@@ -3322,5 +3325,25 @@
  "Compagno": "Teampartner",
  "Quattro giocatori, 3 enigmi. A ogni enigma si sommano i punti dei compagni. Vince chi conquista più enigmi.": "4 Spieler, 3 Rätsel. Für jedes Rätsel werden eure Punkte im Team addiert. Das Team mit den meisten gewonnenen Rätseln gewinnt.",
  "Da 3 a 10 giocatori, 5 enigmi. I primi tre guadagnano 10, 8 e 6 punti. Vince chi totalizza più punti.": "3 bis 10 Spieler, 5 Rätsel. Die ersten drei Plätze bringen 10, 8 und 6 Punkte. Wer insgesamt die meisten Punkte hat, gewinnt.",
- "Crea il tuo enigma": "Erstelle dein Rätsel"
+ "Crea il tuo enigma": "Erstelle dein Rätsel",
+ "Casi da risolvere e mondi da esplorare": "Fälle zum Lösen und Welten zum Entdecken",
+ "Sfide brevi, legami inattesi": "Kurze Herausforderungen, unerwartete Verbindungen",
+ "La Cittadella": "Die Zitadelle",
+ "Cinque stelle sulla via del castello": "Fünf Sterne auf dem Weg zur Burg",
+ "Inizia il viaggio": "Reise beginnen",
+ "Lampo, Infinito, allenamento e altro": "Blitz, Unendlich, Training und mehr",
+ "Recupera le sfide passate": "Vergangene Herausforderungen nachholen",
+ "Hai risolto l’enigma con {n} tentativo.": "Du hast das Rätsel mit {n} Versuch gelöst.",
+ "Hai risolto l’enigma con {n} tentativi.": "Du hast das Rätsel mit {n} Versuchen gelöst.",
+ "La prossima è tua: riprova con un nuovo enigma.": "Das nächste gehört dir: Versuch es mit einem neuen Rätsel.",
+ "Riprendi Solo Mode": "Solo-Modus fortsetzen",
+ "Gioca {modalita}": "{modalita} spielen",
+ "La prima costellazione": "Das erste Sternbild",
+ "Duello online": "Online-Duell",
+ "{risolti} di {totale} risolti · Sblocca Classica": "{risolti} von {totale} gelöst · Klassisch freischalten",
+ "1 contro 1": "1 gegen 1",
+ "Hai giocato il Daily · Scopri le sfide": "Du hast das Daily gespielt · Entdecke die Herausforderungen",
+ "La sfida del giorno ti aspetta": "Die Herausforderung des Tages wartet",
+ "Indizio {numero} di {totale}": "Hinweis {numero} von {totale}",
+ "La stessa parola per tutti. Ogni giorno.": "Das gleiche Wort für alle. Jeden Tag."
 }
