@@ -1364,13 +1364,30 @@ export async function movimento(cx, b) {
 // Ruota e forziere: il premio lo estrae il server. Gettoni, scudi e oggetti restano sul telefono (non sono monete).
 export async function ruotaGira(cx, b) {
   const { st, uid, ora } = cx;
+  // Il campo separato impedisce che un server precedente interpreti la
+  // verifica come un nuovo giro. Non effettuare estrazioni in recupero.
+  const verifica = Object.hasOwn(b, "verificaChiave");
   if (!(await scrittureAttive(st))) return no(SPENTE, 503, { attivo: false });
-  const chiave = String(b.chiave || "").replace(/[^\w.:-]/g, "").slice(0, 80);
-  if (chiave.length < 8) return no("Giro senza identificativo.");
+  const chiave = verifica ? b.verificaChiave : String(b.chiave || "").replace(/[^\w.:-]/g, "").slice(0, 80);
+  if (typeof chiave !== "string" || !/^[\w.:-]{8,80}$/.test(chiave)) return no("Giro senza identificativo.");
   const gratis = !!b.gratis, giorno = giornoRoma(ora);
   return st.transaction(async (txn) => {
     const fatto = await txn.get("rg:" + uid + ":" + chiave);
     if (fatto) return J({ ok: true, duplicato: true, ...fatto, saldo: L.vista(await txn.get("eco:" + uid)) });
+    // Se la verifica supera la richiesta in volo, annullarla atomicamente
+    // prima di confermare l'assenza. Una lista per account, massimo 64 chiavi
+    // nelle ultime 24 ore. Non scartare gli annullamenti ancora efficaci.
+    const k = "rga:" + uid;
+    const annullati = ((await txn.get(k)) || []).filter(r => r.fino > ora);
+    const annullato = annullati.some(r => r.chiave === chiave);
+    if (verifica) {
+      if (!annullato) {
+        if (annullati.length >= 64) return no("Riprova tra poco.", 429);
+        await txn.put(k, [...annullati, { chiave, fino: ora + 86400000 }]);
+      }
+      return J({ assente: true });
+    }
+    if (annullato) return no("Giro annullato.", 409);
     if (gratis) {
       if ((await txn.get("rgg:" + uid)) === giorno) return J({ errore: "Il giro gratis di oggi l'hai già fatto." }, 409);
       await txn.put("rgg:" + uid, giorno);

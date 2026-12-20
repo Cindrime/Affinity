@@ -6,7 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../servizi/grafica_nuova.dart';
 import '../widget/icona_ricompensa.dart';
 import 'package:flutter/material.dart';
-import '../servizi/account.dart';
+import '../servizi/giri_ruota.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
 import '../tema.dart';
@@ -69,6 +69,8 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       MediaQuery.accessibleNavigationOf(context) || GraficaVfx.qualita.value == QualitaVfx.eco;
 
   Progressi get _p => widget.gioco.progressi;
+  late final _giri = GiriRuota(widget.gioco);
+  static final _premi = [for (final premio in premiRuota) premio.dai];
   /// Con «Guadagni» acceso il giro del giorno si sblocca con un video; spento, è gratis e basta.
   bool get _conVideo => widget.gioco.pubblicita.regole.value.guadagni;
   bool get _gratisOggi => _p.ruotaGiorno != Progressi.giorno(DateTime.now());
@@ -94,6 +96,11 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
     super.initState();
     widget.gioco.pubblicita.regole.addListener(_aggiornaRegole);
     _caricaImmagini();
+    if (_giri.inAttesa) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _giri.inAttesa) _giro(recupero: true);
+      });
+    }
   }
 
   Future<void> _caricaImmagini() async {
@@ -140,11 +147,11 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
     return 0;
   }
 
-  Future<void> _giro({required bool gratis}) async {
-    if (_gira || (gratis ? !_giroDisponibile : _p.monete < 50)) return;
+  Future<void> _giro({bool gratis = false, bool recupero = false}) async {
+    if (_gira || recupero != _giri.inAttesa) return;
+    if (!recupero && (gratis ? !_giroDisponibile : _p.monete < 50)) return;
     setState(() { _gira = true; _errore = false; _esito = null; _vinto = null; });
-    final account = widget.gioco.account;
-    Map<String, dynamic>? server;
+    final profilo = _giri.profilo;
     if (gratis) {
       // il video può non essere pronto: mai restare muti, dillo e lascia riprovare
       var visto = false;
@@ -163,33 +170,29 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       }
       if (!mounted) return;
     }
-    if (account.economiaAttiva && account.registrato) {
-      // economia sul server: costo e premio li decide il server (lo stesso giro inviato due volte vale una volta)
-      Map<String, dynamic>? j;
-      String? e;
-      try {
-        (j, e) = await account.acc('ruota-gira', {
-          'gratis': gratis,
-          'chiave': Account.nuovaChiave(),
-          'possiede': [if (_p.posseduti.contains('galassia')) 'galassia'],
-        });
-      } catch (_) {
-        e = tr('Ruota non raggiungibile. Riprova.');
+    RispostaRuota risultato;
+    try {
+      if (_giri.profilo != profilo) {
+        risultato = (esito: null, errore: tr('Ruota non disponibile.'));
+      } else {
+        risultato = recupero
+            ? await _giri.recupera(_premi)
+            : await _giri.gira(gratis: gratis, estrai: _estrai, premi: _premi);
       }
-      if (!mounted) return;
-      final indice = j?['indice'];
-      if (j == null || indice is! int || indice < 0 || indice >= premiRuota.length) {
-        if (mounted) setState(() { _gira = false; _errore = true; _esito = e ?? tr('Ruota non disponibile.'); });
-        return;
-      }
-      server = j;
+    } catch (_) {
+      risultato = (esito: null, errore: tr('Ruota non raggiungibile. Riprova.'));
     }
-    if (gratis) {
-      _p.ruotaGiorno = Progressi.giorno(DateTime.now());
-    } else if (server == null) {
-      _p.monete -= 50;
+    if (!mounted) return;
+    final esito = risultato.esito;
+    if (esito == null || profilo != _giri.profilo) {
+      setState(() {
+        _gira = false;
+        _errore = true;
+        _esito = risultato.errore ?? tr('Ruota non disponibile.');
+      });
+      return;
     }
-    final i = server != null ? server['indice'] as int : _estrai();
+    final i = esito.indice;
     final spicchio = 2 * math.pi / premiRuota.length;
     // la freccia è in alto: porta il centro dello spicchio i sotto la freccia, più 5 giri
     final base = _a % (2 * math.pi);
@@ -210,23 +213,23 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
     Effetti.vibra(1);
     await _c.forward(from: 0);
     final premio = premiRuota[i];
-    final compensazione = i == 7 ? (server == null
-        ? (_p.posseduti.contains('galassia') ? 500 : 0)
-        : (server['monete'] as num? ?? 0).toInt()) : 0;
-    final descrizione = compensazione > 0 ? tr('{compensazione} monete · cornice già posseduta', {'compensazione': compensazione}) : premio.nome;
-    if (server == null) {
-      premio.dai(_p);
-    } else {
-      _p.gettoni += (server['gettoni'] as num? ?? 0).toInt();
-      _p.scudi = (_p.scudi + (server['scudi'] as num? ?? 0).toInt()).clamp(0, Progressi.maxScudi);
-      final oggetto = (server['oggetto'] ?? '').toString();
-      if (oggetto.isNotEmpty) _p.posseduti.add(oggetto);
-      account.applicaSaldo(server['saldo']);
+    if (!mounted || profilo != _giri.profilo) {
+      if (mounted) setState(() => _gira = false);
+      return;
     }
-    await _p.salva();
+    final compensazione = esito.compensazione;
+    final descrizione = compensazione > 0 ? tr('{compensazione} monete · cornice già posseduta', {'compensazione': compensazione}) : premio.nome;
+    try {
+      await _giri.mostrato(esito);
+    } catch (_) {
+      // La ricevuta è già salvata. Anche al rientro si mostrerà solo l'esito.
+    }
+    if (!mounted || profilo != _giri.profilo) {
+      if (mounted) setState(() => _gira = false);
+      return;
+    }
     Effetti.suono(premio.raro ? 'raro' : 'moneta');
     Effetti.vibra(premio.raro ? 3 : 2);
-    if (!mounted) return;
     setState(() {
       _gira = false;
       _esito = descrizione;
@@ -332,7 +335,15 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                 const SizedBox(height: 14),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(children: [
+                  child: _giri.inAttesa && !_gira
+                      ? _AzioneRuota(
+                          icona: Icons.refresh_rounded,
+                          titolo: tr('Verifica il giro precedente'),
+                          dettaglio: tr('Riprova'),
+                          evidenza: true,
+                          onTap: () => _giro(recupero: true),
+                        )
+                      : Row(children: [
                     Expanded(child: _AzioneRuota(
                       icona: _conVideo ? Icons.play_circle_fill_rounded : Icons.card_giftcard_rounded,
                       titolo: _gratisOggi ? tr('GIRO GRATUITO') : tr('GIÀ USATO'),
