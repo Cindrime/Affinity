@@ -11,35 +11,76 @@ function fase(s, nome, ora, ms) {
   s.scadenza = ora + ms;
 }
 
+// Il lato del tavolo dipende dall'ordine di ingresso, anche se qualcuno
+// perde la connessione. Una squadra iniziata resta la stessa fino al podio.
+function squadre(s) {
+  const presenti = s.giocatori.filter(g => !g.uscito);
+  return s.squadreAsta ?? ["Sole", "Luna"].map((nome, i) => ({
+    nome, punti: 0, membri: presenti.filter((_, n) => n % 2 === i).map(g => g.id),
+  }));
+}
+
+const attivi = (s, squadra) => s.giocatori.filter(g =>
+  !g.uscito && g.online !== false && squadra.membri.includes(g.id));
+
+export function latoAssente(s) {
+  return squadre(s).find(x => attivi(s, x).length < 2)?.nome ?? null;
+}
+
+// I contatori del tavolo sopravvivono alle rivincite, a differenza dei punti.
+// Prima si dà il timone a chi l'ha avuto meno, poi la risposta a chi è
+// rimasto in panchina. In cinque per lato tutti partecipano entro tre aste.
+function distribuisci(s, ora) {
+  const r = s.round.dati;
+  const giro = s.asteAperte ?? s.storia.filter(x => x.tipo === "asta").length;
+  r.tocca = giro % 2;
+  for (const squadra of s.squadreAsta) {
+    const seduti = attivi(s, squadra);
+    // A parità di turni cambia anche chi inaugura la rivincita (tre per lato).
+    const offset = (s.rivinciteAsta || 0) % seduti.length;
+    const gruppo = seduti.slice(-offset).concat(seduti.slice(0, -offset));
+    const cap = g => g.capitanoAsta || 0;
+    const voce = g => g.voceAsta || 0;
+    const totale = g => cap(g) + voce(g);
+    const capitano = gruppo.sort((a,b) => cap(a) - cap(b) || totale(a) - totale(b)).shift();
+    const portavoce = gruppo.sort((a,b) => totale(a) - totale(b) || voce(a) - voce(b))[0];
+    capitano.capitanoAsta = cap(capitano) + 1;
+    portavoce.voceAsta = voce(portavoce) + 1;
+    r.capitani.push(capitano.id);
+    r.portavoce.push(portavoce.id);
+  }
+  s.asteAperte = giro + 1;
+  delete r.attesa;
+  fase(s, "scelta", ora, r.tempoOfferta);
+}
+
+// Solo prima che la parola venga mostrata. A turno iniziato nessuno può
+// cambiare capitano o ottenere il segreto di un altro telefono.
+export function riprendiAsta(s, ora) {
+  if (s.fase !== "scelta" || s.round?.tipo !== "asta" || !s.round.dati.attesa || latoAssente(s)) return false;
+  distribuisci(s, ora);
+  return true;
+}
+
 export const asta = {
   minGiocatori: 4,
   async inizia(s, d, { ora, servizi, rnd }) {
-    const presenti = s.giocatori.filter(g => !g.uscito);
-    // L'ordine di ingresso determina i lati del tavolo. Non si sposta nessuno
-    // se un telefono perde momentaneamente la connessione.
-    s.squadreAsta ??= ["Sole", "Luna"].map((nome, i) => ({
-      nome, punti: 0, membri: presenti.filter((_, n) => n % 2 === i).map(g => g.id),
-    }));
-    const giro = s.storia.filter(r => r.tipo === "asta").length;
-    const capitani = [], portavoce = [];
-    for (const squadra of s.squadreAsta) {
-      const membri = squadra.membri.filter(id => presenti.some(g => g.id === id));
-      if (membri.length < 2) throw Error("Serve una coppia per squadra.");
-      const attivi = membri.filter(id => presenti.some(g => g.id === id && g.online !== false));
-      const ruoli = attivi.length >= 2 ? attivi : membri;
-      capitani.push(ruoli[giro % ruoli.length]);
-      portavoce.push(ruoli[(giro + 1) % ruoli.length]);
-    }
+    s.squadreAsta ??= squadre(s);
     const e = await servizi.enigma({ usati: s.usati, lingua: s.lingua, difficolta: d.difficolta ?? "facile", rnd });
     if (!e?.parola) throw Error("Mancano le parole per l’asta.");
     s.usati.push(e.id);
-    s.round.dati = {
+    const r = s.round.dati = {
       parola: e.parola, forme: [e.parola, ...(e.forme || [])].map(chiave),
-      capitani, portavoce, tocca: giro % 2, offerta: null, passaggi: 0, banco: null,
+      capitani: [], portavoce: [], offerta: null, passaggi: 0, banco: null,
       massimo: Number.isInteger(d.massimo) ? Math.min(5, Math.max(2, d.massimo)) : 5,
-      indizi: [], risposta: null, vince: null,
+      indizi: [], risposta: null, vince: null, tempoOfferta: durata(d.secondiOfferta, 15),
     };
-    fase(s, "scelta", ora, durata(d.secondiOfferta, 15));
+    r.attesa = latoAssente(s);
+    if (!r.attesa) return distribuisci(s, ora);
+    // Piccola finestra di rientro se una coppia si è scollegata durante
+    // la presentazione o fra due round. Nessuna offerta automatica.
+    s.fase = "scelta";
+    s.scadenza = ora + 20000;
   },
   azione(s, d, g, a, { ora }) {
     const r = s.round.dati;
@@ -77,6 +118,7 @@ export const asta = {
   },
   fineFase(s, d, { ora }) {
     const r = s.round.dati;
+    if (r.attesa) return !riprendiAsta(s, ora);
     if (s.fase === "scelta") {
       if (r.banco !== null) {
         fase(s, "gioco", ora, durata(d.secondi, 35));
@@ -105,6 +147,7 @@ export const asta = {
   },
   vista(s, chi) {
     const r = s.round.dati;
+    if (r.attesa) return { attesa: latoAssente(s) || r.attesa };
     const fine = ["svela", "classifica"].includes(s.fase);
     const capitano = chi && !chi.uscito && r.capitani.includes(chi.id);
     return {

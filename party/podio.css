@@ -48,3 +48,15 @@
  @keyframes attesa-podio { 0%,85% {opacity:1} 100% {opacity:0;visibility:hidden} }
  @keyframes salita-podio { from {opacity:0;transform:translateY(2vw) scale(.93)} to {opacity:1;transform:none} }
 }
+
+/* Fino a dieci ex aequo. Le medaglie restano dello stesso colore per tutti i pari. */
+.tv .finale .podio.esteso { flex-wrap:wrap; gap:1.25vw; align-items:center }
+.podio.esteso .posto { width:17vw; --diametro:4.7vw; --altezza:6.5vw }
+.podio.esteso .ritratto { margin:0 auto .8vw }
+.podio.esteso .rango { width:2.4vw; height:2.4vw; bottom:-.7vw; line-height:2.15vw; font-size:1.7vw }
+.tv .podio.esteso .gradino { padding:0 .45vw }
+.podio.esteso .nome { font-size:1.5vw; max-width:15.9vw }
+.podio.esteso .nome.lungo { font-size:1.28vw }
+.podio.esteso .punti { font-size:2.1vw }
+.finale:has(.esteso) .invito-premio h1 { font-size:3.4vw }
+.finale:has(.esteso) .onorificenze { margin-top:.5vw }

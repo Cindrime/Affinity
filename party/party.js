@@ -167,7 +167,10 @@ async function home() {
 // ------------------------------------------------------------ pezzi comuni
 const nomeDi = (st, id) => st.giocatori.find((g) => g.id === id)?.nome ?? "?";
 const avDi = (st, id) => st.giocatori.find((g) => g.id === id)?.avatar;
-const ordinati = (st) => [...st.giocatori].sort((a, b) => b.punti - a.punti);
+// Il fallback serve anche durante un aggiornamento a serata iniziata.
+const ordinati = st => [...st.giocatori].sort((a, b) => b.punti - a.punti)
+  .map((g, _, tutti) => ({...g, posto: g.posto ?? 1 + tutti.filter(x => x.punti > g.punti).length}));
+const condiviso = (o, g) => o.some(x => x.id !== g.id && x.posto === g.posto);
 const medaglia = (i) => ["🥇", "🥈", "🥉"][i] || (i + 1) + "°";
 function tipoSfondo(st) {
   if (st.fase === "attesa") return "attesa";
@@ -178,7 +181,7 @@ function tipoSfondo(st) {
 // ------------------------------------------------------------ TV
 function catalogo(st) {
   const x = st.serate.find(v => v.id === st.serata.id);
-  return `<label class="tag" for="catalogo">Serata · ${esc(x.durata)}</label>
+  return `<label class="tag" for="catalogo">${st.serata.round.length} round · ${esc(x.durata)}</label>
     <select id="catalogo" class="campo">${st.serate.map(v =>
       `<option value="${esc(v.id)}" ${v.id === x.id ? "selected" : ""}>${esc(v.nome)}</option>`).join("")}</select>
     <div class="smo">${esc(x.descrizione)}</div>
@@ -230,23 +233,38 @@ function qrSvg(testo) {
   catch { return ""; }
 }
 
+// Una sola targa per titolo sulla TV. Sul telefono restano le parole
+// e le statistiche individuali di ciascun vincitore.
+function premiSala(st) {
+  const gruppi = new Map();
+  for (const t of st.titoli || []) {
+    if (!gruppi.has(t.nome)) gruppi.set(t.nome, []);
+    gruppi.get(t.nome).push(t);
+  }
+  return [...gruppi.values()].map(voci => voci.length === 1 ? voci[0] : {
+    nome: voci[0].nome + " · a pari merito",
+    testo: voci.map(t => nomeDi(st,t.id)).join(" · "),
+  });
+}
+
 function palco(st) {
   const o = ordinati(st);
-  const vincitore = o[0]?.nome;
-  const posti = o.length > 2 ? [1,0,2] : [1,0];
-  const premi = st.titoli || [];
+  const primi = o.filter(g => g.posto === 1);
+  const posti = o.filter(g => g.posto <= 3);
+  const titolo = primi.length > 1 ? "Parità al primo posto!" : primi.length ? "Vince " + primi[0].nome + "!" : "Fine serata";
+  // Un primo da solo sale al centro. Con più di tre medagliati, due file
+  // compatte permettono di leggere anche l'ultimo nome a pari merito.
+  if (primi.length === 1 && posti.length > 1 && posti.length <= 3) [posti[0],posti[1]] = [posti[1],posti[0]];
+  const premi = premiSala(st);
   return `<div class="corpo finale">
     <div class="tag">${esc(st.serata.nome)} · ${st.durataMinuti} ${st.durataMinuti === 1 ? "minuto" : "minuti"}</div>
-    <div class="invito-premio"><div class="s attesa-premio" aria-hidden="true">E vince…</div>
-      <h1 class="s ${vincitore?.length > 12 ? "lungo" : ""}">${vincitore ? "Vince " + esc(vincitore) + "!" : "Fine serata"}</h1></div>
-    <div class="podio">${posti.map(i => {
-      const g = o[i];
-      if (!g) return "";
-      return `<div class="posto posto-${i+1}" style="--ritardo:${[3,1.35,.2][i]}s">
-        <div class="ritratto"><img src="${imgAv(g.avatar)}" alt=""><span class="rango">${i+1}</span></div>
+    <div class="invito-premio"><div class="s attesa-premio" aria-hidden="true">${primi.length > 1 ? "Il verdetto…" : "E vince…"}</div>
+      <h1 class="s ${titolo.length > 19 ? "lungo" : ""}">${esc(titolo)}</h1></div>
+    <div class="podio${posti.length > 3 ? " esteso" : ""}">${posti.map(g =>
+      `<div class="posto posto-${g.posto}" style="--ritardo:${[3,1.35,.2][g.posto-1]}s">
+        <div class="ritratto"><img src="${imgAv(g.avatar)}" alt=""><span class="rango">${g.posto}</span></div>
         <div class="gradino"><div class="nome ${g.nome.length>10 ? "lungo" : ""}">${esc(g.nome)}</div>
-          <div class="punti"><span>${g.punti}</span> <small>punti</small></div></div></div>`;
-    }).join("")}</div>
+          <div class="punti"><span>${g.punti}</span> <small>punti</small></div></div></div>`).join("")}</div>
     <div class="onorificenze">
       ${premi.map((t,i) => `<div class="premio" ${i ? "hidden" : ""}><b class="s">${esc(t.nome)}</b>${esc(t.testo)}</div>`).join("") || "Grazie per aver giocato!"}
       ${premi.length>1 ? `<button type="button" aria-label="Premio successivo">1 / ${premi.length} ›</button>` : ""}
@@ -304,7 +322,7 @@ function disegnaTv(st) {
     timerFinale = setTimeout(() => {
       paginaFinale = 1;
       disegnaTv(ultimaTv);
-    }, Math.max(14000, 4500 + (st.titoli?.length || 0) * 4200));
+    }, Math.max(14000, 4500 + premiSala(st).length * 4200));
   }
   if (st.fase !== "fine") clearTimeout(timerFinale);
   ultimaTv = st;
@@ -320,8 +338,12 @@ function disegnaTv(st) {
   let corpo = "";
   const R = st.round;
   if (st.fase === "attesa") {
-    const posti = st.giocatori.map((g) => `<div class="pan carta entra"><img class="av" src="${imgAv(g.avatar)}" alt=""><div><div style="font-weight:700;font-size:1.6vw">${esc(g.nome)}</div>
-      <div class="${g.capo ? "oro" : g.online ? "cia" : "smo"}" style="font-size:1vw">${g.capo ? "👑 capo della serata" : g.online ? "pronto ✓" : "non collegato"}</div></div></div>`).join("");
+    const posti = st.giocatori.map((g, i) => {
+      const lato = st.serata.id === "asta" ? ["Sole", "Luna"][i % 2] + " · " : "";
+      const stato = !g.online ? "non collegato" : g.capo ? "capo" : "pronto ✓";
+      return `<div class="pan carta entra"><img class="av" src="${imgAv(g.avatar)}" alt=""><div><div style="font-weight:700;font-size:1.6vw">${g.capo ? "👑 " : ""}${esc(g.nome)}</div>
+        <div class="${!g.online ? "smo" : g.capo ? "oro" : "cia"}" style="font-size:1vw">${lato}${stato}</div></div></div>`;
+    }).join("");
     const liberi = Math.max(0, Math.min(10, Math.max(6, st.giocatori.length + 1)) - st.giocatori.length);
     corpo = `<div class="corpo">
       <div class="pan" style="width:32vw;padding:1.8vw;text-align:center">
@@ -330,7 +352,7 @@ function disegnaTv(st) {
         <div class="tag" style="margin-top:1vw">Codice</div><div class="codice">${st.codice}</div>
         <div class="smo" style="font-size:1vw;margin-top:.6vw">Niente app e niente account: basta il browser.</div></div>
       <div style="flex:1;min-width:0">
-        <div class="s" style="font-size:3.2vw">${st.giocatori.length ? "Chi c'è stasera" : "Aspetto i giocatori…"}</div>
+        <div class="s" style="font-size:3.2vw">${window.astaParty.occorrono(st) ? "Due telefoni per squadra" : st.giocatori.length ? "Chi c'è stasera" : "Aspetto i giocatori…"}</div>
         <div class="griglia">${posti}${'<div class="pan carta" style="border-style:dashed;opacity:.5"><div class="av" style="display:flex;align-items:center;justify-content:center;font-size:2vw">+</div><div class="smo">posto libero</div></div>'.repeat(liberi)}</div>
         <div class="pan selezione">${catalogo(st)}</div>
       </div></div>`;
@@ -342,7 +364,7 @@ function disegnaTv(st) {
   } else if (st.fase === "classifica") {
     corpo = `<div class="corpo" style="flex-direction:column"><div class="s" style="font-size:4vw">Classifica</div>
       <div style="display:flex;flex-direction:column;gap:.8vw;margin-top:1vw;max-width:70vw">${ordinati(st).map((g, i) => `<div class="pan carta entra" style="animation-delay:${i * 80}ms">
-        <div class="s oro" style="font-size:2.4vw;width:4vw">${medaglia(i)}</div><img class="av" src="${imgAv(g.avatar)}" alt="">
+        <div class="s oro" style="font-size:2.4vw;width:4vw">${medaglia(g.posto - 1)}</div><img class="av" src="${imgAv(g.avatar)}" alt="">
         <div style="flex:1;font-size:1.9vw;font-weight:700">${esc(g.nome)}</div>
         <div class="cia" style="font-size:1.6vw;margin-right:1.4vw">${g.ultimiPunti ? "+" + g.ultimiPunti : ""}</div>
         <div class="s oro" style="font-size:2.4vw">${g.punti}</div></div>`).join("")}</div>
@@ -370,9 +392,11 @@ function tvRound(st) {
     <img class="av" src="${imgAv(avDi(st, x.id))}" alt=""><div style="font-weight:700">${esc(nomeDi(st, x.id))}</div><div class="${x[campo] ? "cia" : "smo pulsa"}">${x[campo] ? "✓ fatto" : "sta scrivendo…"}</div></div>`).join("")}</div>`;
   if (R.tipo === "indovina") {
     if (svela) {
-      const v = [...R.vicinanza].sort((a, b) => (b.trovata - a.trovata) || ((b.pct ?? -1) - (a.pct ?? -1)));
+      const ultimi = new Map(st.giocatori.map(g => [g.id, g.ultimiPunti]));
+      const v = [...R.vicinanza].sort((a,b) => ultimi.get(b.id) - ultimi.get(a.id));
+      const premio = x => ultimi.get(x.id) ? medaglia(v.filter(y => ultimi.get(y.id) > ultimi.get(x.id)).length) : "–";
       return `<div class="corpo" style="flex-direction:column"><div class="tag">La parola era</div><div class="s oro titolone entra">${esc(R.soluzione).toUpperCase()}</div>
-        <div class="pan" style="padding:1.4vw 2vw;margin-top:1vw;font-size:1.9vw;line-height:1.7">${v.map((x, i) => `<div>${medaglia(i)} <b>${esc(nomeDi(st, x.id))}</b> · ${x.trovata ? '<span class="cia">trovata!</span>' : x.parola ? "«" + esc(x.parola) + "» · " + pct(x.pct) : "nessuna parola"} ${punti(x.id)}</div>`).join("")}</div></div>`;
+        <div class="pan" style="padding:1.4vw 2vw;margin-top:1vw;font-size:1.9vw;line-height:1.7">${v.map(x => `<div>${premio(x)} <b>${esc(nomeDi(st, x.id))}</b> · ${x.trovata ? '<span class="cia">trovata!</span>' : x.parola ? "«" + esc(x.parola) + "» · " + pct(x.pct) : "nessuna parola"} ${punti(x.id)}</div>`).join("")}</div></div>`;
     }
     const v = [...R.vicinanza].sort((a, b) => (b.trovata - a.trovata) || ((b.pct ?? -1) - (a.pct ?? -1)));
     return `<div class="corpo"><div style="flex:1"><div class="s" style="font-size:3vw">Trova la parola segreta</div>
@@ -520,7 +544,7 @@ function telefono(codice) {
         ${catalogo(st)}
         <div class="smo">${st.serata.round.map(esc).join(" · ")}</div>
         <p class="smo">${st.giocatori.length === 1 ? "Per ora ci sei solo tu." : st.giocatori.length + " giocatori dentro."}</p>
-        <button class="btn" data-az="avvia" ${st.giocatori.length < 2 || window.astaParty.occorrono(st) ? "disabled" : ""}>${window.astaParty.occorrono(st) ? "Servono quattro telefoni collegati" : st.giocatori.length < 2 ? "Aspetta almeno un altro giocatore" : "Via!"}</button>`
+        <button class="btn" data-az="avvia" ${st.giocatori.length < 2 || window.astaParty.occorrono(st) ? "disabled" : ""}>${window.astaParty.occorrono(st) ? "Servono due telefoni collegati per squadra" : st.giocatori.length < 2 ? "Aspetta almeno un altro giocatore" : "Via!"}</button>`
         : `<div class="s" style="font-size:26px">Sei dentro! 🎉</div><p class="smo">Guarda la TV. Si comincia quando ${esc(st.giocatori.find((g) => g.capo)?.nome || "il capo")} preme «Via!».</p>`;
       corpo = invitoSchermo() + corpo;
     } else if (st.fase === "presenta") {
@@ -532,15 +556,21 @@ function telefono(codice) {
         (st.missioni ? `<details><summary>Rivela le missioni segrete</summary>${carteFinali(st)}</details>` : "") +
         (me.capo ? `<button class="btn" data-az="rivincita">Rivincita</button>` : `<p class="smo">Il capo può lanciare la rivincita.</p>`);
     } else if (st.fase === "classifica" || st.fase === "svela") {
-      const o = ordinati(st), pos = o.findIndex((g) => g.id === me.id), g = o[pos];
+      const o = ordinati(st), g = o.find(x => x.id === me.id);
+      const posizione = g ? g.posto + "°" + (condiviso(o,g) ? " a pari merito" : "") : "–";
       corpo = `<div class="tag">${st.fase === "svela" ? "Fine round" : "Classifica"}</div><div class="s grande">${g?.ultimiPunti ? "+" + g.ultimiPunti + " punti" : "Nessun punto stavolta"}</div>
-        <p>Sei <b class="oro">${pos + 1}°</b> con <b class="oro">${g?.punti ?? 0}</b> punti.</p><p class="smo">📺 Guarda la TV…</p>${telSvela(st, me)}`;
+        <p>Sei <b class="oro">${posizione}</b> con <b class="oro">${g?.punti ?? 0}</b> punti.</p><p class="smo">📺 Guarda la TV…</p>${telSvela(st, me)}`;
     } else if (st.fase === "fine") {
-      const o = ordinati(st), pos = o.findIndex((g) => g.id === me.id), g = o[pos], miei = (st.titoli || []).filter((t) => t.id === me.id);
-      const testo = "Allusive Party: " + (pos === 0 ? "ho vinto la serata" : "sono arrivato " + (pos + 1) + "° su " + o.length) + " con " + (g?.punti ?? 0) + " punti! 🏆 " + o.slice(0, 3).map((x, i) => medaglia(i) + " " + x.nome).join(" ");
-      corpo = `<div class="tag">Fine serata</div><div class="s grande">${pos === 0 ? "Hai vinto! 🏆" : "Sei " + (pos + 1) + "°"}</div>
-        <div class="pan" style="padding:14px;line-height:1.7">${o.map((x, i) => `<div>${medaglia(i)} ${esc(x.nome)} · ${x.punti}</div>`).join("")}</div>
-        ${miei.map((t) => `<div class="pan" style="padding:12px"><b>${esc(t.nome)}</b> · ${esc(t.testo)}</div>`).join("")}
+      const o = ordinati(st), g = o.find(x => x.id === me.id);
+      const miei = (st.titoli || []).filter(t => t.id === me.id);
+      const pari = g && condiviso(o,g) ? " a pari merito" : "";
+      const titolo = !g ? "Classifica" : g.posto === 1 ? "Hai vinto" + pari + "! 🏆" : "Sei " + g.posto + "°" + pari;
+      const podio = o.filter(x => x.posto <= 3).map(x => medaglia(x.posto - 1) + " " + x.nome).join(" ");
+      const esito = !g ? "" : (g.posto === 1 ? "ho vinto la serata" : g.posto + "° su " + o.length) + pari + " con " + g.punti + " punti! ";
+      const testo = "Allusive Party: " + esito + "🏆 " + podio;
+      corpo = `<div class="tag">Fine serata</div><div class="s grande">${titolo}</div>
+        <div class="pan" style="padding:14px;line-height:1.7">${o.map(x => `<div>${medaglia(x.posto - 1)} ${esc(x.nome)} · ${x.punti}</div>`).join("")}</div>
+        ${miei.map((t) => `<div class="pan" style="padding:12px"><b>${esc(t.nome)}${t.pari ? " · a pari merito" : ""}</b> · ${esc(t.testo)}</div>`).join("")}
         ${st.missioni ? `<details><summary>Rivela le missioni segrete</summary>${carteFinali(st)}</details>` : ""}
         <button class="btn" data-az="condividi" data-testo="${esc(testo)}">Condividi il riepilogo</button>
         ${me.capo ? `<button class="btn chiaro" data-az="rivincita">Rivincita con gli stessi giocatori</button>` : `<p class="smo">Il capo può lanciare la rivincita.</p>`}`;

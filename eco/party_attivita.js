@@ -14,8 +14,24 @@ function fase(s, nome, ora, secondi) {
   s.scadenza = ora + Math.min(300, Math.max(5, Number(secondi) || 30)) * 1000;
 }
 
+// Disegno, mimo, processo e le altre scene condividono la rotazione.
+// Il conteggio sul giocatore attraversa le rivincite, stat.scene riguarda
+// soltanto la serata corrente (per le premiazioni).
+export function protagonista(s, gruppo, rnd) {
+  const turni = g => g.turniScena ?? g.stat.scene ?? 0;
+  const minimo = Math.min(...gruppo.map(turni));
+  const candidati = gruppo.filter(g => turni(g) === minimo);
+  const attore = estrai(candidati.length > 1
+    ? candidati.filter(g => g.id !== s.ultimoAttore)
+    : candidati, rnd);
+  s.ultimoAttore = attore.id;
+  attore.turniScena = minimo + 1;
+  attore.stat.scene = (attore.stat.scene || 0) + 1;
+  return attore;
+}
+
 function inizia(s, d, { ora, rnd }) {
-  const gruppo = attivi(s).length ? attivi(s) : presenti(s);
+  const gruppo = attivi(s);
   if (!d.spunti?.length || !gruppo.length) throw Error("Mancano spunti o giocatori.");
   const r = s.round.dati = { risposte: {}, voti: {}, scelte: {}, trovate: {} };
   if (d.tipo === "storia") {
@@ -24,11 +40,7 @@ function inizia(s, d, { ora, rnd }) {
     r.turno = 0;
     r.protagonista = r.ordine[0];
   } else if (d.tipo !== "chi_di_noi") {
-    // A parità di apparizioni il sorteggio resta casuale.
-    const minimo = Math.min(...gruppo.map(g => g.stat.scene || 0));
-    const attore = estrai(gruppo.filter(g => (g.stat.scene || 0) === minimo), rnd);
-    r.protagonista = attore.id;
-    attore.stat.scene = minimo + 1;
+    r.protagonista = protagonista(s, gruppo, rnd).id;
   }
   const nome = gruppo.find(g => g.id === r.protagonista)?.nome;
   r.spunto = estrai(d.spunti, rnd).replaceAll("{nome}", () => nome || "");

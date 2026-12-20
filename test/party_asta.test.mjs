@@ -147,3 +147,135 @@ test("Party · interruttore spento, asta nascosta e non selezionabile via API",a
   assert.ok(!st.stato.serate.some(x=>x.id==="asta"));
   assert.ok((await p.gestisci({...tv,azione:{t:"serata",id:"asta"}})).errore);
 });
+
+test("Asta · quattro telefoni online ma uno solo in Luna, rientro senza cambiare squadra", async () => {
+  let ora = 50000;
+  const p = Object.assign(new Party({ storage: storage(), getWebSockets: () => [] }, {}), {
+    servizi, adesso: () => ora,
+  });
+  const tv = { ruolo: "tv", chiave: (await (await p.fetch(new Request("https://party/init", {
+    method: "POST", body: '{"codice":"13579"}',
+  }))).json()).tv };
+  const az = (who,t,extra={}) => p.gestisci({...who,azione:{t,...extra}});
+  const telefoni = [];
+  for (let i=0;i<5;i++) {
+    const {id,chiave} = await az({}, "entra", {nome: "Amico" + i});
+    telefoni.push({ruolo:"tel",id,chiave});
+  }
+  await az(tv,"serata",{id:"asta"});
+  async function disconnettiLuna() {
+    ora += 16000;
+    for (const i of [0,2,3,4]) await az(telefoni[i],"ciao");
+  }
+  await disconnettiLuna();
+  assert.match((await az(tv,"avvia")).errore,/Luna/);
+  assert.equal(p.s.fase,"attesa");
+  await az(telefoni[1],"ciao");
+  await az(tv,"avvia");
+  await disconnettiLuna();
+  const st = (await az(tv,"avanti")).stato;
+  assert.equal(st.round.attesa,"Luna");
+  assert.doesNotMatch(JSON.stringify(st.round),/candela/);
+  for (const campo of ["turno","capitani","portavoce","parola"]) assert.equal(st.round[campo],undefined);
+  assert.ok((await az(telefoni[0],"scelta",{testo:"1"})).errore);
+  const query = new URLSearchParams(telefoni[1]);
+  const {stato} = await (await p.fetch(new Request("https://party/stato?" + query))).json();
+  assert.equal(stato.io.id,telefoni[1].id);
+  assert.deepEqual(stato.round.capitani,telefoni.slice(0,2).map(t => t.id));
+  assert.equal(stato.round.parola,"candela");
+  assert.equal(stato.scadenza,ora + 15000);
+  assert.equal((await az(tv,"ciao")).stato.round.parola,undefined);
+  assert.equal((await az(telefoni[3],"ciao")).stato.round.parola,undefined);
+});
+
+test("Asta · un assente non prende il posto di un compagno online, nessun punto senza coppie",async () => {
+  const {s,scade,invia,vista} = await sala(6);
+  await invia(0,"passo"); await invia(1,"passo");
+  s.giocatori[3].online = false;
+  await scade(); await scade();
+  const secondo = vista().round;
+  assert.deepEqual([secondo.capitani[1],secondo.portavoce[1]].sort(),["g1","g5"]);
+  assert.equal(vista(3).round.parola,undefined);
+  await scade(); await scade();
+  s.giocatori[5].online = false;
+  await scade(); await scade();
+  assert.equal(vista().round.attesa,"Luna");
+  await scade();
+  assert.equal(s.fase,"svela");
+  assert.doesNotMatch(JSON.stringify(vista()),/candel/i);
+  await scade();
+  assert.equal(s.fase,"fine");
+  assert.deepEqual(s.squadreAsta.map(x => x.punti),[0,0]);
+});
+
+test("Asta · ruoli per tutti entro tre round e rotazione anche nelle rivincite",async () => {
+  for (let n=4;n<=10;n++) {
+    const {s,ctx,scade,vista} = await sala(n);
+    const p = new Party({storage:storage(), getWebSockets:()=>[]},{});
+    p.s = s;
+    p.adesso = () => ctx.ora;
+    s.tv = "tv-test";
+    const turni = [];
+    for (let volta=0;volta<5;volta++) {
+      if (volta) {
+        for (const g of s.giocatori) g.visto = ctx.ora;
+        await p.gestisci({ruolo:"tv",chiave:s.tv,azione:{t:"rivincita"}});
+        assert.equal(s.fase,"attesa");
+        await M.avvia(s,ctx); await scade();
+      }
+      const giro = [];
+      for (let i=0;i<3;i++) {
+        const {capitani,portavoce,tocca} = vista().round;
+        assert.equal(tocca,(volta*3+i)%2);
+        assert.equal(new Set([...capitani,...portavoce]).size,4);
+        giro.push([...capitani,...portavoce]);
+        await scade(); await scade(); await scade();
+        if (i<2) await scade();
+      }
+      assert.equal(s.fase,"fine");
+      assert.equal(new Set(giro.flat()).size,n);
+      if (volta) assert.notDeepEqual(giro,turni.at(-1));
+      turni.push(giro);
+      for (const {membri} of s.squadreAsta) {
+        const gruppo = s.giocatori.filter(g => membri.includes(g.id));
+        for (const ruolo of ["capitanoAsta","voceAsta"]) {
+          const valori = gruppo.map(g => g[ruolo] || 0);
+          assert.ok(Math.max(...valori)-Math.min(...valori)<=1, n+" "+volta+" "+ruolo);
+        }
+      }
+    }
+  }
+});
+
+test("Asta TV · tasto di avvio coerente con i due lati, attesa e podio senza round",async () => {
+  const {runInNewContext} = await import("node:vm");
+  const {readFile} = await import("node:fs/promises");
+  const window = {};
+  runInNewContext(await readFile(new URL("../party/asta.js",import.meta.url),"utf8"),{window});
+  const {s, vista, scade} = await sala(5);
+  s.giocatori[1].online = false;
+  assert.equal(window.astaParty.occorrono(vista()),1);
+  while (s.fase !== "fine") {
+    if (vista().round.attesa) assert.match(window.astaParty.vista(vista(),null,String),/Luna|sospeso/);
+    await scade();
+  }
+  assert.match(window.astaParty.vista(vista(),null,String),/Parità/);
+});
+
+test("Salotto · mimo e disegno si dividono il palco, esclusi i telefoni assenti", async () => {
+  const s = M.nuovaStanza({codice:"12345",formati,ora:1});
+  for (const id of ["Ada", "Bea", "Ciro", "Dino"]) M.entra(s,{id,nome:id,ora:1});
+  s.giocatori[0].online = false;
+  const scena = tipo => {
+    s.round={tipo};
+    M.TIPI[tipo].inizia(s,{tipo,spunti:["luna"]},{ora:100,rnd:()=>0});
+    return s.round.dati.artista ?? s.round.dati.protagonista;
+  };
+  assert.equal(scena("mimo"),"Bea");
+  assert.equal(scena("disegno"),"Ciro");
+  for (const g of s.giocatori) g.stat={};
+  assert.equal(scena("intesa"),"Dino");
+  assert.equal(scena("disegno"),"Bea");
+  s.giocatori[0].online = true;
+  assert.equal(scena("processo"),"Ada");
+});

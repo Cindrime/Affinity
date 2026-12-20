@@ -1,6 +1,10 @@
 import 'online.dart' show SchermataTorneo;
 import '../widget/scena_destinazione.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../servizi/aspetto_remoto.dart';
+import '../servizi/indirizzo_server.dart' show kServerGioco;
 import '../servizi/grafica_nuova.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
@@ -35,6 +39,12 @@ class SchermataPartyHub extends StatelessWidget {
           modalita: "${tr('2 contro 2')}   ·   ${tr('Battaglia')}",
           scena: 'classica', icona: Icons.public_rounded, tinta: kCiano,
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataStanze(gioco: gioco)))),
+        ValueListenableBuilder<int>(
+          valueListenable: AspettoRemoto.versione,
+          builder: (_, __, ___) => AspettoRemoto.funzione('party_tv')
+              ? const Padding(padding: EdgeInsets.only(top: 12), child: _PartyTV())
+              : const SizedBox.shrink(),
+        ),
         const SizedBox(height: 16),
         CartaDestinazione(titolo: tr('Sfida tra amici'), descrizione: tr('Un enigma in diretta, uno contro uno.'),
           arte: kImgArte('carte'), accento: const Color(0xFFC8ACFF), icona: Icons.sports_kabaddi_rounded,
@@ -61,6 +71,85 @@ class SchermataPartyHub extends StatelessWidget {
       ])),
     ]))),
   );
+}
+
+/// Sul web anche il tabellone deve rimanere sull'origine dell'anteprima.
+/// Non inoltrare parametri, frammenti o credenziali del gioco.
+Uri indirizzoPartyTV({Uri? paginaWeb}) =>
+    Uri.parse(paginaWeb?.origin ?? kServerGioco).resolve('/party/');
+
+class _PartyTV extends StatefulWidget {
+  const _PartyTV();
+
+  @override
+  State<_PartyTV> createState() => _PartyTVState();
+}
+
+class _PartyTVState extends State<_PartyTV> {
+  final _uri = indirizzoPartyTV(paginaWeb: kIsWeb ? Uri.base : null);
+  bool _apertura = false;
+
+  // La regia e i round del sito Party TV sono attualmente in italiano.
+  static const _testi = {
+    'it': ('Apri il tabellone su TV o PC. Dal telefono entra con il codice TV.',
+        'Apri questo indirizzo nel browser per giocare.'),
+    'en': ('Open the board on a TV or PC. Join by phone with the TV code. Game in Italian.',
+        'Open this address in your browser to play.'),
+    'es': ('Abre el tablero en la TV o el PC. Entra desde el móvil con el código de la TV. Juego en italiano.',
+        'Abre esta dirección en el navegador para jugar.'),
+    'pt': ('Abra o tabuleiro na TV ou no PC. Entre pelo celular com o código da TV. Jogo em italiano.',
+        'Abra este endereço no navegador para jogar.'),
+    'fr': ('Ouvre le plateau sur la télé ou le PC. Sur ton téléphone, saisis le code de la télé. Jeu en italien.',
+        'Ouvre cette adresse dans ton navigateur pour jouer.'),
+    'de': ('Öffne das Spielfeld am TV oder PC. Gib den TV-Code am Handy ein. Spiel auf Italienisch.',
+        'Öffne diese Adresse zum Spielen im Browser.'),
+  };
+
+  (String, String) get _testo => _testi[Lingua.codice.value] ?? _testi['it']!;
+
+  Future<void> _apri() async {
+    if (_apertura || !AspettoRemoto.funzione('party_tv')) return;
+    _apertura = true;
+    try {
+      try {
+        // Nella stessa scheda anche sui browser TV che bloccano i popup.
+        if (await launchUrl(_uri, mode: LaunchMode.externalApplication,
+            webOnlyWindowName: '_self')) return;
+      } catch (_) {
+        // Alcuni dispositivi non hanno un browser predefinito.
+      }
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          scrollable: true,
+          title: Text('Party TV', style: serif(22)),
+          content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_testo.$2),
+            const SizedBox(height: 10),
+            SelectableText(_uri.toString()),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Chiudi'))),
+          ],
+        ),
+      );
+    } finally {
+      _apertura = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final giocatori = tr('{n} giocatori', {'n': '2–10'});
+    return _SceltaParty(
+      titolo: 'Party TV',
+      dettaglio: _testo.$1,
+      modalita: _uri.origin == kServerGioco ? '${_uri.host}/party  ·  $giocatori' : giocatori,
+      scena: 'finale', icona: Icons.live_tv_rounded, tinta: kOroChiaro,
+      onTap: _apri,
+    );
+  }
 }
 
 class _SceltaParty extends StatelessWidget {

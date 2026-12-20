@@ -1,6 +1,8 @@
 // Una pennellata per messaggio, al sollevamento del dito. Colore seguito da
 // coppie x,y a 8 bit in esadecimale. Il limite
 // complessivo è più stretto per contenere lo stato spedito a ogni telefono.
+import { protagonista } from "./party_attivita.js";
+
 const MAX_INCHIOSTRO = 12000;
 const normalizza = (p) => p.trim().toLowerCase().normalize("NFC").replace(/[’`]/g, "'").replace(/\s+/g, " ");
 
@@ -10,7 +12,7 @@ export const disegno = {
     const presenti = s.giocatori.filter(g => !g.uscito && g.online !== false);
     if (!presenti.length || !d.spunti?.length) throw Error("Disegno non disponibile.");
     const scegli = a => a[Math.floor(rnd() * a.length)];
-    const artista = scegli(presenti);
+    const artista = protagonista(s, presenti, rnd);
     s.round.dati = {
       artista: artista.id, nome: artista.nome, parola: scegli(d.spunti),
       tratti: [], revisione: 0, inchiostro: MAX_INCHIOSTRO, indovinato: [], prove: {},

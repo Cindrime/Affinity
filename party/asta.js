@@ -2,7 +2,12 @@
 (() => {
   "use strict";
   const attiva = st => st.round?.tipo === "asta" && ["scelta", "gioco", "ultima"].includes(st.fase);
-  const occorrono = st => st.serata.id === "asta" ? Math.max(0, 4 - st.giocatori.filter(g => g.online).length) : 0;
+  function occorrono(st) {
+    if (st.serata.id !== "asta") return 0;
+    const connessi = [0, 0];
+    st.giocatori.forEach((g, i) => { if (g.online) connessi[i % 2]++; });
+    return Math.max(0, 2 - connessi[0]) + Math.max(0, 2 - connessi[1]);
+  }
   const quanti = n => n === 1 ? "un indizio" : n + " indizi";
   function vista(st, me, esc) {
     const r = st.round, tv = !me, fine = st.fase === "svela";
@@ -12,7 +17,12 @@
     const squadra = i => esc(squadre[i].nome);
     const cap = i => nome(r.capitani[i]);
     const note = x => '<p class="at-nota">' + x + '</p>';
-    const indizi = r.indizi.length ? '<div class="piste">' + r.indizi.map(x => '<b class="pan">' + esc(x) + '</b>').join("") + '</div>' : "";
+    if (r?.attesa) {
+      const titolo = fine ? "Round sospeso" : "Aspettiamo la squadra " + esc(r.attesa);
+      const testo = fine ? "Nessun punto assegnato." : "Servono due telefoni collegati per squadra. Riapri la serata sullo stesso telefono.";
+      return `<section class="${tv ? "corpo" : ""} at-scena at-asta"><h2 class="s">${titolo}</h2>${note(testo)}</section>`;
+    }
+    const indizi = r?.indizi?.length ? '<div class="piste">' + r.indizi.map(x => '<b class="pan">' + esc(x) + '</b>').join("") + '</div>' : "";
     const scrivi = (invito, azione, max) => `<input class="campo" id="testo" type="text" maxlength="${max}" autocorrect="off" autocomplete="off" enterkeyhint="send" spellcheck="false"
       placeholder="${invito}" aria-label="${invito}"><button class="btn" data-az="manda" data-turno="${esc(r.turno)}">${azione}</button>`;
     let tag = "", titolo = "", corpo = "";

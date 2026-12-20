@@ -8,6 +8,7 @@ import { DurableObject } from "cloudflare:workers";
 import formati from "../party/formati.json" with { type: "json" };
 import { segna } from "./party_missioni.js";
 import * as M from "./party_motore.js";
+import { riprendiAsta } from "./party_asta.js";
 import { enigmi, inLingua, rispostaEsatta } from "./percorsi.js";
 import { valutaIpotesi } from "./utenti.js";
 import { percentualeTorneo } from "./affinita.js";
@@ -137,11 +138,20 @@ export class Party extends DurableObject {
       return new Response(null, { status: 101, webSocket: cliente });
     }
     if (url.pathname === "/stato") {
-      const chi = this.riconosci({ ruolo: url.searchParams.get("ruolo"), id: url.searchParams.get("id"), chiave: url.searchParams.get("chiave") });
-      if (chi.errore) return J(chi, 403);
-      if (chi.id) { const g = s.giocatori.find((x) => x.id === chi.id); if (g) g.visto = this.adesso(); }
-      this.presenze();
-      return J({ stato: this.vistaPer(chi.id) });
+      return this.inFila(async () => {
+        const chi = this.riconosci({ ruolo: url.searchParams.get("ruolo"), id: url.searchParams.get("id"), chiave: url.searchParams.get("chiave") });
+        if (chi.errore) return J(chi, 403);
+        const prima = s.giocatori.map(g => g.online);
+        if (chi.id) { const g = s.giocatori.find((x) => x.id === chi.id); if (g) g.visto = this.adesso(); }
+        this.presenze();
+        // La TV può essere su WebSocket mentre il telefono rientra in HTTP.
+        // Avvisiamo il gruppo solo se la disponibilità è davvero cambiata.
+        if (riprendiAsta(s, this.adesso())) {
+          await this.salva();
+          this.trasmetti();
+        } else if (s.giocatori.some((g,i) => g.online !== prima[i])) this.trasmetti();
+        return J({ stato: this.vistaPer(chi.id) });
+      });
     }
     if (url.pathname === "/azione" && req.method === "POST") {
       let b; try { b = await req.json(); } catch { return J({ errore: "Dati non validi." }, 400); }
@@ -177,7 +187,7 @@ export class Party extends DurableObject {
       chi = { id };
       r.giocatore.visto = ctx.ora;
       if (ws) ws.serializeAttachment({ ruolo: "tel", id });
-      this.presenze(); await this.salva(); this.trasmetti();
+      this.presenze(); riprendiAsta(s, ctx.ora); await this.salva(); this.trasmetti();
       return { ok: true, id, chiave, stato: this.vistaPer(id) };
     }
     chi = this.riconosci(b);
@@ -189,7 +199,7 @@ export class Party extends DurableObject {
     const comanda = chi.tv || g?.capo;
     let r = { ok: true };
     switch (a.t) {
-      case "ciao": break;
+      case "ciao": riprendiAsta(s, ctx.ora); break;
       case "serata":
         if (!comanda || s.fase !== "attesa") return { errore: "Solo il capo sceglie la serata." };
         if (!ctx.formati.serate.some((x) => x.id === a.id)) return { errore: "Serata sconosciuta." };
@@ -213,6 +223,7 @@ export class Party extends DurableObject {
         M.esci(s, g.id); break;
       case "rivincita":
         if (!comanda || s.fase !== "fine") return { errore: "Solo il capo, a fine serata." };
+        if (s.squadreAsta) s.rivinciteAsta = (s.rivinciteAsta || 0) + 1;
         s.giocatori = s.giocatori.filter((x) => !x.uscito).map((x) => ({ ...x, punti: 0, ultimiPunti: 0, stat: {} }));
         Object.assign(s, { fase: "attesa", indice: -1, scadenza: null, round: null, storia: [], squadreAsta: null, missioni: null, traditore: null, iniziata: null, finita: null });
         break;
@@ -240,7 +251,7 @@ export class Party extends DurableObject {
       if (!(await this.stato())) return;
       const a = ws.deserializeAttachment?.() || {};
       ws.serializeAttachment({});
-      if (a.id) { const g = this.s.giocatori.find((x) => x.id === a.id); if (g) g.visto = this.adesso() - PRESENTE + 5000; }
+      if (a.id) { const g = this.s.giocatori.find((x) => x.id === a.id); if (g) g.visto = this.adesso() - PRESENTE; }
       this.presenze(); this.trasmetti();
     });
   }
