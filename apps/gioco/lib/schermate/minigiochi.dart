@@ -10,7 +10,7 @@ import '../tema.dart';
 import '../widget/tastiera.dart';
 import '../widget/stato_vuoto.dart';
 import 'partita.dart';
-import 'avventura.dart' show SchermataSvela;
+import 'avventura.dart' show SchermataSvela, temaDelCatalogo;
 import 'filo.dart';
 import 'bivio.dart';
 import '../servizi/modi.dart';
@@ -23,7 +23,7 @@ import '../servizi/grafica_nuova.dart';
 /// Parole del catalogo adatte ai minigiochi (una sola parola, conosciuta dal SASD), con il loro tema.
 List<(String, String)> _parole(Gioco g) => [
       for (final e in g.catalogo.liberi)
-        if (!e.parola.contains(' ') && (g.sasd.percentuali?.contiene(e.parola) ?? g.sasd.conosce(e.parola))) (e.parola, g.temaDi(e) ?? 'Varie'),
+        if (!e.parola.contains(' ') && (g.sasd.percentuali?.contiene(e.parola) ?? g.sasd.conosce(e.parola))) (e.parola, temaDelCatalogo(g, e) ?? 'Varie'),
     ];
 
 /// Somiglianza 0..100 come la vede il giocatore (stessa scala delle percentuali del gioco).
@@ -351,7 +351,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                       ),
                     ],
                     Expanded(
-                      child: ListView(reverse: true, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), children: [
+                      child: ListView(reverse: true, padding: EdgeInsets.symmetric(horizontal: 12, vertical: compatto ? 3 : 8), children: [
                         for (final (i, x) in _catena.indexed.toList().reversed) ...[
                           Container(
                             margin: const EdgeInsets.only(bottom: 4),
@@ -363,10 +363,16 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                             child: Row(children: [
                               const CustomPaint(size: Size.square(19), painter: IncisioneMini(FregioMini.anelli)),
                               const SizedBox(width: 8),
-                              Expanded(child: Text(x.$1, style: TextStyle(
-                                color: i == _catena.length - 1 ? kOroTitolo : kTesto,
-                                fontWeight: i == _catena.length - 1 ? FontWeight.w700 : FontWeight.w500,
-                                fontSize: i == _catena.length - 1 ? 22 : 16))),
+                              Expanded(
+                                child: FittedBox(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(x.$1, maxLines: 1, style: TextStyle(
+                                    color: i == _catena.length - 1 ? kOroTitolo : kTesto,
+                                    fontWeight: i == _catena.length - 1 ? FontWeight.w700 : FontWeight.w500,
+                                    fontSize: i == _catena.length - 1 ? 22 : 16)),
+                                ),
+                              ),
                               const SizedBox(width: 8),
                               if (i > 0) Text(_pct(x.$2), style: TextStyle(color: i == _catena.length - 1 ? kCiano : kSmorto)),
                             ]),
@@ -416,8 +422,9 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
   void initState() {
     super.initState();
     _perTema = {};
+    final viste = <String>{};
     for (final (p, t) in _parole(g)) {
-      _perTema.putIfAbsent(t, () => []).add(p);
+      if (t != 'Varie' && viste.add(p)) _perTema.putIfAbsent(t, () => []).add(p);
     }
     _perTema.removeWhere((k, v) => v.length < 4 || k == 'Varie');
     // servono almeno due temi con 4 parole note al motore della lingua: altrimenti niente partita

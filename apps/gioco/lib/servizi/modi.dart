@@ -70,6 +70,34 @@ class Modi {
 
   // ------------------------------------------------------------ Avventura
 
+  /// Salviamo solo i dieci id di ogni percorso, mai le risposte tradotte.
+  Map<String, List<String>> get tracciati {
+    final dati = _sezione('avventura')['tracciati'];
+    if (dati is! Map) return {};
+    return {
+      for (final e in dati.entries)
+        if (e.key is String && e.value is List && e.value.length == 10 &&
+            (e.value as List).whereType<String>().toSet().length == 10)
+          e.key as String: List<String>.from(e.value as List),
+    };
+  }
+
+  Set<String> get mondiAperti {
+    final dati = _sezione('avventura')['aperti'];
+    return dati is List ? dati.whereType<String>().toSet() : <String>{};
+  }
+
+  /// Restituisce true solo quando ci sono nuovi mondi da salvare, anche
+  /// alla prima apertura con un vecchio profilo che aveva soltanto le stelle.
+  bool ricordaMondi(Map<String, List<String>> tappe, Set<String> aperti) {
+    final noti = tracciati, sbloccati = mondiAperti;
+    if (tappe.keys.every(noti.containsKey) && sbloccati.containsAll(aperti)) return false;
+    final a = _sezione('avventura');
+    a['tracciati'] = {...noti, ...tappe};
+    a['aperti'] = {...sbloccati, ...aperti}.toList();
+    return true;
+  }
+
   Set<String> get forzieriAperti => {for (final x in _sezione('avventura')['forzieri'] as List? ?? const []) x.toString()};
 
   Future<void> apriForziere(String tema) async {
