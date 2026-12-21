@@ -99,7 +99,7 @@ class CartaDestinazione extends StatelessWidget {
         child: contenuto);
     }
     // Celestial (20/12/2026): riquadro a tutta immagine, titolo serif grande e freccia dorata.
-    return Semantics(button: true, enabled: onTap != null, label: '$titolo. $descrizione', child: Material(
+    return Semantics(button: true, enabled: onTap != null, label: '$titolo. $descrizione. ${tr(azione)}', child: Material(
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: Color(0x59E1C287))),
