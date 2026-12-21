@@ -285,17 +285,21 @@ class RigaOggiCeleste extends StatelessWidget {
                   const SizedBox(width: 32, child: Icon(Icons.wb_twilight_rounded, color: Color(0xFFFFDFA0), size: 24)),
                   const SizedBox(width: 8),
                   Expanded(
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(titolo, maxLines: 1, style: serif(23, color: const Color(0xFFFFF3DB)))),
-                    const SizedBox(height: 1),
-                    Text(dettaglio,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontFamily: 'AffinitySans', fontSize: 13.5, height: 1.13, color: Color(0xFFCFD9EF))),
-                  ])),
+                      child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .66),
+                      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(titolo, maxLines: 1, style: serif(23, color: const Color(0xFFFFF3DB))),
+                        const SizedBox(height: 1),
+                        Text(dettaglio,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontFamily: 'AffinitySans', fontSize: 13.5, height: 1.13, color: Color(0xFFCFD9EF))),
+                      ]),
+                    ),
+                  )),
                   if (avvisi > 0)
                     Container(
                       margin: const EdgeInsets.only(right: 6),
@@ -329,7 +333,7 @@ class PillolaCeleste extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 40, minWidth: 44),
+            constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
             decoration: BoxDecoration(
               color: const Color(0xCE0D1026),
@@ -339,10 +343,12 @@ class PillolaCeleste extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icona, size: serifa ? 18 : 15, color: coloreIcona, shadows: serifa ? null : const [Shadow(color: Color(0xFF39E3F7), blurRadius: 4)]),
               const SizedBox(width: 6),
-              Text(testo,
+              Flexible(child: Text(testo,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: serifa
                       ? serif(20, color: const Color(0xFFFFEBC5))
-                      : const TextStyle(fontFamily: 'AffinitySans', fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFFFFEBC5))),
+                      : const TextStyle(fontFamily: 'AffinitySans', fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFFFFEBC5)))),
             ]),
           ),
         ),

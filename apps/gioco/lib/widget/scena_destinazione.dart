@@ -113,7 +113,7 @@ class CartaDestinazione extends StatelessWidget {
           onTap: onTap,
           splashColor: tinta.withValues(alpha: .15),
           child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 116), child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 19, 14, 19),
+            padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
             child: Row(children: [
               Expanded(child: FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: .78, child: ExcludeSemantics(child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -121,6 +121,8 @@ class CartaDestinazione extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(descrizione, style: const TextStyle(color: Color(0xFFC5CCE6), height: 1.35, fontSize: 13.5,
                   shadows: [Shadow(color: Color(0xBB000000), blurRadius: 4, offset: Offset(0, 1))])),
+                const SizedBox(height: 6),
+                Text(tr(azione), style: TextStyle(color: tinta, fontSize: 12.5, fontWeight: FontWeight.w700, letterSpacing: .3)),
               ])))),
               sigillo != null ? SizedBox.square(dimension: 24, child: sigillo) : Icon(completata ? Icons.check_circle_rounded : onTap == null ? Icons.lock_outline_rounded : Icons.chevron_right_rounded,
                 color: completata ? const Color(0xFF8EE6B0) : const Color(0xFFFFDFA0), size: 22),

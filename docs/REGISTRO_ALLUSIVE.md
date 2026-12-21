@@ -32,6 +32,21 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 
 **Ordine di rilascio** · Aggiornare prima il Worker e poi l’app. Il client usa la nuova richiesta per le tappe della Guerra. Se il vecchio server non riconosce la verifica della Ruota, il telefono tiene in sospeso la ricevuta e blocca altri giri. I client precedenti continuano a comunicare gli esiti di Guerra senza inviare la parola.
 
+## Edizione Celestial portata nell’app (21/12/2026, Claude)
+
+Richiesta di Andrei (20/12): portare su TestFlight il prototipo `celestial-edition/` del ramo `codex/allusive-celestial-edition`. Il prototipo resta sul suo ramo e non entra nel gioco; nell’app si rifanno le schermate in Flutter con i servizi veri.
+
+| Ambito | Lavoro concluso | Verifiche e limiti |
+| --- | --- | --- |
+| Home | Sala dell’osservatorio (`assets/grafica/celeste/home.webp`), nucleo «Gioca» con comete, scelta dorata Classica/Classificata, «Oggi» con l’aurora, Storie e grado in alto. Con un orbe del negozio, durante la cerimonia della Classificata o col telefono girato resta la Home con l’orbe. Interruttore `funzioni.celestial` (acceso). | `test/home_celeste_test.dart` a 430 × 932, 390 × 844 e 320 × 568, testo al 130%, italiano e tedesco. Le prove della Home con l’orbe spengono la sala in `test/flutter_test_config.dart`. |
+| Stile comune | Pannelli notte, pulsante d’oro, testate con il filetto dorato e i pulsanti tondi, riquadri delle destinazioni a tutta immagine. | Prove esistenti di Modalità, Competizioni e Daily. |
+| Modalità | Daily, Storie, Minigiochi, La Cittadella, Altri modi di giocare, Archivio Daily. | Confronto con `web/studio/viste/modalita.jpg`. |
+| Partita | Sfera fino a 200 punti al centro dello spazio libero, indizio in serif con «Indizio n di totale». | `test/schermo_test.dart` sui cinque formati. |
+| Fine partita | Parola grande col cielo, frase di esito. | Prove di Classica, Daily e flusso offline. |
+| Shop | Vetrina dell’orbe da sfogliare con Acquista o Usa. | Prova nel browser. |
+
+**Restano da portare** · Oggi come pagina, Storie con la copertina in evidenza, Profilo, Club, Party, Detective e Laboratorio nella forma del prototipo. Le tracce «Studio Allusive» del prototipo non entrano finché non se ne conosce la provenienza.
+
 ## Interventi precedenti da tenere presenti
 
 I riferimenti storici sono [anteprima app](https://github.com/Cindrime/Affinity/tree/e1e3235da37a0ca3446502d386985c625be82c38) e [Party TV](https://github.com/Cindrime/Affinity/tree/9792e853f611f5c781350120288edc997d1455e8). Verificare la presenza sul ramo corrente prima di parlare di regressione.

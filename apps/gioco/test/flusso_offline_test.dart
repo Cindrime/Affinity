@@ -42,7 +42,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 250));
     }
     await t.pump(const Duration(seconds: 1));
-    expect(find.text('Hai trovato la parola'), findsOneWidget);
+    expect(find.text('HAI TROVATO LA PAROLA'), findsOneWidget);
     expect(tentativi, 1);
     await t.ensureVisible(find.text('Continua'));
     await t.pump();
