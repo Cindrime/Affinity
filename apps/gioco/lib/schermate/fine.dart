@@ -1,9 +1,9 @@
+import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
 import '../servizi/frase_giorno.dart' show dataRoma;
 import '../servizi/aspetto_remoto.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../servizi/effetti.dart';
 import '../widget/regia_esito.dart';
-import '../widget/fregio_esito.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../widget/atlante_partita.dart';
 import '../widget/nascita_orbe.dart';
@@ -342,10 +342,12 @@ class _QuadroEsito extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final parola = p.enigma.parola.toUpperCase();
+    // Celestial: la parola in serif grande con l'iniziale maiuscola, come nel prototipo («Faro»)
+    final grezza = p.enigma.parola;
+    final parola = grezza.isEmpty ? grezza : grezza[0].toUpperCase() + grezza.substring(1);
     final accento = p.risolta ? kOroChiaro : const Color(0xFFB7EBFF);
     final tinta = p.risolta ? sceltaCosmetica(g.progressi, 'vittorie')?.colore : null;
-    final stile = serif(31, color: tinta == null ? accento : Color.lerp(tinta, Colors.white, .6)!).copyWith(
+    final stile = serif(compatto ? 36 : 46, spacing: -.01, color: tinta == null ? accento : Color.lerp(tinta, Colors.white, .6)!).copyWith(
       shadows: [const Shadow(color: kInchiostro, blurRadius: 8),
         if (tinta != null) Shadow(color: tinta.withValues(alpha: .75), blurRadius: 12)]);
     final dati = [
@@ -358,8 +360,8 @@ class _QuadroEsito extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: p.risolta ? kBordoOro : const Color(0x7070B3D4)),
         image: DecorationImage(
-          image: AssetImage(kImgScena(p.risolta ? 'anfiteatro' : 'atlante')),
-          fit: BoxFit.cover, alignment: const Alignment(0, -.25),
+          image: AssetImage(p.risolta ? 'assets/grafica/sfondi/sfondo_aurora.jpg' : kImgNebulosa),
+          fit: BoxFit.cover, alignment: const Alignment(0, -.35),
         ),
       ),
       child: ClipRRect(
@@ -376,17 +378,14 @@ class _QuadroEsito extends StatelessWidget {
           borderRadius: BorderRadius.circular(15),
           gradient: const LinearGradient(
             begin: Alignment.topCenter, end: Alignment.bottomCenter,
-            colors: [Color(0xBC111026), Color(0x98111026), Color(0xF40D1025), Color(0xFF0D1025)],
-            stops: [0, .34, .73, 1],
+            colors: [Color(0x55111026), Color(0x30111026), Color(0xC80D1025), Color(0xF20D1025)],
+            stops: [0, .4, .78, 1],
           ),
         ),
         child: Column(children: [
-          FregioEsito(
-            vittoria: p.risolta,
-            child: Text(p.risolta ? tr('Hai trovato la parola') : tr('La parola era'),
-              textAlign: TextAlign.center, style: serif(17, color: kTesto, spacing: 0)),
-          ),
-          const SizedBox(height: 4),
+          SizedBox(height: compatto ? 4 : 18),
+          DidascaliaCeleste(p.risolta ? tr('Hai trovato la parola') : tr('La parola era'), dimensione: 10.5),
+          const SizedBox(height: 6),
           Stack(alignment: Alignment.center, children: [
             if (p.risolta) const Positioned.fill(child: AuroraEsito()),
             SizedBox(width: double.infinity, child:
@@ -402,6 +401,12 @@ class _QuadroEsito extends StatelessWidget {
               ),
             ),
           ]),
+          Padding(padding: const EdgeInsets.only(top: 2, bottom: 6), child: Text(
+            p.risolta
+                ? trN(p.tentativi.length, 'Hai risolto l’enigma con {n} tentativo.', 'Hai risolto l’enigma con {n} tentativi.')
+                : tr('La prossima è tua: riprova con un nuovo enigma.'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFFEDEFFF), fontSize: 14.5, shadows: [Shadow(color: kInchiostro, blurRadius: 6)]))),
           if (p.risolta) ...[
             _StelleVittoria(stelle: stelle, anima: anima),
             if (regola != null)

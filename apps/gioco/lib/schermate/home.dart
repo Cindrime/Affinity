@@ -25,6 +25,7 @@ import '../widget/icona_ricompensa.dart';
 import '../widget/regali.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/aspetto_remoto.dart';
+import '../widget/home/sala_celeste.dart';
 import '../servizi/contenuti_server.dart';
 import '../servizi/dati.dart';
 import '../servizi/serie.dart';
@@ -81,6 +82,9 @@ part '../widget/home/riquadri.dart';
 /// Home nello stile del gioco web: intestazione con monete e livello, hero con il
 /// castello e la rete, il grande GIOCA, le schede illustrate e la barra in basso.
 class SchermataHome extends StatefulWidget implements PaginaLargaPc {
+  /// Le prove della Home di prima la spengono (test/flutter_test_config.dart); quelle Celestial la riaccendono.
+  @visibleForTesting
+  static bool salaCeleste = true;
   final Gioco gioco;
   final Stream<Uri>? link;
   const SchermataHome({super.key, required this.gioco, this.link});
@@ -1108,6 +1112,29 @@ class _SchermataHomeState extends State<SchermataHome> {
           : riprendiSolo != null ? tr('Solo Mode')
           : null,
     );
+    // intestazione: logo, monete e livello, menu
+    final intestazione = Padding(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
+              child: Container(
+                padding: const EdgeInsets.only(bottom: 10),
+                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x38D5AF6A)))),
+                child: Row(children: [
+                  const ExcludeSemantics(child: MarchioAffinity(altezza: 38)),
+                  const SizedBox(width: 7),
+                  const Expanded(flex: 6, child: Align(alignment: Alignment.centerLeft,
+                    child: MarchioAffinity(altezza: 27, scritta: true))),
+                  const SizedBox(width: 8),
+                  // Expanded + Align a destra: prima (Flexible) restava uno spazio vuoto e il pulsante menu non arrivava al bordo destro
+                  Expanded(flex: 5, child: Align(alignment: Alignment.centerRight, child: monete)),
+                  Container(height: 27, width: 1, margin: const EdgeInsets.only(left: 14, right: 6),
+                    color: const Color(0x48F5D29E)),
+                  menu,
+                ]),
+              ),
+            );
+    final misura = MediaQuery.sizeOf(context);
+    // in orizzontale (telefono girato) la sala non ci sta: resta la Home di prima
+    final celeste = !largo && _salaCeleste && misura.height > misura.width * 1.2;
     return Scaffold(
       backgroundColor: largo ? Colors.transparent : kInchiostro,
       extendBody: true, // la barra è trasparente: lo sfondo prosegue sotto la targa, senza fascia nera
@@ -1121,7 +1148,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         onClub: () => _apri(SchermataClub(gioco: g)),
         onAethra: aethraDisponibile || g.account.admin ? () => _apri(SchermataParlaAethra(gioco: g)) : null,
       )),
-      body: largo ? _corpoPc(monete: monete, menu: menu, cielo: cielo, eroe: eroe(diametroMassimo: 356), festa: festa) : Cosmo(scena: 'osservatorio',
+      body: largo ? _corpoPc(monete: monete, menu: menu, cielo: cielo, eroe: eroe(diametroMassimo: 356), festa: festa) : celeste ? _corpoCeleste(intestazione: intestazione, festa: festa, iniziale: iniziale) : Cosmo(scena: 'osservatorio',
         // Una sola animazione di sfondo: la scena stagionale o la
         // nebulosa lenta, entrambe governate da Ritmo e dal profilo Eco.
         sfondoAnimato: festa?.effetto.isNotEmpty != true,
@@ -1145,26 +1172,7 @@ class _SchermataHomeState extends State<SchermataHome> {
           // targa, anche quando compare il quinto pulsante. Solo il cielo
           // e le particelle continuano dietro la barra.
           SafeArea(child: Column(children: [
-            // intestazione: logo, monete e livello, menu
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
-              child: Container(
-                padding: const EdgeInsets.only(bottom: 10),
-                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x38D5AF6A)))),
-                child: Row(children: [
-                  const ExcludeSemantics(child: MarchioAffinity(altezza: 38)),
-                  const SizedBox(width: 7),
-                  const Expanded(flex: 6, child: Align(alignment: Alignment.centerLeft,
-                    child: MarchioAffinity(altezza: 27, scritta: true))),
-                  const SizedBox(width: 8),
-                  // Expanded + Align a destra: prima (Flexible) restava uno spazio vuoto e il pulsante menu non arrivava al bordo destro
-                  Expanded(flex: 5, child: Align(alignment: Alignment.centerRight, child: monete)),
-                  Container(height: 27, width: 1, margin: const EdgeInsets.only(left: 14, right: 6),
-                    color: const Color(0x48F5D29E)),
-                  menu,
-                ]),
-              ),
-            ),
+            intestazione,
             Expanded(child: LayoutBuilder(builder: (context, spazio) {
               final gioco = eroe();
               if (spazio.maxHeight < 300 && spazio.maxWidth > 440) {
@@ -1183,6 +1191,111 @@ class _SchermataHomeState extends State<SchermataHome> {
         ]),
       ),
     );
+  }
+
+  /// Edizione Celestial: la sala dell'osservatorio (interruttore «Edizione Celestial»).
+  /// Con un orbe del negozio o durante la cerimonia della Classificata resta la Home di prima.
+  bool get _salaCeleste => SchermataHome.salaCeleste && AspettoRemoto.funzione('celestial') &&
+      Aspetto.orbe == kImgSfondo && g.scenaClassificataInAttesa == null;
+  bool _celesteClassificata = true;
+
+  Widget _corpoCeleste({required Widget intestazione, required TemaFesta? festa, required bool iniziale}) {
+    final pr = g.progressi;
+    final vittorie = g.vittorieClassiche;
+    final classificata = !iniziale && _celesteClassificata && vittorie >= 10;
+    final titolo = iniziale ? tr('Gioca in Solo') : classificata ? tr('Classificata') : tr('Classica');
+    final riprendi = SchermataDuello.salvato(g) != null ? tr('Rientra nel duello')
+        : _torneoDaRiprendere != null ? tr('Rientra nel torneo')
+        : _riprendiSolo() != null ? tr('Riprendi Solo Mode')
+        : null;
+    void gioca() {
+      if (iniziale) {
+        _soloIniziale(ingresso: _ingressoOrbe());
+      } else {
+        _apri(SchermataDuello(gioco: g, cercaSubito: true, classificata: classificata), ingresso: _ingressoOrbe());
+      }
+    }
+    void bloccata() {
+      final testo = g.account.registrato
+          ? tr('Vinci in Classica 1v1 su 10 enigmi diversi per sbloccare la Classificata.')
+          : tr('Accedi e vinci in Classica 1v1 su 10 enigmi diversi per sbloccare la Classificata.');
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(testo)));
+    }
+    return Stack(fit: StackFit.expand, children: [
+      const FondaleSalaCeleste(),
+      if (festa != null && festa.effetto.isNotEmpty && !MediaQuery.disableAnimationsOf(context))
+        Positioned.fill(child: IgnorePointer(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento))),
+      LayoutBuilder(builder: (context, spazio) {
+        final h = spazio.maxHeight, w = spazio.maxWidth;
+        final basso = h < 640;
+        final orbita = math.min(h * .30, w * .62);
+        // la barra in basso sta sopra la sala (extendBody): «Oggi» resta sempre sopra la sua targa
+        final barra = MediaQuery.paddingOf(context).bottom;
+        final altezzaOggi = (h * .084).clamp(52.0, 82.0);
+        final altezzaScelta = (h * .045).clamp(44.0, 46.0);
+        final oggiSopra = math.min(h * (basso ? .76 : .794), h - barra - 10 - altezzaOggi);
+        return Stack(children: [
+          Positioned(left: 0, right: 0, top: h * .375 - orbita / 2, child: Center(child: NucleoCeleste(
+            key: const ValueKey('home-gioca'),
+            orbita: orbita,
+            etichetta: iniziale ? tr('Gioca in Solo') : tr('Gioca {modalita}', {'modalita': titolo}),
+            onTap: gioca,
+          ))),
+          SafeArea(bottom: false, child: Column(children: [
+            intestazione,
+            if (!basso) Padding(
+              padding: EdgeInsets.fromLTRB(w * .05, 10, w * .05, 0),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Flexible(child: Align(alignment: Alignment.centerLeft, child: PillolaCeleste(icona: Icons.auto_stories_rounded, testo: Scritte.t('home.storie', tr('Storie')), serifa: true,
+                  onTap: () => _apri(SchermataStorie(gioco: g))))),
+                const SizedBox(width: 12),
+                Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Align(alignment: Alignment.centerRight, child: PillolaCeleste(icona: Icons.auto_awesome, testo: pr.grado, coloreIcona: const Color(0xFF9DF2FA),
+                    onTap: () => _voceMenu('profilo'))),
+                  if (!iniziale && pr.ruotaGiorno != Progressi.giorno(DateTime.now())) Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: _PulsanteRuotaHome(onTap: () => _apri(SchermataRuota(gioco: g)))),
+                ])),
+              ]),
+            ),
+          ])),
+          // tra la sfera e «Oggi»: con testi lunghi o ingranditi il blocco si rimpicciolisce invece di coprire «Oggi»
+          Positioned(left: 0, right: 0, top: h * (basso ? .52 : .56), bottom: h - oggiSopra + 10 + (iniziale ? 0 : altezzaScelta + 18), child: FittedBox(
+            fit: BoxFit.scaleDown, alignment: Alignment.topCenter,
+            child: SizedBox(width: w, child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (!basso) DidascaliaCeleste(iniziale ? tr('La prima costellazione') : tr('Duello online'),
+              dimensione: (h * .0125).clamp(9.0, 12.0)),
+            ExcludeSemantics(child: GestureDetector(onTap: gioca, child: Padding(
+              padding: EdgeInsets.only(top: h * .005, bottom: h * .0033),
+              child: Text(titolo, textAlign: TextAlign.center,
+                style: serif(basso ? 27 : (h * .0525).clamp(32.0, 53.0), color: const Color(0xFFFFF3DB), spacing: -.02)
+                  .copyWith(shadows: const [Shadow(color: Color(0xFF040A1D), blurRadius: 7, offset: Offset(0, 1)), Shadow(color: Color(0xFF04091E), blurRadius: 13)])),
+            ))),
+            if (!basso) Text(
+              iniziale ? tr('{risolti} di {totale} risolti · Sblocca Classica', {'risolti': g.soloRisolti, 'totale': g.catalogo.solo.length}) : tr('1 contro 1'),
+              style: TextStyle(fontFamily: 'AffinitySans', fontSize: (h * .017).clamp(12.0, 16.0), color: const Color(0xFFE6E9FF), letterSpacing: .6,
+                shadows: const [Shadow(color: Color(0xFF040A1D), blurRadius: 7)])),
+          ])))),
+          if (!iniziale) Positioned(left: w * .11, right: w * .11, top: oggiSopra - 10 - altezzaScelta - 10, child: Center(
+              child: SceltaCeleste(altezza: altezzaScelta, voci: [
+                (testo: tr('Classica'), bloccata: false, scelta: !classificata,
+                  onTap: () => setState(() => _celesteClassificata = false)),
+                (testo: tr('Classificata'), bloccata: vittorie < 10, scelta: classificata,
+                  onTap: () => vittorie >= 10 ? setState(() => _celesteClassificata = true) : bloccata()),
+              ]),
+            )),
+          Positioned(left: w * .06, right: w * .06, top: oggiSopra, height: altezzaOggi,
+            child: RigaOggiCeleste(
+              key: const ValueKey('home-oggi'),
+              titolo: tr('Oggi'),
+              dettaglio: riprendi ?? (pr.dailyFatta(g.oggiDaily) ? tr('Hai giocato il Daily · Scopri le sfide') : tr('La sfida del giorno ti aspetta')),
+              onTap: _apriOggi,
+            )),
+        ]);
+      }),
+    ]);
   }
 
   Widget _corpoPc({required Widget monete, required Widget menu,

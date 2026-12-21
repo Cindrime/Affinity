@@ -467,7 +467,7 @@ class Pannello extends StatelessWidget {
   final EdgeInsets margin;
   final double raggio;
   final bool opaco;
-  const Pannello({super.key, required this.child, this.padding = const EdgeInsets.all(_spazioPannello), this.margin = EdgeInsets.zero, this.raggio = 16, this.opaco = false});
+  const Pannello({super.key, required this.child, this.padding = const EdgeInsets.all(_spazioPannello), this.margin = EdgeInsets.zero, this.raggio = 20, this.opaco = false});
 
   @override
   Widget build(BuildContext context) {
@@ -480,16 +480,17 @@ class Pannello extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(raggio),
-        border: Border.all(color: contrasto ? kOro : const Color(0x66CBB58F)),
+        // Celestial: pannello notte con un velo di luce in alto a sinistra
+        border: Border.all(color: contrasto ? kOro : const Color(0x59E1C287)),
         gradient: LinearGradient(
           begin: Alignment.topLeft, end: Alignment.bottomRight,
           colors: opaco || contrasto
-              ? const [Color(0xFF212942), Color(0xFF13192F), Color(0xFF14132C)]
-              : const [Color(0xE2202A46), Color(0xD910182F), Color(0xE316132D)],
-          stops: const [0, .52, 1],
+              ? const [Color(0xFF1A1E38), Color(0xFF141832), Color(0xFF141832)]
+              : const [Color(0xF01A1E38), Color(0xED141832), Color(0xED141832)],
+          stops: const [0, .6, 1],
         ),
         boxShadow: fermo ? null : const [
-          BoxShadow(color: Color(0x49020616), blurRadius: 12, offset: Offset(0, 5)),
+          BoxShadow(color: Color(0x33030616), blurRadius: 15, offset: Offset(0, 5)),
         ],
       ),
       child: CustomPaint(
@@ -552,9 +553,9 @@ class PulsanteOro extends StatelessWidget {
                 borderRadius: _angoliComando,
                 border: Border.all(color: const Color(0xFFFFEDB7)),
                 gradient: const LinearGradient(
-                    begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFEEC0), Color(0xFFF9DCAB), Color(0xFFEAC080), Color(0xFFD8A266)],
-                    stops: [0, .16, .78, 1]),
-                boxShadow: const [BoxShadow(color: Color(0x20D7A663), blurRadius: 13, offset: Offset(0, 4))],
+                    begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFF1CE), Color(0xFFFFDB9A), Color(0xFFE6B56F)],
+                    stops: [0, .48, 1]),
+                boxShadow: const [BoxShadow(color: Color(0x29F2B867), blurRadius: 14, offset: Offset(0, 3)), BoxShadow(color: Color(0xA8030217), blurRadius: 5, offset: Offset(0, 1))],
               ),
               // una riga sola: con lingue lunghe o testo grande la scritta si stringe invece di andare a capo
               child: Center(
@@ -686,18 +687,21 @@ class TestataScena extends StatelessWidget {
   // Il velo scuro copre tutta la fascia: prima stava 6 punti più dentro e la striscia d'immagine rimasta
   // intorno sembrava una seconda cornice dorata, spessa e fuori misura (Solo Mode, build 682).
   Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 56),
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(15),
-      border: Border.all(color: const Color(0x78AC8C61)),
-      image: DecorationImage(image: AssetImage(kImgScena(arte)), fit: BoxFit.cover,
-        alignment: const Alignment(.55, -.2))),
-    child: DecoratedBox(decoration: const BoxDecoration(
-      gradient: LinearGradient(colors: [Color(0xF3111225), Color(0xD014172A), Color(0xB5181428)])),
-      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 54), child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        child: Align(alignment: Alignment.centerLeft, heightFactor: 1, child: child)))),
+    constraints: const BoxConstraints(minHeight: 60),
+    // Celestial: fascia notte con il filetto dorato sotto; i pulsanti tondi come nel prototipo
+    decoration: const BoxDecoration(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+      border: Border(bottom: BorderSide(color: Color(0x59E1C287))),
+      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0xDB121431), Color(0xB00A1028)])),
+    child: IconButtonTheme(
+      data: IconButtonThemeData(style: IconButton.styleFrom(
+        backgroundColor: const Color(0xE826284A),
+        shape: const CircleBorder(side: BorderSide(color: Color(0x59E1C287))),
+        fixedSize: const Size.square(41), minimumSize: const Size.square(41))),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        child: Align(alignment: Alignment.centerLeft, heightFactor: 1, child: child))),
   );
 }
 

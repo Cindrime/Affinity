@@ -96,7 +96,7 @@ void main() {
     expect(pagina.enigma.id, daily.id);
     await risolvi(daily.parola);
     // Il salvataggio locale del risultato usa I/O reale.
-    final fine = find.text('Hai trovato la parola');
+    final fine = find.text('HAI TROVATO LA PAROLA');
     for (var i = 0; i < 40 && fine.evaluate().isEmpty; i++) {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await t.pump(const Duration(milliseconds: 250));

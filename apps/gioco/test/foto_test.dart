@@ -639,11 +639,11 @@ void main() {
     }
     // Il salvataggio della partita scrive la coda di feedback su disco.
     await tester.runAsync(() => tester.tap(find.text('Invia').last));
-    for (var i = 0; i < 50 && find.text('Hai trovato la parola').evaluate().isEmpty; i++) {
+    for (var i = 0; i < 50 && find.text('HAI TROVATO LA PAROLA').evaluate().isEmpty; i++) {
       await aspetta(100);
     }
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Hai trovato la parola'), findsOneWidget);
+    expect(find.text('HAI TROVATO LA PAROLA'), findsOneWidget);
     await foto('4_trovata');
     await tester.pump(const Duration(seconds: 6));
   });

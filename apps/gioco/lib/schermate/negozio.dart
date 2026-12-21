@@ -1,3 +1,4 @@
+import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
 import '../widget/pc_largo.dart';
 import '../widget/movimento.dart' show SuperficieTattile, movimentoRidotto;
 import '../widget/piedistallo.dart';
@@ -494,6 +495,55 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       );
 
   int _reparto = 0;
+  int _orbeVetrina = 0;
+
+  /// Celestial (20/12/2026): la vetrina in cima allo Shop è l'orbe, grande, da sfogliare.
+  Widget _vetrinaOrbi() {
+    final orbi = SkinOrbe.tutte.where((k) => k.id != 'classico').toList();
+    if (orbi.isEmpty) return const SizedBox.shrink();
+    final i = _orbeVetrina % orbi.length;
+    final k = orbi[i];
+    final posseduto = pr.posseduti.contains(k.id);
+    final inUso = pr.skin == k.id;
+    void sposta(int d) => setState(() => _orbeVetrina = (i + d + orbi.length) % orbi.length);
+    final lato = (MediaQuery.sizeOf(context).width * .55).clamp(170.0, 260.0);
+    Widget freccia(IconData icona, String aiuto, int d) => IconButton(
+      tooltip: aiuto, onPressed: () => sposta(d),
+      style: IconButton.styleFrom(backgroundColor: const Color(0xE826284A),
+        shape: const CircleBorder(side: BorderSide(color: Color(0x59E1C287)))),
+      icon: Icon(icona, color: kOroChiaro));
+    return Padding(padding: const EdgeInsets.only(top: 8, bottom: 6), child: Column(children: [
+      GestureDetector(
+        onHorizontalDragEnd: (d) => sposta((d.primaryVelocity ?? 0) < 0 ? 1 : -1),
+        child: Row(children: [
+          freccia(Icons.chevron_left_rounded, tr('Indietro'), -1),
+          Expanded(child: Center(child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 260),
+            child: Container(
+              key: ValueKey(k.id), width: lato, height: lato,
+              decoration: const BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x40FFB75E), blurRadius: 40)]),
+              child: Image.asset(k.immagine, fit: BoxFit.contain, semanticLabel: k.nome,
+                cacheWidth: (lato * MediaQuery.devicePixelRatioOf(context)).ceil()))))),
+          freccia(Icons.chevron_right_rounded, tr('Avanti'), 1),
+        ]),
+      ),
+      const SizedBox(height: 8),
+      DidascaliaCeleste(tr('Aspetto dell’orbe'), dimensione: 10.5),
+      const SizedBox(height: 4),
+      Text(k.nome, style: serif(34, color: const Color(0xFFFFF3DB))),
+      const SizedBox(height: 4),
+      Text(tr('Una nuova luce per la tua sfera.'), textAlign: TextAlign.center,
+        style: const TextStyle(color: Color(0xFFC5CCE6), fontSize: 14)),
+      const SizedBox(height: 12),
+      PulsanteOro(
+        inUso ? tr('In uso') : posseduto ? tr('Usa') : tr('Acquista · {prezzo}', {'prezzo': k.prezzo}),
+        onTap: inUso ? null : () => _provaCosmetico(
+          nome: tr('Orbe {nome}', {'nome': k.nome}), scena: _provaOrbe(k),
+          prezzo: k.prezzo > 0 && !posseduto ? k.prezzo : null,
+          usa: () => _aspetto(k.id, k.prezzo, tr('Skin {nome}', {'nome': k.nome}), (pr) => pr.skin = k.id),
+        )),
+    ]));
+  }
 
   Widget _sezione(String t) => TitoloIllustrato(t, arte: 'emporio');
   @override
@@ -518,6 +568,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
             Expanded(
               child: ListView(key: PageStorageKey(_reparto), padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
                 if (_reparto == 0) ...[
+                _vetrinaOrbi(),
                 if (_offertaDelGiorno case (final c, final prezzo)) ...[
                   const SizedBox(height: 10),
                   ApparizioneCosmica(

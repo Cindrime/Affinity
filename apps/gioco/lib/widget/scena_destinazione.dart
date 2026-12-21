@@ -98,30 +98,38 @@ class CartaDestinazione extends StatelessWidget {
         simbolo: sigillo ?? Icon(icona, color: accento, size: 30),
         child: contenuto);
     }
-    return LayoutBuilder(builder: (context, limiti) {
-      // Il bordo dell'illustrazione resta visibile anche quando si ingrandisce il testo.
-      final compatta = limiti.maxWidth < 324 || MediaQuery.textScalerOf(context).scale(14) > 17;
-      final larghezza = (limiti.maxWidth * .4).clamp(96.0, 180.0).toDouble();
-      return Semantics(button: true, enabled: onTap != null, child: Material(
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(21),
-          side: BorderSide(color: accento.withValues(alpha: .45))),
-        color: const Color(0xFF161C32),
-        child: Stack(children: [
-          Positioned(top: 0, bottom: 0, right: 0, width: larghezza, child: Stack(fit: StackFit.expand, children: [
-            Image.asset(arte, excludeFromSemantics: true, fit: BoxFit.cover),
-            DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
-              colors: const [Color(0xFF161C32), Color(0xD9161C32), Color(0x10161C32)],
-              stops: [0, compatta ? .76 : .44, 1]))),
-          ])),
-          Material(type: MaterialType.transparency, child: InkWell(
-            onTap: onTap,
-            splashColor: tinta.withValues(alpha: .15),
-            child: Padding(padding: EdgeInsets.fromLTRB(14, 12, larghezza * (compatta ? .25 : .56), 12),
-              child: contenuto),
+    // Celestial (20/12/2026): riquadro a tutta immagine, titolo serif grande e freccia dorata.
+    return Semantics(button: true, enabled: onTap != null, label: '$titolo. $descrizione. ${tr(azione)}', child: Material(
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: Color(0x59E1C287))),
+      color: const Color(0xFF111832),
+      child: Stack(children: [
+        Positioned.fill(child: Image.asset(arte, excludeFromSemantics: true, fit: BoxFit.cover,
+          alignment: const Alignment(.5, -.2), cacheWidth: 900)),
+        const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+          colors: [Color(0xFC0D122A), Color(0xEB111832), Color(0x420B1024)], stops: [.01, .41, .9])))),
+        Material(type: MaterialType.transparency, child: InkWell(
+          onTap: onTap,
+          splashColor: tinta.withValues(alpha: .15),
+          child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 116), child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
+            child: Row(children: [
+              Expanded(child: FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: .78, child: ExcludeSemantics(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(titolo, style: serif(25, color: const Color(0xFFFFF3DB), spacing: -.01)),
+                const SizedBox(height: 4),
+                Text(descrizione, style: const TextStyle(color: Color(0xFFC5CCE6), height: 1.35, fontSize: 13.5,
+                  shadows: [Shadow(color: Color(0xBB000000), blurRadius: 4, offset: Offset(0, 1))])),
+                const SizedBox(height: 6),
+                Text(tr(azione), style: TextStyle(color: tinta, fontSize: 12.5, fontWeight: FontWeight.w700, letterSpacing: .3)),
+              ])))),
+              sigillo != null ? SizedBox.square(dimension: 24, child: sigillo) : Icon(completata ? Icons.check_circle_rounded : onTap == null ? Icons.lock_outline_rounded : Icons.chevron_right_rounded,
+                color: completata ? const Color(0xFF8EE6B0) : const Color(0xFFFFDFA0), size: 22),
+            ])),
           )),
-        ]),
-      ));
-    });
+        ),
+      ]),
+    ));
   }
 }

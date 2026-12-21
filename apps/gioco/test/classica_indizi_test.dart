@@ -97,7 +97,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
       expect(tester.takeException(), isNull);
-      expect(find.text(risolta ? 'Hai trovato la parola' : 'La parola era'), findsOneWidget);
+      expect(find.text(risolta ? 'HAI TROVATO LA PAROLA' : 'LA PAROLA ERA'), findsOneWidget);
       await tester.tap(find.text('Home'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
@@ -353,7 +353,7 @@ void main() {
         await tester.tap(find.text('Riepilogo partita'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
-        expect(find.text('Hai trovato la parola'), findsOneWidget);
+        expect(find.text('HAI TROVATO LA PAROLA'), findsOneWidget);
         await tester.tap(find.text('Home'));
       } else {
         await tester.tap(find.text('Cerca un avversario'));

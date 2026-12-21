@@ -39,14 +39,14 @@ class CartaDaily extends StatelessWidget {
         ? Gioco.avvisoPercorsoSolo
         : fatta
             ? _completata
-            : tr('La stessa parola per tutta la community') +
+            : tr('La stessa parola per tutti. Ogni giorno.') +
                 (tema == null || tema.isEmpty
                     ? ''
                     : tr('\nQuesta settimana: {temaDaily}.',
                         {'temaDaily': tema}));
     return CartaDestinazione(
       titolo: catalogo ? 'DAILY' : tr('Daily'),
-      arte: kImgArte('orizzonte'),
+      arte: 'assets/grafica/sfondi/sfondo_daily.jpg',
       descrizione: descrizione,
       completata: fatta,
       icona: iniziale
