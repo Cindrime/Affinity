@@ -1273,8 +1273,9 @@ class _SchermataHomeState extends State<SchermataHome> {
                 style: serif(basso ? 27 : (h * .0525).clamp(32.0, 53.0), color: const Color(0xFFFFF3DB), spacing: -.02)
                   .copyWith(shadows: const [Shadow(color: Color(0xFF040A1D), blurRadius: 7, offset: Offset(0, 1)), Shadow(color: Color(0xFF04091E), blurRadius: 13)])),
             ))),
-            if (!basso) Text(
-              iniziale ? tr('{risolti} di {totale} risolti · Sblocca Classica', {'risolti': g.soloRisolti, 'totale': g.catalogo.solo.length}) : tr('1 contro 1'),
+            // come l'astrolabio di prima: sul telefono resta scritto quanti enigmi mancano alla Classica
+            if (!basso || iniziale) Text(
+              iniziale ? tr('Ancora {n} per la Classica', {'n': math.max(0, g.catalogo.solo.length - g.soloRisolti)}) : tr('1 contro 1'),
               style: TextStyle(fontFamily: 'AffinitySans', fontSize: (h * .017).clamp(12.0, 16.0), color: const Color(0xFFE6E9FF), letterSpacing: .6,
                 shadows: const [Shadow(color: Color(0xFF040A1D), blurRadius: 7)])),
           ])))),
