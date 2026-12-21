@@ -2,7 +2,7 @@
 
 Questo registro distingue i lavori conclusi, le scelte già discusse e le proposte ancora da valutare. Prima di pianificare interventi controlla anche le modifiche successive alla revisione indicata, inclusi eventuali lavori di altri collaboratori.
 
-**Ultima revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
+**Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 ## Spiegazioni degli indizi · ramo codex/allusive-spiegazioni
 
@@ -22,6 +22,16 @@ Per Natale (`aehtra-498`) si spiegano attesa, luminarie, doni, presepe e data de
 Prove locali superate sul catalogo, sulle traduzioni e sul cambio di lingua in modalità diverse (63 casi Node nei file `eco/testi_approvati.test.mjs`, `test/spiegazioni_multilingue.test.mjs`, `test/traduzioni_enigmi.test.mjs` e `test/qa_catalogo_modalita_lingue.test.mjs`). Altre 12 prove Flutter in `spiegazioni_risultato_test.dart` aprono il pannello finale in sei lingue a 320×568 e 430×932 con tre indizi usati e due non visti.
 
 Restano escluse le bozze, gli scarti, le decisioni amministrative successive e i dati privati presenti solo sul server. Restano valide le precedenze previste da `testoGioco` e `testoRiservato`. Nessun intervento sull’affinità o in produzione. Nessuna build iOS.
+
+## Prove del primo mese · ramo codex/allusive-spiegazioni
+
+Dopo [996b3213](https://github.com/Cindrime/Affinity/commit/996b321338260edd1e1b024436f80232f66d9471) sono state corrette le categorie e i temi dopo il cambio di lingua, le forme dichiarate con trattini o cifre, la rotazione a catalogo esaurito e l’esclusione delle schede sospese in Avventura, nei minigiochi e nelle Costellazioni. Sul telefono compatto il campo e i comandi restano sopra la tastiera e il titolo di vittoria è leggibile. Corretto il supporto degli interruttori nel pannello pubblicità.
+
+[Rapporto con risultati, metodo e limiti](QA_MARATONA_ALLUSIVE.md) · [827 ID](qa_spiegazioni/schede.tsv) · [540 giornate](qa_spiegazioni/giornate.tsv) · [128 viste e stati in due formati](qa_spiegazioni/viste.tsv).
+
+Sul [commit 66b6aa43](https://github.com/Cindrime/Affinity/commit/66b6aa4303c14c7c9ee5b657c0fd614bc6463e60) sono passati 940 test Flutter, con il confronto fotografico eseguito a parte. Tutti i 319 file Node in `test` hanno avuto esito positivo tra prove iniziali e ripetizioni.
+
+22.184 partite simulate locali, fra cui 18 profili da 20 partite al giorno per 30 giorni e 20 partite in stanze con quattro giocatori simulati. L’ultimo enigma nuovo compare il giorno 7 nella scelta automatica con soli contenuti inclusi e il giorno 26 o 27 nell’ipotesi con le schede approvate locali. Restano documentati dubbi su varianti, quattordici temi e una sottocategoria, tre casi linguistici senza percentuale locale e la mancanza del riferimento fotografico `foto/00_intro.png`. Nessuna operazione sul servizio in produzione, build iOS o modifica ai dati di Mira.
 
 ## Conclusi sul ramo di consolidamento
 
