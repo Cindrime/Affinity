@@ -4,6 +4,12 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
+## Concetti per Mira · ramo codex/allusive-spiegazioni
+
+A partire da `f3927c84`, [15.000 concetti](../strumenti/enigmi_nuovi/CONCETTI.md) con 90.000 forme in sei lingue, significato italiano, 28 categorie, difficoltà stimata e 750 lotti da 20. L'esportatore offline W1 privilegia le 5.751 schede con copertura lessicale completa, di cui 2.619 per intero in tutte le lingue. Le 9.249 in riserva richiedono un'opzione esplicita. Per 3.589 la sola lacuna riguarda il tedesco.
+
+Il generatore V3 utilizza il senso nelle nuove schede, controlla le soluzioni e isola le alternative fra tentativi. Verificati lettura integrale, esclusioni locali, vocabolari, bilanciamento, importazione simulata e cartelle di prova. Restano da validare la resa del modello e le traduzioni sul campo. Nessun avvio GPU, intervento sulle affinità, importazione in produzione o rilascio del gioco.
+
 ## Spiegazioni degli indizi · ramo codex/allusive-spiegazioni
 
 Partenza da `475cba89`. Riesame di 24.810 coppie indizio–spiegazione in sei lingue. Le 392 schede incluse e le 407 approvate condividono due ID. Si aggiungono 30 schede riservate a espansioni e tornei. Sono state modificate 10.647 spiegazioni su 823 degli 827 ID distinti. Il conteggio esclude le copie. Il confronto strutturale dei cinque JSON conferma che sono cambiate soltanto stringhe negli array `spiegazioni`.
