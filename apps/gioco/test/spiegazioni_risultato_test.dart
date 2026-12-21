@@ -3,11 +3,16 @@ import 'dart:io';
 import 'package:affinity/schermate/fine.dart';
 import 'package:affinity/servizi/lingua.dart';
 import 'package:affinity/servizi/versione_catalogo.dart';
+import 'package:affinity/widget/home/sala_celeste.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'atlante_viste.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(caricaFontViste);
   final scheda = jsonDecode(
       File('../../eco/testi_approvati.json').readAsStringSync())['aehtra-498'];
   final natale = Enigma.daJson({
@@ -34,13 +39,21 @@ void main() {
         final enigma = natale.inLingua(l);
         expect(enigma.spiegazioni, scheda['lingue'][l]['spiegazioni']);
         await tester.pumpWidget(MaterialApp(
+          debugShowCheckedModeBanner: false,
           home: Scaffold(
             body: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
-              child: PercheIndizi(enigma: enigma, usati: 3),
+              child: Column(children: [
+                DidascaliaCeleste(tr('Hai trovato la parola'),
+                    dimensione: 10.5),
+                PercheIndizi(enigma: enigma, usati: 3),
+              ]),
             ),
           ),
         ));
+        final etichetta = find.text(tr('Hai trovato la parola').toUpperCase());
+        final paragrafo = tester.renderObject<RenderParagraph>(etichetta);
+        expect(paragrafo.didExceedMaxLines, isFalse);
         expect(find.text(enigma.spiegazioni.first), findsNothing);
         final title = find.text(tr('Perché questi indizi?'));
         await tester.tap(title);

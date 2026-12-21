@@ -53,7 +53,7 @@ const primoEnigma = Enigma(id: 'intro-spiaggia', parola: 'spiaggia', forme: [
 /// riga e ogni tentativo usciva «manca dal dizionario» (trovato 15/12/2026 con la prova da PC). Senza riga
 /// la percentuale si calcola dai vettori, come nelle altre lingue.
 Affinita valutaAllenamento(Sasd sasd, Enigma e, String t) {
-  final a = sasd.valuta(e, t);
+  final a = Partita.rispostaConSegni(e, t) ?? sasd.valuta(e, t);
   if (!a.datiMancanti) return a;
   final pr = sasd.percentualeDaVettori(e.parola, a.parola);
   return pr == null ? a : Affinita(pr, a.parola, correttaDa: a.correttaDa);

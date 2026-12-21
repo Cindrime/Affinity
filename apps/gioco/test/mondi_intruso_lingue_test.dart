@@ -12,6 +12,42 @@ import 'package:http/testing.dart';
 import 'classica_indizi_test.dart' show preparaGioco;
 
 void main() {
+  testWidgets('Sospensioni in Avventura e nelle sfide al boss', (t) async {
+    final g = await preparaGioco(t);
+    final mondo = mondiAvventura(g).first;
+    Modi(g.progressi).ricordaMondi({mondo.tema: mondo.tappe}, {mondo.tema});
+    g.progressi.avventura[mondo.tappe.first] = 3;
+    final prima = Map.of(g.progressi.avventura);
+    final esclusi = {mondo.livelli.first.id, bossDi(g, mondo).id};
+    g.catalogoFermi.addAll(esclusi);
+    final corrente = mondiAvventura(g).firstWhere((m) => m.tema == mondo.tema);
+    expect(corrente.livelli.map((e) => e.id).toSet(), hasLength(10));
+    expect(corrente.livelli.any((e) => esclusi.contains(e.id)), isFalse);
+    expect(esclusi.contains(bossDi(g, corrente).id), isFalse);
+    expect(corrente.tappe, mondo.tappe);
+    expect(g.progressi.avventura, prima);
+    g.catalogoFermi.clear();
+    expect(g.progressi.avventura, prima);
+    expect(mondiAvventura(g).first.livelli.first.id, mondo.livelli.first.id);
+    expect(mondiAvventura(g).first.tappe, mondo.tappe);
+  });
+
+  testWidgets('Sospensioni in Intruso e Costellazioni', (t) async {
+    final g = await preparaGioco(t);
+    g.catalogoFermi.addAll(g.catalogo.tutti.map((e) => e.id));
+    await t.pumpWidget(
+        MaterialApp(theme: temaAffinity, home: SchermataIntruso(gioco: g)));
+    await t.pump();
+    expect(find.textContaining('Intruso non è ancora pronto'), findsOneWidget);
+    await t.pumpWidget(MaterialApp(
+        theme: temaAffinity, home: SchermataCostellazioni(gioco: g)));
+    await t.pump();
+    expect(
+        find.textContaining('0 costellazioni complete su 0.'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 2));
+  });
+
   testWidgets('Intruso con i soli contenuti inclusi e i sei dizionari reali',
       (t) async {
     final g = await preparaGioco(t, server: MockClient((req) async {

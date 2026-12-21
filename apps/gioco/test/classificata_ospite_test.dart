@@ -16,7 +16,7 @@ void main() {
     await t.tap(find.text('Classificata'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
-    expect(find.textContaining('Accedi e vinci 10'), findsOneWidget);
+    expect(find.text('Accedi e vinci in Classica 1v1 su 10 enigmi diversi per sbloccare la Classificata.'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 5));
   });
