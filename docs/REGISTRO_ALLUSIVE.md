@@ -4,6 +4,25 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 
 **Ultima revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
+## Spiegazioni degli indizi · ramo codex/allusive-spiegazioni
+
+Partenza da `475cba89`. Riesame di 24.810 coppie indizio–spiegazione in sei lingue. Le 392 schede incluse e le 407 approvate condividono due ID. Si aggiungono 30 schede riservate a espansioni e tornei. Sono state modificate 10.647 spiegazioni su 823 degli 827 ID distinti. Il conteggio esclude le copie. Il confronto strutturale dei cinque JSON conferma che sono cambiate soltanto stringhe negli array `spiegazioni`.
+
+| Lingua | Spiegazioni cambiate | Schede interessate |
+| --- | ---: | ---: |
+| it | 1.226 | 605 |
+| en | 2.004 | 752 |
+| fr | 2.058 | 742 |
+| de | 2.001 | 778 |
+| es | 1.563 | 650 |
+| pt | 1.795 | 751 |
+
+Per Natale (`aehtra-498`) si spiegano attesa, luminarie, doni, presepe e data della celebrazione in varie comunità cristiane. Per il peso sulla Luna si distingue la forza dalla massa. I controlli lessicali aiutano a individuare copie e testi incompleti. Il giudizio sul nesso tra indizio e risposta rimane editoriale.
+
+Prove locali superate sul catalogo, sulle traduzioni e sul cambio di lingua in modalità diverse (63 casi Node nei file `eco/testi_approvati.test.mjs`, `test/spiegazioni_multilingue.test.mjs`, `test/traduzioni_enigmi.test.mjs` e `test/qa_catalogo_modalita_lingue.test.mjs`). Altre 12 prove Flutter in `spiegazioni_risultato_test.dart` aprono il pannello finale in sei lingue a 320×568 e 430×932 con tre indizi usati e due non visti.
+
+Restano escluse le bozze, gli scarti, le decisioni amministrative successive e i dati privati presenti solo sul server. Restano valide le precedenze previste da `testoGioco` e `testoRiservato`. Nessun intervento sull’affinità o in produzione. Nessuna build iOS.
+
 ## Conclusi sul ramo di consolidamento
 
 | Revisione | Lavoro concluso | Verifiche di riferimento |
