@@ -57,24 +57,14 @@ class SchermataBacheca extends StatelessWidget {
                   ),
                 ),
               ])),
-              TabBar(
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicatorPadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
-                indicator: BoxDecoration(
-                  color: kOro.withValues(alpha: .12),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: kOro.withValues(alpha: .52)),
-                ),
-                labelColor: kOroChiaro,
-                unselectedLabelColor: kSmorto,
-                dividerColor: Colors.transparent,
+              ColoredBox(color: const Color(0xB3090C21), child: TabBar(
                 // testo grande o lingue lunghe: la scritta si stringe invece di finire sotto la vicina
                 labelPadding: const EdgeInsets.symmetric(horizontal: 6),
                 tabs: [
                   for (final t in ['Badge', 'Medaglie', 'Trofei', 'Ticket'])
                     Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr(t), maxLines: 1))),
                 ],
-              ),
+              )),
               Expanded(
                 child: TabBarView(children: [
                   _Griglia(p: p, premi: premiBadge, nuovi: nBadge),

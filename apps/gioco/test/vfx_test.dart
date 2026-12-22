@@ -209,17 +209,19 @@ void main() {
       ),
     ));
     expect(find.text('Le Sinapsi'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Enigma del club'), 160, scrollable: find.byType(Scrollable).last);
     expect(find.text('Enigma del club'), findsOneWidget);
     expect(find.text('Manca una stella'), findsOneWidget);
-    await tester.ensureVisible(find.byTooltip('Stella di @Nova'));
+    await tester.ensureVisible(find.byTooltip('Stella di @Nova')); await tester.pump();
     await tester.tap(find.byTooltip('Stella di @Nova')); await tester.pump();
     expect(find.text('Stella di @Nova'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Membri'));
+    await tester.tap(find.text('Membri'));
     await tester.pump();
     expect(find.text('Classifica interna'), findsOneWidget);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Oggi'));
+    await tester.tap(find.text('Oggi'));
     await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Le Sinapsi'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

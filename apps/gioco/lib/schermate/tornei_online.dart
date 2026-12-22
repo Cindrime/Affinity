@@ -491,18 +491,10 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     final torneiVisibili = tornei.where((t) => widget.soloParty ? t['visibilita'] == 'party' : t['qualificazione'] != true || t['iscritto'] == true);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (!widget.soloParty) ...[
-      Text(tr('Arena dei tornei'), style: serif(23, color: kOroTitolo)),
-      const SizedBox(height: 8),
+      CopertinaCeleste(arte: 'arena', sopra: tr('Circuito annuale'), titolo: tr('Arena dei tornei'),
+        testo: tr('Puoi giocare una qualificazione a settimana. Il vincitore guadagna un ticket e il prossimo ingresso gratuito. Con 4 ticket puoi entrare nella finale del circuito.')),
+      const SizedBox(height: 11),
       Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.stars_rounded, color: Color(0xFFFFD978), size: 25),
-          const SizedBox(width: 8),
-          Expanded(child: Text(tr('Circuito annuale'), style: serif(19, color: kOroTitolo))),
-        ]),
-        const SizedBox(height: 7),
-        Text(tr('Puoi giocare una qualificazione a settimana. Il vincitore guadagna un ticket e il prossimo ingresso gratuito. Con 4 ticket puoi entrare nella finale del circuito.'),
-          style: TextStyle(color: kTesto, height: 1.35, fontSize: 13)),
-        const SizedBox(height: 5),
         Builder(builder: (_) {
           final c = _dati?['circuito_annuale'] as Map?;
           if (c == null) {

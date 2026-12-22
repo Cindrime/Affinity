@@ -44,6 +44,8 @@ void main() {
         expect(find.text(tr('Riprova')), findsWidgets);
       } else {
         final campo = find.byType(EditableText).first;
+        await t.scrollUntilVisible(find.byType(EditableText), 120,
+          scrollable: find.descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable)).first);
         await t.ensureVisible(campo);
         await t.pump();
         await t.showKeyboard(campo);

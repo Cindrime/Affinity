@@ -15,7 +15,7 @@ class StrisciaEventi extends StatelessWidget {
       for (final evento in eventi)
         RigaCeleste(
           icona: Icons.flag_outlined,
-          titolo: evento.titolo,
+          titolo: evento.titolo, righeTitolo: 2,
           testo: [if (evento.modo != null) evento.modo!, tr('Fino al {data}', {'data': date.formatMediumDate(evento.fine)})].join(' · '),
           onTap: apri == null ? null : () => apri!(evento)),
     ]);

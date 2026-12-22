@@ -121,18 +121,12 @@ class _SchermataDiarioState extends State<SchermataDiario> {
                       textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, height: 1.45)),
                 ])),
               ],
-              for (final p in _pagine ?? const <Map<String, dynamic>>[])
-                Pannello(
-                  raggio: 16, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  margin: const EdgeInsets.only(bottom: 12),
+              for (final (i, p) in (_pagine ?? const <Map<String, dynamic>>[]).indexed)
+                Padding(padding: const EdgeInsets.only(bottom: 12), child: RiquadroIllustrato(
+                  arte: const ['carta_diario', 'orizzonte', 'lanterne', 'castello'][i % 4], cielo: 74,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     if (_data(p['quando']?.toString()) case final data when data.isNotEmpty)
-                      Row(children: [
-                        const Icon(Icons.history_edu_rounded, color: kOro, size: 20),
-                        const SizedBox(width: 8),
-                        Flexible(child: Text(data, style: const TextStyle(
-                          color: kCiano, fontWeight: FontWeight.w700, fontSize: 12, letterSpacing: .35, fontFeatures: [FontFeature.tabularFigures()]))),
-                      ]),
+                      SoprattitoloCeleste(data),
                     if (_altraLingua(p) case final nome?)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
@@ -140,12 +134,14 @@ class _SchermataDiarioState extends State<SchermataDiario> {
                       ),
                     if ('${p['titolo'] ?? ''}'.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      Semantics(header: true, child: Text(testoDellaGuida(p['titolo'].toString()), style: serif(19, spacing: .025))),
+                      Semantics(header: true, child: Text(testoDellaGuida(p['titolo'].toString()), style: serif(25, color: kAvorio).copyWith(height: 1.1))),
                     ],
                     const SizedBox(height: 8),
                     Text(testoDellaGuida(p['testo'].toString()), style: const TextStyle(color: kTesto, fontSize: 15, height: 1.55)),
+                    const SizedBox(height: 6),
+                    Align(alignment: Alignment.centerRight, child: Text('Surrexi', style: serif(21, color: kOroVivo).copyWith(fontStyle: FontStyle.italic))),
                   ]),
-                ),
+                )),
             ]),
           ),
         ),

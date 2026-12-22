@@ -1,3 +1,4 @@
+import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
 import '../widget/sigillo_stellare.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -158,20 +159,17 @@ class _SchermataPartyState extends State<SchermataParty> {
         body: Cosmo(scena: 'party', accento: const Color(0xFFFA87D4),
           child: SafeArea(
             child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
-              ClipRRect(borderRadius:BorderRadius.circular(22),child:Stack(children:[
-                Positioned.fill(child:Image.asset(GraficaNuova.banner('party'), fit: BoxFit.cover, alignment: Alignment.centerRight, excludeFromSemantics: true)),
-                const Positioned.fill(child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(
-                  begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0x10120D26),Color(0x4015132D),Color(0xF5121026)],stops:[0,.48,1])))),
-                Padding(padding:const EdgeInsets.fromLTRB(13,10,16,16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                  IconButton(tooltip:tr('Indietro'),onPressed:()=>Navigator.maybePop(context),
-                      icon:const IconaAffinity(Icons.arrow_back_rounded,lato:34)),
-                  const SizedBox(height:24),
-                  Row(children:[const SigilloStellare(Emblema.festa,kOroChiaro,42),const SizedBox(width:10),
-                    Expanded(child:Text(tr('Party'),style:serif(34,color:kOroChiaro)))]),
-                  const SizedBox(height:3),
-                  Text(tr('Da 2 a 6 giocatori su un solo telefono'),style:TextStyle(color:kTesto)),
-                ]))
+              TestataScena(arte: 'party', child: Row(children: [
+                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.maybePop(context),
+                    icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
+                Expanded(child: Semantics(header: true, child: Text(tr('Party'), style: serif(24, color: kAvorio)))),
               ])),
+              const SizedBox(height: 34),
+              DidascaliaCeleste(tr('Un telefono sul tavolo')),
+              const SizedBox(height: 5),
+              Text(tr('La vostra serata'), textAlign: TextAlign.center, style: serif(31, color: kAvorio)),
+              const SizedBox(height: 4),
+              Text(tr('Da 2 a 6 giocatori su un solo telefono'), textAlign: TextAlign.center, style: const TextStyle(color: kTesto)),
               const SizedBox(height:16),
               _SezioneParty(titolo:tr('Scegli il ritmo'),emblema:Emblema.atlante,children:[
                 LayoutBuilder(builder:(context,box) {
@@ -189,9 +187,9 @@ class _SchermataPartyState extends State<SchermataParty> {
                   return Wrap(spacing:8,runSpacing:8,children:[
                     for(var i=0;i<_nomi.length;i++) SizedBox(width:(box.maxWidth-8*(colonne-1))/colonne,
                       child:Container(decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),
-                        border:Border.all(color:const Color(0xFF554A69)),
+                        border:Border.all(color:kFiletto),
                         gradient:const RadialGradient(center:Alignment.topCenter,radius:1.25,
-                          colors:[Color(0xFF514161),Color(0xFF202039),Color(0xFF17172D)])),
+                          colors:[Color(0xFF353A66),Color(0xFF1A1E3C),Color(0xFF12152D)])),
                         child:Stack(children:[
                           Padding(padding:const EdgeInsets.fromLTRB(5,12,5,4),child:Column(children:[
                             Center(child:Tooltip(message:tr('Cambia ritratto di {text}', {'text': _nomi[i].text}),child:InkWell(
@@ -309,9 +307,9 @@ class _SezioneParty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.fromLTRB(14,12,14,14),
-    decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),border:Border.all(color:kBordoOro),
+    decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),border:Border.all(color:kFiletto),
       gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
-        colors:[Color(0xFF242744),Color(0xFF13162E),Color(0xFF211934)])),
+        colors:[Color(0xF01E2243),Color(0xF0141832),Color(0xF0131630)])),
     child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       Row(children:[SigilloStellare(emblema,kOroChiaro,29),const SizedBox(width:9),
         Expanded(child:Text(titolo,style:serif(21,color:kOroChiaro)))]),
@@ -328,7 +326,7 @@ class _CartaRitmo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(button:true,selected:scelto,
     child:Material(color:kInchiostro,clipBehavior:Clip.antiAlias,
-      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13),side:BorderSide(color:scelto?colore:kBordoOro,width:scelto?2:1)),
+      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13),side:BorderSide(color:scelto?kOroVivo:kFiletto,width:scelto?1.6:1)),
       borderOnForeground:true,
       child:InkWell(onTap:tocca,child:Stack(children:[
         Positioned.fill(child:Image.asset(kImgArte(arte),fit:BoxFit.cover)),
@@ -336,9 +334,9 @@ class _CartaRitmo extends StatelessWidget {
           begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0x18141632),Color(0xFF131329)])))),
         Padding(padding:const EdgeInsets.fromLTRB(5,8,5,8),child:Column(children:[
           Align(alignment:Alignment.centerRight,child:Icon(scelto?Icons.check_circle:Icons.circle_outlined,
-            color:scelto?colore:kSmorto,size:14)),const SizedBox(height:14),
-          IconaAffinity(icona,colore:colore,lato:27),const SizedBox(height:5),
-          FittedBox(fit:BoxFit.scaleDown,child:Text(nome,maxLines:1,style:const TextStyle(color:kTesto,fontSize:14,fontWeight:FontWeight.w700))),
+            color:scelto?kOroVivo:kSmorto,size:14)),const SizedBox(height:14),
+          Icon(icona,color:kOroVivo,size:19),const SizedBox(height:5),
+          FittedBox(fit:BoxFit.scaleDown,child:Text(nome,maxLines:1,style:serif(19,color:kAvorio))),
         ])),
       ]))));
 }
@@ -352,12 +350,12 @@ class _SceltaRound extends StatelessWidget {
   const _SceltaRound({required this.tinta,required this.nome,required this.icona,required this.scelto,required this.bloccato,required this.tocca});
   @override
   Widget build(BuildContext context) => Semantics(button:true,selected:scelto,enabled:!bloccato,
-    child:Material(color:scelto?Color.lerp(kInchiostro,tinta,.145):const Color(0xFF17182C),
-      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(11),side:BorderSide(color:scelto?tinta.withAlpha(146):const Color(0xFF49445B))),
+    child:Material(color:scelto?const Color(0xFF242645):const Color(0xFF13162E),
+      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(11),side:BorderSide(color:scelto?kOroVivo:const Color(0x33E1C287))),
       child:InkWell(onTap:bloccato?null:tocca,child:Padding(padding:const EdgeInsets.symmetric(vertical:13,horizontal:6),
-        child:Row(children:[Icon(icona,color:scelto?tinta:kSmorto,size:16),const SizedBox(width:4),
+        child:Row(children:[Icon(icona,color:scelto?kOroVivo:kSmorto,size:16),const SizedBox(width:4),
           Expanded(child:Text(nome,style:TextStyle(fontSize:13,color:scelto?kTesto:kSmorto))),
-          Icon(bloccato?Icons.lock_outline:scelto?Icons.check_rounded:Icons.add_rounded,size:14,color:scelto?tinta:kSmorto)])))));
+          Icon(bloccato?Icons.lock_outline:scelto?Icons.check_rounded:Icons.add_rounded,size:14,color:scelto?kOroVivo:kSmorto)])))));
 }
 
 class _Serata extends StatefulWidget {

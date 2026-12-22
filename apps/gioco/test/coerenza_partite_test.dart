@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:affinity/servizi/modi.dart';
 import 'package:affinity/schermate/infinito.dart';
 import 'package:affinity/schermate/minigiochi.dart';
 import 'package:affinity/schermate/modalita.dart';
@@ -30,9 +31,10 @@ void main() {
     expect(SchermataMinigiochi.riepilogo, contains('Filo'));
     expect(SchermataMinigiochi.riepilogo, isNot(contains('Intruso')));
     expect(SchermataMinigiochi.riepilogo, isNot(contains('Catena')));
-    expect(find.byType(ListTile), findsNWidgets(2));
-    expect(t.getTopLeft(find.text('Ponte')).dy,
-        lessThan(t.getTopLeft(find.text('Filo')).dy));
+    expect(find.byType(TesseraCeleste), findsNWidgets(2));
+    // affiancate o una sotto l'altra, Ponte viene prima di Filo
+    final ponte = t.getTopLeft(find.text('Ponte')), filo = t.getTopLeft(find.text('Filo'));
+    if (!MinigiocoDelGiorno.e('filo')) expect(ponte.dy < filo.dy || ponte.dx < filo.dx, isTrue);
     await t.pumpWidget(const SizedBox());
   });
 

@@ -13,7 +13,7 @@ void main() {
       gioco: g, prova: const {'premi': [], 'mio': {}},
     ), (req) async => http.Response('{}', 200), registrato: true);
     await t.pump();
-    final titolo = find.text(tr('Circuito annuale'));
+    final titolo = find.text(tr('Circuito annuale').toUpperCase());
     expect(t.getRect(titolo).right, lessThanOrEqualTo(320));
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 5));

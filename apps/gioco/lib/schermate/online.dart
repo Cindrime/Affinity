@@ -171,8 +171,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                     }
                                     if (mia != null && indice == 0) return Padding(
                                       padding: const EdgeInsets.only(bottom: 10),
-                                      child: TestataScena(arte: 'anfiteatro', child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                      child: SuperficieCeleste(tinta: kCiano, child: SizedBox(width: double.infinity,
                                       child: Wrap(
                                         alignment: WrapAlignment.spaceBetween,
                                         crossAxisAlignment: WrapCrossAlignment.center,
@@ -181,7 +180,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                         children: [
                                           Semantics(header: true, child: Text(
                                             tr('Tu: {pos}° su {totale}', {'pos': mia['pos'], 'totale': _d!['totale']}),
-                                            style: serif(21, color: kOroChiaro))),
+                                            style: serif(21, color: kAvorio))),
                                           Text(tr('{n} punti', {'n': (mia['valore'] as num).round()}),
                                               style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700,
                                                 fontFeatures: [FontFeature.tabularFigures()])),
@@ -236,7 +235,7 @@ class _RigaClassifica extends StatelessWidget {
     final accento = personale ? kCiano : metallo;
     final compatta = MediaQuery.sizeOf(context).width < 380 || MediaQuery.textScalerOf(context).scale(14) > 18;
     final valore = Text(punti, style: TextStyle(
-      color: personale ? kOroChiaro : metallo ?? kCiano,
+      color: personale ? kOroChiaro : metallo ?? kOroChiaro,
       fontWeight: FontWeight.w700,
       fontFeatures: const [FontFeature.tabularFigures()],
     ));
@@ -265,16 +264,16 @@ class _RigaClassifica extends StatelessWidget {
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(15),
           boxShadow: personale ? const [BoxShadow(color: Color(0x4471E1F4), blurRadius: 12)] : null),
         child: Material(
-        color: kInchiostro,
+        color: const Color(0xED141832),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),
-          side: BorderSide(color: personale ? kCiano : accento?.withValues(alpha: .45) ?? Colors.transparent, width: 1),
+          side: BorderSide(color: personale ? kCiano : accento?.withValues(alpha: .45) ?? kFiletto, width: 1),
         ),
         clipBehavior: Clip.antiAlias,
         child: Ink(
           decoration: BoxDecoration(gradient: LinearGradient(colors: [
-            (accento ?? kCiano).withValues(alpha: accento == null ? .04 : .16),
-            const Color(0xFF141931),
+            (accento ?? kOro).withValues(alpha: accento == null ? .03 : .16),
+            const Color(0x00141832),
           ])),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),

@@ -47,7 +47,7 @@ class _SchermataRaccoltaState extends State<SchermataRaccolta> {
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-            colors: [Color(0xFF211D42), Color(0xFF0D0B23)]),
+            colors: [Color(0xF5151936), Color(0xFF090C21)]),
           border: Border(top: BorderSide(color: kBordoOro))),
         child: NavigationBar(
           animationDuration: movimentoRidotto(context) ? Duration.zero : null,
@@ -59,9 +59,9 @@ class _SchermataRaccoltaState extends State<SchermataRaccolta> {
           selectedIndex: _scheda,
           onDestinationSelected: (i) => setState(() => _scheda = i),
           destinations: [
-            NavigationDestination(icon: Icon(Icons.auto_awesome, color: kCiano), label: tr('Le tue stelle')),
-            NavigationDestination(icon: Icon(Icons.category_rounded, color: kOro), label: tr('Per tema'), tooltip: tr('Costellazioni')),
-            NavigationDestination(icon: Icon(Icons.collections_bookmark_rounded, color: kOroChiaro), label: tr('Parole')),
+            NavigationDestination(icon: Icon(Icons.auto_awesome, color: kOroVivo), label: tr('Le tue stelle')),
+            NavigationDestination(icon: Icon(Icons.category_rounded, color: kOroVivo), label: tr('Per tema'), tooltip: tr('Costellazioni')),
+            NavigationDestination(icon: Icon(Icons.collections_bookmark_rounded, color: kOroVivo), label: tr('Parole')),
           ],
       )),
     );

@@ -88,7 +88,7 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                 if (_errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
                 const SizedBox(height: 14),
                 ScenaDestinazione(arte: kImgArte('trofei'), accento: kCiano,
-                  altezzaArte: 90,
+                  altezzaArte: 132,
                   simbolo: LustroPremio(
                     colore: switch (metallo) {
                       'bronzo' => LustroPremio.metallo(3),
@@ -97,10 +97,10 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                       _ => kViola,
                     },
                     child: Image.asset('assets/grafica/coppe/coppa_lega_$metallo.webp',
-                      width: 52, height: 52, excludeFromSemantics: true)),
+                      width: 84, height: 84, excludeFromSemantics: true)),
 
                   child: Column(children: [
-                    Text(tr('Divisione {divisione}', {'divisione': divisione}), style: serif(21, color: kOroChiaro), textAlign: TextAlign.center),
+                    Text(tr('Divisione {divisione}', {'divisione': divisione}), style: serif(28, color: kAvorio), textAlign: TextAlign.center),
                     Text(membri.isEmpty ? tr('Gioca una partita per entrare in una lega') : tr('Lega {lega} · sei {posizione}° su {membri}', {'lega': d['lega'], 'posizione': d['posizione'], 'membri': membri.length}),
                         style: serif(18), textAlign: TextAlign.center),
                     const SizedBox(height: 4),
@@ -160,11 +160,11 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                           : const Color(0xFF141832),
                         const Color(0xFF11152C),
                       ]),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(17),
                       boxShadow: membri[i]['io'] == true ? const [BoxShadow(color: Color(0x4071E1F4), blurRadius: 12)] : null,
                       border: Border.all(color: membri[i]['io'] == true ? kCiano
                           : i < 3 ? const [Color(0xADE9C88D), Color(0xADCEE0FD), Color(0xADF2A87E)][i]
-                          : const Color(0xFF3F3578)),
+                          : kFiletto),
                     ),
                     child: Semantics(selected: membri[i]['io'] == true, child: Row(children: [
                       if (i < salgono)

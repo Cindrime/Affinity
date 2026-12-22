@@ -193,21 +193,13 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
       child: Material(
-        color: const Color(0xFF172036),
+        color: const Color(0xF0171B38),
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: accento.withValues(alpha: .35))),
+          side: const BorderSide(color: kFiletto)),
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 3),
-          leading: Container(
-            width: 42, height: 42,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: accento.withValues(alpha: .16),
-              border: Border.all(color: accento.withValues(alpha: .65)),
-            ),
-            child: Icon(icona, color: accento, size: 22),
-          ),
+          leading: MedaglioneCeleste(icona: icona, colore: accento),
           title: Text(_nomi[indice], style: const TextStyle(color: kTesto, fontWeight: FontWeight.w800)),
           subtitle: Text(nota ?? descrizione, style: TextStyle(color: allarme ? kArancio : kSmorto, fontSize: 12)),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -300,9 +292,9 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Material(
-        color: const Color(0xFF131A2E),
+        color: const Color(0xF0141832),
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: accento.withValues(alpha: aperta ? .64 : .30))),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: aperta ? kOroVivo : kFiletto)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Semantics(button: true, expanded: aperta, child: InkWell(
             key: ValueKey('sezione-$titolo'),
@@ -310,7 +302,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
               child: Row(children: [
-                Icon(icona, color: accento, size: 22),
+                MedaglioneCeleste(icona: icona, colore: accento),
                 const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(titolo, style: serif(19, spacing: .025)),
@@ -335,9 +327,9 @@ class _SchermataAdminState extends State<SchermataAdmin> {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         child: Material(
           key: key,
-          color: const Color(0xFF172036),
+          color: const Color(0xF0171B38),
           clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: accento.withValues(alpha: .42))),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: kFiletto)),
           child: InkWell(
             onTap: onTap,
             child: Padding(
@@ -475,19 +467,19 @@ class _SchermataAdminState extends State<SchermataAdmin> {
       13 => ('emporio', Icons.palette_outlined),
       14 => ('carte', Icons.history_rounded),
       15 => ('cittadella', Icons.backup_outlined),
-      18 => ('neurale', Icons.tune_rounded),
-      _ => ('neurale', Icons.admin_panel_settings_rounded),
+      18 => ('osservatorio', Icons.tune_rounded),
+      _ => ('osservatorio', Icons.admin_panel_settings_rounded),
     };
     return Scaffold(
       backgroundColor: kInchiostro,
-      body: Cosmo(scena: 'neurale', child: SafeArea(child: Column(children: [
+      body: Cosmo(scena: 'osservatorio', child: SafeArea(child: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 3, 16, 6),
           child: TestataScena(arte: arte, child: Row(children: [
             IconButton(tooltip: 'Indietro', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
             if (MediaQuery.sizeOf(context).width > MediaQuery.textScalerOf(context).scale(345)) Icon(simbolo, color: kOro, size: 19),
             const SizedBox(width: 8),
-            Expanded(child: Semantics(header: true, child: Text(widget.dettaglio ? _nomi[indice] : 'Centro di controllo', style: serif(21, color: kOroTitolo, spacing: .025)))),
+            Expanded(child: Semantics(header: true, child: Text(widget.dettaglio ? _nomi[indice] : 'Laboratorio', style: serif(24, color: kAvorio)))),
             if (!widget.dettaglio && MediaQuery.sizeOf(context).width >= MediaQuery.textScalerOf(context).scale(360))
               const Padding(padding: EdgeInsets.only(right: 4), child: Text('ADMIN', style: TextStyle(color: kCiano, letterSpacing: 1.5, fontSize: Scala.minima, fontWeight: FontWeight.w900))),
           ])),
@@ -499,7 +491,8 @@ class _SchermataAdminState extends State<SchermataAdmin> {
           Expanded(child: ListView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.only(bottom: 24), children: [
-            const SizedBox(height: 8),
+            const CopertinaCeleste(arte: 'osservatorio', altezza: 168, margine: EdgeInsets.fromLTRB(16, 4, 16, 12),
+              sopra: 'Solo per te', titolo: 'Sala di regia', testo: 'Enigmi, giocatori, aspetto e interruttori di Allusive.'),
             if (_erroreNumeri)
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Row(children: [
                 const Expanded(child: Text('Numeri non aggiornati. Puoi comunque aprire le sezioni.', style: TextStyle(color: kSmorto))),
@@ -521,7 +514,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
                   suffixIcon: _cercaHome.text.isEmpty ? null : IconButton(tooltip: 'Cancella la ricerca',
                       onPressed: () => setState(_cercaHome.clear), icon: const Icon(Icons.close_rounded, color: kSmorto)),
                   filled: true,
-                  fillColor: const Color(0xFF172036),
+                  fillColor: const Color(0xCC110E26),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
                 ),
               ),
@@ -3956,7 +3949,7 @@ class _NotificheAdminState extends State<_NotificheAdmin> {
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: const Color(0xFF172036), borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: const Color(0xF0171B38), borderRadius: BorderRadius.circular(14)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Notifiche ai giocatori', style: serif(19)),
         const SizedBox(height: 6),
@@ -5413,7 +5406,7 @@ class _BackupPagina extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
         Material(
-          color: const Color(0xFF172036),
+          color: const Color(0xF0171B38),
           borderRadius: BorderRadius.circular(14),
           child: const Padding(
             padding: EdgeInsets.all(14),

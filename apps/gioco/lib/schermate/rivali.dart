@@ -89,16 +89,9 @@ class _RivaliClassicaState extends State<RivaliClassica> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
-              TestataScena(arte: 'anfiteatro', child: Row(children: [
-                const IconaAffinity(Icons.emoji_events_outlined, lato: 34),
-                const SizedBox(width: 10),
-                Expanded(child: Semantics(header: true, child: Text(tr('Circuito dei rivali'),
-                    style: serif(22, color: kOroChiaro)))),
-              ])),
+              CopertinaCeleste(arte: 'anfiteatro', titolo: tr('Circuito dei rivali'), testo: tr('{attivi} rivali simulati attivi. Una vittoria nel circuito vale 3 punti, un pareggio 1.', {'attivi': attivi})),
               if (errore != null) ErroreCaricamento(errore!, riprova: carica),
-              const SizedBox(height: 6),
-              Text(tr('{attivi} rivali simulati attivi. Una vittoria nel circuito vale 3 punti, un pareggio 1.', {'attivi': attivi}),
-                  style: const TextStyle(color: kSmorto)),
+              const SizedBox(height: 11),
               if (widget.admin) ...[
                 FilledButton.icon(onPressed: () => modifica(), icon: const Icon(Icons.person_add_alt_1),
                     label: Text(tr('Aggiungi bot'))),

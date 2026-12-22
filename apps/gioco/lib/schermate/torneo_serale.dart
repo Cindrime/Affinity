@@ -131,13 +131,13 @@ class _TorneoSeraleState extends State<TorneoSerale> {
       const SizedBox(height: 8),
       Pannello(
         child: Column(children: [
-          TestataScena(arte: 'orizzonte', child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+          RiquadroIllustrato(arte: 'orizzonte', cielo: 60, child: Padding(
+            padding: EdgeInsets.zero,
             child: Column(children: [
               Icon(attivo ? Icons.bolt_rounded : Icons.nights_stay_rounded, color: attivo ? kCiano : kOroChiaro, size: 32),
               const SizedBox(height: 4),
               Semantics(header: true, child: Text(d == null ? tr('Ogni sera alle 21:00') : stato(),
-                style: serif(20, color: kOroChiaro), textAlign: TextAlign.center)),
+                style: serif(26, color: kAvorio), textAlign: TextAlign.center)),
               if (enigmi.isNotEmpty) Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: ExcludeSemantics(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -173,7 +173,7 @@ class _TorneoSeraleState extends State<TorneoSerale> {
           padding: const EdgeInsets.only(bottom: 8),
           child: Material(
             color: const Color(0xFF141832),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: fatti.contains(i) ? kBordoOro : const Color(0xFF3F3578))),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: fatti.contains(i) ? kBordoOro : kFiletto)),
             child: ListTile(
               enabled: attivo && !_attesa && _errore == null && !_inPartita && !fatti.contains(i) && enigmi[i] != null,
               leading: Text('${i + 1}', style: serif(22, color: kOro)),

@@ -99,15 +99,10 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
               StatoVuoto.informativo(arte: 'atlante', frase: tr('Catalogo non disponibile.'))
             else ...[
             const SizedBox(height: 12),
-            TestataScena(arte: 'carte', child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(children: [
-                Text(tr('Scegli un argomento: gli enigmi arrivano solo da lì, sempre al tuo livello.'),
-                    style: const TextStyle(color: kTesto, fontSize: 14, height: 1.4)),
-                const SizedBox(height: 12),
-                PulsanteOro(tr('Sorprendimi'), altezza: 50, dimensione: 16, onTap: _sorprendimi),
-              ]),
-            )),
+            CopertinaCeleste(arte: 'carte', sopra: tr('La sala delle carte'), titolo: tr('Dove vuoi iniziare?'),
+              testo: tr('Scegli un argomento: gli enigmi arrivano solo da lì, sempre al tuo livello.')),
+            const SizedBox(height: 11),
+            PulsanteOro(tr('Sorprendimi'), altezza: 50, dimensione: 16, onTap: _sorprendimi),
             const SizedBox(height: 14),
             // niente «in arrivo»: le categorie e gli argomenti senza enigmi non si mostrano finché non ce ne sono
             for (final c in disponibili) _categoria(c, cat[c]!),
@@ -131,17 +126,17 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
             child: Row(children: [
-              IconaAffinity(Categorie.icona(c), colore: aperta ? kCiano : kOroChiaro, lato: 36),
+              MedaglioneCeleste(icona: Categorie.icona(c)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(nomeCategoria(c), style: serif(20, color: aperta ? kCiano : kOroChiaro)),
+                  Text(nomeCategoria(c), style: serif(20, color: aperta ? kOroVivo : kAvorio)),
                   Text(tot == 0 ? tr('in arrivo') : trN(tot, '{n} enigma · {liberi} da risolvere', '{n} enigmi · {liberi} da risolvere', {'liberi': liberi}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ]),
               ),
               AnimatedRotation(turns: aperta ? .5 : 0,
                   duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 180),
-                  child: Icon(Icons.expand_more, color: aperta ? kCiano : kOroChiaro)),
+                  child: Icon(Icons.expand_more, color: aperta ? kOroVivo : kAvorio)),
             ]),
           ),
         )),
@@ -151,7 +146,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
             child: Row(children: [
               Expanded(child: ClipRRect(
                 borderRadius: BorderRadius.circular(99),
-                child: LinearProgressIndicator(semanticsLabel: nomeCategoria(c), value: (tot - liberi) / tot, minHeight: 6, color: liberi == 0 ? kOro : kCiano, backgroundColor: const Color(0x22FFFFFF)),
+                child: LinearProgressIndicator(semanticsLabel: nomeCategoria(c), value: (tot - liberi) / tot, minHeight: 6, color: kOro),
               )),
               const SizedBox(width: 8),
               Text('${(100 * (tot - liberi) / tot).round()}%', style: const TextStyle(color: kSmorto, fontSize: 11.5)),

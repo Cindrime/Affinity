@@ -203,10 +203,10 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                       final scelto = q == valore;
                       return Expanded(child: Semantics(selected: scelto, button: true, child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: scelto ? kOroChiaro : kInchiostro,
-                          foregroundColor: scelto ? kInchiostro : kTesto,
-                          side: BorderSide(color: scelto ? kOro : kBordoTasto, width: scelto ? 1.25 : 1),
-                          shape: BordoInciso(attivo: scelto),
+                          backgroundColor: scelto ? const Color(0xFFF6CE83) : const Color(0xCC1B1F3E),
+                          foregroundColor: scelto ? const Color(0xFF23172A) : kTesto,
+                          side: BorderSide(color: scelto ? const Color(0xFFFFE8B4) : kFiletto),
+                          shape: const StadiumBorder(),
                           minimumSize: const Size(0, 48),
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                         ),

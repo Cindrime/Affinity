@@ -1,6 +1,6 @@
 import '../widget/modalita/campo_parola.dart';
 import '../widget/stato_vuoto.dart';
-import '../widget/movimento.dart' show movimentoRidotto, SuperficieTattile;
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../servizi/caso_settimana.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../widget/frase_giorno.dart';

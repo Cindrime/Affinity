@@ -10,7 +10,10 @@ void main() {
     testWidgets('party_hub offline $lingua', (t) async {
       await apriVista(t, lingua, (g) => SchermataPartyHub(gioco: g),
           (req) async => http.Response('{}', 503));
-      final locale = find.text(tr('Un telefono sul tavolo'));
+      final locale = find.text(tr('Prepara la partita'));
+      await t.scrollUntilVisible(locale, 120);
+      await t.ensureVisible(locale);
+      await t.pumpAndSettle();
       await t.tap(locale);
       await t.pumpAndSettle();
       expect(find.text(tr('Party')), findsOneWidget);

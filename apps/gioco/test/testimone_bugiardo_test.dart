@@ -104,7 +104,7 @@ void main() {
     expect(find.text('La fotografia'), findsOneWidget);
     expect(find.byType(Tastiera), findsNothing);
     await tocca(t, find.byTooltip('Torna ai casi'));
-    expect(find.text('Riprendi · 0/5'), findsOneWidget);
+    expect(find.textContaining('Riprendi · 0/5'), findsOneWidget);
     await tocca(t, invito);
     expect(find.text('La fotografia'), findsOneWidget);
     await tocca(t, voce('Ada'));
@@ -117,7 +117,7 @@ void main() {
     await tocca(t, find.text('Rigioca il caso'));
     expect(find.text('La fotografia'), findsNothing);
     await tocca(t, find.byTooltip('Torna ai casi'));
-    expect(find.text('Casi speciali · 1/5'), findsOneWidget);
+    expect(find.textContaining('Casi speciali · 1/5'), findsOneWidget);
     expect(SegnalibroStorie.leggi(g, 'indagine')['capitolo'], 3);
     await tocca(t, invito);
     expect(find.text('L’ultimo applauso'), findsOneWidget);
@@ -147,7 +147,7 @@ void main() {
       await tocca(
           t, find.text(v == verbali.last ? 'Torna ai casi' : 'Prossimo caso'));
     }
-    expect(find.text('Casi speciali · 5/5'), findsOneWidget);
+    expect(find.textContaining('Casi speciali · 5/5'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 5));
   });

@@ -408,22 +408,10 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
                 if (!g.account.registrato && !_prova)
                   Expanded(child: InvitoAccount(g, tr('Accedi per aggiungere amici, invitarli e sfidarli.'), arte: 'lanterne'))
                 else ...[
-                  TabBar(
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    indicatorPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 3),
-                    indicator: BoxDecoration(
-                      color: kOro.withValues(alpha: .12),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: kOro.withValues(alpha: .52)),
-                    ),
-                    labelColor: kOroChiaro,
-                    unselectedLabelColor: kSmorto,
-                    dividerColor: Colors.transparent,
-                    isScrollable: true,
-                    tabAlignment: TabAlignment.start,
+                  ColoredBox(color: const Color(0xB3090C21), child: TabBar(
                     tabs: [
                       Tab(text: tr('Amici')),
-                      Tab(child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Text(tr('Sfide')),
                         if (_daGiocare > 0) ...[
                           const SizedBox(width: 6),
@@ -437,10 +425,10 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
                             ),
                           ),
                         ],
-                      ])),
+                      ]))),
                       Tab(text: tr('Invita')),
                     ],
-                  ),
+                  )),
                   Expanded(
                     child: TabBarView(children: [_schedaAmici(), _schedaSfide(), _schedaInviti()]),
                   ),
@@ -451,28 +439,19 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
         ),
       );
 
-  Widget _codiceMio(String? codice) => TestataScena(
-        arte: 'orizzonte',
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: SizedBox(width: double.infinity, child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr('Il tuo codice amico'), style: const TextStyle(color: kSmorto, fontSize: 13)),
-            FittedBox(fit: BoxFit.scaleDown,
-              child: Text(codice ?? '…', style: serif(21, spacing: .035, color: kOroChiaro))),
-          ]),
-          Wrap(children: [
-          IconButton(
-            style: IconButton.styleFrom(minimumSize: const Size.square(48)),
-            tooltip: tr('Mostra il codice QR'),
-            icon: const Icon(Icons.qr_code_2, color: kOroChiaro),
+  Widget _codiceMio(String? codice) => CopertinaCeleste(
+        arte: 'cittadella', sopra: tr('Il tuo codice amico'), titolo: codice ?? '…',
+        testo: tr('Condividilo: dopo 5 partite ricevete 100 monete a testa.'),
+        figlio: Wrap(spacing: 8, runSpacing: 8, children: [
+          OutlinedButton.icon(
+            icon: const Icon(Icons.qr_code_2, size: 19),
+            label: Text(tr('Mostra il codice QR')),
             onPressed: codice == null ? null : () => mostraQrAmico(context, codice: codice, nick: g.account.nick),
           ),
           IconButton(
-            style: IconButton.styleFrom(minimumSize: const Size.square(48)),
+            style: _tondoAmici,
             tooltip: tr('Copia il codice'),
-            icon: const Icon(Icons.copy, color: kOroChiaro),
+            icon: const Icon(Icons.copy, size: 19),
             onPressed: codice == null
                 ? null
                 : () {
@@ -482,17 +461,18 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
           ),
           Builder(
             builder: (b) => IconButton(
-            style: IconButton.styleFrom(minimumSize: const Size.square(48)),
+              style: _tondoAmici,
               tooltip: tr('Condividi'),
-              icon: const Icon(Icons.share, color: kOroChiaro),
+              icon: const Icon(Icons.share, size: 19),
               onPressed: codice == null
                   ? null
                   : () => condividi(b, tr('Gioca con me ad Allusive! Quando crei l\'account inserisci il mio codice {codice}: dopo 5 partite riceviamo 100 monete a testa.', {'codice': codice})),
             ),
           ),
-          ]),
         ]),
-      )));
+      );
+  static final _tondoAmici = IconButton.styleFrom(minimumSize: const Size.square(48), foregroundColor: const Color(0xFFFFEBC5),
+      backgroundColor: const Color(0xE81B1E3E), side: const BorderSide(color: kFiletto));
 
   Future<void> _giocaCondiviso() async {
     if (g.percorsoBloccato) return _messaggio(Gioco.avvisoPercorsoSolo);

@@ -1,3 +1,5 @@
+import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
+import '../widget/collezione.dart' show kImgEmblema;
 import 'package:flutter/material.dart';
 import '../servizi/effetti.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -131,76 +133,40 @@ class _SchermataProvaState extends State<SchermataProva> {
               Expanded(child: Semantics(header: true, child: Text(tr('Prova di grado'), style: serif(24)))),
             ])),
             const SizedBox(height: 8),
-            TestataScena(arte: _superata ? 'trofei' : 'arena', child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-              child: Column(children: [
-                LayoutBuilder(builder: (context, spazio) {
-                  final verticale = spazio.maxWidth < MediaQuery.textScalerOf(context).scale(240);
-                  final prima = _Grado(_da, attivo: !_superata);
-                  final dopo = _Grado(_a, attivo: _superata);
-                  if (verticale) return Column(children: [
-                    prima, const Icon(Icons.arrow_downward, color: kOro), dopo,
-                  ]);
-                  return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Flexible(child: prima),
-                    const Padding(padding: EdgeInsets.symmetric(horizontal: 10), child: Icon(Icons.arrow_forward, color: kOro)),
-                    Flexible(child: dopo),
-                  ]);
-                }),
-                const SizedBox(height: 12),
-                Text(
-                  tr('Tre enigmi scelti un po\' sopra il tuo livello onesto ({livelloOnesto}). Risolvili tutti e tre per diventare {a}. Se uno ti sfugge, riprovi domani.', {'livelloOnesto': g.progressi.livelloOnesto, 'a': _a}),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: kTesto, fontSize: 13.5, height: 1.4),
-                ),
-              ]),
-            )),
+            Center(child: DidascaliaCeleste(_superata ? tr('Grado raggiunto') : tr('Il prossimo grado'))),
+            const SizedBox(height: 4),
+            Semantics(header: true, child: Text(_a, textAlign: TextAlign.center, style: serif(36, color: kAvorio))),
+            Center(child: AstrolabioCeleste(
+              lato: (MediaQuery.sizeOf(context).height * .32).clamp(170.0, 290.0),
+              child: FractionallySizedBox(widthFactor: .62, child: Image.asset(kImgEmblema(Progressi.gradi.indexWhere((x) => x.$2 == _a).clamp(0, 99)), fit: BoxFit.contain, excludeFromSemantics: true)))),
+            const SizedBox(height: 6),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Flexible(child: _Grado(_da, attivo: !_superata)),
+              const Padding(padding: EdgeInsets.symmetric(horizontal: 10), child: Icon(Icons.arrow_forward, color: kOroVivo, size: 20)),
+              Flexible(child: _Grado(_a, attivo: _superata)),
+            ]),
+            const SizedBox(height: 12),
+            Text(
+              tr('Tre enigmi scelti un po\' sopra il tuo livello onesto ({livelloOnesto}). Risolvili tutti e tre per diventare {a}. Se uno ti sfugge, riprovi domani.', {'livelloOnesto': g.progressi.livelloOnesto, 'a': _a}),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Color(0xFFDFE3F6), fontSize: 14, height: 1.4),
+            ),
             const SizedBox(height: 14),
             if (_enigmi.length >= 3 || finita)
-              for (var i = 0; i < 3; i++)
-              Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  gradient: LinearGradient(colors: [
-                    switch (_esiti[i]) {
-                      true => const Color(0xFF164043),
-                      false => const Color(0xFF452136),
-                      null => i == _prossimo && !finita ? const Color(0xFF42304A) : const Color(0xFF191837),
-                    },
-                    const Color(0xFF10122A),
-                  ]),
-                  border: Border.all(
-                      color: switch (_esiti[i]) {
-                    true => const Color(0xFF7BE0A0),
-                    false => const Color(0xFFFF8A8A),
-                    null => _enigmi.length >= 3 && i == _prossimo && !finita ? kOro : const Color(0xFF3F3578),
-                  }),
-                ),
-                child: Row(children: [
-                  Icon(
-                    switch (_esiti[i]) {
-                      true => Icons.check_circle,
-                      false => Icons.cancel,
-                      null => _enigmi.length >= 3 && i == _prossimo && !finita ? Icons.play_circle_outline : Icons.lock_outline,
-                    },
-                    color: switch (_esiti[i]) {
-                      true => const Color(0xFF7BE0A0),
-                      false => const Color(0xFFFF8A8A),
-                      null => i == _prossimo && !finita ? kOroChiaro : kSmorto,
-                    },
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                        _esiti[i] == null
-                            ? _titoloEnigma(i)
-                            : tr(_esiti[i]! ? '«{parola}» trovata' : '«{parola}» sfuggita', {'parola': i < _enigmi.length ? _enigmi[i].parola : '?'}),
-                        style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w600)),
-                  ),
-                ]),
-              ),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                for (var i = 0; i < 3; i++) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 3), child: TappaCeleste(
+                  icona: switch (_esiti[i]) {
+                    true => Icons.check_rounded,
+                    false => Icons.close_rounded,
+                    null => _enigmi.length >= 3 && i == _prossimo && !finita ? Icons.auto_awesome : Icons.lock_outline_rounded,
+                  },
+                  attiva: _esiti[i] == null && _enigmi.length >= 3 && i == _prossimo && !finita,
+                  tinta: switch (_esiti[i]) { true => const Color(0xFF7BE0A0), false => const Color(0xFFFF8A8A), null => null },
+                  titolo: _esiti[i] == null
+                      ? _titoloEnigma(i)
+                      : tr(_esiti[i]! ? '«{parola}» trovata' : '«{parola}» sfuggita', {'parola': i < _enigmi.length ? _enigmi[i].parola : '?'}),
+                ))),
+              ]),
             const SizedBox(height: 8),
             if (_superata)
               Pannello(
@@ -236,8 +202,8 @@ class _Grado extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(99),
           color: attivo ? const Color(0x33E9C88D) : const Color(0xFF141832),
-          border: Border.all(color: attivo ? kOro : const Color(0xFF3F3578)),
+          border: Border.all(color: attivo ? kOroVivo : kFiletto),
         ),
-        child: Text(nome, textAlign: TextAlign.center, style: TextStyle(color: attivo ? kOroChiaro : kSmorto, fontSize: 15, fontWeight: FontWeight.w700)),
+        child: FittedBox(fit: BoxFit.scaleDown, child: Text(nome, textAlign: TextAlign.center, style: TextStyle(color: attivo ? kOroChiaro : kSmorto, fontSize: 15, fontWeight: FontWeight.w700))),
       );
 }

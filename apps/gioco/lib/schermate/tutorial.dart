@@ -221,20 +221,20 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
               // In quel caso il comando va a capo e conserva l'area di tocco.
               Padding(
                 padding: const EdgeInsets.only(left: 14, right: 4),
-                child: OverflowBar(
+                child: TestataScena(arte: 'atlante', child: SizedBox(width: double.infinity, child: OverflowBar(
                   alignment: MainAxisAlignment.spaceBetween,
                   overflowAlignment: OverflowBarAlignment.end,
                   spacing: 8,
                   children: [
                     Semantics(header: true, child: FittedBox(fit: BoxFit.scaleDown,
-                        child: Text(tr('Come si gioca'), maxLines: 1, style: serif(19)))),
+                        child: Text(tr('Come si gioca'), maxLines: 1, style: serif(24, color: kAvorio)))),
                     TextButton(
                       style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                       onPressed: _fine,
                       child: Text(tr('Salta'), style: const TextStyle(color: kOroChiaro)),
                     ),
                   ],
-                ),
+                ))),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 2),

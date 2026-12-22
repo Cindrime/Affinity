@@ -14,6 +14,11 @@ const kNebbia = Color(0xFFC5CCE6);
 
 const _ombraTesto = [Shadow(color: Color(0xFF070921), blurRadius: 7, offset: Offset(0, 2))];
 
+/// Surrexi a figura intera, con la sfera: benvenuto e «Parla con Surrexi».
+const kImgSurrexiScena = 'assets/grafica/celeste/surrexi.webp';
+/// Sui telefoni l'immagine è larga: così restano in vista il volto e la sfera.
+const kPostoSurrexi = Alignment(.56, -1);
+
 /// Il soprattitolo dorato in maiuscoletto.
 class SoprattitoloCeleste extends StatelessWidget {
   final String testo;
@@ -148,9 +153,11 @@ class RigaCeleste extends StatelessWidget {
   final bool titoloSerif, bloccata, freccia, scelta;
   final Color? tinta, coloreIcona;
   final EdgeInsets margine;
+  /// Limite per i titoli che arrivano dal server.
+  final int? righeTitolo;
   const RigaCeleste({super.key, this.icona, this.immagine, required this.titolo, this.testo, this.dettaglioRicco, this.onTap, this.coda,
     this.titoloSerif = false, this.bloccata = false, this.freccia = true, this.scelta = false, this.tinta, this.coloreIcona,
-    this.margine = const EdgeInsets.only(bottom: 11)});
+    this.margine = const EdgeInsets.only(bottom: 11), this.righeTitolo});
   @override
   Widget build(BuildContext context) => MergeSemantics(child: Semantics(
     button: onTap != null,
@@ -162,7 +169,7 @@ class RigaCeleste extends StatelessWidget {
           const SizedBox(width: 12),
         ],
         Expanded(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(titolo, style: titoloSerif ? serif(21, color: kAvorio)
+          Text(titolo, maxLines: righeTitolo, overflow: righeTitolo == null ? null : TextOverflow.ellipsis, style: titoloSerif ? serif(21, color: kAvorio)
               : const TextStyle(color: kAvorio, fontSize: 15.5, height: 1.25, fontWeight: FontWeight.w700)),
           if (testo != null && testo!.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3),
             child: Text(testo!, style: const TextStyle(color: kNebbia, fontSize: 13.5, height: 1.35))),
@@ -398,7 +405,16 @@ class _Linguetta extends StatelessWidget {
   const _Linguetta({required this.testo, required this.attiva, required this.onTap});
   @override
   Widget build(BuildContext context) => Semantics(button: true, selected: attiva, child: InkWell(
-    onTap: onTap,
+    onTap: () {
+      onTap();
+      // la linguetta tagliata dal bordo torna in vista
+      final scorri = Scrollable.maybeOf(context, axis: Axis.horizontal);
+      final oggetto = context.findRenderObject();
+      if (scorri != null && oggetto != null) {
+        scorri.position.ensureVisible(oggetto, alignment: .5, curve: Curves.easeOutCubic,
+          duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 220));
+      }
+    },
     child: AnimatedContainer(
       duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 180),
       constraints: const BoxConstraints(minHeight: 46),
@@ -501,4 +517,67 @@ class VetrinaLibro extends StatelessWidget {
       ]),
     );
   });
+}
+
+/// Riquadro illustrato con contenuto libero: la scena si vede in alto, il testo poggia sul blu notte.
+class RiquadroIllustrato extends StatelessWidget {
+  final String arte;
+  final Widget child;
+  final double cielo;
+  const RiquadroIllustrato({super.key, required this.arte, required this.child, this.cielo = 78});
+  @override
+  Widget build(BuildContext context) => Container(
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: const Color(0xFF0A0E25)),
+    foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: kFiletto)),
+    child: Stack(children: [
+      Positioned.fill(child: Image.asset(kImgScena(arte), fit: BoxFit.cover, alignment: const Alignment(0, -.3), excludeFromSemantics: true, cacheWidth: 1000)),
+      const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter,
+        colors: [Color(0xFF0A0E25), Color(0xE6101630), Color(0xA6080E21), Color(0x1A0A0C21)], stops: [0, .3, .62, 1])))),
+      Padding(
+        // sui telefoni bassi il cielo si accorcia per lasciare spazio al contenuto
+        padding: EdgeInsets.fromLTRB(17, MediaQuery.sizeOf(context).height < 700 ? 18 : cielo, 17, 17),
+        child: SizedBox(width: double.infinity, child: child)),
+    ]),
+  );
+}
+
+/// Il punto con numero o icona sul filo di una sequenza (parole, tappe, prove).
+class TappaCeleste extends StatelessWidget {
+  final IconData icona;
+  final String titolo;
+  final String? testo;
+  final bool attiva;
+  final Color? tinta;
+  const TappaCeleste({super.key, required this.icona, required this.titolo, this.testo, this.attiva = false, this.tinta});
+  @override
+  Widget build(BuildContext context) => MergeSemantics(child: Column(children: [
+    MedaglioneCeleste(icona: icona, lato: 38, colore: tinta ?? (attiva ? kOroVivo : kNebbia)),
+    const SizedBox(height: 6),
+    Text(titolo, textAlign: TextAlign.center, style: TextStyle(color: attiva ? kOroVivo : kAvorio, fontSize: 14, height: 1.2, fontWeight: FontWeight.w700)),
+    if (testo != null) Text(testo!, textAlign: TextAlign.center, style: const TextStyle(color: kNebbia, fontSize: 12.5, height: 1.3)),
+  ]));
+}
+
+/// Surrexi con la sfera dietro alla pagina: cielo notturno sopra, dove sta il logo, e notte sotto i comandi.
+class ScenaSurrexi extends StatelessWidget {
+  final double cielo;
+  final Widget child;
+  const ScenaSurrexi({super.key, required this.child, this.cielo = .12});
+  @override
+  Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
+    const ColoredBox(color: Color(0xFF0B0B26)),
+    ExcludeSemantics(child: LayoutBuilder(builder: (context, box) {
+      final alto = box.maxHeight * .76;
+      return Stack(children: [Positioned(left: 0, right: 0, top: box.maxHeight * cielo, height: alto, child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+          colors: [Color(0x00FFFFFF), Colors.white, Colors.white, Color(0x00FFFFFF)], stops: [0, .16, .62, 1]).createShader(r),
+        child: Image.asset(kImgSurrexiScena, fit: BoxFit.cover, alignment: kPostoSurrexi, gaplessPlayback: true)))]);
+    })),
+    const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+      begin: Alignment.topCenter, end: Alignment.bottomCenter,
+      colors: [Color(0x33090C21), Color(0x00090C21), Color(0x00090C21), Color(0xC7090C21), Color(0xF2090C21)], stops: [0, .16, .42, .64, 1]))),
+    child,
+  ]);
 }

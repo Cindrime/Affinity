@@ -113,8 +113,8 @@ class _SchermataPostaState extends State<SchermataPosta> {
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      gradient: LinearGradient(colors: _nuove.contains(x.id) ? const [Color(0xFF2C3B5E), Color(0xFF151B34)] : const [Color(0xFF1B233D), Color(0xFF111529)]),
-                      border: Border.all(color: _nuove.contains(x.id) ? kOro : const Color(0xFF3F3578)),
+                      gradient: LinearGradient(colors: _nuove.contains(x.id) ? const [Color(0xF02E3260), Color(0xF0181C3A)] : const [Color(0xF01C2041), Color(0xF0141832)]),
+                      border: Border.all(color: _nuove.contains(x.id) ? kOro : kFiletto),
                     ),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       switch (x.tipo) {
@@ -175,7 +175,7 @@ class _CartaAccesso extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           gradient: const RadialGradient(
             center: Alignment.topCenter, radius: 1.15,
-            colors: [Color(0xFF453861), Color(0xFF1E1A3B), Color(0xFF101127)]),
+            colors: [Color(0xFF343968), Color(0xFF1A1E3E), Color(0xFF10132C)]),
           boxShadow: [BoxShadow(color: kOro.withValues(alpha: .10), blurRadius: 18)],
           border: Border.all(color: kOro.withValues(alpha: .64)),
         ),
@@ -200,15 +200,15 @@ class _CartaAccesso extends StatelessWidget {
                       borderRadius: BorderRadius.circular(13),
                       gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
                         colors: i == giorno ? const [Color(0xFFFFEDB9), Color(0xFFE7B46E)]
-                          : i < giorno ? const [Color(0xFF25424B), Color(0xFF122536)]
+                          : i < giorno ? const [Color(0xFF2A2F58), Color(0xFF191D3C)]
                           : const [Color(0xFF262342), Color(0xFF111327)]),
                       boxShadow: i == giorno ? [BoxShadow(color: kOro.withValues(alpha: .36), blurRadius: 12)] : null,
-                      border: Border.all(color: i == giorno ? kOroChiaro : i < giorno ? kCiano : kBordoTasto),
+                      border: Border.all(color: i == giorno ? kOroChiaro : i < giorno ? kFiletto : kBordoTasto),
                     ),
                     child: Column(children: [
                       SizedBox(height: MediaQuery.textScalerOf(context).scale(21),
                         child: Center(child: i < giorno
-                          ? const Icon(Icons.check_rounded, color: kCiano, size: 18)
+                          ? const Icon(Icons.check_rounded, color: kOroVivo, size: 18)
                           : i == 7 ? const IconaRicompensa(Bottino.regalo, ripiego: Icons.redeem, colore: kOro, lato: 17)
                           : Text('$i', style: serif(15, color: i == giorno ? kInchiostro : kSmorto, spacing: 0)))),
                       FittedBox(fit: BoxFit.scaleDown, child: Text('${Obiettivi.premiAccesso[i - 1]}',

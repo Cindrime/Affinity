@@ -99,19 +99,8 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
                 Expanded(child: Semantics(header: true, child: Text(tr('Enigma infinito'), style: serif(24)))),
               ])),
               const SizedBox(height: 12),
-              TestataScena(arte: 'carta_infinito', child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Row(children: [
-                  if (MediaQuery.sizeOf(context).width >= 350 && MediaQuery.textScalerOf(context).scale(15) < 19) ...[
-                    Image.asset(kImgPersonaggio('aehtra', 'parla'), width: 68, height: 96, excludeFromSemantics: true),
-                    const SizedBox(width: 12),
-                  ],
-                  Expanded(
-                    child: Text(tr('Dimmi un tema, qualsiasi, e creo enigmi solo per te. Quando ne finisci uno, ne scrivo un altro.'),
-                        style: TextStyle(color: kTesto, fontSize: 15, height: 1.4)),
-                  ),
-                ]),
-              )),
+              CopertinaCeleste(arte: 'carta_infinito', sopra: tr('Parole in libertà'), titolo: tr('Da dove partiamo?'),
+                testo: tr('Dimmi un tema, qualsiasi, e creo enigmi solo per te. Quando ne finisci uno, ne scrivo un altro.')),
               const SizedBox(height: 16),
               TextField(
                 controller: _tema,
@@ -126,10 +115,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
                   labelText: tr('Tema (almeno 3 lettere)'),
                   floatingLabelBehavior: FloatingLabelBehavior.always,
                   hintText: tr('Un tema, es. «Napoli»'),
-                  filled: true,
-                  fillColor: const Color(0xFF141832),
-                  prefixIcon: const Icon(Icons.auto_awesome, color: kOro),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  prefixIcon: const Icon(Icons.auto_awesome, color: kOroVivo),
                 ),
               ),
               const SizedBox(height: 10),
@@ -139,10 +125,11 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
                 for (final i in _idee)
                   ActionChip(
                     label: Text(i, style: const TextStyle(fontFamily: 'AffinitySans')),
-                    labelStyle: const TextStyle(color: kTesto),
-                    avatar: valore.text == i ? const Icon(Icons.check_rounded, color: kCiano, size: 17) : null,
-                    backgroundColor: valore.text == i ? const Color(0xFF173650) : const Color(0xFF141832),
-                    side: BorderSide(color: valore.text == i ? kCiano : const Color(0xFF7363A8)),
+                    labelStyle: TextStyle(color: valore.text == i ? kInchiostro : kTesto, fontWeight: FontWeight.w600),
+                    avatar: valore.text == i ? const Icon(Icons.check_rounded, color: kInchiostro, size: 17) : null,
+                    labelPadding: valore.text == i ? null : const EdgeInsets.symmetric(horizontal: 6),
+                    backgroundColor: valore.text == i ? kOroVivo : const Color(0xE8141834),
+                    side: const BorderSide(color: Color(0x66E1C287)),
                     onPressed: _crea ? null : () => setState(() { _pulisci(); _tema.text = i; }),
                   ),
               ])),
