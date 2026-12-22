@@ -1,3 +1,4 @@
+import '../widget/scena_musica.dart';
 import '../widget/stato_vuoto.dart';
 import '../widget/cartiglio_arena.dart';
 import 'stanze.dart' show CodiceInvito, CicloMultiplayer;
@@ -392,7 +393,10 @@ class SchermataDuello extends StatefulWidget {
   State<SchermataDuello> createState() => _SchermataDuelloState();
 }
 
-class _SchermataDuelloState extends State<SchermataDuello> {
+class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<SchermataDuello> {
+  @override
+  String get scenaMusica => 'duello';
+
   final _duelloConcluso = ValueNotifier(false);
   bool _inArena = false;
   final _codice = TextEditingController();
@@ -856,6 +860,9 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     if (ModalRoute.of(context)?.isCurrent != true) return;
     final nuovaRicerca = _daRicerca && esito.isNotEmpty && !_amichevole && !sbloccoInHome;
     _daRicerca = false;
+    if (esito.isNotEmpty && esito != '-') {
+      unawaited(Effetti.suono(esito.toLowerCase() == g.account.nickOnline.toLowerCase() ? 'vittoria' : 'sconfitta'));
+    }
     final scelta = await _riepilogo(esito, stato: stato, soluzione: e.parola,
       nuovaRicerca:nuovaRicerca,
       rivincita:nome!=null && esito.isNotEmpty && stato['rivincitaDisponibile']==true,

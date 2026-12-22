@@ -1,3 +1,4 @@
+import '../widget/scena_musica.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
 import '../servizi/diagnostica.dart' show Diagnostica;
 import '../servizi/segnalibro_storie.dart';
@@ -31,7 +32,10 @@ class SchermataAvventuraEspansione extends StatefulWidget {
   State<SchermataAvventuraEspansione> createState() => _AvventuraState();
 }
 
-class _AvventuraState extends State<SchermataAvventuraEspansione> {
+class _AvventuraState extends State<SchermataAvventuraEspansione> with ScenaMusica<SchermataAvventuraEspansione> {
+  @override
+  String get scenaMusica => 'avventura';
+
   final _esplorate = <String>{}, _risolte = <String>{};
   bool _premio = false, _occupato = false;
   bool get _valida {

@@ -208,6 +208,10 @@ class Effetti {
     'party_tick' => _riproduci(3, nome, .31, scadenzaMs: 120),
     'party_round' => _esito(nome, .46),
     'party_podio' => _esito(nome, .41),
+    // stacchi musicali (22/12/2026): fine duello, podio e firma sonora all'avvio
+    'vittoria' || 'corona' => _esito(nome, .62),
+    'sconfitta' => _esito(nome, .55),
+    'firma' => _riproduci(4, nome, .5),
     'costellazione' => _riproduci(4, nome, .32, scadenzaMs: 360),
     'surrexi' => _firmaGuida(),
     'tocco' => _riproduci(2, 'tocco_3', .48),
@@ -446,9 +450,59 @@ class Effetti {
     return elenco.firstWhere((b) => b.id == id);
   }
 
+  // ---- scene: ogni modalità ha i suoi brani (eco/musica.js, campo `scene`)
+  static final _scene = <(Object, String)>[];
+  static Timer? _cambioScena;
+
+  /// La scena che suona: l'ultima aperta. «solo» cede il posto a chi ha aperto la partita (duello, avventura…).
+  static String? get scenaAttuale =>
+      (_scene.where((s) => s.$2 != 'solo').lastOrNull ?? _scene.lastOrNull)?.$2;
+
+  /// Una schermata apre, cambia o chiude (null) la sua scena.
+  static void scena(Object chi, String? nome) {
+    final prima = scenaAttuale;
+    final i = _scene.indexWhere((s) => identical(s.$1, chi));
+    if (nome == null) {
+      if (i >= 0) _scene.removeAt(i);
+    } else if (i < 0) {
+      _scene.add((chi, nome));
+    } else {
+      _scene[i] = (chi, nome);
+    }
+    if (_prova || scenaAttuale == prima) return;
+    // un attimo di attesa: passando da una schermata all'altra non si cambia musica due volte
+    _cambioScena?.cancel();
+    _cambioScena = Timer(const Duration(milliseconds: 700), () => unawaited(_applicaScena()));
+  }
+
+  static Future<void> _applicaScena() async {
+    if (!_inAscolto(_giro)) return; // al prossimo avvio o cambio di brano si sceglie già dalla scena giusta
+    final scena = scenaAttuale, giro = _giro;
+    final elenco = MusicaRemota.perScena(scena);
+    if (elenco.isEmpty || elenco.any((b) => b.id == _ultimo)) return;
+    if (_incrocio) {
+      _cambioScena?.cancel();
+      _cambioScena = Timer(_dissolvenza, () => unawaited(_applicaScena()));
+      return;
+    }
+    // il brano della scena non è ancora sul telefono: si scarica ora, intanto continua quello di prima
+    var pronto = false;
+    for (final b in elenco) {
+      if (await MusicaRemota.sorgente(b, scarica: false) != null) { pronto = true; break; }
+    }
+    if (!pronto && await MusicaRemota.sorgente(elenco.first) == null) return;
+    if (scena == scenaAttuale && _inAscolto(giro)) await _passa(giro);
+  }
+
   /// Fa partire il prossimo brano sul piatto libero e lo porta su mentre l'altro scende.
+  static Future<List<BranoRemoto>> _pronti(List<BranoRemoto> elenco) async =>
+      [for (final b in elenco) if (await MusicaRemota.sorgente(b, scarica: false) != null) b];
+
   static Future<bool> _suonaProssimo(int giro, Duration durata) async {
-    final elenco = MusicaRemota.brani();
+    // solo i brani già sul telefono; se quelli della scena mancano ancora, quelli generali
+    var elenco = await _pronti(MusicaRemota.perScena(scenaAttuale));
+    if (elenco.isEmpty) elenco = await _pronti(MusicaRemota.perScena(null));
+    if (elenco.isEmpty) elenco = await _pronti(MusicaRemota.brani());
     for (var tentativo = 0; tentativo < elenco.length; tentativo++) {
       final b = _scegli(elenco);
       if (b == null) return false;

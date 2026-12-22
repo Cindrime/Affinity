@@ -12,6 +12,7 @@ import 'schermate/home.dart';
 import 'schermate/intro.dart';
 import 'schermate/partita.dart';
 import 'package:motore_gioco/motore_gioco.dart' show Modo;
+import 'servizi/effetti.dart';
 import 'servizi/aspetto_remoto.dart';
 import 'servizi/sfida_diretta.dart';
 import 'servizi/diagnostica.dart';
@@ -178,6 +179,9 @@ class _AvvioState extends State<_Avvio> {
     final controllo = aggiornamentoAvvio().timeout(const Duration(seconds: 2), onTimeout: () => null)
         .catchError((Object _) => null);
     final prefs = await SharedPreferences.getInstance();
+    // firma sonora: quattro note mentre si apre il logo (rispetta «Suoni» e il tasto silenzioso)
+    Effetti.carica(prefs);
+    unawaited(Effetti.suono('firma'));
     // promemoria del Daily nel fuso del telefono (riprogramma quelli vecchi fissati sull'ora di Roma)
     unawaited(Notifiche.avvio(prefs));
     final prima = !(prefs.getBool(_chiaveLogoVisto) ?? false);

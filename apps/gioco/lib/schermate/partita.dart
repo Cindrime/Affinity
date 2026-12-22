@@ -1,3 +1,4 @@
+import '../widget/scena_musica.dart';
 import '../widget/pc_largo.dart';
 import '../servizi/disponibilita_aethra.dart';
 import 'dart:async';
@@ -106,7 +107,10 @@ class SchermataPartita extends StatefulWidget implements PaginaLargaPc {
   State<SchermataPartita> createState() => _SchermataPartitaState();
 }
 
-class _SchermataPartitaState extends State<SchermataPartita> {
+class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<SchermataPartita> {
+  @override
+  String get scenaMusica => widget.avventura ? 'avventura' : widget.classica || widget.duelloConcluso != null ? 'duello' : 'solo';
+
   late final Partita _p = Partita(widget.enigma, widget.gioco.sasd, modo: widget.modo, difficolta: widget.gioco.difficoltaDi(widget.enigma),
       fabbricaExtra: (p) => aiutiExtra(p, linguaMotore: widget.gioco.linguaMotore));
   final Map<int, bool> _voti = {};

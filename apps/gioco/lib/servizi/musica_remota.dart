@@ -11,7 +11,11 @@ import 'indirizzo_server.dart';
 class BranoRemoto {
   final String id, titolo, url;
   final DateTime? dal, al;
-  const BranoRemoto(this.id, this.titolo, this.url, this.dal, this.al);
+  /// Dove suona (eco/musica.js): vuoto = musica generale (Home, menu).
+  final List<String> scene;
+  const BranoRemoto(this.id, this.titolo, this.url, this.dal, this.al, [this.scene = const []]);
+
+  bool get generale => scene.isEmpty || scene.contains('casa');
 
   /// Nome del file sul telefono: cambia quando cambia la versione (`?v=`), così il file nuovo si riscarica.
   String get nomeFile {
@@ -41,9 +45,23 @@ class MusicaRemota {
       final dal = DateTime.tryParse('${b['dal'] ?? ''}'), al = DateTime.tryParse('${b['al'] ?? ''}');
       if (dal != null && ora.isBefore(dal)) continue;
       if (al != null && !ora.isBefore(al)) continue;
-      out.add(BranoRemoto(id, '${b['titolo'] ?? id}', url, dal, al));
+      out.add(BranoRemoto(id, '${b['titolo'] ?? id}', url, dal, al,
+          [if (b['scene'] case final List scene) for (final s in scene) if (s is String) s]));
     }
     return out;
+  }
+
+  /// I brani della scena aperta. Senza scena (o se la scena non ne ha) quelli generali; in Solo si
+  /// alternano i suoi e quelli generali, così la partita lunga non ripete sempre lo stesso.
+  static List<BranoRemoto> perScena(String? scena, [DateTime? adesso]) {
+    final tutti = brani(adesso);
+    final suoi = [
+      for (final b in tutti)
+        if (b.scene.contains(scena) || (scena == 'solo' && b.generale)) b,
+    ];
+    if (suoi.isNotEmpty) return suoi;
+    final generali = [for (final b in tutti) if (b.generale) b];
+    return generali.isEmpty ? tutti : generali;
   }
 
   /// Da dove suonare il brano: il file sul telefono (scaricato ora se manca) o, sul web, l'indirizzo.

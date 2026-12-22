@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
+import '../widget/scena_musica.dart';
 import '../servizi/dati.dart';
 import '../servizi/notifiche.dart';
 import '../tema.dart';
@@ -16,7 +17,10 @@ class TorneoSerale extends StatefulWidget {
   State<TorneoSerale> createState() => _TorneoSeraleState();
 }
 
-class _TorneoSeraleState extends State<TorneoSerale> {
+class _TorneoSeraleState extends State<TorneoSerale> with ScenaMusica<TorneoSerale> {
+  @override
+  String get scenaMusica => 'battaglia';
+
   Map<String, dynamic>? _d;
   String? _errore;
   bool _attesa = false, _salvoAvviso = false;

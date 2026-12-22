@@ -1,3 +1,4 @@
+import '../widget/scena_musica.dart';
 import '../widget/lustro_premi.dart';
 import 'stanze.dart' show CodiceInvito;
 import '../widget/scheletro.dart';
@@ -667,7 +668,10 @@ class SchermataTorneoOnline extends StatefulWidget {
   State<SchermataTorneoOnline> createState() => _SchermataTorneoOnlineState();
 }
 
-class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
+class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with ScenaMusica<SchermataTorneoOnline> {
+  @override
+  String get scenaMusica => 'battaglia';
+
   Map<String, dynamic>? _t;
   String? _errore, _esito;
   bool _occupato = false;

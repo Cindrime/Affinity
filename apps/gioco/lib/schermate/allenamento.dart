@@ -1,3 +1,4 @@
+import '../widget/scena_musica.dart';
 import '../widget/stato_vuoto.dart';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -92,7 +93,10 @@ class Allenamento extends StatefulWidget {
   State<Allenamento> createState() => _AllenamentoState();
 }
 
-class _AllenamentoState extends State<Allenamento> {
+class _AllenamentoState extends State<Allenamento> with ScenaMusica<Allenamento> {
+  @override
+  String get scenaMusica => 'solo';
+
   late final partita = Partita(widget.enigma, widget.gioco.sasd);
   String parola = '', avviso = '';
   late int indizio = primoIndizio;
