@@ -138,7 +138,7 @@ void main() {
     await _scrivi(t, 'tardi');
     await t.pump(const Duration(seconds: 55));
     await t.pumpAndSettle();
-    expect(find.textContaining('La parola era «candela»'), findsOneWidget);
+    expect(find.textContaining('La parola era “candela”'), findsOneWidget);
     await _tocca(t, find.text('Nuova bomba'));
     await _pronto(t);
     g.tardiva.complete(const Affinita(100, 'candela', esatta: true));
@@ -169,7 +169,7 @@ void main() {
     await _inizia(t, g);
     await t.pump(const Duration(seconds: 55));
     await t.pumpAndSettle();
-    expect(find.textContaining('La parola era «candela»'), findsOneWidget);
+    expect(find.textContaining('La parola era “candela”'), findsOneWidget);
     await _tocca(t, find.text('Nuova bomba'));
     expect(find.textContaining('Enigmi esauriti'), findsOneWidget);
     await _tocca(t, find.text('Classifica'));
