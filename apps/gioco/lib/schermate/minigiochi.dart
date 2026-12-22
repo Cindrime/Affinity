@@ -30,6 +30,18 @@ List<(String, String)> _parole(Gioco g) => [
 /// Somiglianza 0..100 come la vede il giocatore (stessa scala delle percentuali del gioco).
 double _sim(Gioco g, String a, String b) => g.sasd.valuta(g.perParola(a), b).percentuale ?? 0;
 
+/// Legame tra due parole qualsiasi, nei due versi: «limone» e «giallo» sono legate qualunque venga prima.
+/// L'archivio italiano ha solo le soluzioni degli enigmi ed è severo (limone-giallo 1,8%), perché lì si cerca
+/// una parola precisa. Qui basta un legame, quindi vale anche la vicinanza nei vettori, come già nelle altre lingue.
+double? legameLibero(Gioco g, String a, String b) {
+  final s = g.sasd;
+  final valori = [
+    s.valuta(g.perParola(a), b).percentuale, s.valuta(g.perParola(b), a).percentuale,
+    s.percentualeDaVettori(a, b), s.percentualeDaVettori(b, a),
+  ].whereType<double>();
+  return valori.isEmpty ? null : valori.reduce(math.max);
+}
+
 String _pct(double p) => formattaPct(p);
 
 /// Salva il record del minigioco; restituisce true se è nuovo.
@@ -167,7 +179,7 @@ class _ScriviState extends State<_Scrivi> {
 // ================================================================ idea 21: Catena
 
 /// Catena: 60 secondi per costruire la catena più lunga; ogni parola deve essere vicina almeno al 25% alla precedente
-/// (era 35%: con il motore del gioco quasi nessuna parola ci arrivava, QA 7/12).
+/// (era 35%: con il motore del gioco quasi nessuna parola ci arrivava, QA 7/12), nei due versi: vedi [legameLibero].
 class SchermataCatena extends StatefulWidget {
   final Gioco gioco;
   const SchermataCatena({super.key, required this.gioco});
@@ -246,24 +258,33 @@ class _SchermataCatenaState extends State<SchermataCatena> {
     final p = normalizza(w);
     if (!g.sasd.conosce(p)) return setState(() => _msg = tr('Non conosco «{p}»', {'p': p}));
     if (_catena.any((x) => x.$1 == p)) return setState(() => _msg = tr('«{p}» è già nella catena', {'p': p}));
-    _valutando = true;
-    final partita = _catena;
-    final a = await g.valutaEnigma(g.perParola(_catena.last.$1), p);
-    if (!identical(_catena, partita)) return;
-    _valutando = false;
-    if (!mounted || _fine || _resta <= 0) return;
-    if (a.percentuale == null) { setState(() => _msg = tr('Percentuale non disponibile. Riprova.')); return; }
-    final s = a.percentuale!;
-    if (s < _soglia) {
+    final ultima = _catena.last.$1;
+    // Il plurale o un'altra forma della stessa parola non è un anello nuovo.
+    if (g.sasd.valuta(g.perParola(ultima), p).esatta || g.sasd.valuta(g.perParola(p), ultima).esatta) {
+      return setState(() => _msg = tr('«{p}» è già nella catena', {'p': p}));
+    }
+    // Subito con i dati del telefono: con 60 secondi non si aspetta la rete.
+    var s = legameLibero(g, ultima, p);
+    if (s == null) {
+      _valutando = true;
+      final partita = _catena;
+      s = (await g.valutaEnigma(g.perParola(ultima), p)).percentuale;
+      if (!identical(_catena, partita)) return;
+      _valutando = false;
+      if (!mounted || _fine || _resta <= 0) return;
+      if (s == null) return setState(() => _msg = tr('Percentuale non disponibile. Riprova.'));
+    }
+    final legame = s;
+    if (legame < _soglia) {
       Effetti.vibra(1);
-      return setState(() => _msg = tr('«{p}» è al {s} da «{last}»: serve almeno {soglia}', {'p': p, 's': _pct(s), 'last': _catena.last.$1, 'soglia': _pct(_soglia)}));
+      return setState(() => _msg = tr('«{p}» è al {s} da «{last}»: serve almeno {soglia}', {'p': p, 's': _pct(legame), 'last': _catena.last.$1, 'soglia': _pct(_soglia)}));
     }
     Effetti.suono('vicino');
     setState(() {
-      _catena.add((p, s));
-      _punti += 10 + (s ~/ 10) + _catena.length;
+      _catena.add((p, legame));
+      _punti += 10 + (legame ~/ 10) + _catena.length;
       _resta = math.min(_secondi, _resta + 3);
-      _msg = tr('+{catena} · +3 secondi', {'catena': 10 + (s ~/ 10) + _catena.length});
+      _msg = tr('+{catena} · +3 secondi', {'catena': 10 + (legame ~/ 10) + _catena.length});
     });
   }
 

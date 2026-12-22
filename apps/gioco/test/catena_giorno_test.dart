@@ -86,6 +86,26 @@ void main() {
     await t.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('I legami che scriverebbe una persona valgono in ogni verso',
+      (t) async {
+    final g = await preparaGioco(t);
+    for (final (a, b) in [
+      ('limone', 'giallo'), ('limone', 'frutta'), ('fiume', 'ponte'),
+      ('candela', 'fuoco'), ('pioggia', 'ombrello'), ('mare', 'sale'),
+      ('sale', 'pepe'), ('gatto', 'topo'), ('neve', 'inverno'),
+      ('elefante', 'proboscide'),
+    ]) {
+      expect(legameLibero(g, a, b), greaterThanOrEqualTo(25), reason: '$a-$b');
+      expect(legameLibero(g, b, a), legameLibero(g, a, b), reason: '$b-$a');
+    }
+    for (final (a, b) in [('chitarra', 'lattuga'), ('treno', 'yogurt')]) {
+      expect(legameLibero(g, a, b) ?? 0, lessThan(25), reason: '$a-$b');
+    }
+    expect(legameLibero(g, 'limone', 'xqzw'), isNull);
+    // Il plurale non è un anello nuovo.
+    expect(g.sasd.valuta(g.perParola('limone'), 'limoni').esatta, isTrue);
+  });
+
   testWidgets(
       'Rotazione giocabile offline in sei lingue, anche se il catalogo cambia',
       (t) async {
