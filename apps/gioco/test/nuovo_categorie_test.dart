@@ -10,10 +10,10 @@ void main() {
     final g = await apriVista(t, 'de', (g) => SchermataCategorie(gioco: g),
         (_) async => http.Response('{}', 503));
     final c = g.categorie.tassonomia.keys.firstWhere((c) => g.quantiIn(c).$2 > 0);
-    final titolo = find.text(nomeCategoria(c)).first;
+    final titolo = find.text(nomeCategoria(c)); // nasce solo quando si scorre fin lì
     await t.scrollUntilVisible(titolo, 120);
     await t.pumpAndSettle();
-    await t.tap(titolo);
+    await t.tap(titolo.first);
     await t.pumpAndSettle();
     final (tot, liberi) = g.quantiIn(c);
     expect(find.text(trN(tot, '{n} enigma · {liberi} da risolvere',
