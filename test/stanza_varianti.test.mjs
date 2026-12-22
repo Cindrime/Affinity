@@ -5,7 +5,7 @@ import { enigmi, inLingua, percorsi } from "../eco/percorsi.js";
 
 const ids = percorsi.classica.slice(0, 5);
 const parola = (i, l = "it") => inLingua(enigmi.get(ids[i]), l).parola;
-async function stanza(t, variante, numero, lingue = []) {
+async function stanza(t, variante, numero, lingue = [], insieme = false) {
   t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-16T13:00:00Z") });
   const a = crea();
   const modo = variante === "intesa" ? "2v2" : "battaglia";
@@ -23,7 +23,9 @@ async function stanza(t, variante, numero, lingue = []) {
   codice = iniziale.codice;
   assert.equal(iniziale.variante, variante);
   if (numero > 1) await chiama(1, "entra", { varianti: false }, 409);
-  await Promise.all(giocatori.slice(1).map((_, i) => chiama(i + 1, "entra")));
+  // Posti e squadre seguono l'ordine d'ingresso: uno alla volta, così le prove sanno chi è chi.
+  if (!insieme) for (let i = 1; i < numero; ++i) await chiama(i, "entra");
+  else await Promise.all(giocatori.slice(1).map((_, i) => chiama(i + 1, "entra")));
   await chiama(0, "avvia");
   t.mock.timers.tick(3100);
   const stato = i => chiama(i, "stato");
@@ -31,6 +33,13 @@ async function stanza(t, variante, numero, lingue = []) {
     chiama(i, "mossa", { round, enigma: ids[round], ...dati }, atteso);
   return { a, stato, chiama, codice, mossa, giocatori };
 }
+
+test("Chi entra nello stesso momento trova posto, due per squadra", async t => {
+  const { stato } = await stanza(t, "intesa", 4, [], true);
+  const { giocatori } = await stato(0);
+  assert.deepEqual(giocatori.map(g => g.nick).sort(), ["orione0", "orione1", "orione2", "orione3"]);
+  assert.equal(giocatori.filter(g => g.squadra === "A").length, 2);
+});
 
 test("Intesa divide gli indizi, nasconde i tentativi e passa una sola parola già provata", async t => {
   const { stato, mossa, chiama, a, codice, giocatori } = await stanza(t, "intesa", 4, ["it", "it", "en"]);
@@ -132,7 +141,8 @@ test("Bluff a tempo scaduto assegna l'indizio, chi rischia non elude la penalit�
   await mossa(1, { arreso: true });
   for (let i = 0; i < 3; i++) {
     t.mock.timers.tick(30500);
-    await Promise.all([0, 1, 2].map(stato));
+    // il server vero serve una lettura alla volta; il deposito finto no, e in parallelo può perdere un round
+    for (const g of [0, 1, 2]) await stato(g);
   }
   const fine = await stato(0);
   assert.equal(fine.round, 1);
