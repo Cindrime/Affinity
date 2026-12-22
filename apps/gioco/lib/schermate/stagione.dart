@@ -133,7 +133,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                     ],
                   ])),
                   const SizedBox(width: 10),
-                  Text('${m.fatto.clamp(0, m.serve)}/${m.serve}', style: TextStyle(color: m.completa ? const Color(0xFF7BE0A0) : kOroChiaro, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()])),
+                  Text('${m.fatto.clamp(0, m.serve)}/${m.serve}', style: TextStyle(color: m.completa ? const Color(0xFF7BE0A0) : kOroChiaro, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
                 ]),
               ),
             const SizedBox(height: 14),

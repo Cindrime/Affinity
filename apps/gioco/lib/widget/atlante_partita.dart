@@ -112,7 +112,7 @@ Future<Uint8List> cartolinaPartita(
         text: TextSpan(
             text: testo,
             style: TextStyle(
-                fontFamily: 'AffinitySerif', fontSize: corpo, color: colore)))
+                fontFamily: 'AffinitySerif', fontFeatures: const [FontFeature.liningFigures()], fontSize: corpo, color: colore)))
       ..layout(maxWidth: 850);
     p.paint(canvas, Offset(52, y));
     p.dispose();

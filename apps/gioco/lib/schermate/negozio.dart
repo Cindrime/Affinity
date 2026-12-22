@@ -1046,7 +1046,7 @@ class _CartaPacchetto extends StatelessWidget {
             else
               const SizedBox.square(dimension: 40, child: CustomPaint(painter: MonetaCosmica())),
             const SizedBox(height: 4),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(Lingua.numero(p.monete), style: serif(21, spacing: 0).copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(Lingua.numero(p.monete), style: serif(21, spacing: 0).copyWith(fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()]))),
             FittedBox(fit: BoxFit.scaleDown, child: Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': Lingua.numero(p.bonus)}) : tr('monete'),
                 style: const TextStyle(color: kSmorto, fontSize: 12))),
             const Spacer(),

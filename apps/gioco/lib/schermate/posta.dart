@@ -212,7 +212,7 @@ class _CartaAccesso extends StatelessWidget {
                           : i == 7 ? const IconaRicompensa(Bottino.regalo, ripiego: Icons.redeem, colore: kOro, lato: 17)
                           : Text('$i', style: serif(15, color: i == giorno ? kInchiostro : kSmorto, spacing: 0)))),
                       FittedBox(fit: BoxFit.scaleDown, child: Text('${Obiettivi.premiAccesso[i - 1]}',
-                        style: TextStyle(color: i == giorno ? kInchiostro : kOroChiaro, fontSize: 13, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()]))),
+                        style: TextStyle(color: i == giorno ? kInchiostro : kOroChiaro, fontSize: 13, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()]))),
                     ]),
                   )),
             ]);

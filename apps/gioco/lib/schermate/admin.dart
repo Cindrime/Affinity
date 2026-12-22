@@ -378,7 +378,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
           Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(
             value: q, minHeight: 12, color: colore, backgroundColor: const Color(0xFF26304B)))),
           SizedBox(width: 74, child: Text(su == 0 ? '$quanti' : '$quanti · ${(q * 100).round()}%', textAlign: TextAlign.right,
-              style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: [FontFeature.tabularFigures()]))),
+              style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()]))),
         ]),
       );
     }

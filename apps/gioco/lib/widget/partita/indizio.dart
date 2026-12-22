@@ -74,7 +74,7 @@ class _Indizio extends StatelessWidget {
                 child: FittedBox(fit: BoxFit.scaleDown,
                   child: Text(extra ? '+' : numero.toString().padLeft(2, '0'),
                     style: TextStyle(color: extra ? kOroChiaro : kCiano, fontWeight: FontWeight.w700, fontSize: 13,
-                      fontFeatures: const [FontFeature.tabularFigures()]))),
+                      fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()]))),
               )),
               const SizedBox(width: 8),
               Expanded(child: Text(testo, style: TextStyle(
