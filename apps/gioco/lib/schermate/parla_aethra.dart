@@ -250,7 +250,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
   @override
   Widget build(BuildContext context) {
     if (!aethraDisponibile) {
-      return Scaffold(body: Cosmo(scena: 'osservatorio', child: ScenaSurrexi(cielo: .02, child: SafeArea(
+      return Scaffold(body: ScenaSurrexi(cielo: .02, child: SafeArea(
         child: LayoutBuilder(builder: (context, spazio) => SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 22),
           child: Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: 440, minHeight: (spazio.maxHeight - 22).clamp(0, double.infinity).toDouble()),
             child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -262,7 +262,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
               _parole(tr('Surrexi è in viaggio'), messaggioViaggioAethra,
                 PulsanteOro(tr('Continua a giocare'), onTap: () => Navigator.maybePop(context))),
             ])))),
-      )))));
+      ))));
     }
     final s = _stato;
     final parla = s != null && s['puoParlare'] == true && !_vediOfferte;
@@ -311,7 +311,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
             )),
         ],
       ),
-      body: Cosmo(scena: 'osservatorio', child: ScenaSurrexi(cielo: 0, child: s == null
+      body: ScenaSurrexi(cielo: 0, child: s == null
           ? Center(child: SingleChildScrollView(padding: const EdgeInsets.all(20),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 SizedBox(height: MediaQuery.sizeOf(context).height * .32),
@@ -397,7 +397,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                       ]),
                     ),
                   ),
-                ]))),
+                ])),
     );
   }
 }
