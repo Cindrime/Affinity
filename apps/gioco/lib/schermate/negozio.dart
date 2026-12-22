@@ -1126,7 +1126,13 @@ class Intestazione extends StatelessWidget {
   final List<Widget> azioni;
   const Intestazione({super.key, required this.gioco, required this.titolo, this.indietro, this.azioni = const []});
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    // al ritorno da una partita il saldo si rilegge, anche se la pagina sotto non si ridisegna
+    ModalRoute.isCurrentOf(context);
+    return _riga(context);
+  }
+
+  Widget _riga(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: TestataScena(arte: context.findAncestorWidgetOfExactType<Cosmo>()?.scena ?? 'osservatorio',
       child: Row(children: [

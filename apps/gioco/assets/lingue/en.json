@@ -2043,6 +2043,7 @@
  "Una mossa è in attesa di conferma.": "A move is awaiting confirmation.",
  "Recupera invio": "Retry sending",
  "Torna allo stato del server": "Back to the server state",
+ "Sei fuori dal torneo: puoi seguire le altre sfide da «Tabellone».": "You are out of the tournament: you can follow the other matches in “Bracket”.",
  "Hai finito per ora: aspetta gli altri giocatori o il prossimo turno.": "You're done for now: wait for the other players or the next turn.",
  "I tuoi punti: {punti} · risolti {risolti}": "Your points: {punti} · solved {risolti}",
  "Enigma {e}: {soluzione} · {punti} punti": "Puzzle {e}: {soluzione} · {punti} points",

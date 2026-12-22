@@ -358,6 +358,12 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     if (j != null) widget.gioco.account.applicaSaldo(j['saldo']);
     if (!mounted) return;
     _avvisa(e ?? (j == null ? tr('Iscrizione non riuscita.') : tr('Iscrizione confermata.')));
+    // col codice dell'amico si va subito nel suo torneo: può partire appena è pieno e nell'elenco sta più in basso
+    if (codice != null && e == null && j != null) {
+      _codice.clear();
+      await _apri({'id': preventivo['id']});
+      return;
+    }
     _carica();
   }
 
@@ -821,6 +827,14 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     }
   }
 
+  /// Ha perso una sfida del tabellone: non ci sono altri turni da aspettare.
+  bool _eliminato(Map t) {
+    final io = widget.gioco.account.nickOnline.toLowerCase();
+    bool mio(Object? nick) => nick != null && nick.toString().toLowerCase() == io;
+    return [for (final turno in t['tabellone']?['sfide'] as List? ?? const []) ...(turno as List).whereType<Map>()]
+        .any((s) => s['vincitore'] != null && !mio(s['vincitore']) && (mio(s['a']) || mio(s['b'])));
+  }
+
   Widget _sala(Map serie) {
     final sala = serie['sala'] as Map;
     return Pannello(child: Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
@@ -971,7 +985,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
       if (t['visibilita'] == 'party') tr('senza quota')
       else if (_conTicket(t)) tr('con ticket')
       else if (quota > 0) trN(quota, 'quota {n} moneta', 'quota {n} monete')
-      else tr('ingresso libero'),
+      else if (t['qualificazione'] != true) tr('ingresso libero'),
       if (t['visibilita'] != 'party' && !_speciale(t) && creatore.isNotEmpty) tr('di @{creatore}', {'creatore': creatore}),
     ].join(' · ');
   }
@@ -1068,7 +1082,8 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
         ]))
       else if (attuale != null) _gioco(attuale, indice),
       if (t['iscritto'] == true && attuale == null && _inSospeso == null)
-        Pannello(child: Text(tr('Hai finito per ora: aspetta gli altri giocatori o il prossimo turno.'), style: const TextStyle(color: kTesto))),
+        Pannello(child: Text(_eliminato(t) ? tr('Sei fuori dal torneo: puoi seguire le altre sfide da «Tabellone».')
+          : tr('Hai finito per ora: aspetta gli altri giocatori o il prossimo turno.'), style: const TextStyle(color: kTesto))),
       if (t['iscritto'] != true)
         Pannello(child: Text(tr('Non sei iscritto a questo torneo: puoi seguirlo da «{scheda}».', {'scheda': t['formato'] == 'eliminazione' ? tr('Tabellone') : tr('Classifica')}), style: const TextStyle(color: kTesto))),
       if (t['mio'] is Map) _mieiPunti(t),
