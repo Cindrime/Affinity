@@ -60,9 +60,14 @@ class _GoogleWebState extends State<_GoogleWeb> {
     super.dispose();
   }
 
+  // Lo spazio è già riservato: quando Google risponde, «Gioca subito» non si sposta
+  // sotto il dito o il mouse di chi sta per premerlo.
   @override
-  Widget build(BuildContext context) => Offstage(
-        offstage: !_visibile,
-        child: Center(child: _pulsante),
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Offstage(
+          offstage: !_visibile,
+          child: Center(heightFactor: 1, child: _pulsante),
+        ),
       );
 }

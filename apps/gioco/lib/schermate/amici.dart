@@ -12,6 +12,7 @@ import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/condividi.dart';
+import '../widget/invito_duello.dart';
 import '../widget/qr_amico.dart';
 import 'filo.dart';
 import 'partita.dart';
@@ -191,8 +192,18 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
       if (mounted) {
         _prossimo = DateTime.now().add(_intervallo);
         _programma();
+        unawaited(_controllaDuelli());
       }
     }
+  }
+
+  /// Un invito a un duello dal vivo vale tre minuti: chi aspetta qui l'amico lo riceve
+  /// senza dover tornare alla Home.
+  Future<void> _controllaDuelli() async {
+    if (_prova || !_inPrimoPiano || g.percorsoBloccato) return;
+    final codice = await chiediInvitoDuello(context, g.account, ammesso: () => mounted && _inPrimoPiano);
+    if (codice == null || !mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataDuello(gioco: g, codiceInvito: codice)));
   }
 
   void _messaggio(String t, {bool errore = false}) => ScaffoldMessenger.of(context)
@@ -355,14 +366,16 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
       final f = Filo.crea(g.catalogo.liberi, g.temaDi, {}, rnd: math.Random((sf['seme'] as num).toInt()));
       if (f == null) return;
       final inizio = DateTime.now();
-      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataFilo(gioco: g, filo: f)));
-      if (!f.finito) return _messaggio(tr('Il Filo non è finito: la sfida resta aperta.'));
-      esito = {
+      // L'esito parte appena il filo è finito: chi chiude il gioco sul risultato non perde la sfida.
+      void finito() => _inviaEsito(sf, {
         'punti': f.trovate * 20 + (f.indovinato ? (6 - (f.ipotesiDopo ?? 5)) * 10 : 0),
         'secondi': DateTime.now().difference(inizio).inSeconds,
         'risolta': f.trovate == f.enigmi.length,
         'percorso': tr('{trovate}/{enigmi} trovate{testo}', {'trovate': f.trovate, 'enigmi': f.enigmi.length, 'testo': f.indovinato ? tr(', tema indovinato dopo {ipotesiDopo}', {'ipotesiDopo': f.ipotesiDopo}) : ''}),
-      };
+      });
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataFilo(gioco: g, filo: f, onFinito: finito)));
+      if (mounted && !f.finito) _messaggio(tr('Il Filo non è finito: la sfida resta aperta.'));
+      return;
     } else {
       final e = g.catalogo.perId(sf['enigma'].toString());
       if (e == null) return _messaggio(tr('Questo enigma non c\'è sul tuo telefono: aggiorna l\'app.'), errore: true);
@@ -378,8 +391,13 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
         ),
       ));
     }
-    if (esito == null || !mounted) return;
-    final (j, err) = await g.account.acc('sfida-esito', {'id': sf['id'], ...esito!});
+    if (esito != null) await _inviaEsito(sf, esito!);
+  }
+
+  Future<void> _inviaEsito(Map<String, dynamic> sf, Map<String, dynamic> esito) async {
+    if (!mounted) return;
+    final avversario = sf['avversario'];
+    final (j, err) = await g.account.acc('sfida-esito', {'id': sf['id'], ...esito});
     if (err == null && g.progressi.posseduti.add('medaglia_amicizia')) await g.progressi.salva();
     if (!mounted) return;
     if (err != null) return _messaggio(err, errore: true);
@@ -664,10 +682,10 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
         child: StatoVuoto.informativo(arte: 'anfiteatro', frase: tr('Nessuna sfida. Sfida un amico dalla scheda Amici!')),
       ));
     }
-    String riga(Map? e, bool filo) => e == null
-        ? tr('deve ancora giocare')
+    String riga(Map? e, bool filo, {bool mio = false}) => e == null
+        ? (mio ? tr('devi ancora giocare') : tr('deve ancora giocare'))
         : e['fatto'] == true
-            ? tr('ha già giocato')
+            ? (mio ? tr('hai già giocato') : tr('ha già giocato'))
             : filo
                 ? tr('{percorso} · {punti} punti', {'percorso': e['percorso'], 'punti': e['punti']})
                 : e['risolta'] == true
@@ -722,7 +740,7 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
                       style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800, letterSpacing: 1)),
               ]),
               const SizedBox(height: 6),
-              Text('Tu: ${riga(s['mio'] as Map?, s['tipo'] == 'filo')}', style: const TextStyle(color: kSmorto, fontSize: 13)),
+              Text('${tr('Tu')}: ${riga(s['mio'] as Map?, s['tipo'] == 'filo', mio: true)}', style: const TextStyle(color: kSmorto, fontSize: 13)),
               Text('@${s['avversario']}: ${riga(s['suo'] as Map?, s['tipo'] == 'filo')}', style: const TextStyle(color: kSmorto, fontSize: 13)),
               if (s['reazione'] != null)
                 ReazioneRicevuta(s, _reazioni.testi),

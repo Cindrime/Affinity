@@ -133,7 +133,10 @@ class Progressi {
   /// Archivio dei Daily (F3): giorno (aaaa-mm-gg) → serie raggiunta quel giorno, per gli ultimi 45 giorni.
   /// Ci sono sia i Daily giocati nel giorno giusto sia quelli recuperati dall'archivio.
   Map<String, int> giorniDaily = {};
-  int monete = 120;
+  /// Il saldo: chi lo mostra (la testata delle pagine) lo ascolta, così non resta indietro.
+  final saldo = ValueNotifier<int>(120);
+  int get monete => saldo.value;
+  set monete(int n) => saldo.value = n;
   String? ultimaDaily;
   String nome = tr('Giocatore');
   String cornice = 'nessuna';

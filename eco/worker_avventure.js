@@ -131,7 +131,8 @@ export class Utenti extends Account {
     if (!sessione) return no('Accedi di nuovo.', 401);
     const uid = sessione.id, st = this.ctx.storage;
     if (rotta==='/api/gestione/rapporto-monete') return rapportoMonete(st,this.adesso());
-    if (tappa && (await percorsoUtente(st, uid)).solo.length < 10) return no('Completa prima i dieci enigmi in Solo.', 403);
+    const dalPc = tappa && (await req.clone().json().catch(() => null))?.pc === true;
+    if (tappa && !dalPc && (await percorsoUtente(st, uid)).solo.length < 10) return no('Completa prima i dieci enigmi in Solo.', 403);
     if (rimuovi) {
       const r = await super.fetch(req);
       if (r.ok) for (const prefix of ['avv:' + uid + ':', 'avv-premio:' + uid + ':']) {

@@ -500,7 +500,7 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                 ? _Fine(
                     gioco: 'intruso',
                     titolo: tr('Intruso'),
-                    testo: tr('{giuste} intrusi scovati su 10.', {'giuste': _giuste}),
+                    testo: _giuste == 1 ? tr('Un intruso scovato su 10.') : tr('{giuste} intrusi scovati su 10.', {'giuste': _giuste}),
                     punti: _punti,
                     record: _record,
                     onAncora: () => setState(() {
@@ -651,6 +651,21 @@ class _SchermataPonteState extends State<SchermataPonte> {
 
   /// Il ponte di Surrexi e quanto vale: se lo raggiungi o lo superi, +10 punti.
   double _ponteAehtra = 0;
+  double _valorePonte(String x) => math.min(_sim(g, _a, x), _sim(g, _b, x));
+
+  /// Il ponte più alto tra quello dei vettori e le parole del gioco: la coppia è scelta proprio perché
+  /// tra queste ce n'è uno vero (22/12/2026: fiume/nave mostrava «sotterraneo» al 2%, con «canoa» al 26%).
+  String? _ponteDiSurrexi() {
+    var migliore = g.sasd.ponte(_a, _b);
+    var valore = migliore == null ? 0.0 : _valorePonte(migliore);
+    for (final (w, _) in _parole(g)) {
+      if (w == _a || w == _b) continue;
+      final v = _valorePonte(w);
+      if (v > valore) (migliore, valore) = (w, v);
+    }
+    return migliore;
+  }
+
   bool get _bonusPonte => _aehtra != null && _migliore > 0 && _migliore >= _ponteAehtra;
 
   String get _messaggioPonte {
@@ -666,9 +681,9 @@ class _SchermataPonteState extends State<SchermataPonte> {
     setState(() {
       _chiusa = true;
       _punti += (_migliore * 1.5).round();
-      _aehtra = g.sasd.ponte(_a, _b);
+      _aehtra = _ponteDiSurrexi();
       final x = _aehtra;
-      _ponteAehtra = x == null ? 0 : math.min(_sim(g, _a, x), _sim(g, _b, x));
+      _ponteAehtra = x == null ? 0 : _valorePonte(x);
       if (_bonusPonte) _punti += 10;
     });
     await Future<void>.delayed(const Duration(milliseconds: 2600));

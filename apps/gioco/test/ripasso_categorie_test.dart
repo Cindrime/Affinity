@@ -19,10 +19,11 @@ void main() {
       }, (req) async => http.Response('{}', 503));
       if (stato == 'dati') {
         final prima = g.categorie.tassonomia.keys.firstWhere((c) => g.quantiIn(c).$1 > 0);
-        final titolo = find.text(nomeCategoria(prima)).first;
+        // la scheda può stare sotto la testata illustrata: finché non si scorre non esiste ancora
+        final titolo = find.text(nomeCategoria(prima));
         await t.scrollUntilVisible(titolo, 140);
         await t.pumpAndSettle();
-        await t.tap(titolo);
+        await t.tap(titolo.first);
         await t.pumpAndSettle();
         final riga = find.text(tr('Tutta la categoria'));
         await t.scrollUntilVisible(riga, 120);

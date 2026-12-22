@@ -79,3 +79,22 @@ I riferimenti storici sono [anteprima app](https://github.com/Cindrime/Affinity/
 - Rispettare la gestione manuale degli interruttori commerciali. Il comportamento dei rivali è stato discusso separatamente.
 - Sono già stati discussi il parlato preregistrato di Surrexi, la musica da servizi esterni, i modelli locali e una campagna più ampia. Tenerli distinti dagli interventi richiesti sull’esistente.
 - Lavorare su un ramo separato, senza modificare `main`, avviare build iOS o effettuare rilasci in assenza di una nuova richiesta.
+
+## Giro completo delle modalità sulla nuova edizione (22/12/2026)
+
+Partite vere su quattro telefoni simulati, con il server del gioco in memoria. Difetti corretti:
+
+- **Duelli dal PC**. Rivincita e codice rispondevano «Completa il percorso» e le vittorie in Classica non contavano per la Classificata. [Prove](../test/duello_da_pc.test.mjs).
+- **Stanza lasciata aperta**. Se l’app si chiude durante una stanza, Home e «Oggi» offrono «Rientra nella stanza» per un’ora. Chi esce con Indietro lascia il posto come prima.
+- **Rivincita**. Il riepilogo del duello avvisa quando l’avversario l’ha già chiesta. Il codice non resta scritto nella lobby.
+- **Virgolette**. Una citazione con altre virgolette all’interno usa quelle interne della lingua.
+- **Tornei**. Dopo il codice si apre subito il torneo; chi è eliminato legge che è fuori e dove seguire le altre sfide.
+- **Saldo**. La testata di ogni pagina ascolta le monete: guadagni e spese si vedono subito.
+- **Inviti a duello**. Arrivano anche nella pagina Amici e appena si torna alla Home. Prima della Classificata un amico si sfida lo stesso: il duello è amichevole e il rating non cambia.
+- **Orbe del negozio**. Resta la Home nuova: l’orbe scelto entra nella sfera di vetro.
+- **Club**. Righe con l’azione a destra leggibili, date brevi, missioni, eventi e motti nella lingua del giocatore.
+- **Ponte**. Surrexi mostra il ponte migliore tra vettori e parole del gioco.
+- **Svela, Filo condiviso, riepilogo**. Messaggio al centro, «Tu: devi ancora giocare», niente «+0 punti esperienza».
+- **Party TV**. Scelta della serata leggibile sul telefono, cifre moderne.
+- **Filo condiviso**. L’esito della sfida parte appena il filo è finito, anche se poi si chiude il gioco sul risultato.
+- **Benvenuto dal PC**. Lo spazio del tasto Google è riservato da subito: «Gioca subito» non si sposta più quando il tasto compare.

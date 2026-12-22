@@ -1138,14 +1138,15 @@ class Intestazione extends StatelessWidget {
             stile: serif(24, color: kAvorio).copyWith(height: 1.04))))),
         ...azioni,
         Padding(padding: EdgeInsets.symmetric(horizontal: MediaQuery.sizeOf(context).width < 360 ? 4 : 12),
-          child: Tooltip(
-            message: trN(gioco.progressi.monete, '{n} moneta', '{n} monete'),
+          // il saldo segue ogni guadagno e ogni spesa, anche quando la pagina non si ridisegna
+          child: ValueListenableBuilder(valueListenable: gioco.progressi.saldo, builder: (context, monete, _) => Tooltip(
+            message: trN(monete, '{n} moneta', '{n} monete'),
             child: ExcludeSemantics(child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .35),
               child: FittedBox(fit: BoxFit.scaleDown,
-                  child: Monete(gioco.progressi.monete, dimensione: 15)),
+                  child: Monete(monete, dimensione: 15)),
             )),
-          )),
+          ))),
       ]),
     ),
   );

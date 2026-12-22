@@ -14,15 +14,42 @@ const kImgSalaCeleste = 'assets/grafica/celeste/home.webp';
 
 /// Sfondo della sala: quadro, veli e bagliore della sfera. Tutto a tutto schermo.
 class FondaleSalaCeleste extends StatelessWidget {
-  const FondaleSalaCeleste({super.key});
+  /// Trama dell'orbe scelto nel negozio: prende il posto della Cittadella dentro la sfera di vetro.
+  final String? orbe;
+  const FondaleSalaCeleste({super.key, this.orbe});
+
+  static const _allineamento = Alignment(0, -.24);
+  /// Misure del quadro e della sfera dipinta (centro e raggio interno al bordo di vetro).
+  static const _quadro = Size(852, 1847), _centro = Offset(422, 681), _raggio = 266.0;
+
+  /// Dove cade la sfera dipinta quando il quadro riempie [spazio] con BoxFit.cover.
+  static Rect sfera(Size spazio) {
+    final scala = math.max(spazio.width / _quadro.width, spazio.height / _quadro.height);
+    final avanzo = Offset(spazio.width - _quadro.width * scala, spazio.height - _quadro.height * scala);
+    return Rect.fromCircle(center: _allineamento.alongOffset(avanzo) + _centro * scala, radius: _raggio * scala);
+  }
 
   @override
   Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
         const ColoredBox(color: Color(0xFF080C26)),
         Image.asset(kImgSalaCeleste,
             fit: BoxFit.cover,
-            alignment: const Alignment(0, -.24),
+            alignment: _allineamento,
             cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(320, 1100)),
+        if (orbe case final trama?) LayoutBuilder(builder: (context, spazio) {
+          final r = sfera(spazio.biggest);
+          return Stack(children: [Positioned.fromRect(rect: r, child: IgnorePointer(child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (b) => const RadialGradient(colors: [Colors.white, Colors.white, Color(0x00FFFFFF)], stops: [0, .93, 1]).createShader(b),
+            child: Stack(fit: StackFit.expand, children: [
+              ClipOval(child: Image.asset(trama, fit: BoxFit.cover, excludeFromSemantics: true,
+                  cacheWidth: (r.width * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(200, 1024))),
+              // il riflesso del vetro, come nella sfera dipinta
+              const DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(
+                  center: Alignment(-.45, -.62), radius: 1.35, colors: [Color(0x45FFFFFF), Color(0x00FFFFFF), Color(0x66060A22)], stops: [0, .38, 1]))),
+            ]),
+          )))]);
+        }),
         // bagliore caldo dietro la sfera
         const IgnorePointer(
             child: FractionallySizedBox(

@@ -303,6 +303,55 @@ class _SchermataContrarioState extends State<SchermataContrario> {
 
 // ---------------------------------------------------------------- idea 4: duello dal vivo
 
+/// «Rivincita amichevole» nel riepilogo: se l'avversario l'ha già chiesta lo dice qui, senza dover tornare in Home.
+class _TastoRivincita extends StatefulWidget {
+  final Gioco g;
+  final String rivale;
+  final VoidCallback onTap;
+  const _TastoRivincita(this.g, this.rivale, {required this.onTap});
+  @override
+  State<_TastoRivincita> createState() => _TastoRivincitaState();
+}
+
+class _TastoRivincitaState extends State<_TastoRivincita> {
+  CicloMultiplayer? _ciclo;
+  bool _chiesta = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.rivale.isNotEmpty) _ciclo = CicloMultiplayer(const Duration(seconds: 3), (_) => _controlla());
+  }
+
+  Future<void> _controlla() async {
+    final (j, errore) = await widget.g.account.accOnline('duello-inviti', const {});
+    if (!mounted) return;
+    _ciclo?.risposta(errore == null);
+    final chiesta = (j?['inviti'] as List? ?? const []).whereType<Map>()
+        .any((x) => x['da'].toString().toLowerCase() == widget.rivale.toLowerCase());
+    if (errore == null && chiesta != _chiesta) setState(() => _chiesta = chiesta);
+  }
+
+  @override
+  void dispose() {
+    _ciclo?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    onPressed: widget.onTap,
+    style: OutlinedButton.styleFrom(
+      foregroundColor: _chiesta ? kOroChiaro : kCiano,
+      side: BorderSide(color: _chiesta ? kOro : kCiano.withAlpha(120)),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+    ),
+    icon: const Icon(Icons.replay_rounded, size: 17),
+    label: Text(_chiesta ? tr('@{nome} vuole la rivincita', {'nome': widget.rivale}) : tr('Rivincita amichevole'),
+      textAlign: TextAlign.center),
+  );
+}
+
 /// Scelta nel riepilogo di fine duello.
 enum _Fine { continua, lobby, rivincita }
 
@@ -370,7 +419,11 @@ class _SchermataDuelloState extends State<SchermataDuello> {
   /// Duello senza account (15/12/2026): chi non ha un account gioca il duello classico online da ospite
   /// (nome tipo @ospite_1234), senza rating, classifiche né premi sul server. La Classificata e gli inviti
   /// agli amici restano agli account. Interruttore admin «Duello online senza account».
-  bool get _ospite => !g.account.registrato && !widget.classificata && !widget.amichevole && !g.account.ospitiSpenti;
+  /// Tra amici il server può rendere amichevole anche l'invito partito da qui: succede finché uno dei due
+  /// non ha sbloccato la Classificata.
+  bool _amico = false;
+  bool get _amichevole => widget.amichevole || _amico;
+  bool get _ospite => !g.account.registrato && !widget.classificata && !_amichevole && !g.account.ospitiSpenti;
 
   @override
   void dispose() {
@@ -397,7 +450,11 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     if (widget.invita != null && g.account.registrato) WidgetsBinding.instance.addPostFrameCallback((_) => _invita(widget.invita!));
     if (widget.codiceInvito != null && g.account.registrato) {
       _codice.text = widget.codiceInvito!;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _entra());
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await _entra();
+        // il codice dell'invito non resta scritto nella lobby
+        if (mounted) _codice.clear();
+      });
     }
   }
 
@@ -547,7 +604,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     if (_bloccato) return;
     _erroreRete = null;
     setState(() => _occupato = true);
-    final classificata = ritorno == null && !widget.amichevole;
+    final classificata = ritorno == null && !_amichevole;
     // Anche la rivincita rispetta gli enigmi sospesi e le lingue online.
     final alternativa = g.poolDuello(classificata: classificata, online: true)
         .where((e) => e.id != precedente).firstOrNull;
@@ -560,7 +617,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     final enigma = scelto == precedente ? alternativa.id : scelto;
     final account = g.account;
     final (j, err) = await account.accOnline(ritorno == null ? 'duello-invita' : 'duello-rivincita', {
-      'nick': nick, 'enigma': enigma, if (ritorno != null) 'codice': ritorno, if (widget.amichevole) 'amichevole': true});
+      'nick': nick, 'enigma': enigma, if (ritorno != null) 'codice': ritorno, if (_amichevole) 'amichevole': true});
 
     if (!mounted || ModalRoute.of(context)?.isActive == false) {
       final invito = j?['duello'];
@@ -577,6 +634,8 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     if (j?['ricevuto'] == true) {
       _codice.text = j!['duello']['codice'].toString();
       await _entra();
+      // il codice della rivincita non resta scritto nella lobby
+      if (mounted) _codice.clear();
       return;
     }
     if (j?['duello']?['iniziato'] == true) {
@@ -586,6 +645,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     _secondi = 0;
     setState(() {
       _d = Map<String, dynamic>.from(j!['duello'] as Map);
+      _amico = _d!['amichevole'] == true;
       // Prima dell'ingresso dell'altro giocatore il server non espone ancora la serie.
       if (ritorno != null) _d!['rivincitaInAttesa'] = true;
     });
@@ -635,9 +695,9 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       if (!mounted) return;
       final nome = (stato['avversario'] as Map?)?['nick']?.toString();
       final esito = stato['vincitore'].toString();
-      final sbloccoInHome = !widget.classificata && !widget.amichevole && stato['serie'] == null &&
+      final sbloccoInHome = !widget.classificata && !_amichevole && stato['serie'] == null &&
           (stato['invitato'] ?? '') == '' && g.scenaClassificataInAttesa != null;
-      final nuovaRicerca = dati['daRicerca'] == true && !widget.amichevole && !sbloccoInHome;
+      final nuovaRicerca = dati['daRicerca'] == true && !_amichevole && !sbloccoInHome;
       final scelta = await _riepilogo(esito, stato: stato, soluzione: e?.parola,
         rivincita: nome != null && stato['rivincitaDisponibile'] == true,
         nuovaRicerca: nuovaRicerca,
@@ -708,8 +768,9 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     _orologio?.cancel();
     String? vincitore;
     var risolta = false;
+    _amico = d['amichevole'] == true;
     // Il ritorno è sempre amichevole, anche se proviene da una classificata.
-    final amichevole = widget.amichevole || d['serie'] is Map;
+    final amichevole = _amichevole || d['serie'] is Map;
     final classica = !widget.classificata && !amichevole && (d['invitato'] ?? '') == '';
     final chiave = SchermataDuello.chiaveRipresa(g);
     final sessione = g.account.token;
@@ -793,7 +854,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     _inArena = false;
     setState(() => _d = null);
     if (ModalRoute.of(context)?.isCurrent != true) return;
-    final nuovaRicerca = _daRicerca && esito.isNotEmpty && !widget.amichevole && !sbloccoInHome;
+    final nuovaRicerca = _daRicerca && esito.isNotEmpty && !_amichevole && !sbloccoInHome;
     _daRicerca = false;
     final scelta = await _riepilogo(esito, stato: stato, soluzione: e.parola,
       nuovaRicerca:nuovaRicerca,
@@ -853,7 +914,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
             Text(tr('La soluzione'), style: const TextStyle(color: kSmorto, fontSize: 13)),
             Text(soluzione.toUpperCase(), style: serif(28, color: kOroChiaro), textAlign: TextAlign.center),
             if (stato != null) _ConfrontoDuello(stato, esito,
-              classificata: widget.classificata && !widget.amichevole && stato['serie'] == null),
+              classificata: widget.classificata && !_amichevole && stato['serie'] == null),
           ]),
         ),
         const SizedBox(height: 12),
@@ -866,15 +927,8 @@ class _SchermataDuelloState extends State<SchermataDuello> {
         if (nuovaRicerca)
           TextButton(onPressed:()=>_scegliFine(c, _Fine.lobby),child:Text(tr('Torna alla lobby'),style:TextStyle(color:kSmorto))),
         if (rivincita)
-          OutlinedButton.icon(
-            onPressed: () => _scegliFine(c, _Fine.rivincita),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: kCiano, side: BorderSide(color: kCiano.withAlpha(120)),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-            ),
-            icon: const Icon(Icons.replay_rounded, size: 17),
-            label: Text(tr('Rivincita amichevole'), textAlign: TextAlign.center),
-          ),
+          _TastoRivincita(g, (stato?['avversario'] as Map?)?['nick']?.toString() ?? '',
+            onTap: () => _scegliFine(c, _Fine.rivincita)),
         if (nuovaRicerca)
           FilledButton.icon(
             onPressed: () => _scegliFine(c, _Fine.continua),
@@ -893,20 +947,20 @@ class _SchermataDuelloState extends State<SchermataDuello> {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: Cosmo(
-          scena: widget.amichevole ? 'lanterne' : widget.classificata ? 'anfiteatro' : 'arena',
-          luce: widget.amichevole ? kViola : widget.classificata ? const Color(0xFFDA8943) : kCiano,
+          scena: _amichevole ? 'lanterne' : widget.classificata ? 'anfiteatro' : 'arena',
+          luce: _amichevole ? kViola : widget.classificata ? const Color(0xFFDA8943) : kCiano,
           sfondoAnimato: false,
           child: SafeArea(
             child: Column(children: [
-              Intestazione(gioco: g, titolo: widget.amichevole || _d?['rivincitaInAttesa'] == true ? tr('Duello amichevole') : widget.classificata ? tr('Duello classificato') : tr('Duello classico online')),
+              Intestazione(gioco: g, titolo: _amichevole || _d?['rivincitaInAttesa'] == true ? tr('Duello amichevole') : widget.classificata ? tr('Duello classificato') : tr('Duello classico online')),
               if (_erroreRete != null && _d != null)
                 AvvisoArena(_erroreRete!),
               Expanded(
                 child: ListView(padding: const EdgeInsets.all(16), children: [
                   if (!g.account.registrato && !_ospite) ...[
-                    _ArenaDuello(amichevole: widget.amichevole, classificata: widget.classificata, abilita: g.account.ratingServer ?? 1000),
+                    _ArenaDuello(amichevole: _amichevole, classificata: widget.classificata, abilita: g.account.ratingServer ?? 1000),
                     const SizedBox(height: 12),
-                    InvitoAccount(g, widget.amichevole ? tr('Accedi per invitare un amico al duello.') : tr('Accedi per cercare un avversario e giocare un duello online.')),
+                    InvitoAccount(g, _amichevole ? tr('Accedi per invitare un amico al duello.') : tr('Accedi per cercare un avversario e giocare un duello online.')),
                   ]
                   else if (_cerca != null) ...[
                     _AttesaDuello(secondi: _secondi, classificata: widget.classificata, onAnnulla: () {
@@ -920,7 +974,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                       });
                     }),
                   ] else if (_d != null && (_d!['invitato'] ?? '').toString().isNotEmpty) ...[
-                    _AttesaDuello(secondi: _secondi, classificata: widget.classificata, invitato: _d!['invitato'].toString(),
+                    _AttesaDuello(secondi: _secondi, classificata: widget.classificata && !_amichevole, invitato: _d!['invitato'].toString(),
                         onAnnulla: _occupato ? null : _annullaInvito),
                   ] else if (_d != null) ...[
                     CartiglioArena(
@@ -941,11 +995,11 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                       ]),
                     ),
                   ] else ...[
-                    _ArenaDuello(amichevole: widget.amichevole, classificata: widget.classificata, abilita: g.account.ratingServer ?? 1000),
+                    _ArenaDuello(amichevole: _amichevole, classificata: widget.classificata, abilita: g.account.ratingServer ?? 1000),
                     const SizedBox(height: 12),
                     Pannello(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        if (!widget.amichevole) ...[
+                        if (!_amichevole) ...[
                           Text(widget.classificata ? tr('Sfida classificata') : tr('Sfida classica'), style: serif(19)),
                           const SizedBox(height: 6),
                           Text(widget.classificata ? tr('Cerchiamo un avversario del tuo livello. Il risultato conta per il rating di entrambi.') : tr('Cerchiamo un avversario per te.'),
@@ -964,7 +1018,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                         ],
                         Text(tr('Sfida un amico'), style: serif(21)),
                         const SizedBox(height: 6),
-                        if (widget.amichevole) ...[
+                        if (_amichevole) ...[
                           Text(tr('Invita un amico o un membro del tuo club. Questa partita non modifica la classifica.')),
                           TextField(controller: _nickAmico, autocorrect: false, decoration: InputDecoration(labelText: tr('Nickname del giocatore'))),
                           const SizedBox(height: 12),

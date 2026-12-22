@@ -917,7 +917,10 @@ class _SchermataSvelaState extends State<SchermataSvela> {
                 ),
               )))),
               const SizedBox(height: 6),
-              if (_msg != null) TestoAnnunciato(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 16)),
+              if (_msg != null) Center(child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 6),
+                child: TestoAnnunciato(_msg!, textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 16)),
+              )),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Column(children: [

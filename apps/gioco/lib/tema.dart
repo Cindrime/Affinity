@@ -485,7 +485,7 @@ class PulsanteOro extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Opacity(
         opacity: onTap == null ? .5 : 1,
-        child: Semantics(button: true, enabled: onTap != null, child: SuperficieTattile(
+        child: Semantics(container: true, button: true, enabled: onTap != null, child: SuperficieTattile(
             borderRadius: _angoliComando,
             highlightColor: const Color(0x30200D03),
             hoverColor: const Color(0x30FFFFFF),

@@ -121,7 +121,8 @@ export async function registraVittoria(st, d, uid) {
   await st.transaction(async txn => {
     const p = await recuperaPercorso(txn, uid);
     const vinte = p.classicheRisolte || [];
-    if (p.vittorie >= 10 || p.solo.length !== 10 || vinte.includes(d.enigma)) return;
+    // chi gioca dal PC può non aver fatto i dieci enigmi di Solo: le sue vittorie contano lo stesso (22/12/2026)
+    if (p.vittorie >= 10 || vinte.includes(d.enigma)) return;
     const k = 'vittoria-classica:' + d.codice + ':' + d.t;
     if (await txn.get(k)) return;
     await txn.put(k, true);

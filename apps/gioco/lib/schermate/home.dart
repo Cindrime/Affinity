@@ -33,6 +33,7 @@ import 'archivio_daily.dart' show SchermataArchivioDaily, giocaDailyArchivio;
 import '../servizi/account.dart' show Regalo;
 import '../servizi/missioni.dart';
 import '../tema.dart';
+import '../widget/invito_duello.dart';
 import '../widget/sfida_giorno.dart';
 import '../widget/avatar.dart';
 import '../widget/orbi.dart';
@@ -51,6 +52,7 @@ import 'online.dart';
 import 'ruota.dart';
 import 'tutorial.dart';
 import 'modalita_hub.dart';
+import 'stanze.dart';
 import 'altre_modalita.dart';
 import '../widget/pc_largo.dart';
 import 'party_hub.dart';
@@ -303,41 +305,14 @@ class _SchermataHomeState extends State<SchermataHome> {
 
   /// Inviti a un duello dal vivo: si controllano ogni 8 secondi mentre la Home è aperta.
   Timer? _inviti;
-  final _invitiVisti = <String>{};
-  bool _invitoAperto = false;
 
   Future<void> _controllaInviti() async {
-    if (_percorsoInScena != null || g.percorsoBloccato || !g.account.registrato || _invitoAperto || !mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (_percorsoInScena != null || g.percorsoBloccato || !g.account.registrato || !mounted || ModalRoute.of(context)?.isCurrent != true) return;
     // con l'app in sottofondo o lo schermo spento non si chiede niente al server
     if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) return;
-    final (j, _) = await g.account.acc('duello-inviti');
-    if (!mounted || j == null || _percorsoInScena != null || ModalRoute.of(context)?.isCurrent != true) return;
-    for (final x in (j['inviti'] as List? ?? const [])) {
-      final codice = (x as Map)['codice'].toString(), da = x['da'].toString();
-      if (!_invitiVisti.add(codice)) continue;
-      _invitoAperto = true;
-      final si = await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF141832),
-          title: Text(tr('Duello dal vivo'), style: serif(22)),
-          content: Text(tr('@{da} ti sfida a un duello: stesso enigma, vince chi trova prima la parola.', {'da': da}),
-              style: const TextStyle(color: kTesto, height: 1.4)),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Rifiuta'), style: TextStyle(color: kSmorto))),
-            SizedBox(width: 120, child: PulsanteOro(tr('Accetta'), altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c, true))),
-          ],
-        ),
-      );
-      _invitoAperto = false;
-      if (!mounted) return;
-      if (si == true) {
-        await _apri(SchermataDuello(gioco: g, codiceInvito: codice));
-      } else {
-        g.account.acc('duello-rifiuta', {'codice': codice});
-      }
-      return;
-    }
+    final codice = await chiediInvitoDuello(context, g.account,
+        ammesso: () => mounted && _percorsoInScena == null && ModalRoute.of(context)?.isCurrent == true);
+    if (codice != null && mounted) await _apri(SchermataDuello(gioco: g, codiceInvito: codice));
   }
   int _nuoviArrivati = 0;
   Map<String, dynamic>? _versioneNuova;
@@ -802,6 +777,8 @@ class _SchermataHomeState extends State<SchermataHome> {
     _sbloccaInHome();
     setState(() {});
     if (pagina is! SchermataPosta) _prendiRegali();
+    // un amico può aver mandato un invito mentre si era in un'altra pagina: vale solo tre minuti
+    if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) unawaited(_controllaInviti());
   }
 
   /// Regali e premi arrivati dal server: accreditati in silenzio e messi nella Posta (niente finestre).
@@ -889,6 +866,11 @@ class _SchermataHomeState extends State<SchermataHome> {
                       subtitle:Text(duello['classificata'] == true ? tr('Classificata 1v1') : tr('Classica 1v1')),
                       onTap:() => _apri(SchermataDuello(gioco:g,riprendi:true,
                         classificata:duello['classificata'] == true,amichevole:duello['amichevole'] == true)))),
+                  if (SchermataStanze.salvata(g) case final stanza?)
+                    Pannello(child:ListTile(leading: const MedaglioneCeleste(icona: Icons.groups),
+                      title:Text(tr('Rientra nella stanza')),
+                      subtitle:Text(tr('Codice {codice}', {'codice': stanza})),
+                      onTap:() => _apri(SchermataStanze(gioco:g,codiceIniziale:stanza)))),
                   if (_torneoDaRiprendere case final torneo?)
                     Padding(padding:const EdgeInsets.only(bottom:10),child:Pannello(child:ListTile(
                       leading: const MedaglioneCeleste(icona: Icons.emoji_events), title:Text(tr('Rientra nel torneo')),
@@ -1095,6 +1077,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     final cielo = _CieloOggi(
       onTap: _apriOggi,
       dettaglio: SchermataDuello.salvato(g) != null ? tr('Rientra nel duello')
+          : SchermataStanze.salvata(g) != null ? tr('Rientra nella stanza')
           : _torneoDaRiprendere != null ? tr('Rientra nel torneo')
           : riprendiSolo != null ? tr('Solo Mode')
           : null,
@@ -1181,9 +1164,9 @@ class _SchermataHomeState extends State<SchermataHome> {
   }
 
   /// Edizione Celestial: la sala dell'osservatorio (interruttore «Edizione Celestial»).
-  /// Con un orbe del negozio o durante la cerimonia della Classificata resta la Home di prima.
+  /// Durante la cerimonia della Classificata resta la Home di prima.
   bool get _salaCeleste => SchermataHome.salaCeleste && AspettoRemoto.funzione('celestial') &&
-      Aspetto.orbe == kImgSfondo && g.scenaClassificataInAttesa == null;
+      g.scenaClassificataInAttesa == null;
   bool _celesteClassificata = true;
 
   Widget _corpoCeleste({required Widget intestazione, required TemaFesta? festa, required bool iniziale}) {
@@ -1192,6 +1175,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     final classificata = !iniziale && _celesteClassificata && vittorie >= 10;
     final titolo = iniziale ? tr('Gioca in Solo') : classificata ? tr('Classificata') : tr('Classica');
     final riprendi = SchermataDuello.salvato(g) != null ? tr('Rientra nel duello')
+        : SchermataStanze.salvata(g) != null ? tr('Rientra nella stanza')
         : _torneoDaRiprendere != null ? tr('Rientra nel torneo')
         : _riprendiSolo() != null ? tr('Riprendi Solo Mode')
         : null;
@@ -1211,7 +1195,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         ..showSnackBar(SnackBar(content: Text(testo)));
     }
     return Stack(fit: StackFit.expand, children: [
-      const FondaleSalaCeleste(),
+      FondaleSalaCeleste(orbe: Aspetto.orbe == kImgSfondo ? null : Aspetto.orbe),
       if (festa != null && festa.effetto.isNotEmpty && !MediaQuery.disableAnimationsOf(context))
         Positioned.fill(child: IgnorePointer(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento))),
       LayoutBuilder(builder: (context, spazio) {
