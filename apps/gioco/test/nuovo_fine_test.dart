@@ -16,7 +16,7 @@ void main() {
           (_) => const SizedBox(key: base), (_) async => http.Response('{}', 503));
       final p = Partita(g.catalogo.base.first, g.sasd)..arrenditi();
       unawaited(mostraFineGioco(t.element(find.byKey(base)), p, g,
-          const Ricompensa(), senzaPremi: pratica, unoSolo: true));
+          const Ricompensa(esperienza: 100), senzaPremi: pratica, unoSolo: true));
       await t.pump();
       await t.pump(const Duration(seconds: 1));
       final indizi = find.text(tr('Indizi usati'));

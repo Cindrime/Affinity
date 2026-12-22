@@ -19,7 +19,9 @@ import '../servizi/categorie_nomi.dart';
 class SchermataFilo extends StatefulWidget {
   final Gioco gioco;
   final Filo? filo;
-  const SchermataFilo({super.key, required this.gioco, this.filo});
+  /// Chiamata appena il filo ricevuto è finito, senza aspettare che si lasci la pagina.
+  final VoidCallback? onFinito;
+  const SchermataFilo({super.key, required this.gioco, this.filo, this.onFinito});
   @override
   State<SchermataFilo> createState() => _SchermataFiloState();
 }
@@ -66,6 +68,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
     final f = _f;
     if (f == null || _premiato) return;
     _premiato = true;
+    if (identical(f, widget.filo)) widget.onFinito?.call();
     if (f.bonus > 0) {
       await g.progressi.aggiungiMonete(f.bonus * MinigiocoDelGiorno.moltiplicatore('filo'), 'filo');
       Effetti.vibra(2);

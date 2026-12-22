@@ -366,14 +366,16 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
       final f = Filo.crea(g.catalogo.liberi, g.temaDi, {}, rnd: math.Random((sf['seme'] as num).toInt()));
       if (f == null) return;
       final inizio = DateTime.now();
-      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataFilo(gioco: g, filo: f)));
-      if (!f.finito) return _messaggio(tr('Il Filo non è finito: la sfida resta aperta.'));
-      esito = {
+      // L'esito parte appena il filo è finito: chi chiude il gioco sul risultato non perde la sfida.
+      void finito() => _inviaEsito(sf, {
         'punti': f.trovate * 20 + (f.indovinato ? (6 - (f.ipotesiDopo ?? 5)) * 10 : 0),
         'secondi': DateTime.now().difference(inizio).inSeconds,
         'risolta': f.trovate == f.enigmi.length,
         'percorso': tr('{trovate}/{enigmi} trovate{testo}', {'trovate': f.trovate, 'enigmi': f.enigmi.length, 'testo': f.indovinato ? tr(', tema indovinato dopo {ipotesiDopo}', {'ipotesiDopo': f.ipotesiDopo}) : ''}),
-      };
+      });
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataFilo(gioco: g, filo: f, onFinito: finito)));
+      if (mounted && !f.finito) _messaggio(tr('Il Filo non è finito: la sfida resta aperta.'));
+      return;
     } else {
       final e = g.catalogo.perId(sf['enigma'].toString());
       if (e == null) return _messaggio(tr('Questo enigma non c\'è sul tuo telefono: aggiorna l\'app.'), errore: true);
@@ -389,8 +391,13 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
         ),
       ));
     }
-    if (esito == null || !mounted) return;
-    final (j, err) = await g.account.acc('sfida-esito', {'id': sf['id'], ...esito!});
+    if (esito != null) await _inviaEsito(sf, esito!);
+  }
+
+  Future<void> _inviaEsito(Map<String, dynamic> sf, Map<String, dynamic> esito) async {
+    if (!mounted) return;
+    final avversario = sf['avversario'];
+    final (j, err) = await g.account.acc('sfida-esito', {'id': sf['id'], ...esito});
     if (err == null && g.progressi.posseduti.add('medaglia_amicizia')) await g.progressi.salva();
     if (!mounted) return;
     if (err != null) return _messaggio(err, errore: true);
