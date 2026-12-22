@@ -1,6 +1,22 @@
 import 'package:affinity/servizi/aspetto_remoto.dart';
+import 'package:affinity/servizi/effetti.dart';
 import 'package:affinity/servizi/musica_remota.dart';
+import 'package:affinity/widget/scena_musica.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _Prova extends StatefulWidget {
+  const _Prova();
+  @override
+  State<_Prova> createState() => _ProvaState();
+}
+
+class _ProvaState extends State<_Prova> with ScenaMusica<_Prova> {
+  @override
+  String get scenaMusica => 'detective';
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +36,39 @@ void main() {
     expect(MusicaRemota.brani(), isEmpty);
     AspettoRemoto.imposta();
     expect(MusicaRemota.brani(), isEmpty);
+  });
+
+  test('ogni scena suona i suoi brani; senza brani suoi restano quelli generali', () {
+    AspettoRemoto.imposta(musica: [
+      sempre,
+      {'id': 'oltre', 'url': '/musica/oltre.m4a?v=1', 'scene': ['casa', 'solo']},
+      {'id': 'luna', 'url': '/musica/luna.m4a?v=1', 'scene': ['solo']},
+      {'id': 'gravita', 'url': '/musica/gravita.m4a?v=1', 'scene': ['duello']},
+    ]);
+    List<String> ids(String? s) => [for (final b in MusicaRemota.perScena(s)) b.id];
+    expect(ids(null), ['hidden_magic', 'oltre']);
+    expect(ids('duello'), ['gravita']);
+    expect(ids('solo'), ['hidden_magic', 'oltre', 'luna']);
+    expect(ids('detective'), ['hidden_magic', 'oltre']);
+  });
+
+  testWidgets('la scena è della schermata aperta; una partita dentro il duello resta «duello»', (t) async {
+    final duello = Object(), partita = Object();
+    expect(Effetti.scenaAttuale, isNull);
+    Effetti.scena(partita, 'solo');
+    expect(Effetti.scenaAttuale, 'solo');
+    Effetti.scena(duello, 'duello');
+    expect(Effetti.scenaAttuale, 'duello');
+    Effetti.scena(duello, 'telepatia');
+    expect(Effetti.scenaAttuale, 'telepatia');
+    Effetti.scena(duello, null);
+    expect(Effetti.scenaAttuale, 'solo');
+    Effetti.scena(partita, null);
+    expect(Effetti.scenaAttuale, isNull);
+    await t.pumpWidget(const _Prova());
+    expect(Effetti.scenaAttuale, 'detective');
+    await t.pumpWidget(const SizedBox());
+    expect(Effetti.scenaAttuale, isNull);
   });
 
   test('voci strane si scartano e il nome del file segue la versione', () {

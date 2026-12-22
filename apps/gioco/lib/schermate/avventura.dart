@@ -1,3 +1,4 @@
+import '../widget/scena_musica.dart';
 import '../widget/modalita/campo_parola.dart';
 import '../widget/modalita/fregi_mini.dart';
 import '../widget/stato_vuoto.dart';
@@ -109,7 +110,10 @@ class SchermataAvventura extends StatefulWidget {
   State<SchermataAvventura> createState() => _SchermataAvventuraState();
 }
 
-class _SchermataAvventuraState extends State<SchermataAvventura> {
+class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusica<SchermataAvventura> {
+  @override
+  String get scenaMusica => 'avventura';
+
   late final List<Mondo> _mondi = mondiAvventura(widget.gioco);
   int _aperto = 0;
   final _tappaAttiva = GlobalKey(), _mondoAttivo = GlobalKey();

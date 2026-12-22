@@ -1,3 +1,4 @@
+import '../widget/scena_musica.dart';
 import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
 import '../widget/sigillo_stellare.dart';
 import 'dart:async';
@@ -86,7 +87,10 @@ class SchermataParty extends StatefulWidget {
   State<SchermataParty> createState() => _SchermataPartyState();
 }
 
-class _SchermataPartyState extends State<SchermataParty> {
+class _SchermataPartyState extends State<SchermataParty> with ScenaMusica<SchermataParty> {
+  @override
+  String get scenaMusica => 'party';
+
   final _imp = ImpostazioniParty();
   final _nomi = <TextEditingController>[TextEditingController(text: tr('Giocatore 1')), TextEditingController(text: tr('Giocatore 2'))];
   final _ritratti = <String>[Ritratto.tutti[0].id, Ritratto.tutti[1 % Ritratto.tutti.length].id];
@@ -366,7 +370,10 @@ class _Serata extends StatefulWidget {
   State<_Serata> createState() => _SerataState();
 }
 
-class _SerataState extends State<_Serata> {
+class _SerataState extends State<_Serata> with ScenaMusica<_Serata> {
+  @override
+  String get scenaMusica => _classifica ? 'party' : const {'telepatia', 'impostore', 'finale'}.contains(_tipo) ? _tipo : 'party';
+
   int _round = 0;
   bool _presentazione = true, _classifica = false;
   final _rnd = math.Random();
@@ -412,7 +419,7 @@ class _SerataState extends State<_Serata> {
     if (!_classifica) return;
     if (_round + 1 >= imp.round.length) {
       _classifica = false;
-      Effetti.suono('party_podio');
+      Effetti.suono('corona');
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => _Podio(gioco: widget.gioco, imp: imp)));
       return;
     }
@@ -1476,7 +1483,10 @@ class _Podio extends StatefulWidget {
   State<_Podio> createState() => _PodioState();
 }
 
-class _PodioState extends State<_Podio> {
+class _PodioState extends State<_Podio> with ScenaMusica<_Podio> {
+  @override
+  String get scenaMusica => 'premiazione';
+
   ImpostazioniParty get imp => widget.imp;
   bool _chiusura = false;
 

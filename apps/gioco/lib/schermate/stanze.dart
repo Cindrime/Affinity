@@ -1,3 +1,4 @@
+import '../widget/scena_musica.dart';
 import '../widget/cartiglio_arena.dart';
 import '../widget/scelta_affinity.dart';
 import 'benvenuto.dart' show InvitoAccount;
@@ -8,6 +9,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:motore_gioco/motore_gioco.dart';
+import '../servizi/effetti.dart';
 import '../servizi/ritmo.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
@@ -207,7 +209,10 @@ class SchermataStanze extends StatefulWidget {
   State<SchermataStanze> createState() => _SchermataStanzeState();
 }
 
-class _SchermataStanzeState extends State<SchermataStanze> {
+class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<SchermataStanze> {
+  @override
+  String get scenaMusica => 'battaglia';
+
   final _codice = TextEditingController();
   Map<String, dynamic>? _s;
   String? _errore;
@@ -297,6 +302,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     _errore = null;
     _s = nuova;
     if (nuova['finito'] == true) {
+      unawaited(Effetti.suono('corona'));
       _t?.cancel();
       unawaited(g.prefs.remove(SchermataStanze.chiaveRipresa(g)));
     }

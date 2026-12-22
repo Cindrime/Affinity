@@ -1,3 +1,4 @@
+import '../widget/scena_musica.dart';
 import '../widget/modalita/campo_parola.dart';
 import '../widget/stato_vuoto.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
@@ -41,7 +42,10 @@ class SchermataDetective extends StatefulWidget {
 
 enum _Fase { lettura, grandeIndizio, accusa, movente, esito }
 
-class _SchermataDetectiveState extends State<SchermataDetective> {
+class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusica<SchermataDetective> {
+  @override
+  String get scenaMusica => 'detective';
+
   static const _rame = Color(0xFFFFCB98);
   Gioco get g => widget.gioco;
   Caso? _caso;

@@ -31,6 +31,13 @@ test("ogni brano ha il suo file, leggero, e un indirizzo con la versione", () =>
   for (const b of musicaPubblica().brani) assert.match(b.url, /^\/musica\/[a-z0-9_]+\.m4a\?v=\d+$/);
 });
 
+test("le scene del server sono quelle usate dalle schermate, e ognuna ha il suo brano", () => {
+  const nomi = new Set(BRANI.flatMap((b) => b.scene || []));
+  const attese = ["casa", "solo", "duello", "battaglia", "party", "telepatia", "impostore", "finale", "premiazione", "detective", "avventura"];
+  assert.deepEqual([...nomi].sort(), [...attese].sort());
+  assert.deepEqual(musicaPubblica().brani.find((b) => b.id === "gravita").scene, ["duello"]);
+});
+
 test("il manifesto di /api/aspetto porta la musica e l'interruttore admin esiste acceso", () => {
   const m = attive({ versione: 1 }, Date.parse("2026-12-20T12:00:00Z"));
   assert.equal(m.musica.brani.length, BRANI.length);
