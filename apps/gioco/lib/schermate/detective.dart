@@ -1,6 +1,6 @@
 import '../widget/modalita/campo_parola.dart';
 import '../widget/stato_vuoto.dart';
-import '../widget/movimento.dart' show movimentoRidotto, SuperficieTattile;
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../servizi/caso_settimana.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../widget/frase_giorno.dart';
@@ -171,7 +171,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             for (final t in _temi)
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                leading: const Icon(Icons.search, color: kOro),
+                leading: const MedaglioneCeleste(icona: Icons.search),
                 title: Text(t, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                 trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
                 onTap: () => Navigator.pop(c, t),
@@ -451,7 +451,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
                     if (_caso != null && _fase == _Fase.lettura) Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text('${_capitolo + 1}/${_caso!.capitoli.length}', style: const TextStyle(
-                        color: _rame, fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: [FontFeature.tabularFigures()]))),
+                        color: _rame, fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()]))),
                   ])),
               if (_caso != null && _fase == _Fase.lettura && _caso!.capitoli.isNotEmpty)
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
@@ -530,10 +530,11 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       if (creazioniDisponibili) LibroNuovo(onTap: _scegliLuogo),
     ];
     return LayoutBuilder(builder: (context, v) {
-      const spazio = 18.0;
-      final colonne = v.maxWidth > 560 ? 3 : 2;
-      final larghezza = (v.maxWidth - 40 - spazio * (colonne - 1)) / colonne;
-      return ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 30), children: [
+      const spazio = 16.0;
+      // tre volumi per fila come nella biblioteca; due se il testo è grande o lo schermo è stretto
+      final colonne = v.maxWidth > 560 ? 4 : v.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 370 ? 3 : 2;
+      final larghezza = (v.maxWidth - 32 - spazio * (colonne - 1)) / colonne;
+      return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 30), children: [
         if (sospeso != null)
           Padding(padding: const EdgeInsets.only(bottom: 20), child: RiquadroCaso(
             gioco: g,
@@ -585,7 +586,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             frase: speciali && lingua == 'it' ? 'Nessun altro caso disponibile.' : soloItaliano ? tr('I casi della vetrina sono per ora disponibili solo in italiano.') : tr('Nessun caso disponibile.'),
             azione: tr('Riprova'), onTap: () => _cercaProssimo(forza: true))
         else
-          Wrap(spacing: spazio, runSpacing: 24, children: [for (final l in libri) SizedBox(width: larghezza, child: l)]),
+          Wrap(spacing: spazio, runSpacing: 20, children: [for (final l in libri) SizedBox(width: larghezza, child: l)]),
         if (soloItaliano && libri.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 16),
@@ -674,7 +675,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             tilePadding: EdgeInsets.zero,
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             expansionAnimationStyle: movimentoRidotto(context) ? AnimationStyle.noAnimation : null,
-            leading: const Icon(Icons.history_edu_outlined, color: kOroChiaro, size: 20),
+            leading: const MedaglioneCeleste(icona: Icons.history_edu_outlined),
             title: Text(tr('Nella puntata precedente…'), style: serif(17, color: kOroTitolo)),
             children: [
               _introduzione(),
@@ -718,7 +719,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           for (final t in _tentativi.take(6))
             Chip(
               label: Text('${t.$1} · ${t.$2.toStringAsFixed(0)}%'),
-              backgroundColor: Color.lerp(const Color(0xFF1B1738), const Color(0xFF5A3A12), (t.$2 / 100).clamp(0.0, 1.0)),
+              backgroundColor: Color.lerp(const Color(0xFF141832), const Color(0xFF5A3A12), (t.$2 / 100).clamp(0.0, 1.0)),
               labelStyle: const TextStyle(color: kTesto),
               side: BorderSide.none,
             ),
@@ -756,7 +757,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             const SizedBox(width: 6),
             Semantics(liveRegion: true, child: Text(
               '${_c.indizi.asMap().keys.where((i) => _scelte.containsKey("$_capitolo-$i")).length}/${_c.indizi.length}',
-              style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()], fontSize: 13,
+              style: const TextStyle(fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()], fontSize: 13,
                 fontWeight: FontWeight.w700, color: _rame))),
           ]),
           Text(tr('Tieni gli indizi che portano alla verità, scarta le piste false.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
@@ -828,7 +829,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            color: const Color(0xFF1B1738),
+            color: const Color(0xFF141832),
             border: Border.all(color: _perfetto ? kOroChiaro : const Color(0xFF6A5A7A), width: _perfetto ? 1.6 : 1),
             boxShadow: _perfetto ? const [BoxShadow(color: Color(0x66E4C57A), blurRadius: 22)] : null,
           ),
@@ -859,9 +860,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: ListTile(
-              tileColor: const Color(0xFF1B1738),
+              tileColor: const Color(0xFF141832),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: kOro.withValues(alpha: .5))),
-              leading: const Icon(Icons.lightbulb_outline_rounded, color: kOroChiaro),
+              leading: const MedaglioneCeleste(icona: Icons.lightbulb_outline_rounded),
               title: Text(s, style: const TextStyle(color: kTesto, height: 1.35)),
               onTap: () => _accusa(s),
             ),
@@ -880,9 +881,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             child: Opacity(
               opacity: _scartati.contains(s.nome) ? .5 : 1,
               child: ListTile(
-                tileColor: const Color(0xFF1B1738),
+                tileColor: const Color(0xFF141832),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: kOro.withValues(alpha: .5))),
-                leading: const Icon(Icons.person_rounded, color: kOroChiaro),
+                leading: const MedaglioneCeleste(icona: Icons.person_rounded),
                 title: Text(s.nome, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
                 subtitle: Text(_scartati.contains(s.nome) ? tr('{ruolo} · scartato', {'ruolo': s.ruolo}) : s.ruolo, style: const TextStyle(color: kSmorto)),
                 trailing: const Icon(Icons.gavel_rounded, color: Color(0xFFFF9B9B)),
@@ -902,8 +903,8 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: ListTile(
-              tileColor: const Color(0xFF1B1738),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFF3F3578))),
+              tileColor: const Color(0xFF141832),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0x59E1C287))),
               title: Text(m, style: const TextStyle(color: kTesto, height: 1.35)),
               trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
               onTap: () => _scegliMovente(m),

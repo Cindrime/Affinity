@@ -72,7 +72,7 @@ class _PannelloConfermaEmailState extends State<PannelloConfermaEmail> {
         context: context,
         builder: (c) => AlertDialog(
           scrollable: true,
-          backgroundColor: const Color(0xFF1C1838),
+          backgroundColor: const Color(0xFF141832),
           title: Text('Accendere l\'obbligo?', style: serif(20)),
           content: const Text(
               'Da subito chi ha un account con email NON confermata non potrà creare tornei pubblici né iscriversi a tornei pubblici, qualificazioni e finali finché non conferma. Apple e Google passano sempre, i tornei Party restano liberi.',

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import '../widget/stato_vuoto.dart';
 import '../widget/movimento.dart' show movimentoRidotto, SuperficieTattile;
 import 'avventura.dart' show SchermataAvventura;
@@ -174,7 +175,7 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
     final scelta = await showDialog<String>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF201941),
+        backgroundColor: const Color(0xFF141832),
         scrollable: true,
         title: Text((pacchetto['titolo'] ?? tr('Espansione')).toString(), style: serif(21)),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [

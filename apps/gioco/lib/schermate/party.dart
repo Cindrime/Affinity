@@ -1,3 +1,4 @@
+import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
 import '../widget/sigillo_stellare.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -158,20 +159,17 @@ class _SchermataPartyState extends State<SchermataParty> {
         body: Cosmo(scena: 'party', accento: const Color(0xFFFA87D4),
           child: SafeArea(
             child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
-              ClipRRect(borderRadius:BorderRadius.circular(22),child:Stack(children:[
-                Positioned.fill(child:Image.asset(GraficaNuova.banner('party'), fit: BoxFit.cover, alignment: Alignment.centerRight, excludeFromSemantics: true)),
-                const Positioned.fill(child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(
-                  begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0x10120D26),Color(0x4015132D),Color(0xF5121026)],stops:[0,.48,1])))),
-                Padding(padding:const EdgeInsets.fromLTRB(13,10,16,16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                  IconButton(tooltip:tr('Indietro'),onPressed:()=>Navigator.maybePop(context),
-                      icon:const IconaAffinity(Icons.arrow_back_rounded,lato:34)),
-                  const SizedBox(height:24),
-                  Row(children:[const SigilloStellare(Emblema.festa,kOroChiaro,42),const SizedBox(width:10),
-                    Expanded(child:Text(tr('Party'),style:serif(34,color:kOroChiaro)))]),
-                  const SizedBox(height:3),
-                  Text(tr('Da 2 a 6 giocatori su un solo telefono'),style:TextStyle(color:kTesto)),
-                ]))
+              TestataScena(arte: 'party', child: Row(children: [
+                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.maybePop(context),
+                    icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
+                Expanded(child: Semantics(header: true, child: Text(tr('Party'), style: serif(24, color: kAvorio)))),
               ])),
+              const SizedBox(height: 34),
+              DidascaliaCeleste(tr('Un telefono sul tavolo')),
+              const SizedBox(height: 5),
+              Text(tr('La vostra serata'), textAlign: TextAlign.center, style: serif(31, color: kAvorio)),
+              const SizedBox(height: 4),
+              Text(tr('Da 2 a 6 giocatori su un solo telefono'), textAlign: TextAlign.center, style: const TextStyle(color: kTesto)),
               const SizedBox(height:16),
               _SezioneParty(titolo:tr('Scegli il ritmo'),emblema:Emblema.atlante,children:[
                 LayoutBuilder(builder:(context,box) {
@@ -189,9 +187,9 @@ class _SchermataPartyState extends State<SchermataParty> {
                   return Wrap(spacing:8,runSpacing:8,children:[
                     for(var i=0;i<_nomi.length;i++) SizedBox(width:(box.maxWidth-8*(colonne-1))/colonne,
                       child:Container(decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),
-                        border:Border.all(color:const Color(0xFF554A69)),
+                        border:Border.all(color:kFiletto),
                         gradient:const RadialGradient(center:Alignment.topCenter,radius:1.25,
-                          colors:[Color(0xFF514161),Color(0xFF202039),Color(0xFF17172D)])),
+                          colors:[Color(0xFF353A66),Color(0xFF1A1E3C),Color(0xFF12152D)])),
                         child:Stack(children:[
                           Padding(padding:const EdgeInsets.fromLTRB(5,12,5,4),child:Column(children:[
                             Center(child:Tooltip(message:tr('Cambia ritratto di {text}', {'text': _nomi[i].text}),child:InkWell(
@@ -309,9 +307,9 @@ class _SezioneParty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.fromLTRB(14,12,14,14),
-    decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),border:Border.all(color:kBordoOro),
+    decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),border:Border.all(color:kFiletto),
       gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
-        colors:[Color(0xFF242744),Color(0xFF13162E),Color(0xFF211934)])),
+        colors:[Color(0xF01E2243),Color(0xF0141832),Color(0xF0131630)])),
     child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       Row(children:[SigilloStellare(emblema,kOroChiaro,29),const SizedBox(width:9),
         Expanded(child:Text(titolo,style:serif(21,color:kOroChiaro)))]),
@@ -328,7 +326,7 @@ class _CartaRitmo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(button:true,selected:scelto,
     child:Material(color:kInchiostro,clipBehavior:Clip.antiAlias,
-      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13),side:BorderSide(color:scelto?colore:kBordoOro,width:scelto?2:1)),
+      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13),side:BorderSide(color:scelto?kOroVivo:kFiletto,width:scelto?1.6:1)),
       borderOnForeground:true,
       child:InkWell(onTap:tocca,child:Stack(children:[
         Positioned.fill(child:Image.asset(kImgArte(arte),fit:BoxFit.cover)),
@@ -336,9 +334,9 @@ class _CartaRitmo extends StatelessWidget {
           begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0x18141632),Color(0xFF131329)])))),
         Padding(padding:const EdgeInsets.fromLTRB(5,8,5,8),child:Column(children:[
           Align(alignment:Alignment.centerRight,child:Icon(scelto?Icons.check_circle:Icons.circle_outlined,
-            color:scelto?colore:kSmorto,size:14)),const SizedBox(height:14),
-          IconaAffinity(icona,colore:colore,lato:27),const SizedBox(height:5),
-          FittedBox(fit:BoxFit.scaleDown,child:Text(nome,maxLines:1,style:const TextStyle(color:kTesto,fontSize:14,fontWeight:FontWeight.w700))),
+            color:scelto?kOroVivo:kSmorto,size:14)),const SizedBox(height:14),
+          Icon(icona,color:kOroVivo,size:19),const SizedBox(height:5),
+          FittedBox(fit:BoxFit.scaleDown,child:Text(nome,maxLines:1,style:serif(19,color:kAvorio))),
         ])),
       ]))));
 }
@@ -352,12 +350,12 @@ class _SceltaRound extends StatelessWidget {
   const _SceltaRound({required this.tinta,required this.nome,required this.icona,required this.scelto,required this.bloccato,required this.tocca});
   @override
   Widget build(BuildContext context) => Semantics(button:true,selected:scelto,enabled:!bloccato,
-    child:Material(color:scelto?Color.lerp(kInchiostro,tinta,.145):const Color(0xFF17182C),
-      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(11),side:BorderSide(color:scelto?tinta.withAlpha(146):const Color(0xFF49445B))),
+    child:Material(color:scelto?const Color(0xFF242645):const Color(0xFF13162E),
+      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(11),side:BorderSide(color:scelto?kOroVivo:const Color(0x33E1C287))),
       child:InkWell(onTap:bloccato?null:tocca,child:Padding(padding:const EdgeInsets.symmetric(vertical:13,horizontal:6),
-        child:Row(children:[Icon(icona,color:scelto?tinta:kSmorto,size:16),const SizedBox(width:4),
+        child:Row(children:[Icon(icona,color:scelto?kOroVivo:kSmorto,size:16),const SizedBox(width:4),
           Expanded(child:Text(nome,style:TextStyle(fontSize:13,color:scelto?kTesto:kSmorto))),
-          Icon(bloccato?Icons.lock_outline:scelto?Icons.check_rounded:Icons.add_rounded,size:14,color:scelto?tinta:kSmorto)])))));
+          Icon(bloccato?Icons.lock_outline:scelto?Icons.check_rounded:Icons.add_rounded,size:14,color:scelto?kOroVivo:kSmorto)])))));
 }
 
 class _Serata extends StatefulWidget {
@@ -462,7 +460,7 @@ class _SerataState extends State<_Serata> {
         final esci = await showDialog<bool>(
           context: context,
           builder: (c) => AlertDialog(
-            backgroundColor: const Color(0xFF1C1838),
+            backgroundColor: const Color(0xFF141832),
             title: Text(tr('Chiudere la serata?'), style: serif(20)),
             actions: [
               TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Continua'), style: TextStyle(color: kSmorto))),
@@ -615,14 +613,17 @@ class _TempoState extends State<_Tempo> {
 
   @override
   Widget build(BuildContext context) => widget.nascosto
-      ? Text(tr('💣 tic… tac…').replaceFirst('💣 ', ''), style: TextStyle(color: Color(0xFFFF9B9B), fontSize: 18, fontWeight: FontWeight.w800))
+      ? DecoratedBox(
+          decoration: ShapeDecoration(color: const Color(0xED2A1430),
+            shape: StadiumBorder(side: BorderSide(color: const Color(0xFFFF9B9B).withValues(alpha: .55)))),
+          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+            child: Text(tr('💣 tic… tac…').replaceFirst('💣 ', ''), style: const TextStyle(color: Color(0xFFFF9B9B), fontSize: 16, fontWeight: FontWeight.w800))))
       : Row(children: [
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: LinearProgressIndicator(
                   semanticsLabel: tr('Tempo per turno'),
-                  semanticsValue: '${math.max(0, _resta)} s',
                   value: (_resta / widget.secondi).clamp(0, 1).toDouble(),
                   minHeight: 8,
                   color: _resta <= 5 ? const Color(0xFFFF7A7A) : kOro,
@@ -632,6 +633,51 @@ class _TempoState extends State<_Tempo> {
           const SizedBox(width: 10),
           Text('${math.max(0, _resta)} s', style: TextStyle(color: _resta <= 5 ? const Color(0xFFFF7A7A) : kOroChiaro, fontWeight: FontWeight.w800)),
         ]);
+}
+
+/// La barra in cima a un round: nome della prova, di chi è il turno e, sotto, il tempo.
+class _BarraRound extends StatelessWidget {
+  final String titolo;
+  final String? turno, nota;
+  final Color colore;
+  final Widget? sotto;
+  const _BarraRound(this.titolo, {this.turno, this.nota, this.sotto, this.colore = kOroChiaro});
+  @override
+  Widget build(BuildContext context) => SuperficieCeleste(
+    padding: const EdgeInsets.fromLTRB(15, 10, 15, 11),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Wrap(alignment: turno == null ? WrapAlignment.center : WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 2, children: [
+          Semantics(header: true, child: Text(titolo, textAlign: TextAlign.center, style: serif(19, color: colore))),
+          if (turno != null) Text(turno!, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+        ]),
+      if (nota != null) Text(nota!, style: const TextStyle(color: Color(0xFFFFC46B), fontWeight: FontWeight.w700)),
+      if (sotto != null) Padding(padding: const EdgeInsets.only(top: 8), child: sotto),
+    ]),
+  );
+}
+
+/// Gli indizi del round in una sola carta notte, come nella partita: l'ultimo è il più grande.
+class _CartaIndizi extends StatelessWidget {
+  final List<String> indizi;
+  final List<Widget> prima, dopo;
+  const _CartaIndizi(this.indizi, {this.prima = const [], this.dopo = const []});
+  @override
+  Widget build(BuildContext context) => Align(alignment: Alignment.topCenter, child: SuperficieCeleste(
+    raggio: 20, padding: EdgeInsets.zero,
+    child: ListView(shrinkWrap: true, primary: false, padding: const EdgeInsets.fromLTRB(18, 13, 18, 14), children: [
+      ...prima,
+      for (final (i, testo) in indizi.indexed)
+        Padding(
+          padding: EdgeInsets.only(bottom: i == indizi.length - 1 ? 0 : 7),
+          child: Text('${i + 1}. $testo', textAlign: i == indizi.length - 1 ? TextAlign.center : TextAlign.start,
+            style: i == indizi.length - 1
+              ? serif(21, color: const Color(0xFFFFF3DB), spacing: 0, weight: FontWeight.w600).copyWith(height: 1.2)
+              : const TextStyle(color: kTesto, fontSize: 15, height: 1.3)),
+        ),
+      ...dopo,
+    ]),
+  ));
 }
 
 /// Casella di testo + tastiera del gioco.
@@ -653,7 +699,7 @@ class _ScriviState extends State<_Scrivi> {
           alignment: Alignment.centerLeft,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-              color: const Color(0xFF110E26), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF8A7049))),
+              color: const Color(0xFF141832), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF8A7049))),
           child: _t.isEmpty
               ? Text(widget.suggerimento, maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: kSmorto, fontSize: 16))
@@ -843,28 +889,19 @@ class _RoundClassicState extends State<_RoundClassic> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
       child: Column(children: [
-        Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8, runSpacing: 2, children: [
-          Text(widget.finale ? tr('GRAN FINALE') : widget.caos ? tr('Caos').toUpperCase() : tr('Classica').toUpperCase(), style: serif(17, color: kOro)),
-          Text(tr('Tocca a {nome}', {'nome': _chi.nome}), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
-        ]),
-        if (widget.caos && _evento != EventoCaos.nessuno)
-          Text('${tr(descrizioneCaos[_evento]!.$1)}', style: const TextStyle(color: Color(0xFFFFC46B), fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        _Tempo(key: ValueKey(_chiave), secondi: _secondi, onScaduto: () => _risposta(null)),
+        _BarraRound(widget.finale ? tr('GRAN FINALE') : widget.caos ? tr('Caos').toUpperCase() : tr('Classica').toUpperCase(),
+          turno: tr('Tocca a {nome}', {'nome': _chi.nome}),
+          nota: widget.caos && _evento != EventoCaos.nessuno ? tr(descrizioneCaos[_evento]!.$1) : null,
+          sotto: _Tempo(key: ValueKey(_chiave), secondi: _secondi, onScaduto: () => _risposta(null))),
+        const SizedBox(height: 10),
+        Expanded(child: _CartaIndizi(_e.indizi.take(_indizi).toList(), dopo: [
+          if (_esito != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_esito!, textAlign: TextAlign.center,
+            style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 16))),
+          if (_risposte.isNotEmpty) const Divider(height: 22),
+          for (final r in _risposte.take(8))
+            Text('${r.$1}: ${r.$2} · ${formattaPct(r.$3)}', textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13.5)),
+        ])),
         const SizedBox(height: 8),
-        Expanded(
-          child: ListView(children: [
-            for (var i = 0; i < _indizi; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text('${i + 1}. ${_e.indizi[i]}', style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.3)),
-              ),
-            if (_esito != null) Text(_esito!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 16)),
-            const SizedBox(height: 6),
-            for (final r in _risposte.take(8))
-              Text('${r.$1}: ${r.$2} · ${formattaPct(r.$3)}', style: const TextStyle(color: kSmorto, fontSize: 13.5)),
-          ]),
-        ),
         AbsorbPointer(absorbing: _esito != null, child: _Scrivi(suggerimento: tr('La tua parola…'), onInvio: _risposta)),
       ]),
     );
@@ -980,11 +1017,12 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
       child: Column(children: [
-        Text(tr('TELEPATIA'), style: serif(17, color: kOro)),
-        const SizedBox(height: 16),
+        _BarraRound(tr('TELEPATIA'), turno: tr('Tocca a {nome}', {'nome': _g[_turno].nome})),
         Expanded(
           child: Center(
-            child: SingleChildScrollView(primary: false, child: Text(_tema, textAlign: TextAlign.center, style: serif(24, color: kOroTitolo))),
+            child: SingleChildScrollView(primary: false, padding: const EdgeInsets.symmetric(vertical: 10),
+              child: SizedBox(width: double.infinity, child: SuperficieCeleste(raggio: 20, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
+                child: Text(_tema, textAlign: TextAlign.center, style: serif(24, color: kOroTitolo))))),
           ),
         ),
         if (_errore != null) Semantics(liveRegion: true, child: Text(_errore!, style: const TextStyle(color: kArancio))),
@@ -1160,21 +1198,15 @@ class _RoundBombaState extends State<_RoundBomba> {
         }))
       else
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 30, 12, 8),
+          padding: const EdgeInsets.fromLTRB(12, 46, 12, 8),
           child: Column(children: [
-            Text(tr('💣 {nome} · serve {soglia}%', {'nome': _g[_turno].nome, 'soglia': _soglia}).replaceFirst('💣 ', ''), style: serif(19, color: const Color(0xFFFF9B9B))),
+            _BarraRound(tr('💣 {nome} · serve {soglia}%', {'nome': _g[_turno].nome, 'soglia': _soglia}).replaceFirst('💣 ', ''), colore: const Color(0xFFFF9B9B)),
             const SizedBox(height: 10),
-            Expanded(
-              child: ListView(children: [
-                if (_esito != null) Semantics(liveRegion: true, child: Text(_esito!,
-                    style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700))),
-                for (var i = 0; i < math.min(enigma.indizi.length, 2 + _passaggi ~/ 2); i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text('${i + 1}. ${enigma.indizi[i]}', style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.3)),
-                  ),
-              ]),
-            ),
+            Expanded(child: _CartaIndizi(enigma.indizi.take(2 + _passaggi ~/ 2).toList(), prima: [
+              if (_esito != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Semantics(liveRegion: true, child: Text(_esito!,
+                textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)))),
+            ])),
+            const SizedBox(height: 8),
             _Scrivi(suggerimento: tr('Veloce!'), onInvio: _risposta),
           ]),
         ),
@@ -1273,13 +1305,13 @@ class _RoundImpostoreState extends State<_RoundImpostore> {
     widget.onFine();
   }
 
-  Widget _elencoAssociazioni() => Column(children: [
+  Widget _elencoAssociazioni() => _assoc.isEmpty ? const SizedBox.shrink() : SizedBox(width: double.infinity, child: SuperficieCeleste(child: Column(children: [
         for (final e in _assoc.entries)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),
             child: Text('${e.key.nome}: ${e.value}', style: const TextStyle(color: kTesto, fontSize: 16)),
           ),
-      ]);
+      ])));
 
   @override
   Widget build(BuildContext context) {
@@ -1297,7 +1329,7 @@ class _RoundImpostoreState extends State<_RoundImpostore> {
         return Padding(
           padding: const EdgeInsets.all(12),
           child: Column(children: [
-            Text(tr('{nome}, qual era la parola?', {'nome': _impostore.nome}), style: serif(21)),
+            _BarraRound(tr('{nome}, qual era la parola?', {'nome': _impostore.nome})),
             const SizedBox(height: 10),
             Expanded(child: SingleChildScrollView(child: _elencoAssociazioni())),
             _Scrivi(suggerimento: tr('La parola segreta…'), onInvio: _indovina),
@@ -1335,7 +1367,7 @@ class _RoundImpostoreState extends State<_RoundImpostore> {
         return Padding(
           padding: const EdgeInsets.all(12),
           child: Column(children: [
-            Text(tr('{nome}, la tua associazione', {'nome': chi.nome}), style: serif(20)),
+            _BarraRound(tr('{nome}, la tua associazione', {'nome': chi.nome})),
             const SizedBox(height: 8),
             Expanded(child: SingleChildScrollView(child: _elencoAssociazioni())),
             if (_errore != null) Semantics(liveRegion: true, child: Text(_errore!, style: const TextStyle(color: kArancio))),
@@ -1346,7 +1378,7 @@ class _RoundImpostoreState extends State<_RoundImpostore> {
         return Padding(
           padding: const EdgeInsets.all(16),
           child: Column(children: [
-            Text(tr('{nome}, chi è l\'impostore?', {'nome': chi.nome}), style: serif(21)),
+            _BarraRound(tr('{nome}, chi è l\'impostore?', {'nome': chi.nome})),
             const SizedBox(height: 10),
             _elencoAssociazioni(),
             const SizedBox(height: 14),

@@ -77,7 +77,7 @@ class _Smalto extends CustomPainter {
       colors: [
         const Color(0xFF493351),
         tinta,
-        const Color(0xFF221B38),
+        const Color(0xFF141832),
         kOro,
         const Color(0xFF44334E),
       ],

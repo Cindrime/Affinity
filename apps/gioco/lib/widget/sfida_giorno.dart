@@ -69,9 +69,7 @@ class _SfidaGiornoHomeState extends State<SfidaGiornoHome> with WidgetsBindingOb
     final vinte = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1B1538),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-      builder: (_) => _FoglioSfida(gioco: widget.gioco, sfida: sfida),
+            builder: (_) => _FoglioSfida(gioco: widget.gioco, sfida: sfida),
     );
     if (!mounted || vinte == null) return;
     setState(() => _sfida = null);
@@ -87,27 +85,12 @@ class _SfidaGiornoHomeState extends State<SfidaGiornoHome> with WidgetsBindingOb
     final s = _sfida;
     if (s == null) return const SizedBox.shrink();
     final monete = s['monete'] is num ? (s['monete'] as num).toInt() : 0;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Center(child: Material(
-        color: const Color(0xE615122C),
-        shape: const StadiumBorder(side: BorderSide(color: kBordoOro)),
-        child: InkWell(
-          key: const ValueKey('sfida-giorno-apri'),
-          customBorder: const StadiumBorder(),
-          onTap: _apri,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-            child: Text(
-              monete > 0
-                  ? '${tr('Sfida del giorno')} · ${s['lettere'].toString().toUpperCase()} · +$monete 🪙'
-                  : '${tr('Sfida del giorno')} · ${s['lettere'].toString().toUpperCase()}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600)),
-          ),
-        ),
-      )),
-    );
+    return RigaCeleste(
+      key: const ValueKey('sfida-giorno-apri'),
+      icona: Icons.shuffle_rounded,
+      titolo: tr('Sfida del giorno'),
+      testo: '${s['lettere'].toString().toUpperCase()}${monete > 0 ? ' · +$monete 🪙' : ''}',
+      onTap: _apri);
   }
 }
 

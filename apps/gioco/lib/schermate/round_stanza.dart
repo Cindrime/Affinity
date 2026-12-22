@@ -343,7 +343,7 @@ class _RoundStanzaState extends State<RoundStanza> {
                     style: const TextStyle(
                         color: kOroChiaro,
                         fontWeight: FontWeight.w700,
-                        fontFeatures: [FontFeature.tabularFigures()])),
+                        fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
               ]),
               const SizedBox(height: 6),
               CambioArena(

@@ -8,7 +8,7 @@ import '../servizi/lingua.dart';
 import '../tema.dart';
 
 void _avviso(BuildContext context, String t) => ScaffoldMessenger.of(context)
-    .showSnackBar(SnackBar(content: Text(t), backgroundColor: const Color(0xFF241C3A), behavior: SnackBarBehavior.floating));
+    .showSnackBar(SnackBar(content: Text(t), backgroundColor: const Color(0xFF141832), behavior: SnackBarBehavior.floating));
 
 /// La «vita» del Daily: uno scudo serie al giorno guardando un video (se il pannello admin lo permette).
 class ScudoConVideo extends StatefulWidget {

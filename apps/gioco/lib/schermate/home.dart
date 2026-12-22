@@ -59,6 +59,9 @@ import 'club.dart';
 import 'parla_aethra.dart';
 import 'posta.dart';
 import 'impostazioni.dart';
+import 'novita.dart';
+import 'diario.dart';
+import 'infinito.dart';
 import 'evento.dart';
 import '../servizi/posta.dart';
 import '../servizi/novita.dart';
@@ -286,7 +289,7 @@ class _SchermataHomeState extends State<SchermataHome> {
 
   void _avvisa(String t) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t), backgroundColor: const Color(0xFF241C3A)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t), backgroundColor: const Color(0xFF141832)));
   }
 
   @override
@@ -316,7 +319,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       final si = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF1C1838),
+          backgroundColor: const Color(0xFF141832),
           title: Text(tr('Duello dal vivo'), style: serif(22)),
           content: Text(tr('@{da} ti sfida a un duello: stesso enigma, vince chi trova prima la parola.', {'da': da}),
               style: const TextStyle(color: kTesto, height: 1.4)),
@@ -416,7 +419,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     final pct = double.tryParse(dati[2]);
     if (enigma == null || da == null || pct == null) return null;
     return Padding(padding:const EdgeInsets.only(bottom:10),child:Pannello(child:ListTile(
-      leading:const Icon(Icons.star_border, color:kOroChiaro),
+      leading: const MedaglioneCeleste(icona: Icons.star_border),
       title: Text(DateTime.now().isBefore(da) ? tr('Rivincita pronta domani') : tr('Riprendi il tuo enigma')),
       subtitle: Text(tr('Da superare · {dati} · {pct}', {'dati': dati[1], 'pct': formattaPct(pct)})),
       onTap: DateTime.now().isBefore(da) ? null : () async {
@@ -613,6 +616,36 @@ class _SchermataHomeState extends State<SchermataHome> {
     ];
   }
 
+  /// Le altre luci del giorno: grado, Surrexi, ruota, diario e novità, con lo stato vero di ciascuna.
+  List<Widget> _ancheOggi(BuildContext ctx, bool iniziale) {
+    final pr = g.progressi;
+    Future<void> vai(Widget pagina) async {
+      await _apri(pagina);
+      if (ctx.mounted) (ctx as Element).markNeedsBuild();
+    }
+    return [
+      if (!iniziale && pr.prossimoGrado != null && !pr.provaDisponibile)
+        RigaCeleste(icona: Icons.emoji_events_outlined, titolo: tr('Prova di grado'),
+          testo: pr.prontoPerProva
+              ? tr('Prova per {prossimoGrado}: riprovi domani', {'prossimoGrado': pr.prossimoGrado})
+              : tr('Tre enigmi per salire di grado'),
+          onTap: () => vai(SchermataProfilo(gioco: g))),
+      if (!iniziale)
+        RigaCeleste(icona: Icons.auto_awesome_outlined, titolo: tr('Enigma infinito'), testo: tr('Scegli un tema e Surrexi scrive per te'),
+          onTap: () => vai(SchermataInfinito(gioco: g))),
+      RigaCeleste(icona: Icons.stars_outlined, titolo: tr('Ruota delle stelle'), testo: tr('Scopri il premio di oggi'),
+        onTap: () => vai(SchermataRuota(gioco: g))),
+      RigaCeleste(icona: Icons.auto_stories_outlined, titolo: tr('Diario di Surrexi'), testo: tr('I pensieri della tua guida'),
+        onTap: () => vai(SchermataDiario(gioco: g))),
+      RigaCeleste(icona: Icons.local_fire_department_outlined, titolo: tr('Novità'), testo: tr('Le ultime luci nel cielo'),
+        onTap: () async {
+          final n = await _novita.carica(Lingua.codice.value, DateTime.now());
+          await n?.segnaViste(g.prefs);
+          if (mounted) await vai(SchermataNovita(voci: n?.voci ?? const []));
+        }),
+    ];
+  }
+
   /// Una sola cosa in evidenza, la più importante del momento.
   List<Widget> _inEvidenza(Enigma? nuovo) {
     final pr = g.progressi;
@@ -653,7 +686,7 @@ class _SchermataHomeState extends State<SchermataHome> {
           padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            gradient: const LinearGradient(colors: [Color(0xFF3A1430), Color(0xFF1B1738)]),
+            gradient: const LinearGradient(colors: [Color(0xFF3A1430), Color(0xFF141832)]),
             border: Border.all(color: const Color(0xFFE0245E)),
           ),
           child: Row(children: [
@@ -841,13 +874,9 @@ class _SchermataHomeState extends State<SchermataHome> {
   Future<void> _apriOggi() async {
     final largo = LayoutPc.di(context);
     if (_mostraGuida && !largo) unawaited(g.prefs.setBool(_guidaBarra, true));
-    final gioca = await showModalBottomSheet<bool>(
-        context: context, useSafeArea: true, isScrollControlled: true,
-        backgroundColor: const Color(0xFF100F29),
-        showDragHandle: true,
-        builder: (ctx) => ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * .82),
-          child: StatefulBuilder(builder: (ctx, aggiorna) {
+    // Celestial (22/12/2026): Oggi è una pagina intera, non più un foglio che sale dal basso.
+    final gioca = await Navigator.of(context).push<bool>(MaterialPageRoute(
+        builder: (_) => StatefulBuilder(builder: (ctx, aggiorna) {
             // Al rientro da una partita aggiorna progressi e inviti.
             ModalRoute.isCurrentOf(ctx);
             final iniziale = g.percorsoBloccato;
@@ -855,14 +884,14 @@ class _SchermataHomeState extends State<SchermataHome> {
             void apriDaily() => Navigator.of(ctx).pop(true);
             final prima = <Widget>[
                   if (SchermataDuello.salvato(g) case final duello?)
-                    Pannello(child:ListTile(leading:const Icon(Icons.bolt,color:kOroChiaro),
+                    Pannello(child:ListTile(leading: const MedaglioneCeleste(icona: Icons.bolt),
                       title:Text(tr('Rientra nel duello')),
                       subtitle:Text(duello['classificata'] == true ? tr('Classificata 1v1') : tr('Classica 1v1')),
                       onTap:() => _apri(SchermataDuello(gioco:g,riprendi:true,
                         classificata:duello['classificata'] == true,amichevole:duello['amichevole'] == true)))),
                   if (_torneoDaRiprendere case final torneo?)
                     Padding(padding:const EdgeInsets.only(bottom:10),child:Pannello(child:ListTile(
-                      leading:const Icon(Icons.emoji_events,color:kOroChiaro), title:Text(tr('Rientra nel torneo')),
+                      leading: const MedaglioneCeleste(icona: Icons.emoji_events), title:Text(tr('Rientra nel torneo')),
                       subtitle:Text(torneo['mondiale'] == true ? tr('Torneo mondiale') : tr('Sfida in corso')),
                       onTap:() => _apri(SchermataTorneoOnline(gioco:g,id:torneo['id'].toString())),
                     ))),
@@ -924,16 +953,8 @@ class _SchermataHomeState extends State<SchermataHome> {
                       final r = await g.server.get(via, attesa: const Duration(seconds: 6));
                       return (stato: r.statusCode, dati: r.bodyBytes);
                     }, lingua),
-                    builder: (parola) => parola == null ? const SizedBox.shrink() : Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Center(child: DecoratedBox(
-                        decoration: BoxDecoration(color: const Color(0xE615122C),
-                          borderRadius: BorderRadius.circular(18), border: Border.all(color: kBordoOro)),
-                        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                          child: Text("${tr('Parola della settimana')} · $parola", textAlign: TextAlign.center,
-                            style: const TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600))),
-                      )),
-                    ),
+                    builder: (parola) => parola == null ? const SizedBox.shrink() : RigaCeleste(
+                      icona: Icons.menu_book_outlined, titolo: tr('Parola della settimana'), testo: parola),
                   ),
                   'consigliato': ContenutoDelGiorno<String>(
                     key: const ValueKey('enigma-consigliato'),
@@ -946,27 +967,10 @@ class _SchermataHomeState extends State<SchermataHome> {
                       if (e == null || !g.catalogo.liberi.any((x) => x.id == e.id)) {
                         return const SizedBox.shrink();
                       }
-                      // stessa "pastiglia" della Parola della settimana (prima era un riquadro alto che spingeva giù le orbe)
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Center(child: Material(
-                          color: const Color(0xE615122C),
-                          shape: StadiumBorder(side: BorderSide(color: kBordoOro)),
-                          child: InkWell(
-                            customBorder: const StadiumBorder(),
-                            onTap: () => _apri(SchermataPartita(unoSolo: true, gioco: g,
-                              enigma: e, modo: Modo.classic, titolo: tr('Enigma consigliato'))),
-                            child: Padding(padding: const EdgeInsets.fromLTRB(14, 7, 10, 7),
-                              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                const Icon(Icons.lightbulb_outline, color: kOroChiaro, size: 18),
-                                const SizedBox(width: 8),
-                                Flexible(child: Text(tr('Enigma consigliato'), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600))),
-                                const SizedBox(width: 4),
-                                const Icon(Icons.chevron_right, color: kOroChiaro, size: 18),
-                              ])),
-                          ),
-                        )),
-                      );
+                      return RigaCeleste(
+                        icona: Icons.lightbulb_outline, titolo: tr('Enigma consigliato'), testo: tr('Una parola scelta per te'),
+                        onTap: () => _apri(SchermataPartita(unoSolo: true, gioco: g,
+                          enigma: e, modo: Modo.classic, titolo: tr('Enigma consigliato'))));
                     },
                   ),
                   });
@@ -999,53 +1003,36 @@ class _SchermataHomeState extends State<SchermataHome> {
                     const SizedBox(height: 12),
                   ],
                   if (g.account.admin && (_daApprovare > 0 || _inRevisione > 0)) ...[
-                    GestureDetector(
-                      onTap: _apriAdmin,
-                      child: Container(
-                        padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          gradient: const LinearGradient(colors: [Color(0xFF3B2A78), Color(0xFF241C4A)]),
-                          border: Border.all(color: kViola),
-                        ),
-                        child: Row(children: [
-                          const Text('🧩', style: TextStyle(fontSize: 26)),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(_daApprovare > 0 ? tr('{daApprovare} enigmi da approvare', {'daApprovare': _daApprovare}) : tr('Nessun enigma da approvare'),
-                                  style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700)),
-                              Text(_inRevisione > 0
-                                  ? tr('{inRevisione} da rivedere · tocca per aprire il pannello', {'inRevisione': _inRevisione})
-                                  : tr('Revisioni e contenuti approvati'),
-                                  style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-                            ]),
-                          ),
-                          const Icon(Icons.chevron_right, color: kOroChiaro),
-                        ]),
-                      ),
-                    ),
+                    RigaCeleste(
+                      margine: EdgeInsets.zero, icona: Icons.extension_outlined, tinta: kViola,
+                      titolo: _daApprovare > 0 ? tr('{daApprovare} enigmi da approvare', {'daApprovare': _daApprovare}) : tr('Nessun enigma da approvare'),
+                      testo: _inRevisione > 0
+                          ? tr('{inRevisione} da rivedere · tocca per aprire il pannello', {'inRevisione': _inRevisione})
+                          : tr('Revisioni e contenuti approvati'),
+                      onTap: _apriAdmin),
                     const SizedBox(height: 12),
                   ],
-                  // salvaserie: la serie Daily da difendere stasera, coperta da uno scudo o da ricucire dall'Archivio
-                  ...?_avvisoSerie(iniziale, apriDaily),
-                  if (!iniziale) ..._inEvidenza(g.catalogo.nuovoAehtra(g.progressi.risolti)),
-                  CartaDaily(gioco: g, apri: apriDaily),
                 ];
-            return SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Row(children: [
-                const SizedBox(width: 48),
-                const Expanded(child: _TitoloOggi(largo: true)),
-                CloseButton(onPressed: () => Navigator.pop(ctx)),
-              ])),
-              Flexible(child: ListView(
-                shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
-                children: [
-                  ...prima, if (prima.isNotEmpty) const SizedBox(height: 8), ...oggi, ...dopo,
-                ],
-              )),
-            ]));
+            final daily = <Widget>[
+                  ...?_avvisoSerie(iniziale, apriDaily),
+                  CartaDaily(gioco: g, apri: apriDaily),
+                  const SizedBox(height: 11),
+                  if (!iniziale) ..._inEvidenza(g.catalogo.nuovoAehtra(g.progressi.risolti)),
+                ];
+            return Scaffold(
+              backgroundColor: kInchiostro,
+              body: Cosmo(scena: 'affinity_universo', child: SafeArea(child: Column(children: [
+                Intestazione(gioco: g, titolo: tr('Oggi'), indietro: () => Navigator.pop(ctx)),
+                Expanded(child: LarghezzaPc(massima: 760, child: ListView(
+                  key: const ValueKey('pagina-oggi'),
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
+                  children: [
+                    ...prima, if (prima.isNotEmpty) const SizedBox(height: 11),
+                    ...daily, ...oggi, ..._ancheOggi(ctx, iniziale), ...dopo,
+                  ],
+                ))),
+              ]))),
+            );
           }),
         ),
       );
@@ -1375,21 +1362,21 @@ class _Menu extends StatelessWidget {
     PopupMenuItem<String> voce(String v, IconData i, String t, {int badge = 0}) => PopupMenuItem(
           value: v,
           child: Row(children: [
-            Icon(i, color: kOro, size: 22),
+            MedaglioneCeleste(icona: i, lato: 34),
             const SizedBox(width: 12),
-            Expanded(child: Text(t, style: const TextStyle(color: kTesto, fontSize: 15.5))),
+            Expanded(child: Text(t, style: const TextStyle(color: kAvorio, fontSize: 15.5, fontWeight: FontWeight.w600))),
             if (badge > 0) _Pallino(badge),
           ]),
         );
     return PopupMenuButton<String>(
       key: const ValueKey('menu-home'),
       tooltip: tr('Menu'),
-      color: const Color(0xFF1C1838),
+      color: const Color(0xFF141832),
       // il menu si apre sotto il pulsante, allineato al suo bordo destro (non al centro dello schermo)
       position: PopupMenuPosition.under,
       offset: const Offset(0, 6),
       constraints: const BoxConstraints(minWidth: 200, maxWidth: 260),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF6E5DB0))),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: kFiletto)),
       onSelected: onScelta,
       // ordine e voci nascoste decisi dal pannello (regole ordine.menu / nascosti.menu); Admin resta sempre in fondo
       itemBuilder: (_) => [
@@ -1779,7 +1766,7 @@ class _SchedaProva extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            gradient: const LinearGradient(colors: [Color(0xFF3A2A12), Color(0xFF1B1738)]),
+            gradient: const LinearGradient(colors: [Color(0xFF3A2A12), Color(0xFF141832)]),
             border: Border.all(color: kOro),
             boxShadow: const [BoxShadow(color: Color(0x40E9C88D), blurRadius: 14)],
           ),

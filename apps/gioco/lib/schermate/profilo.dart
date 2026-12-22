@@ -1,5 +1,3 @@
-import '../widget/progresso_sociale.dart';
-import '../widget/fondale_insegna.dart';
 import '../widget/pc_largo.dart';
 import '../servizi/account.dart' show frasiProfilo, impostaStato;
 import 'allenamento_temi.dart' show ProgressiAllenamento;
@@ -12,7 +10,6 @@ import '../widget/icona_ricompensa.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
-import '../widget/salone.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
 import '../widget/avatar.dart';
 import '../widget/collezione.dart';
@@ -133,7 +130,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, aggiorna) => AlertDialog(
-          backgroundColor: const Color(0xFF1C1838),
+          backgroundColor: const Color(0xFF141832),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
           scrollable: true,
           title: Text(tr('Il tuo nickname'), style: serif(20)),
@@ -152,7 +149,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 helperMaxLines: 4,
                 helperText: tr('Lettere minuscole, numeri, _ e .'),
                 filled: true,
-                fillColor: const Color(0xFF110E26),
+                fillColor: const Color(0xFF141832),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
@@ -216,6 +213,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
     final fermo = movimentoRidotto(context);
     final trovate = pr.risolti.length;
     final sfondo = _sfondoStudio?.immagine ?? _sfondoProfilo.immagine;
+    final latoAstro = (MediaQuery.sizeOf(context).width * .58).clamp(180.0, 270.0);
     final statistiche = [
       [tr('Parole trovate'), '$trovate', Icons.auto_awesome],
       [tr('Partite giocate'), '${pr.partite}', Icons.sports_esports_outlined],
@@ -226,7 +224,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
     ];
     return Scaffold(
       backgroundColor: kInchiostro,
-      body: Cosmo(scena: 'profilo',
+      body: Cosmo(scena: 'profilo', lettura: true,
         intensitaNebulosa: .38,
         accento: kViola,
         child: SafeArea(
@@ -234,125 +232,111 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
             Intestazione(gioco: g, titolo: tr('Profilo')),
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
-                ScenaDestinazione(
-                  arte: sfondo, accento: kViola, altezzaArte: 116,
-                  arteViva: FondaleInsegna(arte: sfondo, tinta: kViola,
-                    animazione: _sfondoStudio?.video == null || fermo
-                        ? null
-                        : SfondoAnimato(
-                            impronta: _sfondoStudio!.video,
-                            immagine: Image.asset(sfondo, fit: BoxFit.cover, alignment: const Alignment(0, -.2))),
-                  ),
-                  simbolo: AuraCosmetica(
-                        aura: fermo ? null : sceltaCosmetica(pr, 'aure'),
-                        dimensione: 84,
-                        child: Stack(clipBehavior: Clip.none, children: [
-                          AvatarCornice(cornice: pr.cornice, ritratto: pr.ritratto, dimensione: 84, vivo: !fermo),
-                          // cornice con stemma (negozio del club)
-                          if (clubSalvato(g) case final cl? when (cl['acquisti'] as List? ?? const []).contains('cornice_stemma'))
-                            Positioned(
-                                right: -6,
-                                bottom: -6,
-                                child: Stemma(dati: cl['stemma'] as Map?, dimensione: 34, animato: !fermo && (cl['acquisti'] as List).contains('stemma_animato'))),
-                        ]),
-                      ),
-                  child: Column(children: [
-                    Row(children: [
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Semantics(
-                            button: true, hint: g.account.registrato ? tr('Modifica') : tr('Accedi o crea account'),
-                            child: GestureDetector(
-                              onTap: _rinomina,
-                              behavior: HitTestBehavior.opaque,
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(minHeight: 48),
-                                child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Row(children: [
-                                    Flexible(
-                                        child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
-                                            maxLines: 2, overflow: TextOverflow.ellipsis, style: serif(23, spacing: .02))),
-                                    const SizedBox(width: 6),
-                                    Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 16, color: kSmorto),
-                                  ]),
-                                  if (!g.account.registrato)
-                                    ExcludeSemantics(child: Text(tr('Accedi o crea account'),
-                                        style: const TextStyle(color: kCiano, fontSize: 13))),
-                                ]),
-                              ),
-                            ),
-                          ),
-                          if (g.account.registrato && _frasi.isNotEmpty)
-                            TextButton(
-                              onPressed: _salvataggioStato ? null : _scegliStato,
-                              child: Text(_frasi[_stato] ?? tr('Scegli uno stato pubblico')),
-                            ),
-                          if (pr.titolo.isNotEmpty) Text(pr.titolo, style: TextStyle(color: coloreTitolo(pr.titolo) ?? kCiano, fontSize: 13.5)),
-                          const SizedBox(height: 2),
-                          Row(children: [
-                            Image.asset(kImgEmblema(pr.gradoIndice), width: 26, height: 26),
-                            const SizedBox(width: 6),
-                            Flexible(child: Text(tr('{grado} · Livello {livello}', {'grado': pr.grado, 'livello': pr.livello}), style: const TextStyle(color: kOro, fontWeight: FontWeight.w600))),
-                          ]),
-                          if (pr.provaDisponibile)
-                            TextButton(
-                              onPressed: () async {
-                                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataProva(gioco: g)));
-                                if (mounted) setState(() {});
-                              },
-                              child: Text(tr('Prova per {prossimoGrado} disponibile ›', {'prossimoGrado': pr.prossimoGrado}),
-                                  style: const TextStyle(color: kCiano, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                            )
-                          else if (pr.prossimoGrado != null)
-                            Text(
-                                pr.prontoPerProva
-                                    ? tr('Prova per {prossimoGrado}: riprovi domani', {'prossimoGrado': pr.prossimoGrado})
-                                    : pr.partiteMancantiProva > 0
-                                        ? tr('Prova per {prossimoGrado}: servono altre partite per misurare la tua bravura ({n})', {'prossimoGrado': pr.prossimoGrado, 'n': pr.partiteMancantiProva})
-                                        : tr('Prova per {prossimoGrado} con livello onesto {eloProssimoGrado} (ora {livelloOnesto})', {'prossimoGrado': pr.prossimoGrado, 'eloProssimoGrado': pr.eloProssimoGrado, 'livelloOnesto': pr.livelloOnesto}),
-                                style: const TextStyle(color: kSmorto, fontSize: 12)),
-                        ]),
-                      ),
+                Center(child: SizedBox(height: latoAstro, child: Stack(alignment: Alignment.center, children: [
+                  // lo sfondo scelto dal giocatore si vede dentro l'astrolabio, dietro al ritratto
+                  Container(width: latoAstro * .83, height: latoAstro * .83, clipBehavior: Clip.antiAlias, decoration: const BoxDecoration(shape: BoxShape.circle),
+                    foregroundDecoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0x00090C21), Color(0x66090C21), Color(0xE6090C21)], stops: [.3, .72, 1])),
+                    child: _sfondoStudio?.video == null || fermo
+                        ? Image.asset(sfondo, fit: BoxFit.cover, excludeFromSemantics: true)
+                        : SfondoAnimato(impronta: _sfondoStudio!.video, immagine: Image.asset(sfondo, fit: BoxFit.cover))),
+                  AstrolabioCeleste(lato: latoAstro, child: AuraCosmetica(
+                    aura: fermo ? null : sceltaCosmetica(pr, 'aure'),
+                    dimensione: latoAstro * .56,
+                    child: Stack(clipBehavior: Clip.none, children: [
+                      AvatarCornice(cornice: pr.cornice, ritratto: pr.ritratto, dimensione: latoAstro * .56, vivo: !fermo),
+                      // cornice con stemma (negozio del club)
+                      if (clubSalvato(g) case final cl? when (cl['acquisti'] as List? ?? const []).contains('cornice_stemma'))
+                        Positioned(
+                            left: -6,
+                            bottom: -6,
+                            child: Stemma(dati: cl['stemma'] as Map?, dimensione: 40, animato: !fermo && (cl['acquisti'] as List).contains('stemma_animato'))),
                     ]),
-                    const SizedBox(height: 14),
-                    SizedBox(width: double.infinity, child: ProgressoSociale(
-                      valore: pr.livello >= 99 ? 1.0 : pr.progressoLivello,
-                      etichetta: '${Lingua.numero(pr.punti)} XP',
-                      altezza: 5,
-                      colore: pr.livello >= 99 ? kOro : kCiano,
-                      fondo: const Color(0x28FFFFFF),
-                    )),
-                    const SizedBox(height: 6),
-                    SizedBox(width: double.infinity, child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 12, runSpacing: 4, children: [
-                      Text('${Lingua.numero(pr.punti)} XP', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13)),
-                      if (pr.livello < 99) Text(tr('{puntiAlProssimo} XP al livello {livello}', {'puntiAlProssimo': pr.puntiAlProssimo, 'livello': pr.livello + 1}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-                    ])),
-                  ]),
+                  )),
+                  Positioned(right: latoAstro * .17, bottom: latoAstro * .13, child: IconButton(
+                    tooltip: tr('Personalizza profilo'),
+                    onPressed: () => setState(() => _scheda = 2),
+                    style: IconButton.styleFrom(backgroundColor: const Color(0xF2141832), foregroundColor: kOroVivo,
+                      side: const BorderSide(color: kFiletto), minimumSize: const Size.square(44)),
+                    icon: const Icon(Icons.palette_outlined, size: 19))),
+                ]))),
+                Semantics(
+                  button: true, hint: g.account.registrato ? tr('Modifica') : tr('Accedi o crea account'),
+                  child: GestureDetector(
+                    onTap: _rinomina,
+                    behavior: HitTestBehavior.opaque,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Flexible(
+                              child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
+                                  maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
+                                  style: serif(32, color: kAvorio).copyWith(height: 1.05))),
+                          const SizedBox(width: 7),
+                          Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 17, color: kOroVivo),
+                        ]),
+                        if (!g.account.registrato)
+                          ExcludeSemantics(child: Text(tr('Accedi o crea account'),
+                              style: const TextStyle(color: kOroVivo, fontSize: 14, fontWeight: FontWeight.w700))),
+                      ]),
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 12),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(children: [
-                    for (final (i, titolo, icona) in [
-                      (0, tr('Panoramica'), Icons.person_outline),
-                      (1, tr('Statistiche'), Icons.insights_outlined),
-                      (2, tr('Collezione'), Icons.auto_awesome_outlined),
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 6),
-                        child: SceltaSalone(
-                          tinta: const Color(0xFFC0A5FF),
-                          testo: titolo,
-                          icona: icona,
-                          attiva: _scheda == i,
-                          onTap: () => setState(() => _scheda = i),
-                        ),
-                      ),
-                  ]),
-                ),
-                if (_scheda == 0) ...[
+                if (g.account.registrato && _frasi.isNotEmpty)
+                  Center(child: TextButton(
+                    onPressed: _salvataggioStato ? null : _scegliStato,
+                    child: Text(_frasi[_stato] ?? tr('Scegli uno stato pubblico'), textAlign: TextAlign.center),
+                  )),
+                if (pr.titolo.isNotEmpty) Text(pr.titolo, textAlign: TextAlign.center, style: TextStyle(color: coloreTitolo(pr.titolo) ?? kAcqua, fontSize: 14)),
+                const SizedBox(height: 4),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Image.asset(kImgEmblema(pr.gradoIndice), width: 26, height: 26),
+                  const SizedBox(width: 7),
+                  Flexible(child: Text(tr('{grado} · Livello {livello}', {'grado': pr.grado, 'livello': pr.livello}), style: const TextStyle(color: Color(0xFFEAD9C4), fontSize: 15, fontWeight: FontWeight.w600))),
+                ]),
                 const SizedBox(height: 10),
+                Wrap(alignment: WrapAlignment.spaceBetween, spacing: 12, runSpacing: 4, children: [
+                  Text('${Lingua.numero(pr.punti)} XP', style: const TextStyle(color: kAcqua, fontWeight: FontWeight.w700, fontSize: 13.5)),
+                  if (pr.livello < 99) Text(tr('{puntiAlProssimo} XP al livello {livello}', {'puntiAlProssimo': pr.puntiAlProssimo, 'livello': pr.livello + 1}), style: const TextStyle(color: kAvorio, fontSize: 13.5)),
+                ]),
+                const SizedBox(height: 4),
+                BarraDiLuce(pr.livello >= 99 ? 1.0 : pr.progressoLivello),
+                if (pr.provaDisponibile)
+                  Center(child: TextButton(
+                    onPressed: () async {
+                      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataProva(gioco: g)));
+                      if (mounted) setState(() {});
+                    },
+                    child: Text(tr('Prova per {prossimoGrado} disponibile ›', {'prossimoGrado': pr.prossimoGrado}), textAlign: TextAlign.center),
+                  ))
+                else if (pr.prossimoGrado != null)
+                  Padding(padding: const EdgeInsets.only(top: 6), child: Text(
+                      pr.prontoPerProva
+                          ? tr('Prova per {prossimoGrado}: riprovi domani', {'prossimoGrado': pr.prossimoGrado})
+                          : pr.partiteMancantiProva > 0
+                              ? tr('Prova per {prossimoGrado}: servono altre partite per misurare la tua bravura ({n})', {'prossimoGrado': pr.prossimoGrado, 'n': pr.partiteMancantiProva})
+                              : tr('Prova per {prossimoGrado} con livello onesto {eloProssimoGrado} (ora {livelloOnesto})', {'prossimoGrado': pr.prossimoGrado, 'eloProssimoGrado': pr.eloProssimoGrado, 'livelloOnesto': pr.livelloOnesto}),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: kNebbia, fontSize: 13, height: 1.35))),
+                const SizedBox(height: 14),
+                NumeriCelesti([
+                  ('${pr.partite}', tr('Partite giocate')),
+                  ('${pr.percentualeVittorie}%', tr('Vittorie')),
+                  ('${pr.recordSerie}', tr('record serie')),
+                ]),
+                const SizedBox(height: 10),
+                LinguetteCelesti(voci: [tr('Panoramica'), tr('Statistiche'), tr('Collezione')], scelta: _scheda,
+                  onScelta: (i) => setState(() => _scheda = i)),
+                if (_scheda == 0) ...[
+                SezioneCeleste(tr('Medaglie'), azione: tr('Vedi tutte'), onAzione: () => setState(() => _scheda = 2)),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (final i in _inMostra(_medaglie, trovate)) Expanded(child: _MedagliaAperta(
+                    immagine: 'assets/grafica/medaglie/medaglia_${i + 1}.png', nome: _medaglie[i][1] as String,
+                    soglia: _medaglie[i][0] as int, trovate: trovate)),
+                ]),
+                const SizedBox(height: 16),
+                PulsanteNotte(tr('Personalizza profilo'), icona: Icons.auto_awesome, onTap: () => setState(() => _scheda = 2)),
+                const SizedBox(height: 14),
                 CartaDestinazione(
                   titolo: tr('La tua costellazione'),
                   // G5: chi ha appena installato non vede «0 parole trovate» ma un invito a giocare
@@ -366,21 +350,12 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       : () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => SchermataRaccolta(gioco: g))),
                 ),
-                const SizedBox(height: 8),
-                TargaSalone(tinta: const Color(0xFFC0A5FF), child: ListTile(
-                  leading: const IconaAffinity(Icons.tune_rounded, lato: 30),
-                  title: Text(tr('Impostazioni e account'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataImpostazioni(gioco: g))),
-                )),
-                const SizedBox(height: 8),
-                TargaSalone(tinta: const Color(0xFFC0A5FF), child: ListTile(
-                  leading: const IconaAffinity(Icons.history_rounded, lato: 30),
-                  title: Text(tr('Storico partite'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                  subtitle: Text(pr.storico.isEmpty ? tr('Ancora nessuna partita') : trN(pr.storico.length, '{n} partita registrata', '{n} partite registrate'), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataStorico(gioco: g))),
-                )),
+                const SizedBox(height: 11),
+                RigaCeleste(icona: Icons.history_rounded, titolo: tr('Storico partite'),
+                  testo: pr.storico.isEmpty ? tr('Ancora nessuna partita') : trN(pr.storico.length, '{n} partita registrata', '{n} partite registrate'),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataStorico(gioco: g)))),
+                RigaCeleste(icona: Icons.tune_rounded, titolo: tr('Impostazioni e account'),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataImpostazioni(gioco: g)))),
                 ],
                 if (_scheda == 1) ...[
                 _sezione(tr('Statistiche')),
@@ -438,7 +413,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(15),
                           gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-                            colors: [Color(0xC9342A64), Color(0xF01B1738), Color(0xF20F102A)]),
+                            colors: [Color(0xC9342A64), Color(0xED141832), Color(0xF20F102A)]),
                           border: Border.all(color: const Color(0x55D8B978), width: .9),
                         ),
                         child: Row(children: [
@@ -451,7 +426,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                           Expanded(
                             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                               FittedBox(fit: BoxFit.scaleDown, child: Text(s[1] as String, style: serif(18, color: kOroTitolo, spacing: 0)
-                                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
+                                .copyWith(fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()]))),
                               ParoleIntere(s[0] as String, righe: 2, allineamento: TextAlign.start, stile: const TextStyle(color: kSmorto, fontSize: 12)),
                             ]),
                           ),
@@ -531,8 +506,8 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(99),
-                          color: const Color(0xFF241C4A),
-                          border: Border.all(color: const Color(0xFF4E4392)),
+                          color: const Color(0xFF141832),
+                          border: Border.all(color: const Color(0x59E1C287)),
                         ),
                         child: Text(w, style: const TextStyle(color: kTesto, fontSize: 14)),
                       ),
@@ -605,6 +580,29 @@ class _CartaTrofeo extends StatelessWidget {
               style: TextStyle(color: vinto ? kOro : const Color(0xFFA39DC6), fontSize: Scala.minima, height: 1.2)),
         ]),
       );
+}
+
+/// Le tre medaglie della panoramica: le ultime conquistate e la prossima da raggiungere.
+List<int> _inMostra(List<List<Object>> medaglie, int trovate) {
+  final prese = medaglie.where((m) => trovate >= (m[0] as int)).length;
+  final da = (prese - 2).clamp(0, medaglie.length - 3);
+  return [da, da + 1, da + 2];
+}
+
+class _MedagliaAperta extends StatelessWidget {
+  final String immagine, nome;
+  final int soglia, trovate;
+  const _MedagliaAperta({required this.immagine, required this.nome, required this.soglia, required this.trovate});
+  @override
+  Widget build(BuildContext context) {
+    final presa = trovate >= soglia;
+    return MergeSemantics(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Column(children: [
+      Opacity(opacity: presa ? 1 : .42, child: Image.asset(immagine, height: 84, fit: BoxFit.contain, excludeFromSemantics: true)),
+      const SizedBox(height: 4),
+      ParoleIntere(nome, righe: 2, stile: const TextStyle(color: kAvorio, fontSize: 13.5, height: 1.25)),
+      Text(presa ? tr('ottenuta') : '$trovate/$soglia', style: TextStyle(color: presa ? kOroVivo : kNebbia, fontSize: 12.5)),
+    ])));
+  }
 }
 
 class _Medaglia extends StatelessWidget {
@@ -933,7 +931,7 @@ class _Pillola extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(99),
-            color: scelto ? colore.withValues(alpha: .25) : const Color(0xFF1B1738),
+            color: scelto ? colore.withValues(alpha: .25) : const Color(0xFF141832),
             border: Border.all(color: scelto ? colore : (bloccato ? const Color(0xFF3A3268) : colore.withValues(alpha: .5))),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [

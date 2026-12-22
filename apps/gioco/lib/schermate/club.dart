@@ -1,12 +1,9 @@
 import '../widget/progresso_sociale.dart';
-import '../widget/fondale_insegna.dart';
-import '../widget/salone.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
 import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
 import '../servizi/disponibilita_aethra.dart';
 import 'benvenuto.dart' show InvitoAccount;
-import '../widget/scena_destinazione.dart';
 import '../widget/figura_atlante.dart';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -219,7 +216,7 @@ class _SchermataClubState extends State<SchermataClub> {
     final r = await showDialog<String>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1C1838),
+        backgroundColor: const Color(0xFF141832),
         scrollable: true,
         title: Text(titolo, style: serif(20)),
         content: TextField(
@@ -250,7 +247,7 @@ class _SchermataClubState extends State<SchermataClub> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1C1838),
+        backgroundColor: const Color(0xFF141832),
         scrollable: true,
         title: Text(tr('Nuovo indovinello'), style: serif(20)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -288,7 +285,7 @@ class _SchermataClubState extends State<SchermataClub> {
     final r = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1C1838),
+      backgroundColor: const Color(0xFF141832),
       builder: (c2) => StatefulBuilder(builder: (c2, set) {
         Widget scelta(String k, int n, Widget Function(int) w, int Function(int) liv0) => Wrap(spacing: 6, runSpacing: 6, children: [
               for (var i = 0; i < n; i++)
@@ -340,27 +337,27 @@ class _SchermataClubState extends State<SchermataClub> {
     final capo = c['ruolo'] == 'capo', staff = _staff, nick = m['nick'].toString();
     final scelta = await showModalBottomSheet<String>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: const Color(0xFF1C1838),
+      backgroundColor: const Color(0xFF141832),
       builder: (c2) => SafeArea(
         child: ColonnaFinestra(children: [
           ListTile(title: Text('@$nick', style: serif(19))),
-          ListTile(leading: const Icon(Icons.person_outline, color: kOro), title: Text(tr('Profilo'), style: TextStyle(color: kTesto)), onTap: () => Navigator.pop(c2, 'profilo')),
+          ListTile(leading: const MedaglioneCeleste(icona: Icons.person_outline), title: Text(tr('Profilo'), style: TextStyle(color: kTesto)), onTap: () => Navigator.pop(c2, 'profilo')),
           if (m['io'] != true)
             ListTile(
-                leading: const Icon(Icons.sports_kabaddi_outlined, color: kOro),
+                leading: const MedaglioneCeleste(icona: Icons.sports_kabaddi_outlined),
                 title: Text(tr('Duello amichevole'), style: TextStyle(color: kTesto)),
                 subtitle: Text(tr('Non cambia il punteggio duelli'), style: TextStyle(color: kSmorto)),
                 onTap: () => Navigator.pop(c2, 'duello')),
           if (capo && m['io'] != true) ...[
             ListTile(
-                leading: const Icon(Icons.military_tech_outlined, color: kOro),
+                leading: const MedaglioneCeleste(icona: Icons.military_tech_outlined),
                 title: Text(m['ruolo'] == 'vice' ? tr('Togli il ruolo di vice') : tr('Nomina vice'), style: const TextStyle(color: kTesto)),
                 onTap: () => Navigator.pop(c2, 'vice')),
-            ListTile(leading: const Icon(Icons.swap_horiz, color: kOro), title: Text(tr('Cedi il ruolo di capo'), style: TextStyle(color: kTesto)), onTap: () => Navigator.pop(c2, 'cedi')),
+            ListTile(leading: const MedaglioneCeleste(icona: Icons.swap_horiz), title: Text(tr('Cedi il ruolo di capo'), style: TextStyle(color: kTesto)), onTap: () => Navigator.pop(c2, 'cedi')),
           ],
           if (staff && m['io'] != true && m['ruolo'] != 'capo' && (capo || m['ruolo'] != 'vice'))
             ListTile(
-                leading: const Icon(Icons.person_remove_outlined, color: Color(0xFFFF8A8A)),
+                leading: const MedaglioneCeleste(icona: Icons.person_remove_outlined, colore: Color(0xFFFF8A8A)),
                 title: Text(tr('Togli dal club'), style: TextStyle(color: Color(0xFFFF8A8A))),
                 onTap: () => Navigator.pop(c2, 'espelli')),
         ]),
@@ -438,33 +435,38 @@ class _SchermataClubState extends State<SchermataClub> {
     final acq = (c['acquisti'] as List? ?? const []);
     final liv = (c['livello'] as num).toInt(), xp = (c['xp'] as num).toInt(), prossimo = (c['xpProssimo'] as num).toInt();
     final stemma = c['stemma'] as Map?;
-    final indice = (stemma?['c2'] as num?)?.toInt() ?? 5;
+    final membri = [for (final m in c['membri'] as List? ?? const []) if (m is Map) m];
+    final lato = (MediaQuery.sizeOf(context).width * .54).clamp(170.0, 250.0);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: ScenaDestinazione(arte: kImgArte('castello'), accento: kCiano,
-        altezzaArte: 68,
-        arteViva: FondaleInsegna(arte: kImgArte('castello'), stendardi: true,
-          tinta: coloriStemma[indice % coloriStemma.length]),
-        simbolo: Stemma(dati: stemma, dimensione: 44,
-          animato: !movimentoRidotto(context) && acq.contains('stemma_animato')),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Center(child: Column(children: [
-              Text(c['nome'].toString(), textAlign: TextAlign.center, style: serif(23, spacing: .02)),
-              Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Text('[${c['sigla']}]', style: TextStyle(color: acq.contains('sigla_oro') ? kOro : kCiano, fontWeight: FontWeight.w800)),
-                _badgeLega((c['lega'] as num).toInt()),
-                Text(tr('{posizione}° tra i club', {'posizione': c['posizione']}), style: const TextStyle(color: kTesto, fontSize: 12)),
-              ]),
-        ])),
-        const SizedBox(height: 5),
-        Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text(tr('Livello {liv}', {'liv': liv}), style: serif(15, color: kOroChiaro)),
-          Text(tr('{xp}/{prossimo} xp', {'xp': xp, 'prossimo': prossimo}), style: const TextStyle(color: kTesto, fontSize: 11.5)),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(children: [
+        AstrolabioCeleste(lato: lato, child: Stemma(dati: stemma, dimensione: lato * .56,
+          animato: !movimentoRidotto(context) && acq.contains('stemma_animato'))),
+        Semantics(header: true, child: Text(c['nome'].toString(), textAlign: TextAlign.center, style: serif(32, color: kAvorio).copyWith(height: 1.05))),
+        const SizedBox(height: 7),
+        Wrap(alignment: WrapAlignment.center, spacing: 9, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text('[${c['sigla']}]', style: TextStyle(color: acq.contains('sigla_oro') ? kOro : kAcqua, fontWeight: FontWeight.w800)),
+          _badgeLega((c['lega'] as num).toInt()),
+          Text(tr('Livello {liv}', {'liv': liv}), style: const TextStyle(color: kNebbia, fontSize: 13)),
+          Text(tr('{posizione}° tra i club', {'posizione': c['posizione']}), style: const TextStyle(color: kNebbia, fontSize: 13)),
         ]),
-        const SizedBox(height: 6),
-        // Il rapporto e la lettura vocale seguono gli XP complessivi mostrati sopra.
-        _barra(xp / math.max(1, prossimo), colore: kCiano, altezza: 6),
-      ])),
+        const SizedBox(height: 10),
+        // Il rapporto e la lettura vocale seguono gli XP complessivi mostrati accanto.
+        Semantics(value: '${(xp / math.max(1, prossimo) * 100).round()}%', child: BarraDiLuce(xp / math.max(1, prossimo))),
+        Align(alignment: Alignment.centerRight,
+          child: Text(tr('{xp}/{prossimo} xp', {'xp': xp, 'prossimo': prossimo}), style: const TextStyle(color: kNebbia, fontSize: 12.5))),
+        if (membri.isNotEmpty) Semantics(button: true, child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () => setState(() => _sezione = 1),
+          child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: Row(mainAxisSize: MainAxisSize.min, children: [
+            ExcludeSemantics(child: SizedBox(height: 34, width: 34 + 22.0 * (math.min(5, membri.length) - 1), child: Stack(children: [
+              for (final (i, m) in membri.take(5).indexed) Positioned(left: i * 22.0, child: _TondoMembro(m)),
+            ]))),
+            const SizedBox(width: 10),
+            Flexible(child: Text(tr('Tutti i membri'), style: const TextStyle(color: kOroVivo, fontWeight: FontWeight.w700))),
+            const Icon(Icons.chevron_right_rounded, color: kOroVivo, size: 20),
+          ])))),
+      ]),
     );
   }
 
@@ -480,7 +482,35 @@ class _SchermataClubState extends State<SchermataClub> {
     String etichetta(int i) => i >= risolti ? tr('Stella da accendere') :
       i < autori.length && autori[i] != null ? tr('Stella di @{i}', {'i': autori[i]}) : tr('Contributo del club');
     final boost = (c['boostFino'] as num? ?? 0).toInt() > DateTime.now().millisecondsSinceEpoch;
+    final serie = (c['serie'] as num?)?.toInt() ?? 0;
     return [
+      _titolo(tr('Obiettivo della settimana'), destra: c['obiettivoFatto'] == true ? const Icon(Icons.check_circle, color: Color(0xFF7BE0A0)) : null),
+      Semantics(value: '${(punti / math.max(1, obiettivo) * 100).round()}%', child: BarraDiLuce(punti / math.max(1, obiettivo))),
+      Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(tr('{punti} / {obiettivo} punti{testo}{testo2}', {'punti': punti, 'obiettivo': obiettivo, 'testo': c['obiettivoFatto'] == true ? tr(' · raggiunto: +150 monete a tutti!') : tr(' · premio: 150 monete a tutti'), 'testo2': boost ? tr(' · BOOST punti doppi attivo') : ''}),
+            style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+      ),
+      _titolo(tr('Missioni di oggi'), destra: serie > 0
+          ? Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.local_fire_department_rounded, color: Color(0xFFFFB566), size: 18),
+              const SizedBox(width: 4),
+              Flexible(child: Text(trN(serie, 'Serie di {n} giorno', 'Serie di {n} giorni'),
+                style: const TextStyle(color: Color(0xFFFFB566)))),
+            ])
+          : null),
+      for (final m in c['missioni'] as List? ?? const [])
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(children: [
+            Icon(m['fatta'] == true ? Icons.check_circle : Icons.radio_button_unchecked, color: m['fatta'] == true ? kAcqua : const Color(0xFFB7A3F0), size: 20),
+            const SizedBox(width: 8),
+            Expanded(child: Text(m['testo'].toString(), style: const TextStyle(color: kTesto))),
+            Text('${math.min((m['valore'] as num).toInt(), (m['obiettivo'] as num).toInt())}/${m['obiettivo']}', style: const TextStyle(color: kOroChiaro)),
+          ]),
+        ),
+      Text(tr('Ogni missione: +1 xp al club, 15 monete nella cassa e 2 gettoni club a tutti. La serie conta i giorni in cui giocano almeno 5 membri e aumenta i punti.'),
+          style: TextStyle(color: kSmorto, fontSize: 12)),
       _titolo(tr('Enigma del club')),
       Text(en?['bonus'] == true ? (en?['chiusaDaMe'] == true ? tr('La tua stella ha completato la figura') : tr('Costellazione completata'))
           : servono == 0 ? tr('Gioca insieme al club') : mancano == 1 ? tr('Manca una stella') : tr('Mancano {mancano} stelle', {'mancano': mancano}), style: serif(20, color: kOroChiaro)),
@@ -507,14 +537,6 @@ class _SchermataClubState extends State<SchermataClub> {
       ],
       _titolo(tr('Costellazione del club')),
       _Costellazione(stelle: [for (final x in c['stelle'] as List? ?? const []) Map<String, dynamic>.from(x as Map)]),
-      _titolo(tr('Obiettivo della settimana'), destra: c['obiettivoFatto'] == true ? const Icon(Icons.check_circle, color: Color(0xFF7BE0A0)) : null),
-      _barra(punti / math.max(1, obiettivo)),
-      Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Text(tr('{punti} / {obiettivo} punti{testo}{testo2}', {'punti': punti, 'obiettivo': obiettivo, 'testo': c['obiettivoFatto'] == true ? tr(' · raggiunto: +150 monete a tutti!') : tr(' · premio: 150 monete a tutti'), 'testo2': boost ? tr(' · BOOST punti doppi attivo') : ''}),
-            style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-      ),
-
     ];
   }
 
@@ -522,28 +544,7 @@ class _SchermataClubState extends State<SchermataClub> {
     final punti = (c['punti'] as num).toInt();
     final g0 = c['guerra'] is Map ? Map<String, dynamic>.from(c['guerra'] as Map) : null;
     final ev = c['evento'] as Map?, riv = c['rivale'] as Map?, stanza = c['stanza'] as Map?;
-    final serie = (c['serie'] as num?)?.toInt() ?? 0;
     return [
-      _titolo(tr('Missioni di oggi'), destra: serie > 0
-          ? Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.local_fire_department_rounded, color: Color(0xFFFFB566), size: 18),
-              const SizedBox(width: 4),
-              Flexible(child: Text(trN(serie, 'Serie di {n} giorno', 'Serie di {n} giorni'),
-                style: const TextStyle(color: Color(0xFFFFB566)))),
-            ])
-          : null),
-      for (final m in c['missioni'] as List? ?? const [])
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(children: [
-            Icon(m['fatta'] == true ? Icons.check_circle : Icons.radio_button_unchecked, color: m['fatta'] == true ? const Color(0xFF7BE0A0) : kSmorto, size: 20),
-            const SizedBox(width: 8),
-            Expanded(child: Text(m['testo'].toString(), style: const TextStyle(color: kTesto))),
-            Text('${math.min((m['valore'] as num).toInt(), (m['obiettivo'] as num).toInt())}/${m['obiettivo']}', style: const TextStyle(color: kOroChiaro)),
-          ]),
-        ),
-      Text(tr('Ogni missione: +1 xp al club, 15 monete nella cassa e 2 gettoni club a tutti. La serie conta i giorni in cui giocano almeno 5 membri e aumenta i punti.'),
-          style: TextStyle(color: kSmorto, fontSize: 12)),
       _titolo(tr('Guerra tra club')),
       if (g0 == null || g0['chiusa'] == true) ...[
         if (g0 != null)
@@ -615,8 +616,8 @@ class _SchermataClubState extends State<SchermataClub> {
           Chip(
             avatar: const Icon(Icons.emoji_events, color: kOro, size: 16),
             label: Text(t.toString(), style: const TextStyle(color: kTesto, fontSize: 12)),
-            backgroundColor: const Color(0xFF1B1738),
-            side: const BorderSide(color: Color(0xFF3F3578)),
+            backgroundColor: const Color(0xFF141832),
+            side: const BorderSide(color: Color(0x59E1C287)),
           ),
       ]),
     ];
@@ -632,7 +633,7 @@ class _SchermataClubState extends State<SchermataClub> {
     final lista = [for (final x in _d?['classifica'] as List? ?? const []) Map<String, dynamic>.from(x as Map)].where((x) => x['nome'] != _c!['nome']).toList();
     final r = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: const Color(0xFF1C1838),
+      backgroundColor: const Color(0xFF141832),
       builder: (c2) => SafeArea(
         child: ListView(shrinkWrap: true, children: [
           ListTile(title: Text(tr('Scegli il club rivale'), style: serif(19))),
@@ -731,7 +732,7 @@ class _SchermataClubState extends State<SchermataClub> {
               ),
               Text(Lingua.numero(((_sempre ? m['sempre'] : m['punti']) as num? ?? 0).toInt()),
                   style: TextStyle(color: m['io'] == true ? kCiano : kOroChiaro,
-                      fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()])),
+                      fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
             ]),
           ),
         ),
@@ -759,7 +760,7 @@ class _SchermataClubState extends State<SchermataClub> {
             final ok = await showDialog<bool>(
                 context: context,
                 builder: (c2) => AlertDialog(
-                      backgroundColor: const Color(0xFF1C1838),
+                      backgroundColor: const Color(0xFF141832),
                       title: Text(tr('Uscire dal club?'), style: serif(20)),
                       actions: [
                         TextButton(onPressed: () => Navigator.pop(c2), child: Text(tr('Resto'), style: TextStyle(color: kSmorto))),
@@ -950,7 +951,7 @@ class _SchermataClubState extends State<SchermataClub> {
             textInputAction: TextInputAction.search,
             style: const TextStyle(color: kTesto),
             decoration: InputDecoration(
-                hintText: tr('Nome o sigla'), isDense: true, filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                hintText: tr('Nome o sigla'), isDense: true, filled: true, fillColor: const Color(0xFF141832), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
             onSubmitted: (_) => _cercaClub(),
           ),
         ),
@@ -1003,7 +1004,7 @@ class _SchermataClubState extends State<SchermataClub> {
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .22),
                 child: FittedBox(fit: BoxFit.scaleDown, child: Text('${x['punti']} pt',
-                    style: const TextStyle(color: kOro, fontFeatures: [FontFeature.tabularFigures()]))),
+                    style: const TextStyle(color: kOro, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()]))),
               ),
               if (c == null) const Icon(Icons.login, color: kOroChiaro, size: 18),
             ]),
@@ -1059,15 +1060,10 @@ class _SchermataClubState extends State<SchermataClub> {
             ]),
           ]),
       ],
-      Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: kViola),
-          image: immagineNebulosa(),
-        ),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(tr('Fonda il tuo club'), style: serif(24, spacing: .02)),
+          Text(tr('Fonda il tuo club'), style: serif(24, color: kAvorio)),
           const SizedBox(height: 4),
           Text(
               tr('Fino a 30 giocatori: obiettivi di squadra, missioni, guerre, leghe e premi ogni settimana.{testo}', {'testo': _d?['primoIngresso'] == true ? tr(' Il primo club che fondi o in cui entri ti regala 50 monete.') : ''}),
@@ -1078,7 +1074,7 @@ class _SchermataClubState extends State<SchermataClub> {
             textInputAction: TextInputAction.next,
             maxLength: 24,
             style: const TextStyle(color: kTesto),
-            decoration: InputDecoration(counterText: '', labelText: tr('Nome del club'), filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
+            decoration: InputDecoration(counterText: '', labelText: tr('Nome del club'), filled: true, fillColor: const Color(0xFF141832), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
           const SizedBox(height: 10),
           TextField(
             controller: _sigla,
@@ -1086,7 +1082,7 @@ class _SchermataClubState extends State<SchermataClub> {
             maxLength: 4,
             textCapitalization: TextCapitalization.characters,
             style: const TextStyle(color: kTesto),
-            decoration: InputDecoration(counterText: '', labelText: tr('Sigla facoltativa (max 4)'), filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
+            decoration: InputDecoration(counterText: '', labelText: tr('Sigla facoltativa (max 4)'), filled: true, fillColor: const Color(0xFF141832), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
           const SizedBox(height: 8),
           PulsanteOro(tr('Fonda'), altezza: 46, dimensione: 15, onTap: () async {
             if (await _fai('club-crea', {'nome': _nome.text.trim(), 'sigla': _sigla.text.trim()}) != null) {
@@ -1122,28 +1118,7 @@ class _SchermataClubState extends State<SchermataClub> {
             Intestazione(gioco: g, titolo: tr('Club')),
             if (_occupato) const LinearProgressIndicator(minHeight: 2, color: kOro, backgroundColor: Colors.transparent),
             if (c != null)
-              SizedBox(
-                height: 20 + MediaQuery.textScalerOf(context).scale(38),
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: sezioni.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, i) {
-                    final (titolo, icona) = sezioni[i];
-                    final selezionata = s == i;
-                    return Center(
-                      child: SceltaSalone(
-                        tinta: kCiano,
-                        icona: icona,
-                        testo: tr(titolo),
-                        attiva: selezionata,
-                        onTap: () => setState(() => _sezione = i),
-                      ),
-                    );
-                  },
-                ),
-              ),
+              LinguetteCelesti(voci: [for (final (titolo, _) in sezioni) tr(titolo)], scelta: s, onScelta: (i) => setState(() => _sezione = i)),
             Expanded(
               child: widget.prova == null && !g.account.registrato
                   ? InvitoAccount(g, tr('Accedi per trovare un club, crearne uno o raggiungere i tuoi compagni.'), arte: 'castello')
@@ -1164,13 +1139,6 @@ class _SchermataClubState extends State<SchermataClub> {
                               ..._riquadri(_senzaClub())
                             else ...[
                               if (s == 0) _intestazioneClub(c),
-                              if (s != 0) Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: TitoloIllustrato(tr(sezioni[s].$1), arte: switch (sezioni[s].$1) {
-                                  'Membri' => 'lanterne', 'Negozio' => 'emporio',
-                                  'Classifica' => 'trofei', 'Gestione' => 'neurale',
-                                  _ => 'cittadella',
-                                })),
                               ..._riquadri(switch (sezioni[s].$1) {
                                 'Membri' => _sezioneMembri(c),
                                 'Attività' => [..._sezioneAttivita(c), ..._sezioneInsieme(c)],
@@ -1201,13 +1169,7 @@ class _TitoloClub extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 1, bottom: 7),
     child: Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-      Icon({
-        tr('Enigma del club'): Icons.extension_rounded,
-        tr('Atlante settimanale'): Icons.auto_awesome_rounded,
-        tr('Costellazione del club'): Icons.hub_rounded,
-        tr('Obiettivo della settimana'): Icons.flag_rounded,
-      }[titolo] ?? Icons.shield_moon_rounded, color: kCiano, size: 19),
-      Semantics(header: true, child: Text(titolo, style: serif(18, spacing: .02, color: kOroChiaro))),
+      Semantics(header: true, child: Text(titolo, style: serif(21, color: kAvorio))),
       if (destra != null) destra!,
     ]),
   );
@@ -1281,7 +1243,7 @@ class _Costellazione extends StatelessWidget {
                 Text(tr('Contributi dei membri'), style: serif(21)),
                 for (final stella in stelle.reversed)
                   ListTile(
-                    leading: const Icon(Icons.star, color: kOro),
+                    leading: const MedaglioneCeleste(icona: Icons.star),
                     title: Text(stella['p'].toString()),
                     subtitle: stella['n'] == null ? null : Text('@${stella['n']}'),
                     onTap: () => _dettaglio(context, stella),
@@ -1422,4 +1384,13 @@ class _SettimanaClub extends StatelessWidget {
       if(membri.isNotEmpty) Text(membri.join(' · '),style:const TextStyle(color:kOroChiaro)),
     ]);
   }
+}
+
+class _TondoMembro extends StatelessWidget {
+  final Map membro;
+  const _TondoMembro(this.membro);
+  @override
+  Widget build(BuildContext context) => AvatarCornice(
+      cornice: (membro['cornice'] ?? '').toString(),
+      ritratto: (membro['ritratto'] ?? '').toString().isEmpty ? 'avatar' : membro['ritratto'].toString(), dimensione: 34, vivo: false);
 }

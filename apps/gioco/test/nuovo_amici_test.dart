@@ -15,6 +15,7 @@ void main() {
         return req.url.path.endsWith('/amici') ? amiciDiProva() : http.Response('{}', 200);
       }, registrato: true);
       final aggiungi = find.text(tr('Aggiungi'));
+      await t.scrollUntilVisible(aggiungi, 120, scrollable: find.descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable)).first);
       await t.ensureVisible(aggiungi);
       await t.pump();
       await t.tap(aggiungi);

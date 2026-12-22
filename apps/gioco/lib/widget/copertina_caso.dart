@@ -58,70 +58,24 @@ class RiquadroCaso extends StatelessWidget {
   final String? id;
   final String etichetta, titolo, azione;
   final VoidCallback onTap;
-  final bool inEvidenza;
   const RiquadroCaso({super.key, required this.gioco, required this.id, required this.etichetta,
-      required this.titolo, required this.azione, required this.onTap, this.inEvidenza = true});
+      required this.titolo, required this.azione, required this.onTap});
   @override
   Widget build(BuildContext context) => Semantics(
       button: true,
       label: '$etichetta. $titolo. $azione',
+      onTap: onTap,
       child: ExcludeSemantics(
-          child: Material(
-              color: const Color(0xFF1E1730),
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  side: BorderSide(color: inEvidenza ? kBordoOro : const Color(0xFF4A3D63))),
-              child: InkWell(
-                  onTap: onTap,
-                  child: Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Container(
-                            width: 108,
-                            height: 144,
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: kBordoOro),
-                                boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 10, offset: Offset(0, 4))]),
-                            child: ClipRRect(
-                                borderRadius: BorderRadius.circular(9),
-                                child: ImmagineCaso(
-                                    gioco: gioco,
-                                    id: id,
-                                    riserva: Image.asset(kImgArte('carte'), fit: BoxFit.cover,
-                                        width: double.infinity, height: double.infinity)))),
-                        const SizedBox(width: 14),
-                        Expanded(
-                            child: SizedBox(
-                                height: 144,
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text(etichetta.toUpperCase(),
-                                      style: const TextStyle(color: Color(0xFFFFCB98), fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
-                                  const SizedBox(height: 4),
-                                  Expanded(
-                                      child: Text(titolo.isEmpty ? tr('Un nuovo giallo') : titolo,
-                                          style: serif(21), maxLines: 3, overflow: TextOverflow.ellipsis)),
-                                  Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                                      decoration: BoxDecoration(
-                                          gradient: inEvidenza
-                                              ? const LinearGradient(colors: [Color(0xFFF7D9A0), Color(0xFFE3A960)])
-                                              : null,
-                                          color: inEvidenza ? null : const Color(0xFF2C2446),
-                                          borderRadius: BorderRadius.circular(12)),
-                                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(azione,
-                                            style: TextStyle(
-                                                color: inEvidenza ? const Color(0xFF2A1B10) : kOroChiaro,
-                                                fontWeight: FontWeight.w800,
-                                                fontSize: 14.5)))),
-                                        const SizedBox(width: 4),
-                                        Icon(Icons.chevron_right_rounded, size: 18,
-                                            color: inEvidenza ? const Color(0xFF2A1B10) : kOroChiaro),
-                                      ])),
-                                ]))),
-                      ]))))));
+          child: GestureDetector(
+              onTap: onTap,
+              child: VetrinaLibro(
+                sopra: etichetta,
+                titolo: titolo.isEmpty ? tr('Un nuovo giallo') : titolo,
+                sfondo: Image.asset(kImgArte('carta_detective'), fit: BoxFit.cover, cacheWidth: 900),
+                copertina: ImmagineCaso(gioco: gioco, id: id, riserva: Image.asset(kImgArte('carte'), fit: BoxFit.cover,
+                    width: double.infinity, height: double.infinity)),
+                comando: FilledButton.icon(onPressed: onTap, icon: const Icon(Icons.menu_book_outlined, size: 19), label: Text(azione)),
+              ))));
 }
 
 
@@ -134,7 +88,7 @@ class CopertinaLibro extends StatelessWidget {
   Widget build(BuildContext context) => Container(
       decoration: const BoxDecoration(
           gradient: LinearGradient(
-              begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A2459), Color(0xFF1C1433), Color(0xFF120D22)])),
+              begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A2459), Color(0xFF1C1433), Color(0xFF141832)])),
       child: Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(border: Border.all(color: kOro.withValues(alpha: .55)), borderRadius: BorderRadius.circular(3)),
@@ -238,9 +192,9 @@ class LibroNuovo extends StatelessWidget {
             aspectRatio: 3 / 4,
             child: Container(
                 decoration: BoxDecoration(
-                    color: const Color(0x331B1738),
+                    color: const Color(0xB3141832),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: kOro.withValues(alpha: .35))),
+                    border: Border.all(color: kFiletto)),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Icon(Icons.edit_outlined, color: kOro.withValues(alpha: .75), size: 30),
                   const SizedBox(height: 8),

@@ -109,7 +109,7 @@ class _Fine extends StatelessWidget {
   Widget build(BuildContext context) => Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(22),
-          child: TestataScena(
+          child: RiquadroIllustrato(cielo: 110,
             arte: GraficaNuova.c(kImgArte('carta_$gioco')) ? 'carta_$gioco' : 'lanterne',
             child: Padding(padding: const EdgeInsets.all(14),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -281,9 +281,9 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                               const SizedBox(width: 5),
                               Text('$_resta s', style: TextStyle(
                                 color: _resta <= 10 ? const Color(0xFFFF9999) : kOroChiaro,
-                                fontFeatures: const [FontFeature.tabularFigures()], fontSize: 18)),
+                                fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()], fontSize: 18)),
                             ]),
-                            Text(trN(_punti, '{n} punto', '{n} punti'), style: const TextStyle(fontSize: 17, fontFeatures: [FontFeature.tabularFigures()])),
+                            Text(trN(_punti, '{n} punto', '{n} punti'), style: const TextStyle(fontSize: 17, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
                           ],
                         ));
     return !_disponibile
@@ -521,12 +521,12 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Material(
                           color: _scelta == null
-                              ? const Color(0xFF1B1738)
+                              ? const Color(0xFF141832)
                               : w == _intruso
                                   ? const Color(0xFF1F5A3A)
                                   : w == _scelta
                                       ? const Color(0xFF5A1F2A)
-                                      : const Color(0xFF1B1738),
+                                      : const Color(0xFF141832),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: kBordoOro)),
                           child: InkWell(
                             borderRadius: BorderRadius.circular(16),
@@ -910,7 +910,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(14),
                                 color: !_controllato
-                                    ? const Color(0xFF1B1738)
+                                    ? const Color(0xFF141832)
                                     : _corretta(i)
                                         ? const Color(0xFF1F5A3A)
                                         : const Color(0xFF5A1F2A),
@@ -971,7 +971,7 @@ Future<void> apriForziere(BuildContext context, Gioco g) async {
       // build 685: qui si usciva in silenzio e il tasto sembrava non fare nulla
       if (context.mounted) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-            content: Text(errore ?? tr('Il forziere non si apre adesso: riprova tra poco.')), backgroundColor: const Color(0xFF241C3A)));
+            content: Text(errore ?? tr('Il forziere non si apre adesso: riprova tra poco.')), backgroundColor: const Color(0xFF141832)));
       }
       return;
     }
@@ -994,7 +994,7 @@ Future<void> apriForziere(BuildContext context, Gioco g) async {
   await showDialog<void>(
     context: context,
     builder: (c) => AlertDialog(
-      backgroundColor: const Color(0xFF1C1838),
+      backgroundColor: const Color(0xFF141832),
       title: Text(tr('Forziere del giorno'), textAlign: TextAlign.center, style: serif(22)),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         if (GraficaNuova.se('assets/grafica/ricompense/scrigno_aperto.png') case final img?)
@@ -1070,59 +1070,28 @@ class SchermataMinigiochi extends StatelessWidget {
     final r = gioco.progressi.recordMini;
     Widget voce(String id) {
       final titolo = MinigiocoDelGiorno.nomi[id]!;
-      final (testo, icona, pagina) = switch (id) {
-        'filo' => (tr('Cinque parole legate da un tema nascosto: indovinalo prima che puoi.'), Icons.linear_scale_rounded, SchermataFilo(gioco: gioco)),
-        'catena' => (tr('Catena del giorno: stessa parola di partenza per tutti. 60 secondi, ogni parola legata alla precedente.'), Icons.link, SchermataCatena(gioco: gioco)),
-        'intruso' => (tr('5 parole, una non c\'entra. Più sei veloce, più punti.'), Icons.person_search_outlined, SchermataIntruso(gioco: gioco)),
-        'ponte' => (tr('Una parola vicina a due parole lontane.'), Icons.alt_route, SchermataPonte(gioco: gioco)),
-        'ordina' => (tr('Metti le parole in ordine di vicinanza.'), Icons.format_list_numbered, SchermataOrdina(gioco: gioco)),
-        'svela' => (tr('Un\'immagine coperta e un indovinello: ogni parola vicina apre altre tessere.'), Icons.grid_view_rounded, SchermataSvela(gioco: gioco)),
+      final (testo, pagina) = switch (id) {
+        'filo' => (tr('Scopri il tema nascosto di cinque parole.'), SchermataFilo(gioco: gioco)),
+        'catena' => (tr('Lega le parole in 60 secondi.'), SchermataCatena(gioco: gioco)),
+        'intruso' => (tr('Smaschera la parola fuori posto.'), SchermataIntruso(gioco: gioco)),
+        'ponte' => (tr('Una parola vicina a due parole lontane.'), SchermataPonte(gioco: gioco)),
+        'ordina' => (tr('Metti le parole in ordine di vicinanza.'), SchermataOrdina(gioco: gioco)),
+        'svela' => (tr('Un\'immagine da scoprire tessera dopo tessera.'), SchermataSvela(gioco: gioco)),
         _ => throw StateError(id),
       };
       final oggi = MinigiocoDelGiorno.e(id);
-      return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Material(
-            clipBehavior: Clip.antiAlias,
-            color: oggi ? const Color(0xF030223C) : const Color(0xE9181A34),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19),
-                side: BorderSide(color: oggi ? kOro : const Color(0xFF484E7C))),
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-              leading: ExcludeSemantics(child: Container(
-                width: 44, height: 46,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(13),
-                  border: Border.all(color: oggi ? kOroChiaro : const Color(0xAA8CA4D4)),
-                  image: DecorationImage(image: AssetImage(GraficaNuova.o(kImgArte('carta_$id'), kImgArte('lanterne'))), fit: BoxFit.cover),
-                ),
-                alignment: Alignment.bottomRight,
-                child: DecoratedBox(
-                  decoration: const BoxDecoration(color: Color(0xED15132E), borderRadius: BorderRadius.all(Radius.circular(9))),
-                  child: Padding(padding: const EdgeInsets.all(3), child: Icon(icona, size: 16, color: oggi ? kOroChiaro : kCiano)),
-                ),
-              )),
-              trailing: MediaQuery.sizeOf(context).width >= 380 && MediaQuery.textScalerOf(context).scale(13) < 16
-                  ? const Icon(Icons.chevron_right_rounded, color: kOroChiaro) : null,
-              title: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Text(titolo, style: serif(18, spacing: .03, color: oggi ? kOroChiaro : kTesto)),
-                if (oggi) ...[
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(color: kOro, borderRadius: BorderRadius.circular(99)),
-                    child: Text(tr('OGGI ×2'), style: TextStyle(color: Color(0xFF21132A), fontSize: 11, fontWeight: FontWeight.w800)),
-                  ),
-                ],
-              ]),
-              subtitle: Text('$testo${(r[id] ?? 0) > 0 ? '\n${tr('Record personale: {punti}', {'punti': r[id]!})}' : ''}', style: const TextStyle(color: kSmorto, fontSize: 13, height: 1.3)),
-              onTap: () async {
-                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => pagina));
-                if (context.mounted) (context as Element).markNeedsBuild();
-              },
-            ),
-          ),
-        );
+      return TesseraCeleste(
+        arte: kImgArte('carta_$id'),
+        titolo: titolo, altezza: oggi ? 122 : 132,
+        testo: '${oggi ? '${tr('OGGI ×2')} · ' : ''}$testo${(r[id] ?? 0) > 0 ? '\n${tr('Record personale: {punti}', {'punti': r[id]!})}' : ''}',
+        onTap: () async {
+          await Navigator.of(context).push(MaterialPageRoute(builder: (_) => pagina));
+          if (context.mounted) (context as Element).markNeedsBuild();
+        },
+      );
     }
+    final oggi = disponibili.where(MinigiocoDelGiorno.e).toList();
+    final altri = [for (final id in disponibili) if (!MinigiocoDelGiorno.e(id)) id];
     return Scaffold(
       body: Cosmo(scena: 'lanterne', 
         child: SafeArea(
@@ -1130,7 +1099,18 @@ class SchermataMinigiochi extends StatelessWidget {
             Intestazione(gioco: gioco, titolo: tr('Minigiochi')),
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 20), children: [
-                for (final id in disponibili) voce(id),
+                if (oggi.isNotEmpty) ...[
+                  SoprattitoloCeleste(tr('Minigioco del giorno')),
+                  const SizedBox(height: 9),
+                  for (final id in oggi) voce(id),
+                  const SizedBox(height: 16),
+                  SoprattitoloCeleste(tr('Il laboratorio')),
+                  const SizedBox(height: 9),
+                ],
+                for (var i = 0; i < altri.length; i += 2)
+                  Padding(padding: const EdgeInsets.only(bottom: 11), child: CoppiaCeleste(children: [
+                    voce(altri[i]), if (i + 1 < altri.length) voce(altri[i + 1]),
+                  ])),
                 if (AspettoRemoto.funzione('bivio')) InvitoBivio(gioco: gioco),
               ]),
             ),

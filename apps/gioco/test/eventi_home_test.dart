@@ -51,7 +51,7 @@ void main() {
     expect(
         await eventiAttivi((_) async => throw Exception(), 'it', ora), isEmpty);
   });
-  testWidgets('Titoli lunghi e scorrimento orizzontale su telefono stretto',
+  testWidgets('Titoli lunghi su telefono stretto',
       (t) async {
     await t.pumpWidget(MaterialApp(
         home: Scaffold(
@@ -74,10 +74,10 @@ void main() {
     final titolo = t.widget<Text>(find.text('a' * 60));
     expect(titolo.maxLines, 2);
     expect(titolo.overflow, TextOverflow.ellipsis);
-    expect(find.text('Solo'), findsOneWidget);
+    expect(find.textContaining('Solo · '), findsOneWidget);
     expect(find.text('null'), findsNothing);
-    await t.drag(find.byType(SingleChildScrollView), const Offset(-250, 0));
-    await t.pumpAndSettle();
+    // le righe Celestial stanno una sotto l'altra: la seconda si legge senza scorrere di lato
+    expect(t.getTopLeft(find.text('b' * 60)).dy, greaterThan(t.getTopLeft(find.text('a' * 60)).dy));
     expect(t.getTopLeft(find.text('b' * 60)).dx, lessThan(100));
     expect(t.takeException(), isNull);
   });

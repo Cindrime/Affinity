@@ -138,7 +138,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                 scrollable: true,
                 clipBehavior: Clip.antiAlias,
                 surfaceTintColor: Colors.transparent,
-                backgroundColor: const Color(0xFF17162E),
+                backgroundColor: const Color(0xFF141832),
                 insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(22),
@@ -150,7 +150,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                       fit: BoxFit.cover, excludeFromSemantics: true)),
                   const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
                     gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                      colors: [Color(0x4417162E), Color(0xCA17162E), Color(0xFF17162E)])))),
+                      colors: [Color(0x4417162E), Color(0xCA17162E), Color(0xFF141832)])))),
                   Positioned.fill(child: LuceRacconto(tinta: finale ? kOroChiaro : kCiano)),
                   Padding(padding: const EdgeInsets.fromLTRB(22, 24, 22, 0),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -315,7 +315,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                                     tr('{esplorate}/{tappe} tappe · {risolte} enigmi risolti', {'esplorate': _esplorate.length, 'tappe': _tappe.length, 'risolte': _risolte.length}),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
-                                        color: kTesto, fontFeatures: [FontFeature.tabularFigures()],
+                                        color: kTesto, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()],
                                         fontWeight: FontWeight.w600))),
                           ])))),
               const SizedBox(height: 16),
@@ -438,8 +438,7 @@ class _MemorieState extends State<MemorieEspansioni> {
                 for (final p in memorie)
                   Card(
                       child: ListTile(
-                          leading:
-                              const Icon(Icons.auto_awesome, color: kOroChiaro),
+                          leading: const MedaglioneCeleste(icona: Icons.auto_awesome),
                           title: Text(
                               p['progresso']['memoria']['nome'].toString()),
                           subtitle: Text(p['titolo'].toString()),

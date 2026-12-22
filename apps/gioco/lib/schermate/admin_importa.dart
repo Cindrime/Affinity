@@ -44,7 +44,7 @@ class _TastoImportaJsonState extends State<TastoImportaJson> {
     final scelta = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        backgroundColor: const Color(0xFF1B1738),
+        backgroundColor: const Color(0xFF141832),
         title: Text(widget.tipo == 'enigmi' ? 'Importa enigmi (file JSON)' : 'Importa casi Detective (file JSON)', style: const TextStyle(color: kTesto)),
         children: [
           SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 'file'), child: const Text('Scegli un file…', style: TextStyle(color: kOroChiaro))),
@@ -97,7 +97,7 @@ class _TastoImportaJsonState extends State<TastoImportaJson> {
   }
 
   void _msg(String t, {bool errore = false}) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(t), backgroundColor: errore ? const Color(0xFF5A1F2A) : const Color(0xFF241C3A)));
+      .showSnackBar(SnackBar(content: Text(t), backgroundColor: errore ? const Color(0xFF5A1F2A) : const Color(0xFF141832)));
 
   Future<void> _esito(Map<String, dynamic> j) {
     final scartati = [for (final x in j['scartati'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
@@ -107,7 +107,7 @@ class _TastoImportaJsonState extends State<TastoImportaJson> {
     return showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1B1738),
+        backgroundColor: const Color(0xFF141832),
         title: Text('$salvati su $ricevuti $cosa salvati', style: const TextStyle(color: kTesto)),
         content: SizedBox(
           width: double.maxFinite,
@@ -141,7 +141,7 @@ class _TastoImportaJsonState extends State<TastoImportaJson> {
             : const Icon(Icons.upload_file_rounded, size: 18, color: kOroChiaro),
         label: const Text('Importa file JSON'),
         labelStyle: const TextStyle(color: kTesto, fontWeight: FontWeight.w600),
-        backgroundColor: const Color(0xFF1B1738),
+        backgroundColor: const Color(0xFF141832),
         side: const BorderSide(color: Color(0xFF8A7049)),
       ),
     );

@@ -177,9 +177,8 @@ class DidascaliaCeleste extends StatelessWidget {
       filo(true),
       const SizedBox(width: 12),
       Flexible(
-          child: Text(testo.toUpperCase(),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text(testo.toUpperCase(),
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: 'AffinitySans',
                 fontWeight: FontWeight.w800,
@@ -187,7 +186,7 @@ class DidascaliaCeleste extends StatelessWidget {
                 letterSpacing: dimensione * .23,
                 color: const Color(0xFFFFE5A8),
                 shadows: const [Shadow(color: Color(0xFF10051A), blurRadius: 8), Shadow(color: Color(0xFF120E1C), blurRadius: 4, offset: Offset(0, 1))],
-              ))),
+              )))),
       const SizedBox(width: 12),
       filo(false),
     ]);

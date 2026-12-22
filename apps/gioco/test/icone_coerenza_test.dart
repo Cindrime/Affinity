@@ -17,7 +17,7 @@ void main() {
     for (final voce in {
       'coach_scelte': ['check_circle', 'auto_awesome'],
       'pannello_account': ['close'],
-      'copertina_caso': ['chevron_right'],
+      'celeste': ['chevron_right'],
       'costellazione_tentativi': ['star', 'auto_awesome'],
     }.entries) {
       final src = File('lib/widget/${voce.key}.dart').readAsStringSync();

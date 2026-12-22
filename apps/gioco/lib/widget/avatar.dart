@@ -46,7 +46,7 @@ class Cornice {
     Cornice('tempesta', 'Tempesta', [Color(0xFFE9F7FF), Color(0xFF7A5CFF), Color(0xFF00E0FF)], 900, decoro: Decoro.scintille, animata: true, rarita: 'Epica'),
     Cornice('stella', 'Stella d\'oro', [Color(0xFFFFF6DA), Color(0xFFE0A955), Color(0xFFFFF0C7)], 900, decoro: Decoro.scintille, rarita: 'Epica'),
     Cornice('prisma', 'Prisma', [Color(0xFFFF6B6B), Color(0xFFFFD93D), Color(0xFF6BCB77), Color(0xFF4D96FF), Color(0xFFB46BFF)], 900, animata: true, rarita: 'Epica'),
-    Cornice('eclissi', 'Eclissi', [Color(0xFF1A1A2E), Color(0xFFFFB347), Color(0xFFFFF1C9), Color(0xFF1A1A2E)], 1500, decoro: Decoro.orbita, animata: true, rarita: 'Leggendaria'),
+    Cornice('eclissi', 'Eclissi', [Color(0xFF141832), Color(0xFFFFB347), Color(0xFFFFF1C9), Color(0xFF141832)], 1500, decoro: Decoro.orbita, animata: true, rarita: 'Leggendaria'),
     Cornice('galassia', 'Galassia', [Color(0xFF00D4FF), Color(0xFF7B2FF7), Color(0xFFF107A3), Color(0xFF00D4FF)], 1600, decoro: Decoro.scintille, animata: true, rarita: 'Leggendaria'),
     Cornice('cosmo', 'Mente cosmica', [Color(0xFF71E1F4), Color(0xFFB04DFF), Color(0xFFFF9E40)], 1800, decoro: Decoro.orbita, animata: true, rarita: 'Leggendaria'),
     Cornice('corona', 'Corona reale', [Color(0xFFFFF4C2), Color(0xFFE1B04A), Color(0xFF9C6B22), Color(0xFFFFE08A)], 2000, decoro: Decoro.corona, animata: true, rarita: 'Leggendaria'),
@@ -371,7 +371,7 @@ class _PittoreCornice extends CustomPainter {
         final pOrb = Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = r * .035
-          ..color = c.colori.last == const Color(0xFF1A1A2E) ? const Color(0xFFFFD58A) : c.colori.first;
+          ..color = c.colori.last == const Color(0xFF141832) ? const Color(0xFFFFD58A) : c.colori.first;
         canvas.drawArc(ell, 0, math.pi, false, pOrb);
         final a = t * 2 * math.pi;
         final pianeta = Offset(math.cos(a) * ell.width / 2, math.sin(a) * ell.height / 2);
@@ -468,7 +468,7 @@ class Monete extends StatelessWidget {
               : const CustomPaint(painter: MonetaCosmica()),
         ),
         SizedBox(width: dimensione * .35),
-        Text(Lingua.numero(quante), style: TextStyle(fontFeatures: const [FontFeature.tabularFigures()], color: kOro, fontWeight: FontWeight.w800, fontSize: dimensione)),
+        Text(Lingua.numero(quante), style: TextStyle(fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()], color: kOro, fontWeight: FontWeight.w800, fontSize: dimensione)),
       ]);
 }
 

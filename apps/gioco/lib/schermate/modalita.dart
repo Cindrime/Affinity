@@ -1,3 +1,4 @@
+import '../widget/stato_vuoto.dart';
 import '../widget/cartiglio_arena.dart';
 import 'stanze.dart' show CodiceInvito, CicloMultiplayer;
 import '../widget/modalita/campo_parola.dart';
@@ -32,7 +33,7 @@ part '../widget/modalita/arena_duello.dart';
 
 void _avviso(BuildContext context, String t, {bool errore = false}) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(t),
-      backgroundColor: errore ? const Color(0xFF5A1F2A) : const Color(0xFF241C3A),
+      backgroundColor: errore ? const Color(0xFF5A1F2A) : const Color(0xFF141832),
     ));
 
 // ---------------------------------------------------------------- idea 2: Lampo
@@ -239,7 +240,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1B1738),
+                        color: const Color(0xFF141832),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: _vinto && i == _giri.length - 1 ? const Color(0xFF66E9AE) : const Color(0xFF3F3578)),
                       ),
@@ -1186,9 +1187,11 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
               Intestazione(gioco: widget.gioco, titolo: tr('Crea un enigma')),
               Expanded(
                 child: ListView(padding: const EdgeInsets.all(16), children: [
-                  Text(
-                      tr('Scegli una parola e scrivi 5 indizi, dal più difficile (il primo) al più facile (l\'ultimo, quasi una definizione). Non usare la parola negli indizi.'),
-                      style: TextStyle(color: kSmorto, height: 1.4)),
+                  CopertinaCeleste(arte: kImgArte('carta_diario'), altezza: 190, sopra: tr('Atelier delle parole'), titolo: tr('Cinque indizi'),
+                    testo: tr('Scegli una parola e scrivi 5 indizi, dal più difficile (il primo) al più facile (l\'ultimo, quasi una definizione). Non usare la parola negli indizi.')),
+                  if (widget.gioco.account.registrato)
+                    RigaCeleste(icona: Icons.history_edu_rounded, titolo: tr('Le mie proposte'), margine: const EdgeInsets.only(top: 11),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataMieProposte(gioco: widget.gioco)))),
                   const SizedBox(height: 12),
                   Wrap(spacing: 6, runSpacing: 6, children: [
                     for (final l in _lingue.entries)
@@ -1217,13 +1220,6 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
                       ),
                     ),
                   _invio ? const Center(child: AttesaCeleste(lato: 36, colore: kOro)) : PulsanteOro(tr('Manda all\'admin'), onTap: _manda),
-                  const SizedBox(height: 8),
-                  if (widget.gioco.account.registrato)
-                    TextButton.icon(
-                      onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataMieProposte(gioco: widget.gioco))),
-                      icon: const Icon(Icons.history_edu_rounded, color: kOroChiaro),
-                      label: Text(tr('Le mie proposte'), style: TextStyle(color: kOroChiaro)),
-                    ),
                 ]),
               ),
             ]),
@@ -1311,7 +1307,7 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
                           itemCount: _lista!.isEmpty ? 1 : _lista!.length,
                           itemBuilder: (context, indice) {
                             if (_lista!.isEmpty) {
-                              return Text(tr('Non hai ancora proposto enigmi.'), style: const TextStyle(color: kSmorto));
+                              return StatoVuoto.informativo(arte: 'carta_diario', frase: tr('Non hai ancora proposto enigmi.'));
                             }
                             final p = _lista![indice];
                             return Pannello(
@@ -1378,10 +1374,10 @@ class SchermataParole extends StatelessWidget {
             Intestazione(gioco: g, titolo: tr('Le tue parole')),
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), children: [
-                TestataScena(arte: 'atlante', child: Padding(
-                  padding: const EdgeInsets.all(14),
+                RiquadroIllustrato(arte: 'orizzonte', cielo: 74, child: Padding(
+                  padding: EdgeInsets.zero,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tr('{trovate} parole trovate su {tutti}', {'trovate': trovate, 'tutti': g.catalogo.tutti.length}), style: serif(21)),
+                    Text(tr('{trovate} parole trovate su {tutti}', {'trovate': trovate, 'tutti': g.catalogo.tutti.length}), style: serif(27, color: kAvorio)),
                     const SizedBox(height: 10),
                     ExcludeSemantics(child: LinearProgressIndicator(
                       value: g.catalogo.tutti.isEmpty ? 0 : trovate / g.catalogo.tutti.length,
@@ -1399,7 +1395,7 @@ class SchermataParole extends StatelessWidget {
                           MedagliaPodio(4 - grado, lato: 18),
                           const SizedBox(width: 4),
                           Text(medaglie.where((m) => m == grado).length.toString(),
-                            style: const TextStyle(color: kOroChiaro, fontFeatures: [FontFeature.tabularFigures()])),
+                            style: const TextStyle(color: kOroChiaro, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
                         ])),
                     ]),
                     const SizedBox(height: 8),
@@ -1432,7 +1428,7 @@ class _Tema extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1B1738),
+        color: const Color(0xFF141832),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: presi.length == enigmi.length ? kBordoOro : const Color(0xFF3F3578)),
       ),
@@ -1513,7 +1509,7 @@ class SchermataStorico extends StatelessWidget {
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1B1738),
+                            color: const Color(0xFF141832),
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(color: vinta ? const Color(0x667BE0A0) : const Color(0x44FF9B9B)),
                           ),

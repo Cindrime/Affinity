@@ -57,7 +57,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF211A45),
+        backgroundColor: const Color(0xFF141832),
         title: Text(tr('Allusive Plus per 30 giorni'), style: serif(20)),
         content: Text(tr('Costo: {plusMonetePrezzo} monete. Surrexi inclusa con 100 messaggi al giorno. Nessun rinnovo automatico.', {'plusMonetePrezzo': plusMonetePrezzo}),
             style: TextStyle(color: kTesto)),
@@ -87,7 +87,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       Effetti.vibra(2);
     }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      backgroundColor: const Color(0xFF241C3A),
+      backgroundColor: const Color(0xFF141832),
       behavior: SnackBarBehavior.floating,
       shape: sblocco == null ? null : RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
@@ -140,7 +140,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1C1838),
+        backgroundColor: const Color(0xFF141832),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
         title: Text(trN(p.totale, '{n} moneta', '{n} monete'), style: serif(22)),
         content: Text(tr('Confermi l\'acquisto a {prezzo}?', {'prezzo': prezzo}), style: const TextStyle(color: kSmorto)),
@@ -692,7 +692,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(color: kCiano.withValues(alpha: .7)),
-                        gradient: const LinearGradient(colors: [Color(0xFF10324A), Color(0xFF1B1738)]),
+                        gradient: const LinearGradient(colors: [Color(0xFF10324A), Color(0xFF141832)]),
                       ),
                       child: Row(children: [
                         if (GraficaNuova.se(percorsoRicompensa(Bottino.scrigno)) case final img?)
@@ -1046,7 +1046,7 @@ class _CartaPacchetto extends StatelessWidget {
             else
               const SizedBox.square(dimension: 40, child: CustomPaint(painter: MonetaCosmica())),
             const SizedBox(height: 4),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(Lingua.numero(p.monete), style: serif(21, spacing: 0).copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(Lingua.numero(p.monete), style: serif(21, spacing: 0).copyWith(fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()]))),
             FittedBox(fit: BoxFit.scaleDown, child: Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': Lingua.numero(p.bonus)}) : tr('monete'),
                 style: const TextStyle(color: kSmorto, fontSize: 12))),
             const Spacer(),
@@ -1121,18 +1121,22 @@ class _Oggetto extends StatelessWidget {
 class Intestazione extends StatelessWidget {
   final Gioco gioco;
   final String titolo;
-  const Intestazione({super.key, required this.gioco, required this.titolo});
+  final VoidCallback? indietro;
+  /// Pulsanti propri della pagina, prima del saldo.
+  final List<Widget> azioni;
+  const Intestazione({super.key, required this.gioco, required this.titolo, this.indietro, this.azioni = const []});
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+    padding: const EdgeInsets.only(bottom: 10),
     child: TestataScena(arte: context.findAncestorWidgetOfExactType<Cosmo>()?.scena ?? 'osservatorio',
       child: Row(children: [
         IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kOroChiaro, size: 19)),
-        Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 8),
+          onPressed: indietro ?? () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFFFFEBC5), size: 21)),
+        Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 4),
           child: Semantics(header: true, child: ParoleIntere(titolo, righe: 2, allineamento: TextAlign.start,
-            stile: serif(21, spacing: .025))))),
+            stile: serif(24, color: kAvorio).copyWith(height: 1.04))))),
+        ...azioni,
         Padding(padding: EdgeInsets.symmetric(horizontal: MediaQuery.sizeOf(context).width < 360 ? 4 : 12),
           child: Tooltip(
             message: trN(gioco.progressi.monete, '{n} moneta', '{n} monete'),

@@ -262,7 +262,7 @@ class PannelloNuoviGiocatori extends StatelessWidget {
                     textAlign: k == 0 ? TextAlign.left : TextAlign.center,
                     style: testa
                         ? const TextStyle(color: kOro, fontSize: Scala.minima, fontWeight: FontWeight.w800, height: 1.15)
-                        : TextStyle(color: x == '—' ? kSmorto.withValues(alpha: .6) : kTesto, fontSize: 13, fontFeatures: const [FontFeature.tabularFigures()])),
+                        : TextStyle(color: x == '—' ? kSmorto.withValues(alpha: .6) : kTesto, fontSize: 13, fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
               ),
           ],
         );
@@ -295,7 +295,7 @@ class PannelloNuoviGiocatori extends StatelessWidget {
                     textAlign: k == 0 ? TextAlign.left : TextAlign.center,
                     style: t
                         ? const TextStyle(color: kOro, fontSize: Scala.minima, fontWeight: FontWeight.w800, height: 1.15)
-                        : TextStyle(color: kTesto, fontSize: 13, fontFeatures: const [FontFeature.tabularFigures()])),
+                        : TextStyle(color: kTesto, fontSize: 13, fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
               ),
           ],
         );

@@ -4,7 +4,6 @@ import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
 import '../servizi/lingua.dart';
 import '../tema.dart';
-import '../widget/rosa_celeste.dart';
 import 'negozio.dart' show Intestazione;
 
 // Stesso ordine delle carte di gioco in servizi/bivio.dart.
@@ -110,32 +109,13 @@ class InvitoBivio extends StatelessWidget {
   final Gioco gioco;
   const InvitoBivio({super.key, required this.gioco});
   @override
-  Widget build(BuildContext context) => TestataScena(
-        arte: 'osservatorio',
-        child: TextButton(
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => SchermataBivio(gioco: gioco))),
-          child: Row(children: [
-            const RosaCeleste(
-                lato: 38,
-                accento: kOro,
-                simbolo:
-                    Icon(Icons.alt_route_rounded, color: kOroChiaro, size: 20)),
-            const SizedBox(width: 10),
-            Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                  Text(_titolo[_lingua], style: serif(18, color: kOroChiaro)),
-                  const SizedBox(height: 3),
-                  Text(_invito[_lingua],
-                      style: const TextStyle(
-                          fontSize: 13, height: 1.3, color: kTesto)),
-                ])),
-            const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
-          ]),
-        ),
-      );
+  Widget build(BuildContext context) => RigaCeleste(
+        margine: EdgeInsets.zero,
+        icona: Icons.alt_route_rounded,
+        titolo: _titolo[_lingua],
+        testo: _invito[_lingua],
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => SchermataBivio(gioco: gioco))));
 }
 
 class SchermataBivio extends StatefulWidget {
@@ -195,10 +175,7 @@ class _SchermataBivioState extends State<SchermataBivio> {
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          TestataScena(
-                              arte: 'osservatorio',
-                              child: Padding(
-                                padding: const EdgeInsets.all(9),
+                          RiquadroIllustrato(arte: 'osservatorio', cielo: 34, child: Padding(padding: EdgeInsets.zero,
                                 child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
@@ -230,8 +207,7 @@ class _SchermataBivioState extends State<SchermataBivio> {
                                           liveRegion: true,
                                           child: Text(m.tema.apertura[l],
                                               textAlign: TextAlign.center,
-                                              style: serif(22,
-                                                  color: kOroChiaro))),
+                                              style: serif(27, color: kAvorio))),
                                       if (!fine) ...[
                                         const SizedBox(height: 6),
                                         Text(_regole[l],
@@ -252,7 +228,7 @@ class _SchermataBivioState extends State<SchermataBivio> {
                                 for (int i = 0; i < 3; i++) ...[
                                   if (i > 0)
                                     const Divider(
-                                        height: 1, color: Color(0x46668FA7)),
+                                        height: 1, color: Color(0x33E1C287)),
                                   _pista(i, l),
                                 ],
                               ])),
@@ -336,14 +312,10 @@ class _SchermataBivioState extends State<SchermataBivio> {
                                                 disabledForegroundColor:
                                                     kSmorto,
                                                 backgroundColor: m.puoRispondere
-                                                    ? const Color(0x403C405F)
+                                                    ? const Color(0xE81B1E3E)
                                                     : Colors.transparent,
                                                 side: BorderSide(
-                                                    color: m.puoRispondere
-                                                        ? const Color(
-                                                            0x999FB8CD)
-                                                        : const Color(
-                                                            0x51484965)),
+                                                    color: m.puoRispondere ? const Color(0x99E1C287) : const Color(0x33E1C287)),
                                               ),
                                               child: Text(m.parola(i, l),
                                                   textAlign: TextAlign.center),

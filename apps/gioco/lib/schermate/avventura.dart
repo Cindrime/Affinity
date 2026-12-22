@@ -214,7 +214,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
     await showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF14102C),
+        backgroundColor: const Color(0xFF141832),
         icon: const IconaRicompensa(Bottino.scrigno, ripiego: Icons.inventory_2_rounded, colore: kOro, lato: 48),
         title: Text(tr('Forziere di «{tema}»', {'tema': nomeTema(m.tema)}), style: serif(21), textAlign: TextAlign.center),
         content: Text(tr('Hai preso tutte le 30 stelle del mondo.\n+{premioForziere} monete', {'premioForziere': premioForziere}), textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
@@ -294,7 +294,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(titolo, style: serif(14.5, spacing: .02)),
                   if (testo.contains('★')) _didascalia(testo)
-                  else Text(testo, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kSmorto, fontSize: 11.5, fontFeatures: [FontFeature.tabularFigures()])),
+                  else Text(testo, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kSmorto, fontSize: 11.5, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
                 ])),
               ]),
             ),
@@ -362,7 +362,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                         borderRadius: BorderRadius.circular(14),
                         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
                           colors: i == _aperto
-                            ? const [Color(0xFF235065), Color(0xFF17273F), Color(0xFF242044)]
+                            ? const [Color(0xFF235065), Color(0xFF17273F), Color(0xFF141832)]
                             : const [Color(0xEF252B50), Color(0xEE10132A)]),
                         border: Border.all(color: i == _aperto ? kOro : const Color(0xFF3F3578)),
                       ),
@@ -377,7 +377,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                         if (ok)
                           Row(mainAxisSize: MainAxisSize.min, children: [
                             const Icon(Icons.star_rounded, color: kOro, size: 16),
-                            Text(' ${_stelleMondo(_mondi[i])}/30', style: const TextStyle(color: kOro, fontSize: 12.5, fontFeatures: [FontFeature.tabularFigures()])),
+                            Text(' ${_stelleMondo(_mondi[i])}/30', style: const TextStyle(color: kOro, fontSize: 12.5, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
                           ])
                         else
                           const Icon(Icons.lock_outline_rounded, color: kSmorto, size: 16),
@@ -584,7 +584,7 @@ class _Nodo extends StatelessWidget {
                     ? const RadialGradient(center: Alignment(-.13, -.15), radius: .61,
                         colors: [Color(0xFFFFF3C8), Color(0xFFE7AF64), Color(0xFF513143), Color(0xFFF9DA8F)],
                         stops: [0, .66, .79, 1])
-                    : const RadialGradient(colors: [Color(0xFF3F3578), Color(0xFF1B1738)]),
+                    : const RadialGradient(colors: [Color(0xFF3F3578), Color(0xFF141832)]),
                 boxShadow: aperto ? const [BoxShadow(color: Color(0x66E9C88D), blurRadius: 14)] : null,
               ),
               child: aperto
@@ -626,63 +626,46 @@ class SchermataCostellazioni extends StatelessWidget {
         child: SafeArea(
           child: Column(children: [
             Intestazione(gioco: gioco, titolo: tr('Costellazioni')),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(tr('{accese} costellazioni complete su {temi}. Ogni parola trovata accende una stella.', {'accese': accese, 'temi': temi.length}),
-                  style: const TextStyle(color: kSmorto)),
-            ),
             Expanded(
-              child: GridView.count(
-                crossAxisCount: 2,
-                padding: const EdgeInsets.all(12),
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                children: [
-                  for (final t in temi)
-                    GestureDetector(
-                      onTap: () => showDialog<void>(
-                        context: context,
-                        builder: (c) => AlertDialog(
-                          backgroundColor: const Color(0xFF14102C),
-                          title: Text(nomeTema(t), style: serif(20)),
-                          content: Column(mainAxisSize: MainAxisSize.min, children: [
-                            SizedBox(height: 220, width: 260, child: CustomPaint(painter: _Costellazione(t, per[t]!, ris, grande: true))),
-                            Text(tr('{id} stelle accese su {t}', {'id': per[t]!.where((e) => ris.contains(e.id)).length, 't': per[t]!.length}),
-                                style: const TextStyle(color: kOroChiaro)),
-                          ]),
-                        ),
-                      ),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          color: const Color(0xCC0D0A22),
-                          border: Border.all(color: per[t]!.every((e) => ris.contains(e.id)) ? kOro : const Color(0xFF3F3578)),
-                        ),
-                        child: Column(children: [
-                          Expanded(child: CustomPaint(size: Size.infinite, painter: _Costellazione(t, per[t]!, ris))),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  nomeTema(t),
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(color: kOroChiaro, fontSize: 12.5),
-                                ),
-                                Text(
-                                  '${per[t]!.where((e) => ris.contains(e.id)).length}/${per[t]!.length}',
-                                  style: const TextStyle(color: kOroChiaro, fontSize: 12.5),
-                                ),
-                              ],
-                            ),
-                          ),
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                itemCount: temi.length + 1,
+                itemBuilder: (context, i) {
+                  if (i == 0) {
+                    return CopertinaCeleste(arte: 'orizzonte', margine: const EdgeInsets.only(bottom: 12),
+                      sopra: tr('Nel tuo cielo'), titolo: tr('Una parola, una luce'),
+                      testo: tr('{accese} costellazioni complete su {temi}. Ogni parola trovata accende una stella.', {'accese': accese, 'temi': temi.length}));
+                  }
+                  final t = temi[i - 1];
+                  final lista = per[t]!;
+                  final trovate = lista.where((e) => ris.contains(e.id)).length;
+                  return SuperficieCeleste(
+                    margine: const EdgeInsets.only(bottom: 11),
+                    scelta: trovate == lista.length,
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                    onTap: () => showDialog<void>(
+                      context: context,
+                      builder: (c) => AlertDialog(
+                        backgroundColor: const Color(0xFF141832),
+                        title: Text(nomeTema(t), style: serif(22, color: kAvorio)),
+                        content: Column(mainAxisSize: MainAxisSize.min, children: [
+                          SizedBox(height: 220, width: 260, child: CustomPaint(painter: _Costellazione(t, lista, ris, grande: true))),
+                          Text(tr('{id} stelle accese su {t}', {'id': trovate, 't': lista.length}),
+                              style: const TextStyle(color: kOroChiaro)),
                         ]),
                       ),
                     ),
-                ],
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Expanded(child: Text(nomeTema(t), style: serif(21, color: kAvorio).copyWith(height: 1.1))),
+                        const SizedBox(width: 10),
+                        Padding(padding: const EdgeInsets.only(top: 4), child: Text('$trovate/${lista.length}',
+                          style: const TextStyle(color: kOroChiaro, fontSize: 13, fontWeight: FontWeight.w700))),
+                      ]),
+                      SizedBox(height: 86, width: double.infinity, child: CustomPaint(painter: _Costellazione(t, lista, ris))),
+                    ]),
+                  );
+                },
               ),
             ),
           ]),
@@ -711,25 +694,23 @@ class _Costellazione extends CustomPainter {
     final linea = Paint()
       ..color = const Color(0x99E9C88D)
       ..strokeWidth = 1;
+    // la forma si intravede già, le stelle trovate la accendono
+    canvas.drawPath(Path()..addPolygon(pt, false), Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .8
+      ..color = const Color(0x4D7F95CF));
     Offset? prima;
     for (var i = 0; i < n; i++) {
       if (!accese[i]) continue;
       if (prima != null) canvas.drawLine(prima, pt[i], linea);
       prima = pt[i];
     }
-    // Stessi colori della costellazione personale.
-    const coloriStelle = [
-      kCiano, kViola, kOro, Color(0xFFEB89D2), Color(0xFF76E8AA), Color(0xFFFF986B),
-    ];
-    final contornoSpento = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
+    final contornoSpento = Paint()..color = const Color(0xBF9DB4EC);
     for (var i = 0; i < n; i++) {
       if (accese[i]) {
         canvas.drawCircle(pt[i], grande ? 7 : 5, Paint()..color = const Color(0x55FFE9B0));
         canvas.drawCircle(pt[i], grande ? 3 : 2.2, Paint()..color = const Color(0xFFFFF4D6));
       } else {
-        contornoSpento.color = coloriStelle[i % coloriStelle.length].withAlpha(217);
         canvas.drawCircle(pt[i], grande ? 2.8 : 2, contornoSpento);
       }
     }
@@ -873,7 +854,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
       await showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF1C1838),
+          backgroundColor: const Color(0xFF141832),
           title: Text(trN(_punti, '{n} punto', '{n} punti'), style: serif(24, color: kOro)),
           content: Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco('svela', _punti), 'testo': MinigiocoDelGiorno.e('svela') ? tr(' (×2 oggi)') : ''}), style: const TextStyle(color: kTesto)),
           actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Chiudi'), style: TextStyle(color: kOroChiaro)))],

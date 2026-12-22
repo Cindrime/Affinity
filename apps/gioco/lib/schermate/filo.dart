@@ -131,7 +131,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
                         color: const Color(0xFF2A2260),
-                        border: Border.all(color: const Color(0xFF4E4392)),
+                        border: Border.all(color: const Color(0x59E1C287)),
                       ),
                       child: Text(nomeCategoria(s), style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w600)),
                     ),
@@ -171,18 +171,18 @@ class _SchermataFiloState extends State<SchermataFilo> {
                       StatoVuoto.informativo(arte: 'carta_filo', frase: tr('Non ci sono abbastanza enigmi per un filo.')),
                     ])
                   : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-                      TestataScena(arte: 'carta_filo', child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(f.finito ? tr('Il filo era') : tr('Un filo nascosto'), style: const TextStyle(color: kOroChiaro, fontSize: 13, letterSpacing: 1)),
+                      RiquadroIllustrato(arte: 'carta_filo', cielo: 130, child: Center(
+                        child: Column(children: [
+                          Text(f.finito ? tr('Il filo era') : tr('Un filo nascosto'), textAlign: TextAlign.center, style: serif(27, color: kAvorio)),
                           const SizedBox(height: 4),
                           Semantics(label: f.finito || f.indovinato ? null : tr('Tema nascosto'), excludeSemantics: !(f.finito || f.indovinato),
-                            child: Text(f.finito || f.indovinato ? nomeCategoria(f.tema) : '? ? ?', style: serif(26))),
+                            child: Text(f.finito || f.indovinato ? nomeCategoria(f.tema) : '? ? ?', textAlign: TextAlign.center, style: serif(24, color: kOroVivo))),
                           const SizedBox(height: 6),
                           Text(
                               f.finito
                                   ? tr('Hai trovato {trovate} parole su {enigmi}.', {'trovate': f.trovate, 'enigmi': f.enigmi.length})
                                   : tr('5 parole legate da un tema segreto. Dalla 2ª puoi provare a indovinarlo: prima ci arrivi, più monete prendi.'),
+                              textAlign: TextAlign.center,
                               style: const TextStyle(color: kTesto, fontSize: 14, height: 1.4)),
                         ]),
                       )),
@@ -274,11 +274,11 @@ class _Perla extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         gradient: LinearGradient(colors: [
-          attiva ? const Color(0xFF46304A) : ok ? const Color(0xFF183240) : const Color(0xED242242),
-          const Color(0xEE10132A),
+          attiva ? const Color(0xFF4A3A46) : const Color(0xED1A1E3A),
+          const Color(0xED141832),
         ]),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: attiva ? kOro : (ok ? const Color(0x997BE0A0) : const Color(0xFF3F3578))),
+        border: Border.all(color: attiva ? kOro : (ok ? const Color(0x997BE0A0) : kFiletto)),
       ),
       child: Row(children: [
         Container(
@@ -288,7 +288,7 @@ class _Perla extends StatelessWidget {
           decoration: BoxDecoration(shape: BoxShape.circle,
               border: Border.all(color: attiva ? kOroChiaro : ok ? const Color(0xFF7BE0A0) : kBordoOro),
               gradient: RadialGradient(center: Alignment.topLeft, radius: 1.15,
-                colors: [attiva ? kOroChiaro : const Color(0xFF5B4874), attiva ? kOro : kInchiostro]),
+                colors: [attiva ? kOroChiaro : const Color(0xFF39305A), attiva ? kOro : kInchiostro]),
               boxShadow: attiva ? const [BoxShadow(color: Color(0x66FDD285), blurRadius: 12)] : null),
           child: Text('${i + 1}', style: serif(15, color: attiva ? kInchiostro : ok ? const Color(0xFF7BE0A0) : kOro, spacing: 0)),
         ),

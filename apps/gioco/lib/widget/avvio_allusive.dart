@@ -123,7 +123,7 @@ class _AvvioAllusiveState extends State<AvvioAllusive> with SingleTickerProvider
                           opacity: cento,
                           child: ExcludeSemantics(child: Text(tr('{cento}% Allusive', {'cento': (100 * cento).round()}),
                             style: const TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: 1.4,
-                              fontFeatures: [FontFeature.tabularFigures()]))),
+                              fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()]))),
                         ),
                       ])),
                     ),

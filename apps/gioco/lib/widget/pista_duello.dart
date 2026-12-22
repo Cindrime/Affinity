@@ -255,7 +255,7 @@ class _Corsia extends StatelessWidget {
               style: TextStyle(color: colore, fontSize: 13, height: 1.15, fontWeight: FontWeight.w600))),
           FittedBox(fit: BoxFit.scaleDown, child: CambioArena(valore: valore ?? -1, child: Text(testo,
               style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700,
-                fontFeatures: [FontFeature.tabularFigures()], fontSize: 13, height: 1.25)))),
+                fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()], fontSize: 13, height: 1.25)))),
           SizedBox(
               height: 9,
               child: LayoutBuilder(

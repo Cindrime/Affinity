@@ -254,14 +254,16 @@ class _Fine extends StatelessWidget {
                 style: const TextStyle(color: kSmorto, fontSize: 12.5)),
           ],
           if (p.tentativi.length > 1)
-            ExpansionTile(
-              title: Text(tr('Andamento dell’affinità')),
+            Theme(data: Theme.of(context).copyWith(dividerColor: Colors.transparent), child: ExpansionTile(
+              tilePadding: const EdgeInsets.symmetric(horizontal: 4),
+              iconColor: kOroChiaro, collapsedIconColor: kOroChiaro,
+              title: Text(tr('Andamento dell’affinità'), style: const TextStyle(color: kOroChiaro, fontSize: 15)),
               children: [Semantics(
                 label: percorso.map(formattaPct).join(', '),
                 child: SizedBox(height: 96, width: double.infinity,
                   child: CustomPaint(painter: MappaTentativi(percorso))),
               )],
-            ),
+            )),
           if (!p.risolta && p.tentativi.isNotEmpty) _Spiegazione(p: p, g: g),
           const SizedBox(height: 10),
           VotoEnigma(gioco: g, enigma: e),
@@ -526,7 +528,7 @@ class _DoppioDailyState extends State<_DoppioDaily> {
           if (ok) Effetti.suono('moneta');
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(ok ? tr('+{n} monete!', {'n': widget.monete}) : tr('Nessun video disponibile in questo momento, riprova tra poco.')),
-              backgroundColor: const Color(0xFF241C3A)));
+              backgroundColor: const Color(0xFF141832)));
         },
         icon: const Icon(Icons.play_circle_outline),
         label: Text(tr('Raddoppia le monete con un video (+{n})', {'n': widget.monete})),
@@ -700,7 +702,7 @@ class _ClassificaDailyState extends State<_ClassificaDaily> {
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              color: const Color(0xFF15122C),
+              color: const Color(0xFF141832),
               border: Border.all(color: kCiano.withValues(alpha: .5)),
             ),
             child: Column(children: [
@@ -737,7 +739,7 @@ class _Dato extends StatelessWidget {
     excludeSemantics: true,
     child: Column(children: [
       Text(valore, style: serif(19, color: kOroTitolo, spacing: 0).copyWith(
-        fontFeatures: const [FontFeature.tabularFigures()])),
+        fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
       Text(etichetta, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kSmorto)),
     ]),
   );

@@ -252,17 +252,17 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 16, 0),
-                  child: Row(children: [
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: TestataScena(arte: 'ruota', child: Row(children: [
                     IconButton(tooltip: tr('Indietro'), onPressed: _gira ? null : () => Navigator.pop(context),
                       icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
-                    const Spacer(),
-                    Monete(_p.monete, dimensione: 16),
-                  ]),
+                    Expanded(child: Semantics(header: true, child: ParoleIntere(tr('Ruota delle stelle'), righe: 2,
+                      allineamento: TextAlign.start, stile: serif(24, color: kAvorio).copyWith(height: 1.04)))),
+                    const SizedBox(width: 8),
+                    Monete(_p.monete, dimensione: 15),
+                    const SizedBox(width: 6),
+                  ])),
                 ),
-                Semantics(header: true, child: Text(tr('Ruota delle stelle'),
-                  textAlign: TextAlign.center, style: serif(constraints.maxWidth < 360 ? 22 : 24,
-                    spacing: .015, color: kOroChiaro))),
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
@@ -389,7 +389,7 @@ class _AzioneRuota extends StatelessWidget {
   Widget build(BuildContext context) => Opacity(
     opacity: onTap == null ? .72 : 1,
     child: Material(
-      color: evidenza ? const Color(0xFF49386F) : const Color(0xFF242139),
+      color: evidenza ? const Color(0xFFF6CE83) : const Color(0xFF1B1F3E),
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
@@ -399,19 +399,19 @@ class _AzioneRuota extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(18),
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-              colors: evidenza ? const [Color(0xFF55428D), Color(0xFF2A2455), Color(0xFF352249)] : const [Color(0xFF303049), Color(0xFF202037)]),
-            border: Border.all(color: evidenza ? const Color(0xFFFFD978) : const Color(0xFF5C4E8B)),
+              colors: evidenza ? const [Color(0xFFFFF0C8), Color(0xFFF6CE83), Color(0xFFE2A95F)] : const [Color(0xFF262B4C), Color(0xFF171B38)]),
+            border: Border.all(color: evidenza ? const Color(0xFFFFE8B4) : kFiletto),
             boxShadow: evidenza && onTap != null && GraficaVfx.qualita.value != QualitaVfx.eco ? const [BoxShadow(color: Color(0x35FFC95D), blurRadius: 11)] : null),
           child: Row(children: [
             if (MediaQuery.sizeOf(context).width > 370 && MediaQuery.textScalerOf(context).scale(12) < 15) ...[
-              Icon(icona, color: evidenza ? const Color(0xFFFFDA83) : kCiano, size: 27),
+              Icon(icona, color: evidenza ? const Color(0xFF2A1A2E) : kOroVivo, size: 27),
               const SizedBox(width: 8),
             ],
             Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(titolo, style: const TextStyle(color: kTesto, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .3)),
+                Text(titolo, style: TextStyle(color: evidenza ? const Color(0xFF23172A) : kTesto, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .3)),
               const SizedBox(height: 2),
               Text(dettaglio,
-                style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
+                style: TextStyle(color: evidenza ? const Color(0xFF45304A) : kSmorto, fontSize: Scala.minima)),
             ])),
           ]),
         ),
@@ -507,7 +507,7 @@ class _Ruota extends CustomPainter {
         textDirection: TextDirection.ltr, textAlign: TextAlign.center, maxLines: 2,
         text: TextSpan(text: i == 7 ? String.fromCharCode(Icons.star_rounded.codePoint) : premiRuota[i].nome.split(' ').first, style: TextStyle(
           fontFamily: i == 7 ? Icons.star_rounded.fontFamily : 'AffinitySerif',
-          fontWeight: i == 7 ? FontWeight.normal : FontWeight.bold, fontSize: r * .13,
+          fontFeatures: const [FontFeature.liningFigures()], fontWeight: i == 7 ? FontWeight.normal : FontWeight.bold, fontSize: r * .13,
           color: kOroChiaro, shadows: const [Shadow(color: Colors.black, blurRadius: 4)])),
       )..layout(maxWidth: r * .53);
       final rect = Rect.fromCenter(center: Offset.zero, width: label.width + 10, height: label.height + 4);

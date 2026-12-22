@@ -483,7 +483,7 @@ class OrbAffinita extends StatelessWidget {
                           maxLines: 1,
                           style: serif(d * (vinto ? .22 : .24), color: const Color(0xFFFFF4D2), spacing: -.03).copyWith(
                             shadows: [Shadow(color: colore.withValues(alpha: .64), blurRadius: 12), const Shadow(color: kInchiostro, blurRadius: 5)],
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                            fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()],
                           ),
                         )),
                         didascalia!,

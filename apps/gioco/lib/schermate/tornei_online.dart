@@ -2,6 +2,7 @@ import '../widget/lustro_premi.dart';
 import 'stanze.dart' show CodiceInvito;
 import '../widget/scheletro.dart';
 import 'benvenuto.dart' show InvitoAccount;
+import 'negozio.dart' show Intestazione;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -221,7 +222,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     final conferma = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF211A45),
+        backgroundColor: const Color(0xFF141832),
         scrollable: true,
         title: Text(tr('Crea torneo'), style: serif(21)),
         content: Text(visibilita == 'party'
@@ -343,7 +344,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF211A45),
+        backgroundColor: const Color(0xFF141832),
         title: Text(tr('Iscriverti al torneo?'), style: serif(21)),
         scrollable: true,
         content: _QuoteTorneo(preventivo),
@@ -383,7 +384,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF201941),
+        backgroundColor: const Color(0xFF141832),
         content: Text(tr('Togliere questo torneo dal tuo elenco?'), style: const TextStyle(color: kTesto)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
@@ -491,18 +492,10 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     final torneiVisibili = tornei.where((t) => widget.soloParty ? t['visibilita'] == 'party' : t['qualificazione'] != true || t['iscritto'] == true);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (!widget.soloParty) ...[
-      Text(tr('Arena dei tornei'), style: serif(23, color: kOroTitolo)),
-      const SizedBox(height: 8),
+      CopertinaCeleste(arte: 'arena', sopra: tr('Circuito annuale'), titolo: tr('Arena dei tornei'),
+        testo: tr('Puoi giocare una qualificazione a settimana. Il vincitore guadagna un ticket e il prossimo ingresso gratuito. Con 4 ticket puoi entrare nella finale del circuito.')),
+      const SizedBox(height: 11),
       Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.stars_rounded, color: Color(0xFFFFD978), size: 25),
-          const SizedBox(width: 8),
-          Expanded(child: Text(tr('Circuito annuale'), style: serif(19, color: kOroTitolo))),
-        ]),
-        const SizedBox(height: 7),
-        Text(tr('Puoi giocare una qualificazione a settimana. Il vincitore guadagna un ticket e il prossimo ingresso gratuito. Con 4 ticket puoi entrare nella finale del circuito.'),
-          style: TextStyle(color: kTesto, height: 1.35, fontSize: 13)),
-        const SizedBox(height: 5),
         Builder(builder: (_) {
           final c = _dati?['circuito_annuale'] as Map?;
           if (c == null) {
@@ -600,7 +593,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
           if (capienze.isNotEmpty)
             DropdownButton<int>(
               isExpanded: true,
-              value: capienze.contains(_posti) ? _posti : capienze.first, dropdownColor: const Color(0xFF241C4A),
+              value: capienze.contains(_posti) ? _posti : capienze.first, dropdownColor: const Color(0xFF141832),
               items: [for (final p in capienze) DropdownMenuItem(value: p, child: FittedBox(
                 fit: BoxFit.scaleDown, child: Text(trN(p, '{n} partecipante', '{n} partecipanti'))))],
               onChanged: (v) => setState(() => _posti = v ?? _posti),
@@ -774,7 +767,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF211A45),
+        backgroundColor: const Color(0xFF141832),
         title: Text(tr('Uscire dal torneo?'), style: serif(20)),
         content: Text(_t?['stato'] == 'iscrizioni'
             ? (_t?['mondiale'] == true ? tr('Il ticket mondiale tornerà disponibile.') : _t?['finaleCircuito'] == true ? tr('I quattro ticket torneranno al tuo account.') : tr('Il torneo non è iniziato: la quota ti torna indietro.'))
@@ -1316,7 +1309,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF201941),
+        backgroundColor: const Color(0xFF141832),
         content: Text(tr('Togliere questo torneo dal tuo elenco?'), style: const TextStyle(color: kTesto)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
@@ -1392,13 +1385,12 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     final annullato = t?['stato'] == 'annullato';
     return Scaffold(
       backgroundColor: kInchiostro,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        flexibleSpace: Image.asset(kImgArte('anfiteatro'), fit: BoxFit.cover, color: const Color(0xB814122D), colorBlendMode: BlendMode.srcATop),
-        title: Text(t?['mondiale'] == true ? tr('Torneo mondiale') : t?['finaleCircuito'] == true ? tr('Finale del circuito') : tr('Torneo'), style: serif(21)),
-        actions: [if (t != null && t['iscritto'] == true && (t['stato'] == 'iscrizioni' || t['stato'] == 'in_corso')) TextButton(onPressed: _occupato ? null : _esci, child: Text(tr('Esci')))],
-      ),
-      body: Cosmo(scena: 'torneo', child: SafeArea(top: false, child: t == null
+      body: Cosmo(scena: 'torneo', child: SafeArea(child: Column(children: [
+        Intestazione(gioco: widget.gioco,
+          titolo: t?['mondiale'] == true ? tr('Torneo mondiale') : t?['finaleCircuito'] == true ? tr('Finale del circuito') : tr('Torneo'),
+          azioni: [if (t != null && t['iscritto'] == true && (t['stato'] == 'iscrizioni' || t['stato'] == 'in_corso'))
+            TextButton(onPressed: _occupato ? null : _esci, child: Text(tr('Esci')))]),
+        Expanded(child: t == null
           ? Center(child: _errore != null
               ? SingleChildScrollView(child: ErroreCaricamento(_errore!, riprova: _aggiorna))
               : Text(tr('Caricamento…'), style: const TextStyle(color: kTesto)))
@@ -1413,7 +1405,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
                 for (final w in switch (_scheda) { 0 => _schedaGioca(t), 1 => _schedaClassifica(t), _ => _schedaRegole(t) })
                   Padding(padding: const EdgeInsets.only(bottom: 12), child: w),
               ],
-            ]))),
+            ]))]))),
     );
   }
 }

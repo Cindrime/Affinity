@@ -80,7 +80,7 @@ class _PannelloAccountState extends State<PannelloAccount> {
       context: context,
       builder: (c) => AlertDialog(
         scrollable: true,
-        backgroundColor: const Color(0xFF1C1838),
+        backgroundColor: const Color(0xFF141832),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
         title: Text(tr('Esci dall\'account?'), style: serif(20)),
         content: Text(tr('I tuoi progressi restano salvati sull\'account: li ritrovi quando rientri.'),
@@ -104,7 +104,7 @@ class _PannelloAccountState extends State<PannelloAccount> {
       builder: (c) => StatefulBuilder(
         builder: (c, aggiorna) => AlertDialog(
           scrollable: true,
-          backgroundColor: const Color(0xFF1C1838),
+          backgroundColor: const Color(0xFF141832),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFFFF8A8A))),
           title: Text(tr('Eliminare l\'account?'), style: serif(20)),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -230,30 +230,10 @@ class _PannelloAccountState extends State<PannelloAccount> {
         _rigaAccount(Icons.cloud_done_outlined, tr('Ultimo salvataggio'), _quando(a.ultimoSalvataggio)),
         if (a.admin) ...[
           const SizedBox(height: 12),
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () async {
-                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataAdmin(gioco: g)));
-                if (mounted) setState(() {});
-              },
-              child: Ink(
-                height: 48,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  gradient: const LinearGradient(colors: [Color(0xFF3B2A78), Color(0xFF6A3FB0)]),
-                  border: Border.all(color: kViola),
-                ),
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Icon(Icons.admin_panel_settings_outlined, color: Colors.white),
-                  SizedBox(width: 8),
-                  Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr('Pannello admin'),
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)))),
-                ]),
-              ),
-            ),
-          ),
+          PulsanteNotte(tr('Pannello admin'), icona: Icons.admin_panel_settings_outlined, onTap: () async {
+            await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataAdmin(gioco: g)));
+            if (mounted) setState(() {});
+          }),
         ],
         const SizedBox(height: 12),
         Row(children: [

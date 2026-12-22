@@ -52,29 +52,19 @@ class SchermataBacheca extends StatelessWidget {
                     constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .32),
                     child: FittedBox(fit: BoxFit.scaleDown, child: Column(children: [
                       Text(tr('Premi'), style: const TextStyle(color: kSmorto, fontSize: 12)),
-                      Text(rapportoBacheca(p, nuovi), style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
+                      Text(rapportoBacheca(p, nuovi), style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
                     ])),
                   ),
                 ),
               ])),
-              TabBar(
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicatorPadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
-                indicator: BoxDecoration(
-                  color: kOro.withValues(alpha: .12),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: kOro.withValues(alpha: .52)),
-                ),
-                labelColor: kOroChiaro,
-                unselectedLabelColor: kSmorto,
-                dividerColor: Colors.transparent,
+              ColoredBox(color: const Color(0xB3090C21), child: TabBar(
                 // testo grande o lingue lunghe: la scritta si stringe invece di finire sotto la vicina
                 labelPadding: const EdgeInsets.symmetric(horizontal: 6),
                 tabs: [
                   for (final t in ['Badge', 'Medaglie', 'Trofei', 'Ticket'])
                     Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr(t), maxLines: 1))),
                 ],
-              ),
+              )),
               Expanded(
                 child: TabBarView(children: [
                   _Griglia(p: p, premi: premiBadge, nuovi: nBadge),
@@ -338,7 +328,7 @@ class _TicketMondialiState extends State<_TicketMondiali> {
       return ListView(padding: const EdgeInsets.all(16), children: [
         if (tickets.isEmpty) StatoVuoto.informativo(arte: 'trofei', frase: tr('Vinci la finale del circuito per conquistare il tuo primo ticket mondiale.')),
         for (final t in tickets) Pannello(child: ExpansionTile(
-          leading: const Icon(Icons.workspace_premium, color:kOroChiaro),
+          leading: const MedaglioneCeleste(icona: Icons.workspace_premium),
           title: Text(tr('Ticket mondiale · {nome}', {'nome': t['nome']}),style:serif(18)),
           subtitle: Text(tr('Finale del circuito · {t}\n{testo}', {'t': _data(t['data']), 'testo': t['usatoPer'] == null ? tr('Disponibile') : tr('Usato per il Mondiale')})),
           children: [for (final g in (t['podio'] as List? ?? const []).whereType<Map>())

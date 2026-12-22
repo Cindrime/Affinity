@@ -886,7 +886,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       ok = await widget.gioco.guardaVideoPremio();
       if (!ok && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(tr('Nessun video disponibile in questo momento, riprova tra poco.')), backgroundColor: Color(0xFF241C3A)));
+            content: Text(tr('Nessun video disponibile in questo momento, riprova tra poco.')), backgroundColor: Color(0xFF141832)));
       }
     } else if (scelta == 'gettone') {
       ok = await pr.usaGettone();
@@ -911,7 +911,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         context: context,
         builder: (c) => AlertDialog(
           scrollable: true,
-          backgroundColor: const Color(0xFF1C1838),
+          backgroundColor: const Color(0xFF141832),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
           title: Text(titolo, style: serif(20)),
           content: Text(testo, style: const TextStyle(color: kSmorto)),
@@ -1094,9 +1094,14 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     ];
     final schermo = MediaQuery.sizeOf(context);
     final compatta = schermo.height < 700;
-    final misure = SchermataPartita.misurePartita(schermo.height - MediaQuery.paddingOf(context).vertical, ultimo != null);
-    final diametroOrbe = math.min(compatta || schermo.width < 365 ? 82.0 : math.min(200.0, schermo.width * .47), misure.$1);
     final duello = widget.duelloConcluso != null;
+    // con gli avversari in cima (duello, battaglia, 2 contro 2) l'indizio sta fermo sopra i comandi:
+    // deve restare sempre in vista, quindi la sfera lascia altro spazio. Da soli, dopo la prima parola,
+    // record e parole usate occupano due righe in più: senza questo margine l'indizio finiva tagliato
+    final indizioFermo = duello || widget.sopra != null;
+    final misure = SchermataPartita.misurePartita(
+      schermo.height - MediaQuery.paddingOf(context).vertical - (indizioFermo ? 150 : ultimo != null ? 100 : 40), ultimo != null);
+    final diametroOrbe = math.min(compatta || schermo.width < 365 ? 82.0 : math.min(200.0, schermo.width * .47), misure.$1);
     final indizi = [
       for (var i = 0; i < _p.indiziVisibili; i++)
         _Indizio(numero: i + 1, testo: widget.enigma.indizi[i], recente: i == _p.indiziVisibili - 1 && _p.extraSvelati == 0,
@@ -1169,7 +1174,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                                 const SizedBox(width: 4),
                                 Text('${secondi ~/ 60}:${(secondi % 60).toString().padLeft(2, '0')}',
                                   style: TextStyle(color: tinta, fontWeight: FontWeight.w800,
-                                    fontFeatures: const [FontFeature.tabularFigures()])),
+                                    fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
                               ]);
                             },
                           ))
@@ -1206,8 +1211,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                         Text(tr('☆ Da superare · {testo} · {percentuale}', {'testo': pista.parola.isEmpty ? tr('Prima prova') : pista.parola, 'percentuale': formattaPct(pista.percentuale)}),
                           style: const TextStyle(color:kSmorto), maxLines:1, overflow:TextOverflow.ellipsis),
                       const SizedBox(height: 4),
-                      if (!duello && indizi.isNotEmpty) _FasciaIndizi(indizi: indizi, restanti: _p.finita ? 0 : _p.indiziTotali - _p.indiziVisibili),
-                      _Gemme(totali: _p.indiziTotali, accese: _p.indiziVisibili),
+                      if (!indizioFermo && indizi.isNotEmpty) _FasciaIndizi(indizi: indizi, restanti: _p.finita ? 0 : _p.indiziTotali - _p.indiziVisibili),
+                      if (!indizioFermo) _Gemme(totali: _p.indiziTotali, accese: _p.indiziVisibili),
                       if (duello && widget.classica && !_p.finita && !_spento && _commento != null)
                         _Nastro(commento: _commento!, chiave: _chiaveCommento, spento: false,
                             compatto: compatta, umore: _umore),
@@ -1246,7 +1251,9 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                                 compatto: compatta, umore: _umore)
                             : null,
                         ),
-                      if (duello && indizi.isNotEmpty) _FasciaIndizi(indizi: indizi, restanti: _p.finita ? 0 : _p.indiziTotali - _p.indiziVisibili),
+                      // i rombi stanno sopra l'indizio fermo, mai dietro
+                      if (indizioFermo) _Gemme(totali: _p.indiziTotali, accese: _p.indiziVisibili),
+                      if (indizioFermo && indizi.isNotEmpty) _FasciaIndizi(indizi: indizi, restanti: _p.finita ? 0 : _p.indiziTotali - _p.indiziVisibili),
                       Padding(padding: const EdgeInsets.only(bottom: 6), child: Row(children: [
                       Expanded(
                           flex: widget.classica ? 2 : 1,
@@ -1458,7 +1465,8 @@ class _Gemme extends StatelessWidget {
       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         for (var i = 0; i < totali; i++)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 7),
+            // il rombo ruotato sporge di qualche punto sopra e sotto
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
             child: Transform.rotate(
               angle: math.pi / 4,
               child: Container(
@@ -1629,7 +1637,7 @@ class _Pollice extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: scelto ? kOro : const Color(0xFF3F3578)),
-              color: scelto ? const Color(0x33E9C88D) : const Color(0xFF1B1738),
+              color: scelto ? const Color(0x33E9C88D) : const Color(0xFF141832),
             ),
             child: Icon(icona, size: 17, color: scelto ? kOro : const Color(0xFFF6C76C)),
           ),
@@ -1663,7 +1671,7 @@ class _RigaTentativo extends StatelessWidget {
               Flexible(child: Text(t.parola, style: const TextStyle(fontSize: 17, color: kTesto))),
             ]),
             Text(formattaPct(t.percentuale), style: TextStyle(color: col, fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()])),
+                fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
           ]),
           const SizedBox(height: 6),
           ExcludeSemantics(child: LinearProgressIndicator(
@@ -1748,7 +1756,7 @@ class _UltimoTentativo extends StatelessWidget {
         if (icona != null) Icon(icona, size: 17, color: colore),
         Text(Lingua.decimale(ultimo.percentuale, 2), maxLines: 1,
           style: TextStyle(color: colore, fontWeight: FontWeight.w700, fontSize: Scala.minima,
-            fontFeatures: const [FontFeature.tabularFigures()])),
+            fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
         const SizedBox(width: 5),
         Text(ultimo.parola, maxLines: 1, style: const TextStyle(color: kTesto, fontSize: 13, fontWeight: FontWeight.w700)),
         Text(' · $temperatura', maxLines: 1, style: TextStyle(color: colore, fontSize: Scala.minima)),
@@ -1823,7 +1831,7 @@ class _Azione extends StatelessWidget {
                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: evidenziato ? kOroChiaro : const Color(0xFFE9E6FC)))),
                   if (dettaglio != null)
                     Text(dettaglio!, style: const TextStyle(fontSize: 11, height: 1.1, color: Color(0xFFD8DEEE),
-                      fontFeatures: [FontFeature.tabularFigures()])),
+                      fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
                 ])),
               ])),
             ),

@@ -170,7 +170,7 @@ class IncisioneMini extends CustomPainter {
                   colors: [
                     Color(0xFF2E4064),
                     Color(0xFF443C6C),
-                    Color(0xFF1F2343),
+                    Color(0xFF141832),
                     Color(0xFF12243C),
                     Color(0xFF3B4269)
                   ],

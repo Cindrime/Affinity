@@ -115,17 +115,13 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
           child: Column(children: [
             Intestazione(gioco: g, titolo: tr('Allenamento')),
             Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-              TestataScena(arte: 'neurale', child: Padding(padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8), child: Row(children: [
-                Image.asset(kImgPersonaggio('aehtra', 'parla'), width: 66, height: 84, excludeFromSemantics: true),
-                const SizedBox(width: 12),
-                Expanded(child: Text(
-                  tema == null
+              CopertinaCeleste(arte: 'osservatorio', sopra: tr('Il consiglio di Surrexi'),
+                titolo: tema == null ? tr('Allenamento') : nomeCategoria(tema),
+                testo: tema == null
                       ? tr('Gioca ancora qualche partita: poi capisco in che tema allenarti.')
                       : _daDebole && tema == g.temaDebole
                           ? tr('Ti alleni su «{tema}»: è il tema dove trovi meno parole. Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': nomeCategoria(tema)})
-                          : tr('Ti alleni su «{tema}». Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': nomeCategoria(tema)}),
-                  style: const TextStyle(color: kTesto, fontSize: 15, height: 1.4))),
-              ]))),
+                          : tr('Ti alleni su «{tema}». Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': nomeCategoria(tema)})),
               if (tema != null) ...[
                 const SizedBox(height: 12),
                 BarraAllenamento(tema: tema, stat: s),
@@ -136,7 +132,7 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
                     textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5)),
               ],
               const SizedBox(height: 10),
-              if (_temi.length > 1) TextButton.icon(
+              if (_temi.length > 1) OutlinedButton.icon(
                 onPressed: () => setState(() => _scegli = !_scegli),
                 icon: Icon(_scegli ? Icons.expand_less : Icons.swap_horiz_rounded, color: kOroChiaro),
                 label: Text(tr('Cambia tema'), style: TextStyle(color: kOroChiaro)),
@@ -154,16 +150,12 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
                     ),
                 ]),
               const SizedBox(height: 14),
-              Pannello(padding: EdgeInsets.zero, child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                leading: Icon(_personaleFatto ? Icons.check_circle : Icons.today_rounded,
-                    color: _personaleFatto ? const Color(0xFF8EE6B0) : kOro, size: 30),
-                title: Text(tr('Il tuo enigma di oggi'), style: serif(18)),
-                subtitle: Text(_personaleFatto ? tr('Risolto. Domani ne arriva un altro.') : tr('Scelto per te: +40 monete se lo risolvi.'),
-                    style: const TextStyle(color: kSmorto)),
-                trailing: _personaleFatto ? null : const Icon(Icons.chevron_right, color: kOroChiaro),
-                onTap: _personaleFatto ? null : _personale,
-              )),
+              RigaCeleste(margine: EdgeInsets.zero,
+                icona: _personaleFatto ? Icons.check_circle : Icons.today_rounded,
+                coloreIcona: _personaleFatto ? const Color(0xFF8EE6B0) : null,
+                titolo: tr('Il tuo enigma di oggi'),
+                testo: _personaleFatto ? tr('Risolto. Domani ne arriva un altro.') : tr('Scelto per te: +40 monete se lo risolvi.'),
+                onTap: _personaleFatto ? null : _personale),
               const SizedBox(height: 14),
               Row(children: [
                 Icon(Icons.lock_outline, color: kSmorto, size: 16),
@@ -204,7 +196,7 @@ class BarraAllenamento extends StatelessWidget {
         const SizedBox(height: 8),
         ClipRRect(
           borderRadius: BorderRadius.circular(99),
-          child: LinearProgressIndicator(semanticsLabel: nomeCategoria(tema), value: pct / 100, minHeight: 9, color: kCiano, backgroundColor: const Color(0x22FFFFFF)),
+          child: LinearProgressIndicator(semanticsLabel: nomeCategoria(tema), value: pct / 100, minHeight: 7),
         ),
         const SizedBox(height: 6),
         Text(

@@ -1,5 +1,3 @@
-import '../widget/fondale_insegna.dart';
-import '../widget/scena_destinazione.dart';
 import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
 import 'ripresa_lettura.dart';
@@ -94,7 +92,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
     final quante = await showDialog<int>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1C1838),
+        backgroundColor: const Color(0xFF141832),
         title: Text(tr('Regala monete a @{nick}', {'nick': nick}), style: serif(19)),
         content: Text(tr('Ne hai {monete}. Fino a 300 al giorno.', {'monete': pr.monete}), style: const TextStyle(color: kSmorto)),
         actions: [
@@ -121,20 +119,19 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
     _avviso(context, tr('🎁 {quante} monete inviate a @{nick}', {'quante': quante, 'nick': nick}));
   }
 
-  Widget _dato(String v, String t) => Expanded(
-        child: MergeSemantics(child: Column(children: [
-          FittedBox(fit: BoxFit.scaleDown, child: Text(v, style: serif(19, color: kOroChiaro)
-              .copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
-          const SizedBox(height: 3),
-          ParoleIntere(t, stile: const TextStyle(color: kSmorto, fontSize: 11.5)),
-        ])),
-      );
+  Widget _riga(String v, String t) => MergeSemantics(child: Padding(
+    padding: const EdgeInsets.symmetric(vertical: 11),
+    child: Row(children: [
+      Expanded(child: Text(t, style: const TextStyle(color: kTesto, fontSize: 14.5))),
+      const SizedBox(width: 10),
+      Text(v, style: const TextStyle(color: kOroChiaro, fontSize: 14.5, fontWeight: FontWeight.w700,
+        fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
+    ]),
+  ));
 
   @override
   Widget build(BuildContext context) {
     final d = _d;
-    final sfondo = kImgArte(d?['simulato'] == true ? 'arena' : 'orizzonte');
-    final accento = d?['simulato'] == true ? kOro : kCiano;
     final grado = (d?['gradoIndice'] as num? ?? 0).toInt().clamp(0, Progressi.gradi.length - 1);
     return Scaffold(
       body: Cosmo(scena: 'lanterne', 
@@ -147,71 +144,65 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                       ? ErrorePagina(_errore!, riprova: _carica)
                       : Scheletro(descrizione: '@${widget.nick}'))
                   : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-                      ScenaDestinazione(
-                        arte: sfondo,
-                        accento: accento,
-                        arteViva: FondaleInsegna(arte: sfondo, tinta: accento),
-                        altezzaArte: 116,
-                        simbolo: AvatarCornice(
+                      Center(child: AstrolabioCeleste(lato: 214, pedana: true, child: AvatarCornice(
                             cornice: (d['cornice'] ?? '').toString().isEmpty ? 'nessuna' : d['cornice'].toString(),
                             ritratto: (d['ritratto'] ?? '').toString().isEmpty && d['simulato'] == true ? ritrattoRivale(d['id'].toString()) : (d['ritratto'] ?? '').toString().isEmpty ? 'avatar' : d['ritratto'].toString(),
-                            dimensione: 84,
-                            vivo: !MediaQuery.disableAnimationsOf(context)),
-                        child: Column(children: [
-                      Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text('@${d['nick']}', style: serif(23, spacing: .02)))),
+                            dimensione: 112,
+                            vivo: !MediaQuery.disableAnimationsOf(context)))),
+                      const SizedBox(height: 8),
+                      Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text('@${d['nick']}', style: serif(31, color: kAvorio)))),
                       if (_stato != null) Text(_stato!, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
                       if ((d['titolo'] ?? '').toString().isNotEmpty)
                         Center(child: Text(d['titolo'].toString(), style: const TextStyle(color: kOroChiaro, fontStyle: FontStyle.italic))),
                       const SizedBox(height: 6),
                       if (d['simulato'] == true) ...[
-                        Center(child: Text(d['nome'].toString(),style:serif(20,color:kOroChiaro))),
-                        Text(d['bio'].toString(),textAlign:TextAlign.center,style:const TextStyle(color:kSmorto)),
+                        Center(child: Text(d['nome'].toString(), style: serif(21, color: kOroChiaro))),
+                        Text(d['bio'].toString(), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
                       ] else
-                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Image.asset(kImgEmblema(grado), height: 26),
-                        const SizedBox(width: 6),
-                        Flexible(child: Text(Progressi.gradi[grado].$2,
-                            style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700))),
-                      ]),
-                      if ((d['club'] ?? '').toString().isNotEmpty)
                         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          const Icon(Icons.shield_outlined, size: 15, color: kCiano),
+                          Image.asset(kImgEmblema(grado), height: 26),
+                          const SizedBox(width: 6),
+                          Flexible(child: Text(Progressi.gradi[grado].$2,
+                              style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700))),
+                        ]),
+                      if ((d['club'] ?? '').toString().isNotEmpty)
+                        Padding(padding: const EdgeInsets.only(top: 4), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          const Icon(Icons.shield_outlined, size: 15, color: kOroVivo),
                           const SizedBox(width: 4),
                           Flexible(child: Text(tr('🛡 Club «{club}»', {'club': d['club']}).replaceFirst('🛡', '').trim(),
-                              textAlign: TextAlign.center, style: const TextStyle(color: kCiano))),
-                        ]),
-                        ]),
-                      ),
+                              textAlign: TextAlign.center, style: const TextStyle(color: kTesto))),
+                        ])),
                       const SizedBox(height: 14),
-                      Pannello(
+                      if (d['simulato'] == true) NumeriCelesti([
+                        ('${d['duello']}', tr('Elo duelli')), ('${d['vittorie']}', tr('vittorie')), ('${d['pareggi']}', tr('pareggi')),
+                      ]) else NumeriCelesti([
+                        ('${d['livello']}', tr('livello')), ('${d['elo']}', tr('livello onesto')), ('${d['duello']}', tr('Elo duelli')),
+                      ]),
+                      if (d['amico'] == true) Padding(padding: const EdgeInsets.only(top: 14), child: PulsanteOro(
+                        tr('🎁 Regala monete').replaceFirst('🎁', '').trim(), altezza: 48, dimensione: 16, onTap: _invioRegalo ? null : _regala)),
+                      const SizedBox(height: 14),
+                      SuperficieCeleste(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                         child: Column(children: [
-                          if (d['simulato']==true) ...[
-                            Row(children:[_dato("${d['duello']}",tr('Elo duelli')),_dato("${d['vittorie']}",tr('vittorie')),_dato("${d['pareggi']}",tr('pareggi'))]),
-                            const Divider(height: 12, thickness: .6),
-                            Row(children:[_dato("${d['partiteCircuito']}",tr('duelli nel circuito')),_dato("${d['partiteControGiocatori']}",tr('duelli con giocatori')),_dato("${d['puntiCircuito']}",tr('punti circuito'))]),
-                          ] else ...[
-                          Row(children: [
-                            _dato('${d['livello']}', tr('livello')),
-                            _dato('${d['elo']}', tr('livello onesto')),
-                            _dato('${d['duello']}', tr('Elo duelli')),
-                          ]),
-                          const Divider(height: 12, thickness: .6),
-                          Row(children: [
-                            _dato('${d['partite']}', tr('partite')),
-                            _dato('${d['vittorie']}', tr('vittorie')),
-                            _dato('${d['serie']}', tr('serie record')),
-                          ]),
-                          const Divider(height: 12, thickness: .6),
-                          Row(children: [
-                            _dato('${d['settimana']}', tr('punti settimana')),
-                            _dato('${d['mese']}', tr('punti stagione')),
-                            _dato(_quando((d['ultimo'] ?? '').toString()), tr('ultima partita')),
-                          ]),
+                          for (final (i, (v, t)) in [
+                            if (d['simulato'] == true) ...[
+                              ('${d['partiteCircuito']}', tr('duelli nel circuito')),
+                              ('${d['partiteControGiocatori']}', tr('duelli con giocatori')),
+                              ("${d['puntiCircuito']}",tr('punti circuito')),
+                            ] else ...[
+                              ('${d['partite']}', tr('partite')),
+                              ('${d['vittorie']}', tr('vittorie')),
+                              ('${d['serie']}', tr('serie record')),
+                              ('${d['settimana']}', tr('punti settimana')),
+                              ('${d['mese']}', tr('punti stagione')),
+                              (_quando((d['ultimo'] ?? '').toString()), tr('ultima partita')),
+                            ],
+                          ].indexed) ...[
+                            if (i > 0) const Divider(height: 1, thickness: 1, color: Color(0x1FE1C287)),
+                            _riga(v, t),
                           ],
                         ]),
                       ),
-                      const SizedBox(height: 16),
-                      if (d['amico'] == true) PulsanteOro(tr('🎁 Regala monete').replaceFirst('🎁', '').trim(), altezza: 48, dimensione: 16, onTap: _invioRegalo ? null : _regala),
                     ]),
             ),
           ]),
@@ -284,10 +275,8 @@ class _SchermataAttivitaState extends State<SchermataAttivita> with RipresaLettu
                               frase: tr('Ancora niente: quando i tuoi amici trovano parole, vincono duelli o entrano in un club, lo vedi qui.')),
                           ],
                           for (final x in _l!)
-                            Material(type: MaterialType.transparency, child: ListTile(
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              shape: const Border(bottom: BorderSide(color: Color(0x424F729D))),
-                              tileColor: const Color(0xC70E1125),
+                            SuperficieCeleste(margine: const EdgeInsets.only(bottom: 9), padding: EdgeInsets.zero, child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 3),
                               trailing: const Icon(Icons.chevron_right, color: kOroChiaro, size: 18),
                               leading: _SigilloAmico(x['nick']?.toString() ?? ''),
                               title: Text.rich(TextSpan(children: [

@@ -45,7 +45,19 @@ Richiesta di Andrei (20/12): portare su TestFlight il prototipo `celestial-editi
 | Fine partita | Parola grande col cielo, frase di esito. | Prove di Classica, Daily e flusso offline. |
 | Shop | Vetrina dell’orbe da sfogliare con Acquista o Usa. | Prova nel browser. |
 
-**Restano da portare** · Oggi come pagina, Storie con la copertina in evidenza, Profilo, Club, Party, Detective e Laboratorio nella forma del prototipo. Le tracce «Studio Allusive» del prototipo non entrano finché non se ne conosce la provenienza.
+**Seconda parte (22/12/2026)** · Tutte le altre schermate sono nella forma del prototipo e usano i dati veri.
+
+| Ambito | Lavoro concluso |
+| --- | --- |
+| Pezzi comuni | `lib/widget/celeste.dart`: copertina illustrata, riga con medaglione, tessera, astrolabio, numeri, linguette, vetrina del libro, scena di Surrexi. |
+| Oggi, Storie, Detective | Oggi è una pagina con tutto quello che cambia ogni giorno. Storie e Detective mettono la copertina del caso in vetrina. |
+| Profilo, profilo pubblico, Club | Ritratto o stemma nell’astrolabio, numeri in riga, linguette dorate. |
+| Party, Stanze, Tornei, Competizioni, Classifiche, Lega, Stagione | Copertine illustrate e righe comuni. La Battaglia e i duelli usano gli stessi servizi di prima. |
+| Benvenuto e Surrexi | Surrexi con la sfera a tutta altezza (`assets/grafica/celeste/surrexi.webp`). Il logo con la «A» non cambia. |
+| Minigiochi, Prova di grado, Infinito, Categorie, Allenamento, Costellazioni, Diario, Crea un enigma, Ruota, Amici, Posta, Impostazioni | Rifatte con gli stessi pezzi. |
+| Laboratorio (admin) | «Sala di regia» con le quattro sezioni e i tre riquadri di sempre. |
+
+Provate 76 schermate a 430 × 932 con un server locale pieno di dati, e le principali a 320 × 568 con testo al 130%, 375 × 667 e 1366 × 768. Le tracce «Studio Allusive» del prototipo non entrano finché non se ne conosce la provenienza. Saldi, avversari e classifiche finte del prototipo non sono stati portati.
 
 ## Interventi precedenti da tenere presenti
 

@@ -96,7 +96,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF211A45),
+        backgroundColor: const Color(0xFF141832),
         title: Text(testoDellaGuida(o['nome'].toString()), style: serif(20)),
         content: Text(tr('Costo: {monete} monete.', {'monete': o['monete']}), style: const TextStyle(color: kTesto)),
         actions: [
@@ -204,8 +204,8 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
       if (offerte is Map<String, dynamic>)
       for (final e in offerte.entries)
         if (!incluso && e.value is Map && ((e.value as Map)['tipo'] == 'pass' ? !pass : pass))
-          Card(
-            color: const Color(0xFF1B1538),
+          Padding(padding: const EdgeInsets.only(bottom: 9), child: SuperficieCeleste(
+            padding: EdgeInsets.zero,
             child: ListTile(
               leading: Icon((e.value as Map)['tipo'] == 'pass' ? Icons.workspace_premium_outlined : (e.value as Map)['tipo'] == 'tempo' ? Icons.timer_outlined : Icons.chat_bubble_outline,
                   color: kOro),
@@ -214,7 +214,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                   style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800)),
               onTap: !puoiComprare ? null : soldi ? () => _compraSoldi(e.key) : () => _compra(e.key, e.value as Map),
             ),
-          ),
+          )),
       if (!incluso && !pass && s['puoParlare'] != true && (fine == null || s['stagione'] == null))
         TextButton(onPressed: _carica, child: Text(tr('Riprova'))),
       if (s['puoParlare'] == true) ...[
@@ -233,26 +233,36 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
 
   bool _vediOfferte = false;
 
+  /// Le parole di Surrexi sotto il suo ritratto.
+  Widget _parole(String titolo, String testo, [Widget? sotto]) => DecoratedBox(
+    decoration: const BoxDecoration(gradient: RadialGradient(radius: 1.1,
+      colors: [Color(0xCC090C21), Color(0x99090C21), Color(0x00090C21)], stops: [0, .55, 1])),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const Text(firmaSurrexi, textAlign: TextAlign.center, style: TextStyle(color: kOroVivo, fontSize: 13, letterSpacing: .4, fontWeight: FontWeight.w600)),
+      const SizedBox(height: 6),
+      Semantics(header: true, child: Text(titolo, textAlign: TextAlign.center, style: serif(31, color: kAvorio))),
+      const SizedBox(height: 9),
+      Text(testo, textAlign: TextAlign.center, style: serif(19, color: const Color(0xFFE9E6F8), weight: FontWeight.w500).copyWith(height: 1.32)),
+      if (sotto != null) ...[const SizedBox(height: 20), sotto],
+    ]),
+  );
+
   @override
   Widget build(BuildContext context) {
     if (!aethraDisponibile) {
-      return Scaffold(body: Cosmo(scena: 'osservatorio', child: SafeArea(
-        child: Center(child: SingleChildScrollView(padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: Column(children: [
-            const SizedBox(height: 200, child: RitrattoVivo(id: 'aehtra')),
-            Pannello(opaco: true, child: Column(children: [
-              Text(tr('Surrexi è in viaggio'), textAlign: TextAlign.center, style: serif(30)),
-              const SizedBox(height: 4),
-              const Text(firmaSurrexi, textAlign: TextAlign.center, style: TextStyle(color: kOroChiaro)),
-              const SizedBox(height: 12),
-              Text(messaggioViaggioAethra, textAlign: TextAlign.center,
-                style: const TextStyle(color: kTesto, fontSize: 17, height: 1.45)),
-              const SizedBox(height: 18),
-              PulsanteOro(tr('Continua a giocare'), onTap: () => Navigator.maybePop(context)),
-            ])),
-          ])),
-        )),
-      )));
+      return Scaffold(body: ScenaSurrexi(cielo: .02, child: SafeArea(
+        child: LayoutBuilder(builder: (context, spazio) => SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 22),
+          child: Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: 440, minHeight: (spazio.maxHeight - 22).clamp(0, double.infinity).toDouble()),
+            child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Padding(padding: EdgeInsets.only(bottom: spazio.maxHeight * .42), child: Align(alignment: Alignment.centerLeft,
+                child: IconButton.filled(tooltip: tr('Indietro'), onPressed: () => Navigator.maybePop(context),
+                  style: IconButton.styleFrom(backgroundColor: const Color(0xC81D2041), foregroundColor: kAvorio,
+                    minimumSize: const Size.square(48), side: const BorderSide(color: kFiletto)),
+                  icon: const Icon(Icons.arrow_back_rounded, size: 21)))),
+              _parole(tr('Surrexi è in viaggio'), messaggioViaggioAethra,
+                PulsanteOro(tr('Continua a giocare'), onTap: () => Navigator.maybePop(context))),
+            ])))),
+      ))));
     }
     final s = _stato;
     final parla = s != null && s['puoParlare'] == true && !_vediOfferte;
@@ -268,7 +278,8 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
       backgroundColor: kInchiostro,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        flexibleSpace: Image.asset(kImgArte('osservatorio'), fit: BoxFit.cover, color: const Color(0xB814122D), colorBlendMode: BlendMode.srcATop),
+        flexibleSpace: const DecoratedBox(decoration: BoxDecoration(
+          color: Color(0xE80E1130), border: Border(bottom: BorderSide(color: kFiletto))), child: SizedBox.expand()),
         title: Row(children: [
           if (parla) ...[
             SizedBox.square(dimension: 32, child: RitrattoVivo(
@@ -300,10 +311,10 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
             )),
         ],
       ),
-      body: Cosmo(scena: 'osservatorio', child: s == null
+      body: ScenaSurrexi(cielo: 0, child: s == null
           ? Center(child: SingleChildScrollView(padding: const EdgeInsets.all(20),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const SizedBox(height: 180, child: RitrattoVivo(id: 'aehtra')),
+                SizedBox(height: MediaQuery.sizeOf(context).height * .32),
                 Pannello(opaco: true, child: Column(children: [
                   Text(tr('Parla con Surrexi'), textAlign: TextAlign.center, style: serif(27)),
                   const SizedBox(height: 8),
@@ -326,11 +337,11 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
               : Column(children: [
                   Expanded(
                     child: ListView(controller: _scorri, padding: const EdgeInsets.all(14), children: [
-                      if (_chat.isEmpty)
+                      if (_chat.isEmpty && _fallito == null)
                         Padding(
-                          padding: EdgeInsets.all(12),
-                          child: Text(tr('Chiedi a Surrexi quello che vuoi: parole, curiosità, consigli sul gioco. Non ti dirà le soluzioni degli enigmi.'),
-                              textAlign: TextAlign.center, style: TextStyle(color: kSmorto, height: 1.4)),
+                          padding: EdgeInsets.fromLTRB(6, MediaQuery.sizeOf(context).height * .34, 6, 12),
+                          child: _parole(tr('Parliamo di parole'),
+                            tr('Chiedi a Surrexi quello che vuoi: parole, curiosità, consigli sul gioco. Non ti dirà le soluzioni degli enigmi.')),
                         ),
                       for (final m in _chat)
                         Align(
@@ -342,12 +353,12 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                             decoration: BoxDecoration(
                               gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
                                 colors: m['role'] == 'user'
-                                    ? const [Color(0xFF3A2C6E), Color(0xFF241E41)]
-                                    : const [Color(0xFF18354A), Color(0xFF141E37)]),
+                                    ? const [Color(0xF02F3464), Color(0xF01C2044)]
+                                    : const [Color(0xF0232648), Color(0xF0141832)]),
                               borderRadius: const BorderRadius.all(Radius.circular(18)).copyWith(
                                 bottomLeft: m['role'] == 'user' ? const Radius.circular(4) : null,
                                 bottomRight: m['role'] == 'user' ? null : const Radius.circular(4)),
-                              border: Border.all(color: m['role'] == 'user' ? kBordoOro : kCiano.withValues(alpha: .5)),
+                              border: Border.all(color: m['role'] == 'user' ? const Color(0x559FB2E8) : kFiletto),
                             ),
                             child: Text(m['content'] ?? '',
                                 style: TextStyle(color: m['pronta'] != null ? kSmorto : kTesto, height: 1.5, fontStyle: m['pronta'] != null ? FontStyle.italic : FontStyle.normal)),

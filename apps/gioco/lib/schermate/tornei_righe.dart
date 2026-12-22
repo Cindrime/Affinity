@@ -21,8 +21,9 @@ extension _Qualificazioni on _TorneiOnlineState {
         TextButton(onPressed: () => _apri(Map<String,dynamic>.from(scelto)),
           child: Text(scelto['stato'] == 'in_corso' ? tr('Rientra nella qualificazione') : tr('Apri il tuo torneo'))),
       if (puoCambiare && fasce.isNotEmpty)
-        PulsanteOro(scelto == null ? tr('Scegli quando giocare') : tr('Cambia fascia'),
-          onTap: _occupato ? null : () => _scegliQualificazione(fasce, quota, scelto)),
+        Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: PulsanteOro(
+          scelto == null ? tr('Scegli quando giocare') : tr('Cambia fascia'),
+          onTap: _occupato ? null : () => _scegliQualificazione(fasce, quota, scelto))),
     ]);
   }
 }

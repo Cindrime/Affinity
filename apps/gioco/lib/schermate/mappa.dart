@@ -238,7 +238,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(99),
-            color: oro ? const Color(0x33E9C88D) : const Color(0xFF241C4A),
+            color: oro ? const Color(0x33E9C88D) : const Color(0xFF141832),
             border: Border.all(color: oro ? kBordoOro : const Color(0xFF4E4392)),
           ),
           child: Text(t, style: TextStyle(color: oro ? kOroChiaro : kTesto, fontSize: 14)),
@@ -380,7 +380,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
                           decoration: BoxDecoration(
                             color: const Color(0xCC110E26),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF3F3578)),
+                            border: Border.all(color: const Color(0x59E1C287)),
                           ),
                           child: Text(
                             _offline

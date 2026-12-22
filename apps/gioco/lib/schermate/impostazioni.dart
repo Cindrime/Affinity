@@ -177,7 +177,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               PannelloAccount(gioco: widget.gioco),
               if (widget.gioco.account.registrato && AspettoRemoto.funzione('esporta_dati'))
                 Builder(builder: (tasto) => ListTile(
-                  leading: const Icon(Icons.download_outlined, color: kOro),
+                  leading: const MedaglioneCeleste(icona: Icons.download_outlined),
                   title: Text(tr('Scarica i miei dati'), style: const TextStyle(color: kTesto)),
                   trailing: _esportazione ? Semantics(
                     liveRegion: true, label: tr('Caricamento…'), excludeSemantics: true,
@@ -203,10 +203,10 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                       final scelto = q == valore;
                       return Expanded(child: Semantics(selected: scelto, button: true, child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: scelto ? kOroChiaro : kInchiostro,
-                          foregroundColor: scelto ? kInchiostro : kTesto,
-                          side: BorderSide(color: scelto ? kOro : kBordoTasto, width: scelto ? 1.25 : 1),
-                          shape: BordoInciso(attivo: scelto),
+                          backgroundColor: scelto ? const Color(0xFFF6CE83) : const Color(0xCC1B1F3E),
+                          foregroundColor: scelto ? const Color(0xFF23172A) : kTesto,
+                          side: BorderSide(color: scelto ? const Color(0xFFFFE8B4) : kFiletto),
+                          shape: const StadiumBorder(),
                           minimumSize: const Size(0, 48),
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                         ),
@@ -293,7 +293,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                 decoration: BoxDecoration(
-                    color: const Color(0xFF1B1738), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF3F3578))),
+                    color: const Color(0xFF141832), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x59E1C287))),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Icon(Icons.nightlight_round, color: kOro),
@@ -325,10 +325,10 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               if (widget.gioco.account.registrato)
                 _PreferenzeNotifiche(key: ValueKey(widget.gioco.account.codice), gioco: widget.gioco),
               Material(
-                color: const Color(0xFF1B1738),
+                color: const Color(0xFF141832),
                 borderRadius: BorderRadius.circular(16),
                 child: ListTile(
-                  leading: const Icon(Icons.school_outlined, color: kOro),
+                  leading: const MedaglioneCeleste(icona: Icons.school_outlined),
                   trailing: _spazioRidotto ? null : const SegnoComando(SegnoCeleste.avanti),
                   title: Text(tr('Rivedi il tutorial con Surrexi'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataTutorial(gioco: widget.gioco))),
@@ -338,11 +338,11 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               if (Eta.attiva || Eta.fascia(widget.gioco.prefs) != FasciaEta.sconosciuta) ...[
                 const SizedBox(height: 12),
                 Material(
-                  color: const Color(0xFF1B1738),
+                  color: const Color(0xFF141832),
                   borderRadius: BorderRadius.circular(16),
                   child: ListTile(
                     key: const ValueKey('impostazioni-eta'),
-                    leading: const Icon(Icons.cake_outlined, color: kOro),
+                    leading: const MedaglioneCeleste(icona: Icons.cake_outlined),
                     title: Text(tr('La tua età'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                     subtitle: Text(Eta.fascia(widget.gioco.prefs).nome, style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     trailing: const SegnoComando(SegnoCeleste.avanti, colore: kSmorto),
@@ -355,11 +355,11 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               ],
               const SizedBox(height: 12),
               Material(
-                color: const Color(0xFF1B1738),
+                color: const Color(0xFF141832),
                 borderRadius: BorderRadius.circular(16),
                 child: Column(children: [
                   if (widget.gioco.pubblicita.regole.value.guadagni) ListTile(
-                    leading: const Icon(Icons.campaign_outlined, color: kOro),
+                    leading: const MedaglioneCeleste(icona: Icons.campaign_outlined),
                     title: Text(tr('Preferenze sulla pubblicità'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                     subtitle: Text(tr('Il consenso per i video con premio'), style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     onTap: () async {
@@ -392,30 +392,30 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   ),
                   ListTile(
                     key: const ValueKey('impostazioni-parere'),
-                    leading: const Icon(Icons.rate_review_outlined, color: kOro),
+                    leading: const MedaglioneCeleste(icona: Icons.rate_review_outlined),
                     title: Text(tr('Invia un parere'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                     subtitle: Text(tr('Stelle, due parole e, se vuoi, una foto della schermata'), style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     onTap: () => Parere.apri(context, widget.gioco, dove: 'Impostazioni'),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.bug_report_outlined, color: kOro),
+                    leading: const MedaglioneCeleste(icona: Icons.bug_report_outlined),
                     title: Text(tr('Segnala un problema'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                     subtitle: Text(tr('Arriva direttamente agli sviluppatori'), style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     onTap: () => segnalaProblema(context, widget.gioco, dove: 'Impostazioni'),
                   ),
                   const SizedBox(height: 10, child: Center(child: SizedBox(width: 108, child: FittedBox(child: SizedBox(width: 180, child: FiloDiLuce()))))),
                   ListTile(
-                    leading: const Icon(Icons.privacy_tip_outlined, color: kOro),
+                    leading: const MedaglioneCeleste(icona: Icons.privacy_tip_outlined),
                     title: Text(tr('Informativa privacy'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                     onTap: () => apriPaginaLegale('privacy'),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.gavel_outlined, color: kOro),
+                    leading: const MedaglioneCeleste(icona: Icons.gavel_outlined),
                     title: Text(tr('Termini d\'uso'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                     onTap: () => apriPaginaLegale('termini'),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.copyright_outlined, color: kOro),
+                    leading: const MedaglioneCeleste(icona: Icons.copyright_outlined),
                     title: Text(tr('Crediti e licenze'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                     subtitle: Text(tr('Dati, modelli e componenti usati da Allusive'), style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SchermataCrediti())),

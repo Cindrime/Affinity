@@ -48,7 +48,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
 
   /// Grafica nuova (benvenuto_1-3, 13/12/2026): nella scelta iniziale lo sfondo passa piano tra le tre
   /// scene di Allusive. Interruttore `funzioni.benvenuto_scene` (spento = lo sfondo di sempre).
-  late final _sceneOk = AspettoRemoto.funzione('benvenuto_scene') ? [for (final x in SchermataBenvenuto._scene) if (GraficaNuova.c(x)) x] : const <String>[];
+  late final _sceneOk = AspettoRemoto.funzione('celestial') ? const [kImgSurrexiScena] : AspettoRemoto.funzione('benvenuto_scene') ? [for (final x in SchermataBenvenuto._scene) if (GraficaNuova.c(x)) x] : const <String>[];
   var _scena = 0;
   Timer? _giro;
   bool _inCaricamento = false;
@@ -234,7 +234,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
       builder: (c) => StatefulBuilder(
         builder: (c, set) => AlertDialog(
           scrollable: true,
-          backgroundColor: const Color(0xFF1B1738),
+          backgroundColor: const Color(0xFF141832),
           title: Text(inviato ? tr('Controlla la posta') : tr('Password dimenticata'), style: const TextStyle(color: kTesto, fontSize: 18)),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextFormField(
@@ -311,7 +311,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         helperStyle: TextStyle(color: coloreAiuto ?? kSmorto, fontSize: 12.5),
         filled: true,
         fillColor: const Color(0xCC110E26),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF4E4392))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0x59E1C287))),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: kOro, width: 1.5)),
       );
 
@@ -564,43 +564,73 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
     ]);
   }
 
+  /// Nella scelta iniziale c'è Surrexi; con le scene di prima il fondo si fa notte sotto i comandi.
+  Widget _fondo(Widget contenuto) {
+    if (_fase != _Fase.scelta || _sceneOk.isEmpty) return contenuto;
+    if (_surrexiInScena) return ScenaSurrexi(cielo: .17, child: contenuto);
+    return DecoratedBox(
+      decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+        colors: [Color(0x00090C21), Color(0x00090C21), Color(0xD9090C21), Color(0xF2090C21)], stops: [0, .38, .62, 1])),
+      child: contenuto);
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: kInchiostro,
         resizeToAvoidBottomInset: true,
-        body: Cosmo(scena: 'accesso',
-          sfondo: _fase == _Fase.scelta && _sceneOk.isNotEmpty ? _sceneOk[_scena] : null,
+        // La scena di Surrexi copre tutto: sotto non serve disegnare (e animare) il cosmo.
+        body: _surrexiInScena ? _pagina() : Cosmo(scena: 'accesso',
+          sfondo: _fase == _Fase.scelta && _sceneOk.isNotEmpty && _sceneOk.first != kImgSurrexiScena ? _sceneOk[_scena] : null,
           intensitaNebulosa: .56,
           accento: kViola,
-          child: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                key: ValueKey(_fase),
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: MediaQuery.sizeOf(context).width < 365
-                    ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12)
-                    : const EdgeInsets.fromLTRB(22, 20, 22, 24),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: Column(children: [
-                    if (_fase == _Fase.scelta && Navigator.canPop(context))
-                      const Align(alignment: Alignment.centerLeft, child: BackButton()),
-                    if (_fase == _Fase.scelta) ...[_logo(), const SizedBox(height: 20)] else const SizedBox(height: 8),
-                    Pannello(
-                      padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 365 ? 15 : 20),
-                      raggio: 22,
-                      // Il modulo deve occupare subito tutta la sua altezza: i suggerimenti
-                      // del nickname cambiano durante la digitazione e il pulsante deve
-                      // restare raggiungibile anche mentre la tastiera si apre.
-                      child: _fase == _Fase.scelta ? _scelta() : _modulo(),
-                    ),
-                  ]),
-                ),
-              ),
-            ),
-          ),
+          child: _pagina(),
         ),
       );
+
+  bool get _surrexiInScena => _fase == _Fase.scelta && _sceneOk.isNotEmpty && _sceneOk.first == kImgSurrexiScena;
+
+  Widget _pagina() => _fondo(
+            SafeArea(
+            child: Center(
+              child: LayoutBuilder(builder: (context, spazio) {
+                final piccolo = spazio.maxWidth < 365;
+                final margini = piccolo
+                    ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12)
+                    : const EdgeInsets.fromLTRB(22, 20, 22, 24);
+                final scelta = _fase == _Fase.scelta;
+                // Celestial: Surrexi resta in vista fra il logo e i comandi, che stanno in fondo
+                final scena = scelta && _sceneOk.isNotEmpty;
+                return SingleChildScrollView(
+                  key: ValueKey(_fase),
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: margini,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: 440,
+                      minHeight: scena ? (spazio.maxHeight - margini.vertical).clamp(0, double.infinity).toDouble() : 0),
+                    child: Column(mainAxisAlignment: scena ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start, children: [
+                      if (scelta) Column(children: [
+                        if (Navigator.canPop(context))
+                          const Align(alignment: Alignment.centerLeft, child: BackButton()),
+                        _logo(),
+                        SizedBox(height: scena ? (spazio.maxHeight * .27).clamp(20, 300).toDouble() : 20),
+                      ]) else const SizedBox(height: 8),
+                      if (scena)
+                        _scelta()
+                      else
+                        Pannello(
+                          padding: EdgeInsets.all(piccolo ? 15 : 20),
+                          raggio: 22,
+                          // Il modulo deve occupare subito tutta la sua altezza: i suggerimenti
+                          // del nickname cambiano durante la digitazione e il pulsante deve
+                          // restare raggiungibile anche mentre la tastiera si apre.
+                          child: scelta ? _scelta() : _modulo(),
+                        ),
+                    ]),
+                  ),
+                );
+              }),
+            ),
+          ));
 }
 
 /// Pulsante con solo il bordo dorato.
