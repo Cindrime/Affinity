@@ -53,7 +53,7 @@ class _Indizio extends StatelessWidget {
           child: Ink(
             decoration: BoxDecoration(
               gradient: LinearGradient(colors: extra
-                  ? const [Color(0xFF453445), Color(0xFF221B38), Color(0xFF30213D)]
+                  ? const [Color(0xFF453445), Color(0xFF141832), Color(0xFF30213D)]
                   : recente
                       ? const [Color(0xFF1E3D56), Color(0xFF16233F), Color(0xFF1C1C3B)]
                       : const [Color(0xFF202942), Color(0xFF191D32), Color(0xFF191B34)],

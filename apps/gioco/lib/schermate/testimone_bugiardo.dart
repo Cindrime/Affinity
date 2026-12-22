@@ -24,8 +24,11 @@ class _InvitoTestimoneState extends State<_InvitoTestimone> {
     final stati = _archivio(widget.gioco);
     final risolti = verbali.where((c) => stati[c.id] == 2).length;
     final riprendi = verbali.any((c) => stati[c.id] == 1);
-    return SuperficieTattile(
-      borderRadius: BorderRadius.circular(14),
+    return RigaCeleste(
+      margine: EdgeInsets.zero,
+      icona: Icons.manage_search_rounded,
+      titolo: _titoloVerbali,
+      testo: '${riprendi ? tr('Riprendi') : _tv('Casi speciali')} · $risolti/${verbali.length}\n${_tv('Trova la parola e smaschera chi mente.')}',
       onTap: () async {
         await Navigator.push<void>(
             context,
@@ -34,24 +37,6 @@ class _InvitoTestimoneState extends State<_InvitoTestimone> {
             ));
         if (mounted) setState(() {});
       },
-      child: _FoglioCaso(
-          child: Row(children: [
-        const Icon(Icons.manage_search_rounded, color: _rameVerbale, size: 26),
-        const SizedBox(width: 10),
-        Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_titoloVerbali, style: serif(19, color: kOroChiaro)),
-          const SizedBox(height: 4),
-          Text(
-              '${riprendi ? tr('Riprendi') : _tv('Casi speciali')} · $risolti/${verbali.length}',
-              style: const TextStyle(color: _rameVerbale, fontSize: 13)),
-          const SizedBox(height: 4),
-          Text(_tv('Trova la parola e smaschera chi mente.'),
-              style: TextStyle(color: kTesto, fontSize: 13.5)),
-        ])),
-        const Icon(Icons.chevron_right_rounded, color: kOroChiaro, size: 20),
-      ])),
     );
   }
 }

@@ -6,7 +6,7 @@ import '../servizi/lingua.dart';
 /// Lo stemma componibile dei club: forma (6), simbolo (16) e due colori (12).
 const coloriStemma = [
   Color(0xFFE9C88D), Color(0xFF8B5CF6), Color(0xFF71E1F4), Color(0xFFE0245E), Color(0xFF4ADE80), Color(0xFF3763D4),
-  Color(0xFFFFAC54), Color(0xFFF47FA5), Color(0xFF1B1738), Color(0xFFEAEDFF), Color(0xFF0F766E), Color(0xFF9F1239),
+  Color(0xFFFFAC54), Color(0xFFF47FA5), Color(0xFF141832), Color(0xFFEAEDFF), Color(0xFF0F766E), Color(0xFF9F1239),
 ];
 const simboliStemma = [
   Icons.auto_awesome, Icons.star, Icons.local_fire_department, Icons.bolt, Icons.shield_moon, Icons.diamond, Icons.psychology, Icons.emoji_nature,

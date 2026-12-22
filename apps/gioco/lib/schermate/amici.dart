@@ -196,7 +196,7 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
   }
 
   void _messaggio(String t, {bool errore = false}) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(t), backgroundColor: errore ? const Color(0xFF5A1F2A) : const Color(0xFF241C3A)));
+      .showSnackBar(SnackBar(content: Text(t), backgroundColor: errore ? const Color(0xFF5A1F2A) : const Color(0xFF141832)));
 
   Future<void> _aggiungi() async {
     if (_aggiunta) return;
@@ -265,7 +265,7 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF1C1838),
+          backgroundColor: const Color(0xFF141832),
           title: Text(tr('Segnala @{nick}', {'nick': nick}), style: serif(20)),
           content: TextField(
             controller: motivo,
@@ -314,13 +314,13 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
           child: ColonnaFinestra(children: [
             Text(tr('Sfida @{nick}', {'nick': nick}), style: serif(20)),
             ListTile(
-              leading: const Icon(Icons.bolt, color: kOro),
+              leading: const MedaglioneCeleste(icona: Icons.bolt),
               title: Text(tr('Duello dal vivo'), style: TextStyle(color: kTesto)),
               subtitle: Text(tr('Gli arriva l\'invito: quando accetta giocate lo stesso enigma insieme'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
               onTap: () => Navigator.pop(c, 'vivo'),
             ),
             ListTile(
-              leading: const Icon(Icons.linear_scale, color: kCiano),
+              leading: const MedaglioneCeleste(icona: Icons.linear_scale),
               title: Text(tr('Filo condiviso'), style: TextStyle(color: kTesto)),
               subtitle: Text(tr('Gli stessi 5 enigmi a tema: poi confrontate i percorsi'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
               onTap: () => Navigator.pop(c, 'filo'),
@@ -548,7 +548,7 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
                 errorText: _codiceMancante ? tr('Inserisci un codice AFF-… o un @nickname.') : null,
                 errorMaxLines: 5,
                 filled: true,
-                fillColor: const Color(0xFF15122C),
+                fillColor: const Color(0xFF141832),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
               ),
             ),
@@ -570,7 +570,7 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
               decoration: InputDecoration(
                 hintText: tr('Incolla il link o il codice'),
                 filled: true,
-                fillColor: const Color(0xFF15122C),
+                fillColor: const Color(0xFF141832),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
               ),
             ),
@@ -650,7 +650,7 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
               SizedBox(width: 96, child: PulsanteOro(tr('Sfida'), altezza: 48, dimensione: 14, onTap: () => _sfida(a['nick'].toString()))),
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert, color: kSmorto),
-                color: const Color(0xFF1C1838),
+                color: const Color(0xFF141832),
                 onSelected: (v) => v == 'rimuovi'
                     ? _rimuovi(a['nick'].toString())
                     : _segnalaOBlocca(a['nick'].toString(), v),
@@ -710,7 +710,7 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
                   switch (s['esito']) {
                     'vinta' => const Color(0xFF193A40),
                     'persa' => const Color(0xFF382039),
-                    _ => s['mio'] == null ? const Color(0xFF433153) : const Color(0xFF1F2343),
+                    _ => s['mio'] == null ? const Color(0xFF433153) : const Color(0xFF141832),
                   },
                   const Color(0xF512142D),
                 ],

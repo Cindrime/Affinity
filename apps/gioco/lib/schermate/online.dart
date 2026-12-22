@@ -434,7 +434,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 8),
                                 child: Material(
-                                  color: const Color(0xFF1B1738),
+                                  color: const Color(0xFF141832),
                                   shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(14), side: BorderSide(color: fatti.contains(i) ? kBordoOro : const Color(0xFF3F3578))),
                                   child: ListTile(
@@ -501,7 +501,7 @@ Future<void> giocaControLoki(BuildContext context, Gioco g) async {
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
     content: Text(vinta ? tr('Hai battuto LOKI: +15 monete!') : tr('LOKI ha vinto questa volta. «Ritenta, se hai coraggio.»')),
-    backgroundColor: const Color(0xFF241C3A),
+    backgroundColor: const Color(0xFF141832),
   ));
 }
 

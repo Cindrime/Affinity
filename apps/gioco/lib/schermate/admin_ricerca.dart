@@ -37,7 +37,7 @@ class _TastoCreaConRicercaState extends State<TastoCreaConRicerca> {
       context: context,
       builder: (c) => AlertDialog(
         scrollable: true,
-        backgroundColor: const Color(0xFF1B1738),
+        backgroundColor: const Color(0xFF141832),
         title: const Text('Crea con ricerca', style: TextStyle(color: kTesto)),
         content: Form(key: modulo, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           TextFormField(key: const Key('ricerca-parola'),
@@ -80,7 +80,7 @@ class _TastoCreaConRicercaState extends State<TastoCreaConRicerca> {
         avatar: const Icon(Icons.travel_explore_rounded, size: 18, color: kOroChiaro),
         label: const Text('Crea con ricerca'),
         labelStyle: const TextStyle(color: kTesto, fontWeight: FontWeight.w600),
-        backgroundColor: const Color(0xFF1B1738),
+        backgroundColor: const Color(0xFF141832),
         side: const BorderSide(color: Color(0xFF8A7049)),
       ),
     );
@@ -154,7 +154,7 @@ class _LavoroRicercaState extends State<_LavoroRicerca> {
     final fonti = [for (final x in (e?['fonti'] as List? ?? const [])) (x as Map).cast<String, dynamic>()];
     final perIndizio = RegExp(r'(\d)→\[(\d+)\]').allMatches('${e?['motivo'] ?? ''}').map((m) => m[2]).toList();
     return AlertDialog(
-      backgroundColor: const Color(0xFF1B1738),
+      backgroundColor: const Color(0xFF141832),
       title: Text(_finito ? (_salvato ? '«${widget.parola}» è in Da approvare' : 'Enigma non creato') : 'Mira cerca: «${widget.parola}»',
           style: const TextStyle(color: kTesto)),
       content: SizedBox(

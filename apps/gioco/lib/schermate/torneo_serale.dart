@@ -172,7 +172,7 @@ class _TorneoSeraleState extends State<TorneoSerale> {
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Material(
-            color: const Color(0xFF1B1738),
+            color: const Color(0xFF141832),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: fatti.contains(i) ? kBordoOro : const Color(0xFF3F3578))),
             child: ListTile(
               enabled: attivo && !_attesa && _errore == null && !_inPartita && !fatti.contains(i) && enigmi[i] != null,

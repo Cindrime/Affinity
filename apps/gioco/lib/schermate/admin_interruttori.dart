@@ -72,7 +72,7 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
         context: context,
         builder: (c) => AlertDialog(
           scrollable: true,
-          backgroundColor: const Color(0xFF201941),
+          backgroundColor: const Color(0xFF141832),
           title: Text('${acceso ? 'Accendere' : 'Spegnere'} «${v['nome']}»?', style: serif(20)),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${v['cosa']}', style: const TextStyle(color: kTesto, height: 1.4)),

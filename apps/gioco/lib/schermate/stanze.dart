@@ -502,7 +502,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
                 prefixIcon: const Icon(Icons.key_rounded, color: kOroChiaro),
                 suffixIcon: const SizedBox.square(dimension: 48),
                 filled: true,
-                fillColor: const Color(0xFF15122C),
+                fillColor: const Color(0xFF141832),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
@@ -914,8 +914,8 @@ class BarraStanza extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
           decoration: BoxDecoration(
             gradient: LinearGradient(colors: [
-              Color.alphaBlend(colore.withAlpha(risolta ? 68 : testa ? 56 : 30), const Color(0xFF15122C)),
-              const Color(0xFF15122C),
+              Color.alphaBlend(colore.withAlpha(risolta ? 68 : testa ? 56 : 30), const Color(0xFF141832)),
+              const Color(0xFF141832),
             ]),
             border: Border.all(color: colore.withAlpha(testa ? 200 : 64)), borderRadius: BorderRadius.circular(10)),
           child: Stack(children: [

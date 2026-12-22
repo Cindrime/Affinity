@@ -94,7 +94,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
     final quante = await showDialog<int>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1C1838),
+        backgroundColor: const Color(0xFF141832),
         title: Text(tr('Regala monete a @{nick}', {'nick': nick}), style: serif(19)),
         content: Text(tr('Ne hai {monete}. Fino a 300 al giorno.', {'monete': pr.monete}), style: const TextStyle(color: kSmorto)),
         actions: [

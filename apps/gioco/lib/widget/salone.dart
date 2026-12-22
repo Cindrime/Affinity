@@ -24,7 +24,6 @@ class SceltaSalone extends StatelessWidget {
   Widget build(BuildContext context) {
     final contrasto = MediaQuery.highContrastOf(context);
     final movimento = !movimentoRidotto(context);
-    final chiaro = Color.lerp(tinta, Colors.white, .58)!;
     return ChoiceChip(
       selected: attiva,
       onSelected: (_) {
@@ -56,33 +55,28 @@ class SceltaSalone extends StatelessWidget {
       showCheckmark: false,
       pressElevation: 0,
       elevation: 0,
-      selectedColor: contrasto ? Colors.white : chiaro,
-      backgroundColor: const Color(0xF610112C),
-      side: BorderSide(
-          color: attiva
-              ? tinta
-              : (contrasto ? kTesto : Color.lerp(kBordoTasto, tinta, .25)!)),
-      avatar: icona == null
-          ? null
-          : Icon(icona, size: 17, color: attiva ? kInchiostro : chiaro),
+      selectedColor: const Color(0x00000000),
+      backgroundColor: const Color(0x00000000),
+      side: BorderSide.none,
       label: Text(testo,
           style: TextStyle(
             fontFamily: 'AffinitySans',
             fontFamilyFallback: const ['Apple Color Emoji', 'Noto Color Emoji'],
+            fontSize: 14,
             fontWeight: FontWeight.w700,
-            color: attiva ? kInchiostro : kTesto,
+            color: attiva ? kOroVivo : contrasto ? Colors.white : kNebbia,
           )),
     );
   }
 }
 
-/// Sottili riflessi e incastonatura, senza immagini o animazioni di fondo.
+/// Celestial: la voce scelta ha un filo di luce dorata sotto e un velo che sale dal basso.
 class BordoInciso extends RoundedRectangleBorder {
   final bool attivo;
   const BordoInciso({
     required this.attivo,
     super.side,
-    super.borderRadius = const BorderRadius.all(Radius.circular(11)),
+    super.borderRadius = BorderRadius.zero,
   });
 
   @override
@@ -95,36 +89,12 @@ class BordoInciso extends RoundedRectangleBorder {
 
   @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
-    super.paint(canvas, rect, textDirection: textDirection);
-    if (rect.height < 18 || rect.width < 28) return;
-    final vetro = borderRadius.resolve(textDirection).toRRect(rect.deflate(1));
-    canvas.drawRRect(
-        vetro,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: attivo
-                ? const [
-                    Color(0xA6FFFFFF),
-                    Color(0x00FFFFFF),
-                    Color(0x0067331D),
-                    Color(0x3467331D)
-                  ]
-                : const [Color(0x235D78BE), Color(0x005D78BE)],
-          ).createShader(rect));
-    if (attivo) {
-      final centro = rect.bottomCenter - const Offset(0, 3.5);
-      final smalto = Paint()..color = const Color(0xFF774D29);
-      canvas.drawPath(
-          Path()
-            ..moveTo(centro.dx - 3.5, centro.dy)
-            ..relativeLineTo(3.5, -2.5)
-            ..relativeLineTo(3.5, 2.5)
-            ..relativeLineTo(-3.5, 2.5)
-            ..close(),
-          smalto);
-    }
+    canvas.drawLine(rect.bottomLeft, rect.bottomRight, Paint()..color = kFiletto);
+    if (!attivo) return;
+    canvas.drawRect(rect, Paint()..shader = const LinearGradient(
+        begin: Alignment.bottomCenter, end: Alignment.topCenter,
+        colors: [Color(0x40E7B66C), Color(0x00E7B66C)]).createShader(rect));
+    canvas.drawRect(Rect.fromLTRB(rect.left, rect.bottom - 2, rect.right, rect.bottom), Paint()..color = kOroVivo);
   }
 
   @override
@@ -147,12 +117,12 @@ class TargaSalone extends StatelessWidget {
     final bordo = MediaQuery.highContrastOf(context)
         ? kTesto
         : attiva
-            ? tinta.withValues(alpha: .5)
-            : kBordoTasto;
+            ? kFiletto
+            : const Color(0x33E1C287);
     return Material(
       color: kInchiostro,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(17),
           side: BorderSide(color: bordo)),
       clipBehavior: Clip.antiAlias,
       child: Ink(
@@ -161,10 +131,10 @@ class TargaSalone extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color.alphaBlend(tinta.withValues(alpha: attiva ? .16 : .06),
-                  const Color(0xFF171633)),
-              const Color(0xFF13162E),
-              const Color(0xFF1F193A)
+              Color.alphaBlend(tinta.withValues(alpha: attiva ? .10 : .03),
+                  const Color(0xFF1A1E38)),
+              const Color(0xFF141832),
+              const Color(0xFF141832)
             ],
           )),
           child: child),

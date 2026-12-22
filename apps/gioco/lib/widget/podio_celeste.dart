@@ -85,7 +85,7 @@ class _Piedistallo extends CustomPainter {
     final lastra = Path()..moveTo(1, 54)..lineTo(14, 43)..lineTo(w - 14, 43)
       ..lineTo(w - 1, 54)..lineTo(w / 2, 59)..close();
     canvas.drawPath(lastra, Paint()..shader = LinearGradient(colors: [
-      const Color(0xFF252440), luce, const Color(0xFF252440),
+      const Color(0xFF141832), luce, const Color(0xFF141832),
     ]).createShader(Rect.fromLTWH(0, 43, w, 16)));
     canvas.drawPath(lastra, bordo);
     final fronte = Path()..moveTo(1, 54)..lineTo(w / 2, 59)..lineTo(w - 1, 54)

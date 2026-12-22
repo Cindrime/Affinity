@@ -21,7 +21,7 @@ class _FinaleDemo extends StatelessWidget {
         capitoli.fold<int>(0, (n, c) => n + (c['tappe'] as num).toInt()) - 1;
     return AlertDialog(
         scrollable: true,
-        backgroundColor: const Color(0xFF1F1934),
+        backgroundColor: const Color(0xFF141832),
         title: Text(tr('La prima scoperta'), style: serif(25)),
         content:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -182,15 +182,7 @@ extension _PaginaStorie on _EspansioniNegozioState {
                                 final mondi = _IngressoRacconto(
                                     detective: false, segnalibro: mondo,
                                     onTap: () => avventura(riprendi: mondo.isNotEmpty));
-                                if (limiti.maxWidth < 320 || MediaQuery.textScalerOf(context).scale(22) > 27) {
-                                  return Column(crossAxisAlignment: CrossAxisAlignment.stretch,
-                                      children: [casi, const SizedBox(height: 10), mondi]);
-                                }
-                                return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Expanded(child: casi),
-                                  const SizedBox(width: 10),
-                                  Expanded(child: mondi),
-                                ]);
+                                return CoppiaCeleste(children: [casi, mondi]);
                               }),
                               const SizedBox(height: 10),
                               _Scaffale(
@@ -201,15 +193,7 @@ extension _PaginaStorie on _EspansioniNegozioState {
                                       catalogoProva: widget.catalogoProva))),
                             ],
                             const SizedBox(height: 18),
-                            Row(children: [
-                              const Icon(Icons.auto_stories_rounded, color: kOro, size: 17),
-                              const SizedBox(width: 8),
-                              Flexible(flex: 4, child: Semantics(header: true, child: Text(tr('La mia biblioteca'),
-                                  style: serif(19, color: kOroChiaro)))),
-                              const SizedBox(width: 12),
-                              const Expanded(child: Divider(color: kBordoOro, height: 1)),
-                              const Icon(Icons.auto_awesome, size: 12, color: kOro),
-                            ]),
+                            SezioneCeleste(tr('La mia biblioteca'), margine: EdgeInsets.zero),
                             const SizedBox(height: 8),
                             if (!account)
                               InvitoAccount(g, tr('Accedi per ritrovare le espansioni del tuo account.'))
@@ -266,72 +250,31 @@ class _CopertinaStoria extends StatelessWidget {
       this.fascicolo = false, this.identitaAlbum,
       this.progresso, this.sfondo});
   @override
-  Widget build(BuildContext context) => Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-          color: const Color(0xFF17162E),
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: const [BoxShadow(color: Color(0x80090A1F), blurRadius: 18, offset: Offset(0, 7))],
-          border: Border.all(color: kBordoOro)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Stack(alignment: Alignment.bottomLeft, children: [
-          Positioned.fill(child: sfondo ?? Image.asset(kImgArte(arte), excludeFromSemantics: true, fit: BoxFit.cover)),
-          const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-              colors: [Color(0x0017162E), Color(0xB017162E), Color(0xFF17162E)],
-              stops: [0, .35, 1])))),
-          Positioned.fill(child: LuceRacconto(tinta: fascicolo ? kOroChiaro : kCiano)),
-          if (identitaAlbum != null)
-            Positioned(top: 8, right: 12, width: 130, height: 70,
-              child: ExcludeSemantics(child: fascicolo ? _ProveFascicolo(progresso?.esplorate.length ?? -1) : FiguraAtlante(
-                identita: identitaAlbum!,
-                prossima: progresso?.prossima,
-                accese: progresso == null
-                    ? const [true, true, true, true, true, true, true]
-                    : [for (final x in progresso!.tappe) progresso!.esplorate.contains(x['enigma'])],
-              ))),
-          Padding(padding: const EdgeInsets.fromLTRB(17, 88, 17, 4),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(riga, style: const TextStyle(color: kOroChiaro, fontSize: 13, fontWeight: FontWeight.w700)),
-              Semantics(header: true, child: Text(titolo, style: serif(24, spacing: .025))),
-            ])),
-        ]),
-        Padding(
-            padding: const EdgeInsets.fromLTRB(17, 2, 17, 14),
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (descrizione?.isNotEmpty == true)
-                    Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(descrizione!,
-                            style: const TextStyle(color: kTesto, fontSize: 15, height: 1.45))),
-                  if (progresso case final t?) ...[
-                    const SizedBox(height: 10),
-                    if (t.tappe.isNotEmpty) ...[
-                      ExcludeSemantics(child: Row(children: [
-                        for (final tappa in t.tappe)
-                          Expanded(child: Container(
-                            height: 5, margin: const EdgeInsets.symmetric(horizontal: 1),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(5),
-                              color: t.esplorate.contains(tappa['enigma']) ? kCiano : const Color(0xFF414264),
-                            ),
-                          )),
-                      ])),
-                      const SizedBox(height: 6),
-                    ],
-                    Text(
-                        tr('{esplorate} di {tappe} tappe esplorate', {'esplorate': t.esplorate.length, 'tappe': t.tappe.length}),
-                        style: const TextStyle(color: kSmorto, fontSize: 12))
-                  ],
-                  const SizedBox(height: 8),
-                  FilledButton(
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 48), textStyle: const TextStyle(fontFamily: 'AffinitySans', fontSize: 15, fontWeight: FontWeight.w800)),
-                      onPressed: onTap,
-                      child: Text(azione, textAlign: TextAlign.center)),
-                ])),
-      ]));
+  Widget build(BuildContext context) => VetrinaLibro(
+      sopra: riga,
+      titolo: titolo,
+      testo: descrizione,
+      sfondo: Image.asset(kImgArte(arte), fit: BoxFit.cover, cacheWidth: 900),
+      copertina: Stack(fit: StackFit.expand, children: [
+        sfondo ?? Image.asset(kImgArte(arte), excludeFromSemantics: true, fit: BoxFit.cover, cacheWidth: 500),
+        if (identitaAlbum != null) Align(alignment: const Alignment(0, -.35), child: SizedBox(width: 92, height: 60,
+          child: fascicolo ? _ProveFascicolo(progresso?.esplorate.length ?? -1) : FiguraAtlante(
+            identita: identitaAlbum!,
+            prossima: progresso?.prossima,
+            accese: progresso == null
+                ? const [true, true, true, true, true, true, true]
+                : [for (final x in progresso!.tappe) progresso!.esplorate.contains(x['enigma'])]))),
+      ]),
+      dettaglio: progresso == null ? null : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        BarraDiLuce(progresso!.esplorate.length / math.max(1, progresso!.tappe.length)),
+        Text(
+            tr('{esplorate} di {tappe} tappe esplorate', {'esplorate': progresso!.esplorate.length, 'tappe': progresso!.tappe.length}),
+            style: const TextStyle(color: kNebbia, fontSize: 12.5)),
+      ]),
+      comando: FilledButton.icon(
+          onPressed: onTap,
+          icon: Icon(fascicolo ? Icons.fingerprint_rounded : Icons.menu_book_outlined, size: 19),
+          label: Text(azione, textAlign: TextAlign.center)));
 }
 
 /// Una fotografia fissata al fascicolo e una rotta disegnata sulla carta celeste.
@@ -356,118 +299,17 @@ class _IngressoRacconto extends StatelessWidget {
   Widget _carta(BuildContext context, ({String id, String titolo})? copertina) {
     final livello = (segnalibro['livello'] as int?) ?? 0;
     final capitolo = (segnalibro['capitolo'] as int?) ?? 0;
-    final prove = segnalibro['scelte'] is Map ? (segnalibro['scelte'] as Map).values.where((v) => v == true).length : 0;
-    final totale = segnalibro['totale'];
-    final tappe = totale is int && totale > 0 ? totale.clamp(1, 32) : (livello + 1).clamp(6, 32);
-    final tinta = detective ? const Color(0xFFFFCB98) : kCiano;
-    final base = detective ? const Color(0xFF302333) : const Color(0xFF142C3A);
-    return Semantics(
-        button: true,
-        child: Material(
-            color: base,
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: tinta.withValues(alpha: .6))),
-            child: InkWell(
-                onTap: onTap,
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ExcludeSemantics(
-                          child: SizedBox(
-                              height: 120,
-                              child: Stack(fit: StackFit.expand, children: [
-                                copertina != null && gioco != null
-                                  ? ImmagineCaso(gioco: gioco!, id: copertina.id, alignment: const Alignment(0, -.35),
-                                      riserva: _artePolaroid(prove))
-                                  : detective ? _artePolaroid(prove) : Stack(fit: StackFit.expand, children: [
-                                Image.asset(kImgScena('avventura'), fit: BoxFit.cover),
-                                  Center(
-                                      child: FiguraAtlante(
-                                          identita: segnalibro['tema']?.toString() ?? tr('Mondi del viaggio'),
-                                          prossima: livello,
-                                          accese: [for (var i = 0; i < tappe; i++) i < livello],
-                                          altezza: 76)),
-                              ]),
-                                DecoratedBox(decoration: BoxDecoration(
-                                  gradient: LinearGradient(begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter, stops: const [0, .66, 1],
-                                    colors: [Colors.transparent, base.withValues(alpha: .08), base]))),
-                                // La chiusura del volume anticipa il tipo di avventura.
-                                Positioned(left: 12, right: 12, bottom: 1,
-                                  child: Row(children: [
-                                    Expanded(child: Divider(color: tinta.withValues(alpha: .45), height: 1)),
-                                    Container(
-                                      width: 30, height: 30, alignment: Alignment.center,
-                                      decoration: BoxDecoration(shape: BoxShape.circle, color: base,
-                                        border: Border.all(color: tinta),
-                                        boxShadow: [BoxShadow(color: tinta.withValues(alpha: .18), blurRadius: 9)]),
-                                      child: Icon(detective ? Icons.fingerprint_rounded : Icons.explore_outlined,
-                                          color: tinta, size: 18)),
-                                    Expanded(child: Divider(color: tinta.withValues(alpha: .45), height: 1)),
-                                  ])),
-                                if (segnalibro.isNotEmpty)
-                                  Positioned(right: 10, top: -4,
-                                    child: Icon(Icons.bookmark_rounded, color: tinta, size: 31,
-                                      shadows: const [Shadow(color: Colors.black87, blurRadius: 6)])),
-                              ]))),
-                      Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(children: [
-                                  Expanded(child: Text(detective ? tr('Detective') : tr('Avventura'),
-                                      style: serif(19, color: tinta))),
-                                  const SizedBox(width: 4),
-                                  Icon(Icons.arrow_forward_rounded, size: 16, color: tinta),
-                                ]),
-                                const SizedBox(height: 4),
-                                Text(
-                                    detective
-                                        ? (segnalibro['caso'] is Map ? tr('Riprendi dal capitolo {capitolo}', {'capitolo': capitolo + 1})
-                                            : copertina != null && copertina.titolo.isNotEmpty ? tr('Nuovo caso: «{titolo}»', {'titolo': copertina.titolo})
-                                            : tr('Apri il fascicolo'))
-                                        : (segnalibro.isNotEmpty ? tr('Continua dalla tappa {livello}', {'livello': livello + 1}) : tr('Esplora i mondi')),
-                                    style: const TextStyle(
-                                        fontSize: 13, height: 1.35, color: kTesto)),
-                              ])),
-                    ]))));
+    return TesseraCeleste(
+        altezza: 156,
+        arte: detective ? kImgArte('carta_detective') : kImgScena('avventura'),
+        titolo: detective ? tr('Detective') : tr('Avventura'),
+        testo: detective
+            ? (segnalibro['caso'] is Map ? tr('Riprendi dal capitolo {capitolo}', {'capitolo': capitolo + 1})
+                : copertina != null && copertina.titolo.isNotEmpty ? tr('Nuovo caso: «{titolo}»', {'titolo': copertina.titolo})
+                : tr('Apri il fascicolo'))
+            : (segnalibro.isNotEmpty ? tr('Continua dalla tappa {livello}', {'livello': livello + 1}) : tr('Esplora i mondi')),
+        onTap: onTap);
   }
-  /// L'arte di sempre: le carte con la foto della cittadella fissata con lo spillo.
-  Widget _artePolaroid(int prove) => Stack(fit: StackFit.expand, children: [
-        Image.asset(kImgArte('carte'), fit: BoxFit.cover),
-        Center(
-                                      child: Transform.rotate(
-                                          angle: -.11,
-                                          child: Container(
-                                              width: 78,
-                                              height: 68,
-                                              padding:
-                                                  const EdgeInsets.fromLTRB(
-                                                      4, 4, 4, 10),
-                                              color: const Color(0xFFEDD7B6),
-                                              child: Stack(
-                                                  fit: StackFit.expand,
-                                                  children: [
-                                                    Image.asset(
-                                                        kImgArte('cittadella'),
-                                                        fit: BoxFit.cover),
-                                                    const Align(
-                                                        alignment:
-                                                            Alignment.topCenter,
-                                                        child: Icon(
-                                                            Icons.push_pin,
-                                                            color: Color(
-                                                                0xFFBA5262),
-                                                            size: 15)),
-                                                    if (prove > 0) Align(alignment: Alignment.bottomRight,
-                                                      child: ColoredBox(color: const Color(0xFF38202D), child: Padding(
-                                                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                                                        child: Text(trN(prove, '{n} prova', '{n} prove'), style: const TextStyle(fontSize: Scala.minima, color: kOroChiaro))))),
-                                                  ])))),
-      ]);
 }
 
 class _Volume extends StatelessWidget {
@@ -496,10 +338,10 @@ class _Volume extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: const Color(0xFF19192E),
+        color: const Color(0xED141832),
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: tinta.withValues(alpha: .5))),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17),
+          side: const BorderSide(color: kFiletto)),
         child: Semantics(button: true, enabled: onTap != null, child: InkWell(onTap: onTap, child: Row(children: [
           ExcludeSemantics(child: Container(
             margin: const EdgeInsets.all(8), width: accese.isEmpty || MediaQuery.sizeOf(context).width < 365 ? 58 : 90, height: 76,
@@ -537,74 +379,7 @@ class _Scaffale extends StatelessWidget {
   final VoidCallback onTap;
   const _Scaffale({required this.onTap});
   @override
-  Widget build(BuildContext context) => Semantics(
-      button: true,
-      child: Material(
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: kBordoOro)),
-          clipBehavior: Clip.antiAlias,
-          color: const Color(0xFF2C2038),
-          child: InkWell(
-              onTap: onTap,
-              child: Row(children: [
-                ExcludeSemantics(
-                    child: SizedBox(
-                        width: 92,
-                        height: 85,
-                        child: Stack(fit: StackFit.expand, children: [
-                          Image.asset(kImgArte('osservatorio'),
-                              fit: BoxFit.cover),
-                          Align(
-                              alignment: Alignment.bottomCenter,
-                              child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    for (final (colore, h, segno) in const [
-                                      (
-                                        Color(0xFF345967),
-                                        52.0,
-                                        Icons.nights_stay
-                                      ),
-                                      (
-                                        Color(0xFF67435B),
-                                        65.0,
-                                        Icons.star_rounded
-                                      ),
-                                      (Color(0xFF424578), 58.0, Icons.sunny)
-                                    ])
-                                      Container(
-                                          width: 19,
-                                          height: h,
-                                          margin:
-                                              const EdgeInsets.only(right: 2),
-                                          alignment: Alignment.center,
-                                          decoration: BoxDecoration(
-                                              gradient: LinearGradient(
-                                                colors: [Color.lerp(colore, Colors.black, .45)!,
-                                                  colore, Color.lerp(colore, kOroChiaro, .18)!, colore],
-                                                stops: const [0, .28, .42, 1]),
-                                              border:
-                                                  Border.all(color: kOroChiaro),
-                                              borderRadius:
-                                                  const BorderRadius.vertical(
-                                                      top: Radius.circular(3))),
-                                          child: Icon(segno,
-                                              size: 13, color: kOroChiaro)),
-                                  ])),
-                        ]))),
-                const SizedBox(width: 12),
-                Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text(tr('Espansioni'), style: serif(19, color: kOroChiaro)),
-                      Text(tr('Sfoglia tutti gli episodi'),
-                          style: TextStyle(fontSize: 13))
-                    ])),
-                const Padding(
-                    padding: EdgeInsets.all(8),
-                    child: Icon(Icons.chevron_right, color: kOroChiaro)),
-              ]))));
+  Widget build(BuildContext context) => RigaCeleste(
+      margine: EdgeInsets.zero, icona: Icons.collections_bookmark_outlined,
+      titolo: tr('Espansioni'), testo: tr('Sfoglia tutti gli episodi'), onTap: onTap);
 }

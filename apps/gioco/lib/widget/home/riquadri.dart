@@ -4,31 +4,18 @@ part of '../../schermate/home.dart';
 class _Avviso extends StatelessWidget {
   final IconData icona;
   final String titolo, testo;
-  const _Avviso({required this.icona, required this.titolo, required this.testo});
+  final VoidCallback? onTap;
+  const _Avviso({required this.icona, required this.titolo, required this.testo, this.onTap});
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: const LinearGradient(colors: [Color(0x55E9C88D), Color(0x22714BD8)]),
-          border: Border.all(color: kOro),
-        ),
-        child: Row(children: [
-          switch (icona) {
-            Icons.shield_rounded => IconaRicompensa(Bottino.scudo, ripiego: icona, colore: kOroChiaro, lato: 30),
-            Icons.monetization_on_rounded => IconaRicompensa(Bottino.moneta, ripiego: icona, colore: kOroChiaro, lato: 30),
-            Icons.emoji_events_rounded => IconaRicompensa(Bottino.coppa, ripiego: icona, colore: kOroChiaro, lato: 30),
-            _ => Icon(icona, size: 30, color: kOroChiaro),
-          },
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(titolo.toUpperCase(), style: serif(17, spacing: .08)),
-              Text(testo, style: const TextStyle(color: kTesto, fontSize: 13.5, height: 1.3)),
-            ]),
-          ),
-        ]),
-      );
+  Widget build(BuildContext context) => RigaCeleste(
+        margine: EdgeInsets.zero, tinta: kOro, titolo: titolo, testo: testo, onTap: onTap,
+        icona: icona,
+        immagine: switch (icona) {
+          Icons.shield_rounded => IconaRicompensa(Bottino.scudo, ripiego: icona, colore: kOroChiaro, lato: 26),
+          Icons.monetization_on_rounded => IconaRicompensa(Bottino.moneta, ripiego: icona, colore: kOroChiaro, lato: 26),
+          Icons.emoji_events_rounded => IconaRicompensa(Bottino.coppa, ripiego: icona, colore: kOroChiaro, lato: 26),
+          _ => null,
+        });
 }
 
 class _Tessera extends StatelessWidget {

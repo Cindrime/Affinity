@@ -214,7 +214,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
     await showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF14102C),
+        backgroundColor: const Color(0xFF141832),
         icon: const IconaRicompensa(Bottino.scrigno, ripiego: Icons.inventory_2_rounded, colore: kOro, lato: 48),
         title: Text(tr('Forziere di «{tema}»', {'tema': nomeTema(m.tema)}), style: serif(21), textAlign: TextAlign.center),
         content: Text(tr('Hai preso tutte le 30 stelle del mondo.\n+{premioForziere} monete', {'premioForziere': premioForziere}), textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
@@ -362,7 +362,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                         borderRadius: BorderRadius.circular(14),
                         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
                           colors: i == _aperto
-                            ? const [Color(0xFF235065), Color(0xFF17273F), Color(0xFF242044)]
+                            ? const [Color(0xFF235065), Color(0xFF17273F), Color(0xFF141832)]
                             : const [Color(0xEF252B50), Color(0xEE10132A)]),
                         border: Border.all(color: i == _aperto ? kOro : const Color(0xFF3F3578)),
                       ),
@@ -584,7 +584,7 @@ class _Nodo extends StatelessWidget {
                     ? const RadialGradient(center: Alignment(-.13, -.15), radius: .61,
                         colors: [Color(0xFFFFF3C8), Color(0xFFE7AF64), Color(0xFF513143), Color(0xFFF9DA8F)],
                         stops: [0, .66, .79, 1])
-                    : const RadialGradient(colors: [Color(0xFF3F3578), Color(0xFF1B1738)]),
+                    : const RadialGradient(colors: [Color(0xFF3F3578), Color(0xFF141832)]),
                 boxShadow: aperto ? const [BoxShadow(color: Color(0x66E9C88D), blurRadius: 14)] : null,
               ),
               child: aperto
@@ -643,7 +643,7 @@ class SchermataCostellazioni extends StatelessWidget {
                       onTap: () => showDialog<void>(
                         context: context,
                         builder: (c) => AlertDialog(
-                          backgroundColor: const Color(0xFF14102C),
+                          backgroundColor: const Color(0xFF141832),
                           title: Text(nomeTema(t), style: serif(20)),
                           content: Column(mainAxisSize: MainAxisSize.min, children: [
                             SizedBox(height: 220, width: 260, child: CustomPaint(painter: _Costellazione(t, per[t]!, ris, grande: true))),
@@ -873,7 +873,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
       await showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF1C1838),
+          backgroundColor: const Color(0xFF141832),
           title: Text(trN(_punti, '{n} punto', '{n} punti'), style: serif(24, color: kOro)),
           content: Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco('svela', _punti), 'testo': MinigiocoDelGiorno.e('svela') ? tr(' (×2 oggi)') : ''}), style: const TextStyle(color: kTesto)),
           actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Chiudi'), style: TextStyle(color: kOroChiaro)))],

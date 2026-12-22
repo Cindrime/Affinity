@@ -274,7 +274,7 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
                   alignment: Alignment.centerLeft,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
-                      color: const Color(0xFF110E26),
+                      color: const Color(0xFF141832),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: const Color(0xFF8A7049))),
                   child: Semantics(

@@ -235,7 +235,7 @@ class _Grado extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(99),
-          color: attivo ? const Color(0x33E9C88D) : const Color(0xFF15122C),
+          color: attivo ? const Color(0x33E9C88D) : const Color(0xFF141832),
           border: Border.all(color: attivo ? kOro : const Color(0xFF3F3578)),
         ),
         child: Text(nome, textAlign: TextAlign.center, style: TextStyle(color: attivo ? kOroChiaro : kSmorto, fontSize: 15, fontWeight: FontWeight.w700)),

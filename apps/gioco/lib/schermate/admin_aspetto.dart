@@ -169,7 +169,7 @@ class _Miniatura extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: const Color(0xFF15122C),
+          color: const Color(0xFF141832),
           border: Border.all(color: cambiata ? kCiano : kBordoOro, width: cambiata ? 2 : 1),
         ),
         clipBehavior: Clip.antiAlias,
@@ -374,7 +374,7 @@ class _EditorImmagineState extends State<EditorImmagine> {
         child: AspectRatio(
           aspectRatio: ratio,
           child: Container(
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: bordo), color: const Color(0xFF15122C)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: bordo), color: const Color(0xFF141832)),
             clipBehavior: Clip.antiAlias,
             child: b == null ? const Center(child: AttesaCeleste(lato: 36, colore: kOro)) : Image.memory(b, fit: BoxFit.contain, gaplessPlayback: true),
           ),

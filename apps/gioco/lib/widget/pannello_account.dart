@@ -80,7 +80,7 @@ class _PannelloAccountState extends State<PannelloAccount> {
       context: context,
       builder: (c) => AlertDialog(
         scrollable: true,
-        backgroundColor: const Color(0xFF1C1838),
+        backgroundColor: const Color(0xFF141832),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
         title: Text(tr('Esci dall\'account?'), style: serif(20)),
         content: Text(tr('I tuoi progressi restano salvati sull\'account: li ritrovi quando rientri.'),
@@ -104,7 +104,7 @@ class _PannelloAccountState extends State<PannelloAccount> {
       builder: (c) => StatefulBuilder(
         builder: (c, aggiorna) => AlertDialog(
           scrollable: true,
-          backgroundColor: const Color(0xFF1C1838),
+          backgroundColor: const Color(0xFF141832),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFFFF8A8A))),
           title: Text(tr('Eliminare l\'account?'), style: serif(20)),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [

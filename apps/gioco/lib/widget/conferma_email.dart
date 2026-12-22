@@ -87,7 +87,7 @@ class _FinestraConfermaEmailState extends State<FinestraConfermaEmail> {
     return AlertDialog(
       insetPadding: EdgeInsets.symmetric(horizontal: compatto ? 14 : 32, vertical: 16),
       constraints: const BoxConstraints(maxWidth: 480),
-      backgroundColor: const Color(0xFF1B1738),
+      backgroundColor: const Color(0xFF141832),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
       title: Row(children: [
         const Icon(Icons.mark_email_unread_outlined, color: kOro),
@@ -144,7 +144,7 @@ class _FinestraConfermaEmailState extends State<FinestraConfermaEmail> {
                 labelStyle: const TextStyle(color: kSmorto, letterSpacing: 0, fontSize: 14),
                 filled: true,
                 fillColor: const Color(0xCC110E26),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF4E4392))),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0x59E1C287))),
                 focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: kOro, width: 1.5)),
               ),
             ),

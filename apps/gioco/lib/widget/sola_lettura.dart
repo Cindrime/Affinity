@@ -46,7 +46,7 @@ class _StatoAvviso extends State<AvvisoSolaLettura> {
                 child: Semantics(
                     liveRegion: true,
                     child: Material(
-                        color: const Color(0xFF1C1838),
+                        color: const Color(0xFF141832),
                         borderRadius: BorderRadius.circular(12),
                         child: Padding(
                             padding: const EdgeInsets.all(12),

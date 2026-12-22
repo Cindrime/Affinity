@@ -44,7 +44,7 @@ class VoceCoachFine extends StatelessWidget {
           Row(children: [
             ClipOval(
               child: Container(
-                width: 46, height: 46, color: const Color(0xFF221C45),
+                width: 46, height: 46, color: const Color(0xFF141832),
                 child: Image.asset(kImgPersonaggio(frase.chi.id, 'base'), fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => const Icon(Icons.person, color: kOro)),
               ),

@@ -96,7 +96,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF211A45),
+        backgroundColor: const Color(0xFF141832),
         title: Text(testoDellaGuida(o['nome'].toString()), style: serif(20)),
         content: Text(tr('Costo: {monete} monete.', {'monete': o['monete']}), style: const TextStyle(color: kTesto)),
         actions: [
@@ -205,7 +205,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
       for (final e in offerte.entries)
         if (!incluso && e.value is Map && ((e.value as Map)['tipo'] == 'pass' ? !pass : pass))
           Card(
-            color: const Color(0xFF1B1538),
+            color: const Color(0xFF141832),
             child: ListTile(
               leading: Icon((e.value as Map)['tipo'] == 'pass' ? Icons.workspace_premium_outlined : (e.value as Map)['tipo'] == 'tempo' ? Icons.timer_outlined : Icons.chat_bubble_outline,
                   color: kOro),

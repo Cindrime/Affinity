@@ -32,7 +32,7 @@ class _SceltaTonoLokiState extends State<SceltaTonoLoki> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: BoxDecoration(
-          color: const Color(0xFF1B1738), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF3F3578))),
+          color: const Color(0xFF141832), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x59E1C287))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           ClipOval(child: SizedBox(width: 26, height: 26, child: Image.asset(kImgPersonaggio('loki', 'base'), fit: BoxFit.cover,
@@ -55,7 +55,7 @@ class _SceltaTonoLokiState extends State<SceltaTonoLoki> {
                 selected: attuale == t,
                 selectedColor: kOro,
                 showCheckmark: false,
-                backgroundColor: const Color(0xFF221C45),
+                backgroundColor: const Color(0xFF141832),
                 labelStyle: TextStyle(color: attuale == t ? const Color(0xFF21132A) : kTesto),
                 onSelected: (_) async {
                   // scegliere il tono già predefinito per la propria età lo lascia «automatico»
@@ -128,7 +128,7 @@ class _SceltaCoachState extends State<SceltaCoach> {
               width: larghezzaCarta,
               padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
               decoration: BoxDecoration(
-                color: attivo ? const Color(0xFF2A2152) : const Color(0xFF1B1738),
+                color: attivo ? const Color(0xFF2A2152) : const Color(0xFF141832),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: attivo ? kOro : bloccato ? const Color(0xFF2E2860) : kBordoOro, width: attivo ? 2 : 1),
               ),

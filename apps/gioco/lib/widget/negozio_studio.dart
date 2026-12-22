@@ -314,7 +314,7 @@ class _SfondiStudioState extends State<SfondiStudio> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => Dialog(
-        backgroundColor: const Color(0xFF17132E),
+        backgroundColor: const Color(0xFF141832),
         insetPadding: const EdgeInsets.symmetric(horizontal: 34, vertical: 40),
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -383,7 +383,7 @@ class _SfondiStudioState extends State<SfondiStudio> {
                   border: Border.all(color: inUso ? kOro : x.colore.withValues(alpha: .7), width: inUso ? 2 : 1),
                 ),
                 child: Stack(fit: StackFit.expand, children: [
-                  Image.asset(x.immagine, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF17132E))),
+                  Image.asset(x.immagine, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF141832))),
                   if (x.video != null)
                     const Positioned(top: 6, left: 6, child: Icon(Icons.play_circle_fill_rounded, color: Color(0xDDFFFFFF), size: 22)),
                   Positioned(

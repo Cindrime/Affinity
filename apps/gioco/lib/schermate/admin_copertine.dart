@@ -105,7 +105,7 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
     if (err == null && dati['azione'] != 'rifai') CopertineCasi.dimentica(id, tipo);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(err ?? ok),
-      backgroundColor: err == null ? const Color(0xFF241C3A) : const Color(0xFF5A1F2A),
+      backgroundColor: err == null ? const Color(0xFF141832) : const Color(0xFF5A1F2A),
     ));
     if (err == null) _aggiorna();
   }
@@ -116,7 +116,7 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
       context: context,
       builder: (d) => AlertDialog(
         scrollable: true,
-        backgroundColor: const Color(0xFF1B1738),
+        backgroundColor: const Color(0xFF141832),
         title: Text('Nuova ${tipo == 'copertina' ? 'copertina' : 'immagine di sfondo'}', style: const TextStyle(color: kOroChiaro, fontSize: 18)),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Mira disegna 3 proposte per «${c['titolo']}». Scegli tu quella da usare; quella di adesso resta finché non ne scegli una.',
@@ -152,7 +152,7 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
         child: AspectRatio(
           aspectRatio: 3 / 4,
           child: Container(
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: kBordoOro), color: const Color(0xFF120D22)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: kBordoOro), color: const Color(0xFF141832)),
             clipBehavior: Clip.antiAlias,
             child: FutureBuilder<Uint8List?>(
               future: _scarica(chiave, versione),
@@ -186,7 +186,7 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
               child: AspectRatio(
                   aspectRatio: 3 / 4,
                   child: Container(
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFF4A3D63))),
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0x59E1C287))),
                       child: Center(
                           child: Text(t['inCoda'] == true ? 'Mira la sta\ndisegnando' : 'Ancora\nnessuna',
                               textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 12)))))),
@@ -230,7 +230,7 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
                         child: AspectRatio(
                           aspectRatio: 3 / 4,
                           child: Container(
-                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFF4A3D63))),
+                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0x59E1C287))),
                             child: Center(
                                 child: (v['errore'] ?? '') != ''
                                     ? const Text('Non\nriuscita', textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 11.5))
@@ -252,7 +252,7 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
   Widget _caso(Map<String, dynamic> c) => Container(
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-        decoration: BoxDecoration(color: const Color(0xFF1B1738), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF3F3578))),
+        decoration: BoxDecoration(color: const Color(0xFF141832), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x59E1C287))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: Text('${c['titolo']}', style: serif(19))),
@@ -274,7 +274,7 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: kInchiostro,
         appBar: AppBar(flexibleSpace: const FasciaStudio('carta_detective'),
-          backgroundColor: const Color(0xFF120D22),
+          backgroundColor: const Color(0xFF141832),
           title: Text('Copertine dei casi', style: serif(21)),
           iconTheme: const IconThemeData(color: kOroChiaro),
         ),

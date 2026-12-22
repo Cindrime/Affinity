@@ -234,7 +234,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
       builder: (c) => StatefulBuilder(
         builder: (c, set) => AlertDialog(
           scrollable: true,
-          backgroundColor: const Color(0xFF1B1738),
+          backgroundColor: const Color(0xFF141832),
           title: Text(inviato ? tr('Controlla la posta') : tr('Password dimenticata'), style: const TextStyle(color: kTesto, fontSize: 18)),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextFormField(
@@ -311,7 +311,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         helperStyle: TextStyle(color: coloreAiuto ?? kSmorto, fontSize: 12.5),
         filled: true,
         fillColor: const Color(0xCC110E26),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF4E4392))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0x59E1C287))),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: kOro, width: 1.5)),
       );
 

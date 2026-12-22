@@ -757,7 +757,7 @@ class _EditorPremioState extends State<EditorPremio> with _Salvataggio {
                 GestureDetector(
                   onTap: () => setState(() => _scelta = p),
                   child: Container(
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: const Color(0xFF15122C),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: const Color(0xFF141832),
                         border: Border.all(color: identical(_scelta, p) ? kOro : const Color(0xFF3A3268), width: identical(_scelta, p) ? 2.4 : 1)),
                     padding: const EdgeInsets.all(4),
                     child: Image.memory(p, fit: BoxFit.contain),
@@ -830,7 +830,7 @@ class _AnteprimaBacheca extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        color: const Color(0xFF17132E),
+        color: const Color(0xFF141832),
         border: Border.all(color: vinto ? c.withValues(alpha: .7) : const Color(0xFF3A3268)),
       ),
       child: Column(children: [
@@ -856,7 +856,7 @@ class _AnteprimaBacheca extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            gradient: const LinearGradient(colors: [Color(0xFF2B1F5C), Color(0xFF15122C)]),
+            gradient: const LinearGradient(colors: [Color(0xFF2B1F5C), Color(0xFF141832)]),
             border: Border.all(color: coloreDiRarita(rarita)),
           ),
           child: Row(children: [
@@ -1000,7 +1000,7 @@ class _EditorSkinState extends State<EditorSkin> with _Salvataggio {
     final o = originali[p], n = nuove[p];
     Widget box(Widget c, String t) => Expanded(
           child: Column(children: [
-            AspectRatio(aspectRatio: 1, child: Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: const Color(0xFF15122C)), child: c)),
+            AspectRatio(aspectRatio: 1, child: Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: const Color(0xFF141832)), child: c)),
             Text(t, style: const TextStyle(color: kSmorto, fontSize: 11)),
           ]),
         );
@@ -1188,8 +1188,8 @@ class _EditorBundleState extends State<EditorBundle> with _Salvataggio {
       context: context,
       backgroundColor: kInchiostro,
       builder: (c) => ListView(children: [
-        ListTile(leading: const Icon(Icons.confirmation_number_outlined), title: const Text('Gettoni indizio'), onTap: () => Navigator.pop(c, {'tipo': 'gettoni', 'n': 5})),
-        ListTile(leading: const Icon(Icons.shield_outlined), title: const Text('Scudi serie (massimo 3 a testa)'), onTap: () => Navigator.pop(c, {'tipo': 'scudi', 'n': 1})),
+        ListTile(leading: const MedaglioneCeleste(icona: Icons.confirmation_number_outlined), title: const Text('Gettoni indizio'), onTap: () => Navigator.pop(c, {'tipo': 'gettoni', 'n': 5})),
+        ListTile(leading: const MedaglioneCeleste(icona: Icons.shield_outlined), title: const Text('Scudi serie (massimo 3 a testa)'), onTap: () => Navigator.pop(c, {'tipo': 'scudi', 'n': 1})),
         const Divider(),
         for (final (id, n) in _oggetti)
           if (!contenuto.any((x) => x['id'] == id)) ListTile(title: Text(n), onTap: () => Navigator.pop(c, {'tipo': 'oggetto', 'id': id})),

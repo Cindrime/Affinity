@@ -26,10 +26,10 @@ class ScenaDestinazione extends StatelessWidget {
   Widget build(BuildContext context) => ApparizioneCosmica(child: Container(
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(26),
-      border: Border.all(color: accento.withValues(alpha: .46)),
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: kFiletto),
       gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-        colors: [Color(0xFF13192E), Color(0xFF13192E), Color(0xFF0E1125)], stops: [0, .52, 1]),
+        colors: [Color(0xFF13192E), Color(0xFF13192E), Color(0xFF101530)], stops: [0, .52, 1]),
       boxShadow: [BoxShadow(color: accento.withValues(alpha: .08),
         blurRadius: 28, offset: const Offset(0, 8))],
     ),
@@ -45,8 +45,8 @@ class ScenaDestinazione extends StatelessWidget {
             decoration: BoxDecoration(shape: BoxShape.circle,
               gradient: RadialGradient(center: Alignment.topLeft, radius: 1.25, colors: [
                 Color.lerp(const Color(0xFF13192E), accento, .26)!, const Color(0xFF10132B)]),
-              border: Border.all(color: accento.withValues(alpha: .8)),
-              boxShadow: [BoxShadow(color: accento.withValues(alpha: .25), blurRadius: 25)]),
+              border: Border.all(color: const Color(0xB3E8CCB8)),
+              boxShadow: const [BoxShadow(color: Color(0x40F6C87A), blurRadius: 25)]),
             child: simbolo)),
       ])),
       Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 16), child: child),

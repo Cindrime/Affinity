@@ -462,7 +462,7 @@ class _SerataState extends State<_Serata> {
         final esci = await showDialog<bool>(
           context: context,
           builder: (c) => AlertDialog(
-            backgroundColor: const Color(0xFF1C1838),
+            backgroundColor: const Color(0xFF141832),
             title: Text(tr('Chiudere la serata?'), style: serif(20)),
             actions: [
               TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Continua'), style: TextStyle(color: kSmorto))),
@@ -653,7 +653,7 @@ class _ScriviState extends State<_Scrivi> {
           alignment: Alignment.centerLeft,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-              color: const Color(0xFF110E26), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF8A7049))),
+              color: const Color(0xFF141832), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF8A7049))),
           child: _t.isEmpty
               ? Text(widget.suggerimento, maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: kSmorto, fontSize: 16))

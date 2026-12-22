@@ -45,32 +45,6 @@ class _Astrolabio extends CustomPainter {
       old.diametro != diametro || old.tappe != tappe || old.totale != totale;
 }
 
-/// L'oro sfuma alle estremità come nelle incisioni della barra inferiore.
-class _TitoloOggi extends StatelessWidget {
-  const _TitoloOggi({this.largo = false});
-  final bool largo;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget lato(bool sinistro) => Expanded(child: Container(
-      height: 1,
-      decoration: BoxDecoration(gradient: LinearGradient(
-        begin: sinistro ? Alignment.centerLeft : Alignment.centerRight,
-        end: sinistro ? Alignment.centerRight : Alignment.centerLeft,
-        colors: const [Color(0x00EEC47D), Color(0xCCF8D38D)],
-      )),
-    ));
-    return Semantics(header: true, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-      lato(true),
-      Flexible(flex: 2, fit: FlexFit.loose, child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Text(tr('Oggi'), textAlign: TextAlign.center,
-          style: serif(largo ? 24 : 19, color: kOroTitolo).copyWith(shadows: const [])),
-      )),
-      lato(false),
-    ]));
-  }
-}
 
 /// Reagisce alla pressione senza competere con i gesti del pulsante o
 /// dell'elenco. Il contenuto resta lo stesso durante il breve movimento.

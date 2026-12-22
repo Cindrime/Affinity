@@ -12,7 +12,7 @@ class _FineLampo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        backgroundColor: const Color(0xFF14102C),
+        backgroundColor: const Color(0xFF141832),
         icon: IconaAffinity(record ? Icons.emoji_events_rounded : Icons.bolt_rounded, lato: 46),
         title: Text(record ? tr('Nuovo record!') : tr('Sessione finita'), style: serif(22), textAlign: TextAlign.center),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [

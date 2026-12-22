@@ -886,7 +886,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       ok = await widget.gioco.guardaVideoPremio();
       if (!ok && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(tr('Nessun video disponibile in questo momento, riprova tra poco.')), backgroundColor: Color(0xFF241C3A)));
+            content: Text(tr('Nessun video disponibile in questo momento, riprova tra poco.')), backgroundColor: Color(0xFF141832)));
       }
     } else if (scelta == 'gettone') {
       ok = await pr.usaGettone();
@@ -911,7 +911,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         context: context,
         builder: (c) => AlertDialog(
           scrollable: true,
-          backgroundColor: const Color(0xFF1C1838),
+          backgroundColor: const Color(0xFF141832),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
           title: Text(titolo, style: serif(20)),
           content: Text(testo, style: const TextStyle(color: kSmorto)),
@@ -1629,7 +1629,7 @@ class _Pollice extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: scelto ? kOro : const Color(0xFF3F3578)),
-              color: scelto ? const Color(0x33E9C88D) : const Color(0xFF1B1738),
+              color: scelto ? const Color(0x33E9C88D) : const Color(0xFF141832),
             ),
             child: Icon(icona, size: 17, color: scelto ? kOro : const Color(0xFFF6C76C)),
           ),

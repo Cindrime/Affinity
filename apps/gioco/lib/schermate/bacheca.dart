@@ -338,7 +338,7 @@ class _TicketMondialiState extends State<_TicketMondiali> {
       return ListView(padding: const EdgeInsets.all(16), children: [
         if (tickets.isEmpty) StatoVuoto.informativo(arte: 'trofei', frase: tr('Vinci la finale del circuito per conquistare il tuo primo ticket mondiale.')),
         for (final t in tickets) Pannello(child: ExpansionTile(
-          leading: const Icon(Icons.workspace_premium, color:kOroChiaro),
+          leading: const MedaglioneCeleste(icona: Icons.workspace_premium),
           title: Text(tr('Ticket mondiale · {nome}', {'nome': t['nome']}),style:serif(18)),
           subtitle: Text(tr('Finale del circuito · {t}\n{testo}', {'t': _data(t['data']), 'testo': t['usatoPer'] == null ? tr('Disponibile') : tr('Usato per il Mondiale')})),
           children: [for (final g in (t['podio'] as List? ?? const []).whereType<Map>())

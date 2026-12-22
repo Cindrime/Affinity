@@ -59,7 +59,7 @@ class _Pollice extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                color: attivo ? colore.withValues(alpha: .22) : const Color(0xFF1B1738),
+                color: attivo ? colore.withValues(alpha: .22) : const Color(0xFF141832),
                 border: Border.all(color: attivo ? colore : const Color(0xFF4E4392), width: 1.3),
               ),
               child: Icon(icona, color: attivo ? colore : kOroChiaro, size: 22),

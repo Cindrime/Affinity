@@ -129,7 +129,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                   final (giorno, e) = giorni[i];
                   final fatto = pr.dailyGiocato(giorno);
                   return Material(
-                    color: fatto ? const Color(0xED14182C) : const Color(0xFF242044),
+                    color: fatto ? const Color(0xED14182C) : const Color(0xFF141832),
                     borderRadius: BorderRadius.circular(14),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(14),

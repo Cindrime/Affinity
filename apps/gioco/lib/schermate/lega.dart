@@ -157,7 +157,7 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                       gradient: LinearGradient(colors: [
                         membri[i]['io'] == true ? const Color(0xFF1E4151)
                           : i < 3 ? const [Color(0xFF44344C), Color(0xFF283952), Color(0xFF412B40)][i]
-                          : const Color(0xFF1B1738),
+                          : const Color(0xFF141832),
                         const Color(0xFF11152C),
                       ]),
                       borderRadius: BorderRadius.circular(12),

@@ -114,7 +114,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xF21B1738),
+                  color: const Color(0xED141832),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: m.completa ? colore.withValues(alpha: .8) : const Color(0xFF3F3578)),
                 ),
@@ -144,7 +144,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xF21B1738),
+                  color: const Color(0xED141832),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: i < sett ? colore.withValues(alpha: .7) : const Color(0xFF3F3578)),
                 ),
@@ -210,7 +210,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                             colors: [
                               pr.stagioneRitirati.contains(l) ? const Color(0xFF215054)
                                   : l <= liv ? const Color(0xFF6D482C) : const Color(0xFF262144),
-                              const Color(0xFF15122C),
+                              const Color(0xFF141832),
                             ],
                           ),
                           border: Border.all(
@@ -347,8 +347,8 @@ class _ArchivioState extends State<SchermataArchivio> {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Material(
-                  color: const Color(0xF21B1738),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF3F3578))),
+                  color: const Color(0xED141832),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0x59E1C287))),
                   clipBehavior: Clip.antiAlias,
                   child: ExpansionTile(
                     iconColor: kOroChiaro,

@@ -87,7 +87,7 @@ Future<void> controllaCostellazioni(BuildContext context, Gioco g) async {
     await showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF14102C),
+        backgroundColor: const Color(0xFF141832),
         icon: FiligranaPremio(completa: true, child: Container(
           height: 98,
           decoration: BoxDecoration(

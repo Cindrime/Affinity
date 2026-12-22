@@ -221,7 +221,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     final conferma = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF211A45),
+        backgroundColor: const Color(0xFF141832),
         scrollable: true,
         title: Text(tr('Crea torneo'), style: serif(21)),
         content: Text(visibilita == 'party'
@@ -343,7 +343,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF211A45),
+        backgroundColor: const Color(0xFF141832),
         title: Text(tr('Iscriverti al torneo?'), style: serif(21)),
         scrollable: true,
         content: _QuoteTorneo(preventivo),
@@ -383,7 +383,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF201941),
+        backgroundColor: const Color(0xFF141832),
         content: Text(tr('Togliere questo torneo dal tuo elenco?'), style: const TextStyle(color: kTesto)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
@@ -600,7 +600,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
           if (capienze.isNotEmpty)
             DropdownButton<int>(
               isExpanded: true,
-              value: capienze.contains(_posti) ? _posti : capienze.first, dropdownColor: const Color(0xFF241C4A),
+              value: capienze.contains(_posti) ? _posti : capienze.first, dropdownColor: const Color(0xFF141832),
               items: [for (final p in capienze) DropdownMenuItem(value: p, child: FittedBox(
                 fit: BoxFit.scaleDown, child: Text(trN(p, '{n} partecipante', '{n} partecipanti'))))],
               onChanged: (v) => setState(() => _posti = v ?? _posti),
@@ -774,7 +774,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF211A45),
+        backgroundColor: const Color(0xFF141832),
         title: Text(tr('Uscire dal torneo?'), style: serif(20)),
         content: Text(_t?['stato'] == 'iscrizioni'
             ? (_t?['mondiale'] == true ? tr('Il ticket mondiale tornerà disponibile.') : _t?['finaleCircuito'] == true ? tr('I quattro ticket torneranno al tuo account.') : tr('Il torneo non è iniziato: la quota ti torna indietro.'))
@@ -1316,7 +1316,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF201941),
+        backgroundColor: const Color(0xFF141832),
         content: Text(tr('Togliere questo torneo dal tuo elenco?'), style: const TextStyle(color: kTesto)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),

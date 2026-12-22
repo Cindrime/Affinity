@@ -61,7 +61,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
       await showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF14102C),
+          backgroundColor: const Color(0xFF141832),
           icon: const IconaRicompensa(Bottino.medaglia, ripiego: Icons.military_tech_rounded, colore: kOro, lato: 52),
           title: Text(tr('Medaglia: {categoria}', {'categoria': nomeCategoria(s ?? categoria)}), style: serif(21), textAlign: TextAlign.center),
           content: Text(s == null

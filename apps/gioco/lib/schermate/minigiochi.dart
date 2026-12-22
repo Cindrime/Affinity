@@ -521,12 +521,12 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Material(
                           color: _scelta == null
-                              ? const Color(0xFF1B1738)
+                              ? const Color(0xFF141832)
                               : w == _intruso
                                   ? const Color(0xFF1F5A3A)
                                   : w == _scelta
                                       ? const Color(0xFF5A1F2A)
-                                      : const Color(0xFF1B1738),
+                                      : const Color(0xFF141832),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: kBordoOro)),
                           child: InkWell(
                             borderRadius: BorderRadius.circular(16),
@@ -910,7 +910,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(14),
                                 color: !_controllato
-                                    ? const Color(0xFF1B1738)
+                                    ? const Color(0xFF141832)
                                     : _corretta(i)
                                         ? const Color(0xFF1F5A3A)
                                         : const Color(0xFF5A1F2A),
@@ -971,7 +971,7 @@ Future<void> apriForziere(BuildContext context, Gioco g) async {
       // build 685: qui si usciva in silenzio e il tasto sembrava non fare nulla
       if (context.mounted) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-            content: Text(errore ?? tr('Il forziere non si apre adesso: riprova tra poco.')), backgroundColor: const Color(0xFF241C3A)));
+            content: Text(errore ?? tr('Il forziere non si apre adesso: riprova tra poco.')), backgroundColor: const Color(0xFF141832)));
       }
       return;
     }
@@ -994,7 +994,7 @@ Future<void> apriForziere(BuildContext context, Gioco g) async {
   await showDialog<void>(
     context: context,
     builder: (c) => AlertDialog(
-      backgroundColor: const Color(0xFF1C1838),
+      backgroundColor: const Color(0xFF141832),
       title: Text(tr('Forziere del giorno'), textAlign: TextAlign.center, style: serif(22)),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         if (GraficaNuova.se('assets/grafica/ricompense/scrigno_aperto.png') case final img?)

@@ -131,7 +131,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
                         color: const Color(0xFF2A2260),
-                        border: Border.all(color: const Color(0xFF4E4392)),
+                        border: Border.all(color: const Color(0x59E1C287)),
                       ),
                       child: Text(nomeCategoria(s), style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w600)),
                     ),

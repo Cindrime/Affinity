@@ -526,7 +526,7 @@ class _DoppioDailyState extends State<_DoppioDaily> {
           if (ok) Effetti.suono('moneta');
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(ok ? tr('+{n} monete!', {'n': widget.monete}) : tr('Nessun video disponibile in questo momento, riprova tra poco.')),
-              backgroundColor: const Color(0xFF241C3A)));
+              backgroundColor: const Color(0xFF141832)));
         },
         icon: const Icon(Icons.play_circle_outline),
         label: Text(tr('Raddoppia le monete con un video (+{n})', {'n': widget.monete})),
@@ -700,7 +700,7 @@ class _ClassificaDailyState extends State<_ClassificaDaily> {
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              color: const Color(0xFF15122C),
+              color: const Color(0xFF141832),
               border: Border.all(color: kCiano.withValues(alpha: .5)),
             ),
             child: Column(children: [

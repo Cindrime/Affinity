@@ -575,7 +575,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => StatefulBuilder(builder: (c, set) => AlertDialog(
-        backgroundColor: const Color(0xFF201941),
+        backgroundColor: const Color(0xFF141832),
         title: Text('Crea enigmi ora', style: serif(20)),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           TextField(controller: quanti, keyboardType: TextInputType.number, style: const TextStyle(color: kTesto),
@@ -587,7 +587,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
             RadioListTile<String>(value: v, groupValue: dest, onChanged: (x) => set(() => dest = x ?? 'auto'), dense: true,
                 activeColor: kOroChiaro, title: Text(t, style: const TextStyle(color: kTesto, fontSize: 14))),
           if (dest == 'espansione')
-            DropdownButton<String>(value: esp, isExpanded: true, dropdownColor: const Color(0xFF201941),
+            DropdownButton<String>(value: esp, isExpanded: true, dropdownColor: const Color(0xFF141832),
                 items: [for (final b in bozze) DropdownMenuItem(value: b['id'].toString(), child: Text(b['titolo'].toString(), style: const TextStyle(color: kTesto)))],
                 onChanged: (x) => set(() => esp = x)),
         ])),
@@ -616,7 +616,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF201941),
+        backgroundColor: const Color(0xFF141832),
         title: Text('Generare espansione $taglia?', style: serif(20)),
         content: const Text('Surrexi userà solo enigmi già approvati e non assegnati. Il pacchetto resterà in revisione prima della pubblicazione.',
             style: TextStyle(color: kTesto)),
@@ -653,7 +653,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
     final scelta = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF201941),
+      backgroundColor: const Color(0xFF141832),
       builder: (c) => SingleChildScrollView(child: Padding(
         padding: EdgeInsets.fromLTRB(18, 18, 18, 18 + MediaQuery.of(c).viewInsets.bottom),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -692,7 +692,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
       final quanti = await showDialog<int>(
         context: context,
         builder: (c) => SimpleDialog(
-          backgroundColor: const Color(0xFF201941),
+          backgroundColor: const Color(0xFF141832),
           title: Text('Quanti enigmi chiedi a Surrexi?', style: serif(19)),
           children: [for (final n in const [5, 10, 20]) SimpleDialogOption(onPressed: () => Navigator.pop(c, n), child: Text('$n enigmi', style: const TextStyle(color: kTesto)))],
         ),
@@ -803,7 +803,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
         Text('Pacchetti creati', style: serif(19)),
         for (final x in pacchetti)
           Card(
-            color: const Color(0xFF1B1538),
+            color: const Color(0xFF141832),
             child: ListTile(
               title: Text((x as Map)['titolo']?.toString() ?? 'Senza titolo', style: const TextStyle(color: kTesto)),
               subtitle: Text(
@@ -904,7 +904,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(testo),
       duration: const Duration(seconds: 6),
-      backgroundColor: const Color(0xFF241C3A),
+      backgroundColor: const Color(0xFF141832),
       action: SnackBarAction(label: 'Annulla', textColor: kOroChiaro, onPressed: () {
         if (_annullaUltimo(s)) _aggiorna();
       }),
@@ -944,7 +944,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     if (err == null) Future.delayed(const Duration(seconds: 40), () { if (mounted) _caricaPausa(); });
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(err ?? (pausa ? 'Pausa: Mira finisce la parola in corso e poi si ferma (entro un minuto lo vedi qui).' : 'Ripresa: Mira riparte con le parole successive.')),
-      backgroundColor: err == null ? const Color(0xFF241C3A) : const Color(0xFF5A1F2A),
+      backgroundColor: err == null ? const Color(0xFF141832) : const Color(0xFF5A1F2A),
     ));
   }
 
@@ -1024,7 +1024,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     final taglie = Map<String, dynamic>.from(j['taglie'] as Map? ?? const {});
     final scelta = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: const Color(0xFF201941),
+      backgroundColor: const Color(0xFF141832),
       builder: (c) => SafeArea(
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(14), children: [
           Text('In quale espansione va «${e['parola']}»?', style: serif(19)),
@@ -1038,7 +1038,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
               onTap: () => Navigator.pop(c, p['id'].toString()),
             ),
           ListTile(
-            leading: const Icon(Icons.add_circle_outline, color: kCiano),
+            leading: const MedaglioneCeleste(icona: Icons.add_circle_outline),
             title: const Text('Nuova espansione…', style: TextStyle(color: kCiano)),
             onTap: () => Navigator.pop(c, '+'),
           ),
@@ -1183,7 +1183,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text('${lista.length} enigmi ${azione == 'ok' ? 'approvati' : azione == 'elimina' ? 'eliminati' : 'mandati a Surrexi'}.'),
       duration: const Duration(seconds: 6),
-      backgroundColor: const Color(0xFF241C3A),
+      backgroundColor: const Color(0xFF141832),
       action: SnackBarAction(label: 'Annulla', textColor: kOroChiaro, onPressed: () {
         var fermati = 0;
         for (final s in miei) {
@@ -1204,7 +1204,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF201941),
+        backgroundColor: const Color(0xFF141832),
         title: Text('Approvare ${verdi.length} enigmi verdi?', style: serif(20)),
         content: const Text('Hanno superato tutti i controlli automatici. Il server li ricontrolla e salta quelli che nel frattempo sono cambiati. '
             'Hai qualche secondo per annullare.', style: TextStyle(color: kTesto, height: 1.35)),
@@ -1288,7 +1288,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(err ?? 'Mandato a Surrexi: lo riscrive appena il pod è acceso, poi torna qui da approvare.'),
-      backgroundColor: err == null ? const Color(0xFF241C3A) : const Color(0xFF5A1F2A),
+      backgroundColor: err == null ? const Color(0xFF141832) : const Color(0xFF5A1F2A),
     ));
     if (err != null) _aggiorna();
   }
@@ -1302,7 +1302,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
           margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: const Color(0xFF1B1738),
+            color: const Color(0xFF141832),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: _pausa ? const Color(0xFFFFC46B) : const Color(0xFF4E4392)),
           ),
@@ -1347,7 +1347,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
               label: const Text('In serie'),
               labelStyle: TextStyle(color: _serie ? const Color(0xFF21132A) : kTesto, fontWeight: FontWeight.w600),
               selectedColor: kOro,
-              backgroundColor: const Color(0xFF1B1738),
+              backgroundColor: const Color(0xFF141832),
               side: const BorderSide(color: Color(0xFF8A7049)),
               showCheckmark: false,
             ),
@@ -1362,7 +1362,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
                 avatar: const Icon(Icons.ios_share_rounded, size: 18, color: kOroChiaro),
                 label: const Text('Esporta'),
                 labelStyle: const TextStyle(color: kTesto, fontWeight: FontWeight.w600),
-                backgroundColor: const Color(0xFF1B1738),
+                backgroundColor: const Color(0xFF141832),
                 side: const BorderSide(color: Color(0xFF8A7049)),
               ),
             ),
@@ -1374,7 +1374,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
                 avatar: const Icon(Icons.swipe_rounded, size: 18, color: kOroChiaro),
                 label: const Text('Una alla volta'),
                 labelStyle: const TextStyle(color: kTesto, fontWeight: FontWeight.w600),
-                backgroundColor: const Color(0xFF1B1738),
+                backgroundColor: const Color(0xFF141832),
                 side: const BorderSide(color: Color(0xFF8A7049)),
               ),
             ),
@@ -1388,7 +1388,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
                 avatar: Icon(_ordine == 'qualita' ? Icons.workspace_premium_rounded : Icons.schedule_rounded, size: 18, color: kCiano),
                 label: Text(_ordine == 'qualita' ? 'Prima i migliori' : 'Prima i più recenti'),
                 labelStyle: const TextStyle(color: kTesto, fontWeight: FontWeight.w600),
-                backgroundColor: const Color(0xFF1B1738),
+                backgroundColor: const Color(0xFF141832),
                 side: const BorderSide(color: Color(0xFF3A6E86)),
               ),
             ),
@@ -1406,8 +1406,8 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
                 label: Text(f.$1 == 'giocatori' || f.$3.isEmpty ? f.$2 : '${f.$2} · ${_conta[f.$3] ?? 0}'),
                 labelStyle: TextStyle(color: _filtro == f.$1 ? const Color(0xFF21132A) : kTesto, fontWeight: FontWeight.w600),
                 selectedColor: kOro,
-                backgroundColor: const Color(0xFF1B1738),
-                side: const BorderSide(color: Color(0xFF4E4392)),
+                backgroundColor: const Color(0xFF141832),
+                side: const BorderSide(color: Color(0x59E1C287)),
                 showCheckmark: false,
               ),
             ),
@@ -1681,7 +1681,7 @@ class _CatalogoState extends State<_Catalogo> with AutomaticKeepAliveClientMixin
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(err ?? ok),
-      backgroundColor: err == null ? const Color(0xFF241C3A) : const Color(0xFF5A1F2A),
+      backgroundColor: err == null ? const Color(0xFF141832) : const Color(0xFF5A1F2A),
     ));
   }
 
@@ -1770,8 +1770,8 @@ class _CatalogoState extends State<_Catalogo> with AutomaticKeepAliveClientMixin
                 label: Text(f.$1 == 'tutti' ? f.$2 : '${f.$2} · ${conta[f.$1] ?? 0}', style: const TextStyle(fontFamily: 'AffinitySans')),
                 labelStyle: TextStyle(color: _filtro == f.$1 ? const Color(0xFF21132A) : kTesto, fontWeight: FontWeight.w600),
                 selectedColor: kOro,
-                backgroundColor: const Color(0xFF1B1738),
-                side: const BorderSide(color: Color(0xFF4E4392)),
+                backgroundColor: const Color(0xFF141832),
+                side: const BorderSide(color: Color(0x59E1C287)),
                 showCheckmark: false,
               ),
             ),
@@ -1901,8 +1901,8 @@ Future<_SceltaRifai?> _scegliIndiziDaRifare(BuildContext context, {required Stri
                                   label: Text(m, style: const TextStyle(fontFamily: 'AffinitySans')),
                                   labelStyle: TextStyle(color: sel[i] == m ? const Color(0xFF21132A) : kTesto, fontSize: 12),
                                   selectedColor: kOro,
-                                  backgroundColor: const Color(0xFF1B1738),
-                                  side: const BorderSide(color: Color(0xFF4E4392)),
+                                  backgroundColor: const Color(0xFF141832),
+                                  side: const BorderSide(color: Color(0x59E1C287)),
                                   visualDensity: VisualDensity.compact,
                                   showCheckmark: false,
                                 ),
@@ -2058,8 +2058,8 @@ Future<String?> _chiediMotivo(BuildContext context, String indizio, int indice, 
                     label: Text(m, style: const TextStyle(fontFamily: 'AffinitySans')),
                     labelStyle: TextStyle(color: scelto == m ? const Color(0xFF21132A) : kTesto, fontSize: 13),
                     selectedColor: kOro,
-                    backgroundColor: const Color(0xFF1B1738),
-                    side: const BorderSide(color: Color(0xFF4E4392)),
+                    backgroundColor: const Color(0xFF141832),
+                    side: const BorderSide(color: Color(0x59E1C287)),
                     showCheckmark: false,
                   ),
               ]),
@@ -2425,7 +2425,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
             Text('@$nick', style: serif(20)),
             const SizedBox(height: 8),
             ListTile(
-              leading: const Icon(Icons.edit_outlined, color: kOroChiaro),
+              leading: const MedaglioneCeleste(icona: Icons.edit_outlined),
               title: const Text('Cambia nickname', style: TextStyle(color: kTesto)),
               onTap: () => Navigator.pop(c, 'rinomina'),
             ),
@@ -2450,14 +2450,14 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
             // Supporto: il giocatore scrive a supporto@cindrime.eu perché non riesce a entrare o vuole andarsene.
             if (!admin && conPassword)
               ListTile(
-                leading: const Icon(Icons.mark_email_unread_outlined, color: kOroChiaro),
+                leading: const MedaglioneCeleste(icona: Icons.mark_email_unread_outlined),
                 title: const Text('Manda il codice per una nuova password', style: TextStyle(color: kTesto)),
                 subtitle: Text('Arriva via email a ${u['email'] ?? '—'} (vale 15 minuti)', style: const TextStyle(color: kSmorto, fontSize: 12)),
                 onTap: () => Navigator.pop(c, 'codice-password'),
               ),
             if (!admin)
               ListTile(
-                leading: const Icon(Icons.delete_forever_outlined, color: Color(0xFFFF6B6B)),
+                leading: const MedaglioneCeleste(icona: Icons.delete_forever_outlined, colore: Color(0xFFFF6B6B)),
                 title: Text(tr('Elimina account'), style: TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),
                 subtitle: const Text('Cancella per sempre account e progressi', style: TextStyle(color: kSmorto, fontSize: 12)),
                 onTap: () => Navigator.pop(c, 'elimina-account'),
@@ -2473,7 +2473,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF1B1738),
+          backgroundColor: const Color(0xFF141832),
           title: Text('Mandare a @$nick il codice per una nuova password?', style: const TextStyle(color: kTesto, fontSize: 17)),
           content: Text('Arriva a ${u['email']}. Il giocatore apre Allusive, tocca «Password dimenticata?» e scrive il codice e la nuova password.',
               style: const TextStyle(color: kSmorto, fontSize: 14, height: 1.35)),
@@ -2489,7 +2489,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF1B1738),
+          backgroundColor: const Color(0xFF141832),
           title: Text(admin ? 'Togliere admin a @$nick?' : 'Rendere admin @$nick?', style: const TextStyle(color: kTesto, fontSize: 17)),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
@@ -2506,7 +2506,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
       final nuovo = await showDialog<String>(
         context: context,
         builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF1B1738),
+          backgroundColor: const Color(0xFF141832),
           title: Text('Nuovo nickname per @$nick', style: const TextStyle(color: kTesto, fontSize: 17)),
           content: TextField(controller: ctl, autofocus: true, style: const TextStyle(color: kTesto)),
           actions: [
@@ -2522,7 +2522,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF1B1738),
+          backgroundColor: const Color(0xFF141832),
           title: Text(bloccato ? 'Sbloccare @$nick?' : 'Bloccare @$nick?', style: const TextStyle(color: kTesto, fontSize: 17)),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
@@ -2547,7 +2547,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
               : scelta == 'ruolo'
                   ? (admin ? '@$nick non è più admin.' : '⭐ @$nick ora è admin.')
                   : (bloccato ? '@$nick sbloccato.' : '@$nick bloccato.'))),
-      backgroundColor: err == null ? const Color(0xFF241C3A) : const Color(0xFF5A1F2A),
+      backgroundColor: err == null ? const Color(0xFF141832) : const Color(0xFF5A1F2A),
     ));
     _aggiorna();
   }
@@ -2559,7 +2559,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
     final primo = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1B1738),
+        backgroundColor: const Color(0xFF141832),
         title: Text('Eliminare l\'account di @$nick?', style: const TextStyle(color: kTesto, fontSize: 17)),
         content: Text(
             'Si cancellano per sempre dal server profilo, email${(u['email'] ?? '').toString().isEmpty ? '' : ' (${u['email']})'}, salvataggi, monete e oggetti, amici, club, leghe, classifiche settimanali e notifiche. '
@@ -2579,7 +2579,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
         builder: (c, aggiorna) {
           final giusto = ctl.text.trim().toLowerCase().replaceFirst('@', '') == nick.toLowerCase();
           return AlertDialog(
-            backgroundColor: const Color(0xFF1B1738),
+            backgroundColor: const Color(0xFF141832),
             title: const Text('Ultima conferma', style: TextStyle(color: kTesto, fontSize: 17)),
             content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Scrivi il nome utente «$nick» per eliminare l\'account.', style: const TextStyle(color: kSmorto, fontSize: 14)),
@@ -2613,7 +2613,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(err ?? 'Account di @$nick eliminato.'),
-      backgroundColor: err == null ? const Color(0xFF241C3A) : const Color(0xFF5A1F2A),
+      backgroundColor: err == null ? const Color(0xFF141832) : const Color(0xFF5A1F2A),
     ));
     if (err == null && _chi == nick) setState(() => _chi = '*');
     _aggiorna();
@@ -2650,7 +2650,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1C1838),
+        backgroundColor: const Color(0xFF141832),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
         title: Text('Mandare il regalo?', style: serif(20)),
         content: Text(
@@ -2788,7 +2788,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
         filled: true,
         fillColor: const Color(0xCC110E26),
         isDense: true,
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF4E4392))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0x59E1C287))),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: kOro, width: 1.4)),
       );
 
@@ -2810,7 +2810,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
             DropdownButtonFormField<String>(
               value: _chi,
               isExpanded: true,
-              dropdownColor: const Color(0xFF1C1838),
+              dropdownColor: const Color(0xFF141832),
               style: const TextStyle(color: kTesto, fontSize: 15),
               decoration: _stile('A chi'),
               items: [
@@ -2845,7 +2845,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
             DropdownButtonFormField<String>(
               value: _oggetto,
               isExpanded: true,
-              dropdownColor: const Color(0xFF1C1838),
+              dropdownColor: const Color(0xFF141832),
               style: const TextStyle(color: kTesto, fontSize: 15),
               decoration: _stile('Oggetto (facoltativo)'),
               items: [for (final o in _oggetti) DropdownMenuItem(value: o.$1, child: Text(o.$2))],
@@ -2986,9 +2986,9 @@ class _RigaGiocatore extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF1B1738),
+          color: const Color(0xFF141832),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF3F3578)),
+          border: Border.all(color: const Color(0x59E1C287)),
         ),
         child: Row(children: [
           Expanded(
@@ -3173,7 +3173,7 @@ class _SegnalatiState extends State<_Segnalati> with AutomaticKeepAliveClientMix
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(testo),
       duration: const Duration(seconds: 5),
-      backgroundColor: errore ? const Color(0xFF5A1F2A) : const Color(0xFF241C3A),
+      backgroundColor: errore ? const Color(0xFF5A1F2A) : const Color(0xFF141832),
     ));
   }
 
@@ -3232,7 +3232,7 @@ class _SegnalatiState extends State<_Segnalati> with AutomaticKeepAliveClientMix
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1B1738),
+        backgroundColor: const Color(0xFF141832),
         title: Text('Eliminare «${e.parola}»?', style: const TextStyle(color: kOroChiaro, fontSize: 18)),
         content: const Text('Non uscirà più nelle partite, su nessun telefono. Mira si ricorda il perché e non rifà quella struttura di indizi.',
             style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
@@ -3344,9 +3344,9 @@ class _SegnalatiState extends State<_Segnalati> with AutomaticKeepAliveClientMix
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF1B1738),
+        color: const Color(0xFF141832),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF3F3578)),
+        border: Border.all(color: const Color(0x59E1C287)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -3468,9 +3468,9 @@ class _NumeriState extends State<_Numeri> with AutomaticKeepAliveClientMixin {
           margin: const EdgeInsets.all(4),
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
           decoration: BoxDecoration(
-            color: const Color(0xFF1B1738),
+            color: const Color(0xFF141832),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFF3F3578)),
+            border: Border.all(color: const Color(0x59E1C287)),
           ),
           child: Column(children: [
             Icon(icona, color: kOro, size: 20),
@@ -3780,7 +3780,7 @@ class _BackupState extends State<_Backup> {
     final scelta = await showDialog<String>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1C1838),
+        backgroundColor: const Color(0xFF141832),
         title: Text('Ripristina dal ${b['data']}', style: serif(19)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           const Text('Un solo giocatore (scrivi il nickname) oppure tutto il gioco. I dati di quel giocatore tornano come erano in quel momento.',
@@ -3800,7 +3800,7 @@ class _BackupState extends State<_Backup> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF1C1838),
+          backgroundColor: const Color(0xFF141832),
           title: Text('Sicuro?', style: serif(20)),
           content: const Text('Tutti i giocatori e gli enigmi tornano come erano in quel backup. Le chiavi create dopo restano. Non si può annullare.',
               style: TextStyle(color: kSmorto)),
@@ -3822,11 +3822,11 @@ class _BackupState extends State<_Backup> {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: const Color(0xFF1B1738),
+        color: const Color(0xFF141832),
         borderRadius: BorderRadius.circular(14),
         child: Column(children: [
           ListTile(
-            leading: const Icon(Icons.backup_outlined, color: kOro),
+            leading: const MedaglioneCeleste(icona: Icons.backup_outlined),
             title: const Text('Backup notturni', style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
             subtitle: const Text('Ogni notte alle 3, gli ultimi 7', style: TextStyle(color: kSmorto, fontSize: 12.5)),
             trailing: Icon(_aperto ? Icons.expand_less : Icons.expand_more, color: kSmorto),
@@ -3911,7 +3911,7 @@ class _NotificheAdminState extends State<_NotificheAdmin> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF201941),
+        backgroundColor: const Color(0xFF141832),
         title: Text('Inviare a tutti?', style: serif(20)),
         content: Text('«$anteprima»\n\nArriva subito su tutti i telefoni che hanno dato il permesso, ognuno nella sua lingua.',
             style: const TextStyle(color: kSmorto, height: 1.4)),
@@ -4082,7 +4082,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
       await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF1B1738),
+          backgroundColor: const Color(0xFF141832),
           title: Text(titolo, style: const TextStyle(color: kTesto, fontSize: 17)),
           content: Text(testo, style: const TextStyle(color: kSmorto, fontSize: 14, height: 1.35)),
           actions: [
@@ -4134,7 +4134,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
           visualDensity: VisualDensity.compact,
           selected: scelto,
           selectedColor: kOro,
-          backgroundColor: const Color(0xFF221C45),
+          backgroundColor: const Color(0xFF141832),
           labelStyle: TextStyle(color: scelto ? const Color(0xFF21132A) : kTesto),
           onSelected: (_) => tocca(),
         ),
@@ -4172,7 +4172,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
         if (_errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: const Color(0xFF1B1738), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF3F3578))),
+          decoration: BoxDecoration(color: const Color(0xFF141832), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x59E1C287))),
           child: Row(children: [
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(_dati?['media'] == null ? '–' : '${_dati!['media']}'.replaceAll('.', ','), style: serif(26).copyWith(fontFeatures: _cifre)),
@@ -4238,7 +4238,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(12, 12, 6, 4),
       decoration: BoxDecoration(
-        color: const Color(0xFF1B1738),
+        color: const Color(0xFF141832),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: stato == 'nuovo' ? kArancio : const Color(0xFF3F3578)),
       ),
@@ -4288,7 +4288,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
   /// Fondo della scheda: dopo quanti giorni i pareri letti vanno da soli in archivio (si salva sul server).
   Widget _archivioAutomatico(int giorni) => Container(
         padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-        decoration: BoxDecoration(color: const Color(0x991B1738), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF3F3578))),
+        decoration: BoxDecoration(color: const Color(0x991B1738), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0x59E1C287))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             const Icon(Icons.auto_delete_outlined, color: kOroChiaro, size: 18),
@@ -4297,7 +4297,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
             DropdownButton<int>(
               value: _giorniScelta.contains(giorni) ? giorni : null,
               hint: Text('$giorni giorni', style: const TextStyle(color: kTesto)),
-              dropdownColor: const Color(0xFF221C45),
+              dropdownColor: const Color(0xFF141832),
               underline: const SizedBox.shrink(),
               style: const TextStyle(color: kTesto, fontSize: 14),
               items: [for (final g in _giorniScelta) DropdownMenuItem(value: g, child: Text('$g giorni'))],
@@ -4377,7 +4377,7 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
       await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF201941),
+          backgroundColor: const Color(0xFF141832),
           title: Text(titolo, style: serif(20)),
           content: Text(testo, style: const TextStyle(color: kTesto)),
           actions: [
@@ -4649,7 +4649,7 @@ class _ProposteCategorieState extends State<_ProposteCategorie> with AutomaticKe
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(e ?? (ok ? 'Sottocategoria «${p['sottocategoria']}» aggiunta: Surrexi ora può usarla.' : 'Proposta rifiutata.')),
-      backgroundColor: e == null ? const Color(0xFF241C3A) : const Color(0xFF5A1F2A),
+      backgroundColor: e == null ? const Color(0xFF141832) : const Color(0xFF5A1F2A),
     ));
     if (e != null) {
       _aggiorna();
@@ -4691,7 +4691,7 @@ class _ProposteCategorieState extends State<_ProposteCategorie> with AutomaticKe
               Row(children: [
                 Expanded(child: OutlinedButton(onPressed: () => _esito(p, false), child: Text(tr('Rifiuta'), style: TextStyle(color: kSmorto)))),
                 const SizedBox(width: 10),
-                Expanded(child: FilledButton(style: FilledButton.styleFrom(backgroundColor: kOro), onPressed: () => _esito(p, true), child: const Text('Approva', style: TextStyle(color: Color(0xFF1B1433))))),
+                Expanded(child: FilledButton(style: FilledButton.styleFrom(backgroundColor: kOro), onPressed: () => _esito(p, true), child: const Text('Approva', style: TextStyle(color: Color(0xFF141832))))),
               ]),
             ]),
           ),
@@ -4741,7 +4741,7 @@ class _ParoleSconosciuteState extends State<_ParoleSconosciute> with AutomaticKe
     final a = await showDialog<String>(
       context: context,
       builder: (d) => AlertDialog(
-        backgroundColor: const Color(0xFF201941),
+        backgroundColor: const Color(0xFF141832),
         title: Text('«${p['parola']}» vale come…', style: serif(20)),
         content: TextField(controller: c, autofocus: true, style: const TextStyle(color: kTesto),
             decoration: const InputDecoration(hintText: 'una parola che il gioco conosce (es. cocomero)')),
@@ -4781,7 +4781,7 @@ class _ParoleSconosciuteState extends State<_ParoleSconosciute> with AutomaticKe
         if (_lista.isEmpty) const Padding(padding: EdgeInsets.all(20), child: Text('Nessuna parola da decidere.', style: TextStyle(color: kTesto))),
         for (final p in _lista)
           Card(
-            color: const Color(0xFF1B1538),
+            color: const Color(0xFF141832),
             child: ListTile(
               title: Text('«${p['parola']}»', style: const TextStyle(color: kTesto, fontWeight: FontWeight.w800)),
               subtitle: Text('${p['giocatori']} giocatori · ${p['volte']} volte', style: const TextStyle(color: kSmorto)),
@@ -4903,7 +4903,7 @@ Future<String?> nuovaEspansione(BuildContext context, Gioco gioco) async {
     context: context,
     builder: (c) => StatefulBuilder(
       builder: (c, aggiorna) => AlertDialog(
-        backgroundColor: const Color(0xFF201941),
+        backgroundColor: const Color(0xFF141832),
         title: Text('Nuova espansione', style: serif(20)),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -5017,7 +5017,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1B1738),
+        color: const Color(0xFF141832),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: ferma ? giallo : const Color(0xFF4E4392)),
       ),
@@ -5047,7 +5047,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
 
   void _avviso(String testo, {bool errore = false}) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(testo),
-        backgroundColor: errore ? const Color(0xFF5A1F2A) : const Color(0xFF241C3A),
+        backgroundColor: errore ? const Color(0xFF5A1F2A) : const Color(0xFF141832),
       ));
 
   Future<void> _stato(Map<String, dynamic> c, String stato) async {
@@ -5068,14 +5068,14 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, aggiorna) => AlertDialog(
-          backgroundColor: const Color(0xFF1B1738),
+          backgroundColor: const Color(0xFF141832),
           title: Text('Cosa non va?', style: serif(19)),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               DropdownButton<String>(
                 value: dove,
                 isExpanded: true,
-                dropdownColor: const Color(0xFF241C3A),
+                dropdownColor: const Color(0xFF141832),
                 style: const TextStyle(color: kTesto),
                 items: [for (final p in posti) DropdownMenuItem(value: p, child: Text(p))],
                 onChanged: (v) => aggiorna(() => dove = v ?? dove),
@@ -5087,7 +5087,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
                     label: Text(m, style: TextStyle(color: scelto == m ? kInchiostro : kTesto, fontSize: 12.5)),
                     selected: scelto == m,
                     selectedColor: kOroChiaro,
-                    backgroundColor: const Color(0xFF241C3A),
+                    backgroundColor: const Color(0xFF141832),
                     onSelected: (_) => aggiorna(() => scelto = scelto == m ? null : m),
                   ),
               ]),
@@ -5105,7 +5105,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: kOro),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Rimanda a Surrexi', style: TextStyle(color: Color(0xFF1B1433))),
+              child: const Text('Rimanda a Surrexi', style: TextStyle(color: Color(0xFF141832))),
             ),
           ],
         ),
@@ -5170,7 +5170,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
                     label: Text(l.toUpperCase(), style: TextStyle(color: lingua == l ? kInchiostro : kTesto, fontSize: 12)),
                     selected: lingua == l,
                     selectedColor: kOroChiaro,
-                    backgroundColor: const Color(0xFF241C3A),
+                    backgroundColor: const Color(0xFF141832),
                     onSelected: (_) => setState(() => _linguaCaso['${originale['id']}'] = l),
                   ),
               ]),
@@ -5233,7 +5233,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
                     child: FilledButton(
                         style: FilledButton.styleFrom(backgroundColor: kOro),
                         onPressed: () => _stato(originale, 'ok'),
-                        child: const Text('Approva', style: TextStyle(color: Color(0xFF1B1433))))),
+                        child: const Text('Approva', style: TextStyle(color: Color(0xFF141832))))),
               ],
             ])
           else
@@ -5271,7 +5271,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
               label: Text('${f.value} ${_conta[_chiaviConta[f.key]] ?? ''}', style: TextStyle(color: _filtro == f.key ? kInchiostro : kTesto)),
               selected: _filtro == f.key,
               selectedColor: kOroChiaro,
-              backgroundColor: const Color(0xFF1B1738),
+              backgroundColor: const Color(0xFF141832),
               onSelected: (_) {
                 setState(() => _filtro = f.key);
                 _aggiorna();

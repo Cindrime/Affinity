@@ -85,7 +85,7 @@ class CostellazionePersonale extends StatelessWidget {
               Expanded(child: ListView.builder(itemCount: parole.length, itemBuilder: (context, j) {
                 final stella = parole[j];
                 return ListTile(
-                  leading: Icon(Icons.star, color: _colore(i)),
+                  leading: MedaglioneCeleste(icona: Icons.star, colore: _colore(i)),
                   title: Text(stella.parola),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => _dettaglio(context, stella),
