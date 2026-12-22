@@ -1126,13 +1126,7 @@ class Intestazione extends StatelessWidget {
   final List<Widget> azioni;
   const Intestazione({super.key, required this.gioco, required this.titolo, this.indietro, this.azioni = const []});
   @override
-  Widget build(BuildContext context) {
-    // al ritorno da una partita il saldo si rilegge, anche se la pagina sotto non si ridisegna
-    ModalRoute.isCurrentOf(context);
-    return _riga(context);
-  }
-
-  Widget _riga(BuildContext context) => Padding(
+  Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: TestataScena(arte: context.findAncestorWidgetOfExactType<Cosmo>()?.scena ?? 'osservatorio',
       child: Row(children: [
@@ -1144,14 +1138,15 @@ class Intestazione extends StatelessWidget {
             stile: serif(24, color: kAvorio).copyWith(height: 1.04))))),
         ...azioni,
         Padding(padding: EdgeInsets.symmetric(horizontal: MediaQuery.sizeOf(context).width < 360 ? 4 : 12),
-          child: Tooltip(
-            message: trN(gioco.progressi.monete, '{n} moneta', '{n} monete'),
+          // il saldo segue ogni guadagno e ogni spesa, anche quando la pagina non si ridisegna
+          child: ValueListenableBuilder(valueListenable: gioco.progressi.saldo, builder: (context, monete, _) => Tooltip(
+            message: trN(monete, '{n} moneta', '{n} monete'),
             child: ExcludeSemantics(child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .35),
               child: FittedBox(fit: BoxFit.scaleDown,
-                  child: Monete(gioco.progressi.monete, dimensione: 15)),
+                  child: Monete(monete, dimensione: 15)),
             )),
-          )),
+          ))),
       ]),
     ),
   );

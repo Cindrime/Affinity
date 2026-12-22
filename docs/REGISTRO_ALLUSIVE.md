@@ -88,3 +88,11 @@ Partite vere su quattro telefoni simulati, con il server del gioco in memoria. D
 - **Stanza lasciata aperta**. Se l’app si chiude durante una stanza, Home e «Oggi» offrono «Rientra nella stanza» per un’ora. Chi esce con Indietro lascia il posto come prima.
 - **Rivincita**. Il riepilogo del duello avvisa quando l’avversario l’ha già chiesta. Il codice non resta scritto nella lobby.
 - **Virgolette**. Una citazione con altre virgolette all’interno usa quelle interne della lingua.
+- **Tornei**. Dopo il codice si apre subito il torneo; chi è eliminato legge che è fuori e dove seguire le altre sfide.
+- **Saldo**. La testata di ogni pagina ascolta le monete: guadagni e spese si vedono subito.
+- **Inviti a duello**. Arrivano anche nella pagina Amici e appena si torna alla Home. Prima della Classificata un amico si sfida lo stesso: il duello è amichevole e il rating non cambia.
+- **Orbe del negozio**. Resta la Home nuova: l’orbe scelto entra nella sfera di vetro.
+- **Club**. Righe con l’azione a destra leggibili, date brevi, missioni, eventi e motti nella lingua del giocatore.
+- **Ponte**. Surrexi mostra il ponte migliore tra vettori e parole del gioco.
+- **Svela, Filo condiviso, riepilogo**. Messaggio al centro, «Tu: devi ancora giocare», niente «+0 punti esperienza».
+- **Party TV**. Scelta della serata leggibile sul telefono, cifre moderne.

@@ -450,7 +450,11 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     if (widget.invita != null && g.account.registrato) WidgetsBinding.instance.addPostFrameCallback((_) => _invita(widget.invita!));
     if (widget.codiceInvito != null && g.account.registrato) {
       _codice.text = widget.codiceInvito!;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _entra());
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await _entra();
+        // il codice dell'invito non resta scritto nella lobby
+        if (mounted) _codice.clear();
+      });
     }
   }
 

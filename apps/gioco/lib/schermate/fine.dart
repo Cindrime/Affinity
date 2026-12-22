@@ -355,7 +355,7 @@ class _QuadroEsito extends StatelessWidget {
     final dati = [
       _Dato(tr('Tentativi'), '${p.tentativi.length}'),
       _Dato(tr('Indizi usati'), '${p.indiziUsati}/${p.indiziTotali}'),
-      if (esperienza != null) _Dato(tr('Punti esperienza'), '+$esperienza'),
+      if ((esperienza ?? 0) > 0) _Dato(tr('Punti esperienza'), '+$esperienza'),
     ];
     return DecoratedBox(
       decoration: BoxDecoration(

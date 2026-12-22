@@ -1164,9 +1164,9 @@ class _SchermataHomeState extends State<SchermataHome> {
   }
 
   /// Edizione Celestial: la sala dell'osservatorio (interruttore «Edizione Celestial»).
-  /// Con un orbe del negozio o durante la cerimonia della Classificata resta la Home di prima.
+  /// Durante la cerimonia della Classificata resta la Home di prima.
   bool get _salaCeleste => SchermataHome.salaCeleste && AspettoRemoto.funzione('celestial') &&
-      Aspetto.orbe == kImgSfondo && g.scenaClassificataInAttesa == null;
+      g.scenaClassificataInAttesa == null;
   bool _celesteClassificata = true;
 
   Widget _corpoCeleste({required Widget intestazione, required TemaFesta? festa, required bool iniziale}) {
@@ -1195,7 +1195,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         ..showSnackBar(SnackBar(content: Text(testo)));
     }
     return Stack(fit: StackFit.expand, children: [
-      const FondaleSalaCeleste(),
+      FondaleSalaCeleste(orbe: Aspetto.orbe == kImgSfondo ? null : Aspetto.orbe),
       if (festa != null && festa.effetto.isNotEmpty && !MediaQuery.disableAnimationsOf(context))
         Positioned.fill(child: IgnorePointer(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento))),
       LayoutBuilder(builder: (context, spazio) {

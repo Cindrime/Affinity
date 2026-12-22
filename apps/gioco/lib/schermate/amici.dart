@@ -675,10 +675,10 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
         child: StatoVuoto.informativo(arte: 'anfiteatro', frase: tr('Nessuna sfida. Sfida un amico dalla scheda Amici!')),
       ));
     }
-    String riga(Map? e, bool filo) => e == null
-        ? tr('deve ancora giocare')
+    String riga(Map? e, bool filo, {bool mio = false}) => e == null
+        ? (mio ? tr('devi ancora giocare') : tr('deve ancora giocare'))
         : e['fatto'] == true
-            ? tr('ha già giocato')
+            ? (mio ? tr('hai già giocato') : tr('ha già giocato'))
             : filo
                 ? tr('{percorso} · {punti} punti', {'percorso': e['percorso'], 'punti': e['punti']})
                 : e['risolta'] == true
@@ -733,7 +733,7 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
                       style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800, letterSpacing: 1)),
               ]),
               const SizedBox(height: 6),
-              Text('Tu: ${riga(s['mio'] as Map?, s['tipo'] == 'filo')}', style: const TextStyle(color: kSmorto, fontSize: 13)),
+              Text('${tr('Tu')}: ${riga(s['mio'] as Map?, s['tipo'] == 'filo', mio: true)}', style: const TextStyle(color: kSmorto, fontSize: 13)),
               Text('@${s['avversario']}: ${riga(s['suo'] as Map?, s['tipo'] == 'filo')}', style: const TextStyle(color: kSmorto, fontSize: 13)),
               if (s['reazione'] != null)
                 ReazioneRicevuta(s, _reazioni.testi),
