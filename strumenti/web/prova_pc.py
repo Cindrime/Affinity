@@ -182,7 +182,8 @@ def partita_iniziale(page, lingua, ctx, nome):
     page.keyboard.press("ArrowRight")
     page.keyboard.press("Enter")
     try:
-        attendi(page, "%", 15)
+        # Firefox disegna senza scheda grafica: a 2560x1440 una sola risposta può superare i 15 s
+        attendi(page, "%", 60 if ctx.get("browser") == "firefox" else 15)
         registra("Tastiera fisica: lettere, Backspace, frecce e Invio", True, "bloccante", **ctx)
     except AssertionError as e:
         registra("Tastiera fisica: lettere, Backspace, frecce e Invio", False, "bloccante", e, scatta(page, f"{nome}_invio"), **ctx)
@@ -332,9 +333,10 @@ def sito_vivo(pw):
             pg.wait_for_url(re.compile(r"/gioco/\?e="), timeout=20000)
             try:
                 accendi_semantica(pg)
-                if attendi(pg, [T(lingua, "Entra come ospite"), T(lingua, "Altro indizio")], 60) == T(lingua, "Entra come ospite"):
+                # nell'enigma condiviso i tasti sono «Indizio», «Rivela» e «Salta»
+                if attendi(pg, [T(lingua, "Entra come ospite"), T(lingua, "Rivela")], 60) == T(lingua, "Entra come ospite"):
                     clic_mouse(pg, T(lingua, "Entra come ospite"))
-                attendi(pg, T(lingua, "Altro indizio"), 40)
+                attendi(pg, T(lingua, "Rivela"), 40)
                 # dev'essere l'enigma del link, non la prima parola di sempre («spiaggia»)
                 assert "ombrell" not in albero(pg).casefold() and "umbrella" not in albero(pg).casefold()
                 ok = True

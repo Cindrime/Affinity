@@ -97,3 +97,4 @@ Partite vere su quattro telefoni simulati, con il server del gioco in memoria. D
 - **Svela, Filo condiviso, riepilogo**. Messaggio al centro, «Tu: devi ancora giocare», niente «+0 punti esperienza».
 - **Party TV**. Scelta della serata leggibile sul telefono, cifre moderne.
 - **Filo condiviso**. L’esito della sfida parte appena il filo è finito, anche se poi si chiude il gioco sul risultato.
+- **Benvenuto dal PC**. Lo spazio del tasto Google è riservato da subito: «Gioca subito» non si sposta più quando il tasto compare.
