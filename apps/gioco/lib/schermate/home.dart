@@ -1266,7 +1266,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                     if (!basso || iniziale) ExcludeSemantics(child: GestureDetector(onTap: gioca, child: Padding(
                       padding: EdgeInsets.symmetric(vertical: basso ? 0 : 6),
                       child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: nome(basso ? 32 : 58)))))),
-                    if (!basso || iniziale) Center(child: riga(basso ? 13 : 16)),
+                    if (!basso || iniziale) Center(child: GestureDetector(onTap: gioca, excludeFromSemantics: true, child: riga(basso ? 13 : 16))),
                     if (!iniziale) Padding(padding: EdgeInsets.only(top: basso ? 4 : 22), child: Center(child: scelta(44))),
                     if (!basso) Padding(padding: const EdgeInsets.only(top: 18),
                       child: PulsanteOro(tr('Gioca'), onTap: gioca)),
