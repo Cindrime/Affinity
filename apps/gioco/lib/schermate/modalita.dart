@@ -303,6 +303,55 @@ class _SchermataContrarioState extends State<SchermataContrario> {
 
 // ---------------------------------------------------------------- idea 4: duello dal vivo
 
+/// «Rivincita amichevole» nel riepilogo: se l'avversario l'ha già chiesta lo dice qui, senza dover tornare in Home.
+class _TastoRivincita extends StatefulWidget {
+  final Gioco g;
+  final String rivale;
+  final VoidCallback onTap;
+  const _TastoRivincita(this.g, this.rivale, {required this.onTap});
+  @override
+  State<_TastoRivincita> createState() => _TastoRivincitaState();
+}
+
+class _TastoRivincitaState extends State<_TastoRivincita> {
+  CicloMultiplayer? _ciclo;
+  bool _chiesta = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.rivale.isNotEmpty) _ciclo = CicloMultiplayer(const Duration(seconds: 3), (_) => _controlla());
+  }
+
+  Future<void> _controlla() async {
+    final (j, errore) = await widget.g.account.accOnline('duello-inviti', const {});
+    if (!mounted) return;
+    _ciclo?.risposta(errore == null);
+    final chiesta = (j?['inviti'] as List? ?? const []).whereType<Map>()
+        .any((x) => x['da'].toString().toLowerCase() == widget.rivale.toLowerCase());
+    if (errore == null && chiesta != _chiesta) setState(() => _chiesta = chiesta);
+  }
+
+  @override
+  void dispose() {
+    _ciclo?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    onPressed: widget.onTap,
+    style: OutlinedButton.styleFrom(
+      foregroundColor: _chiesta ? kOroChiaro : kCiano,
+      side: BorderSide(color: _chiesta ? kOro : kCiano.withAlpha(120)),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+    ),
+    icon: const Icon(Icons.replay_rounded, size: 17),
+    label: Text(_chiesta ? tr('@{nome} vuole la rivincita', {'nome': widget.rivale}) : tr('Rivincita amichevole'),
+      textAlign: TextAlign.center),
+  );
+}
+
 /// Scelta nel riepilogo di fine duello.
 enum _Fine { continua, lobby, rivincita }
 
@@ -577,6 +626,8 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     if (j?['ricevuto'] == true) {
       _codice.text = j!['duello']['codice'].toString();
       await _entra();
+      // il codice della rivincita non resta scritto nella lobby
+      if (mounted) _codice.clear();
       return;
     }
     if (j?['duello']?['iniziato'] == true) {
@@ -866,15 +917,8 @@ class _SchermataDuelloState extends State<SchermataDuello> {
         if (nuovaRicerca)
           TextButton(onPressed:()=>_scegliFine(c, _Fine.lobby),child:Text(tr('Torna alla lobby'),style:TextStyle(color:kSmorto))),
         if (rivincita)
-          OutlinedButton.icon(
-            onPressed: () => _scegliFine(c, _Fine.rivincita),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: kCiano, side: BorderSide(color: kCiano.withAlpha(120)),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-            ),
-            icon: const Icon(Icons.replay_rounded, size: 17),
-            label: Text(tr('Rivincita amichevole'), textAlign: TextAlign.center),
-          ),
+          _TastoRivincita(g, (stato?['avversario'] as Map?)?['nick']?.toString() ?? '',
+            onTap: () => _scegliFine(c, _Fine.rivincita)),
         if (nuovaRicerca)
           FilledButton.icon(
             onPressed: () => _scegliFine(c, _Fine.continua),

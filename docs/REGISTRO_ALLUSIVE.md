@@ -79,3 +79,12 @@ I riferimenti storici sono [anteprima app](https://github.com/Cindrime/Affinity/
 - Rispettare la gestione manuale degli interruttori commerciali. Il comportamento dei rivali è stato discusso separatamente.
 - Sono già stati discussi il parlato preregistrato di Surrexi, la musica da servizi esterni, i modelli locali e una campagna più ampia. Tenerli distinti dagli interventi richiesti sull’esistente.
 - Lavorare su un ramo separato, senza modificare `main`, avviare build iOS o effettuare rilasci in assenza di una nuova richiesta.
+
+## Giro completo delle modalità sulla nuova edizione (22/12/2026)
+
+Partite vere su quattro telefoni simulati, con il server del gioco in memoria. Difetti corretti:
+
+- **Duelli dal PC**. Rivincita e codice rispondevano «Completa il percorso» e le vittorie in Classica non contavano per la Classificata. [Prove](../test/duello_da_pc.test.mjs).
+- **Stanza lasciata aperta**. Se l’app si chiude durante una stanza, Home e «Oggi» offrono «Rientra nella stanza» per un’ora. Chi esce con Indietro lascia il posto come prima.
+- **Rivincita**. Il riepilogo del duello avvisa quando l’avversario l’ha già chiesta. Il codice non resta scritto nella lobby.
+- **Virgolette**. Una citazione con altre virgolette all’interno usa quelle interne della lingua.

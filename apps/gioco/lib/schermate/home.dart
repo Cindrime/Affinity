@@ -51,6 +51,7 @@ import 'online.dart';
 import 'ruota.dart';
 import 'tutorial.dart';
 import 'modalita_hub.dart';
+import 'stanze.dart';
 import 'altre_modalita.dart';
 import '../widget/pc_largo.dart';
 import 'party_hub.dart';
@@ -889,6 +890,11 @@ class _SchermataHomeState extends State<SchermataHome> {
                       subtitle:Text(duello['classificata'] == true ? tr('Classificata 1v1') : tr('Classica 1v1')),
                       onTap:() => _apri(SchermataDuello(gioco:g,riprendi:true,
                         classificata:duello['classificata'] == true,amichevole:duello['amichevole'] == true)))),
+                  if (SchermataStanze.salvata(g) case final stanza?)
+                    Pannello(child:ListTile(leading: const MedaglioneCeleste(icona: Icons.groups),
+                      title:Text(tr('Rientra nella stanza')),
+                      subtitle:Text(tr('Codice {codice}', {'codice': stanza})),
+                      onTap:() => _apri(SchermataStanze(gioco:g,codiceIniziale:stanza)))),
                   if (_torneoDaRiprendere case final torneo?)
                     Padding(padding:const EdgeInsets.only(bottom:10),child:Pannello(child:ListTile(
                       leading: const MedaglioneCeleste(icona: Icons.emoji_events), title:Text(tr('Rientra nel torneo')),
@@ -1095,6 +1101,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     final cielo = _CieloOggi(
       onTap: _apriOggi,
       dettaglio: SchermataDuello.salvato(g) != null ? tr('Rientra nel duello')
+          : SchermataStanze.salvata(g) != null ? tr('Rientra nella stanza')
           : _torneoDaRiprendere != null ? tr('Rientra nel torneo')
           : riprendiSolo != null ? tr('Solo Mode')
           : null,
@@ -1192,6 +1199,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     final classificata = !iniziale && _celesteClassificata && vittorie >= 10;
     final titolo = iniziale ? tr('Gioca in Solo') : classificata ? tr('Classificata') : tr('Classica');
     final riprendi = SchermataDuello.salvato(g) != null ? tr('Rientra nel duello')
+        : SchermataStanze.salvata(g) != null ? tr('Rientra nella stanza')
         : _torneoDaRiprendere != null ? tr('Rientra nel torneo')
         : _riprendiSolo() != null ? tr('Riprendi Solo Mode')
         : null;

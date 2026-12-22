@@ -5034,7 +5034,9 @@ export class Utenti extends DurableObject {
       return st.transaction(async txn => {
         const d = await txn.get("dl:" + String(b.codice || "").replace(/\D/g, "").slice(0, 4));
         if (!d || Date.now() - d.t > 3600000) return J({ errore: "Duello non trovato o scaduto." }, 404);
-        if (progressi.solo.length < 10 || !d.amichevole && progressi.vittorie < 10)
+        // dal PC (b.pc) non servono i dieci enigmi di Solo: come per chi crea o cerca il duello (22/12/2026: la rivincita e
+        // il codice davano «Completa il percorso» proprio a chi poteva giocare)
+        if (progressi.solo.length < 10 && b.pc !== true || !d.amichevole && progressi.vittorie < 10)
           return J({ errore: "Completa il percorso per accedere a questo duello." }, 403);
         if (d.a.id === s.id) return J({ ok: true, duello: this.vistaDuello(d, s.id) });
         if (d.b && d.b.id !== s.id) return J({ errore: "Questo duello è già pieno." }, 409);

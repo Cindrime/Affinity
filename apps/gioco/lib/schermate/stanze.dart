@@ -191,6 +191,18 @@ class SchermataStanze extends StatefulWidget {
   final bool perClub;
   final String? codiceIniziale;
   const SchermataStanze({super.key, required this.gioco, this.prova, this.perClub = false, this.codiceIniziale});
+
+  static String chiaveRipresa(Gioco g) => 'stanza-ripresa:${g.account.codice}';
+
+  /// Codice della stanza lasciata aperta quando l'app è stata chiusa (chi esce col tasto Indietro lascia il posto).
+  static String? salvata(Gioco g) {
+    final [codice, quando] = switch (g.prefs.getString(chiaveRipresa(g))?.split('|')) {
+      final List<String> parti when parti.length == 2 => parti,
+      _ => const ['', '0'],
+    };
+    final eta = DateTime.now().millisecondsSinceEpoch - (int.tryParse(quando) ?? 0);
+    return codice.length == 5 && eta < 3600000 ? codice : null;
+  }
   @override
   State<SchermataStanze> createState() => _SchermataStanzeState();
 }
@@ -230,7 +242,10 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     _diretta.dispose();
     _codice.dispose();
     // chi lascia la stanza (anche a partita iniziata) esce davvero: i round non lo aspettano più
-    if (_s != null && _s!['finito'] != true) g.account.accOnline('stanza-esci', {'codice': _s!['codice']});
+    if (_s != null && widget.prova == null) {
+      unawaited(g.prefs.remove(SchermataStanze.chiaveRipresa(g)));
+      if (_s!['finito'] != true) g.account.accOnline('stanza-esci', {'codice': _s!['codice']});
+    }
     super.dispose();
   }
 
@@ -281,7 +296,10 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     final cambiata = !_inPartita && (_errore != null || _finaleDaConfermare != null || !_uguali(_s, nuova));
     _errore = null;
     _s = nuova;
-    if (nuova['finito'] == true) _t?.cancel();
+    if (nuova['finito'] == true) {
+      _t?.cancel();
+      unawaited(g.prefs.remove(SchermataStanze.chiaveRipresa(g)));
+    }
     // In partita la classifica è coperta. La barra mostra il conto alla
     // rovescia solo negli ultimi 10 s e deve sempre segnalare la fine.
     if (cambiata) setState(() {});
@@ -378,6 +396,9 @@ class _SchermataStanzeState extends State<SchermataStanze> {
       return;
     }
     if (e != null || stanza is! Map) {
+      if (e != null && dati['codice'] == SchermataStanze.salvata(g)) {
+        unawaited(g.prefs.remove(SchermataStanze.chiaveRipresa(g)));
+      }
       setState(() => _errore = e ?? tr('Errore del server.'));
       return;
     }
@@ -388,6 +409,10 @@ class _SchermataStanzeState extends State<SchermataStanze> {
       return;
     }
     setState(() => _s = Map<String, dynamic>.from(stanza));
+    if (stanza['finito'] != true) {
+      unawaited(g.prefs.setString(SchermataStanze.chiaveRipresa(g),
+        '${stanza['codice']}|${DateTime.now().millisecondsSinceEpoch}'));
+    }
     if (widget.perClub && rotta == 'stanza-crea') {
       account.acc('club-stanza', {'codice': _s!['codice']});
     }
