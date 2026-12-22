@@ -2,6 +2,7 @@ import '../widget/lustro_premi.dart';
 import 'stanze.dart' show CodiceInvito;
 import '../widget/scheletro.dart';
 import 'benvenuto.dart' show InvitoAccount;
+import 'negozio.dart' show Intestazione;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -1399,13 +1400,12 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     final annullato = t?['stato'] == 'annullato';
     return Scaffold(
       backgroundColor: kInchiostro,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        flexibleSpace: Image.asset(kImgArte('anfiteatro'), fit: BoxFit.cover, color: const Color(0xB814122D), colorBlendMode: BlendMode.srcATop),
-        title: Text(t?['mondiale'] == true ? tr('Torneo mondiale') : t?['finaleCircuito'] == true ? tr('Finale del circuito') : tr('Torneo'), style: serif(21)),
-        actions: [if (t != null && t['iscritto'] == true && (t['stato'] == 'iscrizioni' || t['stato'] == 'in_corso')) TextButton(onPressed: _occupato ? null : _esci, child: Text(tr('Esci')))],
-      ),
-      body: Cosmo(scena: 'torneo', child: SafeArea(top: false, child: t == null
+      body: Cosmo(scena: 'torneo', child: SafeArea(child: Column(children: [
+        Intestazione(gioco: widget.gioco,
+          titolo: t?['mondiale'] == true ? tr('Torneo mondiale') : t?['finaleCircuito'] == true ? tr('Finale del circuito') : tr('Torneo'),
+          azioni: [if (t != null && t['iscritto'] == true && (t['stato'] == 'iscrizioni' || t['stato'] == 'in_corso'))
+            TextButton(onPressed: _occupato ? null : _esci, child: Text(tr('Esci')))]),
+        Expanded(child: t == null
           ? Center(child: _errore != null
               ? SingleChildScrollView(child: ErroreCaricamento(_errore!, riprova: _aggiorna))
               : Text(tr('Caricamento…'), style: const TextStyle(color: kTesto)))
@@ -1420,7 +1420,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
                 for (final w in switch (_scheda) { 0 => _schedaGioca(t), 1 => _schedaClassifica(t), _ => _schedaRegole(t) })
                   Padding(padding: const EdgeInsets.only(bottom: 12), child: w),
               ],
-            ]))),
+            ]))]))),
     );
   }
 }
