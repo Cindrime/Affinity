@@ -294,7 +294,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(titolo, style: serif(14.5, spacing: .02)),
                   if (testo.contains('★')) _didascalia(testo)
-                  else Text(testo, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kSmorto, fontSize: 11.5, fontFeatures: [FontFeature.tabularFigures()])),
+                  else Text(testo, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kSmorto, fontSize: 11.5, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
                 ])),
               ]),
             ),
@@ -377,7 +377,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                         if (ok)
                           Row(mainAxisSize: MainAxisSize.min, children: [
                             const Icon(Icons.star_rounded, color: kOro, size: 16),
-                            Text(' ${_stelleMondo(_mondi[i])}/30', style: const TextStyle(color: kOro, fontSize: 12.5, fontFeatures: [FontFeature.tabularFigures()])),
+                            Text(' ${_stelleMondo(_mondi[i])}/30', style: const TextStyle(color: kOro, fontSize: 12.5, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
                           ])
                         else
                           const Icon(Icons.lock_outline_rounded, color: kSmorto, size: 16),

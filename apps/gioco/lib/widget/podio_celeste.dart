@@ -16,7 +16,7 @@ class PodioCeleste extends StatelessWidget {
     final scala = MediaQuery.textScalerOf(context);
     const stile = TextStyle(color: kTesto, fontFamily: 'AffinitySans', fontSize: 14, fontWeight: FontWeight.w600);
     const cifre = TextStyle(fontFamily: 'AffinitySans', fontSize: 14, fontWeight: FontWeight.w700,
-      fontFeatures: [FontFeature.tabularFigures()]);
+      fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()]);
     final larghezza = limiti.maxWidth / 3 - 12;
     bool entra(TextSpan span) {
       final painter = TextPainter(text: span, textScaler: scala,

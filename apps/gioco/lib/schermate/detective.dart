@@ -451,7 +451,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
                     if (_caso != null && _fase == _Fase.lettura) Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text('${_capitolo + 1}/${_caso!.capitoli.length}', style: const TextStyle(
-                        color: _rame, fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: [FontFeature.tabularFigures()]))),
+                        color: _rame, fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()]))),
                   ])),
               if (_caso != null && _fase == _Fase.lettura && _caso!.capitoli.isNotEmpty)
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
@@ -757,7 +757,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             const SizedBox(width: 6),
             Semantics(liveRegion: true, child: Text(
               '${_c.indizi.asMap().keys.where((i) => _scelte.containsKey("$_capitolo-$i")).length}/${_c.indizi.length}',
-              style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()], fontSize: 13,
+              style: const TextStyle(fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()], fontSize: 13,
                 fontWeight: FontWeight.w700, color: _rame))),
           ]),
           Text(tr('Tieni gli indizi che portano alla verità, scarta le piste false.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),

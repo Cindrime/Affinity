@@ -426,7 +426,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                           Expanded(
                             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                               FittedBox(fit: BoxFit.scaleDown, child: Text(s[1] as String, style: serif(18, color: kOroTitolo, spacing: 0)
-                                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
+                                .copyWith(fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()]))),
                               ParoleIntere(s[0] as String, righe: 2, allineamento: TextAlign.start, stile: const TextStyle(color: kSmorto, fontSize: 12)),
                             ]),
                           ),

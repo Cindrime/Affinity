@@ -163,7 +163,7 @@ class _AttesaDuello extends StatelessWidget {
       const SizedBox(height: 8),
       Text('${secondi ~/ 60}:${(secondi % 60).toString().padLeft(2, '0')}',
         style: const TextStyle(color: kCiano, fontSize: 20, fontWeight: FontWeight.w600,
-          fontFeatures: [FontFeature.tabularFigures()])),
+          fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
       const SizedBox(height: 8),
       OutlinedButton(onPressed: onAnnulla,
         child: Text(onAnnulla == null ? tr('Caricamento…') : tr('Annulla'),
@@ -201,7 +201,7 @@ class _ConfrontoDuello extends StatelessWidget {
         ]),
         FittedBox(fit: BoxFit.scaleDown, child: Text(formattaPct(best.toDouble()),
           style: TextStyle(color: kTesto, fontWeight: vince ? FontWeight.w900 : FontWeight.w500,
-            fontFeatures: const [FontFeature.tabularFigures()]))),
+            fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()]))),
         const SizedBox(height: 3),
         RepaintBoundary(child: TweenAnimationBuilder<double>(
           tween: Tween(begin: animato ? 0 : 1, end: 1),

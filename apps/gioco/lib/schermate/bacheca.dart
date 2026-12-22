@@ -52,7 +52,7 @@ class SchermataBacheca extends StatelessWidget {
                     constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .32),
                     child: FittedBox(fit: BoxFit.scaleDown, child: Column(children: [
                       Text(tr('Premi'), style: const TextStyle(color: kSmorto, fontSize: 12)),
-                      Text(rapportoBacheca(p, nuovi), style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
+                      Text(rapportoBacheca(p, nuovi), style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
                     ])),
                   ),
                 ),

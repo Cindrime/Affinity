@@ -1395,7 +1395,7 @@ class SchermataParole extends StatelessWidget {
                           MedagliaPodio(4 - grado, lato: 18),
                           const SizedBox(width: 4),
                           Text(medaglie.where((m) => m == grado).length.toString(),
-                            style: const TextStyle(color: kOroChiaro, fontFeatures: [FontFeature.tabularFigures()])),
+                            style: const TextStyle(color: kOroChiaro, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
                         ])),
                     ]),
                     const SizedBox(height: 8),

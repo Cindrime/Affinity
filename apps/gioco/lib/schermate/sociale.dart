@@ -125,7 +125,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
       Expanded(child: Text(t, style: const TextStyle(color: kTesto, fontSize: 14.5))),
       const SizedBox(width: 10),
       Text(v, style: const TextStyle(color: kOroChiaro, fontSize: 14.5, fontWeight: FontWeight.w700,
-        fontFeatures: [FontFeature.tabularFigures()])),
+        fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
     ]),
   ));
 

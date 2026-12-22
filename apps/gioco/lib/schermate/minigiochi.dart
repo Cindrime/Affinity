@@ -281,9 +281,9 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                               const SizedBox(width: 5),
                               Text('$_resta s', style: TextStyle(
                                 color: _resta <= 10 ? const Color(0xFFFF9999) : kOroChiaro,
-                                fontFeatures: const [FontFeature.tabularFigures()], fontSize: 18)),
+                                fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()], fontSize: 18)),
                             ]),
-                            Text(trN(_punti, '{n} punto', '{n} punti'), style: const TextStyle(fontSize: 17, fontFeatures: [FontFeature.tabularFigures()])),
+                            Text(trN(_punti, '{n} punto', '{n} punti'), style: const TextStyle(fontSize: 17, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
                           ],
                         ));
     return !_disponibile

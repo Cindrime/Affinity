@@ -128,7 +128,7 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
     final cambiati = attivi.where((v) => v['cambiato'] == true).length;
     final arrivo = _voci.length - attivi.length;
     Widget numero(String n, String etichetta, Color c) => MergeSemantics(child: Column(children: [
-          Text(n, style: serif(22, color: c, spacing: 0).copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+          Text(n, style: serif(22, color: c, spacing: 0).copyWith(fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
           Text(etichetta, textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 11.5)),
         ]));
     return Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

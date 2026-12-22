@@ -315,7 +315,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                                     tr('{esplorate}/{tappe} tappe · {risolte} enigmi risolti', {'esplorate': _esplorate.length, 'tappe': _tappe.length, 'risolte': _risolte.length}),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
-                                        color: kTesto, fontFeatures: [FontFeature.tabularFigures()],
+                                        color: kTesto, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()],
                                         fontWeight: FontWeight.w600))),
                           ])))),
               const SizedBox(height: 16),

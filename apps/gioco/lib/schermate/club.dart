@@ -732,7 +732,7 @@ class _SchermataClubState extends State<SchermataClub> {
               ),
               Text(Lingua.numero(((_sempre ? m['sempre'] : m['punti']) as num? ?? 0).toInt()),
                   style: TextStyle(color: m['io'] == true ? kCiano : kOroChiaro,
-                      fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()])),
+                      fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
             ]),
           ),
         ),
@@ -1004,7 +1004,7 @@ class _SchermataClubState extends State<SchermataClub> {
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .22),
                 child: FittedBox(fit: BoxFit.scaleDown, child: Text('${x['punti']} pt',
-                    style: const TextStyle(color: kOro, fontFeatures: [FontFeature.tabularFigures()]))),
+                    style: const TextStyle(color: kOro, fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()]))),
               ),
               if (c == null) const Icon(Icons.login, color: kOroChiaro, size: 18),
             ]),

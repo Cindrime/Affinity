@@ -120,6 +120,8 @@ TextStyle serif(double size, {Color color = kOroTitolo, double spacing = .035, F
       fontSize: size,
       fontWeight: weight,
       color: color,
+      // cifre moderne: quelle antiche del carattere fanno leggere «1,54» come «I,54»
+      fontFeatures: const [FontFeature.liningFigures()],
       // Celestial: titoli raccolti. La spaziatura larga delle vecchie incisioni non si usa più.
       letterSpacing: spacing.abs() > .3 ? spacing : size * math.min(spacing, -.012),
       shadows: const [Shadow(color: Color(0xD5070918), blurRadius: 4, offset: Offset(0, 1))],
@@ -236,7 +238,7 @@ final temaAffinity = ThemeData(
     surfaceTintColor: Colors.transparent,
     elevation: 0,
     scrolledUnderElevation: 0,
-    titleTextStyle: TextStyle(fontFamily: 'AffinitySerif', fontSize: 23,
+    titleTextStyle: TextStyle(fontFamily: 'AffinitySerif', fontFeatures: [FontFeature.liningFigures()], fontSize: 23,
       fontWeight: FontWeight.w700, color: kOroTitolo),
     iconTheme: IconThemeData(color: kOroChiaro),
     actionsIconTheme: IconThemeData(color: kOroChiaro),
@@ -483,7 +485,7 @@ class PulsanteOro extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Opacity(
         opacity: onTap == null ? .5 : 1,
-        child: SuperficieTattile(
+        child: Semantics(button: true, enabled: onTap != null, child: SuperficieTattile(
             borderRadius: _angoliComando,
             highlightColor: const Color(0x30200D03),
             hoverColor: const Color(0x30FFFFFF),
@@ -511,7 +513,7 @@ class PulsanteOro extends StatelessWidget {
                 ),
               ),
             ),
-        ),
+        )),
       );
 }
 

@@ -183,7 +183,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                             style: serif(21, color: kAvorio))),
                                           Text(tr('{n} punti', {'n': (mia['valore'] as num).round()}),
                                               style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700,
-                                                fontFeatures: [FontFeature.tabularFigures()])),
+                                                fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
                                         ],
                                       ),
                                     )));
@@ -237,7 +237,7 @@ class _RigaClassifica extends StatelessWidget {
     final valore = Text(punti, style: TextStyle(
       color: personale ? kOroChiaro : metallo ?? kOroChiaro,
       fontWeight: FontWeight.w700,
-      fontFeatures: const [FontFeature.tabularFigures()],
+      fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()],
     ));
     final contenuto = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -549,7 +549,7 @@ class _BarraLokiState extends State<_BarraLoki> {
         Expanded(
           child: Text(fatto ? tr('LOKI ha trovato la parola') : 'LOKI: ${formattaPct(pct)}',
               style: const TextStyle(color: kTesto, fontSize: 14, fontWeight: FontWeight.w600,
-                fontFeatures: [FontFeature.tabularFigures()])),
+                fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
         ),
         SizedBox(
           width: 70,
