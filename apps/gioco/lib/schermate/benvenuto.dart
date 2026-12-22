@@ -567,7 +567,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   /// Nella scelta iniziale c'è Surrexi; con le scene di prima il fondo si fa notte sotto i comandi.
   Widget _fondo(Widget contenuto) {
     if (_fase != _Fase.scelta || _sceneOk.isEmpty) return contenuto;
-    if (_sceneOk.first == kImgSurrexiScena) return ScenaSurrexi(cielo: .17, child: contenuto);
+    if (_surrexiInScena) return ScenaSurrexi(cielo: .17, child: contenuto);
     return DecoratedBox(
       decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
         colors: [Color(0x00090C21), Color(0x00090C21), Color(0xD9090C21), Color(0xF2090C21)], stops: [0, .38, .62, 1])),
@@ -578,11 +578,18 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: kInchiostro,
         resizeToAvoidBottomInset: true,
-        body: Cosmo(scena: 'accesso',
+        // La scena di Surrexi copre tutto: sotto non serve disegnare (e animare) il cosmo.
+        body: _surrexiInScena ? _pagina() : Cosmo(scena: 'accesso',
           sfondo: _fase == _Fase.scelta && _sceneOk.isNotEmpty && _sceneOk.first != kImgSurrexiScena ? _sceneOk[_scena] : null,
           intensitaNebulosa: .56,
           accento: kViola,
-          child: _fondo(
+          child: _pagina(),
+        ),
+      );
+
+  bool get _surrexiInScena => _fase == _Fase.scelta && _sceneOk.isNotEmpty && _sceneOk.first == kImgSurrexiScena;
+
+  Widget _pagina() => _fondo(
             SafeArea(
             child: Center(
               child: LayoutBuilder(builder: (context, spazio) {
@@ -623,9 +630,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
                 );
               }),
             ),
-          )),
-        ),
-      );
+          ));
 }
 
 /// Pulsante con solo il bordo dorato.

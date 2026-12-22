@@ -568,12 +568,18 @@ class ScenaSurrexi extends StatelessWidget {
   Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
     const ColoredBox(color: Color(0xFF0B0B26)),
     ExcludeSemantics(child: LayoutBuilder(builder: (context, box) {
-      final alto = box.maxHeight * .76;
-      return Stack(children: [Positioned(left: 0, right: 0, top: box.maxHeight * cielo, height: alto, child: ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-          colors: [Color(0x00FFFFFF), Colors.white, Colors.white, Color(0x00FFFFFF)], stops: [0, .16, .62, 1]).createShader(r),
-        child: Image.asset(kImgSurrexiScena, fit: BoxFit.cover, alignment: kPostoSurrexi, gaplessPlayback: true)))]);
+      final cima = (box.maxHeight * cielo).roundToDouble(), alto = (box.maxHeight * .76).roundToDouble();
+      // Sfuma nel blu del fondo con un velo sopra la foto: stesso effetto di una maschera, ma senza
+      // un livello in più a ogni fotogramma (pesava molto sui browser senza scheda grafica).
+      // Il velo sporge di un punto, così non resta un filo sul bordo della foto.
+      return RepaintBoundary(child: Stack(children: [
+        Positioned(left: 0, right: 0, top: cima, height: alto,
+          child: Image.asset(kImgSurrexiScena, fit: BoxFit.cover, alignment: kPostoSurrexi, gaplessPlayback: true)),
+        Positioned(left: 0, right: 0, top: cima - 1, height: alto + 2, child: const DecoratedBox(
+          decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+            colors: [Color(0xFF0B0B26), Color(0xFF0B0B26), Color(0x000B0B26), Color(0x000B0B26), Color(0xFF0B0B26), Color(0xFF0B0B26)],
+            stops: [0, .005, .16, .62, .995, 1])))),
+      ]));
     })),
     const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
       begin: Alignment.topCenter, end: Alignment.bottomCenter,
