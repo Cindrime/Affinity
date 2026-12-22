@@ -12,6 +12,7 @@ import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/condividi.dart';
+import '../widget/invito_duello.dart';
 import '../widget/qr_amico.dart';
 import 'filo.dart';
 import 'partita.dart';
@@ -191,8 +192,18 @@ class _SchermataAmiciState extends State<SchermataAmici> with WidgetsBindingObse
       if (mounted) {
         _prossimo = DateTime.now().add(_intervallo);
         _programma();
+        unawaited(_controllaDuelli());
       }
     }
+  }
+
+  /// Un invito a un duello dal vivo vale tre minuti: chi aspetta qui l'amico lo riceve
+  /// senza dover tornare alla Home.
+  Future<void> _controllaDuelli() async {
+    if (_prova || !_inPrimoPiano || g.percorsoBloccato) return;
+    final codice = await chiediInvitoDuello(context, g.account, ammesso: () => mounted && _inPrimoPiano);
+    if (codice == null || !mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataDuello(gioco: g, codiceInvito: codice)));
   }
 
   void _messaggio(String t, {bool errore = false}) => ScaffoldMessenger.of(context)

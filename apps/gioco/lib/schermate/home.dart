@@ -33,6 +33,7 @@ import 'archivio_daily.dart' show SchermataArchivioDaily, giocaDailyArchivio;
 import '../servizi/account.dart' show Regalo;
 import '../servizi/missioni.dart';
 import '../tema.dart';
+import '../widget/invito_duello.dart';
 import '../widget/sfida_giorno.dart';
 import '../widget/avatar.dart';
 import '../widget/orbi.dart';
@@ -304,41 +305,14 @@ class _SchermataHomeState extends State<SchermataHome> {
 
   /// Inviti a un duello dal vivo: si controllano ogni 8 secondi mentre la Home è aperta.
   Timer? _inviti;
-  final _invitiVisti = <String>{};
-  bool _invitoAperto = false;
 
   Future<void> _controllaInviti() async {
-    if (_percorsoInScena != null || g.percorsoBloccato || !g.account.registrato || _invitoAperto || !mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (_percorsoInScena != null || g.percorsoBloccato || !g.account.registrato || !mounted || ModalRoute.of(context)?.isCurrent != true) return;
     // con l'app in sottofondo o lo schermo spento non si chiede niente al server
     if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) return;
-    final (j, _) = await g.account.acc('duello-inviti');
-    if (!mounted || j == null || _percorsoInScena != null || ModalRoute.of(context)?.isCurrent != true) return;
-    for (final x in (j['inviti'] as List? ?? const [])) {
-      final codice = (x as Map)['codice'].toString(), da = x['da'].toString();
-      if (!_invitiVisti.add(codice)) continue;
-      _invitoAperto = true;
-      final si = await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          backgroundColor: const Color(0xFF141832),
-          title: Text(tr('Duello dal vivo'), style: serif(22)),
-          content: Text(tr('@{da} ti sfida a un duello: stesso enigma, vince chi trova prima la parola.', {'da': da}),
-              style: const TextStyle(color: kTesto, height: 1.4)),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Rifiuta'), style: TextStyle(color: kSmorto))),
-            SizedBox(width: 120, child: PulsanteOro(tr('Accetta'), altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c, true))),
-          ],
-        ),
-      );
-      _invitoAperto = false;
-      if (!mounted) return;
-      if (si == true) {
-        await _apri(SchermataDuello(gioco: g, codiceInvito: codice));
-      } else {
-        g.account.acc('duello-rifiuta', {'codice': codice});
-      }
-      return;
-    }
+    final codice = await chiediInvitoDuello(context, g.account,
+        ammesso: () => mounted && _percorsoInScena == null && ModalRoute.of(context)?.isCurrent == true);
+    if (codice != null && mounted) await _apri(SchermataDuello(gioco: g, codiceInvito: codice));
   }
   int _nuoviArrivati = 0;
   Map<String, dynamic>? _versioneNuova;
@@ -803,6 +777,8 @@ class _SchermataHomeState extends State<SchermataHome> {
     _sbloccaInHome();
     setState(() {});
     if (pagina is! SchermataPosta) _prendiRegali();
+    // un amico può aver mandato un invito mentre si era in un'altra pagina: vale solo tre minuti
+    if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) unawaited(_controllaInviti());
   }
 
   /// Regali e premi arrivati dal server: accreditati in silenzio e messi nella Posta (niente finestre).

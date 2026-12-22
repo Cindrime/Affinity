@@ -4734,7 +4734,7 @@ export class Utenti extends DurableObject {
       const progressi = await percorsoUtente(st, s.id);
       // dal PC il gioco apre tutte le modalità subito (interruttore funzioni.pc_senza_percorso): il client lo dice con pc
       if (progressi.solo.length < 10 && b.pc !== true) return J({ errore: "Completa prima i dieci enigmi in Solo." }, 403);
-      if ((p === "duello-cerca" || p === "duello-crea" || p === "duello-invita" && !b.amichevole) && progressi.vittorie < 10)
+      if ((p === "duello-cerca" || p === "duello-crea") && progressi.vittorie < 10)
         return J({ errore: "Vinci dieci duelli classici per sbloccare la Classificata." }, 403);
     }
     // Premi di valore solo con email confermata: interruttore del pannello admin, SPENTO finché Andrei non lo accende.
@@ -4999,11 +4999,15 @@ export class Utenti extends DurableObject {
       const stessoClub = id && (await st.get("ucl:" + s.id)) && (await st.get("ucl:" + s.id)) === (await st.get("ucl:" + id));
       if (!id || (!amico && !stessoClub)) return J({ errore: "Puoi invitare solo i tuoi amici o i membri del tuo club." }, 400);
       if (((await st.get("blk:" + id)) || []).includes(s.id)) return J({ errore: "Non puoi invitare questo giocatore." }, 403);
-      const enigma = scegliDuello(!!b.amichevole, b.enigma);
+      // Sfidare un amico si può sempre: finché uno dei due non ha sbloccato la Classificata
+      // (dieci duelli classici vinti) il duello è amichevole e il rating non cambia.
+      let amichevole = !!(b.amichevole || (!amico && stessoClub));
+      for (const chi of [s.id, id]) if (!amichevole && (await percorsoUtente(st, chi)).vittorie < 10) amichevole = true;
+      const enigma = scegliDuello(amichevole, b.enigma);
       if (!enigma) return J({ errore: "Manca l'enigma." }, 400);
       let codice = "";
       for (let i = 0; i < 20 && !codice; i++) { const c = String(1000 + Math.floor(Math.random() * 9000)); const v = await st.get("dl:" + c); if (!v || Date.now() - v.t > 3600000) codice = c; }
-      const d = { codice, enigma, t: Date.now(), amichevole: !!(b.amichevole || (!amico && stessoClub)), invitato: id, invitatoNick: String(b.nick).toLowerCase(), a: { id: s.id, nick: s.u.nick, lingua: linguaValida(b.lingua), best: 0, tent: 0, risolta: false, visto: Date.now() }, b: null, vincitore: "" };
+      const d = { codice, enigma, t: Date.now(), amichevole, invitato: id, invitatoNick: String(b.nick).toLowerCase(), a: { id: s.id, nick: s.u.nick, lingua: linguaValida(b.lingua), best: 0, tent: 0, risolta: false, visto: Date.now() }, b: null, vincitore: "" };
       await st.put("dl:" + codice, d);
       const l = ((await st.get("dinv:" + id)) || []).filter((x) => Date.now() - x.t < 180000 && x.da !== s.u.nick);
       l.push({ codice, da: s.u.nick, t: Date.now() });
@@ -5714,6 +5718,7 @@ export class Utenti extends DurableObject {
         ...(Number.isFinite(io.ratingPrima) && Number.isFinite(io.ratingDopo)
           ? { ratingPrima: io.ratingPrima, ratingDopo: io.ratingDopo } : {}) },
       ...(d.annullato ? { annullato: true } : {}),
+      ...(d.amichevole && !d.classica ? { amichevole: true } : {}),
       avversario: lui ? { nick: lui.nick, best: lui.best || 0, tent: lui.tent || 0, risolta: !!lui.risolta, arreso: !!lui.arreso } : null };
   }
   async regalo(id, r) {
@@ -6097,7 +6102,7 @@ export class Utenti extends DurableObject {
     const n = c.membri.length;
     return [
       { id: "parole", testo: "Trovate " + Math.min(60, 4 * n) + " parole oggi", obiettivo: Math.min(60, 4 * n) },
-      { id: "gioc", testo: Math.min(5, n) + " membri diversi giocano oggi", obiettivo: Math.min(5, n) },
+      { id: "gioc", testo: n > 1 ? Math.min(5, n) + " membri diversi giocano oggi" : "Un membro del club gioca oggi", obiettivo: Math.min(5, n) },
       { id: "partite", testo: "Giocate " + Math.min(100, 8 * n) + " partite oggi", obiettivo: Math.min(100, 8 * n) },
     ];
   }

@@ -402,6 +402,23 @@ class _SchermataClubState extends State<SchermataClub> {
     return sezioni;
   }
 
+  /// Le missioni arrivano dal server in italiano: qui si scrivono nella lingua del giocatore.
+  String _missione(Map m) {
+    final n = m['obiettivo'];
+    return switch (m['id']) {
+      'parole' => tr('Trovate {n} parole oggi', {'n': n}),
+      'partite' => tr('Giocate {n} partite oggi', {'n': n}),
+      'gioc' => n == 1 ? tr('Un membro del club gioca oggi') : tr('{n} membri diversi giocano oggi', {'n': n}),
+      _ => m['testo'].toString(),
+    };
+  }
+
+  /// «2026-12-31» del server come data breve della lingua del telefono.
+  String _dataBreve(Object? data) {
+    final d = DateTime.tryParse('$data');
+    return d == null ? '$data' : MaterialLocalizations.of(context).formatCompactDate(d);
+  }
+
   Widget _barra(double v, {Color colore = kOro, double altezza = 8}) =>
       SizedBox(width: double.infinity, child: ProgressoSociale(valore: v, colore: colore, altezza: altezza));
 
@@ -415,7 +432,7 @@ class _SchermataClubState extends State<SchermataClub> {
             bottino != null ? IconaRicompensa(bottino, ripiego: i, colore: colore, lato: 21) : Icon(i, color: colore, size: 21),
             const SizedBox(width: 10),
             Expanded(child: Text(t, style: const TextStyle(color: kTesto, fontSize: 14.5))),
-            if (destra != null) Flexible(child: Text(destra, textAlign: TextAlign.end, style: const TextStyle(color: kOroChiaro, fontSize: 13.5))),
+            if (destra != null) ConstrainedBox(constraints: const BoxConstraints(maxWidth: 140), child: Text(destra, textAlign: TextAlign.end, style: const TextStyle(color: kOroChiaro, fontSize: 13.5))),
             if (fine != null) fine,
           ]),
         )),
@@ -505,7 +522,7 @@ class _SchermataClubState extends State<SchermataClub> {
           child: Row(children: [
             Icon(m['fatta'] == true ? Icons.check_circle : Icons.radio_button_unchecked, color: m['fatta'] == true ? kAcqua : const Color(0xFFB7A3F0), size: 20),
             const SizedBox(width: 8),
-            Expanded(child: Text(m['testo'].toString(), style: const TextStyle(color: kTesto))),
+            Expanded(child: Text(_missione(m as Map), style: const TextStyle(color: kTesto))),
             Text('${math.min((m['valore'] as num).toInt(), (m['obiettivo'] as num).toInt())}/${m['obiettivo']}', style: const TextStyle(color: kOroChiaro)),
           ]),
         ),
@@ -580,9 +597,9 @@ class _SchermataClubState extends State<SchermataClub> {
               _carica();
             }),
       if (ev != null) ...[
-        _titolo(tr('Evento: {nome}', {'nome': ev['nome']})),
+        _titolo(tr('Evento: {nome}', {'nome': tr(ev['nome'].toString())})),
         _barra((ev['mie'] as num) / (ev['parole'] as num), colore: const Color(0xFFF47FA5)),
-        Text(ev['fatto'] == true ? tr('Completato! Premio ricevuto.') : tr('{mie} / {parole} parole trovate dal club · premio {monete} monete a tutti · fino al {fino}', {'mie': ev['mie'], 'parole': ev['parole'], 'monete': ev['monete'], 'fino': ev['fino']}),
+        Text(ev['fatto'] == true ? tr('Completato! Premio ricevuto.') : tr('{mie} / {parole} parole trovate dal club · premio {monete} monete a tutti · fino al {fino}', {'mie': ev['mie'], 'parole': ev['parole'], 'monete': ev['monete'], 'fino': _dataBreve(ev['fino'])}),
             style: const TextStyle(color: kSmorto, fontSize: 12.5)),
       ],
       _titolo(tr('Club rivale'), destra: _staff ? TextButton(onPressed: _scegliRivale, child: Text(tr('Scegli'), style: TextStyle(color: kOroChiaro))) : null),
@@ -675,7 +692,7 @@ class _SchermataClubState extends State<SchermataClub> {
           padding: const EdgeInsets.only(top: 10),
           child: Text.rich(TextSpan(children: [
             const TextSpan(text: 'SURREXI  ', style: TextStyle(color: kOro, fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w800)),
-            TextSpan(text: testoDellaGuida(((c['aethra'] as Map?)?['motto'] ?? '').toString())),
+            TextSpan(text: testoDellaGuida(tr(((c['aethra'] as Map?)?['motto'] ?? '').toString()))),
           ]), style: const TextStyle(color: kCiano, fontStyle: FontStyle.italic, fontSize: 13.5)),
         ),
       _titolo(tr('Classifica interna'), destra: SegmentedButton<bool>(

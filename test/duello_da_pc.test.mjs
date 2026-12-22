@@ -38,3 +38,21 @@ test('dal PC la Classificata resta chiusa finché non si vince dieci volte in Cl
   assert.equal(c.status, 200, JSON.stringify(c.j));
   assert.equal((await api(a, y, 'duello-entra', {codice: c.j.duello.codice, pc: true})).status, 403);
 });
+
+test('sfidare un amico si può prima della Classificata: il duello è amichevole e il rating non cambia', async () => {
+  const a = crea(), st = a.U.ctx.storage;
+  const x = await a.giocatore('Uno'), y = await a.giocatore('Due');
+  for (const u of [x, y]) assert.ok((await percorsoUtente(st, u.id)).vittorie >= 10);
+  await st.put('am:' + x.id, [y.id]); await st.put('am:' + y.id, [x.id]);
+  const prima = await api(a, x, 'duello-invita', {nick: 'Due', enigma: percorsi.classificata[0]});
+  assert.equal(prima.status, 200, JSON.stringify(prima.j));
+  assert.equal(prima.j.duello.amichevole, undefined, 'tra due esperti conta per la Classificata');
+
+  const z = await a.giocatore('Tre', {esperto: false});
+  await st.put('am:' + x.id, [y.id, z.id]); await st.put('am:' + z.id, [x.id]);
+  for (const [chi, altro] of [[z, 'Uno'], [x, 'Tre']]) {
+    const r = await api(a, chi, 'duello-invita', {nick: altro, enigma: percorsi.classificata[1], pc: true});
+    assert.equal(r.status, 200, JSON.stringify(r.j));
+    assert.equal(r.j.duello.amichevole, true);
+  }
+});
