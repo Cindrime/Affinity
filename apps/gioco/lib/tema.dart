@@ -178,8 +178,9 @@ final temaAffinity = ThemeData(
   dividerTheme: const DividerThemeData(color: Color(0x40E1C287), thickness: 1),
   pageTransitionsTheme: const PageTransitionsTheme(
     builders: {
-      TargetPlatform.android: TransizioneScena(),
-      TargetPlatform.iOS: TransizioneScena(),
+      // anche sul telefono: girato in orizzontale le schermate restano nella colonna di sempre
+      TargetPlatform.android: TransizionePc(),
+      TargetPlatform.iOS: TransizionePc(),
       // computer: stesso passaggio, ma sul sito largo le schermate stanno in una colonna centrale
       TargetPlatform.macOS: TransizionePc(),
       TargetPlatform.windows: TransizionePc(),

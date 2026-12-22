@@ -106,7 +106,9 @@ class AreaGioco extends StatelessWidget {
         final media = MediaQuery.of(context);
         final largo = PcLargo.attivoPer(media.size);
         final zoom = largo ? PcLargo.zoom(media.size) : 1.0;
-        final larghezza = largo ? media.size.width : media.size.width.clamp(0.0, 640.0);
+        // telefono o tablet girato: solo la prima schermata (Home, benvenuto) usa tutta la larghezza
+        final girato = !largo && PcLargo.giratoPer(media.size);
+        final larghezza = largo || girato ? media.size.width : media.size.width.clamp(0.0, 640.0);
         final logica = Size(larghezza / zoom, media.size.height / zoom);
         return DecoratedBox(
           decoration: BoxDecoration(
@@ -133,7 +135,7 @@ class AreaGioco extends StatelessWidget {
                     viewInsets: media.viewInsets / zoom,
                     textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo),
                   ),
-                  child: LayoutPc(attivo: largo,
+                  child: LayoutPc(attivo: largo, girato: girato,
                     child: ColoredBox(color: largo ? const Color(0x00000000) : const Color(0xFF0D1020), child: child)),
                 )),
               )),

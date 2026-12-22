@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../widget/pc_largo.dart';
 import '../widget/stato_vuoto.dart';
 import '../widget/movimento.dart' show movimentoRidotto, SuperficieTattile;
 import 'avventura.dart' show SchermataAvventura;
@@ -301,9 +302,10 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
     await Navigator.of(context).push(PageRouteBuilder<void>(
       transitionDuration: riduci ? Duration.zero : const Duration(milliseconds: 340),
       reverseTransitionDuration: riduci ? Duration.zero : const Duration(milliseconds: 220),
-      pageBuilder: (_, __, ___) => pacchetto['avventura'] is Map
+      // col telefono girato resta nella colonna di sempre
+      pageBuilder: (c, __, ___) => ColonnaPc(larga: LayoutPc.di(c), child: pacchetto['avventura'] is Map
         ? SchermataAvventuraEspansione(gioco: widget.gioco, pacchetto: pacchetto, enigmi: enigmi, riprendi: riprendi)
-        : _AlbumEspansione(gioco: widget.gioco, pacchetto: pacchetto, enigmi: enigmi, riprendi: riprendi),
+        : _AlbumEspansione(gioco: widget.gioco, pacchetto: pacchetto, enigmi: enigmi, riprendi: riprendi)),
       transitionsBuilder: (_, animation, __, child) => FadeTransition(opacity: animation,
         child: ScaleTransition(scale: Tween(begin: .975, end: 1.0).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)), child: child)),
     ));

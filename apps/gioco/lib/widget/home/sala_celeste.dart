@@ -12,6 +12,9 @@ import '../movimento.dart';
 /// Le posizioni seguono il prototipo (percentuali dell'altezza della sala).
 const kImgSalaCeleste = 'assets/grafica/celeste/home.webp';
 
+/// La stessa sala dipinta in largo, per il PC e per il telefono girato.
+const kImgSalaLarga = 'assets/grafica/celeste/home_larga.webp';
+
 /// Sfondo della sala: quadro, veli e bagliore della sfera. Tutto a tutto schermo.
 class FondaleSalaCeleste extends StatelessWidget {
   /// Trama dell'orbe scelto nel negozio: prende il posto della Cittadella dentro la sfera di vetro.
@@ -36,20 +39,9 @@ class FondaleSalaCeleste extends StatelessWidget {
             fit: BoxFit.cover,
             alignment: _allineamento,
             cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(320, 1100)),
-        if (orbe case final trama?) LayoutBuilder(builder: (context, spazio) {
-          final r = sfera(spazio.biggest);
-          return Stack(children: [Positioned.fromRect(rect: r, child: IgnorePointer(child: ShaderMask(
-            blendMode: BlendMode.dstIn,
-            shaderCallback: (b) => const RadialGradient(colors: [Colors.white, Colors.white, Color(0x00FFFFFF)], stops: [0, .93, 1]).createShader(b),
-            child: Stack(fit: StackFit.expand, children: [
-              ClipOval(child: Image.asset(trama, fit: BoxFit.cover, excludeFromSemantics: true,
-                  cacheWidth: (r.width * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(200, 1024))),
-              // il riflesso del vetro, come nella sfera dipinta
-              const DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(
-                  center: Alignment(-.45, -.62), radius: 1.35, colors: [Color(0x45FFFFFF), Color(0x00FFFFFF), Color(0x66060A22)], stops: [0, .38, 1]))),
-            ]),
-          )))]);
-        }),
+        if (orbe case final trama?) LayoutBuilder(builder: (_, spazio) => Stack(children: [
+          Positioned.fromRect(rect: sfera(spazio.biggest), child: _OrbeNelVetro(trama)),
+        ])),
         // bagliore caldo dietro la sfera
         const IgnorePointer(
             child: FractionallySizedBox(
@@ -75,6 +67,68 @@ class FondaleSalaCeleste extends StatelessWidget {
           gradient: LinearGradient(colors: [Color(0xBD080D21), Color(0x00080D21), Color(0x00080D21), Color(0xBD080D21)], stops: [0, .11, .89, 1]),
         ))),
       ]);
+}
+
+/// L'orbe del negozio dentro la sfera di vetro dipinta.
+class _OrbeNelVetro extends StatelessWidget {
+  final String trama;
+  const _OrbeNelVetro(this.trama);
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, spazio) => IgnorePointer(child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (b) => const RadialGradient(colors: [Colors.white, Colors.white, Color(0x00FFFFFF)], stops: [0, .93, 1]).createShader(b),
+        child: Stack(fit: StackFit.expand, children: [
+          ClipOval(child: Image.asset(trama, fit: BoxFit.cover, excludeFromSemantics: true,
+              cacheWidth: (spazio.maxWidth * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(200, 1024))),
+          // il riflesso del vetro, come nella sfera dipinta
+          const DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(
+              center: Alignment(-.45, -.62), radius: 1.35, colors: [Color(0x45FFFFFF), Color(0x00FFFFFF), Color(0x66060A22)], stops: [0, .38, 1]))),
+        ]),
+      )));
+}
+
+/// La sala in largo: la sfera a sinistra, i comandi a destra sul blu notte delle finestre.
+class FondaleSalaLarga extends StatelessWidget {
+  final String? orbe;
+  const FondaleSalaLarga({super.key, this.orbe});
+
+  /// Misure del quadro largo e della sfera dipinta.
+  static const _quadro = Size(2300, 1100), _centro = Offset(760, 466), _raggio = 266.0;
+
+  /// Dove va il quadro: riempie sempre [spazio] e porta la sfera a un terzo della larghezza.
+  /// Sugli schermi molto larghi si avvicina un po', così la sfera non resta piccola.
+  static Rect quadro(Size spazio) {
+    final vicino = (spazio.width / spazio.height / 1.35).clamp(1.0, 1.22);
+    final scala = math.max(spazio.width / _quadro.width, spazio.height / _quadro.height * vicino);
+    final misura = _quadro * scala;
+    return Offset(
+          (spazio.width * .32 - _centro.dx * scala).clamp(spazio.width - misura.width, 0.0),
+          (spazio.height * .49 - _centro.dy * scala).clamp(spazio.height - misura.height, 0.0),
+        ) & misura;
+  }
+
+  static Rect sfera(Size spazio) {
+    final q = quadro(spazio), scala = q.width / _quadro.width;
+    return Rect.fromCircle(center: q.topLeft + _centro * scala, radius: _raggio * scala);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, spazio) {
+        final q = quadro(spazio.biggest);
+        return Stack(fit: StackFit.expand, children: [
+          const ColoredBox(color: Color(0xFF080C26)),
+          Stack(children: [
+            Positioned.fromRect(rect: q, child: Image.asset(kImgSalaLarga, fit: BoxFit.fill, excludeFromSemantics: true,
+                cacheWidth: (q.width * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(800, 2300))),
+            if (orbe case final trama?) Positioned.fromRect(rect: sfera(spazio.biggest), child: _OrbeNelVetro(trama)),
+          ]),
+          const IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+            begin: Alignment.topCenter, end: Alignment.bottomCenter,
+            colors: [Color(0xD904081F), Color(0x1404081F), Color(0x0004081F), Color(0xB806081D)], stops: [0, .2, .68, 1])))),
+          const IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+            colors: [Color(0x66080D21), Color(0x00080D21), Color(0x00080D21), Color(0xB8080D21), Color(0xC9080D21)], stops: [0, .12, .46, .66, 1])))),
+        ]);
+      });
 }
 
 /// Il nucleo «Gioca» al centro della sfera, con due comete che girano sull'orbita.
