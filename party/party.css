@@ -5,10 +5,10 @@
   --smorto: #C0BBDA; --ciano: #71E1F4; --viola: #A28BFF; --testo: #F8F3FF; --rosa: #FF9ACD; --rosso: #FF7A7A; --bordo: rgba(182,139,87,.6); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
-body { background: var(--inchiostro); color: var(--testo); font-family: PSans, system-ui, sans-serif; -webkit-text-size-adjust: 100%; overflow-x: hidden;
+body { font-variant-numeric: lining-nums; background: var(--inchiostro); color: var(--testo); font-family: PSans, system-ui, sans-serif; -webkit-text-size-adjust: 100%; overflow-x: hidden;
   overscroll-behavior: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
 input { -webkit-user-select: text; user-select: text; }
-button, input { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; }
 .sfondo { position: fixed; inset: 0; background: center/cover no-repeat var(--inchiostro); transition: background-image .6s; z-index: -2; }
 .velo { position: fixed; inset: 0; background: linear-gradient(180deg, rgba(9,9,26,.55), rgba(9,9,26,.93)); z-index: -1; }
 .s { font-family: PSerif, Georgia, serif; font-weight: 600; color: var(--titolo); letter-spacing: .02em; }
