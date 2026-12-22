@@ -4,6 +4,8 @@ import 'package:affinity/servizi/premi.dart' show cosmetici;
 import 'package:affinity/widget/cosmetici.dart';
 import 'package:affinity/widget/effetto_vittoria.dart';
 import 'package:affinity/widget/particelle_festa.dart';
+import 'package:affinity/widget/pc_largo.dart';
+import 'package:affinity/widget/regia_esito.dart';
 import 'package:affinity/widget/sfondo_animato.dart';
 import 'package:affinity/schermate/home.dart';
 import 'package:affinity/schermate/partita.dart';
@@ -73,7 +75,8 @@ void main() {
               data:
                   MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(1.3)),
               child: AreaGioco(child: child!)),
-          home: home));
+          // nell'app solo la Home è la prima schermata: le altre si aprono sopra, nella loro colonna
+          home: pagina == 'Home' || pagina == 'Fine' ? home : ColonnaPc(child: home)));
       await t.pump();
       if (pagina == 'Fine') {
         await t.tap(find.text('Test'));
@@ -109,9 +112,14 @@ void main() {
         await t.pump();
         await t.pump(const Duration(milliseconds: 600));
         expect(vista, findsOneWidget);
-        final larghezza = formato.width > 640 ? 640.0 : formato.width;
-        expect(MediaQuery.sizeOf(t.element(vista)), Size(larghezza, formato.height));
-        final r = t.getRect(vista);
+        // girato in orizzontale la Home usa tutta la larghezza, le altre restano a 640
+        final girato = PcLargo.giratoPer(formato);
+        final larghezza = formato.width > 640 && !(pagina == 'Home' && girato) ? 640.0 : formato.width;
+        if (pagina != 'Fine' || !girato) {
+          expect(MediaQuery.sizeOf(t.element(vista)), Size(larghezza, formato.height));
+        }
+        // la scheda di fine partita: Material la centra e la ferma a 640 dentro il BottomSheet
+        final r = t.getRect(pagina == 'Fine' ? find.byType(RegiaEsito) : vista);
         expect(r.width, lessThanOrEqualTo(larghezza));
         expect(r.center.dx, closeTo(formato.width / 2, .5));
         expect(r.top, greaterThanOrEqualTo(0));

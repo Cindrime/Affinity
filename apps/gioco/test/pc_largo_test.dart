@@ -75,6 +75,23 @@ void main() {
     expect(misura(t, 'prima'), const Size(640, 1080));
   });
 
+  testWidgets('Telefono girato: larga solo la prima schermata, le altre nella colonna da 640', (t) async {
+    PcLargo.perProva = false;
+    await apri(t, const Size(844, 390), piattaforma: TargetPlatform.iOS);
+    expect(misura(t, 'prima'), const Size(844, 390));
+    final nav = t.state<NavigatorState>(find.byType(Navigator));
+    for (final Widget pagina in const [Scaffold(body: SizedBox.expand(key: ValueKey('larga'))), _Larga()]) {
+      nav.push(MaterialPageRoute<void>(builder: (_) => pagina));
+      await t.pumpAndSettle();
+      expect(misura(t, 'larga').width, 640);
+      nav.pop();
+      await t.pumpAndSettle();
+    }
+    AspettoRemoto.imposta(regole: {'funzioni.celestial': false});
+    await apri(t, const Size(844, 390), piattaforma: TargetPlatform.iOS);
+    expect(misura(t, 'prima').width, 640);
+  });
+
   testWidgets('Allargando la finestra la schermata aperta resta la stessa (niente partita persa)', (t) async {
     PcLargo.perProva = true;
     await apri(t, const Size(900, 900));

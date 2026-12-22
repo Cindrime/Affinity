@@ -45,6 +45,13 @@ class PcLargo {
 
   static bool attivoPer(Size schermo) => abilitato && schermo.width >= soglia && schermo.height >= 520;
 
+  /// Colonna delle schermate su telefono o tablet girato (la stessa larghezza di prima).
+  static const colonnaGirato = 640.0;
+
+  /// Telefono o tablet girato in orizzontale (sito aperto dal browser): la Home Celestial è larga anche lì.
+  static bool giratoPer(Size schermo) => !(perProva ?? Gioco.suPc) && AspettoRemoto.funzione('celestial') &&
+      schermo.width > schermo.height && schermo.width <= 1400;
+
   /// Ingrandimento sugli schermi alti: 1 fino a 900 punti di altezza, poi cresce (1080p → 1,2; 1440p → 1,6).
   static double zoom(Size schermo) => (schermo.height / 900).clamp(1.0, 1.6).toDouble();
 }
@@ -52,12 +59,15 @@ class PcLargo {
 /// Dice alle schermate se stanno nel layout largo da PC.
 class LayoutPc extends InheritedWidget {
   final bool attivo;
-  const LayoutPc({super.key, required this.attivo, required super.child});
+  /// Telefono o tablet girato: la prima schermata è larga, le altre stanno nella colonna di sempre.
+  final bool girato;
+  const LayoutPc({super.key, required this.attivo, this.girato = false, required super.child});
 
   static bool di(BuildContext context) => context.dependOnInheritedWidgetOfExactType<LayoutPc>()?.attivo ?? false;
+  static bool giratoDi(BuildContext context) => context.dependOnInheritedWidgetOfExactType<LayoutPc>()?.girato ?? false;
 
   @override
-  bool updateShouldNotify(LayoutPc oldWidget) => attivo != oldWidget.attivo;
+  bool updateShouldNotify(LayoutPc oldWidget) => attivo != oldWidget.attivo || girato != oldWidget.girato;
 }
 
 /// Sfondo a tutto schermo dietro al gioco su PC: la scena della Home (o quella della festa), morbida e
@@ -108,13 +118,15 @@ class ColonnaPc extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
-    final attiva = !larga && LayoutPc.di(context);
-    final w = attiva ? math.min(PcLargo.colonna, mq.size.width) : mq.size.width;
+    final girato = LayoutPc.giratoDi(context);
+    final attiva = !larga && (LayoutPc.di(context) || girato);
+    final w = attiva ? math.min(girato ? PcLargo.colonnaGirato : PcLargo.colonna, mq.size.width) : mq.size.width;
     return Align(
       alignment: Alignment.topCenter,
       child: SizedBox(
-        width: w,
-        height: mq.size.height,
+        // spenta: tutto lo spazio che c'è, qualunque sia la misura dichiarata dallo schermo
+        width: attiva ? w : double.infinity,
+        height: attiva ? mq.size.height : double.infinity,
         child: DecoratedBox(
           decoration: attiva
               ? const BoxDecoration(boxShadow: [BoxShadow(color: Color(0xAA000000), blurRadius: 48, spreadRadius: 4)])
@@ -127,7 +139,7 @@ class ColonnaPc extends StatelessWidget {
                 : const BoxDecoration(),
             // dentro la colonna le schermate si comportano come su un tablet (niente versione larga)
             child: MediaQuery(data: mq.copyWith(size: Size(w, mq.size.height)),
-                child: LayoutPc(attivo: !attiva && LayoutPc.di(context), child: child)),
+                child: LayoutPc(attivo: !attiva && LayoutPc.di(context), girato: !attiva && girato, child: child)),
           ),
         ),
       ),
@@ -152,13 +164,20 @@ class TransizionePc extends PageTransitionsBuilder {
 
   static bool _larga(PageRoute<dynamic> route, BuildContext context) {
     if (route.isFirst || route.settings.name == larga) return true;
+    // telefono in piedi: nessuna colonna, inutile costruire la pagina per guardarla
+    if (!LayoutPc.di(context) && !LayoutPc.giratoDi(context)) return true;
     // la Home arriva anche con pushReplacement dopo la prima partita guidata: lì non è ancora «la prima»
-    return route is MaterialPageRoute && route.builder(context) is PaginaLargaPc;
+    if (route is! MaterialPageRoute) return false;
+    final pagina = route.builder(context);
+    return LayoutPc.giratoDi(context) ? pagina is PaginaLargaSempre : pagina is PaginaLargaPc;
   }
 }
 
 /// Segno delle schermate che hanno la loro versione larga su PC (usano tutta la larghezza).
 abstract interface class PaginaLargaPc {}
+
+/// Larga anche su telefono e tablet girati (la Home Celestial).
+abstract interface class PaginaLargaSempre implements PaginaLargaPc {}
 
 /// Contenuto di una schermata larga su PC: centrato e largo al massimo [massima] punti (così le righe non
 /// diventano lunghissime). Sul telefono lascia tutto com'è.
