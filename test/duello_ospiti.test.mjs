@@ -32,9 +32,9 @@ test('due ospiti si trovano nella Classica online e uno vince, senza monete né 
   assert.equal(fine.vincitore, y.nick);
   const vista = (await api(a, x, 'duello-stato', {codice: d2.codice})).j.duello;
   assert.equal(vista.vincitore, y.nick);
-  // niente premi né percorso salvati per gli ospiti
+  // niente premi né percorso salvati per gli ospiti (dvis: solo gli enigmi già usciti, per non ripeterli)
   const chiavi = [...(await st.list()).keys()];
-  assert.equal(chiavi.filter(k => /osp_/.test(k) && !k.startsWith('rivali:ultimo:')).length, 0, chiavi.filter(k => /osp_/.test(k)).join(','));
+  assert.equal(chiavi.filter(k => /osp_/.test(k) && !/^(rivali:ultimo|dvis):/.test(k)).length, 0, chiavi.filter(k => /osp_/.test(k)).join(','));
 });
 
 test('un ospite e un giocatore registrato: col codice la partita diventa amichevole, nessun rating', async () => {

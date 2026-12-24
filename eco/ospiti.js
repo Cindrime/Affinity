@@ -98,7 +98,7 @@ export async function sessione(st, token, ora = Date.now()) {
   const k = await chiave(token);
   const v = await st.get(k);
   if (!v) return null;
-  if (!Number.isFinite(v.at) || ora - v.at >= DURATA) { await st.delete(k); return null; }
+  if (!Number.isFinite(v.at) || ora - v.at >= DURATA) { await st.delete([k, "dvis:" + v.id]); return null; }
   if (ora - v.at >= RINNOVO) await st.put(k, { ...v, at: ora });
   return { chiaveSessione: k, id: v.id, ospite: true, u: { id: v.id, nick: v.nick, ospite: true } };
 }

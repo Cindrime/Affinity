@@ -62,7 +62,8 @@ import { temaSettimana, adattoAlTema, nomeTemaSettimana } from './eco/tema_setti
 import { preparaSchede, scriviSpiegazioni } from './eco/proposte_lingue.js';
 import { casiPerLingua, linguaCaso, motivoTraduzioneNonValida, soloTesto, titoloChiave } from "./eco/casi_lingue.js";
 import { SAGHE, pulisciSaga, pulisciMistero, importaSaga, sbloccoInSequenza, soloTipiNoti } from "./eco/saghe.js";
-import { percorsi, scegliDuello, percorsoUtente, registraSolo, registraVittoria, rispostaEsatta, internazionale, enigmi as catalogoEditoriale, enigmiV2, inLingua, linguaValida, inPoolDuello } from './eco/percorsi.js';
+import * as DuelliVari from './eco/duelli_vari.js';
+import { percorsi, percorsoUtente, registraSolo, registraVittoria, rispostaEsatta, internazionale, enigmi as catalogoEditoriale, enigmiV2, inLingua, linguaValida, inPoolDuello } from './eco/percorsi.js';
 import { accendiGiorno, atlanteClub } from "./eco/cielo_club.js";
 import { idGiornalieroClub, schedaClub, tappeGuerraClub } from "./eco/enigmi_club.js";
 import {nomeAmmesso as nomeValido6, gestisciEccezioni} from "./eco/nomi6.js";
@@ -4075,7 +4076,16 @@ export class Utenti extends DurableObject {
       if (!Array.isArray(r.enigmi)) return;
       enigmiV2.clear();
       for (const e of r.enigmi) if (e && e.id && !catalogoEditoriale.has(e.id)) enigmiV2.set(e.id, e);
+      this.fermiDuello = new Set(r.fermi || []);
     } catch (e) { /* senza Raccolta restano quelli di prima */ }
+    try {
+      const r = await this.env.ASPETTO.get(this.env.ASPETTO.idFromName("aspetto")).fetch(new Request("https://x/manifesto"));
+      this.classicaVaria = (await r.json()).regole?.["funzioni.classica_varia"]?.valore !== false;
+    } catch (e) { /* senza manifesto resta la scelta di prima (accesa di base) */ }
+  }
+  // Un enigma che nessuno dei giocatori ha già visto (eco/duelli_vari.js).
+  enigmaDuello(st, classica, proposto, uids, esclusi = []) {
+    return DuelliVari.scegli(st, { classica, proposto, uids, esclusi, fermi: this.fermiDuello, varia: this.classicaVaria });
   }
   // Consegna e accredito devono sopravvivere insieme anche a due richieste concorrenti.
   async consegnaRegalo(id, reg, chiave, admin = false) {
@@ -4217,7 +4227,7 @@ export class Utenti extends DurableObject {
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
     const conId = ["punti5", "posta-letta", "tentativi-recupero", "preferenze-push", "limiti5a", "rientro", "premio-inviato", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
-      "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "pcanc", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
+      "qualifica-gratis", "blk", "dvis", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "pcanc", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello", "ec", "ecp"];
     for (const pre of conId) {
       via.add(pre + ":" + id);
@@ -4978,7 +4988,7 @@ export class Utenti extends DurableObject {
     }
     // ---- Duello dal vivo: due giocatori, stesso enigma, nello stesso momento (codice di 4 cifre, vale 1 ora)
     if (p === "duello-crea") {
-      const enigma = scegliDuello(false, b.enigma);
+      const enigma = await this.enigmaDuello(st, false, b.enigma, [s.id]);
       if (!enigma) return J({ errore: "Manca l'enigma." }, 400);
       let codice = "";
       for (let i = 0; i < 20 && !codice; i++) { const c = String(1000 + Math.floor(Math.random() * 9000)); const v = await st.get("dl:" + c); if (!v || Date.now() - v.t > 3600000) codice = c; }
@@ -4990,7 +5000,7 @@ export class Utenti extends DurableObject {
     }
     // Duello dal vivo con un amico: l'invito gli compare nell'app; si gioca solo quando accetta
     if (p === "duello-rivincita") {
-      const r = await rivincita(st, s.id, String(b.codice || "").slice(0, 4), scegliDuello(true, b.enigma), Date.now());
+      const r = await rivincita(st, s.id, String(b.codice || "").slice(0, 4), (txn, uids) => this.enigmaDuello(txn, true, b.enigma, uids), Date.now());
       return r.errore ? J({errore:r.errore}, r.status) : J({ok:true, duello:this.vistaDuello(r.match,s.id), ricevuto:r.ricevuto});
     }
     if (p === "duello-invita") {
@@ -5003,7 +5013,7 @@ export class Utenti extends DurableObject {
       // (dieci duelli classici vinti) il duello è amichevole e il rating non cambia.
       let amichevole = !!(b.amichevole || (!amico && stessoClub));
       for (const chi of [s.id, id]) if (!amichevole && (await percorsoUtente(st, chi)).vittorie < 10) amichevole = true;
-      const enigma = scegliDuello(amichevole, b.enigma);
+      const enigma = await this.enigmaDuello(st, amichevole, b.enigma, [s.id, id]);
       if (!enigma) return J({ errore: "Manca l'enigma." }, 400);
       let codice = "";
       for (let i = 0; i < 20 && !codice; i++) { const c = String(1000 + Math.floor(Math.random() * 9000)); const v = await st.get("dl:" + c); if (!v || Date.now() - v.t > 3600000) codice = c; }
@@ -5049,6 +5059,9 @@ export class Utenti extends DurableObject {
         if (!d.b) {
           // un ospite che entra col codice: la partita diventa classica amichevole (il rating dell'altro non cambia)
           if (s.ospite) { d.amichevole = true; d.classica = true; }
+          // la partita comincia adesso: se chi entra ha già visto l'enigma se ne prende un altro, nuovo per tutti e due
+          d.enigma = await this.enigmaDuello(txn, DuelliVari.diClassica(d), d.enigma, [d.a.id, s.id]);
+          await DuelliVari.segna(txn, d.enigma, [d.a.id, s.id]);
           d.b = { id: s.id, nick: s.u.nick, lingua: linguaValida(b.lingua), best: 0, tent: 0, risolta: false, visto: Date.now() }; d.via = Date.now(); await txn.put("dl:" + d.codice, d);
           if (d.casuale) {
             const key = d.classica ? "dqc" : "dq";
@@ -5602,10 +5615,11 @@ export class Utenti extends DurableObject {
           coda = coda.filter((x) => x !== scelto); await txn.put(kc, coda);
           const d = await txn.get("dl:" + scelto.codice);
           if (d && !d.b && inPoolDuello(classica, d.enigma)) {
-            d.enigma = scegliDuello(classica, d.enigma, [...miei, ...await risolti(d.a.id)]);
+            d.enigma = await this.enigmaDuello(txn, classica, d.enigma, [s.id, d.a.id], [...miei, ...await risolti(d.a.id)]);
+            await DuelliVari.segna(txn, d.enigma, [d.a.id, s.id]);
             d.b = { id: s.id, nick: s.u.nick, lingua: linguaValida(b.lingua), best: 0, tent: 0, risolta: false, visto: ora }; d.via = ora; await txn.put("dl:" + d.codice, d); return J({ ok: true, duello: this.vistaDuello(d, s.id) }); }
         }
-        const enigma = scegliDuello(classica, b.enigma, miei);
+        const enigma = await this.enigmaDuello(txn, classica, b.enigma, [s.id], miei);
         if (!enigma) return J({ errore: "Manca l'enigma." }, 400);
         let codice = "";
         for (let i = 0; i < 20 && !codice; i++) { const c = String(1000 + Math.floor(Math.random() * 9000)); const v = await txn.get("dl:" + c); if (!v || ora - v.t > 3600000) codice = c; }

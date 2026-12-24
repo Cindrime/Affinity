@@ -566,7 +566,11 @@ export async function rotte(rac, pth, req, token, ora) {
         out.push({ id: v.id, parola: v.parola, forme: Array.isArray(v.forme) ? v.forme : [], indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal",
           portata: "internazionale", lingue: v.lingue, ...(v.spiegazioni ? { spiegazioni: v.spiegazioni } : {}) });
       }
-      return R({ enigmi: out });
+      // enigmi del catalogo sospesi, tolti o validi in una lingua sola per scelta dell'admin: mai nei duelli
+      const fermi = [];
+      for (const [, v] of await st.list({ prefix: "cb:" })) if (v.stato !== "ok") fermi.push(v.id);
+      for (const [k, x] of await st.list({ prefix: "pt:" })) if (x.portata !== "internazionale") fermi.push(k.slice(3));
+      return R({ enigmi: out, fermi });
     }
     case "torneo-enigmi": {
       const n = Math.max(1, Math.min(128, +(u.searchParams.get("n") || 5)));

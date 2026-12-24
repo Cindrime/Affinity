@@ -5,6 +5,7 @@ import fileLessico from "./lessico_rivali.json" with {type:"json"};
 import {leggiLessico} from './cataloghi_storici_5a.js';
 import datiLegami from '../apps/gioco/assets/dati/relazioni.json' with {type:'json'};
 import {leggiRelazioni} from './dati_enigmi_5a.js';
+import {segna} from './duelli_vari.js';
 import {enigmi, percorsi, rispostaEsatta, internazionale, enigmaDa, formeIn} from './percorsi.js';
 import {percentualeTorneo} from './affinita.js';
 import {percentualeConMira} from './affinita_mira.js';
@@ -290,6 +291,7 @@ export async function assegnaRivale(st,codice,uid,ora) {
     d.b={...profilo(p),id:'bot:'+p.id,rivale:p.id,bot:true,best:0,tent:0,risolta:false};
     d.passiRivale=pianoRivale(enigmaDa(d.enigma),p);
     d.via=ora;
+    await segna(tx,d.enigma,[uid]);
     await tx.put('rivali:ultimo:'+uid,p.id);
     if (!d.classica) { d.a.visto=ora; await tx.put('rivale-attivo:'+uid,codice); }
     await tx.put(chiaveCoda,coda.filter(x=>x.codice!==codice));
