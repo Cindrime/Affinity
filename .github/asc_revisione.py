@@ -149,9 +149,30 @@ def tester():
     print('dati revisione beta:', {k: bool(v) for k, v in r.items()})
     for l in chiama('GET', f'/v1/apps/{APP}/betaAppLocalizations')['data']:
         print('scheda beta', l['attributes']['locale'], {k: bool(v) for k, v in l['attributes'].items()})
-    if email:
-        print('già tester:', bool(chiama('GET', '/v1/betaTesters', **{'filter[email]': email, 'filter[apps]': APP})['data']),
-              '| già utente del team:', bool(chiama('GET', '/v1/users', **{'filter[username]': email})['data']))
+    if not email:
+        return
+    if chiama('GET', '/v1/users', **{'filter[username]': email})['data']:
+        print('è già utente del team App Store Connect')
+    esterno = next((g for g in chiama('GET', f'/v1/apps/{APP}/betaGroups', limit=50)['data'] if not g['attributes']['isInternalGroup']), None)
+    if not esterno:
+        sys.exit('::error::nessun gruppo esterno')
+    def cerca():
+        return chiama('GET', '/v1/betaTesters', include='betaGroups', **{'filter[email]': email, 'filter[apps]': APP})
+    c = cerca()
+    print('prima:', [(t['attributes'].get('inviteType'), t['attributes'].get('state')) for t in c['data']],
+          'gruppi', [g['attributes']['name'] for g in c.get('included', [])])
+    if c['data']:
+        chiama('POST', f"/v1/betaGroups/{esterno['id']}/relationships/betaTesters", [{'type': 'betaTesters', 'id': c['data'][0]['id']}])
+    else:
+        chiama('POST', '/v1/betaTesters', {'type': 'betaTesters', 'attributes': {'email': email},
+               'relationships': {'betaGroups': {'data': [{'type': 'betaGroups', 'id': esterno['id']}]}}})
+    for _ in range(6):
+        time.sleep(5)
+        dentro = chiama('GET', f"/v1/betaGroups/{esterno['id']}/betaTesters", limit=200)['data']
+        t = next((t for t in dentro if (t['attributes'].get('email') or '').lower() == email.lower()), None)
+        if t:
+            break
+    print('nel gruppo', esterno['attributes']['name'], ':', (t['attributes'].get('inviteType'), t['attributes'].get('state')) if t else 'NON trovato')
 
 
 {'stato': stato, 'prepara': prepara, 'invia': invia, 'tester': tester}[MODO]()
