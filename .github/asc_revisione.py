@@ -172,6 +172,11 @@ def tester():
         t = next((t for t in dentro if (t['attributes'].get('email') or '').lower() == email.lower()), None)
         if t:
             break
+    # quando Apple approva la build per i tester esterni, l'invito parte da solo
+    for x in d.get('included', []):
+        if x['type'] == 'buildBetaDetails' and not x['attributes'].get('autoNotifyEnabled'):
+            r = chiama('PATCH', f"/v1/buildBetaDetails/{x['id']}", {'type': 'buildBetaDetails', 'id': x['id'], 'attributes': {'autoNotifyEnabled': True}})
+            print('avviso automatico ai tester:', r['data']['attributes'])
     print('nel gruppo', esterno['attributes']['name'], ':', (t['attributes'].get('inviteType'), t['attributes'].get('state')) if t else 'NON trovato')
 
 
