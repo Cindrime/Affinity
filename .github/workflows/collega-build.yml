@@ -13,10 +13,13 @@ on:
         description: 'Versione App Store (vuoto = quella del pubspec)'
         default: ''
       modo:
-        description: 'collega = solo build; stato = solo lettura; prepara = versione, testi e build; invia = invio alla revisione'
+        description: 'collega = solo build; stato = solo lettura; prepara = versione, testi e build; invia = invio alla revisione; tester = gruppi TestFlight e invito'
         type: choice
-        options: [collega, stato, prepara, invia]
+        options: [collega, stato, prepara, invia, tester]
         default: collega
+      tester:
+        description: 'Solo modo=tester: email da invitare su TestFlight (vuoto = elenca i gruppi). Non compare nei log'
+        default: ''
 permissions:
   contents: read
 jobs:

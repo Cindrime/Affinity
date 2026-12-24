@@ -4,9 +4,10 @@ MODO=stato   solo lettura
 MODO=prepara crea la versione $VERSIONE se manca e collega la build $BUILD
              (testi e screenshot li carica poi pubblica-store con ios=false e scheda=true)
 MODO=invia   invia alla revisione la versione preparata
+MODO=tester  elenca i gruppi TestFlight; con l'email nell'input «tester» la invita nel gruppo esterno
 I log sono pubblici: mai stampare contatto, account demo o note per i revisori.
 """
-import os, pathlib, sys, time
+import json, os, pathlib, sys, time
 import jwt, requests
 
 APP = '6844633164'
@@ -132,8 +133,29 @@ def invia():
     print('INVIATA:', r['data']['attributes'])
 
 
-{'stato': stato, 'prepara': prepara, 'invia': invia}[MODO]()
-if MODO != 'stato':
+def tester():
+    # l'email si legge dal file dell'evento, così non finisce nell'elenco delle variabili del log
+    email = (json.load(open(os.environ['GITHUB_EVENT_PATH'])).get('inputs') or {}).get('tester', '').strip()
+    if email:
+        print(f'::add-mask::{email}')
+    for g in chiama('GET', f'/v1/apps/{APP}/betaGroups', limit=50)['data']:
+        a = g['attributes']
+        n = len(chiama('GET', f"/v1/betaGroups/{g['id']}/betaTesters", limit=200)['data'])
+        bb = chiama('GET', f"/v1/betaGroups/{g['id']}/builds", limit=200)['data'] if not a['isInternalGroup'] else []
+        print(f"gruppo {a['name']!r}: {'interno' if a['isInternalGroup'] else 'esterno'}, tester {n}, build {sorted(b['attributes']['version'] for b in bb)[-5:]}, link pubblico {bool(a.get('publicLinkEnabled'))}")
+    d = chiama('GET', '/v1/builds', limit=1, include='buildBetaDetail', **{'filter[app]': APP, 'filter[version]': BUILD})
+    print('build', BUILD, [i['attributes'] for i in d.get('included', []) if i['type'] == 'buildBetaDetails'])
+    r = chiama('GET', f'/v1/apps/{APP}/betaAppReviewDetail')['data']['attributes']
+    print('dati revisione beta:', {k: bool(v) for k, v in r.items()})
+    for l in chiama('GET', f'/v1/apps/{APP}/betaAppLocalizations')['data']:
+        print('scheda beta', l['attributes']['locale'], {k: bool(v) for k, v in l['attributes'].items()})
+    if email:
+        print('già tester:', bool(chiama('GET', '/v1/betaTesters', **{'filter[email]': email, 'filter[apps]': APP})['data']),
+              '| già utente del team:', bool(chiama('GET', '/v1/users', **{'filter[username]': email})['data']))
+
+
+{'stato': stato, 'prepara': prepara, 'invia': invia, 'tester': tester}[MODO]()
+if MODO in ('prepara', 'invia'):
     stato()
     if MODO == 'prepara':
         account_demo(bozza())
