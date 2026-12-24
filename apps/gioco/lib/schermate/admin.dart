@@ -4318,6 +4318,18 @@ class _Diagnostica extends StatefulWidget {
 class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClientMixin {
   List<Map<String, dynamic>> _problemi = [], _errori = [];
   List<List<dynamic>> _uso = [];
+
+  /// Le voci vecchie raccolte dalla versione web portano nomi illeggibili (minifiedXx):
+  /// si uniscono in una sola riga «Schermata web (nome illeggibile)», senza toccare i dati.
+  List<List<dynamic>> _usoLeggibile() {
+    final m = <String, num>{};
+    for (final x in _uso) {
+      final n = x[0].toString();
+      final k = n.startsWith('minified') ? 'Schermate web vecchie' : n;
+      m[k] = (m[k] ?? 0) + (x[1] as num);
+    }
+    return [for (final e in m.entries) [e.key, e.value]]..sort((a, b) => (b[1] as num).compareTo(a[1] as num));
+  }
   Map<String, dynamic>? _imbuto;
   bool _carico = true;
   String? _erroreProblemi, _erroreRegistro, _erroreUso, _erroreImbuto;
@@ -4427,7 +4439,8 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
     super.build(context);
     if (_carico) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     final nuovi = _problemi.where((x) => x['stato'] != 'risolto').length;
-    final massimo = _uso.isEmpty ? 1 : (_uso.first[1] as num).toInt();
+    final lista = _usoLeggibile();
+    final massimo = lista.isEmpty ? 1 : (lista.first[1] as num).toInt();
     final imbuto = _imbuto == null ? null : NumeriImbuto.da(_imbuto!);
     final volte = _errori.fold<int>(0, (t, x) => t + ((x['n'] as num?)?.toInt() ?? 0));
     const vuoto = TextStyle(color: kSmorto);
@@ -4532,7 +4545,7 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
           children: [
             if (_erroreUso != null) ErroreCaricamento(_erroreUso!, riprova: _aggiorna)
             else if (_uso.isEmpty) const Text('Ancora nessun dato.', style: vuoto),
-            for (final x in _uso.take(20))
+            for (final x in lista.take(20))
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(children: [
