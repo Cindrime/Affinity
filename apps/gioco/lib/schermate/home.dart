@@ -767,7 +767,7 @@ class _SchermataHomeState extends State<SchermataHome> {
   }
 
   Future<void> _apri(Widget pagina, {IngressoOrbe? ingresso}) async {
-    Diagnostica.usa(pagina.runtimeType.toString().replaceFirst(tr('Schermata'), ''));
+    Diagnostica.usa(nomeSchermataDiagnostica(pagina));
     await Navigator.of(context).push(MaterialPageRoute(settings: ingresso, builder: (_) => pagina));
     if (!mounted) return;
     _sbloccaInHome();
@@ -1958,4 +1958,29 @@ class _VocePc extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Nome leggibile e STABILE di una schermata per le statistiche d'uso. Non si usa runtimeType:
+/// nella versione web (compilata «minificata») i nomi diventano sigle come minifiedCi.
+String nomeSchermataDiagnostica(Widget p) {
+  if (p is SchermataAltreModalita) return 'Altre modalità';
+  if (p is SchermataAmici) return 'Amici';
+  if (p is SchermataClassifica) return 'Classifica';
+  if (p is SchermataClub) return 'Club';
+  if (p is SchermataCompetizioni) return 'Competizioni';
+  if (p is SchermataDuello) return 'Duello';
+  if (p is SchermataImpostazioni) return 'Impostazioni';
+  if (p is SchermataModalita) return 'Modalità';
+  if (p is SchermataNegozio) return 'Negozio';
+  if (p is SchermataParlaAethra) return 'Parla con Mira';
+  if (p is SchermataPartita) return 'Partita';
+  if (p is SchermataPartyHub) return 'Party';
+  if (p is SchermataPosta) return 'Posta';
+  if (p is SchermataProfilo) return 'Profilo';
+  if (p is SchermataRuota) return 'Ruota';
+  if (p is SchermataStanze) return 'Stanze';
+  if (p is SchermataStorie) return 'Storie';
+  if (p is SchermataTorneoOnline) return 'Torneo online';
+  if (p is SchermataTorneo) return 'Torneo';
+  return 'Altra schermata';
 }
