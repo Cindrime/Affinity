@@ -26,6 +26,15 @@ if (a.status === 200 && b.status === 200) {
     const f = await chiama("duello-mossa", { codice: c.j.duello.codice, arreso: true }, b.j.token);
     ok(f.status === 200 && f.j?.duello?.vincitore, "duello chiuso", f.j?.duello?.vincitore);
   }
+  // Duelli senza ripetizioni (24/12/2026): A propone sempre lo stesso enigma, il server ne dà ogni volta uno diverso
+  const usciti = [];
+  for (let i = 0; i < 6; i++) {
+    const n = await chiama("duello-crea", { enigma: c.j?.duello?.enigma }, a.j.token), codice = n.j?.duello?.codice;
+    const e = await chiama("duello-entra", { codice }, b.j.token);
+    usciti.push(e.j?.duello?.enigma);
+    for (const g of [a, b]) await chiama("duello-mossa", { codice, arreso: true }, g.j.token);
+  }
+  ok(new Set(usciti.filter(Boolean)).size === 6 && !usciti.includes(c.j?.duello?.enigma), "6 duelli di fila, 6 enigmi diversi", usciti.join(" "));
   for (const rotta of ["duello-cerca", "io", "torneo-crea", "amici"]) {
     const r = await chiama(rotta, {}, a.j.token);
     ok(r.status === 403 && r.j?.serveAccount === true, "rotta per soli account chiusa agli ospiti: " + rotta, r.status);
