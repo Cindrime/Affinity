@@ -1,5 +1,6 @@
 // Un solo incontro di ritorno per duello, anche per richieste contemporanee.
-export function rivincita(st, uid, codice, enigma, ora) {
+// scegliEnigma(txn, uids): l'enigma del ritorno, nuovo per tutti e due i giocatori.
+export function rivincita(st, uid, codice, scegliEnigma, ora) {
   return st.transaction(async txn => {
     const d = await txn.get("dl:" + codice);
     if (!d || ora-d.t > 3600000 || !d.vincitore || !d.b) return {errore:"Il duello deve essere concluso.", status:409};
@@ -13,6 +14,7 @@ export function rivincita(st, uid, codice, enigma, ora) {
         return {errore:"Questa rivincita è scaduta.", status:410};
       return {match, ricevuto: match.invitato === uid && !match.b};
     }
+    const enigma = await scegliEnigma(txn, [uid, altro.id]);
     if (!enigma || enigma === d.enigma) return {errore:"Serve un nuovo enigma.", status:400};
     let nuovo;
     for (let i=0; i<32; i++) {

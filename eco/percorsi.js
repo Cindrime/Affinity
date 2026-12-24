@@ -34,7 +34,7 @@ export const formeIn = (e, lingua) => { const v = inLingua(e, lingua); return [v
 // altrimenti il codice della sola lingua in cui vale. Solo gli internazionali vanno in 1v1, tornei e Daily,
 // così due giocatori di lingue diverse hanno sempre lo stesso enigma. Senza etichetta vale come internazionale.
 export const internazionale = (x) => { const e = typeof x === 'string' ? enigmi.get(x) : x; return !e || !e.portata || e.portata === 'internazionale'; };
-const soloInternazionali = (lista) => { const f = lista.filter(internazionale); return f.length ? f : lista; };
+export const soloInternazionali = (lista) => { const f = lista.filter(internazionale); return f.length ? f : lista; };
 const formeClassiche = new Set([...percorsi.solo, ...percorsi.classica].flatMap(id => {
   const e = enigmi.get(id);
   return [e.parola, ...e.forme].map(normalizza);

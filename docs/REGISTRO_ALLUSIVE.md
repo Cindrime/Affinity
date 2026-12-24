@@ -100,3 +100,8 @@ Partite vere su quattro telefoni simulati, con il server del gioco in memoria. D
 - **Filo condiviso**. L’esito della sfida parte appena il filo è finito, anche se poi si chiude il gioco sul risultato.
 - **Benvenuto dal PC**. Lo spazio del tasto Google è riservato da subito: «Gioca subito» non si sposta più quando il tasto compare.
 - **Catena**. Il legame vale nei due versi e conta anche la vicinanza di significato, come già nelle altre lingue: su 90 coppie naturali ne passano 9 su 10 (prima 1 su 4). Risposta immediata, senza aspettare la rete; il plurale della stessa parola non vale.
+
+## Duelli 1v1 senza ripetizioni (24/12/2026)
+
+- **Causa**. L’enigma lo proponeva il telefono di chi apriva la ricerca: il server non ricordava le partite passate e non guardava cosa aveva già giocato chi entrava per secondo.
+- **Ora**. Il server tiene per ogni giocatore gli enigmi già usciti nei duelli, li unisce a quelli dei suoi progressi e ne sceglie uno nuovo per tutti e due (coda, codice, inviti, rivincita, rivali). Finiti i nuovi, tornano quelli di più tempo fa. Interruttore «Duelli senza ripetizioni». Solo server: vale per le app già installate. [Prove](../test/duelli_vari.test.mjs).
