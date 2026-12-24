@@ -161,7 +161,9 @@ def tester():
     c = cerca()
     print('prima:', [(t['attributes'].get('inviteType'), t['attributes'].get('state')) for t in c['data']],
           'gruppi', [g['attributes']['name'] for g in c.get('included', [])])
-    if c['data']:
+    if any(g['id'] == esterno['id'] for g in c.get('included', [])):
+        print('è già nel gruppo')
+    elif c['data']:
         chiama('POST', f"/v1/betaGroups/{esterno['id']}/relationships/betaTesters", [{'type': 'betaTesters', 'id': c['data'][0]['id']}])
     else:
         chiama('POST', '/v1/betaTesters', {'type': 'betaTesters', 'attributes': {'email': email},
