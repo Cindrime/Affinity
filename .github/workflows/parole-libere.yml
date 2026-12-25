@@ -1,0 +1,17 @@
+name: Parole libere per Mira
+# Solo lettura: conta quante parole di strumenti/enigmi_nuovi/parole_nuove.json non sono ancora nel gioco né in coda.
+on:
+  push:
+    branches: ['claude/project-thread-zklxsj']
+    paths: ['.github/workflows/parole-libere.yml', 'strumenti/parole_libere/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 strumenti/parole_libere/conta.py
+        env:
+          AFFINITY_TOKEN: ${{ secrets.AFFINITY_TOKEN }}
