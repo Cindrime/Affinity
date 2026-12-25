@@ -609,7 +609,7 @@ class Account {
 
   Future<List<Regalo>> ritiraRegali() async {
     if (!registrato) return const [];
-    final (j, e) = await _chiama('regali', null);
+    final (j, e) = await _chiama('regali', const {'badgeDaily': true});
     if (e != null) return const [];
     await _unisciCancellate(j!['cancellate']);
     final tolte = Posta.cancellate(_p);

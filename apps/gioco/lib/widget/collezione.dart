@@ -284,6 +284,9 @@ class Trofeo {
       for (final (id, nome, come, vinto) in coppe) Trofeo(id, nome, come, vinto, coppa: true),
       for (final (id, nome, come, vinto) in medaglie) Trofeo(id, nome, come, vinto, percorso: 'assets/grafica/medaglie/$id.png'),
       for (final (id, nome, come, vinto) in trofei) Trofeo(id, nome, come, vinto, coppa: true, percorso: 'assets/grafica/trofei/$id.png'),
+      for (final n in const [4, 12, 24])
+        Trofeo('daily-mese-$n', tr('Daily del mese · {n}', {'n': n}), tr('Risolvi il Daily in {n} giorni dello stesso mese', {'n': n}),
+            _dato('daily-mese-$n'), percorso: 'assets/grafica/badge/daily-mese-$n.png'),
       for (final (id, nome, come) in speciali) Trofeo(id, nome, come, _dato(id), percorso: 'assets/grafica/badge/$id.png'),
     ];
     return [for (final t in l) if (GraficaNuova.c(t.immagine)) t];

@@ -92,6 +92,7 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | premi-stagione | guadagni | acceso | A fine mese monete e titoli ai primi 100 della classifica del mese (1° 1000, dal 2° al 10° 400, poi 100). Spento: il mese si chiude senza premi. |
 | ritorno-push | giocatori | acceso | A chi ha dato il consenso alle notifiche e manca da 3 giorni manda al massimo una notifica ogni 3 giorni, solo di giorno nel suo fuso. |
 | serie-rischio | giocatori | acceso | Dalle 20 di Roma avvisa in posta se la serie è attiva e il Daily di oggi manca. |
+| premi-daily | giocatori | acceso | Chi risolve il Daily in 4, 12 o 24 giorni dello stesso mese riceve un badge in posta, una volta sola e senza monete. |
 | primi.consigli | giocatori | acceso | Frasi brevi che spiegano cosa fare durante la prima partita. |
 | funzioni.salvaserie | giocatori | acceso | Avviso nella Home e frase a fine Daily per non perdere la serie. |
 | funzioni.esporta_dati | giocatori | acceso | Mostra in Account il tasto per scaricare e condividere i propri dati in formato JSON. |

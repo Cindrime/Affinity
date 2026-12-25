@@ -1,0 +1,16 @@
+{
+  "versione": 1,
+  "obiettivi": [
+    { "id": "daily-mese-4", "regola": "daily_mese", "soglia": 4, "monete": 0 },
+    { "id": "daily-mese-12", "regola": "daily_mese", "soglia": 12, "monete": 0 },
+    { "id": "daily-mese-24", "regola": "daily_mese", "soglia": 24, "monete": 0 }
+  ],
+  "testi": {
+    "it": "Hai risolto il Daily in {n} giorni dello stesso mese. Questo badge è tuo!",
+    "en": "You solved the Daily on {n} days in the same month. This badge is yours!",
+    "es": "Has resuelto el Daily en {n} días del mismo mes. ¡Esta insignia es tuya!",
+    "fr": "Tu as résolu le Daily {n} jours dans le même mois. Ce badge est à toi !",
+    "de": "Du hast das Daily an {n} Tagen im selben Monat gelöst. Dieses Abzeichen gehört dir!",
+    "pt-BR": "Você resolveu o Daily em {n} dias do mesmo mês. Este emblema é seu!"
+  }
+}

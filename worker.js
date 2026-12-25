@@ -29,6 +29,7 @@ import {reazioni,reagisci,vistaReazione} from './eco/reazioni_sfide_5a.js';
 import {verificaCasi, casiPerBadge} from './eco/esito_detective_5a.js';
 import {lettura, invalida, pannelloCache, scartaConfig} from './eco/cache_pubblica.js';
 import {promemoriaDaily} from "./eco/promemoria_daily_5a.js";
+import * as PremiDaily from "./eco/premi_daily_mese.js";
 import {offensivo,filtroAdmin} from './eco/filtro_nick_5a.js';
 import * as PartiteAnonime from "./eco/partite_anonime.js";
 import {registraBackup,rapportoBackup} from './eco/registro_backup_5a.js';
@@ -4240,7 +4241,7 @@ export class Utenti extends DurableObject {
     const email = String(v.email || "").toLowerCase();
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
-    const conId = ["punti5", "posta-letta", "tentativi-recupero", "preferenze-push", "limiti5a", "rientro", "premio-inviato", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
+    const conId = ["punti5", "premi-daily", "daily-risolti", "posta-letta", "tentativi-recupero", "preferenze-push", "limiti5a", "rientro", "premio-inviato", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "dvis", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "pcanc", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello", "ec", "ecp"];
     for (const pre of conId) {
@@ -4914,11 +4915,14 @@ export class Utenti extends DurableObject {
       if (!soloLettura) {
         await promemoriaDaily(st, s.u, this.adesso());
         await serieRischio(st,s.id,this.adesso());
+        await PremiDaily.premiaDailyDelMese(st, s.id, this.adesso());
         await this.consegnaProgrammati();
         await consegnaPosta(st,s.id,this.adesso());
       }
       const cancellate = await PostaCancellate.leggi(st, s.id);
-      return J({ regali: PostaCancellate.senzaCancellate((await st.get("r:" + s.id)) || [], cancellate).slice(pagina.inizio,pagina.inizio+pagina.limite), cancellate });
+      // i badge del Daily solo alle app che li conoscono (dalla 1.26.4): le altre li ricevono dopo l'aggiornamento
+      const daily = b.badgeDaily === true ? await PremiDaily.lettereDaily(st, s.id, b.lingua || s.u.lingua) : [];
+      return J({ regali: PostaCancellate.senzaCancellate([...daily, ...((await st.get("r:" + s.id)) || [])], cancellate).slice(pagina.inizio,pagina.inizio+pagina.limite), cancellate });
     }
     // Lettere della Posta cancellate: salvate sull'account, così non tornano mai (bug 14/12, build 692)
     if (p === "posta-cancellate") {
@@ -4928,6 +4932,7 @@ export class Utenti extends DurableObject {
     }
     if (p === "regali-ok") {
       const via = new Set((Array.isArray(b.ids) ? b.ids : []).map(String));
+      await PremiDaily.confermaLettereDaily(st, s.id, [...via]);
       const l = ((await st.get("r:" + s.id)) || []).filter((x) => !via.has(x.id));
       if (l.length) await st.put("r:" + s.id, l); else await st.delete("r:" + s.id);
       return J({ ok: true });
@@ -5401,6 +5406,7 @@ export class Utenti extends DurableObject {
       const rispostaBadge = risolta && b.enigma ? await this.rispostaGiusta(String(b.enigma), b.parola, linguaValida(b.lingua)) : null;
       if (rispostaBadge === false) return J({ ok: true, contata: false, motivo: "risposta non valida" });
       if (rispostaBadge === true) await st.transaction(tx=>conta(tx,s.id,"lingua:"+linguaValida(b.lingua),{lingue:1}));
+      if (rispostaBadge === true && b.modo === "daily") await PremiDaily.segnaDailyRisolto(st, s.id, this.adesso());
       await st.put(dk, fatte + 1);
       const lk = await this.legaDi(s.id, sett, Math.max(400, Math.min(2600, +b.elo || 1000)));
       const lg = await st.get(lk), m = lg.membri[s.id];
