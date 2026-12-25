@@ -2,7 +2,12 @@
 
 Le sei lingue condividono 827 ID. Le 4.962 versioni includono 12.607 voci nelle liste di risposte, comprese ripetizioni e flessioni. La prima forma determina la soluzione mostrata nella lingua di destinazione. L’elenco distingue divergenze di senso, lacune nelle forme dichiarate e adattamenti linguistici validi. Una forma assente dall’elenco può ancora essere riconosciuta tramite il dizionario. Le prove di partita controllano le forme presenti. Non dimostrano che ogni sinonimo mancante venga respinto.
 
-Le proposte qui sotto riguardano risposte o indizi e restano da decidere. Il lavoro editoriale in questo ramo modifica solo le spiegazioni.
+**Esito del 25/12/2026.** Le proposte qui sotto sono state applicate, con due scelte diverse:
+
+- `gen-eb9e239b99febd778dad` DE: la soluzione resta *Eislauf* e gli indizi 3 e 5 parlano solo di ghiaccio. Le risposte sui pattini a rotelle restano accettate.
+- `enc-N083` DE: *Drache* resta accettato, perché è un modo comune di chiamare l’aquilone e non danneggia chi gioca.
+
+In EN `enc-AFF-00109` era già allineato alla prima luce. *Sunrise*, *Sonnenaufgang* e *nascer do sol* restano accettati come varianti.
 
 ## Problemi riscontrati
 

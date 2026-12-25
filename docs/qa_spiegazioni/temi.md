@@ -12,6 +12,8 @@ Il tema raggruppa parole per associazione. La categoria identifica il significat
 
 Le note seguenti indicano i casi individuati leggendo il senso delle schede. Le osservazioni sul tema riguardano la coerenza editoriale. In particolare, un barometro o un microscopio possono essere oggetti d’uso abituale in contesti professionali.
 
+**Esito del 25/12/2026.** Spostati di tema: batteria e tastiera (Tecnologia di casa), gomma (Oggetti di tutti i giorni), pacifico (Fiumi e acque), pinguino (Montagna e neve), microscopio (Idee della scienza e del pensiero), barometro (Cielo, luce e orientamento), sonno (Emozioni e sentimenti), girasole e orchidea (Savana e foreste, con le altre piante). Nessuna di queste schede è tra quelle iniziali, quindi i tre mondi di partenza non cambiano. Cactus, deserto, duna e sahara restano in Savana e foreste, l’unico tema di ambienti naturali caldi. Fungo resta in Piante e fiori, perché la tassonomia non ha una voce per i funghi. La tabella e `temi.tsv` descrivono la situazione precedente.
+
 | Parola | Tema o sottocategoria esaminati | Esito | Evidenza |
 |---|---|---|---|
 | barometro | Oggetti di tutti i giorni | Da rivedere · tema | La scheda riguarda uno strumento di stazione meteorologica. |
