@@ -1,0 +1,10 @@
+Allusive estrena imagen.
+
+• Nuevo diseño Celestial: Inicio, partida y todas las demás pantallas rediseñadas
+• Nueva música: cada modo tiene sus propios temas
+• Reto del día: un anagrama nuevo cada día en Inicio
+• Porcentajes más precisos: Allusive reconoce muchas más palabras y sus conexiones
+• Clásica con enigmas siempre distintos
+• Batalla y 2 contra 2 más fiables
+• Animaciones más ligeras: el teléfono se calienta menos
+• Muchas correcciones en todos los modos
