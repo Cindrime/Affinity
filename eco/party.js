@@ -214,6 +214,7 @@ export class Party extends DurableObject {
           return { errore: "Per l’asta servono almeno quattro telefoni collegati." };
         if (s.round?.tipo === "asta" && ["scelta", "gioco", "ultima"].includes(s.fase))
           return { errore: "L’asta segue il tempo sul tabellone." };
+        if (s.fase === "attesa") s.momentiAttivi = await regolaAccesa(this.env, "funzioni.momenti_party");
         r = await M.avanti(s, ctx); break;
       case "espelli":
         if (!comanda) return { errore: "Solo il capo." };
@@ -221,11 +222,15 @@ export class Party extends DurableObject {
       case "esci":
         if (!g) return { errore: "Non sei in questa serata." };
         M.esci(s, g.id); break;
+      case "podio":
+        if (!comanda || s.fase !== "fine") return { errore: "Solo il capo, a fine serata." };
+        s.saltaMomenti = true;
+        break;
       case "rivincita":
         if (!comanda || s.fase !== "fine") return { errore: "Solo il capo, a fine serata." };
         if (s.squadreAsta) s.rivinciteAsta = (s.rivinciteAsta || 0) + 1;
         s.giocatori = s.giocatori.filter((x) => !x.uscito).map((x) => ({ ...x, punti: 0, ultimiPunti: 0, stat: {} }));
-        Object.assign(s, { fase: "attesa", indice: -1, scadenza: null, round: null, storia: [], squadreAsta: null, missioni: null, traditore: null, iniziata: null, finita: null });
+        Object.assign(s, { fase: "attesa", indice: -1, scadenza: null, round: null, storia: [], saltaMomenti: false, squadreAsta: null, missioni: null, traditore: null, iniziata: null, finita: null });
         break;
       case "missione":
         if (!g) return { errore: "Non sei in questa serata." };

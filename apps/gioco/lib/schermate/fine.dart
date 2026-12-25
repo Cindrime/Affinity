@@ -1,3 +1,6 @@
+import '../widget/prologo_solo.dart';
+import '../widget/figure_celesti.dart';
+import '../widget/vittorie_astrali.dart';
 import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
 import '../servizi/frase_giorno.dart' show dataRoma;
 import '../servizi/aspetto_remoto.dart';
@@ -68,7 +71,7 @@ String? _statisticheDifficolta(Map<String, dynamic>? dati) {
 
 /// Fine partita nello stile del gioco web: la parola, la definizione (resta leggibile
 /// finché non si va avanti), stelle e punti. Restituisce true per il prossimo enigma.
-Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompensa r, {String? uscita, String? continua, Commento? commento, bool percorsoSolo = false, bool salvaRivincita = false, bool senzaPremi = false, bool unoSolo = false, bool senzaDomande = false, int? stelle, String? regolaStelle}) async {
+Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompensa r, {int? restano, String? uscita, String? continua, Commento? commento, bool percorsoSolo = false, bool salvaRivincita = false, bool senzaPremi = false, bool unoSolo = false, bool senzaDomande = false, int? stelle, String? regolaStelle}) async {
   // «Ti piace Allusive?»: una volta sola, dalla quinta partita, in fondo alla fine partita
   // 18/12: nelle partite a tempo con altri (stanze, duelli, tornei) niente domande: la partita va avanti
   // sugli altri telefoni. Si chiede alla prossima partita normale.
@@ -86,7 +89,7 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
     builder: (c) => RegiaEsito(
       allArrivo: p.risolta && !senzaPremi && (r.esperienza > 0 || r.totale > 0)
           ? () => unawaited(Effetti.suono('costellazione')) : null,
-      child: _Fine(invitoParere: invito, unoSolo: unoSolo, p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle)),
+      child: _Fine(restano: restano, invitoParere: invito, unoSolo: unoSolo, p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle)),
   );
   // fascia d'età (13/12/2026): una volta sola dalla terza partita, se l'admin l'ha accesa; mai insieme
   // all'invito a dare un parere né alla finestra della recensione. Altrimenti manda ciò che è rimasto indietro.
@@ -132,7 +135,8 @@ class _Fine extends StatelessWidget {
   final int? stelle;
   final String? regolaStelle;
   int get _stelle => stelle ?? p.stelle;
-  const _Fine({this.invitoParere = false, this.unoSolo = false, this.stelle, this.regolaStelle, required this.percorsoSolo, required this.salvaRivincita, required this.senzaPremi,required this.p, required this.g, required this.r, this.uscita, this.continua, this.commento});
+  final int? restano;
+  const _Fine({this.restano, this.invitoParere = false, this.unoSolo = false, this.stelle, this.regolaStelle, required this.percorsoSolo, required this.salvaRivincita, required this.senzaPremi,required this.p, required this.g, required this.r, this.uscita, this.continua, this.commento});
 
   @override
   Widget build(BuildContext context) {
@@ -192,10 +196,16 @@ class _Fine extends StatelessWidget {
         raggio: 22,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           _QuadroEsito(
+            impresa: !senzaPremi && AspettoRemoto.funzione('vittorie_astrali')
+                ? impresaDi(p,g.progressi.storico, restano: restano) : null,
             p: p, g: g, anima: anima, stelle: _stelle, compatto: compatto,
             regola: regolaStelle, esperienza: senzaPremi ? null : r.esperienza, nuovoLivello: r.nuovoLivello,
           ),
           const SizedBox(height: 6),
+          if (percorsoSolo && p.risolta && AspettoRemoto.funzione('prologo_solo'))
+            PrologoSolo.da(g)
+          else if (!percorsoSolo && p.risolta && !senzaPremi && atlanteAttivo)
+            StellaTrovata(g,e),
           // coach personali: la frase del coach per questa partita vince su quella fissa
           if (CoachGioco.finaleDi(p) case final coach?)
             VoceCoachFine(frase: coach, gioco: g)
@@ -339,7 +349,8 @@ class _QuadroEsito extends StatelessWidget {
   final int stelle;
   final String? regola;
   final int? esperienza;
-  const _QuadroEsito({required this.p, required this.g, required this.anima,
+  final Impresa? impresa;
+  const _QuadroEsito({this.impresa, required this.p, required this.g, required this.anima,
     required this.stelle, required this.regola, required this.esperienza, required this.compatto, required this.nuovoLivello});
 
   @override
@@ -369,6 +380,7 @@ class _QuadroEsito extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: Stack(children: [
+        if (impresa case final tipo?) Positioned.fill(child: GestoVittoria(tipo)),
         // Le scintille restano nella scena, dietro parola e numeri.
         if (p.risolta && anima)
           Positioned.fill(child: EffettoVittoriaAnimato.di(

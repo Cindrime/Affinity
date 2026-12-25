@@ -1,4 +1,6 @@
 import '../widget/progresso_sociale.dart';
+import '../widget/osservatorio_club.dart';
+import '../servizi/aspetto_remoto.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
 import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
@@ -501,6 +503,8 @@ class _SchermataClubState extends State<SchermataClub> {
     final boost = (c['boostFino'] as num? ?? 0).toInt() > DateTime.now().millisecondsSinceEpoch;
     final serie = (c['serie'] as num?)?.toInt() ?? 0;
     return [
+      if (AspettoRemoto.funzione('osservatorio_club') && c['atlante'] is Map && c['atlante']['osservatorio'] is Map)
+        OsservatorioClub(dati: c['atlante']['osservatorio'] as Map),
       _titolo(tr('Obiettivo della settimana'), destra: c['obiettivoFatto'] == true ? const Icon(Icons.check_circle, color: Color(0xFF7BE0A0)) : null),
       Semantics(value: '${(punti / math.max(1, obiettivo) * 100).round()}%', child: BarraDiLuce(punti / math.max(1, obiettivo))),
       Padding(
@@ -536,7 +540,7 @@ class _SchermataClubState extends State<SchermataClub> {
         animaChiusura: !MediaQuery.disableAnimationsOf(context) && en?['chiusaDaMe'] == true && _chiusuraAppenaVista != null && _chiusuraAppenaVista == en?['giorno'],
         etichette: List.generate(quanti, etichetta),
         toccaStella: (i) => _avviso(context, etichetta(i))),
-      if (servono > 0) Text(tr("{testo} · Obiettivo {servono}", {'testo': risolti == 1 ? tr('1 contributo') : '$risolti contributi', 'servono': servono}), style: const TextStyle(color: kSmorto)),
+      if (servono > 0) Text(tr("{testo} · Obiettivo {servono}", {'testo': risolti == 1 ? tr('1 contributo') : tr('{n} contributi', {'n':risolti}), 'servono': servono}), style: const TextStyle(color: kSmorto)),
       const SizedBox(height: 8),
       if (en?['fatto'] == true)
         Text(tr('Completato ✓'), style: TextStyle(color: kCiano))
@@ -1394,9 +1398,13 @@ class _SettimanaClub extends StatelessWidget {
     final giorni=figura['giorni'] as Map? ?? {};
     final obiettivo=(figura['obiettivo'] as num?)?.toInt() ?? 5;
     final membri={for(final lista in giorni.values.whereType<List>()) ...lista.map((n)=>'@$n')};
+    final nome = figura['nome'].toString();
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Text(tr('{nome} · settimana {settimana}', {'nome': figura['nome'], 'settimana': figura['settimana']}),style:serif(20)),
-      FiguraAtlante(identita:figura['nome'].toString(),accese:List.generate(obiettivo,(i)=>i<giorni.length)),
+      Text(tr('{nome} · settimana {settimana}', {'nome': nomeFiguraClub(nome), 'settimana': figura['settimana']}),style:serif(20)),
+      if (AspettoRemoto.funzione('osservatorio_club') && figuraClubNota(nome) && obiettivo == 5)
+        FiguraClub(nome: nome, giorni: giorni.length)
+      else
+        FiguraAtlante(identita:nome,accese:List.generate(obiettivo,(i)=>i<giorni.length)),
       Text(giorni.length>=obiettivo?tr('Figura completata'):tr('{giorni} di {obiettivo} giorni. Risolvete l’enigma del club in cinque giorni diversi.', {'giorni': giorni.length, 'obiettivo': obiettivo})),
       if(membri.isNotEmpty) Text(membri.join(' · '),style:const TextStyle(color:kOroChiaro)),
     ]);

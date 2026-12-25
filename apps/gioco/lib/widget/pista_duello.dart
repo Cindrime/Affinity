@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../tema.dart';
 import '../servizi/qualita_vfx.dart';
+import '../servizi/aspetto_remoto.dart';
 import 'sigillo_stellare.dart';
 import 'effetto_vittoria.dart';
 import '../servizi/lingua.dart';
@@ -137,25 +138,34 @@ class PistaDuello extends StatefulWidget {
 class _PistaDuelloState extends State<PistaDuello> {
   int ultimoLeader = 0, sorpassi = 0;
   bool mostraScia = false;
+  double distaccoMassimo = 0;
+  bool sorpasso = false;
+  double get distacco => (widget.altro ?? 0) - widget.mio;
   int posizione(PistaDuello w) => w.altro == null ? 0 : w.mio.compareTo(w.altro!);
 
   @override
   void initState() {
     super.initState();
     ultimoLeader = posizione(widget);
+    distaccoMassimo = distacco.clamp(0, 100);
   }
 
   @override
   void didUpdateWidget(PistaDuello old) {
     super.didUpdateWidget(old);
     final nuovo = posizione(widget);
+    if (widget.altro != old.altro || widget.mio != old.mio) sorpasso = false;
+    if (widget.rivale != old.rivale || distacco <= 0) distaccoMassimo = 0;
+    if (distacco > distaccoMassimo) distaccoMassimo = distacco;
     if (widget.altro == null || widget.rivale != old.rivale) {
       ultimoLeader = nuovo;
       sorpassi = 0;
+      sorpasso = false;
       mostraScia = false;
     } else if (nuovo != 0) {
       if (ultimoLeader != 0 && nuovo != ultimoLeader) {
         sorpassi++;
+        sorpasso = true;
         mostraScia = true;
       }
       ultimoLeader = nuovo;
@@ -169,6 +179,11 @@ class _PistaDuelloState extends State<PistaDuello> {
     final leader = posizione(widget);
     final animato = movimentoArena(context);
     final vicino = (widget.altro ?? 0) >= 90;
+    final inRecupero = leader < 0 && distaccoMassimo >= 15 && distacco <= distaccoMassimo / 2;
+    final testaATesta = widget.altro != null && widget.mio >= 70 && distacco.abs() <= 3;
+    final evidenza = !AspettoRemoto.funzione('replay_sfide') ? null :
+        sorpasso ? tr('Sorpasso') : inRecupero ? tr('In rimonta') :
+        testaATesta ? tr('Testa a testa') : null;
     final tintaRivale = vicino ? const Color(0xFFFF9985) : kCiano;
     final stato = widget.altro == null ? tr('In attesa del rivale') :
         leader == 0 ? tr('In parità') : leader > 0 ? tr('Sei in vantaggio') : tr('Rivale in vantaggio');
@@ -194,9 +209,25 @@ class _PistaDuelloState extends State<PistaDuello> {
       // Se due sorpassi arrivano vicini si legge soltanto lo stato attuale,
       // anche con lo screen reader. Il bagliore segnala la direzione.
       Semantics(liveRegion: true, child: CambioArena(
-        valore: leader,
+        valore: (leader, evidenza),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (leader != 0) ...[
+          if (evidenza != null) ...[
+            DecoratedBox(
+              decoration: BoxDecoration(color: kOroChiaro.withAlpha(28),
+                borderRadius: BorderRadius.circular(9)),
+              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(sorpasso ? Icons.swap_horiz_rounded : inRecupero
+                      ? Icons.double_arrow_rounded : Icons.bolt_rounded, size: 15,
+                    color: kOroChiaro, semanticLabel: evidenza),
+                  if (MediaQuery.sizeOf(context).width >= 320 &&
+                      MediaQuery.textScalerOf(context).scale(12) <= 13)
+                    ExcludeSemantics(child: Text(evidenza, style: const TextStyle(
+                      color: kOroChiaro, fontSize: 11, fontWeight: FontWeight.w700))),
+                ])),
+            ),
+            const SizedBox(width: 4),
+          ] else if (leader != 0) ...[
             Icon(leader > 0 ? Icons.trending_up_rounded : vicino ? Icons.local_fire_department_rounded : Icons.bolt,
                 color: leader > 0 ? kOroChiaro : tintaRivale, size: 15),
             const SizedBox(width: 4),

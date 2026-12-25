@@ -1,3 +1,6 @@
+import '../widget/prologo_solo.dart';
+import '../servizi/aspetto_remoto.dart';
+import '../widget/figure_celesti.dart';
 import '../widget/stato_vuoto.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -24,6 +27,8 @@ class CostellazionePersonale extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pr = gioco.progressi;
+    final tavole = atlanteAttivo ? tavoleAttive(gioco) : <String,List<Enigma>>{};
+    final incontri = atlanteAttivo ? incontriVinti(gioco, tavole) : <(String,String)>[];
     final gruppi = <String, List<_Stella>>{};
     final visti = <String>{};
     for (final e in gioco.catalogo.tutti) {
@@ -36,8 +41,17 @@ class CostellazionePersonale extends StatelessWidget {
     }
     final temi = gruppi.keys.toList()..sort();
     for (final parole in gruppi.values) { parole.sort((a, b) => a.parola.compareTo(b.parola)); }
+    final universo = _Universo(temi, gruppi, {
+      for (final t in temi)
+        if (tavole.containsKey(t) && tavole[t]!.length <= 240)
+          t:TavolaAstrale(t,tavole[t]!,pr.risolti),
+    });
     return Scaffold(body: Cosmo(scena: 'osservatorio', intensitaNebulosa: .56, accento: kCiano, child: SafeArea(child: Column(children: [
-      TestataScena(arte: 'osservatorio', child: Row(children: [IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOro)), Expanded(child: Text(tr('La mia costellazione'), style: serif(21)))])),
+      TestataScena(arte: 'osservatorio', child: Row(children: [IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOro)), Expanded(child: Text(tr('La mia costellazione'), style: serif(21))),
+        if(gioco.soloRisolti>0 && AspettoRemoto.funzione('prologo_solo'))
+          IconButton(tooltip:tr('La prima costellazione'),icon:const Icon(Icons.auto_stories_outlined,color:kOroChiaro),
+            onPressed:()=>riapriPrologo(context,gioco)),
+      ])),
       Text('${trN(pr.risolti.length, '{n} stella', '{n} stelle')} · ${trN(temi.length, '{n} costellazione', '{n} costellazioni')}', style: const TextStyle(color: kSmorto)),
       const SizedBox(height: 8),
       Expanded(child: temi.isEmpty ? Center(child: SingleChildScrollView(child: StatoVuoto.informativo(arte: 'osservatorio', frase: tr('Risolvi il primo enigma per accendere una stella.')))) : InteractiveViewer(
@@ -51,7 +65,7 @@ class CostellazionePersonale extends StatelessWidget {
               _Stella? scelto;
               for (var i = 0; i < temi.length; i++) {
                 final parole = gruppi[temi[i]]!;
-                final punti = _Universo.posizioni(size, i, temi.length, parole.length);
+                final punti = universo.posizioni(size,i);
                 for (var j = 0; j < punti.length; j++) {
                   final d = (punti[j] - gesto.localPosition).distance;
                   if (d <= distanza) { distanza = d; scelto = parole[j]; }
@@ -59,11 +73,22 @@ class CostellazionePersonale extends StatelessWidget {
               }
               if (scelto != null) _dettaglio(context, scelto);
             },
-            child: RepaintBoundary(child: CustomPaint(size: size, painter: _Universo(temi, gruppi))),
+            child: RepaintBoundary(child: CustomPaint(size: size, painter: universo)),
           );
         }),
       )),
       if (temi.isNotEmpty) Padding(padding: EdgeInsets.all(8), child: Text(tr('Pizzica per ingrandire · tocca una stella o esplora un tema'), style: TextStyle(color: kSmorto, fontSize: 12))),
+      if (incontri.isNotEmpty && MediaQuery.sizeOf(context).height > 470) SizedBox(height:76,child:ListView(
+        scrollDirection:Axis.horizontal, children:[for(final coppia in incontri)
+          Container(width: 256,margin:const EdgeInsets.fromLTRB(12,2,2,4),
+            decoration:BoxDecoration(border:Border.all(color:kBordoOro),borderRadius:BorderRadius.circular(14),
+              color:const Color(0xDB0C1024)),
+            child:InkWell(onTap:()=>esploraIncontro(context,coppia),child:Row(children:[
+              SizedBox(width:106,child:IncontroCeleste(coppia)),
+              Expanded(child:Text(tr(titoliIncontro[coppia.$1]!),maxLines:2,
+                overflow:TextOverflow.ellipsis,style:serif(15,color:kOroChiaro))),
+              const Icon(Icons.chevron_right, size:19,color:kOroChiaro),
+            ])))])),
       if (temi.isNotEmpty) SizedBox(height: 146, child: ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: 14), itemCount: temi.length, itemBuilder: (context, i) {
           final nome = temi[i]; final parole = gruppi[nome]!;
@@ -82,6 +107,10 @@ class CostellazionePersonale extends StatelessWidget {
                 IconButton(tooltip: tr('Chiudi'), icon: const Icon(Icons.close),
                     onPressed: () => Navigator.pop(context)),
               ]),
+              if(tavole[nome] case final lista? when MediaQuery.sizeOf(context).height>430)
+                InkWell(onTap:()=>esploraFigura(context,gioco,nome,lista),
+                  child:SizedBox(height:148,width:double.infinity,child:QuadroAstrale(
+                    pagineAstrali(nome,lista,pr.risolti).first,scena:true))),
               Expanded(child: ListView.builder(itemCount: parole.length, itemBuilder: (context, j) {
                 final stella = parole[j];
                 return ListTile(
@@ -135,14 +164,38 @@ Color _colore(int i) => const [kCiano, kViola, kOro, Color(0xFFEB89D2), Color(0x
 class _Universo extends CustomPainter {
   final List<String> temi;
   final Map<String, List<_Stella>> gruppi;
-  _Universo(this.temi, this.gruppi);
+  final Map<String,TavolaAstrale> tavole;
+  _Universo(this.temi, this.gruppi, this.tavole);
   static Offset _centro(Size size, int i, int temi) =>
-      size.center(Offset.zero) + Offset.fromDirection(i * 2.399963, size.shortestSide * .37 * math.sqrt((i + .5) / temi));
+      temi == 1 ? size.center(Offset.zero) : size.center(Offset.zero) +
+      Offset.fromDirection(i * 2.399963, .37 * math.sqrt((i + .5) / temi))
+        .scale(size.width, size.height);
 
   static double _raggio(Size size, int temi) =>
-      (size.shortestSide * .17 / math.sqrt(temi)).clamp(6.0, 48.0).toDouble();
+      (size.shortestSide * (temi == 1 ? .31 : .17) / math.sqrt(temi)).clamp(6.0, 110.0).toDouble();
 
-  static List<Offset> posizioni(Size size, int i, int temi, int count) {
+  List<Offset> posizioni(Size size, int i) {
+    final nome = temi[i];
+    final parole = gruppi[nome]!;
+    final count = parole.length;
+    final n = temi.length;
+    final centro = _centro(size,i,n);
+    final raggio = _raggio(size,n);
+    if(tavole[nome] case final tavola?) {
+      final indice = <String,Offset>{
+        for(final (j, e) in tavola.enigmi.indexed) e.id:tavola.punti[j],
+      };
+      return [
+        for(final (j, stella) in parole.take(240).indexed)
+          if (indice[stella.enigma?.id] case final punto?)
+            centro + (punto - const Offset(50,35)) * (raggio * .026)
+          else centro + Offset.fromDirection(j*2.399963, raggio),
+      ];
+    }
+    return _spirale(size,i,n,count);
+  }
+
+  static List<Offset> _spirale(Size size, int i, int temi, int count) {
     final c = _centro(size, i, temi);
     final r = _raggio(size, temi);
     final visibili = math.min(count, 240);
@@ -179,10 +232,17 @@ class _Universo extends CustomPainter {
       }
       Offset? last;
       // Su cataloghi molto grandi si aggregano le stelle solo nella vista; il dettaglio resta completo.
-      final punti = posizioni(size, i, temi.length, count);
+      final punti = posizioni(size,i);
+      if(tavole[temi[i]] case final figura?){
+        canvas.save();
+        canvas.translate(c.dx - r * 1.3, c.dy - r * .91);
+        IncisioneAstrale(figura).paint(canvas,Size(r * 2.6, r * 1.82));
+        canvas.restore();
+        continue;
+      }
       for (var j = 0; j < punti.length; j++) {
         final pos = punti[j];
-        if (last != null && j < 18) { p..color = col.withValues(alpha: .38)..strokeWidth = .75; canvas.drawLine(last, pos, p); }
+        if (!atlanteAttivo && last != null && j < 18) { p..color = col.withValues(alpha: .38)..strokeWidth = .75; canvas.drawLine(last, pos, p); }
         if (j % 8 == 0) {
           p.color = col.withValues(alpha: .18);
           if (j == 0) {

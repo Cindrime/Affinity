@@ -22,6 +22,7 @@ import '../servizi/lingua.dart';
 import 'verbali_testimone.dart';
 
 part 'testimone_bugiardo.dart';
+part 'tavolo_indagini.dart';
 
 /// Detective, versione giallo (2/12/2026): Surrexi scrive un caso con sospettati e capitoli.
 /// In ogni capitolo si trova la parola nascosta, che sblocca gli indizi: per ognuno si decide
@@ -62,6 +63,27 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
   /// Scelta su ogni indizio, chiave "capitolo-indice": true = tenuto, false = scartato.
   final Map<String, bool> _scelte = {};
   final Set<String> _scartati = {};
+  _Taccuino _appunti = _Taccuino();
+  bool get _mostraTavolo => AspettoRemoto.funzione('tavolo_indagini') &&
+      _caso != null && _fase != _Fase.esito && (_trovata || _capitolo > 0);
+
+  void _tavolo() {
+    if (!_mostraTavolo) return;
+    final c = _caso!;
+    final letti = _capitolo + (_trovata ? 1 : 0);
+    // Al tavolo passano solo i capitoli già sbloccati, mai la soluzione.
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => _TavoloIndagini(
+        capitoli: c.capitoli.take(letti).toList(),
+        persone: c.sospettati,
+        scartati: _scartati,
+        scelte: _scelte,
+        appunti: _appunti,
+        salva: () { if (mounted && _caso == c) _aggiornaCaso(() {}); },
+      ),
+    ));
+  }
+
   String? _accusato, _moventeScelto;
   /// Misteri: le spiegazioni in ordine casuale (quella vera non è sempre la prima).
   List<String> _spiegazioni = const [];
@@ -237,6 +259,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
       _moventi = List<String>.from(j['moventi']);
       _spiegazioni = [...c.spiegazioni]..shuffle();
       for (final t in j['tentativi'] as List) { _tentativi.add((t[0] as String,(t[1] as num).toDouble())); }
+      _appunti = _Taccuino.leggi(j['taccuino'], c);
       _caso = c;
     } catch (_) { _caso = null; }
   }
@@ -251,7 +274,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
     SegnalibroStorie.tocca(g, 'detective');
     SegnalibroStorie.scrivi(g, 'indagine', {'caso': c.toJson(), 'capitolo': _capitolo, 'fase': _fase.name,
       'trovata': _trovata, 'iniziale': _iniziale, 'indizio': _indizio, 'scelte': _scelte,
-      'scartati': _scartati.toList(), 'aiutato': _aiutato, 'accusato': _accusato, 'moventi': _moventi,
+      'taccuino': _appunti.dati, 'scartati': _scartati.toList(), 'aiutato': _aiutato, 'accusato': _accusato, 'moventi': _moventi,
       'tentativi': [for (final t in _tentativi) [t.$1,t.$2]]});
   }
 
@@ -282,6 +305,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
   void _inizia(Caso c) {
     Creazioni.segnaGiocato(g, c.id);
     _caso = c;
+    _appunti = _Taccuino();
     _fase = _Fase.lettura;
     _capitolo = 0;
     _aiutato.clear();
@@ -363,14 +387,28 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
 
   bool get _capitoloDeciso => [for (var i = 0; i < _c.indizi.length; i++) _scelte.containsKey('$_capitolo-$i')].every((x) => x);
 
-  void _prossimo() => _aggiornaCaso(() {
-        if (_ultimo) {
-          _fase = _Fase.grandeIndizio;
-        } else {
-          _capitolo++;
-          _resetParola();
-        }
-      });
+  Future<void> _prossimo() async {
+    final c = _caso!;
+    if (_ultimo && _mostraTavolo && _primoCorvo(c)) {
+      // Scegli prima di conoscere il grande indizio. Torna indietro per
+      // consultare il tavolo. Le ipotesi non alterano aiuti, premi o accusa.
+      final avanti = await Navigator.of(context).push<bool>(MaterialPageRoute(
+        builder: (_) => _DeduzioneCorvo(
+          caso: c, appunti: _appunti,
+          salva: () { if (mounted && _caso == c) _aggiornaCaso(() {}); },
+        ),
+      ));
+      if (!mounted || c != _caso || avanti != true) return;
+    }
+    _aggiornaCaso(() {
+      if (_ultimo) {
+        _fase = _Fase.grandeIndizio;
+      } else {
+        _capitolo++;
+        _resetParola();
+      }
+    });
+  }
 
   Iterable<(IndizioGiallo, bool?)> get _tuttiConScelta sync* {
     for (var c = 0; c < _caso!.capitoli.length; c++) {
@@ -452,6 +490,12 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
                         onPressed: () => _dentroCaso ? _lascia() : Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                     Expanded(child: Semantics(header: true, child: Text(_caso?.titolo ?? tr('Detective'),
                       style: serif(22, spacing: .025), maxLines: 2, overflow: TextOverflow.ellipsis))),
+                    if (_mostraTavolo)
+                      IconButton(
+                        tooltip: tr('Tavolo delle indagini'),
+                        onPressed: _tavolo,
+                        icon: const Icon(Icons.hub_outlined, color: _rame),
+                      ),
                     if (_caso != null && _fase == _Fase.lettura) Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text('${_capitolo + 1}/${_caso!.capitoli.length}', style: const TextStyle(
@@ -768,6 +812,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
           const SizedBox(height: 8),
           for (var i = 0; i < _c.indizi.length; i++) _cartaIndizio(i),
         ],
+        if (_mostraTavolo)
+          TextButton.icon(onPressed: _tavolo, icon: const Icon(Icons.hub_outlined, color: _rame),
+            label: Text(tr('Tavolo delle indagini'), style: const TextStyle(color: _rame))),
         const SizedBox(height: 8),
         PulsanteOro(_ultimo ? tr('Unisci gli indizi') : tr('Capitolo successivo'), onTap: _capitoloDeciso ? _prossimo : null),
       ];
@@ -944,6 +991,8 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
           ]),
         ),
         const SizedBox(height: 14),
+        if (AspettoRemoto.funzione('tavolo_indagini') && _primoCorvo(_caso!))
+          _EsitoCorvo(caso: _caso!, appunti: _appunti, accusato: _accusato, movente: _moventeScelto),
         Text(tr('Come stavano davvero le cose'), style: serif(17, color: kOroTitolo)),
         const SizedBox(height: 8),
         for (final (i, s) in _tuttiConScelta)

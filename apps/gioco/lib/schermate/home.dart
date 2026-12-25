@@ -1,3 +1,5 @@
+import '../widget/sfera_evolutiva.dart';
+import '../servizi/modi.dart';
 import '../servizi/notifiche.dart';
 import '../servizi/eventi.dart';
 import '../widget/striscia_eventi.dart';
@@ -1203,6 +1205,8 @@ class _SchermataHomeState extends State<SchermataHome> {
     Widget nucleo(double orbita) => NucleoCeleste(
       key: const ValueKey('home-gioca'),
       orbita: orbita,
+      evoluzione: AspettoRemoto.funzione('sfera_evolutiva') ?
+        SferaEvolutiva(pr.risolti.length, Modi(pr).costellazioniComplete) : null,
       etichetta: iniziale ? tr('Gioca in Solo') : tr('Gioca {modalita}', {'modalita': titolo}),
       onTap: gioca,
     );
@@ -1524,6 +1528,9 @@ class _HeroState extends State<_Hero> {
                 math.min(widget.diametroMassimo, bounds.maxHeight / 1.15));
             return Center(child: _PressioneHome(child: Stack(alignment: Alignment.center, children: [
               RepaintBoundary(child: OrbGioca(key: _centro,
+                evoluzione: !trasformando && AspettoRemoto.funzione('sfera_evolutiva')
+                    ? SferaEvolutiva(widget.gioco.progressi.risolti.length, Modi(widget.gioco.progressi).costellazioniComplete)
+                    : null,
                 dimensione: d,
                 opacitaTitolo: trasformando ? 1 - faseOrbita(t, .35, 1.4) + faseOrbita(t, 13.78, 14.87) : 1,
                 ombraNucleo: trasformando ? faseOrbita(t, 11.42, 12.19) * (1 - faseOrbita(t, 13.64, 14.86)) : 0,
