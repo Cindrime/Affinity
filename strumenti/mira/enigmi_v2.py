@@ -31,15 +31,12 @@ LETTERE = {
     "fr": set("abcdefghijklmnopqrstuvwxyz") | set("àâæçéèêëîïôœùûüÿ"),
     "de": set("abcdefghijklmnopqrstuvwxyz") | set("äöüß"),
 }
-PUNTEGGIATURA = set(" .,;:!?'’‘\"“”«»„‚-–—()…¿¡  ")
-NUMERI = {
-    "it": "due tre quattro cinque sei sette otto nove dieci cento mille milione milioni miliardi",
-    "en": "two three four five six seven eight nine ten hundred thousand million millions billion",
-    "es": "dos tres cuatro cinco seis siete ocho nueve diez cien mil millón millones",
-    "pt": "dois duas três quatro cinco seis sete oito nove dez cem mil milhão milhões",
-    "fr": "deux trois quatre cinq six sept huit neuf dix cent mille million millions",
-    "de": "zwei drei vier fünf sechs sieben acht neun zehn hundert tausend million millionen",
-}
+PUNTEGGIATURA = set(" .,;:!?'’‘\"“”«»„‚-–—()…¿¡/%°ºª  ")
+# Numeri e date sono ammessi, in lettere e in cifre (Andrei 25/12/2026). Secoli e sovrani (XX, XIV) non sono formule,
+# e in inglese giorni e mesi hanno la maiuscola senza essere nomi propri.
+ROMANO = re.compile(r"[IVXLCDM]+")
+GIORNI_MESI = set("monday tuesday wednesday thursday friday saturday sunday january february march april may june july august "
+                  "september october november december".split())
 ARTICOLI = r"^(il|lo|la|i|gli|le|l'|un|uno|una|un'|the|a|an|el|los|las|unos|unas|o|os|as|um|uma|le|les|une|des|du|der|die|das|ein|eine|einen)\s+"
 MAX_PAROLE = 18
 GIRI = 3
@@ -130,7 +127,7 @@ FORMULA = re.compile(r"(?<![^\W\d_])(?<!\d)(?:[A-Z][a-z]?\d*){1,4}(?![^\W_])")
 def senza_formule(s):
     def via(m):
         g = m.group()
-        if g in ("I", "A", "O", "E", "Y", "U"):
+        if g in ("I", "A", "O", "E", "Y", "U") or ROMANO.fullmatch(g):
             return g
         return "" if re.search(r"\d", g) or (len(g) <= 2 and m.start() > 0) else g
     return FORMULA.sub(via, s)
@@ -176,7 +173,6 @@ def controlli_auto(p, l, indizi, tipi=None):
     radici = {radice(w) for w in proprie if len(norm(w)) > 3}
     corte = {norm(w) for w in proprie}
     traduzioni = {norm(w) for m in LINGUE for w in p.accettate(m)}
-    numeri = set(NUMERI[l].split())
     for i, s in enumerate(indizi):
         prob = []
         toks = [norm(t) for t in parole_di(s)]
@@ -186,22 +182,22 @@ def controlli_auto(p, l, indizi, tipi=None):
         elif any(t in traduzioni for t in toks):
             prob.append("contiene la traduzione della parola nascosta in un'altra lingua")
         # le emoji (😀, ❤️, 👍🏽…) sono universali: valgono in tutte le lingue (Andrei 14/12/2026)
-        strani = sorted({c for c in s if not (c.lower() in LETTERE[l] or c in PUNTEGGIATURA or c.isdigit() or emoji(c))})
+        senza_secoli = re.sub(r"\b[IVXLCDM]+\b", "", s)  # in italiano la X di «XX secolo» va bene
+        strani = sorted({c for c in senza_secoli if not (c.lower() in LETTERE[l] or c in PUNTEGGIATURA or c.isdigit() or emoji(c))})
         if strani:
             prob.append(f"caratteri estranei alla lingua {NOMI[l]}: {' '.join(strani)}")
         n = len(s.split())
         if n > MAX_PAROLE:
             prob.append(f"troppo lungo: {n} parole (massimo {MAX_PAROLE})")
         # Stesse regole del semaforo dell'admin (eco/semaforo.js): formule e simboli (H2O) e nomi di luogo
-        # solo negli indizi 4 e 5; i numeri da soli mai.
+        # solo negli indizi 4 e 5; numeri e date ovunque.
         senza = senza_formule(s)
         if senza != s and i < 3:
             prob.append("formula o simbolo chimico troppo presto: sono ammessi solo negli indizi 4 e 5")
-        if re.search(r"\d", senza) or any(t in numeri for t in (x.lower() for x in parole_di(senza))):
-            prob.append("contiene un numero")
         if l != "de" and i < 3:  # in tedesco i nomi comuni hanno la maiuscola
             frasi = re.split(r"(?<=[.!?…])\s+", senza.strip())
-            maiusc = [w for f in frasi for w in parole_di(f)[1:] if w[:1].isupper()]
+            maiusc = [w for f in frasi for w in parole_di(f)[1:] if w[:1].isupper()
+                      and not ROMANO.fullmatch(w) and not (l == "en" and w.lower() in GIORNI_MESI)]
             if maiusc:
                 prob.append(f"nome proprio troppo presto ({', '.join(maiusc)}): luoghi e persone solo negli indizi 4 e 5")
         if i < 4 and l in GENERE and GENERE[l].search(s):
@@ -299,7 +295,7 @@ Scala di rivelazione (obbligatoria):
 Regole:
 - Frasi complete in italiano corretto, al massimo 18 parole, che finiscono con il punto.
 - Mai la parola nascosta, le sue forme, parole della stessa radice o sue traduzioni in altre lingue.
-- Niente numeri (neanche scritti in lettere), date, nomi di persone, marche o opere.
+- Niente nomi di persone, marche o opere. Numeri e date sono ammessi, in lettere o in cifre.
 - I nomi di luoghi geografici (paesi, continenti, fiumi...) e le formule o i simboli (per esempio H2O) sono ammessi solo negli indizi 4 e 5.
 - Il genere grammaticale non deve tradire la soluzione: in altre lingue la parola può essere maschile, femminile o neutra. Usa frasi impersonali o soggetti generici ("Si usa...", "Serve a...", "Questa cosa..."), senza aggettivi o participi accordati alla parola nascosta.
 - Niente etichette con i due punti, niente "Pensa a", "Completa la frase", niente acrostici.
@@ -317,7 +313,7 @@ La difficoltà e la scala di rivelazione NON sono compito tuo: le misura un gioc
 - è un fatto vero e certo? (niente dati sbagliati, esagerati o dubbi)
 - è universale, cioè vero in ogni paese e traducibile in ogni lingua? Le immagini (metafore sulla cosa) vanno bene. Un gioco di parole o modo di dire italiano è AMMESSO solo negli indizi 3 e 4 (le altre lingue ne scrivono uno loro): lì non segnalarlo; negli indizi 1, 2 e 5 è un errore.
 - l'italiano è corretto e naturale?
-- ci sono numeri, date, nomi di persone o marche? (nomi di luoghi geografici e formule come H2O vanno bene solo negli indizi 4 e 5)
+- ci sono nomi di persone o marche? Numeri e date sono ammessi, se sono giusti. (nomi di luoghi geografici e formule come H2O vanno bene solo negli indizi 4 e 5)
 - un articolo, aggettivo o participio riferito alla soluzione ne rivela il genere grammaticale escludendo molte risposte?
 Segnala solo errori veri, non preferenze di stile. Se un indizio va bene, ok=true.
 Rispondi SOLO con JSON: {"indizi": [{"ok": true, "problema": ""}, ... 5 elementi ...]}. Se un indizio non va, ok=false e in "problema" scrivi in una frase l'errore e la correzione più piccola possibile."""
@@ -341,7 +337,7 @@ RESA = """Sei Mira. Ricevi la scheda madre italiana di un enigma del gioco Allus
 - Al massimo 18 parole, con il punto finale.
 - In {lingua} la soluzione è «{parola}»: non usare mai questa parola, le sue forme ({forme}) né parole della stessa radice.
 - Il genere grammaticale non deve tradire la soluzione: preferisci frasi impersonali o soggetti generici.
-- Solo caratteri e parole della lingua {lingua}: niente parole di altre lingue, niente numeri.
+- Solo caratteri e parole della lingua {lingua}: niente parole di altre lingue.
 Rispondi SOLO con JSON: {{"indizi": ["..."x5], "tipi": ["fatto|immagine|gioco" x5], "ritraduzioni": ["" x5]}}"""
 
 EQUIVALENZA = """Sei la revisora madrelingua di {lingua} degli enigmi del gioco Allusive. Ricevi la scheda madre italiana e la versione in {lingua}.
@@ -528,9 +524,9 @@ def lotto(parole, cats):
     return out
 
 
-def per_la_coda(e):
+def per_la_coda(e, base="it"):
     """Un enigma del lotto nel formato della coda «da approvare» del gioco (POST /api/enigmi, semaforo dell'admin)."""
-    it = e["lingue"]["it"]
+    it = e["lingue"][base]
     return {"parola": e["parola"], "indizi": it["indizi"], "forme": it["accettate"], "difficolta": e.get("difficolta") or "normal",
             "categoria": e.get("categoria"), "temi": e.get("temi") or [], "spiegazioni": it.get("spiegazioni") or [],
             "portata": e.get("portata"), "motivoPortata": e.get("motivoPortata"), "lingue": e["lingue"],

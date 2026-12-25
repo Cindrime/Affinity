@@ -4,6 +4,19 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
+
+## Enigmi: ogni lingua per conto suo, filtri meno severi, fatti e difficoltà (25/12/2026)
+
+- **Lingue parziali**. Mira giudica ogni lingua da sola e l'enigma si salva con quelle riuscite: compare solo lì. Online (duelli, 2v2, battaglie, sfide, tornei) il server sceglie enigmi nelle lingue di chi gioca (`eco/lingue_enigma.js`). Daily, Serale e Weekend restano a 6 lingue. Senza italiano la scheda è nella prima lingua riuscita e non può andare nelle espansioni. Interruttore `enigmi-lingue`.
+- **Filtri** (`strumenti/mira/enigmi_v3.py`). Nessun limite di parole o caratteri; numeri e date ammessi, anche nel semaforo e negli altri testi per scrivere enigmi. Se una regola boccia un indizio si riscrive solo quello.
+- **Solutore**. Non scarta: indovina all'indizio 1-3 facile, 4 normale, 5 difficile, mai esperto con avviso in «Da approvare». Con più lingue vale quella di mezzo.
+- **Fatti**. Seconda lettura di Mira: gli indizi falsi si riscrivono, quelli ancora dubbi arrivano con l'avviso. Interruttore `funzioni.fatti_mira`.
+- **Scarti**. Eliminando un enigma si tocca «Troppo facile», «Sbagliato» o «Brutto»; Mira rilegge gli ultimi scarti prima di scriverne di nuovi. Interruttore `funzioni.motivi_mira`.
+- **Difficoltà dai giocatori**. C'era già con minimo 10 partite: ora 30, parte dal solutore, vale anche per chi gioca in altre lingue. Con meno di 20 parole misurate contano direttamente quanti indovinano e con quanti indizi, poi il confronto col catalogo. Interruttore `difficolta-giocatori`.
+- **Indizi lunghi**. Partita, duello su schermi piccoli e Party TV stringono il carattere o scorrono: niente tagli.
+
+Prove: `test/test_enigmi_v3_lingue.py`, `test/enigmi_lingue_parziali.test.mjs`, `test/difficolta_pubblica.test.mjs`, `apps/gioco/test/indizi_lunghi_test.dart`. **Limite**: tutto provato con risposte simulate, mai con Mira vera (macchine spente): resa, qualità della seconda lettura e tempi per enigma sono da misurare alla prima accensione. La lettura dei fatti la fa lo stesso modello che scrive: riduce gli errori, non li esclude.
+
 ## Concetti per Mira · ramo codex/allusive-spiegazioni
 
 A partire da `f3927c84`, [15.000 concetti](../strumenti/enigmi_nuovi/CONCETTI.md) con 90.000 forme in sei lingue, significato italiano, 28 categorie, difficoltà stimata e 750 lotti da 20. L'esportatore offline W1 privilegia le 5.751 schede con copertura lessicale completa, di cui 2.619 per intero in tutte le lingue. Le 9.249 in riserva richiedono un'opzione esplicita. Per 3.589 la sola lacuna riguarda il tedesco.

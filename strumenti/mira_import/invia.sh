@@ -1,6 +1,6 @@
 #!/bin/bash
 # Manda nel pannello admin («Da approvare») gli enigmi e i casi Detective di Mira che hanno passato tutti i controlli.
-# enigmi/*.json = elenco di enigmi completi in 6 lingue (POST /api/enigmi: il server salta le parole già in coda o approvate)
+# enigmi/*.json = elenco di enigmi, ognuno con le lingue che ha (POST /api/enigmi: il server salta le parole già in coda o approvate)
 # casi/*.jsonl  = una riga per caso: {"caso": {...}, "lingue": {"en": {...}, ...}} (POST /api/casi, poi /api/casi-lingua)
 # Già inviati: strumenti/mira_import/inviati.txt (nome file), così rilanciarlo non manda doppioni.
 set -euo pipefail
@@ -10,7 +10,7 @@ touch $D/inviati.txt
 for f in $D/enigmi/*.json; do
   [ -e "$f" ] || continue; grep -qxF "$f" $D/inviati.txt && { echo "già inviato: $f"; continue; }
   echo "== $f ($(jq length "$f") enigmi)"
-  jq -e 'length>0 and all(.[]; (.lingue|length)==6)' "$f" >/dev/null
+  jq -e 'length>0 and all(.[]; (.lingue|length)>=1)' "$f" >/dev/null
   curl -sS -m 120 -A AllusiveMira/1.0 -X POST -H 'content-type: application/json' --data @"$f" "$S/api/enigmi?k=$T" | tee esito.json; echo
   jq -e '.salvati != null' esito.json >/dev/null
 done

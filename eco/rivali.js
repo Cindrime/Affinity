@@ -6,7 +6,7 @@ import {leggiLessico} from './cataloghi_storici_5a.js';
 import datiLegami from '../apps/gioco/assets/dati/relazioni.json' with {type:'json'};
 import {leggiRelazioni} from './dati_enigmi_5a.js';
 import {segna} from './duelli_vari.js';
-import {enigmi, percorsi, rispostaEsatta, internazionale, enigmaDa, formeIn} from './percorsi.js';
+import {enigmi, percorsi, rispostaEsatta, internazionale, enigmaDa, formeIn, inLingua, vaBenePer} from './percorsi.js';
 import {percentualeTorneo} from './affinita.js';
 import {percentualeConMira} from './affinita_mira.js';
 
@@ -269,7 +269,8 @@ export async function valutaMosse(env,e,mosse) {
   return esiti;
 }
 
-export async function assegnaRivale(st,codice,uid,ora) {
+// I rivali giocano in italiano: [scegliEnigma](tx,d,lingue) cambia l'enigma se chi aspetta ne aveva uno senza italiano.
+export async function assegnaRivale(st,codice,uid,ora,scegliEnigma) {
   return st.transaction(async tx=>{
     const d=await tx.get('dl:'+codice);
     if (!d || d.a.id!==uid || !d.casuale || d.b || ora-d.t<5000) return d;
@@ -289,7 +290,9 @@ export async function assegnaRivale(st,codice,uid,ora) {
     }
     const p=scegli(candidati);
     d.b={...profilo(p),id:'bot:'+p.id,rivale:p.id,bot:true,best:0,tent:0,risolta:false};
-    d.passiRivale=pianoRivale(enigmaDa(d.enigma),p);
+    const lingue=[...new Set([d.a.lingua||'it','it'])];
+    if (scegliEnigma && !vaBenePer(d.enigma,lingue)) d.enigma=await scegliEnigma(tx,d,lingue);
+    d.passiRivale=pianoRivale(inLingua(enigmaDa(d.enigma),'it'),p);
     d.via=ora;
     await segna(tx,d.enigma,[uid]);
     await tx.put('rivali:ultimo:'+uid,p.id);
@@ -312,7 +315,7 @@ export async function partitaRivale(st,env,d,uid,b,ora) {
   const dopoResa = ora >= d.via + 1000 * (d.passiRivale.at(-1).secondi + 20);
   if (d.vincitore || (d.classica && !b && scaduti.length===inizio && !dopoResa)) return d;
   const assente=!d.classica && ora-d.a.visto>45000;
-  const mosse=assente ? [] : await valutaMosse(env,e,scaduti.slice(inizio));
+  const mosse=assente ? [] : await valutaMosse(env,inLingua(e,'it'),scaduti.slice(inizio));
   return st.transaction(async tx=>{
     const gara=await tx.get('dl:'+d.codice);
     if (!gara || gara.t!==d.t || gara.a.id!==uid || gara.b?.rivale!==d.b.rivale) return null;

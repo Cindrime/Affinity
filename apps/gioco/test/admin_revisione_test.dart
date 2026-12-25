@@ -161,4 +161,51 @@ void main() {
     expect(find.text('Enigma 2 di 4'), findsOneWidget);
     await tester.pump(const Duration(seconds: 8)); // la decisione parte da sola dopo qualche secondo
   });
+
+  testWidgets('etichetta delle lingue: quante sono, quali mancano e perché', (tester) async {
+    Future<String> testo(Map<String, dynamic> e) async {
+      await tester.pumpWidget(MaterialApp(home: Scaffold(body: EtichettaPortata(e: e))));
+      return tester.widget<RichText>(find.byType(RichText).first).text.toPlainText();
+    }
+
+    Map<String, dynamic> x(String l) => {'accettate': [l], 'indizi': ['1', '2', '3', '4', '5']};
+    Map<String, dynamic> lingue(List<String> l) => {for (final k in l) k: x(k)};
+    final quattro = await testo({'parola': 'a', 'indizi': ['1'], 'portata': 'internazionale', 'lingue': lingue(['it', 'es', 'fr', 'de']),
+      'lingueScartate': {'en': 'solutore: troppo facile, indovina all\'indizio 1'}});
+    expect(quattro, contains('4 lingue su 6 🇮🇹 🇪🇸 🇫🇷 🇩🇪'));
+    expect(quattro, contains('Mancano: inglese, portoghese'));
+    expect(quattro, contains('🇬🇧 solutore: troppo facile'));
+    expect(await testo({'lingua': 'en', 'parola': 'a', 'portata': 'internazionale', 'lingue': lingue(['en'])}), contains('Solo in inglese 🇬🇧'));
+    expect(await testo({'portata': 'internazionale', 'lingue': lingue(['it', 'en', 'es', 'pt', 'fr', 'de'])}), startsWith('🌍 Internazionale'));
+    expect(await testo({'portata': 'pt', 'lingue': lingue(['it', 'pt'])}), startsWith('Solo portoghese'));
+    expect(await testo({'id': 'faro', 'portata': 'internazionale'}), startsWith('🌍 Internazionale'), reason: 'catalogo senza traduzioni nel pannello');
+  });
+
+  testWidgets('eliminare con un tocco: tre motivi pronti, senza scrivere', (tester) async {
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    PathProviderPlatform.instance = _Percorsi(Directory.systemTemp.createTempSync('admin').path);
+    SharedPreferences.setMockInitialValues({});
+    late Gioco g;
+    await tester.runAsync(() async => g = await Gioco.carica());
+    await tester.pumpWidget(MaterialApp(theme: temaAffinity, home: SchermataAdmin(gioco: g, enigmiProva: _enigmi(), schedaIniziale: 0, dettaglio: true)));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Revisione alla cieca'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.ensureVisible(find.text('Elimina').first);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Elimina').first);
+    await tester.pumpAndSettle(const Duration(milliseconds: 100), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 3));
+    for (final m in ['Troppo facile', 'Sbagliato', 'Brutto']) {
+      expect(find.text(m), findsOneWidget);
+    }
+    await tester.tap(find.text('Troppo facile'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Brutto'), findsNothing);
+    expect(find.text('Eliminato. Surrexi ne terrà conto.'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 20));
+  });
 }

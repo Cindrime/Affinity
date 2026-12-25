@@ -7,6 +7,16 @@ part of 'admin.dart';
 const _kVerde = Color(0xFF66E9AE), _kGiallo = Color(0xFFFFC46B), _kRosso = Color(0xFFFF5C7A);
 const _bandiere = {'it': '🇮🇹', 'en': '🇬🇧', 'es': '🇪🇸', 'pt': '🇧🇷', 'fr': '🇫🇷', 'de': '🇩🇪'};
 
+/// La lingua in cui sono scritti parola e indizi in cima alla scheda: l'italiano, salvo gli enigmi che non ce l'hanno.
+String _linguaBase(Map<String, dynamic> e) => _bandiere.containsKey(e['lingua']) ? e['lingua'] as String : 'it';
+
+/// Le lingue in cui l'enigma ha soluzione e indizi (stessa regola del server, eco/lingue_enigma.js).
+List<String> lingueEnigma(Map<String, dynamic> e) {
+  final lingue = e['lingue'] is Map ? e['lingue'] as Map : const {};
+  bool pieno(Object? x) => x is Map && (x['accettate'] as List? ?? const []).isNotEmpty && (x['indizi'] as List? ?? const []).length >= 3;
+  return [for (final l in _bandiere.keys) if (l == _linguaBase(e) || pieno(lingue[l])) l];
+}
+
 Map<String, dynamic>? _semaforoDi(Map<String, dynamic> e) => e['semaforo'] is Map ? Map<String, dynamic>.from(e['semaforo'] as Map) : null;
 
 String _colore(Map<String, dynamic> e) => (_semaforoDi(e)?['colore'] ?? '').toString();
@@ -21,9 +31,9 @@ String _motiviSemaforo(Map<String, dynamic> e) {
   return motivi.isEmpty ? '' : 'Semaforo: ${motivi.join('; ')}.';
 }
 
-/// I problemi trovati dal semaforo in un solo indizio (italiano), per la segnalazione di quell'indizio.
+/// I problemi trovati dal semaforo in un solo indizio (lingua di base), per la segnalazione di quell'indizio.
 String _motiviSemaforoIndizio(Map<String, dynamic> e, int indice) {
-  final p = (((_semaforoDi(e)?['perIndizio'] as Map?)?['it'] as Map?)?['$indice']) as List?;
+  final p = (((_semaforoDi(e)?['perIndizio'] as Map?)?[_linguaBase(e)] as Map?)?['$indice']) as List?;
   return p == null || p.isEmpty ? '' : p.join('; ');
 }
 
@@ -103,9 +113,10 @@ class _LingueAffiancateState extends State<_LingueAffiancate> {
     final lingue = widget.e['lingue'] is Map ? Map<String, dynamic>.from(widget.e['lingue'] as Map) : const <String, dynamic>{};
     final presenti = [for (final l in _bandiere.keys) if (lingue[l] is Map) l];
     if (presenti.length < 2) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 6),
-        child: Text('🇮🇹 Solo italiano: le altre lingue non ci sono ancora.', style: TextStyle(color: kSmorto, fontSize: 12)),
+      final l = _linguaBase(widget.e);
+      return Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text('${_bandiere[l]} Solo ${Enigma.nomiLingue[l]}: le altre lingue non ci sono.', style: const TextStyle(color: kSmorto, fontSize: 12)),
       );
     }
     final problemi = (_semaforoDi(widget.e)?['perIndizio'] as Map?) ?? const {};
@@ -147,7 +158,7 @@ class _LingueAffiancateState extends State<_LingueAffiancate> {
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(i < testi.length ? testi[i] : '— manca —',
-                                style: TextStyle(color: grave ? _kGiallo : kTesto, fontSize: 13, height: 1.3, fontWeight: l == 'it' ? FontWeight.w700 : FontWeight.w400)),
+                                style: TextStyle(color: grave ? _kGiallo : kTesto, fontSize: 13, height: 1.3, fontWeight: l == _linguaBase(widget.e) ? FontWeight.w700 : FontWeight.w400)),
                             if (grave) Text('⚠ ${p.join(' · ')}', style: const TextStyle(color: _kGiallo, fontSize: 11.5)),
                           ]),
                         ),
@@ -200,7 +211,7 @@ class _FoglioCorrezioneState extends State<_FoglioCorrezione> {
       _versioni = null;
       _errore = null;
     });
-    final motivi = ((_semaforoDi(widget.e)?['perIndizio'] as Map?)?['it'] as Map?)?['${widget.indice}'];
+    final motivi = ((_semaforoDi(widget.e)?['perIndizio'] as Map?)?[_linguaBase(widget.e)] as Map?)?['${widget.indice}'];
     final (j, err) = await widget.gioco.account.gestione('indizio-alternative', {
       'id': widget.e['id'],
       'indice': widget.indice,

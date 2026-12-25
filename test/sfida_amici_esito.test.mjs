@@ -11,7 +11,10 @@ test("sfida tra amici: esiti visibili dopo aver giocato e reinvio senza un secon
     ["am:" + secondo.id]: [primo.id],
   });
   const [enigma] = await a.enigmi(1);
-  const { parola } = await a.R.ctx.storage.get("q:000000001");
+  const scheda = await a.R.ctx.storage.get("q:000000001"), { parola } = scheda;
+  // chi sfida gioca in inglese: l'enigma deve esserci anche lì, sennò il server lo cambia
+  await a.R.ctx.storage.put("q:000000001", { ...scheda, portata: "internazionale", lingue: Object.fromEntries(["it", "en", "pt"].map((l) => [l,
+    { accettate: [parola], indizi: ["Uno.", "Due.", "Tre.", "Quattro.", "Cinque."] }])) });
   const chiama = (rotta, token, corpo) => a.chiama("/api/acc/" + rotta, { token, corpo });
 
   const inizio = await chiama("sfida-crea", primo.token, {

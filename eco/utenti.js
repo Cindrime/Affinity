@@ -8,8 +8,20 @@ import { conta, piazzamento } from "./badge_6a.js";
 // Lato Utenti (account): saldo del server, espansioni comprate e tornei online.
 // cx = { st, ora, token, uid, nick, rac(percorso, corpo?) }  — rac parla con la Raccolta con la chiave interna.
 import { enigmi as catalogo, rispostaEsatta, inLingua, linguaValida } from "./percorsi.js";
+import { baseDi, copre } from "./lingue_enigma.js";
 // Tornei in più lingue (7/12/2026): ogni giocatore vede indizi e soluzione nella sua lingua e risponde in quella.
 const lgDi = (t, uid) => (t.lingue && t.lingue[uid]) || "it";
+const segnaLingua = (t, uid, lingua) => { if (lingua) t.lingue = { ...(t.lingue || {}), [uid]: linguaValida(lingua) }; };
+// A torneo iniziato si può cambiare lingua solo se tutti i suoi enigmi ci sono anche in quella nuova.
+const cambiaLingua = (t, uid, lingua) => {
+  if (!lingua) return lgDi(t, uid);
+  const l = linguaValida(lingua);
+  return t.stato === "iscrizioni" || !t.lingue?.[uid] || [...t.enigmi, ...t.enigmiRiserva].every((e) => copre(e, [l])) ? l : lgDi(t, uid);
+};
+// Le lingue che gli enigmi del torneo devono avere: quelle degli iscritti, più l'italiano se possono entrare i rivali
+// simulati (ragionano in italiano).
+const lingueTorneo = (t) => [...new Set([...t.iscritti.filter((g) => !g.rivale).map((g) => lgDi(t, g.id)), ...(t.rivaliAmmessi ? ["it"] : [])])];
+const chiediLingue = (...l) => "&lingue=" + [...new Set(l.map(linguaValida))].join(",");
 import { percentualeTorneo, taraturaPrivata } from "./affinita.js";
 import { percentualeLingua } from "./motore_lingue.js";
 import { percentualeConMira, parolaNuovaMira, nonGiudicataMira } from "./affinita_mira.js";
@@ -371,7 +383,7 @@ export async function finaleIscriviti(cx, b) {
   if (mondiale && !passLibero(await st.get("podio-circuito:"+uid))) return no("Serve un ticket mondiale disponibile.",409);
   if (!mondiale && (await st.get(k) || []).length < 4) return no("Servono quattro ticket del weekend.", 409);
   const n = mondiale ? riservaSerie(8,true) : C.ENIGMI_PUNTEGGIO;
-  const riserva = corrente ? null : await cx.rac("torneo-enigmi?pubblico=1&n=" + n + "&min=" + n + "&finale=" + f.id);
+  const riserva = corrente ? null : await cx.rac("torneo-enigmi?pubblico=1&n=" + n + "&min=" + n + "&finale=" + f.id + chiediLingue(b.lingua, "it"));
   if (!corrente && riserva?.enigmi?.length !== n) return no("La finale attende gli enigmi riservati. I tuoi ticket sono al sicuro.", 503);
   const esito = await st.transaction(async txn => {
     const t = await txn.get(TK(f.id)) || {
@@ -395,7 +407,7 @@ export async function finaleIscriviti(cx, b) {
       g.ticket = ticket.slice(0,4);
       await txn.put(k,ticket.slice(4));
     }
-    t.iscritti.push(g);
+    t.iscritti.push(g); segnaLingua(t, uid, b.lingua);
     await txn.put(TK(f.id), t);
     await txn.put("trm:" + uid + ":" + f.id, 1);
     await segnaAttivo(txn, f.id, true);
@@ -422,7 +434,7 @@ export async function qualificazioneIscriviti(cx,b) {
     if (aperto && (aperto.stato !== "iscrizioni" || aperto.iscritti.length >= POSTI_QUALIFICAZIONE)) continue;
     const quotaPrevista = await st.get(ingressoGratis(uid)) ? 0 : QUOTA_QUALIFICAZIONE;
     if (!await st.get(chiave) && b.quota !== quotaPrevista) return no("La quota è cambiata. Aggiorna le fasce e riprova.",409);
-    const riserva = aperto ? null : await cx.rac("torneo-enigmi?pubblico=1&n=5&min=5&finale="+id);
+    const riserva = aperto ? null : await cx.rac("torneo-enigmi?pubblico=1&n=5&min=5&finale="+id + chiediLingue(b.lingua, "it"));
     if (!aperto && riserva.enigmi?.length !== C.ENIGMI_PUNTEGGIO) return no("Questa fascia attende gli enigmi riservati.",503);
     const movimento = crypto.randomUUID();
     const esito = await st.transaction(async txn=>{
@@ -455,6 +467,7 @@ export async function qualificazioneIscriviti(cx,b) {
         giocatore = {id:uid,nick:cx.nick,quotaPagata:quota,gratis,movimento};
       }
       t.iscritti.push({...giocatore,ordine:Math.max(0,...t.iscritti.map(g=>g.ordine))+1,t:iso(ora)});
+      segnaLingua(t,uid,b.lingua);
       await txn.put(TK(id),t);
       await txn.put(chiave,id);
       await txn.put("trm:"+uid+":"+id,1);
@@ -562,7 +575,7 @@ export async function torneoCrea(cx, b) {
   const quanti = p.formato === "punteggio" ? C.ENIGMI_PUNTEGGIO
     : p.visibilita === "party" ? (p.capienza === 8 ? 13 : 10) : riservaSerie(p.capienza, false);
   // tornei pubblici (monete in palio): enigmi che i telefoni non hanno; Party: enigmi approvati del gioco
-  const e = await cx.rac("torneo-enigmi?n=" + quanti + "&min=" + quanti + (p.visibilita === "pubblico" ? "&pubblico=1" : ""));
+  const e = await cx.rac("torneo-enigmi?n=" + quanti + "&min=" + quanti + (p.visibilita === "pubblico" ? "&pubblico=1" + chiediLingue(b.lingua, "it") : chiediLingue(b.lingua)));
   if (!e.enigmi || e.enigmi.length < quanti) return no(p.visibilita === "pubblico" ? "Ora non ci sono abbastanza enigmi riservati ai tornei: riprova più tardi." : "Non ci sono abbastanza enigmi approvati per un torneo ora.", 503);
   const r = await st.transaction(async (txn) => {
     const ancora = await txn.get(nk);
@@ -575,6 +588,7 @@ export async function torneoCrea(cx, b) {
     const t = { id, rivaliAmmessi:p.visibilita==="pubblico", serieAttive: p.formato === "eliminazione", formato: p.formato, visibilita: p.visibilita, capienza: p.capienza, costo: p.costo, quota: p.quota, premiPrevisti: p.premi, montepremiMassimo: p.montepremi,
       creatore: uid, creatoreNick: cx.nick, creato: iso(ora), iscrizioniFino: iso(ora + C.ISCRIZIONI_ORE * 3600000), stato: "iscrizioni", iscritti: [], escrow: 0,
       enigmiRiserva: e.enigmi, enigmi: [], versioneRegole: C.ECO_VERSIONE, eventi: [{ t: iso(ora), cosa: "creato da @" + cx.nick }] };
+    segnaLingua(t, uid, b.lingua);
     if (p.visibilita === "party") { t.codice = codiceParty(); t.iscritti.push({ id: uid, nick: cx.nick, ordine: 1, t: iso(ora) }); await txn.put("trc:" + t.codice, id); }
     await txn.put(TK(id), t); await txn.put(nk, id); await segnaAttivo(txn, id, true);
     await txn.put("trm:" + uid + ":" + id, 1);
@@ -631,6 +645,7 @@ export async function torneoUnisciti(cx, b) {
     }
     t.ingressi[uid] = volta;
     t.iscritti.push({ id: uid, nick: cx.nick, ordine: t.iscritti.length + 1, t: iso(ora), volta });
+    segnaLingua(t, uid, b.lingua);
     t.eventi.push({ t: iso(ora), cosa: "@" + cx.nick + " si iscrive" });
     await txn.put(TK(t.id), t); await txn.put("trm:" + uid + ":" + t.id, 1);
     return { ok: true, pieno: t.iscritti.length >= t.capienza };
@@ -743,7 +758,7 @@ async function giocaRivaliTorneo(tx,t,ora) {
       }
       if (!x) break;
       if (!x.finito) {
-        const piano=x.piano ||= pianoRivale(t.enigmi[i],profilo,{torneo:true});
+        const piano=x.piano ||= pianoRivale(inLingua(t.enigmi[i],"it"),profilo,{torneo:true});
         const ultimo=Math.min(C.SECONDI_ENIGMA, (piano.at(-1)?.secondi ?? 0)+1);
         const tracce=[];
         for (const m of piano.slice(x.tentativi)) {
@@ -767,9 +782,32 @@ async function giocaRivaliTorneo(tx,t,ora) {
   }
 }
 
+// Prima dell'inizio: gli enigmi tenuti da parte che mancano nella lingua di un iscritto si cambiano con altri che ci sono
+// per tutti (25/12/2026). Si rifà a ogni nuova iscrizione o cambio di lingua; a torneo partito gli enigmi non cambiano più.
+async function allineaEnigmi(cx, id) {
+  const { st } = cx, t = await st.get(TK(id));
+  if (t?.stato !== "iscrizioni" || !cx.rac) return;
+  const lingue = lingueTorneo(t), fuori = (x) => (x.enigmiRiserva || []).filter((e) => !copre(e, lingue)).map((e) => e.id);
+  const via = fuori(t);
+  if (!lingue.length || !via.length) return;
+  const pubblico = t.visibilita === "pubblico";
+  const r = await cx.rac("torneo-enigmi?n=" + via.length + "&min=" + via.length + (pubblico ? "&pubblico=1&libera=" + via.join(",") : "") +
+    "&via=" + t.enigmiRiserva.map((e) => e.id).join(",") + chiediLingue(...lingue)).catch(() => null);
+  const nuovi = r?.enigmi || [];
+  if (!nuovi.length) return; // resta com'era: si riprova al prossimo passaggio
+  await st.transaction(async (txn) => {
+    const x = await txn.get(TK(id));
+    if (x?.stato !== "iscrizioni") return;
+    const da = new Set(fuori(x)), coda = [...nuovi];
+    x.enigmiRiserva = x.enigmiRiserva.map((e) => (da.has(e.id) && coda.length ? coda.shift() : e));
+    await txn.put(TK(id), x);
+  });
+}
+
 // Fa avanzare UN torneo secondo l'orologio del server (idempotente: chiamarlo due volte non cambia niente)
 export async function avanza(cx, id) {
   const { st, ora } = cx;
+  await allineaEnigmi(cx, id);
   return st.transaction(async (txn) => {
     const t = await txn.get(TK(id));
     if (!t || t.stato === "annullato" || t.stato === "concluso") { if (t) await segnaAttivo(txn, id, false); return; }
@@ -901,7 +939,7 @@ function vistaGiocatorePunteggio(t, uid, ora) {
 }
 function giusta(e, parola, lingua = "it") {
   const v = inLingua(e, lingua);
-  return rispostaEsatta([v.parola, ...(v.forme || [])], parola, v === e ? "it" : lingua);
+  return rispostaEsatta([v.parola, ...(v.forme || [])], parola, v === e ? baseDi(e) : lingua);
 }
 function mossaPunteggio(t, uid, b, ora) {
   const g = t.giocatori[uid];
@@ -1116,8 +1154,8 @@ export async function torneoStato(cx, b) {
   await avanza(cx, t0.id);
   let t = await st.get(TK(t0.id));
   // la lingua del giocatore si ricorda nel torneo (indizi e risposte nella sua lingua)
-  if (b.lingua && t.iscritti.some((x) => x.id === uid) && lgDi(t, uid) !== linguaValida(b.lingua))
-    t = await st.transaction(async (txn) => { const x = await txn.get(TK(t0.id)); x.lingue = { ...(x.lingue || {}), [uid]: linguaValida(b.lingua) }; await txn.put(TK(t0.id), x); return x; });
+  if (b.lingua && t.iscritti.some((x) => x.id === uid) && lgDi(t, uid) !== cambiaLingua(t, uid, b.lingua))
+    t = await st.transaction(async (txn) => { const x = await txn.get(TK(t0.id)); segnaLingua(x, uid, cambiaLingua(x, uid, b.lingua)); await txn.put(TK(t0.id), x); return x; });
   if (t.visibilita === "party" && t.creatore !== uid && !t.iscritti.some((x) => x.id === uid) && String(b.codice || "").toUpperCase() !== t.codice) return no("Torneo privato.", 403);
   return J({ torneo: await vistaPersonale(st, t, uid, ora, b.storicoSerie === true), regole: await regoleTorneo(st) });
 }
@@ -1139,16 +1177,16 @@ export async function torneoMossa(cx, b) {
     if (t?.stato === "in_corso" && t.iscritti.some(g => g.id === uid)) {
       const indice = t.formato === "punteggio" ? Number(b.indice)
         : t.tabellone.sfide.at(-1).find(s => !s.bye && !s.vincitore && (s.a === uid || s.b === uid))?.enigma;
-      const e = t.enigmi[indice], lg = b.lingua ? linguaValida(b.lingua) : lgDi(t, uid), v = e && inLingua(e, lg);
+      const e = t.enigmi[indice], lg = cambiaLingua(t, uid, b.lingua), v = e && inLingua(e, lg);
       if (e && !giusta(e, parola, lg)) {
         bersaglio = e.parola;
         try {
           // nelle altre lingue il caldo/freddo viene dal motore di quella lingua (eco/motore_lingue.js)
           // parola nuova di Mira non giudicata per questo enigma (es. «rucola»): conta come il suo equivalente
-          const lm = v !== e ? lg : "it", pn = parola.normalize("NFC").toLowerCase().trim();
+          const lm = v !== e ? lg : baseDi(e), pn = parola.normalize("NFC").toLowerCase().trim();
           const pb = await parolaNuovaMira(cx.env, lm, e.id, pn) || pn;
-          percentuale = v !== e ? await percentualeLingua(cx.env, lg, v.parola, pb)
-            : await percentualeTorneo(cx.env, bersaglio, pb, {obbligatoria: !!taraturaPrivata(cx.env)});
+          percentuale = lm !== "it" ? await percentualeLingua(cx.env, lm, v.parola, pb)
+            : await percentualeTorneo(cx.env, v.parola, pb, {obbligatoria: !!taraturaPrivata(cx.env)});
           // punteggi di Mira, stessa regola in tutte le lingue (eco/affinita_mira.js)
           percentuale = await percentualeConMira(cx.env, lm, e.id, pb, percentuale);
         } catch { return no("Percentuale temporaneamente indisponibile. Riprova.", 503); }
@@ -1163,7 +1201,7 @@ export async function torneoMossa(cx, b) {
     const ricevuta = k && await txn.get(k);
     if (ricevuta) return ricevuta.firma === firma ? ricevuta.esito : {errore:"Invio già usato per un’altra mossa.",status:409};
     if (t.stato !== "in_corso") return { errore: t.stato === "iscrizioni" ? "Il torneo non è ancora iniziato." : "Il torneo è finito.", status: 409 };
-    if (b.lingua) t.lingue = { ...(t.lingue || {}), [uid]: linguaValida(b.lingua) };
+    segnaLingua(t, uid, b.lingua && cambiaLingua(t, uid, b.lingua));
     const esito = t.formato === "punteggio" ? mossaPunteggio(t, uid, b, ora) : mossaEliminazione(t, uid, b, ora);
     if (esito.errore) return esito;
     if (esito.traccia) {

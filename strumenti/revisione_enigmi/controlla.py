@@ -20,14 +20,6 @@ LETTERE = {
     "de": set("abcdefghijklmnopqrstuvwxyz") | set("äöüß"),
 }
 PUNT = set(" .,;:!?'’‘\"“”«»„‚-–—()…¿¡")
-NUMERI = {
-    "it": "due tre quattro cinque sei sette otto nove dieci cento mille milione milioni miliardi",
-    "en": "two three four five six seven eight nine ten hundred thousand million millions billion",
-    "es": "dos tres cuatro cinco seis siete ocho nueve diez cien mil millón millones",
-    "pt": "dois duas três quatro cinco seis sete oito nove dez cem mil milhão milhões",
-    "fr": "deux trois quatre cinq six sept huit neuf dix cent mille million millions",
-    "de": "zwei drei vier fünf sechs sieben acht neun zehn hundert tausend million millionen",
-}
 ARTICOLI = r"^(il|lo|la|i|gli|le|l'|un|uno|una|un'|the|a|an|el|los|las|o|os|as|um|uma|les|une|der|die|das|ein|eine)\s+"
 
 
@@ -126,8 +118,6 @@ def controlla(e):
                 prob.append(f"{l}{i}: {len(parole(s))} parole")
             if not s.rstrip().endswith((".", "?", "!")):
                 prob.append(f"{l}{i}: manca il punto finale")
-            if re.search(r"\d", s) or any(t in NUMERI[l].split() for t in toks):
-                prob.append(f"{l}{i}: contiene un numero")
             if not all(c.lower() in LETTERE[l] or c in PUNT for c in s):
                 prob.append(f"{l}{i}: caratteri non ammessi")
             if any(t in corte or any(t.startswith(r) or (l == "de" and r in t) for r in radici) for t in toks):

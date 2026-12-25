@@ -61,14 +61,15 @@ class IngressoMira(unittest.TestCase):
         risposta = {"concept_id": "FLUTE", "cross_lang_safe": True,
                     "pivot_en": schede["en"], "translations": schede}
         # Nel primo tentativo solo della scheda nuova compare una risposta estranea.
-        errate = {l: dict(x, accepted_answers=["panda"]) for l, x in schede.items()}
+        errate = {l: dict(x, accepted_answers=["panda"], clues=x["clues"][:4]) for l, x in schede.items()}
         scarto = dict(risposta, cross_lang_safe=False, pivot_en=errate["en"], translations=errate)
         richieste = []
 
         def chiamata(sistema, testo, **kwargs):
             if sistema.startswith("You are playing"):
                 richieste.append(testo)
-                return {"answer": "flute" if len(testo.splitlines()) >= 3 else "drum"}
+                codice = next(l for l, n in v3.NOMI_EN.items() if f"in {n}." in sistema)
+                return {"answer": vecchia["parole"][codice] if len(testo.splitlines()) >= 3 else "drum"}
             for codice, lingua in v3.v2.NOMI.items():
                 if sistema.startswith(v3.v2.SPIEGAZIONI.format(lingua=lingua, parola=vecchia["parole"][codice])):
                     return {"spiegazioni": lingue[codice]["spiegazioni"]}
@@ -86,16 +87,16 @@ class IngressoMira(unittest.TestCase):
                 if voce is vecchia:
                     self.assertEqual(prompt, v3.GENERA.replace("[PAROLA_IN_INGLESE]", "FLUTE")
                                      .replace("[CONCEPT_ID]", "FLUTE"))
-                    self.assertEqual(risultato["forme"][0], "flauti")
+                    self.assertEqual(risultato["forme"][0], "flauto")
                 else:
                     self.assertEqual(len(rec["candidati"]), 2)
-                    self.assertIn("cross_lang_safe", rec["candidati"][0]["motivo"])
+                    self.assertIn("5 indizi", rec["candidati"][0]["motivo"])
                     self.assertIn(voce["significato"], prompt)
                     self.assertEqual(risultato["concept_id"], voce["id"])
                     for l in v3.LINGUE:
                         self.assertNotIn("panda", risultato["lingue"][l]["accettate"])
                         self.assertEqual(risultato["lingue"][l]["accettate"][0], voce["parole"][l])
-        self.assertEqual(len(richieste), 6)
+        self.assertEqual(len(richieste), 36)  # due enigmi promossi: 3 indizi per 6 lingue ciascuno
         self.assertNotIn(nuova["significato"], "".join(richieste))
 
 
