@@ -110,17 +110,20 @@ class _PannelloPubblicitaState extends State<PannelloPubblicita> {
             color: r.guadagni ? const Color(0x2233D17A) : const Color(0x22FF8A8A),
             border: Border.all(color: r.guadagni ? const Color(0xFF33D17A) : const Color(0xFFFF8A8A)),
           ),
-          child: SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(r.guadagni ? 'Guadagni ACCESI' : 'Guadagni SPENTI',
-                style: const TextStyle(color: kTesto, fontWeight: FontWeight.w800, fontSize: 16)),
-            subtitle: Text(
-                r.guadagni
-                    ? 'Pubblicità e acquisti con soldi veri attivi, con le regole qui sotto.'
-                    : 'Niente pubblicità e niente acquisti con soldi veri: i giocatori non vedono tasti, prezzi o offerte. Il gioco resta completo con le monete guadagnate giocando. Accendi per far ricomparire tutto, senza nuove build.',
-                style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-            value: r.guadagni,
-            onChanged: _occupato ? null : (v) => _salva({'guadagni': v}),
+          child: Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(r.guadagni ? 'Guadagni ACCESI' : 'Guadagni SPENTI',
+                  style: const TextStyle(color: kTesto, fontWeight: FontWeight.w800, fontSize: 16)),
+              subtitle: Text(
+                  r.guadagni
+                      ? 'Pubblicità e acquisti con soldi veri attivi, con le regole qui sotto.'
+                      : 'Niente pubblicità e niente acquisti con soldi veri: i giocatori non vedono tasti, prezzi o offerte. Il gioco resta completo con le monete guadagnate giocando. Accendi per far ricomparire tutto, senza nuove build.',
+                  style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+              value: r.guadagni,
+              onChanged: _occupato ? null : (v) => _salva({'guadagni': v}),
+            ),
           ),
         ),
         _titolo('Video con premio (li sceglie il giocatore)'),

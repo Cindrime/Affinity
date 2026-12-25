@@ -15,7 +15,7 @@
           "Sono un agile ungulato delle montagne europee del genere Rupicapra."
         ],
         "spiegazioni": [
-          "L’equilibrio mi aiuta a superare i tratti scoscesi.",
+          "Le due parti mobili di ogni zoccolo possono divaricarsi per adattarsi alle rocce irregolari.",
           "Il bordo duro degli zoccoli offre appoggio sulle sporgenze.",
           "Le bande scure risaltano ai lati del muso.",
           "Maschi e femmine hanno corna a uncino.",
@@ -34,7 +34,7 @@
           "I am an agile hoofed mammal of the European mountains belonging to the genus Rupicapra."
         ],
         "spiegazioni": [
-          "Good balance helps me negotiate steep terrain.",
+          "The two halves of each hoof can spread apart to grip uneven rocks.",
           "Hard hoof edges find purchase on small ledges.",
           "Dark bands stand out on either side of my face.",
           "Both males and females have hooked horns.",
@@ -55,7 +55,7 @@
           "Je suis un ongulé agile des montagnes européennes du genre Rupicapra."
         ],
         "spiegazioni": [
-          "Mon équilibre m’aide à franchir les passages escarpés.",
+          "Les deux parties de chaque sabot peuvent s’écarter pour épouser les irrégularités du rocher.",
           "Le bord dur des sabots prend appui sur les aspérités.",
           "Les bandes foncées ressortent de chaque côté du museau.",
           "Mâles et femelles portent des cornes en crochet.",
@@ -79,7 +79,7 @@
           "Ich bin ein flinkes Huftier der europäischen Berge aus der Gattung Rupicapra."
         ],
         "spiegazioni": [
-          "Mein Gleichgewicht hilft mir in steilem Gelände.",
+          "Die beiden Hälften jedes Hufs können sich spreizen und geben auf unebenem Fels Halt.",
           "Die harten Hufränder geben Halt auf kleinen Vorsprüngen.",
           "Die dunklen Bänder heben sich seitlich vom hellen Gesicht ab.",
           "Männchen und Weibchen tragen hakenförmige Hörner.",
@@ -103,7 +103,7 @@
           "Soy un ungulado ágil de las montañas europeas del género Rupicapra."
         ],
         "spiegazioni": [
-          "El equilibrio me ayuda a superar terrenos escarpados.",
+          "Las dos mitades de cada pezuña pueden separarse para agarrarse a las rocas irregulares.",
           "El borde duro de las pezuñas se apoya en pequeños salientes.",
           "Las bandas oscuras destacan a ambos lados del hocico.",
           "Machos y hembras tienen cuernos en forma de gancho.",
@@ -123,7 +123,7 @@
           "Sou um ungulado ágil das montanhas europeias do gênero Rupicapra."
         ],
         "spiegazioni": [
-          "O equilíbrio me ajuda a vencer trechos íngremes.",
+          "As duas partes de cada casco podem se afastar para se ajustar às irregularidades da rocha.",
           "A borda dura dos cascos se apoia em pequenas saliências.",
           "As faixas escuras se destacam dos dois lados do focinho.",
           "Machos e fêmeas têm chifres em forma de gancho.",
@@ -154,11 +154,11 @@
           "Sono l’insieme delle specie vegetali di un’area, in contrapposizione alla fauna."
         ],
         "spiegazioni": [
-          "Temperatura e quota influenzano le specie presenti.",
-          "L’area di studio può avere qualunque dimensione.",
+          "In alta montagna il freddo limita la crescita di molte piante che prosperano a valle.",
+          "Per descrivere la flora conta quali piante crescono entro i confini scelti, grandi o piccoli.",
           "Le piante originarie della zona rientrano nel censimento.",
           "Ogni specie identificata entra nell’elenco.",
-          "La fauna comprende gli animali, mentre io comprendo le piante."
+          "In un bosco le querce fanno parte della flora, gli scoiattoli della fauna."
         ]
       },
       "en": {
@@ -174,11 +174,11 @@
           "I am the set of plant species in an area, in contrast to its fauna."
         ],
         "spiegazioni": [
-          "Temperature and elevation affect which species grow there.",
-          "The study area can be any size.",
+          "High mountain cold limits the growth of many plants that thrive in valleys.",
+          "A list of plants growing within a chosen area can describe the flora at either scale.",
           "The survey includes plants native to the region.",
           "Each species identified goes on the list.",
-          "Fauna covers animals, while I cover plants."
+          "In a woodland, oaks belong to the flora and squirrels to the fauna."
         ]
       },
       "fr": {
@@ -193,11 +193,11 @@
           "Je suis l’ensemble des espèces végétales d’une région, par opposition à la faune."
         ],
         "spiegazioni": [
-          "La température et l’altitude influencent les espèces présentes.",
-          "La zone étudiée peut être de toute taille.",
+          "En altitude, le froid limite la croissance de nombreuses plantes qui prospèrent dans la vallée.",
+          "Pour décrire une flore, on recense les espèces végétales dans les limites du territoire choisi.",
           "Les plantes originaires de la région figurent dans le relevé.",
           "Chaque espèce identifiée rejoint la liste.",
-          "La faune regroupe les animaux et moi les végétaux."
+          "Dans une forêt, les chênes font partie de la flore et les écureuils de la faune."
         ]
       },
       "de": {
@@ -213,11 +213,11 @@
           "Ich umfasse alle Pflanzenarten einer Region und bilde das Gegenstück zur Fauna."
         ],
         "spiegazioni": [
-          "Temperatur und Höhenlage bestimmen mit, welche Arten vorkommen.",
-          "Das untersuchte Gebiet kann beliebig groß sein.",
+          "Im Hochgebirge begrenzt die Kälte das Wachstum vieler Pflanzen, die im Tal gut gedeihen.",
+          "Zur Flora zählen die Pflanzenarten des jeweils betrachteten Gebiets, unabhängig von seiner Größe.",
           "Einheimische Pflanzen werden mitgezählt.",
           "Jede bestimmte Art kommt auf die Liste.",
-          "Die Fauna umfasst Tiere, ich umfasse Pflanzen."
+          "Im Wald zählen Eichen zur Flora und Eichhörnchen zur Fauna."
         ]
       },
       "es": {
@@ -232,11 +232,11 @@
           "Soy el conjunto de especies vegetales de una zona, en contraste con la fauna."
         ],
         "spiegazioni": [
-          "La temperatura y la altitud influyen en las especies presentes.",
-          "El área de estudio puede tener cualquier tamaño.",
+          "En alta montaña el frío limita el crecimiento de muchas plantas que prosperan en los valles.",
+          "La flora se describe enumerando las especies vegetales del territorio elegido, sea grande o pequeño.",
           "El inventario incluye las plantas originarias del lugar.",
           "Cada especie identificada se añade a la lista.",
-          "La fauna comprende los animales y yo las plantas."
+          "En un bosque, los robles forman parte de la flora y las ardillas de la fauna."
         ]
       },
       "pt": {
@@ -251,11 +251,11 @@
           "Sou o conjunto das espécies vegetais de uma área, em contraste com a fauna."
         ],
         "spiegazioni": [
-          "A temperatura e a altitude influenciam as espécies presentes.",
-          "A área de estudo pode ter qualquer tamanho.",
+          "No alto das montanhas, o frio limita o crescimento de muitas plantas que prosperam nos vales.",
+          "Para descrever a flora, listam-se as espécies vegetais da área escolhida, seja ela grande ou pequena.",
           "O levantamento inclui as plantas originárias da região.",
           "Cada espécie identificada entra na lista.",
-          "A fauna reúne os animais e eu reúno as plantas."
+          "Numa floresta, os carvalhos fazem parte da flora e os esquilos da fauna."
         ]
       }
     },
@@ -288,7 +288,7 @@
           "Spostare una sola pietra di grandi dimensioni richiedeva tecniche adatte al suo peso.",
           "La pietra continua da un’estremità all’altra.",
           "Molti obelischi antichi furono scolpiti in un solo blocco.",
-          "L’intera struttura è un pezzo di roccia indiviso."
+          "A differenza di un muro di pietre, un monolite non ha giunture fra blocchi."
         ]
       },
       "en": {
@@ -308,7 +308,7 @@
           "A huge mass dominates the landscape.",
           "The stone runs continuously from end to end.",
           "Many ancient obelisks were carved in one piece.",
-          "The structure consists of undivided rock."
+          "Unlike a stone wall, a monolith has no joints between blocks."
         ]
       },
       "fr": {
@@ -328,7 +328,7 @@
           "La masse domine le paysage.",
           "La pierre est continue d’un bout à l’autre.",
           "Beaucoup d’obélisques anciens étaient taillés d’une pièce.",
-          "La structure entière est en roche indivise."
+          "À la différence d’un mur de pierres, un monolithe ne présente aucun joint entre des blocs."
         ]
       },
       "de": {
@@ -348,7 +348,7 @@
           "Die Masse beherrscht die Landschaft.",
           "Der Stein ist durchgehend.",
           "Viele antike Obelisken entstanden aus einem Stück.",
-          "Das Gestein bildet eine ungeteilte Einheit."
+          "Anders als eine Steinmauer hat ein Monolith keine Fugen zwischen einzelnen Blöcken."
         ]
       },
       "es": {
@@ -368,7 +368,7 @@
           "La masa domina el paisaje.",
           "La piedra es continua de extremo a extremo.",
           "Muchos obeliscos antiguos se tallaron de una pieza.",
-          "La estructura es de roca indivisa."
+          "A diferencia de un muro de piedras, un monolito no tiene juntas entre bloques."
         ]
       },
       "pt": {
@@ -390,7 +390,7 @@
           "A massa domina a paisagem.",
           "A pedra é contínua de ponta a ponta.",
           "Muitos obeliscos antigos foram talhados em uma só peça.",
-          "A rocha forma uma unidade indivisa."
+          "Ao contrário de um muro de pedras, um monólito não tem juntas entre blocos."
         ]
       }
     },
@@ -419,7 +419,7 @@
         ],
         "spiegazioni": [
           "Le pianure possono proseguire per centinaia di chilometri.",
-          "Il clima è piuttosto secco.",
+          "Nelle steppe lontane dal mare, le masse d’aria spesso arrivano con poca umidità.",
           "La scarsità d’acqua limita la crescita delle foreste.",
           "In Asia centrale occupo vaste regioni.",
           "Graminacee ed erbe resistono ai periodi asciutti."
@@ -439,7 +439,7 @@
         ],
         "spiegazioni": [
           "Plains extend for great distances.",
-          "My climate is dry.",
+          "Air that reaches steppes far inland has often already lost much of its moisture.",
           "Limited water restricts forest growth.",
           "I cover much of Central Asia.",
           "Grasses here withstand dry spells."
@@ -459,7 +459,7 @@
         ],
         "spiegazioni": [
           "Les plaines couvrent de grandes distances.",
-          "Le climat est sec.",
+          "Dans les steppes éloignées de la mer, l’air arrive souvent appauvri en humidité.",
           "Le manque d’eau limite les forêts.",
           "J’occupe de vastes régions d’Asie centrale.",
           "Les graminées résistent aux périodes sèches."
@@ -479,7 +479,7 @@
         ],
         "spiegazioni": [
           "Ebenen reichen bis zum Horizont.",
-          "Mein Klima ist trocken.",
+          "In Steppen weit im Landesinneren kommt die Luft oft mit wenig Feuchtigkeit an.",
           "Wassermangel begrenzt das Waldwachstum.",
           "Große Gebiete liegen in Zentralasien.",
           "Gräser überstehen dort lange Trockenzeiten."
@@ -499,7 +499,7 @@
         ],
         "spiegazioni": [
           "Las llanuras se prolongan hasta el horizonte.",
-          "El clima es seco.",
+          "A las estepas del interior de los continentes suele llegar aire con poca humedad.",
           "La falta de agua limita los bosques.",
           "Ocupo grandes zonas de Asia central.",
           "Las gramíneas resisten períodos secos."
@@ -519,7 +519,7 @@
         ],
         "spiegazioni": [
           "As planícies chegam ao horizonte.",
-          "O clima é seco.",
+          "Nas estepes do interior dos continentes, o ar muitas vezes chega com pouca umidade.",
           "A falta de água limita as florestas.",
           "Ocupo grandes áreas da Ásia Central.",
           "As gramíneas resistem aos períodos secos."
@@ -551,10 +551,10 @@
         ],
         "spiegazioni": [
           "Molte specie crescono nelle regioni tropicali.",
-          "Il fusto di molte specie si sviluppa senza rami laterali.",
-          "Le foglie si raccolgono in cima al fusto.",
-          "Le due specie producono frutti molto diversi.",
-          "Il nome botanico della famiglia è Arecaceae."
+          "In molte palme il fusto cresce da un’unica gemma all’apice, senza produrre rami laterali.",
+          "Le foglie nuove spuntano al centro della corona e quelle più vecchie si piegano verso l’esterno.",
+          "I datteri crescono sulla palma da dattero e le noci di cocco sulla palma da cocco.",
+          "Tra le Arecacee ci sono anche palme dalle foglie a ventaglio, come la palma nana."
         ]
       },
       "en": {
@@ -573,10 +573,10 @@
         ],
         "spiegazioni": [
           "Many species grow in the tropics.",
-          "The stem often grows without side branches.",
-          "The leaves cluster at the top of the stem.",
-          "The two species produce very different fruits.",
-          "Arecaceae is the botanical name of the family."
+          "In many palms, the stem grows from a single bud at the top without forming side branches.",
+          "New leaves emerge in the centre of the crown as older ones arch outwards.",
+          "Dates grow on date palms and coconuts on coconut palms.",
+          "Arecaceae also includes fan palms, such as the Mediterranean dwarf palm."
         ]
       },
       "fr": {
@@ -593,10 +593,10 @@
         ],
         "spiegazioni": [
           "De nombreuses espèces poussent sous les tropiques.",
-          "La tige pousse souvent sans ramifications latérales.",
-          "Les feuilles se regroupent en haut de la tige.",
-          "Ces deux espèces donnent des fruits très différents.",
-          "Le nom botanique de la famille est Arecaceae."
+          "Chez beaucoup de palmiers, la tige pousse à partir d’un bourgeon terminal unique, sans branches latérales.",
+          "Les nouvelles feuilles apparaissent au centre de la couronne et les anciennes s’inclinent vers l’extérieur.",
+          "Les dattes poussent sur le palmier dattier et les noix de coco sur le cocotier.",
+          "Les Arécacées comprennent aussi des palmiers à feuilles en éventail, comme le palmier nain."
         ]
       },
       "de": {
@@ -613,10 +613,10 @@
         ],
         "spiegazioni": [
           "Viele Arten wachsen in den Tropen.",
-          "Der Stamm wächst oft ohne Seitenäste.",
-          "Die Blätter sitzen oben am Stamm.",
-          "Die beiden Arten tragen sehr unterschiedliche Früchte.",
-          "Arecaceae ist der botanische Name der Familie."
+          "Bei vielen Palmen wächst der Stamm aus einer einzigen Knospe an der Spitze und bildet keine Seitenäste.",
+          "Neue Blätter sprießen in der Mitte der Krone, während ältere sich nach außen neigen.",
+          "Datteln wachsen an Dattelpalmen, Kokosnüsse an Kokospalmen.",
+          "Zu den Palmengewächsen gehören auch Arten mit fächerförmigen Blättern wie die Zwergpalme."
         ]
       },
       "es": {
@@ -635,10 +635,10 @@
         ],
         "spiegazioni": [
           "Muchas especies crecen en los trópicos.",
-          "El tallo suele crecer sin ramas laterales.",
-          "Las hojas se agrupan en lo alto del tallo.",
-          "Las dos especies producen frutos muy distintos.",
-          "El nombre botánico de la familia es Arecaceae."
+          "En muchas palmeras el tallo crece a partir de una sola yema en la punta, sin ramas laterales.",
+          "Las hojas nuevas brotan en el centro de la corona y las más viejas se inclinan hacia fuera.",
+          "La palmera datilera produce dátiles y el cocotero produce cocos.",
+          "Las arecáceas incluyen especies de hojas en abanico como el palmito."
         ]
       },
       "pt": {
@@ -655,10 +655,10 @@
         ],
         "spiegazioni": [
           "Muitas espécies crescem nos trópicos.",
-          "O caule costuma crescer sem ramos laterais.",
-          "As folhas se agrupam no topo do caule.",
-          "As duas espécies produzem frutos bem diferentes.",
-          "Arecaceae é o nome botânico da família."
+          "Em muitas palmeiras, o caule cresce a partir de uma única gema no topo, sem ramos laterais.",
+          "As folhas novas surgem no centro da copa e as mais velhas se curvam para fora.",
+          "A tamareira produz tâmaras e o coqueiro produz cocos.",
+          "A família Arecaceae também inclui palmeiras de folhas em leque, como a palmeira-anã."
         ]
       }
     },
@@ -686,10 +686,10 @@
           "Sono la via di comunicazione costruita per il passaggio dei treni."
         ],
         "spiegazioni": [
-          "Una linea può unire città di regioni diverse.",
-          "Ponti e gallerie consentono di superare ostacoli naturali.",
+          "La Transiberiana, per esempio, collega Mosca a Vladivostok su migliaia di chilometri di binari.",
+          "Per limitare le pendenze dei binari, si possono scavalcare le valli e attraversare le montagne in galleria.",
           "I viaggiatori salgono e scendono alle stazioni.",
-          "Le ruote seguono il percorso delle rotaie.",
+          "Il bordino delle ruote aiuta a impedire che il treno esca dai binari.",
           "La linea comprende binari, opere civili e impianti di segnalazione."
         ]
       },
@@ -710,10 +710,10 @@
           "I am the infrastructure on which trains and other rail vehicles run."
         ],
         "spiegazioni": [
-          "A line can connect distant cities.",
-          "Bridges and tunnels overcome natural obstacles.",
+          "The Trans-Siberian Railway links Moscow and Vladivostok across thousands of kilometres of track.",
+          "Bridges over valleys and tunnels through mountains help keep railway gradients gentle.",
           "Passengers board and leave at stations.",
-          "Wheels follow the rails.",
+          "The raised rim on each wheel helps keep the train on the rails.",
           "The infrastructure includes tracks, structures and signals."
         ]
       },
@@ -732,10 +732,10 @@
           "Je suis l’infrastructure empruntée par les trains et autres véhicules sur rails."
         ],
         "spiegazioni": [
-          "Une ligne peut relier des villes lointaines.",
-          "Ponts et tunnels franchissent les obstacles naturels.",
+          "Le Transsibérien relie Moscou à Vladivostok sur des milliers de kilomètres de voies.",
+          "Les viaducs et les tunnels permettent de limiter la pente des voies ferrées.",
           "Les voyageurs montent et descendent en gare.",
-          "Les roues suivent les rails.",
+          "Le rebord des roues aide à maintenir le train sur les rails.",
           "Le réseau comprend voies, ouvrages et signaux."
         ]
       },
@@ -755,10 +755,10 @@
           "Ich bin die Infrastruktur, auf der Züge und andere Schienenfahrzeuge verkehren."
         ],
         "spiegazioni": [
-          "Eine Strecke verbindet oft weit entfernte Städte.",
-          "Brücken und Tunnel überwinden natürliche Hindernisse.",
+          "Die Transsibirische Eisenbahn verbindet Moskau und Wladiwostok über Tausende Kilometer Gleis.",
+          "Brücken über Täler und Tunnel durch Berge halten die Steigung der Gleise gering.",
           "Reisende steigen an Bahnhöfen ein und aus.",
-          "Die Räder folgen den Schienen.",
+          "Die Spurkränze an den Rädern helfen, den Zug auf den Schienen zu halten.",
           "Zum Netz gehören Gleise, Bauwerke und Signale."
         ]
       },
@@ -777,10 +777,10 @@
           "Soy la infraestructura por la que circulan trenes y otros vehículos sobre raíles."
         ],
         "spiegazioni": [
-          "Una línea puede unir ciudades lejanas.",
-          "Los puentes y túneles salvan obstáculos naturales.",
+          "El Transiberiano une Moscú y Vladivostok a lo largo de miles de kilómetros de vía.",
+          "Los viaductos sobre valles y los túneles en las montañas reducen las pendientes de la vía.",
           "Los pasajeros suben y bajan en las estaciones.",
-          "Las ruedas siguen los raíles.",
+          "La pestaña de las ruedas ayuda a mantener el tren sobre los raíles.",
           "La red incluye vías, obras y señales."
         ]
       },
@@ -799,10 +799,10 @@
           "Sou a infraestrutura por onde circulam trens e outros veículos sobre trilhos."
         ],
         "spiegazioni": [
-          "Uma linha pode unir cidades distantes.",
-          "Pontes e túneis vencem obstáculos naturais.",
+          "A Ferrovia Transiberiana liga Moscou a Vladivostok por milhares de quilômetros de trilhos.",
+          "Viadutos sobre vales e túneis nas montanhas ajudam a reduzir a inclinação dos trilhos.",
           "Os passageiros embarcam e desembarcam nas estações.",
-          "As rodas seguem os trilhos.",
+          "A borda saliente das rodas ajuda a manter o trem nos trilhos.",
           "A rede inclui vias, estruturas e sinais."
         ]
       }

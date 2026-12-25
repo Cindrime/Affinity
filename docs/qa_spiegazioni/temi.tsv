@@ -1,0 +1,391 @@
+ID	Parola	Tema	Categoria	Sottocategoria	Difficoltà iniziale	Disponibilità linguistica	Inclusa nel filtro Categorie	Inclusa in Allenamento	Avventura iniziale	Esito	Nota
+gen-f418c9026d370bafe3b6	acqua	Bagno e pulizia	Scienza	Chimica ed elementi	hard	Sei lingue	No	No		Scelta documentata	La molecola e le proprietà del solvente motivano la categoria scientifica.
+gen-7db8843fa8cb8d0d2ed8	aereo	Viaggi e grandi distanze	Trasporti e viaggi	In aria	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-21548bbda9d80674bda6	aeroporto	Viaggi e grandi distanze	Trasporti e viaggi	In aria	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-d7ee9d963cb98c21ed0e	aglio	Verdure e cucina	Cibo e cucina	Verdura	normal	Sei lingue	Sì	Sì	2 · riserva	Coerente	—
+enc-AFF-00109	alba	Cielo, luce e orientamento	Natura	Cielo e meteo	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00053	algoritmo	Idee della scienza e del pensiero	Tecnologia	Computer e internet	normal	Sei lingue	No	No		Coerente	—
+enc-G033	alpi	Vulcani, vette e pianeti	Geografia	Montagne e vulcani	normal	Sei lingue	No	No		Coerente	—
+enc-N084	altalena	Oggetti di tutti i giorni	Sport e giochi	Giochi	normal	Sei lingue	No	No		Coerente	—
+gen-8ec8e8c6e760933021d9	altoparlante	Tecnologia di casa	Tecnologia	Telefoni, audio e video	normal	Sei lingue	No	No		Coerente	—
+enc-G038	amazzonia	Paesi e terre del mondo	Geografia	Deserti, foreste e paesaggi	normal	Sei lingue	No	No		Coerente	—
+advanced-091-ambivalenza	ambivalenza	Idee della scienza e del pensiero	Mente ed emozioni	Idee e pensiero	expert	Sei lingue	No	No		Coerente	—
+enc-N085	ancora	Viaggi e grandi distanze	Trasporti e viaggi	In acqua	normal	Sei lingue	No	No		Scelta documentata	Gli indizi riguardano un attrezzo nautico.
+gen-b82722095a19b43aeaea	anguria	Sapori di mare e d'estate	Cibo e cucina	Frutta	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-G048	antartide	Paesi e terre del mondo	Geografia	Deserti, foreste e paesaggi	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00043	ape	Piccole creature	Natura	Insetti e piccoli animali	normal	Sei lingue	No	No		Coerente	—
+enc-G034	appennini	Vulcani, vette e pianeti	Geografia	Montagne e vulcani	normal	Solo italiano	No	No		Coerente	—
+enc-N083	aquilone	Volare in alto	Sport e giochi	Giochi	normal	Sei lingue	No	No		Coerente	—
+gen-fe92e4678893605ac4d1	aragosta	Sapori di mare e d'estate	Natura	Animali del mare	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00075	arbitro	Mestieri	Sport e giochi	Sport di squadra	normal	Sei lingue	No	No		Scelta documentata	La regola editoriale privilegia la partita di squadra.
+enc-AFF-00074	architetto	Mestieri	Persone e mestieri	Mestieri	normal	Sei lingue	No	No		Coerente	—
+gen-0809904627daef6a8c16	archivista	Mestieri	Persone e mestieri	Mestieri	normal	Sei lingue	No	No		Coerente	—
+gen-9cfc983afdf4b49b9f84	arcipelago	Viaggi e grandi distanze	Geografia	Isole e penisole	normal	Sei lingue	No	No		Coerente	—
+gen-480f5d67680a3d42bda4	arcobaleno	Cielo, luce e orientamento	Natura	Cielo e meteo	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-G030	argentina	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-e4189a8612099459ecff	arrampicata	Sport	Sport e giochi	Sport individuali	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00098	ascensore	Mezzi di trasporto	Casa e oggetti	Mobili e stanze	normal	Sei lingue	No	No		Scelta documentata	L’impianto fa parte dell’edificio.
+gen-6c408fc510f05547e3dc	asciugamano	Bagno e pulizia	Casa e oggetti	Bagno e pulizia	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-N074	aspirapolvere	Tecnologia di casa	Casa e oggetti	Elettrodomestici	normal	Sei lingue	No	No		Coerente	—
+enc-N088	astronauta	Volare in alto	Persone e mestieri	Mestieri	normal	Sei lingue	No	No		Scelta documentata	La professione motiva la categoria Mestieri.
+enc-G010	atene	Grandi città	Geografia	Città del mondo	normal	Sei lingue	No	No		Coerente	—
+enc-G042	atlantico	Viaggi e grandi distanze	Geografia	Mari, laghi e oceani	normal	Sei lingue	No	No		Coerente	—
+gen-dfd76dc03114f8bf9f07	atletica	Sport	Sport e giochi	Sport individuali	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00065	atomo	Idee della scienza e del pensiero	Scienza	Chimica ed elementi	normal	Sei lingue	No	No		Coerente	—
+gen-cbcbfebb301d5dfb70b0	attrito	Idee della scienza e del pensiero	Scienza	Fisica	hard	Sei lingue	No	No		Coerente	—
+enc-G025	australia	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-2eec504c4ee87e4fe264	autobus	Mezzi di trasporto	Trasporti e viaggi	Su strada	normal	Sei lingue	Sì	Sì		Coerente	—
+p003	automobile	Mezzi di trasporto	Trasporti e viaggi	Su strada	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-AFF-00089	bambù	Savana e foreste	Natura	Piante e fiori	normal	Sei lingue	No	No		Coerente	—
+enc-N082	bandiera	Cielo, luce e orientamento	Geografia	Carte e orientamento	normal	Sei lingue	No	No		Scelta documentata	Il simbolo nazionale è raggruppato con le carte.
+gen-dd9d4377c33aca481eab	barometro	Oggetti di tutti i giorni	Scienza	Strumenti scientifici	hard	Sei lingue	No	No		Da rivedere · tema	La scheda riguarda uno strumento di stazione meteorologica.
+gen-7b4509fcad471dbb7c92	batteria	Musica e strumenti	Tecnologia	Telefoni, audio e video	normal	Sei lingue	No	No		Da rivedere · tema	Capacità, terminali e alimentazione identificano la batteria elettrica.
+enc-G007	berlino	Grandi città	Geografia	Città del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-ca22f74cb491569a25ba	biblioteca	Libri e cultura	Arte e cultura	Libri e scrittura	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-AFF-00073	bibliotecario	Mestieri	Persone e mestieri	Mestieri	normal	Sei lingue	No	No		Coerente	—
+gen-0167fa89102534468ef0	bicchiere	Colazione e cose dolci	Cibo e cucina	In cucina	easy	Sei lingue	Sì	Sì	1 · livello 1	Coerente	—
+enc-AFF-00099	bicicletta	Mezzi di trasporto	Trasporti e viaggi	Su strada	normal	Sei lingue	No	No		Coerente	—
+gen-0e6f66c5c5f1419710e7	bilancia	Mobili e stanze	Scienza	Strumenti scientifici	hard	Sei lingue	No	No		Coerente	—
+gen-0ff55f053bcd0d4a10af	biscotto	Colazione e cose dolci	Cibo e cucina	Dolci e colazione	normal	Sei lingue	Sì	Sì	1 · livello 3	Coerente	—
+enc-N070	borsa	Oggetti di tutti i giorni	Casa e oggetti	Vestiti e accessori	normal	Sei lingue	No	No		Coerente	—
+gen-ee18f8ddca25b5798902	bottiglia	Bagno e pulizia	Cibo e cucina	In cucina	normal	Sei lingue	No	No		Coerente	—
+enc-N068	bottone	Oggetti di tutti i giorni	Casa e oggetti	Oggetti di tutti i giorni	normal	Sei lingue	No	No		Coerente	—
+enc-G021	brasile	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-9fdb501a206060794df0	broccolo	Verdure e cucina	Cibo e cucina	Verdura	normal	Sei lingue	No	No		Coerente	—
+p006	buco nero	Vulcani, vette e pianeti	Scienza	Spazio e astronomia	hard	Sei lingue	No	No		Coerente	—
+gen-e07254ea4b16c7e96d1e	burro	Colazione e cose dolci	Cibo e cucina	Ingredienti	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00021	bussola	Cielo, luce e orientamento	Geografia	Carte e orientamento	normal	Sei lingue	No	No		Scelta documentata	Lo strumento serve all’orientamento.
+gen-8c4ad73438109cf79f29	cacciavite	Oggetti di tutti i giorni	Casa e oggetti	Attrezzi	normal	Sei lingue	Sì	Sì	3 · livello 10	Coerente	—
+enc-AFF-00090	cactus	Savana e foreste	Natura	Piante e fiori	normal	Sei lingue	No	No		Da rivedere · tema	La definizione richiama esplicitamente l’ambiente desertico.
+gen-6792bc54e98fafee8860	caffè	Colazione e cose dolci	Cibo e cucina	Dolci e colazione	normal	Sei lingue	Sì	Sì	1 · riserva	Coerente	—
+gen-a2405c369b17611dc8ce	calamaro	Sapori di mare e d'estate	Natura	Animali del mare	normal	Sei lingue	No	No		Coerente	—
+p005	calcio	Sport	Sport e giochi	Sport di squadra	normal	Sei lingue	No	No		Coerente	—
+gen-f96dd4d9352ba16fa134	calzolaio	Mestieri	Persone e mestieri	Mestieri	easy	Sei lingue	No	No		Coerente	—
+enc-AFF-00039	camaleonte	Animali di casa e del bosco	Natura	Animali selvatici	normal	Sei lingue	No	No		Coerente	—
+gen-b340fdc451c5b72398b1	camion	Mezzi di trasporto	Trasporti e viaggi	Su strada	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-N081	campanello	Tecnologia di casa	Casa e oggetti	Mobili e stanze	normal	Sei lingue	No	No		Coerente	—
+enc-G026	canada	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-0081176623181d6a7881	candela	Cielo, luce e orientamento	Casa e oggetti	Oggetti di tutti i giorni	easy	Sei lingue	Sì	Sì		Coerente	—
+p001	cane	Animali di casa e del bosco	Natura	Animali di casa e della fattoria	easy	Sei lingue	No	No		Coerente	—
+enc-AFF-00044	canguro	Animali di casa e del bosco	Natura	Animali selvatici	normal	Sei lingue	No	No		Coerente	—
+gen-52ef50599277fabdc8e4	canoa	Sport	Trasporti e viaggi	In acqua	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-N064	cappello	Oggetti di tutti i giorni	Casa e oggetti	Vestiti e accessori	normal	Sei lingue	No	No		Coerente	—
+gen-0d10f8cf0097cbe884ad	carbonio	Idee della scienza e del pensiero	Scienza	Chimica ed elementi	hard	Sei lingue	No	No		Coerente	—
+gen-eeb469e722cd3d6a32dd	caricabatterie	Tecnologia di casa	Tecnologia	Telefoni, audio e video	normal	Sei lingue	No	No		Coerente	—
+gen-e4d177f07a22dee72451	carota	Verdure e cucina	Cibo e cucina	Verdura	normal	Sei lingue	Sì	Sì	2 · boss	Coerente	—
+gen-af217855e5455b7db053	cascata	Montagna e neve	Geografia	Deserti, foreste e paesaggi	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00093	castagna	Savana e foreste	Cibo e cucina	Frutta	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00040	castoro	Savana e foreste	Natura	Animali selvatici	normal	Sei lingue	No	No		Coerente	—
+advanced-091-catarsi	catarsi	Emozioni e sentimenti	Mente ed emozioni	Idee e pensiero	expert	Sei lingue	No	No		Coerente	—
+gen-a333fa5fb7d952db6400	cavallo	Animali di casa e del bosco	Natura	Animali di casa e della fattoria	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-8de0eb820da404de78c9	cavolfiore	Verdure e cucina	Cibo e cucina	Verdura	normal	Sei lingue	No	No		Coerente	—
+enc-N069	cerniera	Oggetti di tutti i giorni	Casa e oggetti	Oggetti di tutti i giorni	normal	Sei lingue	No	No		Coerente	—
+gen-a93ec04de6759c85625d	chiave	Oggetti di tutti i giorni	Casa e oggetti	Oggetti di tutti i giorni	easy	Sei lingue	Sì	Sì	3 · livello 4	Coerente	—
+gen-c8c8d10b03329288752b	chitarra	Musica e strumenti	Arte e cultura	Musica e strumenti	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-68421da5675b52bbf556	ciclismo	Sport	Sport e giochi	Sport individuali	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-6173105770dccca83f6a	ciliegia	Colazione e cose dolci	Cibo e cucina	Frutta	normal	Sei lingue	Sì	Sì	1 · riserva	Coerente	—
+enc-G023	cina	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-16c7ae40cedb67f35488	cioccolato	Colazione e cose dolci	Cibo e cucina	Dolci e colazione	normal	Sei lingue	Sì	Sì	1 · livello 4	Coerente	—
+gen-8107c3ece10fdb221371	cipolla	Verdure e cucina	Cibo e cucina	Verdura	normal	Sei lingue	Sì	Sì	2 · livello 4	Coerente	—
+gen-3e21805407b5a238ec5b	coccinella	Piccole creature	Natura	Insetti e piccoli animali	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-G056	colosseo	Grandi città	Storia	Antica Roma	normal	Sei lingue	No	No		Scelta documentata	La classificazione privilegia il monumento romano.
+enc-N076	coltello	Oggetti di tutti i giorni	Cibo e cucina	In cucina	normal	Sei lingue	No	No		Coerente	—
+gen-5dbb0b6925bd0ebf1bd4	cometa	Cielo, luce e orientamento	Scienza	Spazio e astronomia	normal	Sei lingue	No	No		Coerente	—
+gen-5c955c284348e2af962c	coniglio	Animali di casa e del bosco	Natura	Animali di casa e della fattoria	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-5939fc525411f703c051	coraggio	Emozioni e sentimenti	Mente ed emozioni	Qualità e valori	normal	Sei lingue	No	No		Coerente	—
+enc-G051	cuba	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-319969cacb04e85614a2	cuffie	Tecnologia di casa	Tecnologia	Telefoni, audio e video	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-78bc077bce19c0a35caa	cuoco	Mestieri	Persone e mestieri	Mestieri	normal	Sei lingue	Sì	No		Coerente	—
+enc-AFF-00101	cuore	Emozioni e sentimenti	Scienza	Corpo umano	normal	Sei lingue	No	No		Coerente	—
+gen-3b8e545fb710ce97743e	curiosità	Emozioni e sentimenti	Mente ed emozioni	Qualità e valori	normal	Sei lingue	No	No		Coerente	—
+gen-d6bb09e8d22c458495d0	cuscino	Oggetti di tutti i giorni	Casa e oggetti	Mobili e stanze	normal	Sei lingue	Sì	Sì	3 · boss	Coerente	—
+enc-G052	danubio	Fiumi e acque	Geografia	Fiumi	normal	Sei lingue	No	No		Coerente	—
+gen-91814f48f7a3c1c25948	delfino	Fiumi e acque	Natura	Animali del mare	normal	Sei lingue	Sì	No		Coerente	—
+gen-4643e721b667f92c9fad	densità	Idee della scienza e del pensiero	Scienza	Fisica	hard	Sei lingue	No	No		Coerente	—
+gen-e32e7cc33a2db22614bf	deserto	Savana e foreste	Geografia	Deserti, foreste e paesaggi	normal	Sei lingue	No	No		Da rivedere · tema	La scheda descrive l’aridità e la scarsità di vegetazione.
+advanced-091-dissonanza	dissonanza	Idee della scienza e del pensiero	Arte e cultura	Musica e strumenti	expert	Sei lingue	No	No		Scelta documentata	Il termine ha anche un significato musicale esplicito negli indizi.
+enc-N079	divano	Mobili e stanze	Casa e oggetti	Mobili e stanze	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00115	dizionario	Libri e cultura	Arte e cultura	Libri e scrittura	normal	Sei lingue	No	No		Coerente	—
+enc-G047	dolomiti	Vulcani, vette e pianeti	Geografia	Montagne e vulcani	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00052	drone	Volare in alto	Tecnologia	Telefoni, audio e video	normal	Sei lingue	No	No		Scelta documentata	La regola considera i modelli con videocamera.
+gen-925b96d5495e938af6bf	duna	Savana e foreste	Geografia	Deserti, foreste e paesaggi	normal	Sei lingue	No	No		Da rivedere · tema	Gli indizi descrivono i depositi sabbiosi del vento anche sulle coste.
+enc-AFF-00066	eclissi	Cielo, luce e orientamento	Scienza	Spazio e astronomia	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00106	eco	Montagna e neve	Scienza	Fisica	normal	Sei lingue	No	No		Scelta documentata	La riflessione delle onde sonore motiva Fisica.
+enc-AFF-00070	egitto	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Scelta documentata	Lo Stato contemporaneo rientra in Geografia.
+gen-57bf8369c8fce571e919	elefante	Savana e foreste	Natura	Animali selvatici	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-1d5a9c73d0c7eea83eb7	elicottero	Volare in alto	Trasporti e viaggi	In aria	normal	Sei lingue	Sì	No		Coerente	—
+enc-AFF-00012	empatia	Emozioni e sentimenti	Mente ed emozioni	Emozioni	normal	Sei lingue	No	No		Coerente	—
+advanced-091-entropia	entropia	Idee della scienza e del pensiero	Scienza	Fisica	expert	Sei lingue	No	No		Coerente	—
+advanced-091-epistemologia	epistemologia	Idee della scienza e del pensiero	Mente ed emozioni	Idee e pensiero	legendary	Sei lingue	No	No		Coerente	—
+enc-AFF-00001	equilibrio	Idee della scienza e del pensiero	Scienza	Fisica	normal	Sei lingue	No	No		Coerente	—
+gen-e0624690bcb354150812	estuario	Fiumi e acque	Geografia	Fiumi	hard	Solo italiano	No	No		Coerente	—
+enc-G045	etna	Vulcani, vette e pianeti	Geografia	Montagne e vulcani	normal	Sei lingue	No	No		Coerente	—
+advanced-091-euristica	euristica	Idee della scienza e del pensiero	Mente ed emozioni	Idee e pensiero	expert	Sei lingue	No	No		Coerente	—
+enc-AFF-00108	evaporazione	Idee della scienza e del pensiero	Scienza	Chimica ed elementi	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00071	everest	Vulcani, vette e pianeti	Geografia	Montagne e vulcani	normal	Sei lingue	No	No		Coerente	—
+gen-c0e6c1b531a05eb565c5	farfalla	Piccole creature	Natura	Insetti e piccoli animali	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-231dede6d33d8037e6f0	farina	Colazione e cose dolci	Cibo e cucina	Ingredienti	normal	Sei lingue	Sì	Sì	1 · livello 6	Coerente	—
+enc-AFF-00100	faro	Cielo, luce e orientamento	Trasporti e viaggi	In acqua	normal	Sei lingue	No	No		Scelta documentata	La categoria riguarda la navigazione assistita dal faro.
+gen-29f0f9fdebf8afe84a72	ferro	Idee della scienza e del pensiero	Scienza	Chimica ed elementi	hard	Sei lingue	Sì	No		Coerente	—
+p007	fiducia	Emozioni e sentimenti	Mente ed emozioni	Qualità e valori	hard	Sei lingue	No	No		Coerente	—
+enc-N063	finestra	Mobili e stanze	Casa e oggetti	Mobili e stanze	normal	Sei lingue	No	No		Coerente	—
+enc-G003	firenze	Grandi città	Geografia	Città italiane	normal	Sei lingue	No	No		Coerente	—
+gen-2431b4ff9c53b690881f	fisioterapista	Mestieri	Persone e mestieri	Mestieri	normal	Sei lingue	No	No		Coerente	—
+gen-4471f90ae7a9e7268aca	fiume	Fiumi e acque	Geografia	Fiumi	normal	Sei lingue	Sì	No		Coerente	—
+gen-667e8729c70e0b14f5a2	forbici	Bagno e pulizia	Casa e oggetti	Oggetti di tutti i giorni	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-01b569a9993053bf381b	forchetta	Verdure e cucina	Cibo e cucina	In cucina	easy	Sei lingue	Sì	Sì	2 · livello 1	Coerente	—
+gen-4f6fe19eb0c9771630e3	foresta	Savana e foreste	Geografia	Deserti, foreste e paesaggi	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-198ab01e782d7167afa9	formaggio	Colazione e cose dolci	Cibo e cucina	Ingredienti	normal	Sei lingue	Sì	Sì	1 · livello 5	Coerente	—
+gen-979b8d35aaff4e56237f	formica	Piccole creature	Natura	Insetti e piccoli animali	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-b42207fdd0ae3524108a	fotocamera	Tecnologia di casa	Tecnologia	Telefoni, audio e video	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00080	fotografia	Libri e cultura	Arte e cultura	Arte e spettacolo	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00067	fotosintesi	Idee della scienza e del pensiero	Scienza	Biologia	normal	Sei lingue	No	No		Coerente	—
+gen-b59172982ae5f5f6199b	fragola	Colazione e cose dolci	Cibo e cucina	Frutta	normal	Sei lingue	Sì	Sì	1 · riserva	Coerente	—
+enc-G018	francia	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-f108411688ff3678741b	francobollo	Oggetti di tutti i giorni	Casa e oggetti	Oggetti di tutti i giorni	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00081	frigorifero	Tecnologia di casa	Casa e oggetti	Elettrodomestici	normal	Sei lingue	No	No		Coerente	—
+gen-9eb1c8a412b75e179be8	frittata	Verdure e cucina	Cibo e cucina	Piatti italiani	normal	Sei lingue	Sì	Sì	2 · livello 8	Coerente	—
+enc-N075	frullatore	Verdure e cucina	Cibo e cucina	In cucina	normal	Sei lingue	No	No		Coerente	—
+gen-e0ba57fc3370dae66d50	fulmine	Cielo, luce e orientamento	Natura	Cielo e meteo	normal	Sei lingue	No	No		Coerente	—
+gen-52ec8ce504b0af2c4709	fungo	Savana e foreste	Natura	Piante e fiori	normal	Sei lingue	Sì	Sì		Da rivedere · sottocategoria	Il primo indizio esclude il regno vegetale e il quinto identifica i miceti.
+gen-efd84ebc3c04a3aa34b4	funivia	Montagna e neve	Trasporti e viaggi	Treni e funivie	normal	Sei lingue	No	No		Coerente	—
+gen-ef0049e23f2545cfad62	gatto	Animali di casa e del bosco	Natura	Animali di casa e della fattoria	easy	Sei lingue	Sì	Sì		Coerente	—
+gen-a03bd20a54d739903429	gelato	Colazione e cose dolci	Cibo e cucina	Dolci e colazione	normal	Sei lingue	Sì	Sì	1 · riserva	Coerente	—
+gen-bbca8ec7061e1974b424	gelosia	Emozioni e sentimenti	Mente ed emozioni	Emozioni	normal	Sei lingue	No	No		Coerente	—
+enc-G020	germania	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-7a31c08900639abe67a6	ghepardo	Savana e foreste	Natura	Animali selvatici	normal	Sei lingue	No	No		Coerente	—
+gen-b79ca3c8e6a9f0c836f4	ghiacciaio	Montagna e neve	Geografia	Montagne e vulcani	normal	Sei lingue	No	No		Scelta documentata	La collocazione in montagna prevale sul fenomeno meteorologico.
+gen-d744868e67450823c37d	ghiaccio	Montagna e neve	Natura	Cielo e meteo	hard	Sei lingue	No	No		Coerente	—
+enc-AFF-00069	giappone	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-bb855d86e02cb22a1eac	ginnastica	Sport	Sport e giochi	Sport individuali	normal	Sei lingue	No	No		Coerente	—
+gen-0bbfa3724e58bc5fb7a9	giove	Vulcani, vette e pianeti	Scienza	Spazio e astronomia	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00037	giraffa	Savana e foreste	Natura	Animali selvatici	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00091	girasole	Piccole creature	Natura	Piante e fiori	normal	Sei lingue	No	No		Da rivedere · tema	Gli indizi descrivono una pianta dal grande disco, con semi da olio.
+enc-N073	gomma	Bagno e pulizia	Casa e oggetti	Oggetti di tutti i giorni	normal	Sei lingue	No	No		Da rivedere · tema	L’oggetto cancella la grafite dalla carta e si tiene insieme alle matite.
+gen-1c9a2cb1ef0bb67273ad	gorilla	Savana e foreste	Natura	Animali selvatici	normal	Sei lingue	No	No		Coerente	—
+gen-c7fc546c730451ccdcd9	granchio	Sapori di mare e d'estate	Natura	Animali del mare	normal	Sei lingue	Sì	Sì		Coerente	—
+p009	gravità	Idee della scienza e del pensiero	Scienza	Fisica	hard	Sei lingue	No	No		Coerente	—
+enc-G028	grecia	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+enc-G049	groenlandia	Paesi e terre del mondo	Geografia	Isole e penisole	normal	Sei lingue	No	No		Coerente	—
+gen-751528338e46d085afa1	grotta	Montagna e neve	Geografia	Deserti, foreste e paesaggi	normal	Sei lingue	No	No		Coerente	—
+enc-N066	guanto	Oggetti di tutti i giorni	Casa e oggetti	Vestiti e accessori	normal	Sei lingue	No	No		Coerente	—
+enc-G050	hawaii	Paesi e terre del mondo	Geografia	Isole e penisole	normal	Sei lingue	No	No		Coerente	—
+enc-G040	himalaya	Vulcani, vette e pianeti	Geografia	Montagne e vulcani	normal	Sei lingue	No	No		Coerente	—
+gen-b20b90b5ec29878cab01	idrogeno	Idee della scienza e del pensiero	Scienza	Chimica ed elementi	hard	Sei lingue	No	No		Coerente	—
+gen-424c65f08676e7e2fe89	imbuto	Oggetti di tutti i giorni	Cibo e cucina	In cucina	easy	Sei lingue	Sì	Sì	3 · livello 1	Coerente	—
+enc-G022	india	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-ecb0e12561f7a88415f5	inerzia	Idee della scienza e del pensiero	Scienza	Fisica	hard	Sei lingue	No	No		Coerente	—
+gen-7cab609bdf67f05184d4	insegnante	Mestieri	Persone e mestieri	Mestieri	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00008	invidia	Emozioni e sentimenti	Mente ed emozioni	Emozioni	normal	Sei lingue	No	No		Coerente	—
+enc-G031	islanda	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Scelta documentata	Uno Stato insulare rientra nei Paesi del mondo.
+gen-fd1a0df7490c5bc2795b	isola	Viaggi e grandi distanze	Geografia	Isole e penisole	normal	Sei lingue	No	No		Coerente	—
+enc-G015	istanbul	Grandi città	Geografia	Città del mondo	normal	Sei lingue	No	No		Coerente	—
+enc-G017	italia	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+enc-G032	kenya	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-134af83a65e36776cac6	lago	Montagna e neve	Geografia	Mari, laghi e oceani	normal	Sei lingue	Sì	No		Coerente	—
+gen-57b9e2c17936408eddbc	lampada	Mobili e stanze	Casa e oggetti	Mobili e stanze	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-592d334da5c2869bf20b	lampone	Colazione e cose dolci	Cibo e cucina	Frutta	normal	Sei lingue	Sì	Sì	1 · livello 10	Coerente	—
+gen-6bbd10b20356c72cd153	larice	Montagna e neve	Natura	Piante e fiori	normal	Solo italiano	No	No		Coerente	—
+gen-57109ff61efba328d69f	lasagna	Verdure e cucina	Cibo e cucina	Piatti italiani	normal	Sei lingue	Sì	Sì	2 · livello 3	Coerente	—
+gen-c58a2bc4279670845b66	latte	Colazione e cose dolci	Cibo e cucina	Dolci e colazione	normal	Sei lingue	Sì	Sì	1 · boss	Coerente	—
+gen-90533265dc77f668c23f	lattuga	Verdure e cucina	Cibo e cucina	Verdura	normal	Sei lingue	Sì	Sì	2 · livello 6	Coerente	—
+enc-N072	lavagna	Mobili e stanze	Casa e oggetti	Oggetti di tutti i giorni	normal	Sei lingue	No	No		Scelta documentata	La regola considera l’oggetto scolastico di uso comune.
+enc-AFF-00082	lavatrice	Bagno e pulizia	Casa e oggetti	Elettrodomestici	normal	Sei lingue	No	No		Coerente	—
+gen-ab13d6f2cd7f9171a54a	leopardo	Savana e foreste	Natura	Animali selvatici	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00116	lettera	Oggetti di tutti i giorni	Arte e cultura	Libri e scrittura	normal	Sei lingue	No	No		Coerente	—
+gen-82ac14a9f4f62601cd44	letto	Mobili e stanze	Casa e oggetti	Mobili e stanze	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-3865bc91ac0c6af5e7d5	libellula	Piccole creature	Natura	Insetti e piccoli animali	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00011	libertà	Emozioni e sentimenti	Mente ed emozioni	Qualità e valori	normal	Sei lingue	No	No		Coerente	—
+gen-679269248c329deac3c8	libro	Libri e cultura	Arte e cultura	Libri e scrittura	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-8276e931b155234f7eba	lievito	Colazione e cose dolci	Cibo e cucina	Ingredienti	normal	Sei lingue	Sì	Sì	1 · riserva	Coerente	—
+gen-3172eee1073f180411a4	limone	Colazione e cose dolci	Cibo e cucina	Frutta	normal	Sei lingue	Sì	Sì	1 · livello 8	Coerente	—
+enc-G009	lisbona	Grandi città	Geografia	Città del mondo	normal	Sei lingue	No	No		Coerente	—
+enc-G006	londra	Grandi città	Geografia	Città del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-86eb33408eb4db254672	lucchetto	Oggetti di tutti i giorni	Casa e oggetti	Oggetti di tutti i giorni	easy	Sei lingue	No	No		Coerente	—
+enc-N089	lumaca	Piccole creature	Natura	Insetti e piccoli animali	normal	Sei lingue	No	No		Coerente	—
+p002	luna	Vulcani, vette e pianeti	Scienza	Spazio e astronomia	normal	Sei lingue	No	No		Coerente	—
+enc-G058	madagascar	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Scelta documentata	Uno Stato insulare rientra nei Paesi del mondo.
+enc-G008	madrid	Grandi città	Geografia	Città del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-62699fd6aa86f68c7fd5	magnete	Idee della scienza e del pensiero	Scienza	Fisica	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00117	mappa	Cielo, luce e orientamento	Geografia	Carte e orientamento	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00031	marea	Cielo, luce e orientamento	Geografia	Mari, laghi e oceani	normal	Sei lingue	No	No		Scelta documentata	La categoria considera il movimento del mare. Il tema richiama la Luna e il Sole.
+gen-65c978c249f5d9537611	marte	Vulcani, vette e pianeti	Scienza	Spazio e astronomia	normal	Sei lingue	No	No		Coerente	—
+gen-57e72ef81c9c81b285e2	martello	Oggetti di tutti i giorni	Casa e oggetti	Attrezzi	normal	Sei lingue	Sì	Sì	3 · livello 7	Coerente	—
+enc-G041	mediterraneo	Fiumi e acque	Geografia	Mari, laghi e oceani	normal	Sei lingue	No	No		Coerente	—
+gen-d72c616f7f7b52021cb3	medusa	Piccole creature	Natura	Animali del mare	normal	Sei lingue	No	No		Coerente	—
+gen-6668a2fb3c9ff40d16b6	melanzana	Sapori di mare e d'estate	Cibo e cucina	Verdura	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-119bf3d9a074a85403fb	melone	Sapori di mare e d'estate	Cibo e cucina	Frutta	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00003	memoria	Emozioni e sentimenti	Mente ed emozioni	Idee e pensiero	normal	Sei lingue	No	No		Scelta documentata	La facoltà di ricordare rientra nelle funzioni della mente.
+enc-G027	messico	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+advanced-091-metamorfosi	metamorfosi	Piccole creature	Scienza	Biologia	hard	Sei lingue	No	No		Coerente	—
+gen-fd9616e3ac6035180f14	metropolitana	Grandi città	Trasporti e viaggi	Treni e funivie	normal	Sei lingue	No	No		Coerente	—
+gen-361ad48ecfbaa420118a	microfono	Tecnologia di casa	Tecnologia	Telefoni, audio e video	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-982be257d406370e6fcd	microscopio	Oggetti di tutti i giorni	Scienza	Strumenti scientifici	normal	Sei lingue	No	No		Da rivedere · tema	Gli indizi richiamano l’uso in laboratorio e l’osservazione cellulare.
+gen-4861e8edda4abb4c87d3	miele	Colazione e cose dolci	Cibo e cucina	Dolci e colazione	normal	Sei lingue	Sì	Sì	1 · livello 9	Coerente	—
+enc-G001	milano	Grandi città	Geografia	Città italiane	normal	Sei lingue	No	No		Coerente	—
+gen-368396d518a9a7978214	modem	Tecnologia di casa	Tecnologia	Computer e internet	normal	Sei lingue	No	No		Coerente	—
+gen-0a5c5380bf13966eb0c6	montagna	Montagna e neve	Geografia	Montagne e vulcani	normal	Sei lingue	No	No		Coerente	—
+enc-G014	mosca	Grandi città	Geografia	Città del mondo	normal	Sei lingue	No	No		Scelta documentata	Gli indizi descrivono la capitale russa.
+p010	mouse	Tecnologia di casa	Tecnologia	Computer e internet	easy	Sei lingue	No	No		Coerente	—
+gen-763a73ee37df5180d9a2	museo	Libri e cultura	Arte e cultura	Arte e spettacolo	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-07860c7f35b56f6edf4b	musica	Musica e strumenti	Arte e cultura	Musica e strumenti	normal	Sei lingue	No	No		Coerente	—
+enc-G002	napoli	Grandi città	Geografia	Città italiane	normal	Sei lingue	No	No		Coerente	—
+gen-301e2d6fae9a9942b203	nave	Viaggi e grandi distanze	Trasporti e viaggi	In acqua	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-3afe1552197839ba561a	nebbia	Cielo, luce e orientamento	Natura	Cielo e meteo	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-9c68b05c3103fc607536	neve	Montagna e neve	Natura	Cielo e meteo	normal	Sei lingue	Sì	No		Coerente	—
+enc-N091	nido	Animali di casa e del bosco	Natura	Uccelli	normal	Sei lingue	No	No		Scelta documentata	La categoria considera gli uccelli che vi depongono le uova.
+enc-G035	nilo	Fiumi e acque	Geografia	Fiumi	normal	Sei lingue	No	No		Coerente	—
+gen-49d7a6383b62501c6f1c	nostalgia	Emozioni e sentimenti	Mente ed emozioni	Emozioni	normal	Sei lingue	No	No		Coerente	—
+gen-d658dcbbd3ca913a66c5	notaio	Mestieri	Persone e mestieri	Mestieri	hard	Sei lingue	No	No		Coerente	—
+gen-a52f5e1dee23072a1363	nuoto	Sport	Sport e giochi	Sport individuali	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-c84aff1f124b05fd113a	nuvola	Cielo, luce e orientamento	Natura	Cielo e meteo	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-N067	occhiali	Oggetti di tutti i giorni	Casa e oggetti	Vestiti e accessori	normal	Sei lingue	No	No		Coerente	—
+gen-2f2ecfa61c1c8b1258b7	oceano	Viaggi e grandi distanze	Geografia	Mari, laghi e oceani	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00092	oliva	Colazione e cose dolci	Cibo e cucina	Frutta	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00107	ombra	Cielo, luce e orientamento	Scienza	Fisica	normal	Sei lingue	No	No		Scelta documentata	Il blocco della luce motiva Fisica.
+gen-945edf02479e62f503aa	ombrello	Oggetti di tutti i giorni	Casa e oggetti	Oggetti di tutti i giorni	easy	Sei lingue	Sì	Sì	3 · livello 3	Coerente	—
+advanced-091-omeostasi	omeostasi	Idee della scienza e del pensiero	Scienza	Biologia	legendary	Sei lingue	No	No		Coerente	—
+enc-AFF-00079	orchestra	Musica e strumenti	Arte e cultura	Musica e strumenti	normal	Sei lingue	No	No		Coerente	—
+gen-b858102aef0187a8ade9	orchidea	Piccole creature	Natura	Piante e fiori	normal	Sei lingue	No	No		Da rivedere · tema	Gli indizi descrivono il fiore e la pianta, senza riferimenti alla piccola fauna.
+gen-ec3ac86c89d63ac3588b	oro	Idee della scienza e del pensiero	Scienza	Chimica ed elementi	hard	Sei lingue	No	No		Coerente	—
+gen-78c607087a5ab4470a1a	orologio	Oggetti di tutti i giorni	Casa e oggetti	Oggetti di tutti i giorni	easy	Sei lingue	Sì	Sì	3 · livello 2	Coerente	—
+gen-105ff44f17f79acbc69a	orso	Animali di casa e del bosco	Natura	Animali selvatici	normal	Sei lingue	Sì	Sì		Coerente	—
+advanced-091-osmosi	osmosi	Idee della scienza e del pensiero	Scienza	Chimica ed elementi	hard	Sei lingue	No	No		Coerente	—
+gen-c38ad2212de19d4753c9	ospedale	Mestieri	Persone e mestieri	Luoghi di lavoro	normal	Sei lingue	No	No		Scelta documentata	La struttura sanitaria è anche un luogo di lavoro.
+gen-560fe52d16397cb7341d	ossigeno	Idee della scienza e del pensiero	Scienza	Chimica ed elementi	hard	Sei lingue	No	No		Coerente	—
+enc-G043	pacifico	Paesi e terre del mondo	Geografia	Mari, laghi e oceani	normal	Sei lingue	No	No		Da rivedere · tema	I cinque indizi riguardano un oceano.
+gen-8fc8d3b28afa2001f2a8	padella	Verdure e cucina	Cibo e cucina	In cucina	normal	Sei lingue	Sì	Sì	2 · livello 5	Coerente	—
+gen-9e06eb4673f49e29e419	pallavolo	Sport	Sport e giochi	Sport di squadra	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-d2ea81c6916d91034fe9	pane	Colazione e cose dolci	Cibo e cucina	Ingredienti	easy	Sei lingue	Sì	Sì	1 · livello 2	Coerente	—
+gen-973ad31adb61705c4dd7	pappagallo	Animali di casa e del bosco	Natura	Uccelli	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-N086	paracadute	Volare in alto	Trasporti e viaggi	In aria	normal	Sei lingue	No	No		Coerente	—
+advanced-091-paradosso	paradosso	Idee della scienza e del pensiero	Mente ed emozioni	Idee e pensiero	hard	Sei lingue	No	No		Coerente	—
+enc-G005	parigi	Grandi città	Geografia	Città del mondo	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00049	password	Tecnologia di casa	Tecnologia	Computer e internet	normal	Sei lingue	No	No		Coerente	—
+gen-af1bd5ff648d77174396	patata	Verdure e cucina	Cibo e cucina	Verdura	normal	Sei lingue	Sì	Sì	2 · livello 10	Coerente	—
+gen-eb9e239b99febd778dad	pattinaggio	Sport	Sport e giochi	Sport individuali	normal	Sei lingue	No	No		Coerente	—
+gen-3192f9a0f13176755649	paura	Emozioni e sentimenti	Mente ed emozioni	Emozioni	normal	Sei lingue	No	No		Coerente	—
+gen-4a794c26d95758d6d157	pazienza	Emozioni e sentimenti	Mente ed emozioni	Qualità e valori	normal	Sei lingue	No	No		Coerente	—
+enc-G013	pechino	Grandi città	Geografia	Città del mondo	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00103	pelle	Bagno e pulizia	Scienza	Corpo umano	normal	Sei lingue	No	No		Coerente	—
+gen-26992d46e70221b2017c	penisola	Paesi e terre del mondo	Geografia	Isole e penisole	normal	Sei lingue	No	No		Coerente	—
+p008	penna	Oggetti di tutti i giorni	Casa e oggetti	Oggetti di tutti i giorni	normal	Sei lingue	No	No		Coerente	—
+gen-137c37e2f716947e1b9c	pentola	Verdure e cucina	Cibo e cucina	In cucina	normal	Sei lingue	Sì	Sì	2 · livello 2	Coerente	—
+gen-b3bacc8d9d543313cbc5	peperone	Verdure e cucina	Cibo e cucina	Verdura	normal	Sei lingue	No	No		Coerente	—
+gen-64d50a288be4d8f12f5b	pettine	Bagno e pulizia	Casa e oggetti	Bagno e pulizia	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-f5e7b8d5ee77afee8674	pianoforte	Musica e strumenti	Arte e cultura	Musica e strumenti	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00036	pinguino	Animali di casa e del bosco	Natura	Uccelli	normal	Sei lingue	No	No		Da rivedere · tema	Gli indizi richiamano l’habitat marino e le ali adattate al nuoto.
+gen-54556e80e4583a2a1191	pinza	Oggetti di tutti i giorni	Casa e oggetti	Attrezzi	normal	Sei lingue	Sì	Sì	3 · livello 6	Coerente	—
+gen-0743d2ce2c51e1a524e3	pioggia	Cielo, luce e orientamento	Natura	Cielo e meteo	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-AFF-00038	pipistrello	Animali di casa e del bosco	Natura	Animali selvatici	normal	Sei lingue	No	No		Coerente	—
+gen-3c9889a5f6626e5a14de	pittura	Libri e cultura	Arte e cultura	Arte e spettacolo	normal	Sei lingue	No	No		Coerente	—
+enc-G036	po	Fiumi e acque	Geografia	Fiumi	normal	Solo italiano	No	No		Coerente	—
+gen-71b1b3996105d8949817	poesia	Emozioni e sentimenti	Arte e cultura	Libri e scrittura	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00102	polmone	Idee della scienza e del pensiero	Scienza	Corpo umano	normal	Sei lingue	No	No		Coerente	—
+gen-c2b4970b7647db9fa290	polpo	Sapori di mare e d'estate	Natura	Animali del mare	normal	Sei lingue	No	No		Coerente	—
+gen-ec58ad8cb6fa122e2bdb	pomodoro	Verdure e cucina	Cibo e cucina	Verdura	normal	Sei lingue	No	No		Coerente	—
+enc-G057	pompei	Vulcani, vette e pianeti	Storia	Antica Roma	normal	Sei lingue	No	No		Scelta documentata	La scheda tratta la città romana sepolta dall’eruzione.
+gen-090a126dc1abbcfe0418	pompelmo	Sapori di mare e d'estate	Cibo e cucina	Frutta	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00076	pompiere	Mestieri	Persone e mestieri	Mestieri	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00095	ponte	Viaggi e grandi distanze	Trasporti e viaggi	Su strada	normal	Sei lingue	No	No		Scelta documentata	La classificazione considera il passaggio stradale.
+gen-5b3dacb5c940d33d016a	portafoglio	Oggetti di tutti i giorni	Casa e oggetti	Oggetti di tutti i giorni	normal	Sei lingue	Sì	Sì	3 · livello 8	Coerente	—
+gen-821fa7c38fae0a1523d5	prisma	Idee della scienza e del pensiero	Scienza	Fisica	hard	Sei lingue	No	No		Coerente	—
+gen-a4a1f7e70b802474478e	proiettore	Tecnologia di casa	Tecnologia	Telefoni, audio e video	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00114	puzzle	Oggetti di tutti i giorni	Sport e giochi	Giochi	normal	Sei lingue	No	No		Coerente	—
+gen-17f065f87d096ef31450	quercia	Savana e foreste	Natura	Piante e fiori	easy	Sei lingue	Sì	Sì		Coerente	—
+gen-9a425bc709b22e161e08	rabbia	Emozioni e sentimenti	Mente ed emozioni	Emozioni	normal	Sei lingue	No	No		Coerente	—
+enc-N090	ragnatela	Piccole creature	Natura	Insetti e piccoli animali	normal	Sei lingue	No	No		Coerente	—
+gen-d290eb845eba75bea12f	ragno	Animali di casa e del bosco	Natura	Insetti e piccoli animali	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-bda1e61a63b0468eb38b	rame	Idee della scienza e del pensiero	Scienza	Chimica ed elementi	hard	Sei lingue	No	No		Coerente	—
+gen-f7700dd55ac6d45bba02	rana	Piccole creature	Natura	Animali selvatici	normal	Sei lingue	No	No		Coerente	—
+enc-N087	razzo	Volare in alto	Scienza	Spazio e astronomia	normal	Sei lingue	No	No		Scelta documentata	La destinazione spaziale motiva la categoria astronomica.
+enc-G055	reno	Fiumi e acque	Geografia	Fiumi	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00042	riccio	Animali di casa e del bosco	Natura	Animali selvatici	normal	Sei lingue	No	No		Coerente	—
+gen-718884978646d9ccaa21	rinoceronte	Savana e foreste	Natura	Animali selvatici	normal	Sei lingue	No	No		Coerente	—
+gen-985bd4292d28cf79f5f9	riso	Verdure e cucina	Cibo e cucina	Ingredienti	normal	Sei lingue	Sì	Sì	2 · livello 7	Coerente	—
+gen-279731de7b2dff4594ef	risotto	Verdure e cucina	Cibo e cucina	Piatti italiani	normal	Sei lingue	No	No		Coerente	—
+enc-G000	roma	Grandi città	Geografia	Città italiane	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00077	romanzo	Libri e cultura	Arte e cultura	Libri e scrittura	normal	Sei lingue	No	No		Coerente	—
+gen-4f4fa5e3b9ecc0ab4101	router	Tecnologia di casa	Tecnologia	Computer e internet	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00086	rubinetto	Bagno e pulizia	Casa e oggetti	Bagno e pulizia	normal	Sei lingue	No	No		Coerente	—
+gen-f14d6745ac938e1b23bb	rugby	Sport	Sport e giochi	Sport di squadra	normal	Sei lingue	No	No		Coerente	—
+enc-G024	russia	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+enc-G039	sahara	Savana e foreste	Geografia	Deserti, foreste e paesaggi	normal	Sei lingue	No	No		Da rivedere · tema	La soluzione è il più grande deserto caldo.
+gen-e2951b577398a69eaa50	sapone	Bagno e pulizia	Casa e oggetti	Bagno e pulizia	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-G046	sardegna	Paesi e terre del mondo	Geografia	Isole e penisole	normal	Sei lingue	No	No		Coerente	—
+gen-198ff17bdb320a2daaf6	sassofono	Musica e strumenti	Arte e cultura	Musica e strumenti	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00048	satellite	Volare in alto	Scienza	Spazio e astronomia	normal	Sei lingue	No	No		Coerente	—
+gen-0917378581736eca0454	saturno	Vulcani, vette e pianeti	Scienza	Spazio e astronomia	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00111	scacchi	Sport	Sport e giochi	Giochi	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00084	scala	Mobili e stanze	Casa e oggetti	Mobili e stanze	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00105	scheletro	Idee della scienza e del pensiero	Scienza	Corpo umano	normal	Sei lingue	No	No		Coerente	—
+gen-96b3353cce2831d27622	scherma	Sport	Sport e giochi	Sport individuali	normal	Sei lingue	No	No		Coerente	—
+gen-ce9a19b30b5847015ef4	schermo	Tecnologia di casa	Tecnologia	Computer e internet	normal	Sei lingue	No	No		Coerente	—
+gen-db0ad21a9892bcafd0a3	sci	Montagna e neve	Sport e giochi	Sport individuali	normal	Sei lingue	No	No		Coerente	—
+enc-N065	sciarpa	Oggetti di tutti i giorni	Casa e oggetti	Vestiti e accessori	normal	Sei lingue	No	No		Coerente	—
+gen-68a19e2022f378f46a80	scimpanzé	Savana e foreste	Natura	Animali selvatici	normal	Sei lingue	No	No		Coerente	—
+gen-bdbe4d95cc13d1a9c559	scoiattolo	Animali di casa e del bosco	Natura	Animali selvatici	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-e56502dab7e465d88ead	scultura	Libri e cultura	Arte e cultura	Arte e spettacolo	normal	Sei lingue	No	No		Coerente	—
+gen-e1b919c5fb2b452d3b7b	sedano	Verdure e cucina	Cibo e cucina	Verdura	normal	Sei lingue	No	No		Coerente	—
+gen-294b4296ea60c7684637	sedia	Mobili e stanze	Casa e oggetti	Mobili e stanze	easy	Sei lingue	Sì	Sì		Coerente	—
+enc-AFF-00097	semaforo	Mezzi di trasporto	Trasporti e viaggi	Su strada	normal	Sei lingue	No	No		Coerente	—
+enc-G054	senna	Fiumi e acque	Geografia	Fiumi	normal	Sei lingue	No	No		Coerente	—
+gen-41584e336edabafd7c9a	serpente	Animali di casa e del bosco	Natura	Animali selvatici	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00072	sicilia	Paesi e terre del mondo	Geografia	Isole e penisole	normal	Sei lingue	No	No		Coerente	—
+advanced-091-simbiosi	simbiosi	Idee della scienza e del pensiero	Scienza	Biologia	hard	Sei lingue	No	No		Coerente	—
+enc-AFF-00010	solitudine	Emozioni e sentimenti	Mente ed emozioni	Emozioni	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00104	sonno	Animali di casa e del bosco	Scienza	Corpo umano	normal	Sei lingue	No	No		Da rivedere · tema	La scheda descrive il riposo e le sue fasi senza un riferimento agli animali. La categoria Corpo umano descrive la funzione fisiologica.
+gen-018acaf235bbb7368a9c	sorpresa	Emozioni e sentimenti	Mente ed emozioni	Emozioni	normal	Sei lingue	No	No		Coerente	—
+gen-482f78622bc925e0055a	sottomarino	Viaggi e grandi distanze	Trasporti e viaggi	In acqua	normal	Sei lingue	No	No		Coerente	—
+gen-a83166a9fc1ecbd92c84	spaghetti	Verdure e cucina	Cibo e cucina	Piatti italiani	normal	Sei lingue	Sì	Sì	2 · livello 9	Coerente	—
+enc-G019	spagna	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-eed39b417257d3938bce	spazzolino	Bagno e pulizia	Casa e oggetti	Bagno e pulizia	normal	Sei lingue	No	No		Coerente	—
+gen-b1907d5b0f4950a1c814	specchio	Mobili e stanze	Casa e oggetti	Mobili e stanze	easy	Sei lingue	Sì	Sì		Coerente	—
+gen-3e9d471e09117efffcbd	speranza	Emozioni e sentimenti	Mente ed emozioni	Emozioni	normal	Sei lingue	No	No		Coerente	—
+enc-AFF-00087	spugna	Bagno e pulizia	Casa e oggetti	Bagno e pulizia	normal	Sei lingue	No	No		Coerente	—
+gen-3f8561f7c9f8c663b767	stalattite	Montagna e neve	Geografia	Deserti, foreste e paesaggi	normal	Sei lingue	No	No		Coerente	—
+gen-65c42a7ed3b8a5952a35	stampante	Tecnologia di casa	Tecnologia	Computer e internet	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-b25152b324f7b042664d	stazione	Mezzi di trasporto	Trasporti e viaggi	Treni e funivie	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-N080	sveglia	Tecnologia di casa	Casa e oggetti	Oggetti di tutti i giorni	normal	Sei lingue	No	No		Coerente	—
+enc-G029	svizzera	Paesi e terre del mondo	Geografia	Paesi del mondo	normal	Sei lingue	No	No		Coerente	—
+enc-G016	sydney	Grandi città	Geografia	Città del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-6d4639ec9751901f6648	tamburo	Musica e strumenti	Arte e cultura	Musica e strumenti	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-G053	tamigi	Fiumi e acque	Geografia	Fiumi	normal	Sei lingue	No	No		Coerente	—
+enc-N078	tappeto	Mobili e stanze	Casa e oggetti	Mobili e stanze	normal	Sei lingue	No	No		Coerente	—
+gen-996c9ca2ada1c005cf2f	tartaruga	Piccole creature	Natura	Animali selvatici	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-AFF-00047	tastiera	Mobili e stanze	Tecnologia	Computer e internet	normal	Sei lingue	No	No		Da rivedere · tema	Gli indizi descrivono una periferica di scrittura, anche virtuale.
+gen-7ea02e7929f4776bafb6	tavolo	Mobili e stanze	Casa e oggetti	Mobili e stanze	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-N077	tazza	Colazione e cose dolci	Cibo e cucina	In cucina	normal	Sei lingue	No	No		Coerente	—
+gen-a9d3d7294896bff5f363	teatro	Libri e cultura	Arte e cultura	Arte e spettacolo	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-N071	telecomando	Tecnologia di casa	Tecnologia	Telefoni, audio e video	normal	Sei lingue	No	No		Coerente	—
+gen-21abfdcfb553b1460128	telefono	Tecnologia di casa	Tecnologia	Telefoni, audio e video	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-8ece0ff49ce84e29fd72	telescopio	Volare in alto	Scienza	Spazio e astronomia	normal	Sei lingue	No	No		Scelta documentata	L’osservazione astronomica prevale sulla categoria generale degli strumenti.
+enc-AFF-00085	tenda	Mobili e stanze	Casa e oggetti	Mobili e stanze	normal	Sei lingue	No	No		Coerente	—
+gen-52bb2f5417e44c402edc	tennis	Sport	Sport e giochi	Sport individuali	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-79b8e3df60d0e5172a1f	termometro	Oggetti di tutti i giorni	Scienza	Strumenti scientifici	normal	Sei lingue	No	No		Coerente	—
+gen-a68e9060928e3c0f633c	terremoto	Vulcani, vette e pianeti	Scienza	Scienze della Terra	normal	Sei lingue	No	No		Scelta documentata	Il sisma riguarda la Terra solida.
+enc-G037	tevere	Fiumi e acque	Geografia	Fiumi	normal	Solo italiano	No	No		Coerente	—
+enc-G012	tokyo	Grandi città	Geografia	Città del mondo	normal	Sei lingue	No	No		Coerente	—
+enc-G004	torino	Grandi città	Geografia	Città italiane	normal	Sei lingue	No	No		Coerente	—
+gen-b81819ff28ad5d4efe08	tornado	Volare in alto	Natura	Cielo e meteo	normal	Sei lingue	No	No		Coerente	—
+gen-a4501cfb7ba5d19647f4	torta	Colazione e cose dolci	Cibo e cucina	Dolci e colazione	normal	Sei lingue	Sì	Sì	1 · riserva	Coerente	—
+enc-AFF-00119	traduzione	Libri e cultura	Arte e cultura	Libri e scrittura	normal	Sei lingue	No	No		Coerente	—
+gen-190dcc80f9fe89241275	tram	Mezzi di trasporto	Trasporti e viaggi	Treni e funivie	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-d204680823c1a7f58442	trattore	Mezzi di trasporto	Trasporti e viaggi	Su strada	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-AFF-00096	treno	Mezzi di trasporto	Trasporti e viaggi	Treni e funivie	normal	Sei lingue	No	No		Coerente	—
+gen-581d2e1415f3564af1a6	tromba	Musica e strumenti	Arte e cultura	Musica e strumenti	normal	Sei lingue	Sì	Sì		Coerente	—
+enc-N092	uovo	Colazione e cose dolci	Cibo e cucina	Ingredienti	normal	Sei lingue	No	No		Coerente	—
+gen-284b3a1befdc4a95f53c	uva	Colazione e cose dolci	Cibo e cucina	Frutta	normal	Sei lingue	Sì	Sì	1 · livello 7	Coerente	—
+gen-4ad3a448c41bd90a1eeb	valigia	Oggetti di tutti i giorni	Casa e oggetti	Oggetti di tutti i giorni	normal	Sei lingue	Sì	Sì	3 · livello 5	Coerente	—
+enc-AFF-00068	venezia	Grandi città	Geografia	Città italiane	normal	Sei lingue	No	No		Coerente	—
+gen-73cfc26146c7e2aaa162	vento	Cielo, luce e orientamento	Natura	Cielo e meteo	normal	Sei lingue	No	No		Coerente	—
+gen-413ad7d1ec4cabbefe49	vergogna	Emozioni e sentimenti	Mente ed emozioni	Emozioni	normal	Sei lingue	No	No		Coerente	—
+enc-G044	vesuvio	Vulcani, vette e pianeti	Geografia	Montagne e vulcani	normal	Sei lingue	No	No		Coerente	—
+enc-G011	vienna	Grandi città	Geografia	Città del mondo	normal	Sei lingue	No	No		Coerente	—
+gen-711d25c076fa4e13eaf3	violino	Musica e strumenti	Arte e cultura	Musica e strumenti	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-198874bede4fafe75f11	violoncello	Musica e strumenti	Arte e cultura	Musica e strumenti	normal	Sei lingue	No	No		Coerente	—
+gen-e554d9610f134922a5e2	vulcano	Vulcani, vette e pianeti	Geografia	Montagne e vulcani	normal	Sei lingue	No	No		Coerente	—
+gen-a162531af12d7e10b238	yogurt	Colazione e cose dolci	Cibo e cucina	Dolci e colazione	normal	Sei lingue	Sì	Sì	1 · riserva	Coerente	—
+gen-7aadaedf1115487092eb	zaino	Oggetti di tutti i giorni	Casa e oggetti	Oggetti di tutti i giorni	normal	Sei lingue	Sì	Sì	3 · livello 9	Coerente	—
+gen-77a32118ee9af00203a7	zanzara	Piccole creature	Natura	Insetti e piccoli animali	normal	Sei lingue	Sì	Sì		Coerente	—
+gen-121b32739510ece13f1e	zebra	Savana e foreste	Natura	Animali selvatici	normal	Sei lingue	Sì	Sì		Coerente	—
