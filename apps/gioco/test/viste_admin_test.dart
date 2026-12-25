@@ -343,11 +343,11 @@ void main() {
       }
 
       await visita(
-        'Centro di controllo',
+        'Sala di regia',
         (g) => SchermataAdmin(gioco: g),
         rotta: 'numerini',
         verifica: (t) async {
-          expect(find.text('Centro di controllo'), findsOneWidget);
+          expect(find.text('Sala di regia'), findsOneWidget);
         },
       );
       for (final (indice, (titolo, rotta)) in _schede.indexed) {

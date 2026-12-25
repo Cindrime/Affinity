@@ -112,7 +112,7 @@ void main() {
               ],
             },
           ),
-      () => find.text('Il tuo codice amico'),
+      () => find.text('IL TUO CODICE AMICO'),
     ),
     ('Bacheca', (g) => SchermataBacheca(gioco: g), () => find.text('Bacheca')),
     (
