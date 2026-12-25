@@ -16,3 +16,14 @@ jobs:
       - run: python3 strumenti/mira/concetti.py
         env:
           AFFINITY_TOKEN: ${{ secrets.AFFINITY_TOKEN }}
+      - run: |
+          curl -s -A AllusiveMira/1.0 -m 60 "https://affinity.sascau1607.workers.dev/api/enigmi" -o /tmp/a.json
+          python3 - <<'P'
+          import json,glob,re
+          d=json.load(open('/tmp/a.json')); noti=set()
+          for f in glob.glob('eco/*.json')+glob.glob('apps/gioco/assets/dati/enigmi*.json'):
+              noti|=set(re.findall(r'aehtra-\d+',open(f).read()))
+          s=[i for i in d['scartati'] if i not in noti]
+          print('SERVER totale',d['totale'],'non approvati (in attesa, scartati o riservati)',len(d['scartati']),'non presenti negli archivi',len(s),s[:80], 'dopo 906:', [i for i in d['scartati'] if int(i.split('-')[1])>906])
+          P
+          curl -s -o /dev/null -w "ROTTA %{http_code}\n" -A AllusiveMira/1.0 "https://affinity.sascau1607.workers.dev/api/enigmi-concetti"
