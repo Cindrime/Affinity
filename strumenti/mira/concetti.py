@@ -12,7 +12,7 @@ Solo libreria standard. Uso da riga di comando (sola lettura, non accende niente
     python3 concetti.py --numero 200 --uscita f.json   scrive i prossimi 200 nel formato di parole_nuove.json
 Con AFFINITY_TOKEN controlla anche la coda «Da approvare»; senza, solo catalogo ed enigmi approvati.
 """
-import argparse, json, os, sys, unicodedata, urllib.error, urllib.parse, urllib.request
+import argparse, json, os, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 LINGUE = ("it", "en", "es", "pt", "fr", "de")
@@ -81,7 +81,14 @@ class Note:
 
 
 def scarica(url):
-    return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90))
+    """JSON da GitHub o dal server; i guasti passeggeri (503, rete) si riprovano due volte."""
+    for giro in range(3):
+        try:
+            return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90))
+        except OSError as ex:
+            if giro == 2 or (isinstance(ex, urllib.error.HTTPError) and ex.code < 500):
+                raise
+            time.sleep(5)
 
 
 def enigmi_server(token, leggi=scarica):
@@ -117,6 +124,8 @@ def note_del_gioco(token="", leggi=scarica, avvisa=print):
     for e in leggi(RADICE + "/eco/revisione_catalogo.json"):
         if isinstance(e, dict):
             note.enigma(e)
+    for e in leggi(RADICE + "/eco/confronto_admin.json")["proposte"]:  # varianti accettate (es. «est» per oriente)
+        note.enigma(e)
     if token:
         for e in enigmi_server(token, leggi):
             if occupa(e):
