@@ -1,0 +1,18 @@
+name: Concetti liberi per Mira
+# Sola lettura: quanti dei 15.000 concetti sono ancora liberi (non nel gioco, non in «Da approvare», non già provati)
+# e quali sono i prossimi. Non accende macchine e non crea enigmi. Si avvia a mano da Actions › Run workflow.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-e6f091']
+    paths: ['.github/workflows/concetti-liberi.yml', 'strumenti/mira/concetti.py']
+permissions:
+  contents: read
+jobs:
+  conta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 strumenti/mira/concetti.py
+        env:
+          AFFINITY_TOKEN: ${{ secrets.AFFINITY_TOKEN }}

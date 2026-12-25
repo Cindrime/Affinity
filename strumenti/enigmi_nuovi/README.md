@@ -4,6 +4,12 @@ Regole approvate da Andrei per i prossimi enigmi di Allusive, l'elenco di parole
 e un controllo automatico in più. Valgono per tutti: catalogo rivisto (PR #13), produzione di Mira
 (ramo `prova/mira-enigmi`), enigmi proposti dai giocatori.
 
+## Catalogo per Mira
+
+[15.000 concetti in sei lingue](CONCETTI.md) con primo lotto consultabile, copertura e istruzioni di esportazione offline.
+La produzione li prende da sola in ordine dal lotto 1 (`strumenti/mira/concetti.py`, interruttore «Concetti pronti per Mira»).
+Per contare quelli liberi: `python3 strumenti/mira/concetti.py`.
+
 ## File
 - `regole.md`: le regole, con esempi.
 - `elenco_sorgente.txt` → `parole_nuove.json` (`python3 crea_elenco.py`): 179 parole nuove in 6 lingue,

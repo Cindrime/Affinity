@@ -196,6 +196,8 @@ def solutore(p, l, clues):
 
 # ---------------------------------------------------------------- generazione + gate
 def concept_id(p):
+    if getattr(p, "id_catalogo", None):
+        return p.id_catalogo
     return (re.sub(r"[^A-Z0-9]+", "_", v2.senza_accenti(p.per_lingua[PIVOT]["parola"]).upper()).strip("_") or "X")
 
 
@@ -216,9 +218,15 @@ def chiama_utente(prompt, temperatura):
 
 
 def genera(p, temperatura, rifiuti):
-    """Prompt di Andrei (14/12), testo identico: Mira scrive l'enigma intero in 6 lingue in una sola chiamata.
+    """Prompt di Andrei (14/12) con il senso in coda solo per le schede che lo specificano.
     I tentativi successivi cambiano solo la temperatura (il testo del prompt non si tocca)."""
     prompt = GENERA.replace("[PAROLA_IN_INGLESE]", p.per_lingua[PIVOT]["parola"].upper()).replace("[CONCEPT_ID]", concept_id(p))
+    if getattr(p, "significato", None):
+        # Solo le nuove schede forniscono il senso per disambiguare l'inglese.
+        # Il solutore cieco continua a ricevere esclusivamente gli indizi.
+        parole = {l: p.per_lingua[l]["parola"] for l in LINGUE}
+        prompt += "\nMantieni questo significato e le soluzioni indicate in ciascuna lingua. " + json.dumps(
+            {"significato": p.significato, "parole": parole}, ensure_ascii=False)
     # V3_FEEDBACK=1 (prova B300 14/12): ai tentativi successivi Mira vede perché i precedenti sono stati scartati
     # (prima cambiava solo la temperatura e ripeteva gli stessi errori). Il prompt di Andrei resta identico, si aggiunge in coda.
     if FEEDBACK and rifiuti:
@@ -234,6 +242,12 @@ def genera(p, temperatura, rifiuti):
         x = r["pivot_en"] if l == PIVOT else (tr.get(l) or {})
         if not isinstance(x, dict):
             x = {}
+        if getattr(p, "id_catalogo", None) and c["cross_lang_safe"] is True:
+            # Una nuova scheda ha sei soluzioni vincolate. Non autorizzare il modello
+            # a cambiare concetto o a sostituire una delle sei risposte in silenzio.
+            target = str(x.get("target_word") or "").strip().casefold().replace("’", "'")
+            if target != p.per_lingua[l]["parola"].casefold().replace("’", "'"):
+                raise ValueError(f"soluzione diversa dal catalogo in {l}")
         c["lingue"][l] = {"clues": [str(y).strip() for y in (x.get("clues") or [])],
                           "accepted_answers": [str(y).strip() for y in (x.get("accepted_answers") or []) if str(y).strip()],
                           "spy_words": list(p.spia.get(l, []))}
@@ -305,6 +319,8 @@ def localizza(p, l, en):
 def fai_parola(voce, avanz):
     chiave, rec_dati, extra = v2.da_elenco_nuovo(voce)  # forme accettate in 6 lingue (Mira)
     p = v2.Parola(chiave, rec_dati, extra.get("categoria") or "?")
+    p.significato = voce.get("significato")
+    p.id_catalogo = str(voce["id"]) if p.significato and voce.get("id") else None
     rec = {"pipeline": "v3", "parole_per_lingua": None, "candidati": [], **extra}
     avanz["parole"][chiave] = rec
     if not p.per_lingua[PIVOT]["parola"]:
@@ -312,6 +328,8 @@ def fai_parola(voce, avanz):
         return chiave, rec
     p.spia = parole_spia(p)
     rec["parole_spia"] = p.spia
+    # Per le nuove schede le risposte aggiunte appartengono al singolo tentativo.
+    base = {l: list(p.accettate(l)) for l in LINGUE} if p.id_catalogo else {}
     rifiuti = []
     for t in range(TENTATIVI):
         log(f"{chiave}: Mira scrive l'enigma in 6 lingue (tentativo {t + 1})")
@@ -320,6 +338,8 @@ def fai_parola(voce, avanz):
         except Exception as ex:
             log(f"  generazione fallita: {ex}")
             report(SCARTI, {"parola": chiave, "fase": "generazione", "motivo": str(ex)[:300]})
+            if str(ex).startswith("soluzione diversa"):  # Mira ha risposto, ma con un'altra parola: è uno scarto vero, non un guasto
+                rifiuti.append({"clues_en": None, "motivo": str(ex)[:300]})
             continue
         for l in LINGUE:
             accetta_risposte(p, l, c["lingue"][l]["accepted_answers"])
@@ -333,6 +353,8 @@ def fai_parola(voce, avanz):
                 prob = filtro(p, l, clues, c["clues"], spia=c["lingue"][l]["spy_words"])
                 if prob:  # la lingua che non passa la riscrive Mira dall'inglese, coi problemi trovati
                     log(f"  {v2.NOMI[l]}: " + "; ".join(x for _, x in prob)[:160] + " → riscrivo")
+                    if p.id_catalogo:
+                        p.per_lingua[l]["accettate"] = list(base[l])
                     clues, m = localizza(p, l, c["clues"])
                     if m:
                         motivo = f"localizzazione in {v2.NOMI[l]}: {m}"
@@ -340,6 +362,8 @@ def fai_parola(voce, avanz):
                 versioni[l] = clues
         rec["candidati"].append({"tentativo": t + 1, **{k: v for k, v in c.items() if k != "lingue"}, "motivo": motivo})
         if motivo:
+            for l, forme in base.items():
+                p.per_lingua[l]["accettate"] = list(forme)
             log(f"  scartato: {motivo[:200]}")
             rifiuti.append({"clues_en": c.get("clues"), "motivo": motivo[:300]})
             report(SCARTI, {"parola": chiave, "concept_id": c.get("concept_id"), "fase": "localizzazione" if motivo.startswith("localizzazione") else "gate",
@@ -347,9 +371,13 @@ def fai_parola(voce, avanz):
             continue
         k = c["solutore"]["indovina_a"]
         log(f"  PROMOSSO: il solutore indovina all'indizio {k}")
+        if p.id_catalogo:
+            # L'app mostra la prima risposta. Le varianti non devono scalzare quella del catalogo.
+            for x in p.per_lingua.values():
+                x["accettate"] = list(dict.fromkeys([x["parola"], *x["accettate"]]))
         rec.update(scartata=False, completo=True, portata="internazionale",
                    motivoPortata="v3: solutore cieco promosso, 6 lingue senza problemi del filtro",
-                   concept_id=c.get("concept_id") or concept_id(p), target_word=c.get("target_word"), cross_lang_safe=True,
+                   concept_id=p.id_catalogo or c.get("concept_id") or concept_id(p), target_word=c.get("target_word"), cross_lang_safe=True,
                    paradox_or_angle=c.get("paradox_or_angle"), indovina_a=k,
                    difficolta={3: "easy", 4: "normal"}.get(k, "hard"),
                    parole_per_lingua={l: p.per_lingua[l] for l in LINGUE},

@@ -4,6 +4,12 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 
 **Ultima revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
+## Concetti per Mira · collegati alla produzione (25/12/2026)
+
+[15.000 concetti](../strumenti/enigmi_nuovi/CONCETTI.md) in sei lingue con significato italiano, 750 lotti da 20, presi dal ramo `codex/allusive-spiegazioni` (solo quel commit: le spiegazioni riviste e le prove del primo mese dello stesso ramo non sono in main). `strumenti/mira/concetti.py` sceglie i prossimi concetti liberi dal lotto 1 per `crea_ora_mira.py` e per la prova W1, senza doppioni con catalogo, enigmi del server e «Da approvare» nelle sei lingue. Il server ricorda i concetti già provati (`/api/enigmi-concetti`). Interruttore «Concetti pronti per Mira», acceso. Si usano solo le 2.619 schede con una parola intera nei sei vocabolari.
+
+Corretti nello stesso lavoro: la coda «Da approvare» non veniva letta né per i doppioni né per il tetto. Resta da misurare la resa del modello, alla prima macchina accesa.
+
 ## Conclusi sul ramo di consolidamento
 
 | Revisione | Lavoro concluso | Verifiche di riferimento |

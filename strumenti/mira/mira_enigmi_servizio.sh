@@ -6,6 +6,7 @@
 #   - chat di Mira nell'app (14/12/2026): llama-server 8086 (1 posto, 16k, solo chat) e gateway uvicorn sulla
 #     porta 8000 (file da aehtra.cindrime.eu/bootstrap-duale/v1 in /workspace/mira_chat); li AVVIA solo se mancano.
 #     Si spegne con MIRA_CHAT=0. Log: llama8086.log, chat8000.log;
+#   - concetti.py e concetti_15000.json: catalogo dei concetti, Mira prende i prossimi liberi dal lotto 1;
 #   - crea_ora_mira.py: ascolta il pannello (Crea enigmi ora, Pausa/Riprendi, interruttore v3, tetto della coda)
 #     e lancia enigmi_v3.py / enigmi_v2.py; se si ferma lo rilancia.
 # All'avvio e ogni ora riscarica da GitHub (main) i programmi e enigmi_v3_config.json: chi cambia il codice o il prompt
@@ -31,7 +32,7 @@ flock -n 9 || exit 0
 log() { echo "$(date '+%F %T') $*" >> "$DIR/servizio.log"; }
 
 aggiorna() {
-  for f in crea_ora_mira.py enigmi_v2.py enigmi_v3.py enigmi_v3_config.json episodi_mira.py episodi_config.json mira_enigmi_servizio.sh; do
+  for f in concetti.py crea_ora_mira.py enigmi_v2.py enigmi_v3.py enigmi_v3_config.json episodi_mira.py episodi_config.json mira_enigmi_servizio.sh; do
     curl -fsSL -m 60 -o "$f.nuovo" "$FONTE/$f?t=$(date +%s)" 9>&- || { rm -f "$f.nuovo"; continue; }
     case $f in
       *.py) python3 -m py_compile "$f.nuovo" 2>/dev/null ;;
@@ -42,6 +43,13 @@ aggiorna() {
   done
   [ -f parole_nuove.json ] || curl -fsSL -m 60 -o parole_nuove.json \
     "https://raw.githubusercontent.com/Cindrime/Affinity/main/strumenti/enigmi_nuovi/parole_nuove.json"
+  # catalogo dei 15.000 concetti (6 MB): una volta al giorno
+  if [ -z "$(find concetti_15000.json -mmin -1440 2>/dev/null)" ]; then
+    if curl -fsSL -m 180 -o concetti.nuovo "${FONTE%/mira}/enigmi_nuovi/concetti_15000.json" 9>&- &&
+       python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["parole"]' concetti.nuovo 2>/dev/null; then
+      mv concetti.nuovo concetti_15000.json; log "catalogo dei concetti scaricato da GitHub ($RAMO)"
+    else rm -f concetti.nuovo; log "catalogo dei concetti non scaricato: resta quello di prima, se c'è"; fi
+  fi
 }
 
 llama_vivo() { ps -eo args | grep -v grep | grep -q -- "llama-server .*--port 8098"; }

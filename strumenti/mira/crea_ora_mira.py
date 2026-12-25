@@ -3,7 +3,8 @@
 
 Il pannello (Admin › Crea enigmi ora) salva una richiesta sul server: quanti enigmi, categoria e sottocategoria
 facoltative. Questo programma, sul pod dove gira Mira, la prende (GET /api/enigmi-crea-ora, una volta sola),
-fa scegliere a Mira parole nuove (non già nel catalogo), le passa una alla volta a enigmi_v2.py (scheda madre
+prende i prossimi concetti liberi del catalogo dei 15.000 (concetti.py, dal lotto 1; interruttore «Concetti pronti per Mira»),
+poi l'elenco di Andrei e solo alla fine parole scelte da Mira, sempre senza doppioni, le passa una alla volta a enigmi_v2.py (scheda madre
 italiana + 6 lingue, controlli e correzioni) con INVIA=1, così ogni enigma completo finisce nella coda
 «Da approvare» del pannello, e alla fine dice al server quanti ne ha creati (POST, il pannello lo mostra).
 Un enigma alla volta: il resto del pod (es. calcoli) non rallenta più di un posto di Mira.
@@ -18,6 +19,9 @@ CREA_ORA_PROVA="parola" (crea subito un solo enigma per quella parola, senza ric
 import json, os, re, subprocess, sys, time, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import concetti  # catalogo dei 15.000 concetti e parole già usate
+
 SERVER = os.environ.get("AFFINITY_SERVER", "https://affinity.sascau1607.workers.dev").rstrip("/")
 TOKEN = os.environ.get("AFFINITY_TOKEN", "")
 MIRA = os.environ.get("MIRA_URL", "http://127.0.0.1:8098/v1/chat/completions")
@@ -26,8 +30,6 @@ PARALLELI = int(os.environ.get("CREA_ORA_PARALLELI", "3"))
 QUI = os.path.dirname(os.path.abspath(__file__))
 LINGUE = ["it", "en", "es", "pt", "fr", "de"]
 UA = {"User-Agent": "AllusiveMira/1.0", "content-type": "application/json"}  # Cloudflare risponde 1010 a Python-urllib
-CATALOGO = "https://raw.githubusercontent.com/Cindrime/Affinity/main/apps/gioco/assets/dati/enigmi.json"
-REVISIONE = "https://raw.githubusercontent.com/Cindrime/Affinity/main/eco/revisione_catalogo.json"  # enigmi del server (es. albero)
 
 
 AUTO = int(os.environ.get("CREA_AUTO", "3"))  # enigmi per lotto della produzione automatica (0 = solo «Crea enigmi ora»)
@@ -83,6 +85,16 @@ def tetto():
         return TETTO
 
 
+def concetti_accesi():
+    """Interruttore del pannello «Concetti pronti per Mira» (funzioni.concetti_mira). Senza risposta: acceso."""
+    try:
+        req = urllib.request.Request(SERVER + "/api/aspetto", headers=UA)
+        v = (json.load(urllib.request.urlopen(req, timeout=30)).get("regole") or {}).get("funzioni.concetti_mira")
+        return v["valore"] if isinstance(v, dict) and isinstance(v.get("valore"), bool) else True
+    except Exception:
+        return True
+
+
 def pipeline():
     """Interruttore del pannello «Enigmi v3 di Mira» (funzioni.enigmi_v3, Impostazioni › Interruttori): acceso = v3
     (5 ruoli, solutore cieco, localizzazione), spento = enigmi_v2. Senza risposta dal server vale CREA_PIPELINE (v3)."""
@@ -99,9 +111,10 @@ def pipeline():
 
 def coda_piena():
     try:
-        n = len(server("GET", "/api/enigmi").get("enigmi", []))
-    except Exception:
-        return False
+        n = sum(concetti.in_attesa(e) for e in concetti.enigmi_server(TOKEN))
+    except Exception as ex:
+        log(f"coda «Da approvare» non letta ({ex}): produzione automatica ferma per questo giro")
+        return True
     t = tetto()
     if n >= t:
         log(f"produzione automatica ferma: {n} enigmi in «Da approvare» (tetto {t}, regola enigmi.tetto_coda)")
@@ -129,38 +142,34 @@ def mira(testo, max_tokens=1500, temperatura=0.7):
 
 
 def parole_note():
-    """Parole già nel gioco (catalogo su main, tutte le forme) + quelle già provate da questo programma."""
-    noti = set()
-    try:
-        cat = json.load(urllib.request.urlopen(urllib.request.Request(CATALOGO, headers=UA), timeout=60))
-        for e in cat.get("enigmi", []) + cat.get("classicaExtra", []):
-            noti.add(e["parola"].lower()); noti.update(f.lower() for f in e.get("forme") or [])
-    except Exception as ex:
-        log(f"catalogo non letto ({ex}): controllo solo sulle parole già provate")
-    try:
-        for e in json.load(urllib.request.urlopen(urllib.request.Request(REVISIONE, headers=UA), timeout=60)):
-            if isinstance(e, dict) and e.get("parola"):
-                noti.add(str(e["parola"]).lower()); noti.update(str(f).lower() for f in e.get("forme") or [])
-    except Exception as ex:
-        log(f"revisione del catalogo non letta ({ex})")
-    # enigmi già sul server: approvati e in coda «Da approvare» (anche quelli v2 fatti sulle A100/A6000)
-    for percorso in ("/api/enigmi?approvati=1", "/api/enigmi"):
-        try:
-            for e in server("GET", percorso).get("enigmi", []):
-                if e.get("parola"):
-                    noti.add(str(e["parola"]).lower())
-        except Exception as ex:
-            log(f"enigmi del server non letti ({percorso}: {ex})")
+    """Risposte già usate nelle 6 lingue: catalogo su main, enigmi del server (approvati, riservati e in «Da approvare»),
+    concetti già provati e parole già provate da questo programma. Se una fonte non risponde solleva l'errore:
+    chi chiama riprova, così non si rifanno enigmi già presenti."""
+    note = concetti.note_del_gioco(TOKEN, avvisa=log)
     if os.path.exists("provate.txt"):
-        noti.update(w.strip() for w in open("provate.txt") if w.strip())
-    return noti
+        note.metti("it", *(w.strip() for w in open("provate.txt") if w.strip()))
+    return note
+
+
+def dal_catalogo(n, richiesta, note):
+    """I prossimi concetti liberi dei 15.000, in ordine dal lotto 1."""
+    if not concetti_accesi():
+        return []
+    try:
+        voci = concetti.prossimi(concetti.carica(), n, note, richiesta, composti=os.environ.get("CREA_CONCETTI_COMPOSTI") == "1")
+    except Exception as ex:
+        log(f"catalogo dei concetti non letto ({ex})")
+        return []
+    if voci:
+        log("  dal catalogo: " + ", ".join(f"{v['parole']['it']} (lotto {v['lotto']})" for v in voci))
+    return voci
 
 
 ELENCO = os.environ.get("CREA_ELENCO", os.path.join(QUI, "parole_nuove.json"))  # elenco di Andrei (strumenti/enigmi_nuovi)
 
 
-def dall_elenco(n, richiesta, noti):
-    """Prima le parole dell'elenco di Andrei (come la produzione v2 su A100/A6000): concrete prima, astratte (0-31) per ultime."""
+def dall_elenco(n, richiesta, note):
+    """Finito il catalogo dei concetti, le parole dell'elenco di Andrei (come la produzione v2 su A100/A6000): concrete prima, astratte (0-31) per ultime."""
     try:
         voci = json.load(open(ELENCO))["parole"]
     except Exception:
@@ -169,11 +178,11 @@ def dall_elenco(n, richiesta, noti):
     out = []
     for v in voci:
         it = str(v.get("parole", {}).get("it") or "").lower()
-        if not it or it in noti or not all(v["parole"].get(l) for l in LINGUE):
+        if not it or not all(v["parole"].get(l) for l in LINGUE) or not note.libera(v):
             continue
         if richiesta.get("categoria") and richiesta["categoria"].lower() not in (str(v.get("categoria", "")).lower(), *[str(t).lower() for t in v.get("temi") or []]):
             continue
-        out.append(v); noti.add(it)
+        out.append(v); note.scheda(v)
         if len(out) >= n:
             break
     if out:
@@ -193,31 +202,54 @@ Per ogni parola dai la traduzione più comune (una parola) in inglese, spagnolo,
 Rispondi SOLO con JSON: {{"parole": [{{"it": "...", "en": "...", "es": "...", "pt": "...", "fr": "...", "de": "...", "categoria": "...", "temi": ["..."]}}]}}"""
 
 
-def scegli(n, richiesta, noti):
-    voci = dall_elenco(n, richiesta, noti)
+def scegli(n, richiesta, note):
+    voci = dal_catalogo(n, richiesta, note) or dall_elenco(n, richiesta, note)
     if voci:
         return voci
     cat = ""
     if richiesta.get("categoria"):
         cat = " della categoria «" + richiesta["categoria"] + "»" + (" / «" + richiesta["sottocategoria"] + "»" if richiesta.get("sottocategoria") else "")
-    elenco = ", ".join(sorted(w for w in noti if " " not in w)[:900])
+    elenco = ", ".join(sorted(note.italiane)[:900])
     r = mira(SCEGLI.format(n=n, cat=cat, noti=elenco), max_tokens=2500)
     out = []
     for v in r.get("parole") or []:
         it = str(v.get("it") or "").strip().lower()
-        if not it or it in noti or not all(str(v.get(l) or "").strip() for l in LINGUE):
+        if not it or not all(str(v.get(l) or "").strip() for l in LINGUE):
             continue
-        out.append({"parole": {l: str(v[l]).strip() for l in LINGUE}, "categoria": v.get("categoria") or richiesta.get("categoria") or "",
+        parole = {l: str(v[l]).strip() for l in LINGUE}
+        if not note.libera({"parole": parole}):
+            continue
+        out.append({"parole": parole, "categoria": v.get("categoria") or richiesta.get("categoria") or "",
                     "difficolta": "normal", "temi": v.get("temi") or [], "portata": "internazionale"})
-        noti.add(it)
+        note.scheda(out[-1])
     if out:  # segnate subito: due richieste in parallelo non scelgono la stessa parola
         with open("provate.txt", "a") as p:
             p.write("".join(v["parole"]["it"].lower() + "\n" for v in out))
     return out
 
 
+def guasti(voce):
+    """Quante volte questa parola si è fermata per un guasto (Mira spenta, server giù): dopo 3 si lascia stare.
+    Così un'ora di Mira spenta non consuma il catalogo."""
+    it = voce["parole"]["it"].lower()
+    with open("guasti.txt", "a") as f:
+        f.write(it + "\n")
+    return open("guasti.txt").read().splitlines().count(it)
+
+
+def segna_provato(voce, creati, esito):
+    """Dice al server che il concetto è stato provato: su un pod nuovo si riparte da dove si era rimasti."""
+    if not voce.get("id"):
+        return
+    try:
+        server("POST", "/api/enigmi-concetti", {"id": voce["id"], "parola": voce["parole"]["it"], "creato": creati > 0, "esito": esito[:200]})
+    except Exception as ex:
+        log(f"concetto {voce['id']} non segnato sul server: {ex}")
+
+
 def un_enigma(voce, tag):
-    """enigmi_v3.py (o enigmi_v2.py, interruttore funzioni.enigmi_v3) su una sola parola, con invio nella coda dell'admin. Torna quanti enigmi il server ha salvato."""
+    """enigmi_v3.py (o enigmi_v2.py, interruttore funzioni.enigmi_v3) su una sola parola, con invio nella coda dell'admin. Torna (enigmi salvati dal server, esito,
+    concluso): concluso è falso se si è fermato per un guasto (Mira o server giù) e quindi la parola va riprovata."""
     os.makedirs("lavoro", exist_ok=True)
     f = f"lavoro/{tag}.json"
     json.dump({"parole": [voce]}, open(f, "w"), ensure_ascii=False)
@@ -230,43 +262,57 @@ def un_enigma(voce, tag):
         lg.flush()
         subprocess.run([sys.executable, os.path.join(QUI, f"enigmi_{quale}.py"), f, "-", f"lavoro/{tag}_uscita.json"],
                        env=env, stdout=lg, stderr=subprocess.STDOUT, timeout=4 * 3600)
-    with open("provate.txt", "a") as p:
-        p.write(voce["parole"]["it"].lower() + "\n")
     try:
         rec = next(iter(json.load(open(f"lavoro/{tag}_uscita.json")).values()))
     except Exception:
-        return 0, "nessun risultato"
+        return 0, "nessun risultato", False
     inv = rec.get("invio") or {}
     if rec.get("scartata"):
-        return 0, "scartata: " + str(rec.get("motivo", ""))[:200]
+        motivo = str(rec.get("motivo", "")).strip()
+        # «nessun enigma valido dopo 6 tentativi:» senza motivi = Mira non ha mai risposto
+        return 0, "scartata: " + motivo[:200], not (motivo.startswith("errore") or motivo.endswith(":"))
     if not inv or inv.get("errore"):
-        return 0, "non inviata: " + str(inv.get("errore") or rec.get("portata") or "")[:200]
+        return 0, "non inviata: " + str(inv.get("errore") or rec.get("portata") or "")[:200], False
     n = inv.get("salvati", inv.get("aggiunti", inv.get("ok", 1)))
-    return (int(n) if isinstance(n, (int, float)) else 1), json.dumps(inv)[:200]
+    return (int(n) if isinstance(n, (int, float)) else 1), json.dumps(inv)[:200], True
 
 
 def esegui(richiesta):
     quanti = max(1, min(60, int(richiesta.get("quanti") or 1)))
     log(f"richiesta {richiesta.get('id')}: {quanti} enigmi, categoria {richiesta.get('categoria') or '-'}")
-    noti = parole_note()
-    creati = tentate = 0
-    while creati < quanti and tentate < max(6, quanti * 4):
+    note = None
+    for giro in range(5):
         try:
-            voci = scegli(min(10, (quanti - creati) * 2), richiesta, noti)
+            note = parole_note()
+            break
+        except Exception as ex:
+            log(f"parole già usate non lette ({ex}), riprovo"); time.sleep(20)
+    if note is None:  # senza sapere cosa c'è già non si sceglie niente: la richiesta si chiude con 0 enigmi
+        log("non riesco a leggere le parole già usate: lotto saltato")
+    creati = tentate = 0
+    while note is not None and creati < quanti and tentate < max(6, quanti * 4):
+        try:
+            # quante se ne provano davvero in questo giro: così nessun concetto scelto va perso
+            n = min(10, (quanti - creati) * 2, max(6, quanti * 4) - tentate, quanti - creati + PARALLELI - 1)
+            voci = scegli(n, richiesta, note)
             for _ in range(3):  # Mira a volte propone parole già nel gioco: si chiede ancora finché i posti sono pieni
                 if len(voci) >= min(PARALLELI, quanti - creati):
                     break
-                voci += scegli(min(10, (quanti - creati) * 2), richiesta, noti)
+                voci += scegli(n - len(voci), richiesta, note)
         except Exception as ex:
             log(f"scelta parole fallita ({ex}), riprovo"); time.sleep(20); tentate += 1; continue
         if not voci:
             tentate += 1; continue
         # fino a PARALLELI enigmi insieme (posti della seconda Mira del pod, --parallel 3)
-        voci = voci[:max(0, min(len(voci), max(6, quanti * 4) - tentate, (quanti - creati) + PARALLELI - 1))]
         def uno(iv):
             i, v = iv
             t0 = time.time()
-            n, esito = un_enigma(v, f"{richiesta.get('id') or richiesta.get('tag') or 'prova'}-{tentate + i + 1}")
+            n, esito, concluso = un_enigma(v, f"{richiesta.get('id') or richiesta.get('tag') or 'prova'}-{tentate + i + 1}")
+            if concluso:
+                segna_provato(v, n, esito)
+            if concluso or guasti(v) >= 3:
+                with open("provate.txt", "a") as p:
+                    p.write(v["parole"]["it"].lower() + "\n")
             log(f"  {v['parole']['it']}: {esito} ({(time.time() - t0) / 60:.1f} min)")
             return n
         with ThreadPoolExecutor(PARALLELI) as ex:
@@ -287,7 +333,7 @@ def main():
         sys.exit("manca AFFINITY_TOKEN")
     prova = os.environ.get("CREA_ORA_PROVA")
     if prova:
-        n, esito = un_enigma({"parole": {"it": prova}, "categoria": "", "difficolta": "normal", "temi": [], "portata": "internazionale"} | (
+        n, esito, _ = un_enigma({"parole": {"it": prova}, "categoria": "", "difficolta": "normal", "temi": [], "portata": "internazionale"} | (
             {"parole": json.loads(os.environ["CREA_ORA_PROVA_LINGUE"])} if os.environ.get("CREA_ORA_PROVA_LINGUE") else {}), "prova-" + prova)
         log(f"prova {prova}: {esito}")
         return
