@@ -11,7 +11,7 @@ test('controlli automatici delle proposte in ogni lingua', () => {
   const buoni = ['Mi trovi nei boschi.', 'Ho un cappello.', 'Cresco dopo la pioggia.', 'Alcuni di me sono velenosi.', 'Si raccoglie in autunno e si cucina.'];
   assert.deepEqual(controllaLingua('it', ['fungo'], buoni).errori, []);
   assert.match(controllaLingua('it', ['fungo'], [...buoni.slice(0, 4), 'Un fungo porcino.']).errori[0], /radice/);
-  assert.match(controllaLingua('en', ['mushroom'], [...buoni.slice(0, 4), 'It has three parts.']).errori[0], /numeri/);
+  assert.doesNotMatch(controllaLingua('en', ['mushroom'], [...buoni.slice(0, 4), 'It has 3 parts since 1990.']).errori.join(), /numer|cifre/, 'numeri e date ammessi');
   assert.match(controllaLingua('it', ['fungo'], buoni, { tipi: ['gioco', 'fatto', 'fatto', 'fatto', 'fatto'] }).errori[0], /3 e 4/);
   assert.match(controllaLingua('fr', ['champignon'], buoni, { tipi: ['fatto', 'fatto', 'gioco', 'fatto', 'fatto'], ritraduzioni: [] }).errori[0], /ritraduzione/);
 });

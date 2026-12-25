@@ -1467,8 +1467,8 @@ export class Raccolta extends DurableObject {
   }
   // difficoltà di tutte le parole (cache di un'ora nello storage)
   async difficolta(subito) {
-    const st = this.ctx.storage, c = await st.get("dvCache");
-    const accesa = (await st.get(DV_CHIAVE))?.attivo !== false;
+    const st = this.ctx.storage, letti = await st.get(["dvCache", DV_CHIAVE]), c = letti.get("dvCache");
+    const accesa = letti.get(DV_CHIAVE)?.attivo !== false;
     if (!subito && c && Date.now() - c.t < 3600000 && c.dati.regole?.attiva === accesa) return c.dati;
     const analisi = await leggiContenuto(this.env,'difficolta_analisi.json') || {};
     const pds = {}, stime = {}, dalSolutore = {}, dallaScheda = {};
