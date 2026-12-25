@@ -320,7 +320,7 @@ class _SchermataHomeState extends State<SchermataHome> {
   Map<String, dynamic>? _versioneNuova;
   int _daApprovare = 0, _inRevisione = 0;
 
-  /// Solo per l'admin: quanti enigmi di Surrexi aspettano una decisione.
+  /// Solo per l'admin: quanti enigmi di Mira aspettano una decisione.
   Future<void> _contaRevisione() async {
     if (!g.account.admin) return;
     final (j, e) = await g.account.gestione('enigmi?filtro=nuovi');
@@ -365,7 +365,7 @@ class _SchermataHomeState extends State<SchermataHome> {
             tr('🏆 {vinte} parole trovate ({length}%)', {'vinte': vinte.length, 'length': (100 * vinte.length / sett.length).round()}),
             if (vinte.isNotEmpty) tr('💡 {replaceAll} indizi in media', {'replaceAll': Lingua.decimale(indizi, 1)}),
             if (veloce != null) tr('⚡ La più veloce: «{p}» in {s} s', {'p': veloce['p'], 's': veloce['s']}),
-            tr('Surrexi: «{frase}»', {'frase': frase}),
+            tr('Mira: «{frase}»', {'frase': frase}),
           ].join('\n'),
         ));
     if (mounted) setState(() {});
@@ -593,7 +593,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     ];
   }
 
-  /// Le altre luci del giorno: grado, Surrexi, ruota, diario e novità, con lo stato vero di ciascuna.
+  /// Le altre luci del giorno: grado, Mira, ruota, diario e novità, con lo stato vero di ciascuna.
   List<Widget> _ancheOggi(BuildContext ctx, bool iniziale) {
     final pr = g.progressi;
     Future<void> vai(Widget pagina) async {
@@ -608,11 +608,11 @@ class _SchermataHomeState extends State<SchermataHome> {
               : tr('Tre enigmi per salire di grado'),
           onTap: () => vai(SchermataProfilo(gioco: g))),
       if (!iniziale)
-        RigaCeleste(icona: Icons.auto_awesome_outlined, titolo: tr('Enigma infinito'), testo: tr('Scegli un tema e Surrexi scrive per te'),
+        RigaCeleste(icona: Icons.auto_awesome_outlined, titolo: tr('Enigma infinito'), testo: tr('Scegli un tema e Mira scrive per te'),
           onTap: () => vai(SchermataInfinito(gioco: g))),
       RigaCeleste(icona: Icons.stars_outlined, titolo: tr('Ruota delle stelle'), testo: tr('Scopri il premio di oggi'),
         onTap: () => vai(SchermataRuota(gioco: g))),
-      RigaCeleste(icona: Icons.auto_stories_outlined, titolo: tr('Diario di Surrexi'), testo: tr('I pensieri della tua guida'),
+      RigaCeleste(icona: Icons.auto_stories_outlined, titolo: tr('Diario di Mira'), testo: tr('I pensieri della tua guida'),
         onTap: () => vai(SchermataDiario(gioco: g))),
       RigaCeleste(icona: Icons.local_fire_department_outlined, titolo: tr('Novità'), testo: tr('Le ultime luci nel cielo'),
         onTap: () async {
@@ -649,7 +649,7 @@ class _SchermataHomeState extends State<SchermataHome> {
               .push(MaterialPageRoute(builder: (_) => SchermataPartita(unoSolo: true, gioco: g, enigma: l.first, modo: Modo.aehtra, titolo: 'SPECIALE ${f.$2.toUpperCase()}')));
           if (mounted) setState(() {});
         },
-        child: _Avviso(icona: Icons.celebration_rounded, titolo: tr('Speciale {f}', {'f': f.$2}), testo: tr('{enigmiFesta} enigmi a tema scritti da Surrexi: tocca per giocare', {'enigmiFesta': g.enigmiFesta().length})),
+        child: _Avviso(icona: Icons.celebration_rounded, titolo: tr('Speciale {f}', {'f': f.$2}), testo: tr('{enigmiFesta} enigmi a tema scritti da Mira: tocca per giocare', {'enigmiFesta': g.enigmiFesta().length})),
       );
     } else if ([DateTime.saturday, DateTime.sunday].contains(DateTime.now().weekday)) {
       w = GestureDetector(
@@ -683,7 +683,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     } else if (nuovo != null && _nuoviArrivati > 0) {
       w = GestureDetector(
         onTap: () => _gioca(Modo.aehtra),
-        child: _Avviso(icona: Icons.extension_rounded, titolo: tr('Nuovi enigmi'), testo: tr('{nuoviArrivati} enigmi appena creati da Surrexi: tocca per giocare', {'nuoviArrivati': _nuoviArrivati})),
+        child: _Avviso(icona: Icons.extension_rounded, titolo: tr('Nuovi enigmi'), testo: tr('{nuoviArrivati} enigmi appena creati da Mira: tocca per giocare', {'nuoviArrivati': _nuoviArrivati})),
       );
     } else if (ParolaCalda.pronta case final calda? when !g.progressi.risolti.contains(calda.id)) {
       // parola calda del giorno (dicembre 2026): risolverla la accende sulla mappa per tutti
@@ -1111,7 +1111,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     return Scaffold(
       backgroundColor: largo ? Colors.transparent : kInchiostro,
       extendBody: true, // la barra è trasparente: lo sfondo prosegue sotto la targa, senza fascia nera
-      // Surrexi spenta dall'admin: per i giocatori il tasto centrale non c'è proprio (nessun «in viaggio»);
+      // Mira spenta dall'admin: per i giocatori il tasto centrale non c'è proprio (nessun «in viaggio»);
       // l'admin lo vede sempre, per poterla provare.
       // PC largo: niente barra da telefono, le stesse voci stanno in alto (_MenuPc)
       bottomNavigationBar: largo ? null : ValueListenableBuilder(valueListenable: serviziSurrexi, builder: (context, _, __) => _Dock(
@@ -1345,7 +1345,7 @@ class _SchermataHomeState extends State<SchermataHome> {
           (icona: const _IconaVocePc(Icons.leaderboard_outlined), titolo: tr('Classifica'), onTap: () => _voceMenu('classifica'), attiva: false),
           (icona: const _IconaVocePc(Icons.person_outline), titolo: tr('Profilo'), onTap: () => _voceMenu('profilo'), attiva: false),
           if (surrexi)
-            (icona: const _IconaVocePc(Icons.auto_awesome), titolo: tr('Surrexi'), onTap: () => _apri(SchermataParlaAethra(gioco: g)), attiva: false),
+            (icona: const _IconaVocePc(Icons.auto_awesome), titolo: tr('Mira'), onTap: () => _apri(SchermataParlaAethra(gioco: g)), attiva: false),
         ];
         // finestra stretta: solo le icone (il nome resta nel suggerimento al passaggio del mouse)
         final soloIcone = spazio.maxWidth < elenco.length * 152;
@@ -1708,7 +1708,7 @@ class _ModalitaHomeChip extends StatelessWidget {
 /// Accessi principali della Home.
 class _Dock extends StatelessWidget {
   final VoidCallback onHome, onModes, onShop, onClub;
-  /// null = Surrexi spenta per questo giocatore: il tasto centrale sparisce e le altre 4 voci si dividono la barra.
+  /// null = Mira spenta per questo giocatore: il tasto centrale sparisce e le altre 4 voci si dividono la barra.
   final VoidCallback? onAethra;
   const _Dock({required this.onHome, required this.onModes, required this.onAethra, required this.onShop, required this.onClub});
 
@@ -1717,7 +1717,7 @@ class _Dock extends StatelessWidget {
     VoceBarra v(int n, String titolo, VoidCallback onTap, {bool attiva = false}) => VoceBarra(
       icona: 'assets/grafica/icone/I${n * 2 - 1}.png', iconaAttiva: 'assets/grafica/icone/I${n * 2}.png',
       titolo: titolo, onTap: onTap, attiva: attiva);
-    // grafica nuova (9/12/2026): targa dorata a 4 voci; con Surrexi accesa il cammeo sta al centro (targa a 5 voci)
+    // grafica nuova (9/12/2026): targa dorata a 4 voci; con Mira accesa il cammeo sta al centro (targa a 5 voci)
     return BarraInferiore(
       centro: onAethra == null ? null : SizedBox(height: 62, child: FittedBox(fit: BoxFit.scaleDown, child: _AccessoAethra(onTap: onAethra!))),
       voci: [
@@ -1738,7 +1738,7 @@ class _AccessoAethra extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(valueListenable: serviziSurrexi, builder: (context, _, __) => Semantics(
     button: true,
-    label: aethraDisponibile ? tr('Parla con Surrexi') : tr('Surrexi è in viaggio'),
+    label: aethraDisponibile ? tr('Parla con Mira') : tr('Mira è in viaggio'),
     onTap: onTap,
     excludeSemantics: true,
     child: Material(
@@ -1748,7 +1748,7 @@ class _AccessoAethra extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const _RitrattoDock(),
-          // niente scritta «Surrexi» sotto il ritratto: nel cerchio della targa non c'è posto (come le altre voci)
+          // niente scritta «Mira» sotto il ritratto: nel cerchio della targa non c'è posto (come le altre voci)
         ]),
       ),
     ),

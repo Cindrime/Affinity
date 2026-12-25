@@ -7,7 +7,7 @@
   const copione = {
     sala: ["Aprite la porta alle stelle.", "Scegliete il vostro posto nel cielo.", "La notte è vostra."],
     arrivo: ["C’è una nuova stella in sala!", "Fate spazio nella costellazione.", "Un applauso di benvenuto!", "Ecco un’altra mente da decifrare."],
-    inizio: ["Io sono Surrexi. Si va in scena!", "Luci basse, menti accese. Si parte!", "Benvenuti nella mia costellazione.", "Dichiaro aperti i giochi!"],
+    inizio: ["Io sono Mira. Si va in scena!", "Luci basse, menti accese. Si parte!", "Benvenuti nella mia costellazione.", "Dichiaro aperti i giochi!"],
     astaIndizi: ["Aggiudicata! Adesso scegliete bene le parole."],
     astaRisposta: ["Consultatevi, la risposta è una sola."],
     asta: ["Quante parole vi bastano?", "Capitani, occhio al rilancio!", "Chi osa offrire di meno?"],
@@ -140,7 +140,7 @@
     barra = document.createElement("aside");
     barra.id = "regia";
     barra.setAttribute("aria-label", "Regia TV");
-    barra.innerHTML = '<div><button type="button"></button><button type="button" title="Voce sintetica italiana del dispositivo"></button></div><p role="status"><b>Surrexi</b> <span></span></p>';
+    barra.innerHTML = '<div><button type="button"></button><button type="button" title="Voce sintetica italiana del dispositivo"></button></div><p role="status"><b>Mira</b> <span></span></p>';
     document.body.append(barra);
     [suono, voce] = barra.querySelectorAll("button");
     testo = barra.querySelector("span");

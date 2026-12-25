@@ -59,7 +59,7 @@ class _StudioVfxState extends State<StudioVfx> {
       Pannello(child: Column(children: [
         Semantics(header: true, child: Text(tr('Personaggi'), style: serif(20))),
         SizedBox(height: 210, child: Center(child: RitrattoVivo(id: _personaggio, stato: _stato, battuta: _battuta))),
-        Wrap(spacing: 6, children: [for (final id in personaggiVivi) ChoiceChip(label: Text(id == 'aehtra' ? 'SURREXI' : id.toUpperCase(), style: const TextStyle(fontFamily: 'AffinitySans')), selected: _personaggio == id, onSelected: (_) => setState(() => _personaggio = id))]),
+        Wrap(spacing: 6, children: [for (final id in personaggiVivi) ChoiceChip(label: Text(id == 'aehtra' ? 'MIRA' : id.toUpperCase(), style: const TextStyle(fontFamily: 'AffinitySans')), selected: _personaggio == id, onSelected: (_) => setState(() => _personaggio = id))]),
         Wrap(spacing: 6, children: [for (final s in StatoVivo.values) Semantics(selected: _stato == s, child: ActionChip(side: BorderSide(color: _stato == s ? kCiano : kBordoTasto), label: Text(tr(s.name), style: const TextStyle(fontFamily: 'AffinitySans')), onPressed: () => setState(() { _stato = s; if (s == StatoVivo.parla) { _battuta++; } else { _battuta = 0; } })))]),
       ])),
     ],

@@ -16,9 +16,9 @@ Controllo e qualità | [Pagella](../apps/gioco/lib/schermate/admin.dart#L271) ·
 Controllo e qualità | [Numeri](../apps/gioco/lib/schermate/admin.dart#L272) · Statistiche e uso dell’app | Confronta le partite di ieri con quelle di oggi.
 Controllo e qualità | [Rivali di Allusive](../apps/gioco/lib/schermate/admin.dart#L273) · Calibra le personalità e confronta i risultati | Confronta i risultati dei rivali prima di modificare la difficoltà.
 Controllo e qualità | [Diagnostica](../apps/gioco/lib/schermate/admin.dart#L274) · Notifiche, segnalazioni, errori e aggiornamenti | Dopo un aggiornamento cerca gli errori segnalati da più persone.
-SURREXI e Shop | [Espansioni](../apps/gioco/lib/schermate/admin.dart#L277) · Crea, rivedi e pubblica espansioni | Controlla gli enigmi di un album completo prima della pubblicazione.
-SURREXI e Shop | [SURREXI](../apps/gioco/lib/schermate/admin.dart#L278) · Stato e accessi SURREXI | Controlla gli accessi prima di concedere un pass stagionale.
-SURREXI e Shop | [Guadagni e pubblicità](../apps/gioco/lib/schermate/admin.dart#L279) · Interruttore Guadagni, video con premio, annunci, «Togli pubblicità» | Verifica il comando generale prima di cercare un video con premio.
+MIRA e Shop | [Espansioni](../apps/gioco/lib/schermate/admin.dart#L277) · Crea, rivedi e pubblica espansioni | Controlla gli enigmi di un album completo prima della pubblicazione.
+MIRA e Shop | [MIRA](../apps/gioco/lib/schermate/admin.dart#L278) · Stato e accessi MIRA | Controlla gli accessi prima di concedere un pass stagionale.
+MIRA e Shop | [Guadagni e pubblicità](../apps/gioco/lib/schermate/admin.dart#L279) · Interruttore Guadagni, video con premio, annunci, «Togli pubblicità» | Verifica il comando generale prima di cercare un video con premio.
 Aspetto del gioco | [Aspetto, premi e negozio](../apps/gioco/lib/schermate/admin.dart#L282) · Crea premi, skin e bundle; cambia immagini e scritte | Controlla l’anteprima di un premio e la sua disponibilità nel negozio.
 Sicurezza | [Backup](../apps/gioco/lib/schermate/admin.dart#L285) · Copie di giocatori ed enigmi, ogni notte | Controlla la data dell’ultima copia prima di un ripristino.
 Sicurezza | [Registro azioni](../apps/gioco/lib/schermate/admin.dart#L287) · Chi ha fatto cosa nel pannello, e quando | Cerca chi ha approvato una modifica ieri.
@@ -44,7 +44,7 @@ Enigmi | Serie | Spento | Passa in rassegna più proposte.
 [Enigmi e Casi Detective](../worker.js#L1461) | Pausa, separata per i due gruppi | Spenta | Ferma la produzione di nuove proposte per il gruppo scelto.
 [Espansioni](../eco/raccolta.js#L556) | Bozze automatiche | Spento | Prepara una bozza quando ci sono abbastanza enigmi riservati.
 Espansioni | Pubblica da sola | Acceso | Pubblica gli album completi. Le avventure narrative richiedono conferma.
-[SURREXI](../apps/gioco/lib/schermate/admin.dart#L4479) | Pass della stagione | Selezionato | Include il pass quando confermi il regalo.
+[MIRA](../apps/gioco/lib/schermate/admin.dart#L4479) | Pass della stagione | Selezionato | Include il pass quando confermi il regalo.
 [Aspetto](../apps/gioco/lib/schermate/admin_aspetto.dart#L210) | Mantieni lo stile del gioco | Acceso | Applica lo stile del gioco alla proposta.
 [Studio](../apps/gioco/lib/schermate/admin_studio.dart#L585) | Anche in vendita | Acceso se c’è un prezzo | Rende acquistabile il premio.
 [Studio](../apps/gioco/lib/schermate/admin_studio.dart#L1129) | Una volta sola | Spento salvo limite già pari a uno | Limita l’acquisto a uno per giocatore.

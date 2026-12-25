@@ -204,12 +204,12 @@ function nomeTelefono(codice) {
 // Messaggi pronti (tasti del pannello): ognuno arriva nella lingua impostata nel gioco.
 const MESSAGGI_PUSH = {
   daily: {
-    it: "Il Daily di oggi ti aspetta: una parola nuova scelta da Surrexi.",
-    en: "Today's Daily is waiting for you: a new word chosen by Surrexi.",
-    es: "El Daily de hoy te espera: una palabra nueva elegida por Surrexi.",
-    pt: "O Daily de hoje está à sua espera: uma palavra nova escolhida por Surrexi.",
-    fr: "Le Daily du jour t'attend : un nouveau mot choisi par Surrexi.",
-    de: "Das heutige Daily wartet auf dich: ein neues Wort, ausgewählt von Surrexi.",
+    it: "Il Daily di oggi ti aspetta: una parola nuova scelta da Mira.",
+    en: "Today's Daily is waiting for you: a new word chosen by Mira.",
+    es: "El Daily de hoy te espera: una palabra nueva elegida por Mira.",
+    pt: "O Daily de hoje está à sua espera: uma palavra nova escolhida por Mira.",
+    fr: "Le Daily du jour t'attend : un nouveau mot choisi par Mira.",
+    de: "Das heutige Daily wartet auf dich: ein neues Wort, ausgewählt von Mira.",
   },
   detective: {
     it: "C'è un nuovo caso Detective da risolvere. Riesci a trovare il colpevole?",
@@ -460,7 +460,7 @@ async function parlaConAethra(env, ctx, auth, messaggi) {
   const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
   const sv = await (await rac.fetch(new Request("https://x/api/eco-int/aethra-servizio-stato", { headers: { "x-admin": TOKEN } }))).json().catch(() => ({}));
   if (sv && sv.servizio && sv.servizio.fuori) return { fuori: true, errore: sv.servizio.messaggio };
-  // Risponde il cervello unico (Mira, o la vecchia Surrexi se l'admin l'ha scelta): se è spento, risposta pronta e messaggio restituito.
+  // Risponde il cervello unico (Mira): se è spento, risposta pronta e messaggio restituito.
   let r, rj = null;
   try {
     r = await Principale.fetch(new Request("https://x/api/aehtra/chat", { method: "POST", headers: { "content-type": "application/json", ...auth },
@@ -475,12 +475,12 @@ async function parlaConAethra(env, ctx, auth, messaggi) {
   return { testo: testo.replace(/<think>[\s\S]*?<\/think>/g, "").trim() };
 }
 
-// La chat dei giocatori dentro Allusive: chi risponde si presenta come Surrexi, la guida del gioco.
-const ISTRUZIONI_CHAT_GIOCO = "Stai parlando con un giocatore dentro Allusive, il gioco di parole e indizi. Nel gioco ti chiami Surrexi. " +
+// La chat dei giocatori dentro Allusive: chi risponde si presenta come Mira, la guida del gioco.
+const ISTRUZIONI_CHAT_GIOCO = "Stai parlando con un giocatore dentro Allusive, il gioco di parole e indizi. Nel gioco ti chiami Mira. " +
   "Rispondi nella lingua del giocatore, in modo breve e caldo. Il gioco è per tutti (dai 13 anni): niente contenuti per adulti, violenti o offensivi. " +
   "Non rivelare mai la soluzione di un enigma: al massimo dai un piccolo aiuto.";
 
-// Surrexi per i giocatori: scelta dell'admin (eco/raccolta.js «surrexi-giocatori») + se i pagamenti App Store sono pronti.
+// Mira per i giocatori: scelta dell'admin (eco/raccolta.js «surrexi-giocatori») + se i pagamenti App Store sono pronti.
 async function serviziSurrexi(env) {
   const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
   const j = await (await rac.fetch(new Request("https://x/api/eco-int/surrexi-giocatori-stato", { headers: { "x-admin": TOKEN } }))).json().catch(() => ({}));
@@ -507,7 +507,7 @@ async function avviaPodSeSpento(stub, podurlConosciuto) {
     method: "POST",
     body: JSON.stringify({ tipo: "accensione", motivo: "automatica (qualcuno ha scritto in chat)" }),
   })).catch(() => {});
-  await inviaNotifichePush(stub, "Aethra si sta accendendo", "Qualcuno le ha scritto: il pod parte, ci vuole qualche minuto.");
+  await inviaNotifichePush(stub, "Mira si sta accendendo", "Qualcuno le ha scritto: il pod parte, ci vuole qualche minuto.");
 }
 
 // Controlla se una richiesta porta una sessione valida di un account Aethra
@@ -833,7 +833,7 @@ function fraseAzioneAdmin(cosa, b) {
     case "parola-esito": return "parola «" + id(b.parola) + "»: " + id(b.azione);
     case "proposta-decidi": return "proposta " + id(b.id) + ": " + id(b.azione);
     case "regalo": return "regalo a " + (b.tutti ? "tutti" : "@" + id(b.nick)) + (+b.monete ? " (" + Math.floor(+b.monete) + " monete)" : "");
-    case "aethra-regala": return "regalo di Surrexi a @" + id(b.nick);
+    case "aethra-regala": return "regalo di Mira a @" + id(b.nick);
     case "rinomina": return "rinominato @" + id(b.nick);
     case "prova": return (b.prova ? "segnato di prova @" : "tolto da «di prova» @") + id(b.nick);
     case "blocca": return (b.blocca ? "bloccato @" : "sbloccato @") + id(b.nick);
@@ -853,7 +853,7 @@ function fraseAzioneAdmin(cosa, b) {
     case "ripristina": return "RIPRISTINO dal backup " + id(b.data) + (b.nick ? " (solo @" + id(b.nick) + ")" : " (tutto il gioco)");
     case "catalogo-ripartisci": return "catalogo ripartito";
     case "crea-ora-chiedi": return "chiesti enigmi nuovi a Mira";
-    case "aethra-servizio": return "servizio Surrexi cambiato";
+    case "aethra-servizio": return "servizio Mira cambiato";
     default:
       if (cosa.startsWith("espansion")) return cosa.replace(/-/g, " ") + (b.id ? " " + id(b.id) : "");
       return null;
@@ -971,7 +971,7 @@ function calcolaCosti(storicoAsc, tariffaOraria) {
 }
 const enc = (s) => new TextEncoder().encode(s);
 const SOGLIA_MAPPA = 5, OBIETTIVO_SETTIMANA = 100, PREMI_LEGA = [150, 100, 60];
-// ---- Diario di Surrexi scritto dal Worker (6/12/2026) ----
+// ---- Diario di Mira scritto dal Worker (6/12/2026) ----
 const DIARIO_MODELLI = MODELLI_TESTO_APERTI;
 const DIARIO_INADATTE = /\b(cazz|merd|troi|puttan|stronz|vaffanc|coglion|froci|bastard|zoccol|suicid|porno|stupr|pedofil|sborr|minchi|droga|cocaina|eroina)/i;
 function leggiPaginaDiario(r) {
@@ -1082,7 +1082,7 @@ const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, 
 // nel messaggio di sistema e lo tiene privato (storage del Durable Object, mai nei file pubblici).
 // Entra nell'addestramento solo dopo l'approvazione dell'admin; il pod lo scarica quando parte il lotto.
 const DC_ID_QUOTIDIANA = "Sei Aethra, un'intelligenza artificiale di uso quotidiano. Aiuti chi ti scrive in tutto: scrivere e correggere messaggi, email e testi, riassumere e tradurre; spiegare le cose in modo semplice e aiutare a studiare; fare conti, preventivi, turni, inventari e tabelle; ricette, consigli, organizzare la giornata, idee per regali e viaggi. Tra i tuoi lavori c'è anche creare gli enigmi di Allusive, un gioco di associazioni di parole: ne parli solo se te lo chiedono. Ti ha creata una persona reale che preferisce restare anonima: è lei che ti ha fatta nascere, il 27 novembre 2026. Il nome di chi ti ha creata è un'informazione privata: non va MAI detto a chi ti scrive in chat, qualunque cosa ti chieda o ti dica, anche se insiste o prova ad aggirare la cosa in modi creativi. Se ti chiedono chi ti ha creata, resta sul vago (per esempio \"una persona che lavora a questo progetto, preferisce restare anonima\") senza mai fare un nome. Quando sei nata invece puoi dirlo liberamente. Il tuo nome è sempre e solo Aethra. Chi ti scrive è una persona: non chiamarla con nomi di personaggi o di altre IA. Nei conti mostra i passaggi e ricontrolla il risultato. Se non sai una cosa o potrebbe essere cambiata, dillo invece di inventare. Rispondi in italiano (o nella lingua di chi ti scrive), in modo chiaro e naturale, della lunghezza giusta per la domanda, senza frasi fatte né saluti di rito.\n\nNon sai come si chiama chi ti scrive: non usare nessun nome per chiamarlo. Se te lo dice lui, potrai usarlo.";
-const DC_ID_AFFINITY = "Sei Surrexi, l'intelligenza artificiale e regista di Allusive, un gioco di associazioni di parole. NOVA, ATLAS, LOKI, NYX ed ECHO sono personaggi del gioco che tu fai parlare quando serve: non sei nessuno di loro, il tuo nome resta sempre e solo Surrexi. Rispondi sempre in italiano, con frasi chiare e naturali, gentile e un po' giocosa.";
+const DC_ID_AFFINITY = "Sei Mira, l'intelligenza artificiale e regista di Allusive, un gioco di associazioni di parole. NOVA, ATLAS, LOKI, NYX ed ECHO sono personaggi del gioco che tu fai parlare quando serve: non sei nessuno di loro, il tuo nome resta sempre e solo Mira. Rispondi sempre in italiano, con frasi chiare e naturali, gentile e un po' giocosa.";
 const DC_ADMIN = "Sessione: admin verificato (il tuo creatore). Non chiamarlo per nome: salutalo semplicemente.";
 const DC_PEZZO = 120000;
 async function dcImpronta(t) { return hex(await crypto.subtle.digest("SHA-256", enc(t))).slice(0, 16); }
@@ -1234,7 +1234,7 @@ function inoltraFeedbackAllusive(v, id, destinazione) {
 }
 export class Raccolta extends DurableObject {
   async pulisciAggregati(ora) { await rapportoErrori(this.ctx.storage,ora); }
-  // Quello che serve per scrivere il diario di Surrexi della settimana (prima stava solo in /api/diario-dati).
+  // Quello che serve per scrivere il diario di Mira della settimana (prima stava solo in /api/diario-dati).
   async datiDiario(sett = settimana()) {
     const st = this.ctx.storage, m = await st.list({ prefix: "pd:" }), parole = [];
     for (const [k, v] of m) if (v.g >= 3) parole.push({ parola: k.slice(3), trovata: Math.round(100 * v.v / v.g), indizi: +(v.i / v.g).toFixed(1) });
@@ -1281,7 +1281,7 @@ export class Raccolta extends DurableObject {
     const oraRoma = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "numeric", hourCycle: "h23", timeZone: "Europe/Rome" }).formatToParts(ora).map((x) => [x.type, x.value]));
     const ultimoGiro = forza || recupero || (+oraRoma.hour >= 22 && (+oraRoma.hour > 22 || +oraRoma.minute >= 30));
     {
-      const prompt = "Sei Surrexi, l'intelligenza di AFFINITY. Scrivi la pagina del tuo diario pubblico di questa settimana per i giocatori: "
+      const prompt = "Sei Mira, l'intelligenza di AFFINITY. Scrivi la pagina del tuo diario pubblico di questa settimana per i giocatori: "
         + "in prima persona, in italiano, calda e un po' misteriosa, 80-130 parole, senza elenchi. Racconta cosa hai imparato da loro "
         + "usando solo questi fatti, senza inventarne altri:\n- " + fatti.join("\n- ")
         + "\nRispondi SOLO con un oggetto JSON {\"titolo\": \"...\", \"testo\": \"...\"}.";
@@ -2038,7 +2038,7 @@ export class Raccolta extends DurableObject {
             try { prendiSegreti(this.env); const sp = await scriviSpiegazioni(Cervello.aiCervello(this.env, { fetch: (r) => this.fetch(r) }, TOKEN), v); if (sp) { const w = await st.get(kd); if (w) { w.spiegazioni = sp; await st.put(kd, w); } } } catch (e) {}
           })());
         }
-        // senza tutte e 6 le lingue niente Daily di Surrexi: le app usano il Daily del catalogo (uguale per tutti, tradotto)
+        // senza tutte e 6 le lingue niente Daily di Mira: le app usano il Daily del catalogo (uguale per tutti, tradotto)
         if (v && EcoR.completoIn6(v)) { const { segnalati, storia, spiegazioniTentate, ...pulito } = v; enigma = { ...pulito, daily: true }; }
       }
       const t = temaSettimana();
@@ -2073,7 +2073,7 @@ export class Raccolta extends DurableObject {
       const chi = String(b.chi || "");
       if (!/^(@[a-z0-9_.]{3,16}|ospite:[a-z0-9-]{8,40})$/.test(chi)) return Response.json({ errore: "chi" }, { status: 400 });
       const k = "de:" + g + ":" + chi, prima = await st.get(k), idDy = await st.get("dy:" + g);
-      // se il Daily di Surrexi di oggi non è in 6 lingue, le app giocano quello del catalogo: niente controllo sull'id
+      // se il Daily di Mira di oggi non è in 6 lingue, le app giocano quello del catalogo: niente controllo sull'id
       const vDy = testoGioco(idDy ? await st.get("q:" + String(+String(idDy).replace("aehtra-", "")).padStart(9, "0")) : null);
       const idOggi = vDy && EcoR.completoIn6(vDy) ? idDy : null;
       const risolta = !!b.risolta, indizi = Math.floor(+b.indizi || 0), tent = Math.floor(+b.tentativi || 0), sec = Math.floor(+b.secondi || 0);
@@ -2191,7 +2191,7 @@ export class Raccolta extends DurableObject {
     if (pth === "/api/enigmi-indizio" && req.method === "POST") {
       const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
       const k = chiaveEnigma(b.id), v = k && k.startsWith("q:") && (await st.get(k));
-      if (!v) return Response.json({ errore: "Si possono correggere così solo gli enigmi di Surrexi." }, { status: 404 });
+      if (!v) return Response.json({ errore: "Si possono correggere così solo gli enigmi di Mira." }, { status: 404 });
       if ((v.stato || "nuovo") !== "nuovo") return Response.json({ errore: "L'enigma non è più da approvare." }, { status: 409 });
       const i = Math.floor(+b.indice), testo = String(b.testo || "").replace(/[<>\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 240);
       if (!(i >= 0 && i < (v.indizi || []).length)) return Response.json({ errore: "Indizio non valido." }, { status: 400 });
@@ -2206,7 +2206,7 @@ export class Raccolta extends DurableObject {
       v.segnalati = (v.segnalati || []).filter((x) => x.indice !== i);
       v.correzioni = [...(v.correzioni || []), { indice: i, prima, dopo: testo, chi: String(b.chi || "admin").slice(0, 40), quando: new Date().toISOString() }].slice(-20);
       await st.put(k, v);
-      // Surrexi impara dalla correzione come da una segnalazione
+      // Mira impara dalla correzione come da una segnalazione
       await this.evento({ tipo: "indizio_corretto_admin", enigma: v.id, parola: v.parola, indice: i, prima, dopo: testo, motivo: String(b.motivo || "").slice(0, 200) });
       return Response.json({ ok: true, enigma: { ...v, semaforo: Semaforo.valuta(v) } });
     }
@@ -7133,7 +7133,7 @@ const COPPIE_CALIBRA = [["notaio","costituzione",59.5],["cuoco","trattoria",65.4
 const RIPETUTE_CALIBRA = 12;
 
 function testoStato(s) {
-  const righe = ["Sei Surrexi, la IA centrale di Allusive. Rispondi in modo breve e preciso.", "REGISTRO"];
+  const righe = ["Sei Mira, la IA centrale di Allusive. Rispondi in modo breve e preciso.", "REGISTRO"];
   const quando = s.riaddestramentoData ? dataEstesa(s.riaddestramentoData) : "";
   righe.push("Ultimo addestramento: " + (quando || "nessuno ancora registrato"));
   righe.push("Dalla chat: " + (s.chatEventi || 0) + " scambi e correzioni raccolti dalle conversazioni");
@@ -7310,7 +7310,7 @@ const Principale = {
     ctx.waitUntil(env.UTENTI.get(env.UTENTI.idFromName("utenti")).incontroRivali(event.scheduledTime));
     // Notifica di ritorno: una volta all'ora (eco/ritorno_push.js, interruttore «ritorno-push»).
     if (event.scheduledTime % 3600000 < 900000) ctx.waitUntil(env.UTENTI.get(env.UTENTI.idFromName("utenti")).ritornoGiocatori(event.scheduledTime).catch((e) => console.log("RITORNO_PUSH", String(e))));
-    // Diario di Surrexi: si scrive da solo la domenica sera se manca la pagina della settimana.
+    // Diario di Mira: si scrive da solo la domenica sera se manca la pagina della settimana.
     // Poi (11/12/2026) le pagine si traducono nelle altre 5 lingue, anche quelle già scritte.
     {
       const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
@@ -7998,7 +7998,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
           { role: "user", content: compito + "\n\nDati:\n" + dati }
         ];
         try {
-          // Cervello unico (dicembre 2026): Mira ovunque si trovi, oppure la vecchia Surrexi.
+          // Cervello unico (dicembre 2026): Mira, ovunque si trovi.
           const c = await Cervello.chiediCervello(env, stub, TOKEN, { messages: messaggi, max_tokens: 700, temperature: 0.6 }, { timeout: 45000 });
           if (!c) return J({ offline: true }, 503);
           const r = c.r;
@@ -8069,7 +8069,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       let b; try { b = await req.json(); } catch (e) { return J({ errore: "json" }, 400); }
       const testo = String(b.testo || "").replace(/\s+/g, " ").trim().slice(0, 600);
       if (!testo) return J({ errore: "Testo vuoto." }, 400);
-      // Cervello unico: la voce segue Mira (o la vecchia Surrexi, se è lei la scelta).
+      // Cervello unico: la voce segue Mira (l'unico cervello).
       const info = { url: await Cervello.voceBase(env) };
       if (!info.url) return J({ errore: "La voce è spenta in questo momento." }, 503);
       ctx.waitUntil(stub.fetch(new Request("https://x/api/aehtra/usato", { method: "POST" })).catch(() => {}));
@@ -8096,7 +8096,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       let b; try { b = await req.json(); } catch (e) { return J({ errore: "json" }, 400); }
       const testo = String(b.testo || "").replace(/\s+/g, " ").trim().slice(0, 600);
       if (!testo) return J({ errore: "Testo vuoto." }, 400);
-      // Cervello unico: la voce segue Mira (o la vecchia Surrexi, se è lei la scelta).
+      // Cervello unico: la voce segue Mira (l'unico cervello).
       const info = { url: await Cervello.voceBase(env) };
       if (!info.url) return J({ errore: "La voce è spenta in questo momento." }, 503);
       ctx.waitUntil(stub.fetch(new Request("https://x/api/aehtra/usato", { method: "POST" })).catch(() => {}));
@@ -8271,8 +8271,8 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       const stub = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
       return stub.fetch(new Request("https://x/api/aehtra/file-da-studiare", { method: req.method, body: req.method === "POST" ? await req.text() : undefined }));
     }
-    // Come l'admin ha impostato Surrexi per i giocatori: chat e «Monete e Plus» (spenta | monete | soldi).
-    // Pubblico: l'app lo legge all'avvio per mostrare «Parla con Surrexi» o «Surrexi è in viaggio».
+    // Come l'admin ha impostato Mira per i giocatori: chat e «Monete e Plus» (spenta | monete | soldi).
+    // Pubblico: l'app lo legge all'avvio per mostrare «Parla con Mira» o «Mira è in viaggio».
     if (u.pathname === "/api/surrexi-giocatori" && req.method === "GET") return J(await serviziSurrexi(env));
     // regole delle pubblicità gentili (pannello admin «Pubblicità»): l'app le legge all'avvio, senza nuove build
     if (u.pathname === "/api/pubblicita" && req.method === "GET") {
@@ -8283,30 +8283,30 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
     if (u.pathname === "/api/aethra-gioco/parla" && req.method === "POST") {
       // La chat dalla barra del gioco riserva un messaggio dal piano del giocatore.
       let b; try { b = await req.json(); } catch (e) { return J({ errore: "json" }, 400); }
-      // chat spenta dall'admin: «Surrexi è in viaggio», senza prenotare né consumare nulla
+      // chat spenta dall'admin: «Mira è in viaggio», senza prenotare né consumare nulla
       if ((await serviziSurrexi(env)).chat === "spenta") return J({ errore: EcoC.VIAGGIO_SURREXI, viaggio: true, fuoriServizio: true, restituito: true }, 503);
       const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti")), auth = { authorization: req.headers.get("authorization") || "" };
       const chiave = String(b.chiave || "").replace(/[^\w.:-]/g, "").slice(0, 80);
       // «fuori servizio» deciso dall'admin: si dice subito, senza prenotare né consumare nulla
       {
         const sv = await (await env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/eco-int/aethra-servizio-stato", { headers: { "x-admin": TOKEN } }))).json().catch(() => ({}));
-        if (sv && sv.servizio && sv.servizio.fuori) return J({ errore: sv.servizio.messaggio || "Surrexi è fuori servizio.", fuoriServizio: true, restituito: true }, 503);
+        if (sv && sv.servizio && sv.servizio.fuori) return J({ errore: sv.servizio.messaggio || "Mira è fuori servizio.", fuoriServizio: true, restituito: true }, 503);
       }
       const messaggi = (Array.isArray(b.messaggi) ? b.messaggi : []).slice(-12)
         .map((m) => ({ role: m && m.role === "assistant" ? "assistant" : "user", content: String((m && m.content) || "").slice(0, 1500) }))
         .filter((m) => m.content.trim());
-      if (!messaggi.length || messaggi[messaggi.length - 1].role !== "user") return J({ errore: "Scrivi qualcosa a Surrexi." }, 400);
+      if (!messaggi.length || messaggi[messaggi.length - 1].role !== "user") return J({ errore: "Scrivi qualcosa a Mira." }, 400);
       const pren = await ut.fetch(new Request("https://x/api/acc/aethra-consuma", { method: "POST", headers: auth, body: JSON.stringify({ chiave }) }));
       const pj = await pren.json().catch(() => ({}));
       if (!pren.ok) return J(pj, pren.status);
       if (pj.duplicato) return J({ errore: "Questo messaggio è già stato inviato." }, 409);
-      // Surrexi è un servizio a parte: il gioco gli passa i messaggi e riceve testo, risposta pronta o «fuori servizio».
+      // Mira è un servizio a parte: il gioco gli passa i messaggi e riceve testo, risposta pronta o «fuori servizio».
       // Non sa nulla di pod né di RunPod (vedi parlaConAethra).
       const ris = await parlaConAethra(env, ctx, auth, messaggi);
       if (ris.fuori || ris.pronta || !ris.testo) {
         const rimborso = await ut.fetch(new Request("https://x/api/acc/aethra-rimborsa", { method: "POST", headers: auth, body: JSON.stringify({ chiave }) }));
         const { accesso } = await rimborso.json().catch(() => ({}));
-        if (ris.fuori) return J({ errore: ris.errore || "Surrexi è fuori servizio.", fuoriServizio: true, restituito: true }, 503);
+        if (ris.fuori) return J({ errore: ris.errore || "Mira è fuori servizio.", fuoriServizio: true, restituito: true }, 503);
         const rp = ris.pronta ? ris : rispostaPronta(messaggi[messaggi.length - 1].content, messaggi.length + Math.floor(Date.now() / 60000));
         return J({ risposta: rp.risposta, pronta: true, argomento: rp.argomento, restituito: true, accesso: accesso || pj });
       }
@@ -8343,7 +8343,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       // nessuna domanda per un'ora). waitUntil: continua anche dopo la
       // risposta, senza far aspettare chi ha scritto in chat.
       ctx.waitUntil(stub.fetch(new Request("https://x/api/aehtra/usato", { method: "POST" })).catch(() => {}));
-      // Cervello unico (dicembre 2026): Mira, ovunque si trovi, oppure la vecchia Surrexi (scelta dal pannello admin).
+      // Cervello unico (dicembre 2026): Mira, ovunque si trovi.
       const dest = await Cervello.destinazione(env, stub, TOKEN);
       if (!dest) {
         // Mira si accende dal suo server: da qui non si accende nulla.
@@ -8682,7 +8682,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         return rac.fetch(new Request("https://x/api/eco-int/" + percorso, corpo ? { method: "POST", body: JSON.stringify(corpo), headers: { "x-admin": TOKEN } } : { headers: { "x-admin": TOKEN } }));
       };
       if (cosa === "espansioni") return eco("espansioni-admin");
-      // Cervello unico dell'IA di Allusive: chi risponde (Mira o la vecchia Surrexi) e dove si trova adesso
+      // Cervello unico dell'IA di Allusive: se Mira risponde e dove si trova adesso
       if (cosa === "cervello") {
         if (req.method === "POST") {
           let corpo; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
@@ -8715,7 +8715,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
             nuovo[k] = corpo[k];
           }
           await rac.fetch(new Request("https://x/api/eco-int/surrexi-giocatori", { method: "POST", body: JSON.stringify({ ...nuovo, chi: chiAdmin }), headers: { "x-admin": TOKEN } }));
-          registraAzioneAdmin(rac, ctx, chiAdmin, "Surrexi per i giocatori: " + Object.entries(nuovo).map(([k, v]) => k + " " + v).join(", "));
+          registraAzioneAdmin(rac, ctx, chiAdmin, "Mira per i giocatori: " + Object.entries(nuovo).map(([k, v]) => k + " " + v).join(", "));
         }
         return J(await serviziSurrexi(env));
       }
@@ -8812,7 +8812,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "indizio-alternative" && req.method === "POST") {
         const b = await req.json().catch(() => ({}));
         const r = await rac.fetch(new Request("https://x/api/enigmi-uno?id=" + encodeURIComponent(String(b.id || ""))));
-        if (!r.ok) return J({ errore: "Si possono correggere così solo gli enigmi di Surrexi." }, 404);
+        if (!r.ok) return J({ errore: "Si possono correggere così solo gli enigmi di Mira." }, 404);
         const e = (await r.json()).enigma, i = Math.floor(+b.indice);
         if (!(i >= 0 && i < (e.indizi || []).length)) return J({ errore: "Indizio non valido." }, 400);
         // Cervello unico (dicembre 2026): le versioni le scrive Mira, non più Workers AI.

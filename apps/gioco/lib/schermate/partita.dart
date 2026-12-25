@@ -161,7 +161,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   bool _sbloccoInCorso = false;
   Timer? _pausaIndizio;
   /// Conferma leggera: il primo tocco "arma" il pulsante per qualche secondo, il secondo tocco agisce.
-  /// Sostituisce le finestre di conferma su Indizio e "Chiedi a Surrexi".
+  /// Sostituisce le finestre di conferma su Indizio e "Chiedi a Mira".
   String? _armato;
   Timer? _timerArmato;
   static const _attesaConferma = Duration(seconds: 3);
@@ -169,7 +169,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   final _segnalate = <String>{};
 
 
-  /// Idea 16: indizi personali chiesti a Surrexi (30 monete l'uno).
+  /// Idea 16: indizi personali chiesti a Mira (30 monete l'uno).
   final List<String> _sussurri = [];
   bool _chiedendo = false, _aehtraCommenta = false;
   Commento? _commento;
@@ -184,7 +184,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   ProfiloCoach? _profiloCoach;
   int get _risolti => widget.gioco.progressi.risolti.length;
 
-  /// Frasi di Surrexi che partono dai tentativi sbagliati (idea 2): (tentativo, frase).
+  /// Frasi di Mira che partono dai tentativi sbagliati (idea 2): (tentativo, frase).
   final List<(String, String)> _ponti = [];
   static int _partiteAperte = 0;
 
@@ -316,7 +316,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     final g = widget.gioco, pr = g.progressi, e = widget.enigma;
     if (_chiedendo || _p.finita) return;
     if (pr.monete < 30) {
-      _avvisaInput(tr('Servono 30 monete per un indizio di Surrexi'));
+      _avvisaInput(tr('Servono 30 monete per un indizio di Mira'));
       return;
     }
     if (widget.classica && !_confermato('surrexi')) return;
@@ -324,14 +324,14 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     final visti = [for (var i = 0; i < _p.indiziVisibili; i++) e.indizi[i], ..._sussurri];
     final tentati = [for (final t in _p.classifica.take(5)) t.parola];
     String? t = await g.aehtra.chiedi(
-        tr('Sei Surrexi e conduci un gioco di parole. Il giocatore deve indovinare la parola «{parola}». Indizi già visti: {visti}. Parole già provate: {tentati}. Scrivi UN indizio nuovo e diverso, al massimo 14 parole, in italiano, senza scrivere la parola né parole con la stessa radice. Rispondi solo con l\'indizio.', {'parola': e.parola, 'visti': visti.join(' / '), 'tentati': tentati.join(', ')}),
+        tr('Sei Mira e conduci un gioco di parole. Il giocatore deve indovinare la parola «{parola}». Indizi già visti: {visti}. Parole già provate: {tentati}. Scrivi UN indizio nuovo e diverso, al massimo 14 parole, in italiano, senza scrivere la parola né parole con la stessa radice. Rispondi solo con l\'indizio.', {'parola': e.parola, 'visti': visti.join(' / '), 'tentati': tentati.join(', ')}),
         massimo: 60,
         attesa: const Duration(seconds: 10),
         temperatura: .7);
     if (t != null) t = testoDellaGuida(t);
     if (t != null && !AehtraGioco.nonSvela(t, e.parola, e.forme)) t = null;
     if (t == null && tentati.isNotEmpty) {
-      // senza Surrexi: una parola ponte calcolata dal gioco tra il tentativo migliore e la soluzione
+      // senza Mira: una parola ponte calcolata dal gioco tra il tentativo migliore e la soluzione
       final ponte = g.sasd.ponte(tentati.first, e.parola, escludi: {...tentati});
       if (ponte != null) t = tr('Da «{first}» passa per «{ponte}».', {'first': tentati.first, 'ponte': ponte});
     }
@@ -339,7 +339,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     setState(() {
       _chiedendo = false;
       if (t == null) {
-        _avvisaInput(tr('Surrexi ora non risponde: nessuna moneta spesa'));
+        _avvisaInput(tr('Mira ora non risponde: nessuna moneta spesa'));
       } else {
         pr.monete -= 30;
         pr.movimentoMonete?.call('spesa:indizio-aethra', 30, null);
@@ -361,9 +361,9 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   StatoVivo _umore = StatoVivo.parla;
   Timer? _timerCommento;
 
-  /// Un solo personaggio parla alla volta. Surrexi può prendere il turno e gli altri
+  /// Un solo personaggio parla alla volta. Mira può prendere il turno e gli altri
   /// commenti attendono in coda, così le battute non si coprono a vicenda.
-  /// Surrexi ha due secondi per rispondere, con il backoff già gestito dal servizio.
+  /// Mira ha due secondi per rispondere, con il backoff già gestito dal servizio.
   /// Le risposte relative a un tentativo o a indizi superati vengono scartate.
   Future<void> _mostraConPrioritaAethra(Commento fallback, [Esito? esito]) async {
     if (!mounted || _uscendo || _chiedendo || _conclusioneAvviata) return;
@@ -384,7 +384,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     try {
       final tentativo = esito?.tentativo;
       frase = await aehtra.chiedi(
-        tr('Sei Surrexi, guida del gioco Allusive. Rispondi con una sola battuta naturale in italiano, massimo 14 parole. {testo} Indizi già visibili: {indiziVisibili}. {testo2} Non nominare la soluzione, non rivelare la risposta, non usare frasi generiche ripetute.', {'testo': tentativo == null ? tr("La partita sta iniziando: invitalo a leggere gli indizi.") : tr("Ha provato «{parola}» con affinità {percentuale}.", {'parola': tentativo.parola, 'percentuale': formattaPct(tentativo.percentuale)}), 'indiziVisibili': widget.enigma.indizi.take(_p.indiziVisibili).join(' / '), 'testo2': esito?.tipo == TipoEsito.risolto ? tr('Ha trovato la parola: congratulati con una frase personale.') : tr('Commenta la direzione o incoraggialo con un suggerimento indiretto.')}),
+        tr('Sei Mira, guida del gioco Allusive. Rispondi con una sola battuta naturale in italiano, massimo 14 parole. {testo} Indizi già visibili: {indiziVisibili}. {testo2} Non nominare la soluzione, non rivelare la risposta, non usare frasi generiche ripetute.', {'testo': tentativo == null ? tr("La partita sta iniziando: invitalo a leggere gli indizi.") : tr("Ha provato «{parola}» con affinità {percentuale}.", {'parola': tentativo.parola, 'percentuale': formattaPct(tentativo.percentuale)}), 'indiziVisibili': widget.enigma.indizi.take(_p.indiziVisibili).join(' / '), 'testo2': esito?.tipo == TipoEsito.risolto ? tr('Ha trovato la parola: congratulati con una frase personale.') : tr('Commenta la direzione o incoraggialo con un suggerimento indiretto.')}),
         massimo: 64,
         attesa: const Duration(seconds: 2),
         temperatura: .65,
@@ -410,7 +410,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     if (!AehtraGioco.nonSvela(c.frase, widget.enigma.parola, widget.enigma.forme)) return;
     _codaCommenti.removeWhere((m) => m.chi.id == c.chi.id);
     if (_commento != null && !_spento) {
-      // Finisci la frase corrente. Le risposte di Surrexi precedono gli altri bot.
+      // Finisci la frase corrente. Le risposte di Mira precedono gli altri bot.
       if (c.chi.id == 'aehtra') {
         final primoBot = _codaCommenti.indexWhere((m) => m.chi.id != 'aehtra');
         _codaCommenti.insert(primoBot < 0 ? _codaCommenti.length : primoBot, c);
@@ -812,11 +812,11 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     );
   }
 
-  /// Idea 2: Surrexi scrive una frase che parte dal tuo ultimo tentativo sbagliato
+  /// Idea 2: Mira scrive una frase che parte dal tuo ultimo tentativo sbagliato
   /// e ti orienta verso la parola, senza svelarla.
   Future<void> _ponteDalTentativo() async {
     // con moderazione: al massimo 2 per partita, solo dal 2° tentativo e solo se il tentativo è a metà strada.
-    // La parola-ponte la calcola il gioco con i suoi vettori (non la inventa Surrexi): è sempre una parola vera
+    // La parola-ponte la calcola il gioco con i suoi vettori (non la inventa Mira): è sempre una parola vera
     // vicina sia al tentativo sia alla soluzione.
     if (_p.tentativi.length < 2 || _ponti.length >= 2) return;
     final t = _p.tentativi.last;
@@ -1254,10 +1254,10 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                           onPressed: _chiedendo ? null : _sussurro,
                           icon: const Icon(Icons.auto_awesome, color: kCiano, size: 18),
                           label: Text(_chiedendo
-                              ? tr('Surrexi ci pensa…')
+                              ? tr('Mira ci pensa…')
                               : _armato == 'surrexi'
                                   ? tr('Tocca ancora per chiedere · 30 🪙')
-                                  : tr('Chiedi un indizio a Surrexi · 30 🪙')),
+                                  : tr('Chiedi un indizio a Mira · 30 🪙')),
                         ),
                     ];
                     final comandi = [
@@ -1505,7 +1505,7 @@ class _Gemme extends StatelessWidget {
       ]));
 }
 
-/// Frase di Surrexi che parte da un tentativo sbagliato (idea 2).
+/// Frase di Mira che parte da un tentativo sbagliato (idea 2).
 class _Ponte extends StatelessWidget {
   final String tentativo, frase;
   final void Function(bool) onVoto;
@@ -1545,7 +1545,7 @@ class _Sussurro extends StatelessWidget {
           border: Border.all(color: const Color(0x99C9A0FF)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(tr('SURREXI TI SUSSURRA'), style: TextStyle(color: Color(0xFFC9A0FF), fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
+          Text(tr('MIRA TI SUSSURRA'), style: TextStyle(color: Color(0xFFC9A0FF), fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
           const SizedBox(height: 3),
           Text(testo, textAlign: TextAlign.right, style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.3, fontStyle: FontStyle.italic)),
         ]),

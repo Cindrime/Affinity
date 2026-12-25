@@ -15,7 +15,7 @@ class VoceBarra {
 class BarraInferiore extends StatelessWidget {
   final List<VoceBarra> voci;
 
-  /// Cammeo centrale (Surrexi accesa): se c'è, la targa è la K13 e le voci si dividono due a sinistra e due a destra.
+  /// Cammeo centrale (Mira accesa): se c'è, la targa è la K13 e le voci si dividono due a sinistra e due a destra.
   final Widget? centro;
   const BarraInferiore({super.key, required this.voci, this.centro});
 
@@ -92,7 +92,7 @@ class BarraInferiore extends StatelessWidget {
           border: Border.all(color: const Color(0xFFDFB475), width: .8),
         ),
         child: Padding(padding: const EdgeInsets.symmetric(horizontal: 5),
-          child: _titolo('Surrexi', oro: true)),
+          child: _titolo('Mira', oro: true)),
       ),
     ))),
   ]);

@@ -104,7 +104,7 @@ Future<void> giocaAllenamento(BuildContext context, Gioco g) =>
 
 // ---------------------------------------------------------------- idea 3: parola al contrario
 
-/// Al contrario: conosci la parola e scrivi tu gli indizi (una parola alla volta); Surrexi deve indovinarla.
+/// Al contrario: conosci la parola e scrivi tu gli indizi (una parola alla volta); Mira deve indovinarla.
 class SchermataContrario extends StatefulWidget {
   final Gioco gioco;
   const SchermataContrario({super.key, required this.gioco});
@@ -189,7 +189,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
       await g.progressi.guadagna('ipotesi', premio);
       Effetti.suono('trovata');
       Effetti.vibra(3);
-      if (mounted) _avviso(context, tr('Surrexi ha capito «{parola}» con {giri} indizi: +{premio} monete', {'parola': _e.parola, 'giri': _giri.length, 'premio': premio}));
+      if (mounted) _avviso(context, tr('Mira ha capito «{parola}» con {giri} indizi: +{premio} monete', {'parola': _e.parola, 'giri': _giri.length, 'premio': premio}));
     } else if (_finita) {
       Effetti.suono('persa');
     } else {
@@ -232,7 +232,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                       Text(_difficile ? tr('Parole più rare: fino a 60 monete') : tr('Parole più comuni: fino a 40 monete'),
                           style: const TextStyle(color: kSmorto, fontSize: 12)),
                       const SizedBox(height: 10),
-                      Text(tr('Scrivi un indizio alla volta (una parola). Surrexi prova a indovinare: hai {massimo} indizi.', {'massimo': massimo}),
+                      Text(tr('Scrivi un indizio alla volta (una parola). Mira prova a indovinare: hai {massimo} indizi.', {'massimo': massimo}),
                           textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     ]),
                   ),
@@ -254,8 +254,8 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                             Text(_giri[i].$1, style: const TextStyle(color: kTesto, fontSize: 17, fontWeight: FontWeight.w600)),
                             Text(
                                 _giri[i].$2.isEmpty
-                                    ? tr('Surrexi non ha idee…')
-                                    : tr('Surrexi pensa: {testo}', {'testo': _giri[i].$2.take(i + 1 >= 3 ? 3 : 1).join(', ')}),
+                                    ? tr('Mira non ha idee…')
+                                    : tr('Mira pensa: {testo}', {'testo': _giri[i].$2.take(i + 1 >= 3 ? 3 : 1).join(', ')}),
                                 style: const TextStyle(color: kCiano, fontSize: 14, fontStyle: FontStyle.italic)),
                           ]),
                         ),
@@ -266,7 +266,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Column(children: [
-                        Text(_vinto ? tr('Surrexi ha indovinato!') : tr('Surrexi non ci è arrivata'),
+                        Text(_vinto ? tr('Mira ha indovinato!') : tr('Mira non ci è arrivata'),
                             style: serif(22, color: _vinto ? const Color(0xFF7BE0A0) : kOroChiaro)),
                         const SizedBox(height: 10),
                         PulsanteOro(tr('Un\'altra parola'), onTap: _nuova),
@@ -1294,7 +1294,7 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
 
 // ---------------------------------------------------------------- le mie proposte (dicembre 2026)
 
-/// Stato delle proposte inviate: l'admin le legge prima che arrivino a Surrexi; il motivo del rifiuto è visibile.
+/// Stato delle proposte inviate: l'admin le legge prima che arrivino a Mira; il motivo del rifiuto è visibile.
 class SchermataMieProposte extends StatefulWidget {
   final Gioco gioco;
   const SchermataMieProposte({super.key, required this.gioco});
@@ -1309,8 +1309,8 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
 
   static Map<String, (String, Color)> get _stati => {
     'in_attesa_admin': (tr('In attesa dell\'admin'), kCiano),
-    'in_revisione_aethra': (tr('Surrexi la sta migliorando'), kOroChiaro),
-    'in_attesa_admin_dopo_aethra': (tr('Migliorata da Surrexi: decide l\'admin'), kOroChiaro),
+    'in_revisione_aethra': (tr('Mira la sta migliorando'), kOroChiaro),
+    'in_attesa_admin_dopo_aethra': (tr('Migliorata da Mira: decide l\'admin'), kOroChiaro),
     'approvata': (tr('Approvata: è nel gioco'), Color(0xFF66E9AE)),
     'rifiutata': (tr('Non approvata'), Color(0xFFFF5C7A)),
     'cancellata': (tr('Ritirata'), kSmorto),

@@ -4,11 +4,12 @@ import * as Interruttori from "./interruttori.js";
 import { applicaRevisione, enigmi as base, soluzioneClassica, percorsi, internazionale } from './percorsi.js';
 import { copre, lingueDi, parolaComune, parzialiAccesi } from './lingue_enigma.js';
 import * as Avventure from './avventure.js';
-// Lato Raccolta (contenuti): espansioni di Surrexi e coda delle proposte dei giocatori.
-// Regola: niente di questo file scrive negli eventi di addestramento (e:), nelle lezioni (l:) o negli errori di Surrexi
-// (qErrori/qEliminati). L'unico passaggio verso Surrexi è «invia a Surrexi», che usa lo stesso rifaiEnigma di sempre.
+// Lato Raccolta (contenuti): espansioni di Mira e coda delle proposte dei giocatori.
+// Regola: niente di questo file scrive negli eventi di addestramento (e:), nelle lezioni (l:) o negli errori di Mira
+// (qErrori/qEliminati). L'unico passaggio verso Mira è «invia a Mira», che usa lo stesso rifaiEnigma di sempre.
 import { TAGLIE, PREZZI_ESPANSIONI, PREZZO_MIN, PREZZO_MAX, MODI_SURREXI } from "./config.js";
 import * as Parole from "./parole.js";
+import { conNomeMira } from "./nome_guida.js";
 import { LINGUE, parolaValida, controllaLingua } from "./proposte_lingue.js";
 
 const pad9 = (n) => String(n).padStart(9, "0");
@@ -17,7 +18,7 @@ const pulisci = (t, n) => String(t == null ? "" : t).replace(/[<>\u0000-\u001f]/
 const chiaveQ = (id) => { const t = String(id || ""); if (!t.startsWith("aehtra-")) return base.has(t) ? "base:" + t : null; const n = +t.slice(7); return n > 0 ? "q:" + pad9(n) : null; };
 
 // ======================= ESPANSIONI =======================
-// Un enigma è «riservato» quando l'admin lo approva con destinazione espansioni: è approvato (stato ok, identico per Surrexi)
+// Un enigma è «riservato» quando l'admin lo approva con destinazione espansioni: è approvato (stato ok, identico per Mira)
 // ma non viene mai distribuito gratis. Le chiavi ris:/pa: stanno fuori dal record q: (che il pod legge e non cambia).
 export async function idsRiservati(st) {
   const s = new Set();
@@ -73,7 +74,7 @@ function titoloPredefinito(scelti, taglia) {
   for (const v of scelti) if (v.categoria) conta[v.categoria] = (conta[v.categoria] || 0) + 1;
   const top = Object.entries(conta).sort((a, b) => b[1] - a[1])[0];
   const nome = { piccolo: "Scintilla", medio: "Costellazione", grande: "Galassia" }[taglia];
-  return top && top[1] * 2 > scelti.length ? `${nome} · ${top[0]}` : `${nome} di Surrexi`;
+  return top && top[1] * 2 > scelti.length ? `${nome} · ${top[0]}` : `${nome} di Mira`;
 }
 
 // Crea una BOZZA (mai pubblicata da sola). Fallisce senza toccare niente se gli enigmi non bastano.
@@ -144,7 +145,7 @@ export async function aggiungiTxn(txn, id, enigmaId, chi) {
   return { ok: true, pacchetto: p };
 }
 const normTitolo = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-// Surrexi sceglie l'espansione di un enigma: una aperta con quel titolo, oppure una nuova che crea lei (nome, tema, taglia)
+// Mira sceglie l'espansione di un enigma: una aperta con quel titolo, oppure una nuova che crea lei (nome, tema, taglia)
 export async function espansionePerAethra(st, proposta, ora) {
   const pr = typeof proposta === "string" ? { titolo: proposta } : proposta || {};
   const titolo = pulisci(pr.titolo, 60);
@@ -155,7 +156,7 @@ export async function espansionePerAethra(st, proposta, ora) {
     const num = ((await txn.get("pkN")) || 0) + 1, id = "esp-" + num;
     const p = { id, taglia, titolo, descrizione: pulisci(pr.descrizione, 300), tema: pulisci(pr.tema || titolo, 200), prezzoMonete: PREZZI_ESPANSIONI[taglia],
       stato: "bozza", enigmi: [], creato: iso(ora), versione: 1, daAethra: true };
-    audit(p, "Surrexi", "creata da Surrexi", titolo);
+    audit(p, "Mira", "creata da Mira", titolo);
     await txn.put("pk:" + id, p); await txn.put("pkN", num);
     return id;
   });
@@ -173,21 +174,21 @@ export async function seguito(st, id, ora) {
   }
   return null;
 }
-// Elenco per Surrexi: espansioni aperte con i posti liberi (le sceglie lei quando crea gli enigmi)
+// Elenco per Mira: espansioni aperte con i posti liberi (le sceglie lei quando crea gli enigmi)
 export async function aperte(st) {
   const out = [];
   for (const [, p] of await st.list({ prefix: "pk:" })) if (p.stato === "bozza")
     out.push({ id: p.id, titolo: p.titolo, tema: p.tema || "", taglia: p.taglia, liberi: TAGLIE[p.taglia] - p.enigmi.length });
   return out;
 }
-// Chiede a Surrexi enigmi apposta per un'espansione (il pod li crea sul tema e li manda all'admin già destinati)
+// Chiede a Mira enigmi apposta per un'espansione (il pod li crea sul tema e li manda all'admin già destinati)
 export async function chiediAethra(st, id, quanti, chi) {
   return st.transaction(async (txn) => {
     const p = await txn.get("pk:" + id);
     if (!p || p.stato !== "bozza") return { errore: "Si chiede solo per un'espansione in bozza.", status: 409 };
     const n = Math.max(0, Math.min(60, Math.floor(+quanti || 0)));
     p.richiesta = n ? { quanti: n, t: new Date().toISOString() } : null;
-    audit(p, chi, n ? "chiesti a Surrexi " + n + " enigmi" : "richiesta a Surrexi annullata");
+    audit(p, chi, n ? "chiesti a Mira " + n + " enigmi" : "richiesta a Mira annullata");
     await txn.put("pk:" + id, p);
     return { ok: true, pacchetto: p };
   });
@@ -302,7 +303,7 @@ export async function vistaPubblica(st, p) {
         prima: p.avventura.tappe[0].prima, dopo: p.avventura.tappe[0].dopo };
     }
   }
-  return { ...narrativa, id: p.id, taglia: p.taglia, titolo: p.titolo, tema: p.tema || "", descrizione: p.descrizione || "", prezzoMonete: p.prezzoMonete, stato: p.stato === "pronto" ? "pronto" : p.stato,
+  return { ...narrativa, id: p.id, taglia: p.taglia, titolo: conNomeMira(p.titolo), tema: p.tema || "", descrizione: conNomeMira(p.descrizione || ""), prezzoMonete: p.prezzoMonete, stato: p.stato === "pronto" ? "pronto" : p.stato,
     numeroEnigmi: p.enigmi.length, versione: p.versione, ...(await metadati(st, p)) };
 }
 export async function pubblicati(st) {
@@ -324,7 +325,7 @@ export async function contenuto(st, id) {
     enigmi.push({ id: v.id, parola: v.parola, indizi: v.indizi, ...(v.lingue ? { lingue: v.lingue } : {}), ...(v.spiegazioni ? { spiegazioni: v.spiegazioni } : {}), ...(v.definizione ? { definizione: v.definizione } : {}), difficolta: v.difficolta || "normal", ...(v.forme ? { forme: v.forme } : {}),
       ...(v.categoria ? { categoria: v.categoria, sottocategoria: v.sottocategoria } : {}) });
   }
-  return { id: p.id, titolo: p.titolo, enigmi, ...(p.avventura ? { avventura: p.avventura } : {}) };
+  return { id: p.id, titolo: conNomeMira(p.titolo), enigmi, ...(p.avventura ? { avventura: p.avventura } : {}) };
 }
 
 // ======================= PROPOSTE DEI GIOCATORI =======================
@@ -416,7 +417,7 @@ export async function decidi(rac, id, b, chi, ora) {
     if (!base.parola) return { errore: "La versione italiana non è pronta.", status: 409 };
     const chiaveQd = "qd:" + (locale ? p.lingua + ":" : "") + base.parola;
     if (await txn.get(chiaveQd)) return { errore: "Nel frattempo è entrato un enigma con la stessa parola: rifiutala come duplicato.", status: 409 };
-    // approva o invia a Surrexi: entra nella coda degli enigmi come oggi (stesso formato dei record q:)
+    // approva o invia a Mira: entra nella coda degli enigmi come oggi (stesso formato dei record q:)
     const n = ((await txn.get("qN")) || 0) + 1, eid = "aehtra-" + n;
     const v = { ...(locale ? { lingua: p.lingua } : {}), parola: base.parola, indizi: [...base.indizi], difficolta: (sch && sch.difficolta) || "normal", id: eid, creato: iso(ora), origine: "giocatore", autore: p.autore, autoreId: p.autoreId, propostaId: p.id,
       ...(sch ? { portata: sch.portata, motivoPortata: sch.motivoPortata, lingue: sch.lingue, ...(sch.categoria ? { categoria: sch.categoria } : {}) } : {}),
@@ -434,12 +435,12 @@ export async function decidi(rac, id, b, chi, ora) {
   }
   return r;
 }
-// Quando l'admin decide sull'enigma tornato da Surrexi (rotte di sempre), la proposta segue
+// Quando l'admin decide sull'enigma tornato da Mira (rotte di sempre), la proposta segue
 export async function seguiEnigma(st, v, esito, motivo) {
   if (!v || !v.propostaId) return;
   const k = chiaveP(v.propostaId), p = k && (await st.get(k));
   if (!p || p.stato !== "inviata_ad_aethra") return;
-  const voce = { t: new Date().toISOString(), azione: esito === "ok" ? "approvata dopo Surrexi" : "rifiutata dopo Surrexi", da: "admin", ...(motivo ? { motivo: pulisci(motivo, 300) } : {}) };
+  const voce = { t: new Date().toISOString(), azione: esito === "ok" ? "approvata dopo Mira" : "rifiutata dopo Mira", da: "admin", ...(motivo ? { motivo: pulisci(motivo, 300) } : {}) };
   p.storia = [...p.storia, voce]; p.decisione = voce;
   p.stato = esito === "ok" ? "approvata" : "rifiutata";
   if (esito !== "ok") p.motivoPubblico = pulisci(motivo, 300) || "Non è diventato un enigma valido.";
@@ -692,7 +693,7 @@ export async function rotte(rac, pth, req, token, ora) {
       if (r && r.id === String(b.fatto || "")) { r.stato = "fatta"; r.creati = Math.max(0, Math.floor(+b.creati || 0)); r.finita = new Date(ora).toISOString(); await st.put("cro:richiesta", r); }
       return R({ ok: true });
     }
-    // Surrexi per i giocatori (chat, «Chiedi a Surrexi», «Monete e Plus»): spenta | monete | soldi, deciso dall'admin
+    // Mira per i giocatori (chat, «Chiedi a Mira», «Monete e Plus»): spenta | monete | soldi, deciso dall'admin
     case "surrexi-giocatori-stato": return R({ servizi: { chat: "spenta", plus: "spenta", ...((await st.get("cfg:surrexi-giocatori")) || {}) } });
     case "surrexi-giocatori": {
       const prima = { chat: "spenta", plus: "spenta", ...((await st.get("cfg:surrexi-giocatori")) || {}) };
@@ -706,10 +707,10 @@ export async function rotte(rac, pth, req, token, ora) {
       await st.put("cfg:surrexi-giocatori", v);
       return R({ ok: true, servizi: v });
     }
-    case "aethra-servizio-stato": return R({ servizio: (await st.get("cfg:aethra-fuori")) || { fuori: false, messaggio: "" } });
-    case "aethra-servizio": { // interruttore «Surrexi fuori servizio» per i giocatori (la chat dell'admin con Surrexi resta libera)
+    case "aethra-servizio-stato": { const v = (await st.get("cfg:aethra-fuori")) || { fuori: false, messaggio: "" }; return R({ servizio: { ...v, messaggio: conNomeMira(v.messaggio) } }); }
+    case "aethra-servizio": { // interruttore «Mira fuori servizio» per i giocatori (la chat dell'admin con Mira resta libera)
       const fuori = !!b.fuori;
-      const messaggio = String(b.messaggio || "").trim().slice(0, 200) || "Surrexi è fuori servizio per un po'. I tuoi messaggi non vengono consumati: riprova più tardi.";
+      const messaggio = String(b.messaggio || "").trim().slice(0, 200) || "Mira è fuori servizio per un po'. I tuoi messaggi non vengono consumati: riprova più tardi.";
       const v = { fuori, messaggio: fuori ? messaggio : "", t: new Date(ora).toISOString(), chi };
       await st.put("cfg:aethra-fuori", v);
       return R({ ok: true, servizio: v });

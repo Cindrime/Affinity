@@ -98,10 +98,10 @@ class AcquistiPlus extends ChangeNotifier {
     }
   }
 
-  /// Pass e messaggi di Surrexi con soldi veri (quando l'admin ha messo la chat su «soldi»).
+  /// Pass e messaggi di Mira con soldi veri (quando l'admin ha messo la chat su «soldi»).
   /// Il risultato arriva da StoreKit e viene verificato dal server come gli altri acquisti.
   Future<String?> compraSurrexi(String prodottoApple) async {
-    if (serviziSurrexi.value.chat != 'soldi') return tr('Ora Surrexi non si compra con l’App Store.');
+    if (serviziSurrexi.value.chat != 'soldi') return tr('Ora Mira non si compra con l’App Store.');
     if (kIsWeb || !Platform.isIOS) return tr('Disponibile solo su iPhone.');
     if (_contoApple == null) await carica();
     final conto = _contoApple;
@@ -229,7 +229,7 @@ class AcquistiPlus extends ChangeNotifier {
               await InAppPurchase.instance.completePurchase(ricevuta);
             if (sessione != account.token) return;
             if (surrexi) {
-              _fine(tr('Fatto: acquisto per Surrexi ricevuto.'));
+              _fine(tr('Fatto: acquisto per Mira ricevuto.'));
               continue;
             }
             if (senzaPub) {

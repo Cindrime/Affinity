@@ -9,7 +9,7 @@ test('Guida 5B · i tre nuovi comandi rimandano alla sezione e alla riga del reg
   for (const [nome, sezione] of [
     ['premi-stagione', 'Monete, guadagni e pubblicità'],
     ['ritorno-push', 'Nuovi giocatori e serie'],
-    ['import-json', 'Contenuti e Surrexi'],
+    ['import-json', 'Contenuti e Mira'],
   ]) {
     const voci = interruttori.filter(x => x.nome === nome);
     assert.equal(voci.length, 1, nome);

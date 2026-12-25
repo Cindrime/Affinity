@@ -24,7 +24,7 @@ class Enigma {
   /// Il motivo dell'etichetta in una riga (per esempio «in inglese non c'è una parola comune»).
   final String? motivoPortata;
 
-  /// Categoria e sottocategoria scelte da Surrexi (per il catalogo stanno in categorie.json).
+  /// Categoria e sottocategoria scelte da Mira (per il catalogo stanno in categorie.json).
   final String? categoria, sottocategoria;
 
   /// La parola italiana del concetto, per gli enigmi che in italiano non ci sono (serve a statistiche e difficoltà).

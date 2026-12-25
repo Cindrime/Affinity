@@ -3,15 +3,15 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'lingua.dart';
 
-/// Surrexi per i giocatori, deciso dall'admin dal pannello (senza nuove build):
-/// per la chat (con «Chiedi a Surrexi») e per «Monete e Plus» ognuno può essere
-/// `spenta` («Surrexi è in viaggio»), `monete` (si paga con le monete del gioco)
+/// Mira per i giocatori, deciso dall'admin dal pannello (senza nuove build):
+/// per la chat (con «Chiedi a Mira») e per «Monete e Plus» ognuno può essere
+/// `spenta` («Mira è in viaggio»), `monete` (si paga con le monete del gioco)
 /// o `soldi` (si paga con l'App Store). Il server lo dice in GET /api/surrexi-giocatori.
 @immutable
 class ServiziSurrexi {
   final String chat, plus;
   final bool soldiPronti;
-  /// Enigma infinito e «Fai scrivere un caso» del Detective: Surrexi li crea al momento, quindi si vedono solo quando Mira è accesa.
+  /// Enigma infinito e «Fai scrivere un caso» del Detective: Mira li crea al momento, quindi si vedono solo quando Mira è accesa.
   final bool creazioni;
   const ServiziSurrexi({this.chat = 'spenta', this.plus = 'spenta', this.soldiPronti = false, this.creazioni = false});
   static const spenti = ServiziSurrexi();
@@ -39,7 +39,7 @@ class ServiziSurrexi {
 /// Ultima scelta nota (salvata anche sul telefono, così all'avvio non si aspetta il server).
 final serviziSurrexi = ValueNotifier<ServiziSurrexi>(ServiziSurrexi.spenti);
 
-/// La chat, «Chiedi a Surrexi» in partita e il suo negozio.
+/// La chat, «Chiedi a Mira» in partita e il suo negozio.
 bool get aethraDisponibile => serviziSurrexi.value.chat != 'spenta';
 
 /// Enigma infinito e «Fai scrivere un caso»: compaiono da soli quando l'admin li accende (Mira attiva dietro le quinte).
@@ -51,8 +51,9 @@ bool get plusDisponibile => serviziSurrexi.value.plus != 'spenta';
 /// Prezzo di Allusive Plus per 30 giorni pagato con le monete (eco/config.js PLUS_MONETE).
 const plusMonetePrezzo = 10000;
 
-String get messaggioViaggioAethra => tr('Dalla stella più lontana, Surrexi ha visto accendersi la tua costellazione. Sta seguendo quella luce. Continua a giocare: potresti essere tra i primi a incontrarla.');
+String get messaggioViaggioAethra => tr('Dalla stella più lontana, Mira ha visto accendersi la tua costellazione. Sta seguendo quella luce. Continua a giocare: potresti essere tra i primi a incontrarla.');
 
-// I servizi precedenti possono ancora firmare una battuta con il vecchio nome.
-final _nomiPrecedenti = RegExp(r'\b(?:Aethra|Aehtra|Aetrha|Aertha|Aetra|Ahetra|Aeithra|Aehthra|Sureksi)\b', caseSensitive: false);
-String testoDellaGuida(String testo) => testo.replaceAll(_nomiPrecedenti, tr('Surrexi'));
+// La guida si chiama Mira dal 26/12/2026. Testi già salvati (pagine del diario, messaggi, battute)
+// possono ancora usare un nome precedente: si mostra sempre quello di adesso.
+final _nomiPrecedenti = RegExp(r'(?<!@)\b(?:Surrexi|Aethra|Aehtra|Aetrha|Aertha|Aetra|Ahetra|Aeithra|Aehthra|Sureksi)\b', caseSensitive: false);
+String testoDellaGuida(String testo) => testo.replaceAll(_nomiPrecedenti, tr('Mira'));

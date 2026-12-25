@@ -126,7 +126,7 @@ void main() {
     await tester.drag(find.byType(Scrollable).last, const Offset(0, 3000));
     await tester.pump(const Duration(milliseconds: 600));
 
-    // «Rifai»: i motivi del semaforo sono già scritti nel motivo per Surrexi
+    // «Rifai»: i motivi del semaforo sono già scritti nel motivo per Mira
     await tester.ensureVisible(find.widgetWithText(InkWell, 'Rifai').first);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.widgetWithText(InkWell, 'Rifai').first);
@@ -204,7 +204,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Brutto'), findsNothing);
-    expect(find.text('Eliminato. Surrexi ne terrà conto.'), findsOneWidget);
+    expect(find.text('Eliminato. Mira ne terrà conto.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 20));
   });

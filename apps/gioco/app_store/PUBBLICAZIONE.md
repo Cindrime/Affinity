@@ -36,7 +36,7 @@ Tutte **No / Nessuno**, tranne:
 - Contenuti con premi a caso (loot box): **Sì**, la Ruota si può girare con le monete. Le probabilità sono a schermo.
 - Pubblicità: **Sì** (video con premio scelti dal giocatore e, dopo la prima settimana, rari annunci tra le partite; niente banner; acquisto «Togli pubblicità»).
 - Accesso web libero: **No**.
-- Chatbot/IA: **Sì** se Surrexi è accesa per i giocatori (oggi spenta).
+- Chatbot/IA: **Sì** se Mira è accesa per i giocatori (oggi spenta).
 Risultato atteso: **13+** (niente 18+: After Dark è stato tolto).
 
 ### Privacy dell'app («etichette nutrizionali»)
@@ -45,7 +45,7 @@ Risultato atteso: **13+** (niente 18+: After Dark è stato tolto).
 - Informazioni di contatto: Email, Nome → Funzionalità dell'app.
 - Identificativi: ID utente → Funzionalità dell'app.
 - Acquisti: Cronologia acquisti → Funzionalità dell'app.
-- Contenuti dell'utente: Altri contenuti (enigmi proposti, messaggi a Surrexi) → Funzionalità dell'app, Personalizzazione del prodotto.
+- Contenuti dell'utente: Altri contenuti (enigmi proposti, messaggi a Mira) → Funzionalità dell'app, Personalizzazione del prodotto.
 - Utilizzo: Interazioni con il prodotto (partite, tentativi) → Funzionalità dell'app, Analisi.
 **Dati non collegati alla tua identità**:
 - Diagnostica: Dati sugli arresti anomali, Altri dati diagnostici → Funzionalità dell'app.

@@ -75,7 +75,7 @@ test("cambiare un interruttore agisce davvero sulla funzione, senza toccare il r
   const rac = a.R.ctx.storage;
   assert.deepEqual([(await rac.get("cfg:espansioni")).auto, (await rac.get("cfg:espansioni")).pubblicaDaSola], [true, false]);
 
-  // Surrexi fuori servizio: il messaggio per i giocatori c'è
+  // Mira fuori servizio: il messaggio per i giocatori c'è
   await cambia("surrexi.fuori", true);
   assert.ok((await rac.get("cfg:aethra-fuori")).messaggio.length > 10);
 

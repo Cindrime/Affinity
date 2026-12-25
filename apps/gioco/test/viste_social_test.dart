@@ -169,7 +169,7 @@ void main() {
       () => find.text('Arena dei tornei'),
     ),
     (
-      'Chat Surrexi',
+      'Chat Mira',
       (g) {
         serviziSurrexi.value = const ServiziSurrexi(chat: 'monete');
         return SchermataParlaAethra(gioco: g);

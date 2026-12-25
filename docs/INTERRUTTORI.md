@@ -73,13 +73,13 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | funzioni.intesa_2v2 | gioco | acceso | Permette di creare stanze con indizi diversi per i due compagni e un suggerimento a testa per round. |
 | funzioni.bluff_battaglia | gioco | acceso | Permette di creare battaglie con dichiarazione segreta, rischio e risposta finale. |
 | funzioni.daily_ieri | gioco | acceso | Mostra in Archivio le piste più comuni dopo la partita. Raccoglie solo tentativi del catalogo per statistiche aggregate degli account. |
-| funzioni.detective | gioco | acceso | Carta «Detective»: i gialli di Surrexi. |
+| funzioni.detective | gioco | acceso | Carta «Detective»: i gialli di Mira. |
 | funzioni.avventura | gioco | acceso | Carta «Avventura»: mondi e costellazioni. |
 | funzioni.categorie | gioco | acceso | Carta «Categorie» in «Altri modi di giocare». |
 | funzioni.lampo | gioco | acceso | Carta «Lampo»: 90 secondi con serie e bonus. |
 | funzioni.allenamento | gioco | acceso | Carta «Allenamento» sui punti deboli. |
 | funzioni.enigma_settimana | gioco | acceso | Carta dell'enigma creato da un giocatore. |
-| funzioni.al_contrario | gioco | acceso | Carta «Al contrario»: il giocatore dà gli indizi, Surrexi indovina. |
+| funzioni.al_contrario | gioco | acceso | Carta «Al contrario»: il giocatore dà gli indizi, Mira indovina. |
 | funzioni.filo | gioco | acceso | Mostra la carta «Filo» per scoprire il tema nascosto. |
 | funzioni.catena | gioco | acceso | Mostra la carta «Catena» per giocare in 60 secondi. |
 | funzioni.intruso | gioco | acceso | Mostra la carta «Intruso» per trovare chi non c’entra. |
@@ -89,7 +89,7 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | funzioni.mappa | gioco | acceso | Carta «Mappa» delle parole della community. |
 | funzioni.raccolta | gioco | acceso | Carta «Raccolta»: stelle, temi e parole. |
 | funzioni.bacheca | gioco | acceso | Carta «Bacheca»: premi e traguardi. |
-| funzioni.diario | gioco | acceso | Carta «Diario di Surrexi». |
+| funzioni.diario | gioco | acceso | Carta «Diario di Mira». |
 | promemoria-ospite | giocatori | spento | Suggerisce di creare un account alla soglia di partite prevista. |
 | funzioni.primi_guidati | giocatori | acceso | Chi installa l'app gioca una prima partita facile e accompagnata. |
 | traguardi-posta | giocatori | spento | Invia un messaggio senza premi a 10, 50 e 100 partite. |
@@ -140,7 +140,7 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | import-json | contenuti | acceso | Mostra nel pannello admin il tasto «Importa file JSON» per caricare enigmi e casi nella coda «Da approvare». |
 | ricerca-enigmi | contenuti | acceso | Mostra nel pannello admin il tasto «Crea con ricerca»: il telefono cerca e apre le pagine, Mira sceglie da sola cosa leggere e scrive l'enigma solo con fatti trovati nelle fonti, nelle 6 lingue. Finisce nella coda «Da approvare» con le fonti. |
 | traduzioni-enigmi | contenuti | acceso | Mira traduce in inglese, spagnolo, portoghese, francese e tedesco gli enigmi approvati che esistono solo in italiano (con revisora madrelingua e giocatore di prova) e le lingue che passano i controlli entrano subito nel gioco. Spento = Mira non riceve enigmi da tradurre e non può aggiungere lingue; quelle già aggiunte restano. Elenco e tasto «togli» nella pagina Traduzioni degli enigmi. |
-| diario-giovedi | contenuti | acceso | Oltre alla pagina della domenica sera, il Diario di Surrexi ne scrive una anche il giovedì sera (dalle 18, ora italiana). Spento = una sola pagina a settimana. |
+| diario-giovedi | contenuti | acceso | Oltre alla pagina della domenica sera, il Diario di Mira ne scrive una anche il giovedì sera (dalle 18, ora italiana). Spento = una sola pagina a settimana. |
 | partite-anonime | contenuti | acceso | Il server salva da solo, senza nick né id, le partite (parole provate, affinità, indizi, esito) per migliorare Mira. Dopo 24 mesi toglie il nick dalle partite originali. Si scaricano dal pannello. |
 | archivio-partite | contenuti | acceso | Permette di archiviare o ripristinare con conferma le partite oltre dodici mesi. |
 | espansioni.auto | contenuti | spento | Quando ci sono abbastanza enigmi il server prepara una bozza di espansione. |
@@ -169,10 +169,10 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | funzioni.pagine_server | contenuti | acceso | Le pagine fatte in Aspetto › Home e avvisi › Pagine (titoli, testi, immagini, tasti) si aprono dai tasti degli avvisi. Spento = i tasti verso le pagine non fanno nulla. |
 | funzioni.risparmio_calore | contenuti | acceso | Appena l'iPhone si intiepidisce la grafica passa da sola a Eco (animazioni ferme) e la Home chiede meno spesso al server; torna normale quando il telefono si raffredda. Spento = Eco solo quando il telefono è già caldo. |
 | funzioni.animazioni_leggere | contenuti | acceso | Contro il telefono bollente: le animazioni di sfondo (cielo, orbe, cornici, video del profilo) si muovono 20 volte al secondo invece di 30 e si fermano dopo 10 secondi senza tocchi; con la grafica Eco restano ferme del tutto. I numeri si cambiano con le regole grafica.fps_ambiente e grafica.riposo_secondi. Spento = come prima (30 al secondo, ferme dopo 15 secondi). |
-| funzioni.celestial | contenuti | acceso | La Home come sala dell'osservatorio, con la sfera e la scelta Classica/Classificata dorata, e il benvenuto con Surrexi. Spento = Home e benvenuto di prima; le altre schermate restano nel nuovo stile. |
+| funzioni.celestial | contenuti | acceso | La Home come sala dell'osservatorio, con la sfera e la scelta Classica/Classificata dorata, e il benvenuto con Mira. Spento = Home e benvenuto di prima; le altre schermate restano nel nuovo stile. |
 | funzioni.musica_server | contenuti | acceso | Chi ha acceso «Musica ambient» sente i brani scaricati dal server (quelli di Natale solo fino al 6/1). Spento = la musica di prima, dentro l'app. |
 | surrexi.creazioni | contenuti | spento | Enigma infinito e «Fai scrivere un caso» del Detective, visibili solo se Mira li sa fare. |
-| surrexi.fuori | contenuti | spento | Acceso = i giocatori vedono «Surrexi è fuori servizio» e i messaggi non si consumano. |
+| surrexi.fuori | contenuti | spento | Acceso = i giocatori vedono «Mira è fuori servizio» e i messaggi non si consumano. |
 | categorie-pareri | tecnico | spento | Permette di filtrare i pareri per idea, errore, enigma o altro. |
 | novita-app | tecnico | spento | Pubblica le ultime cinque novità con la versione corrispondente. |
 | allarme-errori | tecnico | spento | Avvisa nel pannello quando gli errori dell’app superano la soglia oraria. |
@@ -198,13 +198,13 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 
 | Interruttore | Cosa fa | Predefinito | Prima stava in |
 |---|---|---|---|
-| Detective | Carta «Detective»: i gialli di Surrexi. | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.detective` |
+| Detective | Carta «Detective»: i gialli di Mira. | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.detective` |
 | Avventura | Carta «Avventura»: mondi e costellazioni. | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.avventura` |
 | Categorie | Carta «Categorie» in «Altri modi di giocare». | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.categorie` |
 | Lampo | Carta «Lampo»: 90 secondi con serie e bonus. | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.lampo` |
 | Allenamento | Carta «Allenamento» sui punti deboli. | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.allenamento` |
 | Enigma della settimana | Carta dell'enigma creato da un giocatore. | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.enigma_settimana` |
-| Al contrario | Carta «Al contrario»: il giocatore dà gli indizi, Surrexi indovina. | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.al_contrario` |
+| Al contrario | Carta «Al contrario»: il giocatore dà gli indizi, Mira indovina. | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.al_contrario` |
 | Filo | Minigioco «Filo». | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.filo` |
 | Catena | Minigioco «Catena». | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.catena` |
 | Intruso | Minigioco «Intruso». | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.intruso` |
@@ -214,14 +214,14 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | Mappa | Carta «Mappa» delle parole della community. | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.mappa` |
 | Raccolta | Carta «Raccolta»: stelle, temi e parole. | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.raccolta` |
 | Bacheca | Carta «Bacheca»: premi e traguardi. | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.bacheca` |
-| Diario di Surrexi | Carta «Diario di Surrexi». | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.diario` |
+| Diario di Mira | Carta «Diario di Mira». | acceso | nessuna: solo Aspetto › Regole scrivendo `funzioni.diario` |
 
 ### Nuovi giocatori e serie
 
 | Interruttore | Cosa fa | Predefinito | Prima stava in |
 |---|---|---|---|
 | Prima partita guidata | Chi installa l'app gioca una prima partita facile e accompagnata. | acceso | Aspetto › Regole (regole pronte) |
-| Consigli di Surrexi nella prima partita | Frasi brevi che spiegano cosa fare durante la prima partita. | acceso | Aspetto › Regole (regole pronte) |
+| Consigli di Mira nella prima partita | Frasi brevi che spiegano cosa fare durante la prima partita. | acceso | Aspetto › Regole (regole pronte) |
 | Salvaserie | Avviso nella Home e frase a fine Daily per non perdere la serie. | acceso | Aspetto › Regole (regole pronte) |
 | Serie nel promemoria serale | La notifica della sera dice a che punto è la serie del giocatore. | acceso | Aspetto › Regole (regole pronte) |
 | Coach personali (personaggi) | Nova, Atlas, Loki, Nyx ed Echo commentano il momento del giocatore a inizio e fine partita; scelta del coach nel Profilo e tono di Loki nelle Impostazioni. | acceso | nuovo (coach personali) |
@@ -242,8 +242,8 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | Interruttore | Cosa fa | Predefinito | Prima stava in |
 |---|---|---|---|
 | Operazioni con monete | Guadagni e spese di monete registrati dal server. Spento = niente acquisti con monete, premi né regali. | spento | nessuna (solo rotta del server) |
-| Importa file JSON (`import-json`) | Tasto «Importa file JSON» nelle sezioni Enigmi e Casi Detective del pannello: enigmi (6 lingue) o casi/traduzioni caricati da un file finiscono in «Da approvare», con resoconto di salvati e scartati (doppioni compresi). Spento = tasto nascosto e rotta rifiutata. | acceso | Contenuti e Surrexi |
-| Traduzioni di Mira degli enigmi approvati (`traduzioni-enigmi`) | Mira traduce in en/es/pt/fr/de gli enigmi approvati solo in italiano (revisora madrelingua, giocatore di prova, soluzione nel vocabolario); le lingue che passano entrano subito, l'enigma resta approvato. Pagina admin web «Traduzioni degli enigmi» con «togli». Spento = niente elenco da tradurre e nessuna lingua nuova accettata (quelle già aggiunte restano). | acceso | Contenuti e Surrexi |
+| Importa file JSON (`import-json`) | Tasto «Importa file JSON» nelle sezioni Enigmi e Casi Detective del pannello: enigmi (6 lingue) o casi/traduzioni caricati da un file finiscono in «Da approvare», con resoconto di salvati e scartati (doppioni compresi). Spento = tasto nascosto e rotta rifiutata. | acceso | Contenuti e Mira |
+| Traduzioni di Mira degli enigmi approvati (`traduzioni-enigmi`) | Mira traduce in en/es/pt/fr/de gli enigmi approvati solo in italiano (revisora madrelingua, giocatore di prova, soluzione nel vocabolario); le lingue che passano entrano subito, l'enigma resta approvato. Pagina admin web «Traduzioni degli enigmi» con «togli». Spento = niente elenco da tradurre e nessuna lingua nuova accettata (quelle già aggiunte restano). | acceso | Contenuti e Mira |
 | Guadagni (interruttore generale) | Pubblicità e acquisti in euro. Spento = tutto nascosto nell'app e rifiutato dal server. | spento | Guadagni e pubblicità |
 | Acquisti con soldi veri | Accetta gli acquisti dell'App Store. Funziona solo se anche «Guadagni» è acceso. | spento | nessuna (solo rotta del server) |
 | Offerta «Togli pubblicità» | L'offerta si vede nel negozio (serve «Guadagni» acceso). | acceso | Guadagni e pubblicità |
@@ -255,15 +255,15 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | Annunci tra una partita e l'altra | Annunci a tutto schermo rari (regole di frequenza in «Guadagni e pubblicità»). | spento | Guadagni e pubblicità |
 | Niente annuncio dopo un video | Se il giocatore ha appena visto un video con premio, il prossimo annuncio salta. | acceso | Guadagni e pubblicità |
 
-### Contenuti e Surrexi
+### Contenuti e Mira
 
 | Interruttore | Cosa fa | Predefinito | Prima stava in |
 |---|---|---|---|
 | Bozze automatiche delle espansioni | Quando ci sono abbastanza enigmi il server prepara una bozza di espansione. | spento | Espansioni |
 | Espansioni nello Shop da sole | Gli album completi vanno nello Shop senza la tua pubblicazione (le avventure no). | acceso | Espansioni |
 | Musica dal server | Chi ha acceso «Musica ambient» sente i brani scaricati dal server (quelli di Natale solo fino al 6/1). Spento = la musica di prima, dentro l'app. | acceso | nuovo (musica dal server, eco/musica.js) |
-| Creazioni di Surrexi | Enigma infinito e «Fai scrivere un caso» del Detective, visibili solo se Mira li sa fare. | spento | Surrexi |
-| Surrexi fuori servizio | Acceso = i giocatori vedono «Surrexi è fuori servizio» e i messaggi non si consumano. | spento | Surrexi |
+| Creazioni di Mira | Enigma infinito e «Fai scrivere un caso» del Detective, visibili solo se Mira li sa fare. | spento | Mira |
+| Mira fuori servizio | Acceso = i giocatori vedono «Mira è fuori servizio» e i messaggi non si consumano. | spento | Mira |
 
 ### Avanzate
 
@@ -273,15 +273,15 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | Saghe Detective in arrivo da sole | Gli episodi delle saghe entrano da soli tra i casi da approvare. Si cambia su Cloudflare (SAGHE_SPENTE). | acceso | Cloudflare |
 | Pagine di condivisione | Pagine pubbliche per condividere risultati. Si cambia su Cloudflare (ALLUSIVE_CONDIVISIONE_ATTIVA = 1). | spento | Cloudflare |
 
-Restano fuori (non sono acceso/spento o toccano le macchine): cervello dell'IA (Mira/Surrexi, in «Surrexi»),
-modi della chat e di Plus (spenta/monete/soldi, in «Surrexi»), Pausa/Riprendi della produzione di enigmi e casi
+Restano fuori (non sono acceso/spento o toccano le macchine): cervello dell'IA (Mira, in «Mira»),
+modi della chat e di Plus (spenta/monete/soldi, in «Mira»), Pausa/Riprendi della produzione di enigmi e casi
 sulla A100 (in «Enigmi» e «Casi Detective»), regole numeriche della pubblicità e delle serie.
 
 ### Grafica nuova (13/12/2026 sera, PR «Collegare tutta la grafica nuova rimasta fuori»)
 
 | Interruttore | Cosa fa | Predefinito | Sezione |
 |---|---|---|---|
-| Skin delle feste e copertine dipinte (`funzioni.grafica_server`) | Il server carica una volta le 15 skin delle feste (Natale/Capodanno per tutti nei giorni della festa, Leggendaria nello Studio) e le copertine dipinte dei casi del Corvo e dei due misteri (`eco/grafica_server.js`, immagini in `contenuti/grafica/`). | acceso | Contenuti e Surrexi |
+| Skin delle feste e copertine dipinte (`funzioni.grafica_server`) | Il server carica una volta le 15 skin delle feste (Natale/Capodanno per tutti nei giorni della festa, Leggendaria nello Studio) e le copertine dipinte dei casi del Corvo e dei due misteri (`eco/grafica_server.js`, immagini in `contenuti/grafica/`). | acceso | Contenuti e Mira |
 | Cornici delle feste (`funzioni.cornici_feste`) | Una partita durante una festa dà la cornice di quella festa per sempre (`servizi/cornici_speciali.dart`). | acceso | Nuovi giocatori e serie |
 | Scene della pagina di benvenuto (`funzioni.benvenuto_scene`) | Lo sfondo della prima schermata passa tra benvenuto_1-3. | acceso | Nuovi giocatori e serie |
 

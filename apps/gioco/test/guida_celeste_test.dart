@@ -24,14 +24,14 @@ void main() {
                   esiti.add((esito, tentativi, aiuti)),
             ),
         (_) async => http.Response('{}', 503));
-    expect(find.textContaining('Sono Surrexi.'), findsOneWidget);
+    expect(find.textContaining('Sono Mira.'), findsOneWidget);
     for (final nome in ['Altro indizio', 'Dammi una lettera']) {
       final aiuto = find.text(nome);
       await t.ensureVisible(aiuto);
       await t.pump();
       await t.tap(aiuto);
       await t.pump();
-      expect(find.textContaining('Sono Surrexi.'), findsNothing);
+      expect(find.textContaining('Sono Mira.'), findsNothing);
       expect(
           find.textContaining(nome == 'Altro indizio'
               ? 'Metti insieme gli indizi.'

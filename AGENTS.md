@@ -13,6 +13,9 @@ Non basta «preparato», «in bozza» o «pronto altrove»: il lavoro è finito 
   `a_allusive.png`, icona app `assets/grafica/sigillo_affinity.png`). È una regola fissa di Andrei (13/12/2026):
   non si sostituisce MAI con un altro simbolo (orbe, stella, ecc.), al massimo si migliora la stessa A.
   Vale per icona dell'app, schermata di avvio, logo dentro il gioco e anteprima delle condivisioni.
+- **Nome della guida:** si chiama **Mira** (decisione di Andrei, 26/12/2026). «Surrexi» non compare più in nessun testo,
+  immagine o voce che il giocatore o l'admin può vedere. Restano solo i nomi tecnici (`/api/surrexi-giocatori`,
+  `cfg:surrexi-giocatori`, `surrexi.webp`, classi e file): non si rinominano, romperebbero app installate e dati salvati.
 
 ## Continuità del lavoro su Allusive
 

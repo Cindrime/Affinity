@@ -111,7 +111,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
       ));
       return;
     }
-    await _partita(e, titolo: tr('ENIGMA DELLA SETTIMANA · @{autore}', {'autore': e.autore == 'aehtra' ? 'Surrexi' : e.autore}));
+    await _partita(e, titolo: tr('ENIGMA DELLA SETTIMANA · @{autore}', {'autore': e.autore == 'aehtra' ? 'Mira' : e.autore}));
   }
 
   void _servizi() { if (mounted) setState(() {}); }
@@ -179,7 +179,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
           SezionePortale(titolo: tr('Modalità principali'), ultimaLarga: true, figli: AspettoRemoto.ordina('principali', {
             'classica': CartaPortale(titolo: tr('Classica'), descrizione: tr('Indovina la parola'), icona: Icons.blur_circular_rounded, accento: kOroChiaro, larghezza: _w,
               immagine: kImgArte('carta_classica'), onTap: () => _partita(g.enigmaDuello(), classica: true, prossimo: g.enigmaDuello)),
-            if (AspettoRemoto.funzione('detective')) 'detective': evidenziaCarta(scelta, 'detective', CartaPortale(titolo: tr('Detective'), descrizione: tr('Un giallo di Surrexi: trova il colpevole'), icona: Icons.manage_search_rounded, accento: const Color(0xFFFFA86A), larghezza: _w,
+            if (AspettoRemoto.funzione('detective')) 'detective': evidenziaCarta(scelta, 'detective', CartaPortale(titolo: tr('Detective'), descrizione: tr('Un giallo di Mira: trova il colpevole'), icona: Icons.manage_search_rounded, accento: const Color(0xFFFFA86A), larghezza: _w,
               // la luna dell'immagine è in alto a sinistra: il pallino dell'icona va a destra
               iconaADestra: true,
               immagine: kImgArte('carta_detective'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDetective(gioco: g)))), larghezza: _w),
@@ -193,8 +193,8 @@ class _SchermataModalitaState extends State<SchermataModalita> {
             if (AspettoRemoto.funzione('categorie')) 'categorie': CartaPortale(titolo: tr('Categorie'), descrizione: trN(g.categorie.tassonomia.length, '{n} argomento', '{n} argomenti'), icona: Icons.category_rounded, accento: kCiano, larghezza: _w,
               immagine: kImgArte('carte'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataCategorie(gioco: g)))),
             if (nuovo != null)
-              'nuovi_enigmi': CartaPortale(titolo: tr('Nuovi enigmi'), descrizione: tr('Appena creati da Surrexi'), icona: Icons.auto_awesome, accento: const Color(0xFFC9AEFF), larghezza: _w,
-                immagine: kImgArte('osservatorio'), onTap: () => _partita(nuovo, modo: Modo.aehtra, titolo: 'SURREXI',
+              'nuovi_enigmi': CartaPortale(titolo: tr('Nuovi enigmi'), descrizione: tr('Appena creati da Mira'), icona: Icons.auto_awesome, accento: const Color(0xFFC9AEFF), larghezza: _w,
+                immagine: kImgArte('osservatorio'), onTap: () => _partita(nuovo, modo: Modo.aehtra, titolo: 'MIRA',
                   prossimo: () => g.catalogo.nuovoAehtra(g.progressi.risolti))),
             if (AspettoRemoto.funzione('lampo')) 'lampo': CartaPortale(titolo: tr('Lampo'), descrizione: tr('90 secondi · serie e bonus'), icona: Icons.bolt_rounded, accento: const Color(0xFFFFD978), larghezza: _w,
               immagine: kImgArte('arena'), onTap: () => giocaLampo(context, g)),
@@ -212,7 +212,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
               ),
             if (AspettoRemoto.funzione('enigma_settimana')) 'enigma_settimana': CartaPortale(titolo: tr('Enigma della settimana'), descrizione: tr('Creato da un giocatore'), icona: Icons.star_rounded, accento: const Color(0xFFFFC2E8), larghezza: _w,
               immagine: kImgArte('trofei'), onTap: _settimana),
-            if (AspettoRemoto.funzione('al_contrario')) 'al_contrario': CartaPortale(titolo: tr('Al contrario'), descrizione: tr('Dai gli indizi: Surrexi indovina'), icona: Icons.swap_horiz_rounded, accento: const Color(0xFFC7AEFF), larghezza: _w,
+            if (AspettoRemoto.funzione('al_contrario')) 'al_contrario': CartaPortale(titolo: tr('Al contrario'), descrizione: tr('Dai gli indizi: Mira indovina'), icona: Icons.swap_horiz_rounded, accento: const Color(0xFFC7AEFF), larghezza: _w,
               immagine: kImgArte('carta_contrario'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataContrario(gioco: g)))),
           })),
           _SezioneApribile(titolo: tr('Minigiochi'), descrizione: SchermataMinigiochi.riepilogo, figli: AspettoRemoto.ordina('minigiochi', {
@@ -236,7 +236,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
               immagine: GraficaNuova.se(kImgArte('carta_raccolta')), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataRaccolta(gioco: g)))),
             if (AspettoRemoto.funzione('bacheca')) 'bacheca': CartaPortale(titolo: tr('Bacheca'), descrizione: tr('Premi e traguardi'), icona: Icons.workspace_premium_rounded, accento: kOroChiaro, larghezza: _w,
               immagine: GraficaNuova.se(kImgArte('carta_bacheca')), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataBacheca(gioco: g)))),
-            if (AspettoRemoto.funzione('diario')) 'diario': CartaPortale(titolo: tr('Diario di Surrexi'), descrizione: tr('Ricordi di gioco'), icona: Icons.menu_book_rounded, accento: const Color(0xFFFFC2E8), larghezza: _w,
+            if (AspettoRemoto.funzione('diario')) 'diario': CartaPortale(titolo: tr('Diario di Mira'), descrizione: tr('Ricordi di gioco'), icona: Icons.menu_book_rounded, accento: const Color(0xFFFFC2E8), larghezza: _w,
               immagine: GraficaNuova.se(kImgArte('carta_diario')), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDiario(gioco: g)))),
           })),
         ])),

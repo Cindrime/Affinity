@@ -115,7 +115,7 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
           child: Column(children: [
             Intestazione(gioco: g, titolo: tr('Allenamento')),
             Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-              CopertinaCeleste(arte: 'osservatorio', sopra: tr('Il consiglio di Surrexi'),
+              CopertinaCeleste(arte: 'osservatorio', sopra: tr('Il consiglio di Mira'),
                 titolo: tema == null ? tr('Allenamento') : nomeCategoria(tema),
                 testo: tema == null
                       ? tr('Gioca ancora qualche partita: poi capisco in che tema allenarti.')

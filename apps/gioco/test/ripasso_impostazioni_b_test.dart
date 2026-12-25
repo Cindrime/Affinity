@@ -34,7 +34,7 @@ void main() {
       apri.value = true;
       await t.pumpAndSettle();
       expect(t.getRect(find.text(tr('Impostazioni'))).top, greaterThanOrEqualTo(24));
-      final tutorial = find.text(tr(stato == 'dati' ? 'Notifiche' : 'Rivedi il tutorial con Surrexi'));
+      final tutorial = find.text(tr(stato == 'dati' ? 'Notifiche' : 'Rivedi il tutorial con Mira'));
       final lista = find.descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable)).first;
       await t.scrollUntilVisible(tutorial, 180, scrollable: lista);
       await t.pumpAndSettle();

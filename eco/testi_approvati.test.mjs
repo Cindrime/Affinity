@@ -138,7 +138,7 @@ test('Le proposte storiche sono complete e separate dai cataloghi del gioco', ()
 
 import coda from './testi_in_revisione.json' with {type:'json'};
 
-test('Le 55 proposte Da Surrexi restano fuori dal gioco e rispettano le segnalazioni', () => {
+test('Le 55 proposte Da Mira restano fuori dal gioco e rispettano le segnalazioni', () => {
   assert.equal(Object.keys(coda).length,55);
   for (const [id,r] of Object.entries(coda)) {
     assert.ok(!enigmi.has(id) && !revisioni[id] && !riservati[id] && !inattivi[id] && !attesa[id],id);

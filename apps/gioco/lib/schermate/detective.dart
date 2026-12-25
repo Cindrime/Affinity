@@ -24,7 +24,7 @@ import 'verbali_testimone.dart';
 part 'testimone_bugiardo.dart';
 part 'tavolo_indagini.dart';
 
-/// Detective, versione giallo (2/12/2026): Surrexi scrive un caso con sospettati e capitoli.
+/// Detective, versione giallo (2/12/2026): Mira scrive un caso con sospettati e capitoli.
 /// In ogni capitolo si trova la parola nascosta, che sblocca gli indizi: per ognuno si decide
 /// se tenerlo o scartarlo, e intanto si possono scartare i sospettati. Alla fine gli indizi
 /// tenuti si uniscono nel grande indizio (solo se sono quelli giusti) e si accusa il colpevole,
@@ -180,7 +180,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
     _aggiornaCaso(() => _inizia(c));
   }
 
-  /// Il tasto discreto della vetrina: si sceglie dove si svolge e Surrexi scrive il caso adesso.
+  /// Il tasto discreto della vetrina: si sceglie dove si svolge e Mira scrive il caso adesso.
   Future<void> _scegliLuogo() async {
     final t = await showModalBottomSheet<String>(
       context: context, isScrollControlled: true, useSafeArea: true,
@@ -192,7 +192,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
           child: ColonnaFinestra(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(tr('Dove si svolge?'), style: serif(21)),
             const SizedBox(height: 4),
-            Text(tr('Surrexi scrive il caso adesso: ci vuole qualche minuto.'), style: TextStyle(color: kSmorto, fontSize: 13)),
+            Text(tr('Mira scrive il caso adesso: ci vuole qualche minuto.'), style: TextStyle(color: kSmorto, fontSize: 13)),
             const SizedBox(height: 8),
             for (final t in _temi)
               ListTile(
@@ -291,8 +291,8 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
       setState(() {
         _carica = false;
         _avviso = g.aehtra.ultimoStato == 503 || g.aehtra.ultimoStato == 0
-            ? tr('Surrexi si sta svegliando: riprova tra un minuto.')
-            : tr('Surrexi non è riuscita a scrivere un giallo convincente. Riprova.');
+            ? tr('Mira si sta svegliando: riprova tra un minuto.')
+            : tr('Mira non è riuscita a scrivere un giallo convincente. Riprova.');
       });
       return;
     }
@@ -539,14 +539,14 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
 
   /// Andrei (7/12/2026): una vetrina di libri pulita, solo copertine e titoli. Prima il caso in corso,
   /// poi i casi nuovi (il primo col nastro «Nuovo»), poi quelli già letti; in fondo un libro vuoto
-  /// per far scrivere a Surrexi un caso adesso.
+  /// per far scrivere a Mira un caso adesso.
   Widget _scelta() {
     if (_carica) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const AttesaCeleste(lato: 36, colore: kOro),
           const SizedBox(height: 12),
-          Text(tr('Surrexi sta preparando il caso…'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
+          Text(tr('Mira sta preparando il caso…'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
         ]),
       );
     }

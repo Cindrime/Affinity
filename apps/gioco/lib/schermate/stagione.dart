@@ -14,7 +14,7 @@ import '../servizi/lingua.dart';
 
 Color _colore(String hex) => Color(int.parse('FF${hex.replaceAll('#', '')}', radix: 16));
 
-/// Idea 16 e 61: la stagione in corso con la storia di Surrexi (un capitolo a settimana)
+/// Idea 16 e 61: la stagione in corso con la storia di Mira (un capitolo a settimana)
 /// e il pass a 20 livelli. Dall'alto si apre l'archivio delle stagioni passate (idea 32).
 class SchermataStagione extends StatefulWidget {
   final Gioco gioco;
@@ -137,7 +137,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                 ]),
               ),
             const SizedBox(height: 14),
-            Text(tr('Il mistero di Surrexi'), style: serif(24, color: kAvorio)),
+            Text(tr('Il mistero di Mira'), style: serif(24, color: kAvorio)),
             const SizedBox(height: 8),
             for (var i = 0; i < (s?.capitoli.length ?? 0); i++)
               Container(
@@ -249,7 +249,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
               ),
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataDiario(gioco: g))),
               icon: const Icon(Icons.menu_book_outlined),
-              label: Text(tr('Il diario di Surrexi')),
+              label: Text(tr('Il diario di Mira')),
             ),
           ]),
         ),

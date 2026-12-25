@@ -179,7 +179,7 @@ class LibroCaso extends StatelessWidget {
               ]))));
 }
 
-/// Il posto in vetrina per far scrivere a Surrexi un caso nuovo: un libro vuoto, discreto.
+/// Il posto in vetrina per far scrivere a Mira un caso nuovo: un libro vuoto, discreto.
 class LibroNuovo extends StatelessWidget {
   final VoidCallback onTap;
   const LibroNuovo({super.key, required this.onTap});
@@ -200,7 +200,7 @@ class LibroNuovo extends StatelessWidget {
                   const SizedBox(height: 8),
                   Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Text(tr('Fai scrivere un caso a Surrexi'),
+                      child: Text(tr('Fai scrivere un caso a Mira'),
                           textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5, height: 1.3))),
                 ]))),
         const SizedBox(height: 8),

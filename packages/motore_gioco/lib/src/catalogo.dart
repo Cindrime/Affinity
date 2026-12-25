@@ -4,14 +4,14 @@ import 'enigma.dart';
 import 'traduzioni_catalogo_5a.dart';
 
 /// Tutti gli enigmi disponibili: quelli del catalogo (sempre sul telefono)
-/// più quelli nuovi creati da Surrexi e scaricati dal server.
+/// più quelli nuovi creati da Mira e scaricati dal server.
 class Catalogo {
   final List<Enigma> base;
   final List<String> ordineDaily;
-  /// Gli enigmi di Surrexi giocabili nella lingua attuale (vedi [tuttiAehtra]).
+  /// Gli enigmi di Mira giocabili nella lingua attuale (vedi [tuttiAehtra]).
   final List<Enigma> aehtra = [];
 
-  /// Tutti gli enigmi di Surrexi approvati, in qualunque lingua: da qui si ricava [aehtra]
+  /// Tutti gli enigmi di Mira approvati, in qualunque lingua: da qui si ricava [aehtra]
   /// a ogni cambio di lingua (quelli senza traduzione non escono fuori dall'italiano).
   final List<Enigma> tuttiAehtra = [];
   final List<String> solo, classica, classificata, weekend;
@@ -80,7 +80,7 @@ class Catalogo {
   List<Enigma> get tutti => [...base, ...extra, ...aehtra].where((e) => e.disponibileIn(lingua)).toList();
   int get totale => tutti.length;
 
-  /// Sostituisce gli enigmi di Surrexi con quelli approvati dall'admin (anche con indizi corretti).
+  /// Sostituisce gli enigmi di Mira con quelli approvati dall'admin (anche con indizi corretti).
   /// Restituisce quanti sono nuovi rispetto a prima.
   int sostituisciAehtra(Iterable<Enigma> approvati) {
     final prima = {for (final e in aehtra) e.id};
@@ -91,7 +91,7 @@ class Catalogo {
     return aehtra.where((e) => !prima.contains(e.id)).length;
   }
 
-  /// Toglie gli enigmi di Surrexi scartati dall'admin. Restituisce quanti ne ha tolti.
+  /// Toglie gli enigmi di Mira scartati dall'admin. Restituisce quanti ne ha tolti.
   int togliAehtra(Iterable<String> ids) {
     final via = ids.toSet();
     final prima = aehtra.length;
@@ -108,7 +108,7 @@ class Catalogo {
     return null;
   }
 
-  /// Aggiunge gli enigmi di Surrexi, scartando quelli con una parola già presente.
+  /// Aggiunge gli enigmi di Mira, scartando quelli con una parola già presente.
   int aggiungiAehtra(Iterable<Enigma> nuovi) {
     final ids = {for (final e in tuttiAehtra) e.id};
     final prima = aehtra.length;
@@ -153,7 +153,7 @@ class Catalogo {
     return scelta[_rnd.nextInt(scelta.length)];
   }
 
-  /// Il prossimo enigma di Surrexi non ancora risolto (il più recente prima).
+  /// Il prossimo enigma di Mira non ancora risolto (il più recente prima).
   Enigma? nuovoAehtra(Set<String> risolti) {
     for (final e in aehtra.reversed) {
       if (!risolti.contains(e.id)) return e;

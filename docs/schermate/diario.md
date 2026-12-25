@@ -1,6 +1,6 @@
 # Diario
 
-Raccoglie le pagine settimanali di Surrexi.
+Raccoglie le pagine settimanali di Mira.
 
 ## Cosa vede chi gioca
 

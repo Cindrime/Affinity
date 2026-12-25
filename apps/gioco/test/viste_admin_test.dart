@@ -76,7 +76,7 @@ const _schede = [
   ('Giocatori e regali', 'utenti'),
   ('Espansioni', 'espansioni'),
   ('Parole', 'parole-sconosciute'),
-  ('Surrexi', 'aethra-servizio-stato'),
+  ('Mira', 'aethra-servizio-stato'),
   ('Casi Detective', 'casi'),
   ('Rivali di Allusive', 'rivali-calibra'),
   ('Aspetto, premi e negozio', 'aspetto'),

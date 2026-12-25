@@ -21,6 +21,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
+import '../servizi/disponibilita_aethra.dart' show testoDellaGuida;
 import '../servizi/studio_remoto.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
@@ -31,7 +32,7 @@ part 'admin_interruttori.dart';
 part 'admin_registro.dart';
 
 /// Pannello admin (solo account con il ruolo admin):
-/// revisione degli enigmi creati da Surrexi e regali ai giocatori.
+/// revisione degli enigmi creati da Mira e regali ai giocatori.
 class SchermataAdmin extends StatefulWidget {
   final Gioco gioco;
   final List<Map<String, dynamic>>? enigmiProva;
@@ -75,7 +76,7 @@ class SchermataAdmin extends StatefulWidget {
 }
 
 class _SchermataAdminState extends State<SchermataAdmin> {
-  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive', 'Aspetto, premi e negozio', 'Registro azioni', 'Backup', 'Guadagni e pubblicità', 'Pareri dei giocatori', 'Interruttori'];
+  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Mira', 'Casi Detective', 'Rivali di Allusive', 'Aspetto, premi e negozio', 'Registro azioni', 'Backup', 'Guadagni e pubblicità', 'Pareri dei giocatori', 'Interruttori'];
 
   List<Widget> get _pagine => [
     _Enigmi(gioco: widget.gioco, prova: widget.enigmiProva),
@@ -97,7 +98,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     ListView(padding: const EdgeInsets.all(16), children: [PannelloPubblicita(gioco: widget.gioco)]),
     _Pareri(gioco: widget.gioco, prova: widget.pareriProva),
     AdminInterruttori(gioco: widget.gioco, prova: widget.interruttoriProva,
-        apriPannello: (nome) { final i = _nomi.indexOf(nome); if (i >= 0) _apri(i); }),
+        apriPannello: (nome) { final i = _nomi.indexOf(testoDellaGuida(nome)); if (i >= 0) _apri(i); }),
   ];
 
   // ---- numerini (dicembre 2026): quante cose aspettano l'admin in ogni sezione, come i pallini rossi delle app
@@ -246,7 +247,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     ('Aspetto e negozio', 'Home, avvisi, immagini, premi, Shop e guadagni', Icons.palette_rounded, _lilla, [
       (13, 'Avvisi e pagine della Home, premi, skin, immagini, scritte e regole', Icons.brush_rounded, _lilla),
       (16, 'Interruttore Guadagni, video con premio, annunci, «Togli pubblicità»', Icons.campaign_rounded, _rosa),
-      (10, 'Stato e accessi Surrexi', Icons.support_agent_rounded, _verde),
+      (10, 'Stato e accessi Mira', Icons.support_agent_rounded, _verde),
     ]),
     ('Impostazioni', 'Interruttori, copie dei dati e chi ha fatto cosa', Icons.toggle_on_rounded, _verde, [
       (18, 'Tutto ciò che si accende e si spegne, in un posto solo', Icons.toggle_on_rounded, _verde),
@@ -611,7 +612,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF141832),
         title: Text('Generare espansione $taglia?', style: serif(20)),
-        content: const Text('Surrexi userà solo enigmi già approvati e non assegnati. Il pacchetto resterà in revisione prima della pubblicazione.',
+        content: const Text('Mira userà solo enigmi già approvati e non assegnati. Il pacchetto resterà in revisione prima della pubblicazione.',
             style: TextStyle(color: kTesto)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
@@ -661,9 +662,9 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
           const SizedBox(height: 14),
           if (p['avventura'] is Map) OutlinedButton(onPressed: () => Navigator.pop(c, 'revisione'), child: const Text('Anteprima e revisione del racconto')),
           if (bozza) ...[
-            if (p['richiesta'] is Map) Text('Surrexi sta preparando ancora ${(p['richiesta'] as Map)['quanti']} enigmi per questa espansione.',
+            if (p['richiesta'] is Map) Text('Mira sta preparando ancora ${(p['richiesta'] as Map)['quanti']} enigmi per questa espansione.',
                 style: const TextStyle(color: kCiano, fontSize: 12.5)),
-            if (p['avventura'] is! Map) OutlinedButton(onPressed: () => Navigator.pop(c, 'aethra'), child: const Text('Chiedi a Surrexi enigmi su questo tema')),
+            if (p['avventura'] is! Map) OutlinedButton(onPressed: () => Navigator.pop(c, 'aethra'), child: const Text('Chiedi a Mira enigmi su questo tema')),
             const SizedBox(height: 6),
             FilledButton(onPressed: () => Navigator.pop(c, 'salva'), child: const Text('Salva le modifiche')),
             const SizedBox(height: 6),
@@ -686,13 +687,13 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
         context: context,
         builder: (c) => SimpleDialog(
           backgroundColor: const Color(0xFF141832),
-          title: Text('Quanti enigmi chiedi a Surrexi?', style: serif(19)),
+          title: Text('Quanti enigmi chiedi a Mira?', style: serif(19)),
           children: [for (final n in const [5, 10, 20]) SimpleDialogOption(onPressed: () => Navigator.pop(c, n), child: Text('$n enigmi', style: const TextStyle(color: kTesto)))],
         ),
       );
       if (quanti == null || !mounted) return;
       await _azione('espansione-chiedi-aethra', {'id': id, 'quanti': quanti},
-          'Chiesto a Surrexi: crea $quanti enigmi sul tema e li trovi in Enigmi, già destinati a questa espansione.');
+          'Chiesto a Mira: crea $quanti enigmi sul tema e li trovi in Enigmi, già destinati a questa espansione.');
       return;
     }
     if (scelta == 'salva' || scelta == 'pubblica') {
@@ -824,8 +825,8 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
   static const _filtri = [
     ('giocatori', 'Proposte giocatori', 'giocatore'),
     ('nuovi', 'Da approvare', 'nuovo'),
-    ('revisione', 'Da Surrexi', 'revisione'),
-    ('tornati', 'Tornati da Surrexi', 'tornati'),
+    ('revisione', 'Da Mira', 'revisione'),
+    ('tornati', 'Tornati da Mira', 'tornati'),
     ('bocciati', 'Non piacciono ai giocatori', 'bocciati'),
     ('rimandati', 'Rimandati in revisione', 'rimandati'),
     ('tenuti', 'Approvati', 'ok'),
@@ -971,7 +972,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
   static String _stato(Map<String, dynamic> e) => (e['stato'] ?? 'nuovo').toString();
 
   /// Esporta in un file JSON gli enigmi ancora da decidere (da approvare, proposte dei giocatori,
-  /// in revisione da Surrexi) e lo apre nella condivisione di iOS. Solo lettura: non cambia nulla.
+  /// in revisione da Mira) e lo apre nella condivisione di iOS. Solo lettura: non cambia nulla.
   Future<void> _esportaInAttesa() async {
     final visti = <String>{}, uscita = <Map<String, dynamic>>[];
     for (final filtro in ['nuovi', 'revisione']) {
@@ -1027,7 +1028,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
               leading: Icon(p['id'] == e['perEspansione'] ? Icons.star_rounded : Icons.auto_awesome, color: kOro),
               title: Text(p['titolo'].toString(), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
               subtitle: Text('${(p['enigmi'] as List? ?? const []).length}/${taglie[p['taglia']] ?? '?'} enigmi · ${p['taglia']}'
-                  '${p['id'] == e['perEspansione'] ? ' · creato da Surrexi per questa' : ''}', style: const TextStyle(color: kSmorto)),
+                  '${p['id'] == e['perEspansione'] ? ' · creato da Mira per questa' : ''}', style: const TextStyle(color: kSmorto)),
               onTap: () => Navigator.pop(c, p['id'].toString()),
             ),
           ListTile(
@@ -1042,7 +1043,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     return nuovaEspansione(context, widget.gioco);
   }
 
-  /// Nomi delle espansioni (per mostrare dove Surrexi vuole mettere ogni enigma).
+  /// Nomi delle espansioni (per mostrare dove Mira vuole mettere ogni enigma).
   Map<String, String> _nomiEsp = {};
   Future<void> _caricaNomiEsp() async {
     final (j, _) = await widget.gioco.account.gestione('espansioni');
@@ -1084,7 +1085,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     return true;
   }
 
-  /// Rifai: tutto l'enigma torna a Surrexi; quando l'ha riscritto ricompare in «Tornati da Surrexi».
+  /// Rifai: tutto l'enigma torna a Mira; quando l'ha riscritto ricompare in «Tornati da Mira».
   Future<bool> _rifai(Map<String, dynamic> e, [String? segnalazione]) async {
     // solo gli enigmi di Mira (aehtra-…) si correggono indizio per indizio; le proposte dei giocatori si rifanno intere
     if (segnalazione == null && '${e['id']}'.startsWith('aehtra-')) {
@@ -1095,8 +1096,8 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     }
     final motivo = segnalazione ?? await _chiediPerche(context,
         titolo: 'Rifare «${e['parola']}»?',
-        spiega: 'Surrexi riscrive tutti gli indizi. Quando ha finito lo ritrovi in «Tornati da Surrexi».',
-        pulsante: 'Manda a Surrexi',
+        spiega: 'Mira riscrive tutti gli indizi. Quando ha finito lo ritrovi in «Tornati da Mira».',
+        pulsante: 'Manda a Mira',
         iniziale: _motiviSemaforo(e));
     if (motivo == null || !mounted) return false;
     final prima = _stato(e);
@@ -1106,7 +1107,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
       _conta[prima] = ((_conta[prima] as num?) ?? 1) - 1;
       _conta['revisione'] = ((_conta['revisione'] as num?) ?? 0) + 1;
     });
-    _programma(e, 'Mandato a Surrexi da rifare: lo ritrovi in «Tornati da Surrexi».', prima: prima, () => _invio('rifai', {'id': e['id'], 'motivo': motivo}));
+    _programma(e, 'Mandato a Mira da rifare: lo ritrovi in «Tornati da Mira».', prima: prima, () => _invio('rifai', {'id': e['id'], 'motivo': motivo}));
     return true;
   }
 
@@ -1121,16 +1122,16 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
       _conta[prima] = ((_conta[prima] as num?) ?? 1) - 1;
       _conta['revisione'] = ((_conta['revisione'] as num?) ?? 0) + 1;
     });
-    _programma(e, 'Mira rifà solo ${scelta.descrizione}: lo ritrovi in «Tornati da Surrexi».', prima: prima,
+    _programma(e, 'Mira rifà solo ${scelta.descrizione}: lo ritrovi in «Tornati da Mira».', prima: prima,
         () => _invio('segnala', {'id': e['id'], 'indizi': scelta.indizi}));
     return true;
   }
 
-  /// Elimina: via per sempre dalla bacheca; Surrexi riceve il perché e impara a non ripetere quella struttura.
+  /// Elimina: via per sempre dalla bacheca; Mira riceve il perché e impara a non ripetere quella struttura.
   Future<bool> _elimina(Map<String, dynamic> e) async {
     final motivo = await _chiediPerche(context,
         titolo: 'Eliminare «${e['parola']}» per sempre?',
-        spiega: 'Sparisce dalla bacheca e dal gioco. Surrexi riceve l\'enigma con le sue revisioni e impara che quella struttura non va. '
+        spiega: 'Sparisce dalla bacheca e dal gioco. Mira riceve l\'enigma con le sue revisioni e impara che quella struttura non va. '
             'Hai qualche secondo per annullare.',
         pulsante: 'Elimina');
     if (motivo == null || !mounted) return false;
@@ -1139,7 +1140,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
       _enigmi.remove(e);
       _conta[prima] = ((_conta[prima] as num?) ?? 1) - 1;
     });
-    _programma(e, 'Eliminato. Surrexi ne terrà conto.', () => _invio('elimina', {'id': e['id'], 'motivo': motivo}));
+    _programma(e, 'Eliminato. Mira ne terrà conto.', () => _invio('elimina', {'id': e['id'], 'motivo': motivo}));
     return true;
   }
 
@@ -1151,9 +1152,9 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
       final m = await _chiediPerche(context,
           titolo: azione == 'elimina' ? 'Eliminare ${lista.length} enigmi per sempre?' : 'Rifare ${lista.length} enigmi?',
           spiega: azione == 'elimina'
-              ? 'Spariscono dalla bacheca e dal gioco. Surrexi riceve il perché e impara a non ripetere quelle strutture.'
-              : 'Surrexi riscrive tutti gli indizi di ciascuno; li ritrovi in «Tornati da Surrexi».',
-          pulsante: azione == 'elimina' ? 'Elimina tutti' : 'Manda a Surrexi');
+              ? 'Spariscono dalla bacheca e dal gioco. Mira riceve il perché e impara a non ripetere quelle strutture.'
+              : 'Mira riscrive tutti gli indizi di ciascuno; li ritrovi in «Tornati da Mira».',
+          pulsante: azione == 'elimina' ? 'Elimina tutti' : 'Manda a Mira');
       if (m == null || !mounted) return;
       motivo = m;
     }
@@ -1174,7 +1175,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     final miei = [..._sospesi.sublist(_sospesi.length - lista.length)];
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('${lista.length} enigmi ${azione == 'ok' ? 'approvati' : azione == 'elimina' ? 'eliminati' : 'mandati a Surrexi'}.'),
+      content: Text('${lista.length} enigmi ${azione == 'ok' ? 'approvati' : azione == 'elimina' ? 'eliminati' : 'mandati a Mira'}.'),
       duration: const Duration(seconds: 6),
       backgroundColor: const Color(0xFF141832),
       action: SnackBarAction(label: 'Annulla', textColor: kOroChiaro, onPressed: () {
@@ -1245,7 +1246,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     if (mounted) _aggiorna();
   }
 
-  /// Tocco sulla bandierina di un indizio: versioni pronte (enigmi di Surrexi da approvare) oppure Surrexi.
+  /// Tocco sulla bandierina di un indizio: versioni pronte (enigmi di Mira da approvare) oppure Mira.
   Future<void> _correggi(Map<String, dynamic> e, int indice) async {
     final pronte = widget.prova == null && _stato(e) == 'nuovo' && e['id'].toString().startsWith('aehtra-');
     if (!pronte) return _segnala(e, indice);
@@ -1258,7 +1259,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     }
   }
 
-  /// Segnala un indizio sbagliato: l'enigma torna a Surrexi, che lo riscrive e impara dall'errore.
+  /// Segnala un indizio sbagliato: l'enigma torna a Mira, che lo riscrive e impara dall'errore.
   Future<void> _segnala(Map<String, dynamic> e, int indice) async {
     final indizi = [for (final x in e['indizi'] as List? ?? const []) x.toString()];
     final motivo = await _chiediMotivo(context, indizi[indice], indice, iniziale: _motiviSemaforoIndizio(e, indice));
@@ -1280,7 +1281,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     final (_, err) = await widget.gioco.account.gestione('segnala', {'id': e['id'], 'indice': indice, 'motivo': motivo});
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(err ?? 'Mandato a Surrexi: lo riscrive appena il pod è acceso, poi torna qui da approvare.'),
+      content: Text(err ?? 'Mandato a Mira: lo riscrive appena il pod è acceso, poi torna qui da approvare.'),
       backgroundColor: err == null ? const Color(0xFF141832) : const Color(0xFF5A1F2A),
     ));
     if (err != null) _aggiorna();
@@ -1452,7 +1453,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
       if (_filtro == 'giocatori')
         const Padding(
           padding: EdgeInsets.fromLTRB(14, 4, 14, 8),
-          child: Text('Proposte inviate dai giocatori: leggi parola e indizi, poi scegli se pubblicare, mandare a Surrexi o eliminare con una motivazione.',
+          child: Text('Proposte inviate dai giocatori: leggi parola e indizi, poi scegli se pubblicare, mandare a Mira o eliminare con una motivazione.',
               style: TextStyle(color: kCiano, fontSize: 12.5, height: 1.3)),
         ),
       Expanded(
@@ -1464,11 +1465,11 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
                     ? _Messaggio(
                         icona: Icons.task_alt,
                         testo: switch (_filtro) {
-                          'nuovi' => 'Nessun enigma da approvare.\nSurrexi ne crea altri quando accendi il pod.',
-                          'revisione' => 'Nessun enigma in revisione.\nQui vedi quelli che hai rimandato a Surrexi.',
-                          'tornati' => 'Nessun enigma tornato da Surrexi.\nQui arrivano quelli che hai fatto rifare, appena Surrexi li riscrive.',
-                          'bocciati' => 'Nessun enigma bocciato dai giocatori.\nCon troppi 👎 un enigma torna da solo a Surrexi.',
-                          'rimandati' => 'Non hai ancora rimandato nessun enigma a Surrexi.\nQui restano tutti, anche dopo la correzione.',
+                          'nuovi' => 'Nessun enigma da approvare.\nMira ne crea altri quando accendi il pod.',
+                          'revisione' => 'Nessun enigma in revisione.\nQui vedi quelli che hai rimandato a Mira.',
+                          'tornati' => 'Nessun enigma tornato da Mira.\nQui arrivano quelli che hai fatto rifare, appena Mira li riscrive.',
+                          'bocciati' => 'Nessun enigma bocciato dai giocatori.\nCon troppi 👎 un enigma torna da solo a Mira.',
+                          'rimandati' => 'Non hai ancora rimandato nessun enigma a Mira.\nQui restano tutti, anche dopo la correzione.',
                           _ => 'Nessun enigma qui.',
                         },
                         onRiprova: _aggiorna)
@@ -1539,7 +1540,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
   }
 }
 
-// ---------------------------------------------------------------- catalogo (gli enigmi dell'app, non di Surrexi)
+// ---------------------------------------------------------------- catalogo (gli enigmi dell'app, non di Mira)
 
 class _Catalogo extends StatefulWidget {
   final Gioco gioco;
@@ -1555,7 +1556,7 @@ class _CatalogoState extends State<_Catalogo> with AutomaticKeepAliveClientMixin
     ('base', 'Mai controllati'),
     ('bocciati', 'Non piacciono'),
     ('nuovo', 'Da approvare'),
-    ('revisione', 'Da Surrexi'),
+    ('revisione', 'Da Mira'),
     ('ok', 'Corretti'),
     ('no', 'Tolti'),
   ];
@@ -1647,26 +1648,26 @@ class _CatalogoState extends State<_Catalogo> with AutomaticKeepAliveClientMixin
     }
     final motivo = segnalazione ?? await _chiediPerche(context,
         titolo: 'Rifare «${e['parola']}»?',
-        spiega: 'Surrexi riscrive tutti gli indizi; intanto l\'enigma non esce nelle partite. Quando torna lo trovi in «Da approvare».',
-        pulsante: 'Manda a Surrexi');
+        spiega: 'Mira riscrive tutti gli indizi; intanto l\'enigma non esce nelle partite. Quando torna lo trovi in «Da approvare».',
+        pulsante: 'Manda a Mira');
     if (motivo == null || !mounted) return;
     setState(() => _server[e['id'].toString()] = {...e, 'stato': 'revisione'});
     if (widget.prova != null) return;
     final (_, err) = await widget.gioco.account.gestione('rifai', {'id': e['id'], 'motivo': motivo, 'enigma': _corpo(e)});
-    _avviso(err, 'Mandato a Surrexi da rifare.');
+    _avviso(err, 'Mandato a Mira da rifare.');
     if (err != null) _aggiorna();
   }
 
   Future<void> _elimina(Map<String, dynamic> e) async {
     final motivo = await _chiediPerche(context,
         titolo: 'Eliminare «${e['parola']}» per sempre?',
-        spiega: 'Non uscirà più nelle partite. Surrexi riceve l\'enigma e impara che quella struttura non va.',
+        spiega: 'Non uscirà più nelle partite. Mira riceve l\'enigma e impara che quella struttura non va.',
         pulsante: 'Elimina');
     if (motivo == null || !mounted) return;
     setState(() => _server[e['id'].toString()] = {...e, 'stato': 'no', 'eliminato': true});
     if (widget.prova != null) return;
     final (_, err) = await widget.gioco.account.gestione('elimina', {'id': e['id'], 'motivo': motivo, 'enigma': _corpo(e)});
-    _avviso(err, 'Eliminato: non uscirà più. Surrexi ne terrà conto.');
+    _avviso(err, 'Eliminato: non uscirà più. Mira ne terrà conto.');
     if (err != null) _aggiorna();
   }
 
@@ -1698,7 +1699,7 @@ class _CatalogoState extends State<_Catalogo> with AutomaticKeepAliveClientMixin
       'indice': indice,
       'motivo': motivo,
     });
-    _avviso(err, 'Mandato a Surrexi: finché non lo approvi non esce nelle partite.');
+    _avviso(err, 'Mandato a Mira: finché non lo approvi non esce nelle partite.');
     if (err != null) _aggiorna();
   }
 
@@ -2033,7 +2034,7 @@ Future<String?> _chiediPerche(BuildContext context, {required String titolo, req
             minLines: 1,
             style: const TextStyle(color: kTesto),
             decoration: InputDecoration(
-              hintText: obbligatorio ? 'Motivo richiesto per eliminare' : 'Aggiungi dettagli per Surrexi',
+              hintText: obbligatorio ? 'Motivo richiesto per eliminare' : 'Aggiungi dettagli per Mira',
               hintStyle: const TextStyle(color: kSmorto),
               filled: true,
               fillColor: const Color(0xCC110E26),
@@ -2068,7 +2069,7 @@ Future<String?> _chiediMotivo(BuildContext context, String indizio, int indice, 
               const SizedBox(height: 6),
               Text('«$indizio»', style: const TextStyle(color: kTesto, fontSize: 15, fontStyle: FontStyle.italic, height: 1.35)),
               const SizedBox(height: 12),
-              const Text('Perché? Surrexi lo riscrive e impara a non ripetere l\'errore.', style: TextStyle(color: kSmorto, fontSize: 13)),
+              const Text('Perché? Mira lo riscrive e impara a non ripetere l\'errore.', style: TextStyle(color: kSmorto, fontSize: 13)),
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final m in _motiviRapidi)
@@ -2098,7 +2099,7 @@ Future<String?> _chiediMotivo(BuildContext context, String indizio, int indice, 
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 ),
               ),
-              PulsanteOro('Manda a Surrexi', onTap: () {
+              PulsanteOro('Manda a Mira', onTap: () {
                 final t = [if (scelto != null) scelto!, if (ctl.text.trim().isNotEmpty) ctl.text.trim()].join(': ');
                 if (t.length >= 3) Navigator.pop(c, t);
               }),
@@ -2115,18 +2116,18 @@ class _CartaEnigma extends StatelessWidget {
   final Map<String, dynamic> e;
   final VoidCallback onTieni, onScarta, onElimina;
 
-  /// Approva tenendolo per le espansioni (mai gratis): solo per gli enigmi nuovi di Surrexi.
+  /// Approva tenendolo per le espansioni (mai gratis): solo per gli enigmi nuovi di Mira.
   final VoidCallback? onProva, onEspansione;
 
   /// Approva tenendolo per i tornei con monete (mai sui telefoni, usato in un solo torneo).
   final VoidCallback? onTornei;
 
-  /// Enigma che Surrexi ha destinato a un'espansione: «Rendi gratis» lo porta nel gioco normale.
+  /// Enigma che Mira ha destinato a un'espansione: «Rendi gratis» lo porta nel gioco normale.
   final VoidCallback? onGratis;
   final String? nomeEspansione;
   final void Function(int indice) onSegnala;
 
-  /// Per gli enigmi del catalogo dell'app: «Scarta» li toglie dal gioco, «Approva» accetta la correzione di Surrexi.
+  /// Per gli enigmi del catalogo dell'app: «Scarta» li toglie dal gioco, «Approva» accetta la correzione di Mira.
   final bool catalogo;
 
   /// Tocco sull'etichetta 🌍/lingua: si sceglie un'altra etichetta.
@@ -2142,7 +2143,7 @@ class _CartaEnigma extends StatelessWidget {
       for (final x in e['segnalati'] as List? ?? const [])
         if (x is Map) (x['indice'] as num).toInt(): x['motivo'].toString()
     };
-    // ultima revisione di Surrexi per ogni indizio (prima → dopo)
+    // ultima revisione di Mira per ogni indizio (prima → dopo)
     final rivisti = <int, Map>{};
     for (final x in e['storia'] as List? ?? const []) {
       if (x is Map) rivisti[(x['indice'] as num).toInt()] = x;
@@ -2151,7 +2152,7 @@ class _CartaEnigma extends StatelessWidget {
       if (Enigma.nomiDifficolta[e['difficolta']] case final d?) 'difficoltà: ${d.toLowerCase()}',
       if (e['tema'] != null) e['tema'].toString(),
       if (e['creato'] != null) _quando(e['creato'].toString()),
-      if ((e['rivisto'] as num? ?? 0) > 0) 'rivisto da Surrexi ${e['rivisto']}×',
+      if ((e['rivisto'] as num? ?? 0) > 0) 'rivisto da Mira ${e['rivisto']}×',
       if ((e['rifatto'] as num? ?? 0) > 0) 'rifatto ${e['rifatto']}×',
       if (e['origine'] == 'giocatore') 'proposto da @${e['autore']}',
       if (e['lingua'] is String && e['lingua'] != 'it') 'scritto in ${Enigma.nomiLingue[e['lingua']] ?? e['lingua']}',
@@ -2165,9 +2166,9 @@ class _CartaEnigma extends StatelessWidget {
     final (etichetta, colore) = switch (stato) {
       'ok' => (catalogo ? 'CORRETTO' : 'APPROVATO', const Color(0xFF7BE0A0)),
       'no' => (catalogo ? 'TOLTO DAL GIOCO' : 'SCARTATO', const Color(0xFFFF9B9B)),
-      'nuovo' when tornato => ('TORNATO DA SURREXI', const Color(0xFF8FD8FF)),
+      'nuovo' when tornato => ('TORNATO DA MIRA', const Color(0xFF8FD8FF)),
       'nuovo' when catalogo => ('DA APPROVARE', kOroChiaro),
-      'revisione' => ('DA SURREXI', const Color(0xFFFFC46B)),
+      'revisione' => ('DA MIRA', const Color(0xFFFFC46B)),
       _ => ('', kSmorto),
     };
     return Pannello(
@@ -2205,7 +2206,7 @@ class _CartaEnigma extends StatelessWidget {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
                 'Giocatori: 👍 ${voti['su'] ?? 0} · 👎 ${voti['giu'] ?? 0}'
-                '${(voti['inviati'] as num? ?? 0) > 0 ? ' · mandato da solo a Surrexi ${voti['inviati']}×' : ''}',
+                '${(voti['inviati'] as num? ?? 0) > 0 ? ' · mandato da solo a Mira ${voti['inviati']}×' : ''}',
                 style: TextStyle(
                     color: (voti['giu'] as num? ?? 0) > (voti['su'] as num? ?? 0) ? const Color(0xFFFF9B9B) : const Color(0xFF7BE0A0),
                     fontSize: 13,
@@ -2230,7 +2231,7 @@ class _CartaEnigma extends StatelessWidget {
                   if (segnalati.containsKey(i))
                     Text('⚠ ${segnalati[i]}', style: const TextStyle(color: Color(0xFFFFC46B), fontSize: 12.5)),
                   if (rivisti[i] != null && stato != 'revisione')
-                    Text('Surrexi ha corretto: ${rivisti[i]!['motivo']}', style: const TextStyle(color: kSmorto, fontSize: 12)),
+                    Text('Mira ha corretto: ${rivisti[i]!['motivo']}', style: const TextStyle(color: kSmorto, fontSize: 12)),
                 ]),
               ),
               if (stato != 'revisione')
@@ -2246,7 +2247,7 @@ class _CartaEnigma extends StatelessWidget {
         if (!catalogo && e['semaforo'] is Map) _LingueAffiancate(e: e),
         const SizedBox(height: 12),
         if (stato == 'revisione')
-          const Text('Surrexi sta riscrivendo gli indizi segnalati: appena ha finito l\'enigma torna in «Da approvare».',
+          const Text('Mira sta riscrivendo gli indizi segnalati: appena ha finito l\'enigma torna in «Da approvare».',
               style: TextStyle(color: kSmorto, fontSize: 13, height: 1.35))
         else
           Row(children: [
@@ -2257,7 +2258,7 @@ class _CartaEnigma extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: _Bottone(
-                  testo: e['origine'] == 'giocatore' ? 'Surrexi' : 'Rifai', icona: Icons.autorenew_rounded, colore: const Color(0xFFFFC46B), attivo: true, onTap: onScarta),
+                  testo: e['origine'] == 'giocatore' ? 'Mira' : 'Rifai', icona: Icons.autorenew_rounded, colore: const Color(0xFFFFC46B), attivo: true, onTap: onScarta),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -2272,7 +2273,7 @@ class _CartaEnigma extends StatelessWidget {
         if (e['perEspansione'] != null && stato == 'nuovo')
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text('✦ Surrexi lo mette nell\'espansione «${nomeEspansione ?? e['perEspansione']}»: «Approva» lo manda lì',
+            child: Text('✦ Mira lo mette nell\'espansione «${nomeEspansione ?? e['perEspansione']}»: «Approva» lo manda lì',
                 style: const TextStyle(color: Color(0xFFC391FF), fontSize: 12.5)),
           ),
         if (stato == 'nuovo' && onGratis != null)
@@ -2297,8 +2298,8 @@ class _CartaEnigma extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-                '${catalogo ? '🚩 un indizio = Surrexi riscrive solo quello' : '🚩 un indizio = versioni pronte da scegliere, oppure Surrexi lo riscrive'} · Rifai = Surrexi rifà tutto l\'enigma e te lo riporta · '
-                'Elimina = via per sempre, e Surrexi impara a non ripetere quella struttura',
+                '${catalogo ? '🚩 un indizio = Mira riscrive solo quello' : '🚩 un indizio = versioni pronte da scegliere, oppure Mira lo riscrive'} · Rifai = Mira rifà tutto l\'enigma e te lo riporta · '
+                'Elimina = via per sempre, e Mira impara a non ripetere quella struttura',
                 style: const TextStyle(color: kSmorto, fontSize: 11.5)),
           ),
       ]),
@@ -3087,7 +3088,7 @@ class _Sfondo extends StatelessWidget {
 // ---------------------------------------------------------------- segnalati (idea 85)
 
 /// Gli indizi che i giocatori hanno bocciato con il pollice giù.
-/// Per gli enigmi di Surrexi: «Manda a Surrexi» li rimanda in revisione, così impara.
+/// Per gli enigmi di Mira: «Manda a Mira» li rimanda in revisione, così impara.
 class _Segnalati extends StatefulWidget {
   final Gioco gioco;
   /// Prove: come la risposta di /api/gestione/segnalazioni ({segnalazioni, enigmi}) oppure la sola lista.
@@ -3597,9 +3598,9 @@ class _NumeriState extends State<_Numeri> with AutomaticKeepAliveClientMixin {
   }
 }
 
-// ---------------------------------------------------------------- pagella di Surrexi (idea 84)
+// ---------------------------------------------------------------- pagella di Mira (idea 84)
 
-/// Settimana per settimana: quanti enigmi di Surrexi passano, quanti errori fa e su cosa,
+/// Settimana per settimana: quanti enigmi di Mira passano, quanti errori fa e su cosa,
 /// e quanto indovina la difficoltà. Serve a vedere se sta imparando.
 class _Pagella extends StatefulWidget {
   final Gioco gioco;
@@ -4641,7 +4642,7 @@ String _quando(String iso) {
   return '${due(d.day)}/${due(d.month)}/${d.year} · ${due(d.hour)}:${due(d.minute)}';
 }
 
-// ---------------------------------------------------------------- sottocategorie proposte da Surrexi (1/12/2026)
+// ---------------------------------------------------------------- sottocategorie proposte da Mira (1/12/2026)
 class _ProposteCategorie extends StatefulWidget {
   final Gioco gioco;
   const _ProposteCategorie({required this.gioco});
@@ -4682,7 +4683,7 @@ class _ProposteCategorieState extends State<_ProposteCategorie> with AutomaticKe
     final (_, e) = await widget.gioco.account.gestione('categorie-esito', {'categoria': p['categoria'], 'sottocategoria': p['sottocategoria'], 'ok': ok});
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(e ?? (ok ? 'Sottocategoria «${p['sottocategoria']}» aggiunta: Surrexi ora può usarla.' : 'Proposta rifiutata.')),
+      content: Text(e ?? (ok ? 'Sottocategoria «${p['sottocategoria']}» aggiunta: Mira ora può usarla.' : 'Proposta rifiutata.')),
       backgroundColor: e == null ? const Color(0xFF141832) : const Color(0xFF5A1F2A),
     ));
     if (e != null) {
@@ -4699,7 +4700,7 @@ class _ProposteCategorieState extends State<_ProposteCategorie> with AutomaticKe
     return RefreshIndicator(
       onRefresh: _aggiorna,
       child: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('Sottocategorie nuove proposte da Surrexi quando un enigma non sta in nessuna di quelle che ci sono. '
+        const Text('Sottocategorie nuove proposte da Mira quando un enigma non sta in nessuna di quelle che ci sono. '
             'Se le approvi, compaiono nel gioco e lei può usarle.',
             style: TextStyle(color: kSmorto, fontSize: 13)),
         const SizedBox(height: 12),
@@ -4832,9 +4833,9 @@ class _ParoleSconosciuteState extends State<_ParoleSconosciute> with AutomaticKe
 }
 
 
-// ---------------------------------------------------------------- regalare l'accesso a Surrexi (dicembre 2026)
+// ---------------------------------------------------------------- regalare l'accesso a Mira (dicembre 2026)
 
-/// L'admin regala il pass Surrexi della stagione, messaggi o giorni senza limiti a un giocatore (non servono monete).
+/// L'admin regala il pass Mira della stagione, messaggi o giorni senza limiti a un giocatore (non servono monete).
 class _RegaloAethra extends StatefulWidget {
   final Gioco gioco;
   const _RegaloAethra({required this.gioco});
@@ -4872,7 +4873,7 @@ class _RegaloAethraState extends State<_RegaloAethra> {
       _occupato = false;
       if (e == null && j != null) _fuori = fuori;
     });
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e ?? (fuori ? 'Surrexi è fuori servizio per i giocatori.' : 'Surrexi è di nuovo in servizio.'))));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e ?? (fuori ? 'Mira è fuori servizio per i giocatori.' : 'Mira è di nuovo in servizio.'))));
   }
 
   @override
@@ -4903,9 +4904,9 @@ class _RegaloAethraState extends State<_RegaloAethra> {
         PannelloServiziSurrexi(gioco: widget.gioco),
         const SizedBox(height: 16),
         Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_fuori ? 'Surrexi è FUORI SERVIZIO' : 'Surrexi è in servizio', style: serif(20, color: _fuori ? const Color(0xFFFF8A8A) : kOroChiaro)),
+          Text(_fuori ? 'Mira è FUORI SERVIZIO' : 'Mira è in servizio', style: serif(20, color: _fuori ? const Color(0xFFFF8A8A) : kOroChiaro)),
           const SizedBox(height: 6),
-          const Text('Fuori servizio: i giocatori non possono parlarle e non perdono messaggi né crediti. Tu continui a usare Surrexi come sempre.',
+          const Text('Fuori servizio: i giocatori non possono parlarle e non perdono messaggi né crediti. Tu continui a usare Mira come sempre.',
               style: TextStyle(color: kSmorto, fontSize: 12.5)),
           TextField(controller: _msgFuori, style: const TextStyle(color: kTesto), maxLength: 200,
               decoration: const InputDecoration(labelText: 'Messaggio per i giocatori (facoltativo)')),
@@ -4913,13 +4914,13 @@ class _RegaloAethraState extends State<_RegaloAethra> {
               child: Text(_fuori ? 'Rimetti in servizio' : 'Metti fuori servizio')),
         ])),
         const SizedBox(height: 16),
-        Text('Regala l\'accesso a Surrexi', style: serif(21)),
+        Text('Regala l\'accesso a Mira', style: serif(21)),
         const SizedBox(height: 6),
         const Text('Il pass vale per la stagione in corso. I messaggi restano anche nelle stagioni dopo; i giorni sono senza limiti di messaggi.',
             style: TextStyle(color: kSmorto, fontSize: 12.5)),
         const SizedBox(height: 10),
         TextField(controller: _nick, style: const TextStyle(color: kTesto), decoration: const InputDecoration(labelText: 'Nickname del giocatore')),
-        SwitchListTile(value: _pass, onChanged: (v) => setState(() => _pass = v), title: const Text('Pass Surrexi di questa stagione', style: TextStyle(color: kTesto))),
+        SwitchListTile(value: _pass, onChanged: (v) => setState(() => _pass = v), title: const Text('Pass Mira di questa stagione', style: TextStyle(color: kTesto))),
         TextField(controller: _crediti, keyboardType: TextInputType.number, style: const TextStyle(color: kTesto), decoration: const InputDecoration(labelText: 'Messaggi')),
         TextField(controller: _giorni, keyboardType: TextInputType.number, style: const TextStyle(color: kTesto), decoration: const InputDecoration(labelText: 'Giorni senza limiti')),
         const SizedBox(height: 14),
@@ -4943,7 +4944,7 @@ Future<String?> nuovaEspansione(BuildContext context, Gioco gioco) async {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: titolo, style: const TextStyle(color: kTesto), decoration: const InputDecoration(labelText: 'Nome (es. Dei moderni e dei antichi)')),
             TextField(controller: descrizione, style: const TextStyle(color: kTesto), decoration: const InputDecoration(labelText: 'Descrizione per lo Shop')),
-            TextField(controller: tema, style: const TextStyle(color: kTesto), decoration: const InputDecoration(labelText: 'Tema per Surrexi (cosa deve contenere)')),
+            TextField(controller: tema, style: const TextStyle(color: kTesto), decoration: const InputDecoration(labelText: 'Tema per Mira (cosa deve contenere)')),
             const SizedBox(height: 10),
             Wrap(spacing: 6, children: [
               for (final (v, t) in const [('piccolo', 'Piccola · 5'), ('medio', 'Media · 10'), ('grande', 'Grande · 20')])
@@ -4970,8 +4971,8 @@ Future<String?> nuovaEspansione(BuildContext context, Gioco gioco) async {
 
 // ---------------------------------------------------------------- casi del Detective (2/12/2026)
 
-/// I gialli preparati da Surrexi sul pod: arrivano ai giocatori solo dopo l'approvazione.
-/// «Segnala» li rimanda a Surrexi con il motivo; lei li riscrive e tornano qui.
+/// I gialli preparati da Mira sul pod: arrivano ai giocatori solo dopo l'approvazione.
+/// «Segnala» li rimanda a Mira con il motivo; lei li riscrive e tornano qui.
 class _CasiAdmin extends StatefulWidget {
   final Gioco gioco;
   const _CasiAdmin({required this.gioco});
@@ -4980,7 +4981,7 @@ class _CasiAdmin extends StatefulWidget {
 }
 
 class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMixin {
-  static const _filtri = {'nuovi': 'Da approvare', 'revisione': 'Da Surrexi', 'tenuti': 'Approvati', 'scartati': 'Scartati'};
+  static const _filtri = {'nuovi': 'Da approvare', 'revisione': 'Da Mira', 'tenuti': 'Approvati', 'scartati': 'Scartati'};
   static const _chiaviConta = {'nuovi': 'nuovo', 'revisione': 'revisione', 'tenuti': 'ok', 'scartati': 'no'};
   static const _motivi = [
     'Il colpevole non si deduce dagli indizi',
@@ -5130,7 +5131,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
                 controller: altro,
                 maxLines: 3,
                 style: const TextStyle(color: kTesto),
-                decoration: const InputDecoration(hintText: 'Spiega a Surrexi cosa correggere (facoltativo)', hintStyle: TextStyle(color: kSmorto)),
+                decoration: const InputDecoration(hintText: 'Spiega a Mira cosa correggere (facoltativo)', hintStyle: TextStyle(color: kSmorto)),
               ),
             ]),
           ),
@@ -5139,7 +5140,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: kOro),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Rimanda a Surrexi', style: TextStyle(color: Color(0xFF141832))),
+              child: const Text('Rimanda a Mira', style: TextStyle(color: Color(0xFF141832))),
             ),
           ],
         ),
@@ -5155,7 +5156,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
     setState(() => _casi.remove(c));
     final (_, e) = await widget.gioco.account.gestione('caso-segnala', {'id': c['id'], 'dove': dove, 'motivo': motivo});
     if (!mounted) return;
-    _avviso(e ?? 'Rimandato a Surrexi: lo riscrive e torna qui.', errore: e != null);
+    _avviso(e ?? 'Rimandato a Mira: lo riscrive e torna qui.', errore: e != null);
     _aggiorna();
   }
 
@@ -5186,7 +5187,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
         subtitle: Wrap(children: [
           if ((c['tema'] ?? '').toString().isNotEmpty) etichetta('${c['tema']}', kCiano),
           if (verifica != null)
-            etichetta(verifica['giusta'] == true ? 'Surrexi l\'ha risolto' : 'Non risolto da Surrexi',
+            etichetta(verifica['giusta'] == true ? 'Mira l\'ha risolto' : 'Non risolto da Mira',
                 verifica['giusta'] == true ? const Color(0xFF8EE6B0) : const Color(0xFFFF9B9B)),
           if (c['tornato'] == true) etichetta('Riscritto ×${c['rivisto'] ?? 1}', const Color(0xFFBBA6FF)),
           if (saga != null) etichetta('${saga['titolo'] ?? 'Saga'} · episodio ${saga['episodio']}/${saga['totale']}', kOroChiaro),
@@ -5247,7 +5248,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
             Text('${saga?['epilogo'] ?? c['epilogo']}', style: corpo),
           ],
           if (verifica != null && verifica['giusta'] != true)
-            Padding(padding: const EdgeInsets.only(top: 6), child: Text('Dagli indizi veri Surrexi aveva capito: ${verifica['risposta']}', style: piccolo)),
+            Padding(padding: const EdgeInsets.only(top: 6), child: Text('Dagli indizi veri Mira aveva capito: ${verifica['risposta']}', style: piccolo)),
           if (segnalati.isNotEmpty) ...[
             const SizedBox(height: 8),
             for (final x in segnalati) Text('Segnalato · ${x['dove']}: ${x['motivo']}', style: piccolo.copyWith(color: const Color(0xFFFF9B9B))),
@@ -5271,7 +5272,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
               ],
             ])
           else
-            const Text('Surrexi lo sta riscrivendo: quando ha finito torna in «Da approvare».', style: piccolo),
+            const Text('Mira lo sta riscrivendo: quando ha finito torna in «Da approvare».', style: piccolo),
         ],
       ),
     );
@@ -5283,7 +5284,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
     return RefreshIndicator(
       onRefresh: _aggiorna,
       child: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('Gialli scritti da Surrexi per il Detective. Prima di arrivare qui li ha già risolti lei stessa '
+        const Text('Gialli scritti da Mira per il Detective. Prima di arrivare qui li ha già risolti lei stessa '
             'conoscendo solo sospettati e indizi veri. Arrivano ai giocatori solo quelli che approvi.',
             style: TextStyle(color: kSmorto, fontSize: 13)),
         const SizedBox(height: 10),

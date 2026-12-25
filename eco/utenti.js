@@ -1462,7 +1462,7 @@ export async function forziereApri(cx) {
   });
 }
 
-// ================= PARLARE CON SURREXI (pass di stagione + messaggi o tempo) =================
+// ================= PARLARE CON MIRA (pass di stagione + messaggi o tempo) =================
 async function statoAethra(rd, uid, ora) {
   const a = (await rd.get("ae:" + uid)) || { pass: 0, crediti: 0, finoA: 0 };
   const s = C.stagioneDi(ora);
@@ -1480,14 +1480,14 @@ function vistaAethra(x, oggi = 0) {
     puoParlare: !!x.plus || x.passAttivo && (x.tempoAttivo || x.a.crediti > 0),
     oggi, tettoGiorno, rimastiOggi: Math.max(0, tettoGiorno - oggi) };
 }
-// Come l'admin ha impostato Surrexi per i giocatori (chat e «Monete e Plus»: spenta | monete | soldi)
+// Come l'admin ha impostato Mira per i giocatori (chat e «Monete e Plus»: spenta | monete | soldi)
 export async function modiSurrexi(cx) {
   const j = cx.rac ? await cx.rac("surrexi-giocatori-stato").catch(() => ({})) : {};
   const s = (j && j.servizi) || {};
   const m = (v) => C.MODI_SURREXI.includes(v) ? v : "spenta";
   return { chat: m(s.chat), plus: m(s.plus), soldiPronti: pagamentiConfigurati(cx.env) && await pagamentiAttivi(cx.st) };
 }
-// offerta Surrexi → prodotto App Store (per comprarla con soldi veri)
+// offerta Mira → prodotto App Store (per comprarla con soldi veri)
 const PRODOTTI_SURREXI = Object.fromEntries(Object.entries(C.PRODOTTI_APPSTORE).filter(([, p]) => p.aethra).map(([id, p]) => [p.aethra, id]));
 export async function aethraStato(cx, soloLettura = false) {
   const { st, uid, ora } = cx;
@@ -1530,16 +1530,16 @@ export async function aethraAcquista(cx, b) {
   if (!o) return no("Offerta non valida.");
   const modi = await modiSurrexi(cx);
   if (modi.chat === "spenta") return J({ errore: C.VIAGGIO_SURREXI, viaggio: true }, 503);
-  if (modi.chat !== "monete") return J({ errore: "Ora i messaggi con Surrexi si comprano dall'App Store, non con le monete." }, 409);
+  if (modi.chat !== "monete") return J({ errore: "Ora i messaggi con Mira si comprano dall'App Store, non con le monete." }, 409);
   if (!(await scrittureAttive(st))) return no(SPENTE, 503, { attivo: false });
   const chiave = String(b.chiave || "").replace(/[^\w.:-]/g, "").slice(0, 80);
   if (chiave.length < 8) return no("Acquisto senza identificativo.");
   return st.transaction(async (txn) => {
     const x = await statoAethra(txn, uid, ora);
     if (await txn.get("lk:aeacq:" + uid + ":" + chiave)) return J({ ok: true, duplicato: true, ...vistaAethra(x), saldo: L.vista(await txn.get("eco:" + uid)) });
-    if (x.plus) return J({ errore: "Surrexi è già inclusa nel tuo Allusive Plus." }, 409);
+    if (x.plus) return J({ errore: "Mira è già inclusa nel tuo Allusive Plus." }, 409);
     if (o.tipo === "pass" && x.passAttivo) return J({ errore: "Hai già il pass di questa stagione." }, 409);
-    if (o.tipo !== "pass" && !x.passAttivo) return J({ errore: "Prima serve il pass Surrexi di questa stagione." }, 409);
+    if (o.tipo !== "pass" && !x.passAttivo) return J({ errore: "Prima serve il pass Mira di questa stagione." }, 409);
     const m = await L.muoviTxn(txn, uid, { chiave: "aeacq:" + uid + ":" + chiave, tipo: "aethra:" + id, monete: -o.monete, rif: id, nota: o.nome }, ora);
     if (!m.ok) return J({ errore: m.errore, saldo: m.saldo }, 402);
     applicaOfferta(x.a, o, x, ora);
@@ -1547,7 +1547,7 @@ export async function aethraAcquista(cx, b) {
     return J({ ok: true, ...vistaAethra({ ...x, passAttivo: x.a.pass === x.stagione, tempoAttivo: x.a.finoA > ora }), saldo: L.vista(m.eco) });
   });
 }
-// Prima di ogni messaggio: controlla e prenota (un credito se non c'è il tempo illimitato). Se Surrexi non risponde, si restituisce.
+// Prima di ogni messaggio: controlla e prenota (un credito se non c'è il tempo illimitato). Se Mira non risponde, si restituisce.
 export async function aethraConsuma(cx, b) {
   const { st, uid, ora } = cx;
   const chiave = String(b.chiave || "").replace(/[^\w.:-]/g, "").slice(0, 80);
@@ -1557,7 +1557,7 @@ export async function aethraConsuma(cx, b) {
     const x = await statoAethra(txn, uid, ora), gk = chiaveGiornoAethra(uid, ora), oggi = (await txn.get(gk)) || 0;
     const ck = "aec:" + uid + ":" + chiave, gia = await txn.get(ck);
     if (gia) return J({ ok: true, duplicato: true, ...vistaAethra(x, oggi) });
-    if (!x.plus && !x.passAttivo) return J({ errore: "Per parlare con Surrexi serve il pass di questa stagione.", codice: "pass" }, 402);
+    if (!x.plus && !x.passAttivo) return J({ errore: "Per parlare con Mira serve il pass di questa stagione.", codice: "pass" }, 402);
     if (oggi >= tettoAethra(x)) {
       return J({ errore: "Hai esaurito i messaggi di oggi. La quota si rinnova a mezzanotte (ora italiana).",
         codice: "tetto", accesso: vistaAethra(x, oggi) }, 429);
@@ -1609,7 +1609,7 @@ export async function adminAethraRegala(cx, b) {
     await txn.put("ae:" + id, x.a);
     const l = (await txn.get("r:" + id)) || [];
     l.push({ id: "ae" + ora.toString(36), monete: 0, gettoni: 0, scudi: 0, oggetto: "", quando: iso(ora),
-      messaggio: "Regalo per parlare con Surrexi: " + [b.pass ? "pass di stagione" : "", crediti ? crediti + " messaggi" : "", giorni ? giorni + " giorni senza limiti" : ""].filter(Boolean).join(", ") + "." });
+      messaggio: "Regalo per parlare con Mira: " + [b.pass ? "pass di stagione" : "", crediti ? crediti + " messaggi" : "", giorni ? giorni + " giorni senza limiti" : ""].filter(Boolean).join(", ") + "." });
     await txn.put("r:" + id, l.slice(-50));
     return J({ ok: true, ...vistaAethra({ ...x, passAttivo: x.a.pass === x.stagione, tempoAttivo: x.a.finoA > ora }) });
   });

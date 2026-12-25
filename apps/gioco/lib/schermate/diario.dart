@@ -6,7 +6,7 @@ import '../tema.dart';
 import '../servizi/lingua.dart';
 import '../servizi/date_lingua.dart';
 
-/// Idea 75: il diario pubblico di Surrexi. Ogni settimana racconta cosa ha imparato dai giocatori.
+/// Idea 75: il diario pubblico di Mira. Ogni settimana racconta cosa ha imparato dai giocatori.
 class SchermataDiario extends StatefulWidget {
   final Gioco gioco;
   final List<Map<String, dynamic>>? prova;
@@ -91,7 +91,7 @@ class _SchermataDiarioState extends State<SchermataDiario> {
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'carta_diario', child: Row(children: [
                 IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Semantics(header: true, child: Text(tr('Il diario di Surrexi'), style: serif(23)))),
+                Expanded(child: Semantics(header: true, child: Text(tr('Il diario di Mira'), style: serif(23)))),
               ])),
               Center(child: Container(
                 height: MediaQuery.sizeOf(context).height < 680 ? 88 : 124, width: 220,
@@ -109,7 +109,7 @@ class _SchermataDiarioState extends State<SchermataDiario> {
                 Padding(
                   padding: const EdgeInsets.all(30),
                   child: _errore
-                      ? ErroreCaricamento(tr('Il diario di Surrexi non è disponibile.'), riprova: _carica)
+                      ? ErroreCaricamento(tr('Il diario di Mira non è disponibile.'), riprova: _carica)
                       : const Center(child: AttesaCeleste(lato: 36, colore: kOro)),
                 )
               else if (_pagine!.isEmpty) ...[
@@ -117,7 +117,7 @@ class _SchermataDiarioState extends State<SchermataDiario> {
                   Semantics(header: true, child: Text(tr('Nessuna pagina per ora.'),
                     textAlign: TextAlign.center, style: serif(19, spacing: .025))),
                   const SizedBox(height: 10),
-                  Text(tr('Il diario di Surrexi raccoglie una pagina per ogni settimana di gioco.'),
+                  Text(tr('Il diario di Mira raccoglie una pagina per ogni settimana di gioco.'),
                       textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, height: 1.45)),
                 ])),
               ],
@@ -139,7 +139,7 @@ class _SchermataDiarioState extends State<SchermataDiario> {
                     const SizedBox(height: 8),
                     Text(testoDellaGuida(p['testo'].toString()), style: const TextStyle(color: kTesto, fontSize: 15, height: 1.55)),
                     const SizedBox(height: 6),
-                    Align(alignment: Alignment.centerRight, child: Text('Surrexi', style: serif(21, color: kOroVivo).copyWith(fontStyle: FontStyle.italic))),
+                    Align(alignment: Alignment.centerRight, child: Text('Mira', style: serif(21, color: kOroVivo).copyWith(fontStyle: FontStyle.italic))),
                   ]),
                 )),
             ]),

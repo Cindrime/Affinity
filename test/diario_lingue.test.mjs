@@ -1,4 +1,4 @@
-// Diario di Surrexi nelle 6 lingue (11/12/2026): traduzioni dal cron, lingua dedotta per le build già uscite.
+// Diario di Mira nelle 6 lingue (11/12/2026): traduzioni dal cron, lingua dedotta per le build già uscite.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { crea } from "./ambiente.mjs";

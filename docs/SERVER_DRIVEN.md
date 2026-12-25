@@ -20,7 +20,7 @@ Da Admin apri Calendario eventi. Compila i sei nomi, le date comprese, il tema e
 4. Avvisi di manutenzione — semplice, con scadenza automatica.
 5. Testi dei titoli — media, servono sei traduzioni e un testo di riserva.
 6. Ordine delle storie — media, conservando i progressi.
-7. Suggerimenti di SURREXI — media, filtrati per lingua.
+7. Suggerimenti di MIRA — media, filtrati per lingua.
 8. Rotazione dei contenuti del widget — media, rispettando i limiti di iOS.
 9. Calendario delle missioni — impegnativa, verificando i premi già ottenuti.
 10. Regole dei tornei — impegnativa, mantenendo le vecchie regole fino a fine partita.

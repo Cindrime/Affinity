@@ -31,7 +31,7 @@ export function elenco(){
     'eco/interruttori.js','id: "'+diario.id+'"');
   aggiungi('scritture',false,'Admin > Economia','eco/utenti.js','scritture: false');
   for(const k of ['attivi','sandbox']) aggiungi('pagamenti.'+k,false,'Admin > Pagamenti','eco/pagamenti.js','attivi: false, sandbox: false');
-  for(const k of ['chat','plus']) aggiungi('SURREXI.'+k,'spenta','Admin > SURREXI','eco/utenti.js','? v : "spenta"');
+  for(const k of ['chat','plus']) aggiungi('MIRA.'+k,'spenta','Admin > MIRA','eco/utenti.js','? v : "spenta"');
   for(const k of ['pausaEnigmi','pausaCasi']) aggiungi(k,false,'Admin > Produzione','worker.js','st.get("'+k+'")) || { pausa: false');
   aggiungi('bozzeAutomatiche',false,'Admin > Espansioni','eco/raccolta.js','auto: !!');
   aggiungi('pubblicaDaSola',true,'Admin > Espansioni','eco/raccolta.js','cfg.pubblicaDaSola !== false');

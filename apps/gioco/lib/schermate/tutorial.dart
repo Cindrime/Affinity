@@ -9,7 +9,7 @@ import '../tema.dart';
 import '../widget/tastiera.dart';
 import '../servizi/lingua.dart';
 
-/// Idea 34: il tutorial con Surrexi, la guida. Una partita vera, guidata passo per passo, su un enigma facile.
+/// Idea 34: il tutorial con Mira, la guida. Una partita vera, guidata passo per passo, su un enigma facile.
 class SchermataTutorial extends StatefulWidget {
   final Gioco gioco;
   const SchermataTutorial({super.key, required this.gioco});
@@ -46,10 +46,10 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
     _e = candidato;
   }
 
-  // Le battute di Surrexi, una per passo
+  // Le battute di Mira, una per passo
   String get _battuta => switch (_passo) {
         0 => tr(
-            'Ciao, sono Surrexi! Ti mostro come si gioca in un minuto. C\'è una parola segreta: la trovi scrivendo parole che le somigliano.'),
+            'Ciao, sono Mira! Ti mostro come si gioca in un minuto. C\'è una parola segreta: la trovi scrivendo parole che le somigliano.'),
         1 => tr('Questo è il primo indizio. Scrivi una parola che ti viene in mente e premi Invio.'),
         2 => _tentativi.isEmpty
             ? ''

@@ -327,7 +327,7 @@ class Account {
   Future<(Map<String, dynamic>?, String?)> proponiEnigma(String parola, List<String> indizi, {String lingua = 'it'}) =>
       _richiesta('/api/enigma-proponi', {'parola': parola, 'indizi': indizi, 'lingua': lingua});
 
-  /// Una rotta del server fuori da /api/acc/ (con la sessione dell'account), per esempio la chat con Surrexi.
+  /// Una rotta del server fuori da /api/acc/ (con la sessione dell'account), per esempio la chat con Mira.
   Future<(Map<String, dynamic>?, String?)> richiestaLibera(String percorso, Map<String, dynamic>? dati) => _richiesta(percorso, dati);
 
   /// Soltanto i rifiuti espliciti chiudono un tentativo. Per un errore

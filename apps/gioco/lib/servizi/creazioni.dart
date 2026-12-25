@@ -50,7 +50,7 @@ class Caso {
       {this.id = '', this.sospettati = const [], this.colpevole = '', this.movente = '', this.moventiFalsi = const [], this.indizioFinale = '',
       this.sagaId = '', this.sagaTitolo = '', this.epilogo = '', this.episodio = 0, this.episodi = 0,
       this.tipo = '', this.domanda = '', this.spiegazioni = const []});
-  /// Un caso preparato da Surrexi e approvato dall'admin (da /api/casi). Le parole nascoste
+  /// Un caso preparato da Mira e approvato dall'admin (da /api/casi). Le parole nascoste
   /// che il gioco non conosce non si possono valutare: quel capitolo si legge subito.
   static Caso? daJson(Map j, bool Function(String) conosce) {
     try {
@@ -108,9 +108,9 @@ class Caso {
   int get indiziVeri => capitoli.fold(0, (n, c) => n + c.indizi.where((i) => i.vero).length);
 }
 
-/// Contenuti creati dal vivo da Surrexi (idea 14 Enigma infinito, idea 13 Detective).
+/// Contenuti creati dal vivo da Mira (idea 14 Enigma infinito, idea 13 Detective).
 /// Tutto viene controllato prima di arrivare al giocatore: parola conosciuta dal gioco,
-/// indizi che non la svelano, niente parole inadatte. Se Surrexi è spenta restituisce null.
+/// indizi che non la svelano, niente parole inadatte. Se Mira è spenta restituisce null.
 class Creazioni {
   static final _parola = RegExp(r"^[a-zà-ÿ']{2,30}$");
 
@@ -142,7 +142,7 @@ class Creazioni {
   static Future<Enigma?> enigmaSu(Gioco g, String tema, Set<String> evita) async {
     for (var prova = 0; prova < 2; prova++) {
       final t = await g.aehtra.chiedi(
-        tr('Sei Surrexi, l\'autrice degli enigmi di Allusive. Crea UN enigma in italiano sul tema «{tema}». Scegli una parola sola, senza articolo (anche un nome di luogo o di persona){testo}. Scrivi 5 indizi, dal più vago al più preciso: frasi eleganti da enigma, mai etichette, e nessun indizio contiene la parola o una sua parte. Rispondi SOLO con JSON {"parola": "...", "indizi": ["...", "...", "...", "...", "..."], "forme": ["singolare", "plurale"]}.', {'tema': tema, 'testo': evita.isEmpty ? '' : tr(' diversa da: {take}', {'take': evita.take(30).join(', ')})}),
+        tr('Sei Mira, l\'autrice degli enigmi di Allusive. Crea UN enigma in italiano sul tema «{tema}». Scegli una parola sola, senza articolo (anche un nome di luogo o di persona){testo}. Scrivi 5 indizi, dal più vago al più preciso: frasi eleganti da enigma, mai etichette, e nessun indizio contiene la parola o una sua parte. Rispondi SOLO con JSON {"parola": "...", "indizi": ["...", "...", "...", "...", "..."], "forme": ["singolare", "plurale"]}.', {'tema': tema, 'testo': evita.isEmpty ? '' : tr(' diversa da: {take}', {'take': evita.take(30).join(', ')})}),
         massimo: 600,
         attesa: const Duration(seconds: 45),
         temperatura: .9,
@@ -174,7 +174,7 @@ class Creazioni {
 
   static const _kGiocati = 'detective_casi_giocati';
 
-  /// Un caso preparato da Surrexi, approvato dall'admin e non ancora giocato su questo telefono.
+  /// Un caso preparato da Mira, approvato dall'admin e non ancora giocato su questo telefono.
   /// null se non ce ne sono (o il server non risponde): allora resta il caso scritto al momento.
   static Future<Caso?> casoPronto(Gioco g) async {
     try {
@@ -205,13 +205,13 @@ class Creazioni {
     return RegExp("(?<![a-zà-ÿ])${RegExp.escape(n)}(?![a-zà-ÿ])").hasMatch(testo.toLowerCase());
   }
 
-  /// Idea 13, versione giallo (2/12/2026): Surrexi decide prima colpevole, movente e indizi,
+  /// Idea 13, versione giallo (2/12/2026): Mira decide prima colpevole, movente e indizi,
   /// poi scrive 4 capitoli. Ogni capitolo nasconde una parola (che sblocca gli indizi) e
   /// porta 2-3 indizi, veri o falsi: il giocatore tiene quelli giusti e accusa il colpevole.
   static Future<Caso?> caso(Gioco g, String tema) async {
     for (var prova = 0; prova < 2; prova++) {
       final t = await g.aehtra.chiedi(
-        tr('Sei Surrexi e scrivi un giallo per il gioco Allusive, adatto a tutti, ambientato in «{tema}». Scrivi SOLO in italiano semplice: niente parole inglesi, niente caratteri di altre lingue, niente corsivi o simboli. Prima decidi chi è il colpevole, perché l\'ha fatto e quali indizi lo tradiscono; poi scrivi la storia. Dai: un titolo; un\'introduzione di due frasi sul mistero; 4 sospettati con nome italiano diverso e un ruolo breve; il nome del colpevole (uno dei 4); il movente vero in una frase; 2 moventi falsi ma credibili. Poi 4 capitoli in ordine. Ogni capitolo ha 3 frasi di racconto in cui UNA parola chiave (un sostantivo comune, diversa negli altri capitoli) è sostituita da tre trattini bassi ___ una volta sola, la parola chiave, un aiuto breve su quella parola che non la contiene, e 2 o 3 indizi: brevi osservazioni del detective, ognuna con "vero": true se porta davvero al colpevole, false se è una pista falsa che fa sospettare un altro. In tutto almeno 4 indizi veri e 3 falsi. Nessun indizio vero contiene il nome del colpevole: solo insieme permettono di capire chi è. Infine "finale": una o due frasi che uniscono gli indizi veri e indicano il colpevole senza nominarlo. Rispondi SOLO con JSON {"titolo": "...", "intro": "...", "sospettati": [{"nome": "...", "ruolo": "..."}], "colpevole": "...", "movente": "...", "moventi_falsi": ["...", "..."], "capitoli": [{"testo": "...", "parola": "...", "aiuto": "...", "indizi": [{"testo": "...", "vero": true}]}], "finale": "..."}.', {'tema': tema}),
+        tr('Sei Mira e scrivi un giallo per il gioco Allusive, adatto a tutti, ambientato in «{tema}». Scrivi SOLO in italiano semplice: niente parole inglesi, niente caratteri di altre lingue, niente corsivi o simboli. Prima decidi chi è il colpevole, perché l\'ha fatto e quali indizi lo tradiscono; poi scrivi la storia. Dai: un titolo; un\'introduzione di due frasi sul mistero; 4 sospettati con nome italiano diverso e un ruolo breve; il nome del colpevole (uno dei 4); il movente vero in una frase; 2 moventi falsi ma credibili. Poi 4 capitoli in ordine. Ogni capitolo ha 3 frasi di racconto in cui UNA parola chiave (un sostantivo comune, diversa negli altri capitoli) è sostituita da tre trattini bassi ___ una volta sola, la parola chiave, un aiuto breve su quella parola che non la contiene, e 2 o 3 indizi: brevi osservazioni del detective, ognuna con "vero": true se porta davvero al colpevole, false se è una pista falsa che fa sospettare un altro. In tutto almeno 4 indizi veri e 3 falsi. Nessun indizio vero contiene il nome del colpevole: solo insieme permettono di capire chi è. Infine "finale": una o due frasi che uniscono gli indizi veri e indicano il colpevole senza nominarlo. Rispondi SOLO con JSON {"titolo": "...", "intro": "...", "sospettati": [{"nome": "...", "ruolo": "..."}], "colpevole": "...", "movente": "...", "moventi_falsi": ["...", "..."], "capitoli": [{"testo": "...", "parola": "...", "aiuto": "...", "indizi": [{"testo": "...", "vero": true}]}], "finale": "..."}.', {'tema': tema}),
         massimo: 2300,
         attesa: const Duration(seconds: 170),
         temperatura: .7,

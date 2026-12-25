@@ -61,7 +61,7 @@ void main() {
     expect(testo('2026-12-14', scudi: 1), contains('porta la tua serie a 13'));
     // spento dal pannello: la frase di sempre
     AspettoRemoto.imposta(regole: {'serie.notifiche': false});
-    expect(testo('2026-12-14'), 'Il Daily di oggi ti aspetta: una parola nuova scelta da Surrexi.');
+    expect(testo('2026-12-14'), 'Il Daily di oggi ti aspetta: una parola nuova scelta da Mira.');
   });
 
   test('Promemoria: 7 giorni a partire da domani se il Daily di oggi è fatto', () async {

@@ -114,7 +114,7 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
         forza: true);
     if (risposta == null)
       throw StateError(
-          tr('Surrexi non ha risposto. La bozza resta qui: puoi completarla a mano o riprovare.'));
+          tr('Mira non ha risposto. La bozza resta qui: puoi completarla a mano o riprovare.'));
     return leggiProgettoAvventura(risposta);
   }
 
@@ -127,7 +127,7 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
     setState(() {
       _occupato = true;
       _errore = '';
-      _stato = tr('Surrexi prepara la trama…');
+      _stato = tr('Mira prepara la trama…');
     });
     final n = {'piccolo': 5, 'medio': 10, 'grande': 20}[_taglia]!;
     try {
@@ -176,7 +176,7 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
               dati['id_editoriale'] != attesa['id_editoriale'] ||
               dati['parola'] != attesa['parola']) {
             throw FormatException(
-                tr('Surrexi ha cambiato l’ordine o una soluzione: correggi la bozza.'));
+                tr('Mira ha cambiato l’ordine o una soluzione: correggi la bozza.'));
           }
           tappe[c * 5 + j] = Map<String, dynamic>.from(dati);
         }
@@ -260,7 +260,7 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
                   Text(tr('Un racconto, cinque scoperte per capitolo'),
                       style: serif(23, color: kOroChiaro)),
                   Text(
-                      tr('Incolla un progetto editoriale oppure chiedi una bozza a Surrexi. Importare crea enigmi da revisionare: non li pubblica e non li approva.')),
+                      tr('Incolla un progetto editoriale oppure chiedi una bozza a Mira. Importare crea enigmi da revisionare: non li pubblica e non li approva.')),
                   TextField(
                       controller: _tema,
                       enabled: !_occupato,
@@ -284,7 +284,7 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
                       onChanged: _occupato
                           ? null
                           : (v) => setState(() => _taglia = v!)),
-                  PulsanteOro(tr('Prepara con Surrexi'),
+                  PulsanteOro(tr('Prepara con Mira'),
                       onTap: _occupato ? null : _genera),
                   TextButton(
                       onPressed: _occupato ? null : _modello,

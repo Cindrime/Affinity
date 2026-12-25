@@ -61,11 +61,12 @@ Future<Gioco> preparaGioco(WidgetTester tester, {MockClient? server}) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('I vecchi nomi della guida nei testi del servizio diventano Surrexi', () {
-    for (final nome in ['Aethra', 'Aehtra', 'Aetrha', 'Aertha', 'AETHRA', 'SUREKSI']) {
-      expect(testoDellaGuida('Il diario di $nome'), 'Il diario di Surrexi');
+  test('I vecchi nomi della guida nei testi del servizio diventano Mira', () {
+    for (final nome in ['Surrexi', 'SURREXI', 'Aethra', 'Aehtra', 'Aetrha', 'Aertha', 'AETHRA', 'SUREKSI']) {
+      expect(testoDellaGuida('Il diario di $nome'), 'Il diario di Mira');
     }
-    expect(testoDellaGuida('Surrexi ti aspetta su Allusive'), 'Surrexi ti aspetta su Allusive');
+    expect(testoDellaGuida('Mira ti aspetta su Allusive'), 'Mira ti aspetta su Allusive');
+    expect(testoDellaGuida('@surrexi ti ha sfidato'), '@surrexi ti ha sfidato', reason: 'i nickname non si toccano');
   });
   setUpAll(() async {
     for (final (famiglia, file) in [
@@ -235,9 +236,9 @@ void main() {
     expect(find.text('Storie'), findsOneWidget);
     expect(find.text('Party Mode'), findsNothing);
     expect(find.text('Competizioni'), findsNothing);
-    // Surrexi spenta: ai giocatori il tasto centrale e ogni «in viaggio» non si mostrano proprio
-    expect(find.bySemanticsLabel('Surrexi è in viaggio'), findsNothing);
-    expect(find.bySemanticsLabel('Parla con Surrexi'), findsNothing);
+    // Mira spenta: ai giocatori il tasto centrale e ogni «in viaggio» non si mostrano proprio
+    expect(find.bySemanticsLabel('Mira è in viaggio'), findsNothing);
+    expect(find.bySemanticsLabel('Parla con Mira'), findsNothing);
     expect(find.byTooltip('Club'), findsOneWidget);
     expect(find.text('Classica'), findsNothing);
     expect(find.byType(SchermataDuello), findsNothing);
@@ -565,11 +566,11 @@ void main() {
   testWidgets('I crediti distinguono il gioco dalla chatbot e mostrano entrambe le firme', (tester) async {
     await tester.pumpWidget(MaterialApp(theme: temaAffinity, home: const SchermataCrediti()));
     expect(find.text('Allusive By Cindrime'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Surrexi By Cindrime'), 320);
-    expect(find.textContaining('Surrexi, la guida di Allusive'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Mira By Cindrime'), 320);
+    expect(find.textContaining('Mira, la guida di Allusive'), findsOneWidget);
   });
 
-  testWidgets('Il viaggio di Surrexi precede chat, pass e crediti', (tester) async {
+  testWidgets('Il viaggio di Mira precede chat, pass e crediti', (tester) async {
     final richieste = <String>[];
     final server = MockClient((req) async {
       richieste.add(req.url.path);
@@ -579,8 +580,8 @@ void main() {
     for (final token in [null, 'sessione-plus']) {
       g.account.token = token;
       await tester.pumpWidget(MaterialApp(theme: temaAffinity, home: SchermataParlaAethra(gioco: g)));
-      expect(find.text('Surrexi è in viaggio'), findsOneWidget);
-      expect(find.text('Surrexi By Cindrime'), findsOneWidget);
+      expect(find.text('Mira è in viaggio'), findsOneWidget);
+      expect(find.text('Mira By Cindrime'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
       expect(find.text('Continua a giocare'), findsOneWidget);
       expect(richieste.where((p) => p.contains('aethra-stato') || p.endsWith('/parla')), isEmpty);
@@ -588,7 +589,7 @@ void main() {
     }
   });
 
-  testWidgets('L\'admin accende Surrexi dal pannello: chat aperta e Plus con le monete, senza nuove build', (tester) async {
+  testWidgets('L\'admin accende Mira dal pannello: chat aperta e Plus con le monete, senza nuove build', (tester) async {
     addTearDown(() => serviziSurrexi.value = ServiziSurrexi.spenti);
     final server = MockClient((req) async {
       if (req.url.path == '/api/surrexi-giocatori') {
@@ -813,7 +814,7 @@ void main() {
     final saldo = g.progressi.monete;
     g.progressi.gettoni = 1;
     final gettoni = g.progressi.gettoni;
-    final aiuto = find.textContaining('Chiedi un indizio a Surrexi');
+    final aiuto = find.textContaining('Chiedi un indizio a Mira');
     expect(aiuto, findsNothing);
     expect(g.progressi.monete, saldo);
     for (var i = 1; i < e.indizi.length; i++) {

@@ -137,7 +137,7 @@ await prova('Interruttori', 'Guadagni spento: niente pubblicità', async () => {
     `la pubblicità risulta accesa: ${corto(t)}`);
   return corto(t);
 });
-await prova('Interruttori', 'Surrexi nascosta ai giocatori', async () => {
+await prova('Interruttori', 'Mira nascosta ai giocatori', async () => {
   const j = json200(await http('/api/surrexi-giocatori'), '/api/surrexi-giocatori');
   const t = JSON.stringify(j);
   const accese = Object.entries(j).filter(([k, v]) => v === true && /chat|monete|plus|attiv|visib|acces/i.test(k));

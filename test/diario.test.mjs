@@ -1,4 +1,4 @@
-// Diario di Surrexi scritto dal Worker da solo (6/12/2026); da dicembre lo scrive Mira (cervello unico).
+// Diario di Mira scritto dal Worker da solo (6/12/2026); da dicembre lo scrive Mira (cervello unico).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { crea } from "./ambiente.mjs";

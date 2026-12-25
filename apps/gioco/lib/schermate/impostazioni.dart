@@ -330,7 +330,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 child: ListTile(
                   leading: const MedaglioneCeleste(icona: Icons.school_outlined),
                   trailing: _spazioRidotto ? null : const SegnoComando(SegnoCeleste.avanti),
-                  title: Text(tr('Rivedi il tutorial con Surrexi'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                  title: Text(tr('Rivedi il tutorial con Mira'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataTutorial(gioco: widget.gioco))),
                 ),
               ),

@@ -3,8 +3,8 @@ import '../servizi/dati.dart';
 import '../tema.dart';
 import '../servizi/lingua.dart';
 
-/// Chi risponde a tutta l'IA di Allusive (dicembre 2026): Mira, che il server segue ovunque si trovi,
-/// oppure la vecchia Surrexi quando è collegata. Se il cervello scelto è spento, il server usa l'altro.
+/// Chi risponde a tutta l'IA di Allusive: Mira, che il server segue ovunque si trovi.
+/// Dal 15/12/2026 non c'è più nessun altro modello da scegliere: qui si vede solo se è accesa e dove.
 class PannelloCervello extends StatefulWidget {
   final Gioco gioco;
   const PannelloCervello({super.key, required this.gioco});
@@ -23,9 +23,9 @@ class _PannelloCervelloState extends State<PannelloCervello> {
     _aggiorna();
   }
 
-  Future<void> _aggiorna([String? scelta]) async {
+  Future<void> _aggiorna() async {
     setState(() { _occupato = true; _errore = null; });
-    final (j, e) = await widget.gioco.account.gestione('cervello', scelta == null ? null : {'scelta': scelta});
+    final (j, e) = await widget.gioco.account.gestione('cervello');
     if (!mounted) return;
     setState(() { _occupato = false; _errore = e; if (j != null) _stato = j; });
   }
@@ -33,36 +33,20 @@ class _PannelloCervelloState extends State<PannelloCervello> {
   @override
   Widget build(BuildContext context) {
     final s = _stato;
-    final scelta = s?['scelta']?.toString() ?? 'mira', attivo = s?['attivo']?.toString();
-    final mira = s?['mira'] as Map? ?? const {}, surrexi = s?['surrexi'] as Map? ?? const {};
-    final miraAccesa = mira['accesa'] == true, surrexiCollegata = surrexi['collegata'] == true;
-    String riga;
+    final mira = s?['mira'] as Map? ?? const {};
+    final String riga;
     if (s == null) {
       riga = _errore ?? tr('Controllo chi è acceso…');
-    } else if (attivo == null) {
-      riga = tr('Adesso sono spenti tutti e due: il gioco usa le frasi già pronte.');
-    } else if (attivo != scelta) {
-      riga = attivo == 'mira'
-          ? tr('Surrexi non è collegata: intanto risponde Mira ({dove}).', {'dove': mira['dove'] ?? ''})
-          : tr('Mira è spenta: intanto risponde Surrexi.');
+    } else if (mira['accesa'] == true) {
+      riga = tr('Risponde Mira, adesso su {dove}.', {'dove': mira['dove'] ?? 'la sua macchina'});
     } else {
-      riga = attivo == 'mira' ? tr('Risponde Mira, adesso su {dove}.', {'dove': mira['dove'] ?? 'la sua macchina'}) : tr('Risponde Surrexi, la vecchia intelligenza.');
+      riga = tr('Mira è spenta: il gioco usa le frasi già pronte.');
     }
     return Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(tr('Chi scrive per Allusive'), style: serif(20, color: kOroChiaro)),
       const SizedBox(height: 4),
       Text(tr('Vale per tutto il gioco: avventure, Detective, indizi, battute e chat. Mira viene seguita ovunque si sposti.'),
           style: TextStyle(color: kSmorto, fontSize: 12.5)),
-      const SizedBox(height: 10),
-      SegmentedButton<String>(
-        segments: [
-          ButtonSegment(value: 'mira', label: Text(miraAccesa ? tr('Mira') : tr('Mira · spenta'))),
-          ButtonSegment(value: 'surrexi', enabled: surrexiCollegata || scelta == 'surrexi',
-              label: Text(surrexiCollegata ? tr('Surrexi') : tr('Surrexi · non collegata'))),
-        ],
-        selected: {scelta},
-        onSelectionChanged: _occupato || s == null ? null : (v) => _aggiorna(v.first),
-      ),
       const SizedBox(height: 8),
       Row(children: [
         Expanded(child: Text(riga, style: const TextStyle(color: kTesto, fontSize: 13))),

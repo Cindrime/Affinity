@@ -3,7 +3,7 @@
 // (Thunder o RunPod), quindi Allusive la segue da sola quando si sposta. Stessa strada delle immagini FLUX.
 
 export const CERVELLI = ["mira"];
-// Id delle macchine Thunder: come server/thunder.js di Surrexi. La A100 di Mira ha un id corto
+// Id delle macchine Thunder: come server/thunder.js di Mira. La A100 di Mira ha un id corto
 // (es. «5qbvdn14»), non un UUID lungo: con il controllo vecchio finiva trattata come RunPod (404).
 export const ID_THUNDER = /^[a-z0-9](?:[a-z0-9-]{4,38}[a-z0-9])$/i;
 const UUID = ID_THUNDER;

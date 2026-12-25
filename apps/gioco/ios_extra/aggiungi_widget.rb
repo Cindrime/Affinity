@@ -2,7 +2,7 @@
 # «Daily» per la schermata Home (WidgetKit). Si lancia da apps/gioco dopo aver
 # copiato ios_extra/AllusiveWidget in ios/AllusiveWidget e
 # ios_extra/Runner.entitlements in ios/Runner/. Stesso schema dell'estensione
-# «Condividi con Mira» di Surrexi.
+# «Condividi con Mira» di Mira.
 require 'xcodeproj'
 require_relative 'sfondo_avvio'
 sfondo_avvio('ios/Runner/Base.lproj/Main.storyboard') if File.file?('ios/Runner/Base.lproj/Main.storyboard')
