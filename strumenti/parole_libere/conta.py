@@ -22,8 +22,8 @@ for nome, p in (("server_approvati", "/api/enigmi?approvati=1"), ("server_tutti_
 print("parole note per fonte", fonti, "totale unite", len(noti))
 tutte = json.load(open("strumenti/enigmi_nuovi/parole_nuove.json"))["parole"]
 def note(v): return any(str(x).lower() in noti for x in v["parole"].values())
-it = [v for v in tutte if v["parole"]["it"].lower() in noti]
+it = [v for v in tutte if v["parole"].get("it", "").lower() in noti]
 anyl = [v for v in tutte if note(v)]
 libere = [v for v in tutte if not note(v)]
 print("elenco", len(tutte), "| già presenti (parola italiana)", len(it), "| presenti in qualunque lingua", len(anyl), "| LIBERE", len(libere))
-print("libere:", ", ".join(v["parole"]["it"] for v in libere))
+print("libere:", ", ".join(next(iter(v["parole"].values())) for v in libere))
