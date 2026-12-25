@@ -2,6 +2,7 @@ import {testoRiservato} from "./testi_riservati.js";
 import {testoGioco} from "./testi_approvati.js";
 import * as Interruttori from "./interruttori.js";
 import { applicaRevisione, enigmi as base, soluzioneClassica, percorsi, internazionale } from './percorsi.js';
+import { copre, lingueDi, parolaComune, parzialiAccesi } from './lingue_enigma.js';
 import * as Avventure from './avventure.js';
 // Lato Raccolta (contenuti): espansioni di Surrexi e coda delle proposte dei giocatori.
 // Regola: niente di questo file scrive negli eventi di addestramento (e:), nelle lezioni (l:) o negli errori di Surrexi
@@ -334,8 +335,7 @@ export const ePropostaId = (id) => !!chiaveP(id);
 
 // la parola di una proposta in un'altra lingua non deve scontrarsi con una parola italiana uguale («vela»)
 const chiaveParola = (p) => (!p.lingua || p.lingua === "it" ? "" : p.lingua + ":") + p.parola;
-const ERRORI_PROPOSTA = { "contiene la parola o la sua radice": "Un indizio contiene la parola: riscrivilo.", "niente cifre": "Niente numeri negli indizi: riscrivili a parole senza cifre.",
-  "niente numeri scritti in lettere": "Niente numeri negli indizi, nemmeno scritti in lettere.", "vuoto": "Un indizio è vuoto." };
+const ERRORI_PROPOSTA = { "contiene la parola o la sua radice": "Un indizio contiene la parola: riscrivilo.", "vuoto": "Un indizio è vuoto." };
 export async function proponi(st, x, ora) {
   // dicembre 2026: si può proporre in una qualsiasi delle 6 lingue; il resto lo prepara il server
   const lingua = LINGUE.includes(x.lingua) ? x.lingua : "it";
@@ -418,7 +418,7 @@ export async function decidi(rac, id, b, chi, ora) {
     if (await txn.get(chiaveQd)) return { errore: "Nel frattempo è entrato un enigma con la stessa parola: rifiutala come duplicato.", status: 409 };
     // approva o invia a Surrexi: entra nella coda degli enigmi come oggi (stesso formato dei record q:)
     const n = ((await txn.get("qN")) || 0) + 1, eid = "aehtra-" + n;
-    const v = { parola: base.parola, indizi: [...base.indizi], difficolta: (sch && sch.difficolta) || "normal", id: eid, creato: iso(ora), origine: "giocatore", autore: p.autore, autoreId: p.autoreId, propostaId: p.id,
+    const v = { ...(locale ? { lingua: p.lingua } : {}), parola: base.parola, indizi: [...base.indizi], difficolta: (sch && sch.difficolta) || "normal", id: eid, creato: iso(ora), origine: "giocatore", autore: p.autore, autoreId: p.autoreId, propostaId: p.id,
       ...(sch ? { portata: sch.portata, motivoPortata: sch.motivoPortata, lingue: sch.lingue, ...(sch.categoria ? { categoria: sch.categoria } : {}) } : {}),
       ...(itPronto && (p.lingua !== "it" || JSON.stringify(itPronto.indizi) === JSON.stringify(p.indizi)) && itPronto.spiegazioni?.length === 5 ? { spiegazioni: itPronto.spiegazioni } : {}) };
     if (azione === "approva") { v.stato = "ok"; v.revisionato = iso(ora); v.premiato = true; }
@@ -475,7 +475,8 @@ export async function mieProposte(st, autoreId) {
 
 // ======================= TORNEI MAI SENZA ENIGMI (19/12/2026) =======================
 // Se gli enigmi riservati dall'admin ai tornei con monete non bastano, il server completa da solo con il catalogo:
-// solo enigmi approvati, internazionali e completi in tutte e 6 le lingue (stessa parola per tutti), mai quelli
+// solo enigmi approvati che ci sono nelle lingue di chi gioca (stessa parola per tutti; in tutte e 6 se il torneo
+// non dice le lingue), mai quelli
 // delle espansioni, del Daily o con la soluzione della Classica. Prima i nuovi di Mira (q:), poi il catalogo dell'app;
 // gli ultimi RECENTI_TORNEI usati nei tornei si evitano, e si riprendono (i più vecchi prima) solo se non c'è altro.
 // Gli enigmi scelti vengono salvati nel torneo, quindi sono uguali per tutti i giocatori di quel torneo.
@@ -484,8 +485,15 @@ const CHIAVE_RECENTI_TORNEI = "tornei-cat-recenti", RECENTI_TORNEI = 400;
 export async function ripiegoTorneiAcceso(st) { return ((await st.get(CHIAVE_RIPIEGO_TORNEI)) || {}).attivo !== false; }
 const LINGUE_ESTERE = LINGUE.filter((c) => c !== "it");
 const completoEstere = (v) => !!v?.lingue && LINGUE_ESTERE.every((c) => { const x = v.lingue[c]; return Array.isArray(x?.accettate) && x.accettate.length > 0 && Array.isArray(x.indizi) && x.indizi.length >= 5 && x.indizi.every((t) => typeof t === "string" && t.trim()); });
+// Un enigma approvato può uscire nelle partite tra più giocatori? Con l'interruttore acceso basta che abbia una lingua.
+const valeOnline = (v, parziali) => parziali ? lingueDi(v, 5).length > 0 : internazionale(v) && completoIn6(v);
+const LINGUE_QUI = new Set(LINGUE);
+/** Le lingue chieste da un torneo (?lingue=it,en). Senza elenco: tutte e 6, come prima. */
+const lingueChieste = (u) => { const l = String(u.searchParams.get("lingue") || "").split(",").filter((x) => LINGUE_QUI.has(x)); return l.length ? [...new Set(l)] : null; };
+const perTorneo = (v) => ({ id: v.id, ...(v.lingua ? { lingua: v.lingua } : {}), parola: v.parola, indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal", ...(v.portata ? { portata: v.portata } : {}), ...(v.forme ? { forme: v.forme } : {}), ...(v.spiegazioni ? { spiegazioni: v.spiegazioni } : {}), ...(v.lingue ? { lingue: v.lingue } : {}) });
 const idsEspansioniBase = new Set(Object.values(percorsi.espansioni || {}).flat());
-async function candidatiCatalogoTornei(st, esclusi) {
+async function candidatiCatalogoTornei(st, esclusi, lingue = null) {
+  if (!(await parzialiAccesi(st))) lingue = null;
   const riservati = await idsRiservati(st);
   const oggi = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
   const daily = new Set([...((await st.get("dyCoda")) || []), (await st.get("dy:" + oggi)) || ""]);
@@ -493,14 +501,14 @@ async function candidatiCatalogoTornei(st, esclusi) {
   const nuovi = [], app = [], modifiche = new Map([...(await st.list({ prefix: "cb:" })), ...(await st.list({ prefix: "pt:" }))]);
   for (const [, originale] of await st.list({ prefix: "q:" })) {
     const v = testoGioco(originale); // testi rivisti in 6 lingue (PR 839), come nel resto del gioco
-    if (!enigmaValido(v) || via(v.id) || v.perEspansione || !internazionale(v) || !completoIn6(v) || soluzioneClassica(v)) continue;
+    if (!enigmaValido(v) || via(v.id) || v.perEspansione || !(lingue ? copre(v, lingue) : internazionale(v) && completoIn6(v)) || soluzioneClassica(v)) continue;
     nuovi.push(v);
   }
   for (const v of base.values()) {
-    if (via(v.id) || idsEspansioniBase.has(v.id) || !enigmaValido({ ...v, stato: "ok" }) || !internazionale(v) || !completoEstere(v) || soluzioneClassica(v)) continue;
+    if (via(v.id) || idsEspansioniBase.has(v.id) || !enigmaValido({ ...v, stato: "ok" }) || !(lingue ? copre(v, lingue) : internazionale(v) && completoEstere(v)) || soluzioneClassica(v)) continue;
     // il catalogo può essere stato tolto, fermato o corretto dall'admin (cb:), o reso di una sola lingua (pt:)
     const cb = modifiche.get("cb:" + v.id), pt = modifiche.get("pt:" + v.id);
-    if ((cb && cb.stato !== "ok") || (pt && pt.portata && pt.portata !== "internazionale")) continue;
+    if ((cb && cb.stato !== "ok") || (pt && pt.portata && !(lingue ? copre({ ...v, portata: pt.portata }, lingue) : pt.portata === "internazionale"))) continue;
     app.push(cb && Array.isArray(cb.indizi) && cb.indizi.length >= 5 ? { ...v, indizi: cb.indizi } : v);
   }
   return [...nuovi, ...app];
@@ -515,8 +523,8 @@ export async function torneiPronti(st) {
   const ripiego = await ripiegoTorneiAcceso(st), catalogo = ripiego ? (await candidatiCatalogoTornei(st, new Set())).length : 0;
   return { pronti: riservatiLiberi + catalogo >= 5, riservatiLiberi, ripiegoCatalogo: ripiego, catalogo };
 }
-async function catalogoTornei(st, esclusi, quanti) {
-  const tutti = await candidatiCatalogoTornei(st, esclusi);
+async function catalogoTornei(st, esclusi, quanti, lingue = null) {
+  const tutti = await candidatiCatalogoTornei(st, esclusi, lingue);
   const recenti = (await st.get(CHIAVE_RECENTI_TORNEI)) || [], posto = new Map(recenti.map((id, i) => [id, i]));
   const mescola = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const freschi = mescola(tutti.filter((v) => !posto.has(v.id)));
@@ -551,29 +559,33 @@ export async function rotte(rac, pth, req, token, ora) {
     case "espansione-contenuto": { const c = await contenuto(st, u.searchParams.get("id") || ""); return R(c || { errore: "non trovato", status: 404 }); }
     case "risposta": {
       const v = testoRiservato(testoGioco(await st.get(chiaveQ(u.searchParams.get("id") || ""))));
-      return R(v ? { forme: [v.parola, ...(Array.isArray(v.forme) ? v.forme : [])], ...(v.lingue ? { lingue: v.lingue } : {}) } : { forme: [] });
+      return R(v ? { forme: [v.parola, ...(Array.isArray(v.forme) ? v.forme : [])], ...(v.lingua ? { lingua: v.lingua } : {}), ...(v.lingue ? { lingue: v.lingue } : {}) } : { forme: [] });
     }
-    // Duelli in più lingue (7/12/2026): enigmi approvati, internazionali e completi in tutte e 6 le lingue.
+    // Duelli in più lingue: enigmi approvati, ognuno con le lingue che ha (25/12/2026; prima solo quelli completi in 6).
+    // Chi sceglie l'enigma guarda le lingue dei giocatori (eco/duelli_vari.js).
     // Esclusi quelli riservati (Daily, espansioni, tornei), come per la lista dei telefoni.
     case "duello-pool": {
       const riservati = new Set([...((await st.get("dyCoda")) || []), ...(await idsRiservati(st))]);
       const paroleCatalogo = new Set([...base.values()].map((e) => e.parola));
-      const out = [];
+      const parziali = await parzialiAccesi(st), out = [];
       for (const [, originale] of await st.list({ prefix: "q:" })) {
         const v = testoGioco(originale);
         // se la parola c'è già nel catalogo dell'app vale quella (già tradotta): niente doppioni
-        if (!enigmaValido(v) || riservati.has(v.id) || !internazionale(v) || !completoIn6(v) || paroleCatalogo.has(String(v.parola).trim().toLowerCase())) continue;
-        out.push({ id: v.id, parola: v.parola, forme: Array.isArray(v.forme) ? v.forme : [], indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal",
-          portata: "internazionale", lingue: v.lingue, ...(v.spiegazioni ? { spiegazioni: v.spiegazioni } : {}) });
+        if (!enigmaValido(v) || riservati.has(v.id) || !valeOnline(v, parziali) || paroleCatalogo.has(parolaComune(v))) continue;
+        out.push({ id: v.id, ...(v.lingua ? { lingua: v.lingua } : {}), ...(v.parolaIt ? { parolaIt: v.parolaIt } : {}), parola: v.parola, forme: Array.isArray(v.forme) ? v.forme : [], indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal",
+          portata: v.portata || "internazionale", lingue: v.lingue || {}, ...(v.spiegazioni ? { spiegazioni: v.spiegazioni } : {}) });
       }
-      // enigmi del catalogo sospesi, tolti o validi in una lingua sola per scelta dell'admin: mai nei duelli
-      const fermi = [];
+      // enigmi del catalogo sospesi o tolti: mai nei duelli; resi di una lingua sola: solo tra chi gioca in quella
+      const fermi = [], portate = {};
       for (const [, v] of await st.list({ prefix: "cb:" })) if (v.stato !== "ok") fermi.push(v.id);
-      for (const [k, x] of await st.list({ prefix: "pt:" })) if (x.portata !== "internazionale") fermi.push(k.slice(3));
-      return R({ enigmi: out, fermi });
+      for (const [k, x] of await st.list({ prefix: "pt:" })) if (x.portata !== "internazionale") { if (parziali) portate[k.slice(3)] = x.portata; else fermi.push(k.slice(3)); }
+      return R({ enigmi: out, fermi, portate });
     }
     case "torneo-enigmi": {
       const n = Math.max(1, Math.min(128, +(u.searchParams.get("n") || 5)));
+      // lingue di chi gioca; via: già nel torneo; libera: riservati tornati liberi perché sostituiti prima dell'inizio
+      const lingue = lingueChieste(u), elenco = (k) => String(u.searchParams.get(k) || "").split(",").filter(Boolean);
+      const via = new Set(elenco("via"));
       if (u.searchParams.get("pubblico") === "1") {
         // tornei con monete: solo enigmi riservati ai tornei (mai sui telefoni), ognuno usato in un solo torneo
         return R(await st.transaction(async (txn) => {
@@ -585,9 +597,9 @@ export async function rotte(rac, pth, req, token, ora) {
           for (const [k, r] of await txn.list({ prefix: "ris:" })) {
             if (!r || r.dest !== "tornei") continue;
             const id = k.slice(4);
-            if (await txn.get("tu:" + id)) continue;
+            if (via.has(id) || await txn.get("tu:" + id)) continue;
             const v = testoRiservato(await txn.get(chiaveQ(id)));
-            if (enigmaValido(v) && !soluzioneClassica(v)) liberi.push(v);
+            if (enigmaValido(v) && !soluzioneClassica(v) && (!lingue || copre(v, lingue))) liberi.push(v);
           }
           const min = Math.max(1, Math.min(n, +(u.searchParams.get("min") || n)));
           for (let i = liberi.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [liberi[i], liberi[j]] = [liberi[j], liberi[i]]; }
@@ -596,25 +608,32 @@ export async function rotte(rac, pth, req, token, ora) {
           // poi il resto si pesca da solo dal catalogo (interruttore «Tornei pescano dal catalogo», acceso).
           let daCatalogo = 0;
           if (scelti.length < n && await ripiegoTorneiAcceso(txn)) {
-            const altri = await catalogoTornei(txn, new Set(scelti.map((v) => v.id)), n - scelti.length);
+            const altri = await catalogoTornei(txn, new Set([...via, ...scelti.map((v) => v.id)]), n - scelti.length, lingue);
             daCatalogo = altri.length; scelti.push(...altri);
             if (altri.length) await txn.put(CHIAVE_RECENTI_TORNEI, [...((await txn.get(CHIAVE_RECENTI_TORNEI)) || []).filter((id) => !altri.some((v) => v.id === id)), ...altri.map((v) => v.id)].slice(-RECENTI_TORNEI));
           }
           if (scelti.length < min) return { enigmi: [], mancano: min - scelti.length };
+          for (const id of elenco("libera")) await txn.delete("tu:" + id);
           for (const v of scelti.slice(0, scelti.length - daCatalogo)) await txn.put("tu:" + v.id, { t: new Date(ora).toISOString() });
-          const esito = { enigmi: scelti.map((v) => ({ id: v.id, parola: v.parola, indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal", ...(v.forme ? { forme: v.forme } : {}), ...(v.spiegazioni ? { spiegazioni: v.spiegazioni } : {}), ...(v.lingue ? { lingue: v.lingue } : {}) })), ...(daCatalogo ? { daCatalogo } : {}) };
+          const esito = { enigmi: scelti.map(perTorneo), ...(daCatalogo ? { daCatalogo } : {}) };
           if (chiaveFinale) await txn.put(chiaveFinale, esito);
           return esito;
         }));
       }
-      const tutti = percorsi.weekend.filter(internazionale).map(id => base.get(id));
+      const adatto = (v) => (lingue ? copre(v, lingue) : internazionale(v)) && !via.has(v.id);
+      const tutti = percorsi.weekend.map(id => base.get(id)).filter(adatto);
       for (const [k, r] of await st.list({ prefix: "ris:" })) {
         if (r.dest !== "torneo-party") continue;
         const v = testoRiservato(await st.get(chiaveQ(k.slice(4))));
-        if (enigmaValido(v) && !soluzioneClassica(v) && internazionale(v)) tutti.push(v);
+        if (enigmaValido(v) && !soluzioneClassica(v) && adatto(v)) tutti.push(v);
+      }
+      // tra amici entrano anche gli enigmi approvati che ci sono solo in alcune lingue, se bastano a chi gioca
+      if (lingue && await parzialiAccesi(st)) {
+        const gia = new Set(tutti.map((v) => v.id));
+        for (const v of await candidatiCatalogoTornei(st, via, lingue)) if (!gia.has(v.id) && String(v.id).startsWith("aehtra-")) tutti.push(v);
       }
       for (let i = tutti.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [tutti[i], tutti[j]] = [tutti[j], tutti[i]]; }
-      return R({ enigmi: tutti.slice(0, n).map((v) => ({ id: v.id, parola: v.parola, indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal", ...(v.forme ? { forme: v.forme } : {}), ...(v.spiegazioni ? { spiegazioni: v.spiegazioni } : {}), ...(v.lingue ? { lingue: v.lingue } : {}) })) });
+      return R({ enigmi: tutti.slice(0, n).map(perTorneo) });
     }
     // ---- admin espansioni
     case "tornei-pool": {

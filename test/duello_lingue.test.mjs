@@ -97,7 +97,7 @@ test('gli enigmi v2 in 6 lingue entrano nel duello e arrivano già tradotti', as
   await st.put('q:000000902',{id:'aehtra-902',parola:'solo5',indizi:['a','b','c','d','e'],stato:'ok',origine:'mira-v2',lingue:{it:lingue.it}});
   const d=await duello(a,ita,ted,'aehtra-901');
   assert.equal(d.enigma,'aehtra-901','il v2 non viene sostituito');
-  assert.ok(!enigmiV2.has('aehtra-902'),'senza 6 lingue non entra');
+  assert.ok(enigmiV2.has('aehtra-902'),'con una lingua sola entra, per chi gioca in quella (test/enigmi_lingue_parziali.test.mjs)');
   assert.equal(d.enigmaDati.parola,'faultier');
   assert.equal(d.enigmaDati.indizi[0],'de indizio 1');
   const vi=(await api(a,ita,'duello-stato',{codice:d.codice})).j.duello;

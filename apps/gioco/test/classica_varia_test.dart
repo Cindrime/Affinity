@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:affinity/servizi/aspetto_remoto.dart';
 import 'package:affinity/servizi/dati.dart';
+import 'package:affinity/servizi/lingua.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import 'classica_indizi_test.dart' show preparaGioco;
@@ -44,7 +45,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(() => AspettoRemoto.imposta());
 
-  testWidgets('Classica varia: entrano gli approvati in 6 lingue, niente ripescaggi dei recenti', (tester) async {
+  testWidgets('Classica varia: entrano gli approvati nella lingua di chi gioca, niente ripescaggi dei recenti', (tester) async {
     final g = await preparaGioco(tester);
     g.catalogo.aggiungiAehtra(_approvati(150));
     // un giocatore che ha già risolto 90 dei 100 enigmi fissi della Classica (come Andrei)
@@ -53,15 +54,38 @@ void main() {
 
     final pool = g.poolDuello();
     expect(pool.where((e) => e.id.startsWith('aehtra-9')).length, 160, reason: 'tutti gli approvati giocabili in italiano');
-    final online = g.poolDuello(online: true);
-    expect(online.where((e) => e.id.startsWith('aehtra-9')).length, 150, reason: 'online solo gli approvati in 6 lingue');
-    expect(online.any((e) => e.parola.startsWith('soloitaliano')), isFalse, reason: 'i duelli sono tra lingue diverse');
     expect(g.poolDuello(classificata: true).any((e) => e.id.startsWith('aehtra-9')), isFalse, reason: 'la Classificata resta com\'era');
 
     final visti = _gioca(g, 200);
     // ignore: avoid_print
     print('Classica varia: ${visti.length} enigmi diversi in 200 partite');
     expect(visti.length, greaterThanOrEqualTo(160));
+  });
+
+  testWidgets('Un enigma in 4 lingue si gioca solo in quelle; il duello usa la versione mandata dal server', (tester) async {
+    final g = await preparaGioco(tester);
+    addTearDown(() => Lingua.codice.value = 'it');
+    Map<String, dynamic> v(String l, [String p = 'parziale']) => {'accettate': ['$p$l'], 'indizi': [for (var i = 1; i < 6; i++) '$l $i']};
+    final quattro = Enigma.daJson({'id': 'aehtra-9901', 'parola': 'parzialeit', 'indizi': v('it')['indizi'], 'portata': 'internazionale',
+      'lingue': {for (final l in ['it', 'es', 'fr', 'de']) l: v(l)}});
+    // senza italiano: la scheda arriva scritta in inglese
+    final inglese = Enigma.daJson({'id': 'aehtra-9902', 'lingua': 'en', 'parola': 'ingleseen', 'indizi': v('en')['indizi'], 'portata': 'internazionale',
+      'lingue': {for (final l in ['en', 'de']) l: v(l, 'inglese')}});
+    g.catalogo.aggiungiAehtra([quattro, inglese]);
+    for (final (l, attesi) in [('it', ['aehtra-9901']), ('en', ['aehtra-9902']), ('de', ['aehtra-9901', 'aehtra-9902']), ('pt', <String>[])]) {
+      g.catalogo.usaLingua(l);
+      Lingua.codice.value = l;
+      final visti = g.poolDuello().where((e) => e.id.startsWith('aehtra-99')).toList();
+      expect([for (final e in visti) e.id], attesi, reason: l);
+      for (final e in visti) {
+        expect(e.parola, e.id == 'aehtra-9901' ? 'parziale$l' : 'inglese$l');
+        expect(e.indizi.first, '$l 1');
+      }
+      expect(g.catalogo.liberi.where((e) => e.id.startsWith('aehtra-99')).map((e) => e.id), attesi, reason: 'stanze in $l');
+    }
+    final dati = {'id': 'aehtra-9901', 'parola': 'parzialept', 'indizi': v('pt')['indizi']};
+    expect(g.enigmaDelDuello({'enigma': 'aehtra-9901', 'enigmaDati': dati})!.parola, 'parzialept');
+    g.catalogo.usaLingua('it');
   });
 
   testWidgets('Anche con tutto risolto la Classica gira su tutto il pool e non ripesca i recenti', (tester) async {

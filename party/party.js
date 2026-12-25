@@ -390,6 +390,8 @@ function tvRound(st) {
   const punti = (id) => { const g = st.giocatori.find((x) => x.id === id); return g && g.ultimiPunti ? `<span class="cia">+${g.ultimiPunti}</span>` : ""; };
   const spuntati = (lista, campo = "fatto") => `<div class="griglia" style="grid-template-columns:repeat(5,1fr)">${lista.map((x) => `<div class="pan carta" style="flex-direction:column;text-align:center;gap:.4vw">
     <img class="av" src="${imgAv(avDi(st, x.id))}" alt=""><div style="font-weight:700">${esc(nomeDi(st, x.id))}</div><div class="${x[campo] ? "cia" : "smo pulsa"}">${x[campo] ? "✓ fatto" : "sta scrivendo…"}</div></div>`).join("")}</div>`;
+  // gli indizi non hanno un limite di parole: quando sono lunghi il carattere si stringe e restano tutti sullo schermo
+  const grandezzaIndizi = (lista) => { const n = lista.join("").length; return n > 900 ? ";font-size:1.45vw" : n > 600 ? ";font-size:1.75vw" : n > 330 ? ";font-size:2.2vw" : ""; };
   if (R.tipo === "indovina") {
     if (svela) {
       const ultimi = new Map(st.giocatori.map(g => [g.id, g.ultimiPunti]));
@@ -400,7 +402,7 @@ function tvRound(st) {
     }
     const v = [...R.vicinanza].sort((a, b) => (b.trovata - a.trovata) || ((b.pct ?? -1) - (a.pct ?? -1)));
     return `<div class="corpo"><div style="flex:1"><div class="s" style="font-size:3vw">Trova la parola segreta</div>
-      <div class="pan indizi" style="margin-top:1.2vw">${R.indizi.map((x, i) => `<div class="entra">${i + 1}. ${esc(x)}</div>`).join("")}</div>
+      <div class="pan indizi" style="margin-top:1.2vw${grandezzaIndizi(R.indizi)}">${R.indizi.map((x, i) => `<div class="entra">${i + 1}. ${esc(x)}</div>`).join("")}</div>
       <div class="smo" style="margin-top:1.2vw">✍️ Scrivete dal telefono. Le parole restano <b class="oro">segrete</b>: qui si vede solo quanto siete vicini.</div></div>
       <div style="width:30vw;display:flex;flex-direction:column;gap:.8vw"><div class="tag">Chi è più vicino</div>${v.map((x) => `<div class="pan carta">
         <img class="av" style="width:3.4vw;height:3.4vw" src="${imgAv(avDi(st, x.id))}" alt=""><div style="flex:1"><div style="font-weight:700">${esc(nomeDi(st, x.id))}</div>

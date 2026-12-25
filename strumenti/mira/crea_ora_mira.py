@@ -85,14 +85,34 @@ def tetto():
         return TETTO
 
 
-def concetti_accesi():
-    """Interruttore del pannello «Concetti pronti per Mira» (funzioni.concetti_mira). Senza risposta: acceso."""
+def accesa(nome):
+    """Interruttore del pannello funzioni.<nome>. Senza risposta: acceso."""
     try:
         req = urllib.request.Request(SERVER + "/api/aspetto", headers=UA)
-        v = (json.load(urllib.request.urlopen(req, timeout=30)).get("regole") or {}).get("funzioni.concetti_mira")
+        v = (json.load(urllib.request.urlopen(req, timeout=30)).get("regole") or {}).get("funzioni." + nome)
         return v["valore"] if isinstance(v, dict) and isinstance(v.get("valore"), bool) else True
     except Exception:
         return True
+
+
+def concetti_accesi():
+    return accesa("concetti_mira")
+
+
+def scarti_admin():
+    """Gli ultimi enigmi scartati dall'admin col motivo («troppo facile», «sbagliato», «brutto»), in un file per enigmi_v3.py.
+    Torna il percorso, vuoto se l'interruttore «Mira impara dagli scarti» è spento o il server non risponde."""
+    if not accesa("motivi_mira"):
+        return ""
+    try:
+        voci = server("GET", "/api/enigmi-da-rivedere").get("eliminati") or []
+    except Exception as ex:
+        log(f"scarti dell'admin non letti ({ex})")
+        return ""
+    os.makedirs("lavoro", exist_ok=True)
+    f = os.path.abspath("lavoro/scarti_admin.json")
+    json.dump([x for x in voci if x.get("tipo")], open(f, "w"), ensure_ascii=False)
+    return f
 
 
 def pipeline():
@@ -247,7 +267,7 @@ def segna_provato(voce, creati, esito):
         log(f"concetto {voce['id']} non segnato sul server: {ex}")
 
 
-def un_enigma(voce, tag):
+def un_enigma(voce, tag, scarti=""):
     """enigmi_v3.py (o enigmi_v2.py, interruttore funzioni.enigmi_v3) su una sola parola, con invio nella coda dell'admin. Torna (enigmi salvati dal server, esito,
     concluso): concluso è falso se si è fermato per un guasto (Mira o server giù) e quindi la parola va riprovata."""
     os.makedirs("lavoro", exist_ok=True)
@@ -255,6 +275,7 @@ def un_enigma(voce, tag):
     json.dump({"parole": [voce]}, open(f, "w"), ensure_ascii=False)
     env = dict(os.environ, INVIA="1", MIRA_URL=MIRA, ENIGMI_V2_AVANZAMENTO=f"lavoro/{tag}_avanzamento.json", ENIGMI_V2_MADRI=os.environ.get("ENIGMI_V2_MADRI", "4"),
                ENIGMI_V2_VELOCE=os.environ.get("ENIGMI_V2_VELOCE", "0"))
+    env["V3_FATTI"], env["V3_SCARTATI"] = "1" if accesa("fatti_mira") else "0", scarti or ""
     quale = pipeline()
     env["V3_SCARTI"], env["V3_VALIDATI"] = os.path.join(QUI, "scarti_v3.jsonl"), os.path.join(QUI, "enigmi_v3.jsonl")
     with open(f"lavoro/{tag}.log", "w") as lg:
@@ -290,6 +311,7 @@ def esegui(richiesta):
     if note is None:  # senza sapere cosa c'è già non si sceglie niente: la richiesta si chiude con 0 enigmi
         log("non riesco a leggere le parole già usate: lotto saltato")
     creati = tentate = 0
+    scarti = scarti_admin()
     while note is not None and creati < quanti and tentate < max(6, quanti * 4):
         try:
             # quante se ne provano davvero in questo giro: così nessun concetto scelto va perso
@@ -307,7 +329,7 @@ def esegui(richiesta):
         def uno(iv):
             i, v = iv
             t0 = time.time()
-            n, esito, concluso = un_enigma(v, f"{richiesta.get('id') or richiesta.get('tag') or 'prova'}-{tentate + i + 1}")
+            n, esito, concluso = un_enigma(v, f"{richiesta.get('id') or richiesta.get('tag') or 'prova'}-{tentate + i + 1}", scarti)
             if concluso:
                 segna_provato(v, n, esito)
             if concluso or guasti(v) >= 3:

@@ -31,7 +31,8 @@ export function servizi(env) {
       let tutti = ENIGMI_PARTY().filter((e) => !usati.includes(e.id));
       if (lingua !== "it") tutti = tutti.filter((e) => inLingua(e, lingua) !== e);
       const diff = difficolta === "facile" ? "easy" : difficolta === "difficile" ? "hard" : difficolta === "normale" ? "normal" : null;
-      const filtrati = diff ? tutti.filter((e) => e.difficolta === diff) : tutti;
+      // «difficile» comprende anche gli esperti
+      const filtrati = diff ? tutti.filter((e) => e.difficolta === diff || (diff === "hard" && ["expert", "legendary"].includes(e.difficolta))) : tutti;
       const lista = filtrati.length ? filtrati : tutti;
       if (!lista.length) return null;
       const e = lista[Math.floor(rnd() * lista.length)], v = inLingua(e, lingua);

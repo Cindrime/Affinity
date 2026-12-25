@@ -941,18 +941,18 @@ class Gioco {
   static bool get classicaVaria => AspettoRemoto.funzione('classica_varia');
 
   /// Gli enigmi tra cui la Classica (o la Classificata) può scegliere, senza quelli fermati dall'admin.
-  /// Con [online] (duelli contro altri giocatori, anche di altre lingue) solo gli approvati in 6 lingue.
-  List<Enigma> poolDuello({bool classificata = false, bool online = false}) {
+  /// Contro altri giocatori il server tiene la proposta solo se c'è anche nella lingua dell'avversario, sennò la cambia.
+  List<Enigma> poolDuello({bool classificata = false}) {
     final ids = classificata ? catalogo.classificata : catalogo.classica;
     final visti = <String>{};
     return [
       ...ids.map(catalogo.perId).whereType<Enigma>(),
-      if (!classificata && classicaVaria) ...catalogo.aehtra.where((e) => online ? e.inTutteLeLingue : e.disponibileIn(catalogo.lingua)),
+      if (!classificata && classicaVaria) ...catalogo.aehtra.where((e) => e.disponibileIn(catalogo.lingua)),
     ].where((e) => !catalogoFermi.contains(e.id) && visti.add(e.id)).toList();
   }
 
-  Enigma enigmaDuello({bool classificata = false, bool online = false, math.Random? rnd}) {
-    final possibili = poolDuello(classificata: classificata, online: online);
+  Enigma enigmaDuello({bool classificata = false, math.Random? rnd}) {
+    final possibili = poolDuello(classificata: classificata);
     final varia = !classificata && classicaVaria;
     final recenti = progressi.recenti;
     final nuovi = possibili.where((e) => !progressi.risolti.contains(e.id) && !recenti.contains(e.id)).toList();
@@ -971,16 +971,16 @@ class Gioco {
   }
 
   /// L'enigma di un duello nella lingua del giocatore: dal catalogo del telefono oppure,
-  /// per gli enigmi in 6 lingue che il telefono non ha ancora, quello mandato dal server già tradotto.
+  /// per gli enigmi approvati che il telefono non ha ancora, quello mandato dal server già tradotto.
   Enigma? enigmaDelDuello(Map d) {
     final e = catalogo.perId(d['enigma'].toString());
-    if (e != null) return e;
+    if (e != null && e.disponibileIn(Lingua.codice.value)) return e;
     final x = d['enigmaDati'];
-    if (x is! Map) return null;
+    if (x is! Map) return e;
     try {
       return Enigma.daJson({...Map<String, dynamic>.from(x), 'lingua': Lingua.codice.value});
     } catch (_) {
-      return null;
+      return e;
     }
   }
 
@@ -1340,7 +1340,8 @@ class Gioco {
   }
 
   /// La difficoltà da usare: quella vera se la parola è stata giocata abbastanza, altrimenti quella stimata.
-  String difficoltaDi(Enigma e) => (difficoltaVere[e.parola]?['livello'] as String?) ?? e.difficolta;
+  /// Il server conta le partite per parola italiana, uguale in tutte le lingue.
+  String difficoltaDi(Enigma e) => (difficoltaVere[e.parolaItaliana]?['livello'] as String?) ?? e.difficolta;
 
   Future<void> scaricaDifficolta() async {
     try {

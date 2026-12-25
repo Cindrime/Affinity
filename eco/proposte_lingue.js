@@ -10,14 +10,6 @@ export const NOMI_LINGUE = { it: "italiano", en: "inglese", es: "spagnolo", pt: 
 const LETTERE = {
   it: "a-zàèéìíòóùú", en: "a-z", es: "a-záéíóúüñ", pt: "a-záâãàçéêíóôõú", fr: "a-zàâæçéèêëîïôœùûüÿ", de: "a-zäöüß",
 };
-const NUMERI = {
-  it: "due tre quattro cinque sei sette otto nove dieci cento mille milione milioni miliardi",
-  en: "two three four five six seven eight nine ten hundred thousand million millions billion",
-  es: "dos tres cuatro cinco seis siete ocho nueve diez cien mil millón millones",
-  pt: "dois duas três quatro cinco seis sete oito nove dez cem mil milhão milhões",
-  fr: "deux trois quatre cinq six sept huit neuf dix cent mille million millions",
-  de: "zwei drei vier fünf sechs sieben acht neun zehn hundert tausend million millionen",
-};
 export { MODELLI_TESTO_APERTI as MODELLI } from "./modelli_aperti.js";
 import { MODELLI_TESTO_APERTI as MODELLI, testoRisposta } from "./modelli_aperti.js";
 
@@ -35,14 +27,11 @@ export function parolaValida(parola, lingua = "it") {
 export function controllaLingua(lingua, accettate, indizi, extra = {}) {
   const errori = [], avvisi = [];
   if (!Array.isArray(indizi) || indizi.length !== 5) errori.push("servono 5 indizi");
-  const numeri = new Set((NUMERI[lingua] || "").split(" "));
   const radici = (accettate || []).filter(Boolean).map(radice);
   const visti = [];
   (indizi || []).forEach((t, i) => {
     const n = i + 1, ws = parole(t);
     if (!String(t || "").trim()) errori.push(`indizio ${n} vuoto`);
-    if (/\d/.test(t)) errori.push(`indizio ${n}: niente cifre`);
-    if (ws.some((w) => numeri.has(w.toLowerCase()))) errori.push(`indizio ${n}: niente numeri scritti in lettere`);
     if (ws.length > 18) avvisi.push(`indizio ${n}: ${ws.length} parole (massimo 18)`);
     const tw = " " + ws.map(togliAccenti).join(" ") + " ";
     for (const r of radici) if (r && new RegExp("\\b" + r.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(tw)) { errori.push(`indizio ${n}: contiene la parola o la sua radice`); break; }
@@ -63,7 +52,7 @@ export function controllaLingua(lingua, accettate, indizi, extra = {}) {
 }
 
 const ISTRUZIONI = `Sei il redattore degli enigmi di Allusive, un gioco di associazioni di parole. Un enigma è una parola da indovinare e 5 indizi, dal più vago (1) al più preciso (5).
-Regole per ogni lingua: massimo 18 parole per indizio, niente cifre né numeri scritti in lettere, niente nomi di persone o marche, mai la parola o la sua radice negli indizi, genere grammaticale che non tradisce la risposta, nomi di luoghi e formule chimiche solo dal terzo indizio. Scala: l'indizio 1 si adatta a 20+ parole, il 2 a 10+, il 3 a 3-5, il 4 a 1-2, il 5 solo alla risposta.
+Regole per ogni lingua: massimo 18 parole per indizio, numeri e date ammessi, niente nomi di persone o marche, mai la parola o la sua radice negli indizi, genere grammaticale che non tradisce la risposta, nomi di luoghi e formule chimiche solo dal terzo indizio. Scala: l'indizio 1 si adatta a 20+ parole, il 2 a 10+, il 3 a 3-5, il 4 a 1-2, il 5 solo alla risposta.
 Tipi di indizio: "fatto" (un fatto vero), "immagine" (metafora sulla cosa, si traduce: "ha più denti di quanti ne usi" per pettine), "gioco" (gioco di parole, rima o modo di dire: NON si traduce, ogni lingua ne scrive uno suo che punta alla stessa idea e lo ritraduce in italiano). Un "gioco" solo nell'indizio 3 o 4, al massimo uno per enigma.
 Lingue: it, en, es, pt (portoghese del Brasile), fr, de.
 Etichetta: "internazionale" se la parola esiste ed è comune in tutte e 6 le lingue e gli indizi reggono in ognuna; altrimenti il codice della sola lingua del giocatore, con il motivo in una riga di italiano semplice.
@@ -113,7 +102,7 @@ export async function preparaSchede(ai, p) {
         if (y && c2.errori.length < c.errori.length) { x = y; c = c2; }
       } catch (e) { /* resta com'è: l'admin vede il rosso */ }
     }
-    if (x) lingue[lg] = { accettate: (x.accettate || []).slice(0, 6).map((s) => String(s).slice(0, 40)), indizi: (x.indizi || []).slice(0, 5).map((s) => String(s).slice(0, 200)),
+    if (x) lingue[lg] = { accettate: (x.accettate || []).slice(0, 6).map((s) => String(s).slice(0, 40)), indizi: (x.indizi || []).slice(0, 5).map((s) => String(s).slice(0, 300)),
       tipi: (x.tipi || []).slice(0, 5), ritraduzioni: (x.ritraduzioni || []).slice(0, 5).map((s) => String(s || "").slice(0, 200)), spiegazioni: (x.spiegazioni || []).slice(0, 5).map((s) => String(s).slice(0, 200)) };
     semaforo[lg] = c.errori.length ? "rosso" : c.avvisi.length ? "giallo" : "verde";
     if (c.errori.length || c.avvisi.length) semaforo[lg + "_note"] = [...c.errori, ...c.avvisi].slice(0, 6);

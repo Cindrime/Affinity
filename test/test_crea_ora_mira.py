@@ -119,7 +119,7 @@ class Produzione(unittest.TestCase):
         lanciate, inviati, provate = self.giro({"id": "cro-2", "quanti": 1},
                                                lambda v: {"scartata": True, "motivo": "nessun enigma valido dopo 6 tentativi: "})
         self.assertTrue(lanciate)
-        self.assertEqual([p for p, _ in inviati], ["/api/enigmi-crea-ora"])
+        self.assertEqual([p for p, _ in inviati if p != "/api/enigmi-da-rivedere"], ["/api/enigmi-crea-ora"])
         self.assertEqual(provate, [])
 
     def test_interruttore_spento_usa_l_elenco_di_prima(self):

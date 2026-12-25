@@ -1982,6 +1982,33 @@ Future<String?> _chiediPerche(BuildContext context, {required String titolo, req
           const SizedBox(height: 6),
           Text(spiega, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
           const SizedBox(height: 10),
+          // un tocco e via: il motivo arriva a Mira, che ne tiene conto negli enigmi nuovi
+          if (obbligatorio) ...[
+            Row(children: [
+              for (final (testo, icona) in const [
+                ('Troppo facile', Icons.sentiment_satisfied_alt_rounded),
+                ('Sbagliato', Icons.report_gmailerrorred_rounded),
+                ('Brutto', Icons.thumb_down_alt_outlined),
+              ])
+                Expanded(child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(c, ctl.text.trim().isEmpty ? testo : '$testo. ${ctl.text.trim()}'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: kTesto, padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                      side: const BorderSide(color: Color(0xFFFF5C7A)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(icona, size: 20, color: const Color(0xFFFF9B9B)),
+                      const SizedBox(height: 4),
+                      Text(testo, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    ]),
+                  ),
+                )),
+            ]),
+            const SizedBox(height: 4),
+            const Text('Un tocco elimina con quel motivo. Se vuoi spiegare meglio, scrivi prima qui sotto.', style: TextStyle(color: kSmorto, fontSize: 12)),
+            const SizedBox(height: 10),
+          ],
           const Text('Motivi pronti', style: TextStyle(color: kOroChiaro, fontSize: 12, fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
           SizedBox(
@@ -2121,6 +2148,7 @@ class _CartaEnigma extends StatelessWidget {
       if (x is Map) rivisti[(x['indice'] as num).toInt()] = x;
     }
     final extra = [
+      if (Enigma.nomiDifficolta[e['difficolta']] case final d?) 'difficoltà: ${d.toLowerCase()}',
       if (e['tema'] != null) e['tema'].toString(),
       if (e['creato'] != null) _quando(e['creato'].toString()),
       if ((e['rivisto'] as num? ?? 0) > 0) 'rivisto da Surrexi ${e['rivisto']}×',
@@ -5298,8 +5326,8 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
   }
 }
 
-/// Etichetta dell'enigma: «🌍 Internazionale» (va anche in 1v1, tornei e Daily) oppure «Solo tedesco»
-/// (solo Solo e Infinito, in quella lingua), con il motivo in una riga. Con un tocco si cambia.
+/// Dove compare l'enigma: «🌍 Internazionale» se c'è in tutte e 6 le lingue, «4 lingue su 6» con le bandiere e quelle
+/// che mancano se ne ha meno (nel gioco esce solo in quelle), «Solo tedesco» se l'ha limitato l'admin. Con un tocco si cambia.
 class EtichettaPortata extends StatelessWidget {
   final Map<String, dynamic> e;
   final VoidCallback? onTap;
@@ -5309,9 +5337,17 @@ class EtichettaPortata extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = e['portata'] as String?;
     final inter = p == null || p == 'internazionale';
-    final nome = inter ? '🌍 Internazionale' : 'Solo ${Enigma.nomiLingue[p] ?? p}';
-    final motivo = (e['motivoPortata'] as String?) ?? (p == null ? 'non ancora controllato: per ora vale come internazionale' : '');
-    final colore = inter ? const Color(0xFF7BE0A0) : const Color(0xFFFFC46B);
+    final presenti = lingueEnigma(e), mancano = [for (final l in _bandiere.keys) if (!presenti.contains(l)) l];
+    // il catalogo dell'app arriva qui senza traduzioni: si contano solo quando ci sono
+    final parziale = inter && mancano.isNotEmpty && (e['lingue'] is Map || e['semaforo'] is Map);
+    final nome = parziale
+        ? '${presenti.length == 1 ? 'Solo in ${Enigma.nomiLingue[presenti.first]}' : '${presenti.length} lingue su 6'} ${presenti.map((l) => _bandiere[l]).join(' ')}'
+        : inter ? '🌍 Internazionale' : 'Solo ${Enigma.nomiLingue[p] ?? p}';
+    final scartate = e['lingueScartate'] is Map ? e['lingueScartate'] as Map : const {};
+    final motivo = parziale
+        ? 'nel gioco compare solo ${presenti.length == 1 ? 'in questa' : 'in queste'}. Mancano: ${mancano.map((l) => Enigma.nomiLingue[l]).join(', ')}'
+        : (e['motivoPortata'] as String?) ?? (p == null ? 'non ancora controllato: per ora vale come internazionale' : '');
+    final colore = parziale ? kCiano : inter ? const Color(0xFF7BE0A0) : const Color(0xFFFFC46B);
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: InkWell(
@@ -5327,6 +5363,10 @@ class EtichettaPortata extends StatelessWidget {
                   TextSpan(children: [
                     TextSpan(text: nome, style: TextStyle(color: colore, fontWeight: FontWeight.w800)),
                     if (motivo.isNotEmpty) TextSpan(text: ' · $motivo', style: const TextStyle(color: kSmorto)),
+                    if (parziale)
+                      for (final l in mancano)
+                        if (scartate[l] != null)
+                          TextSpan(text: '\n${_bandiere[l]} ${_breve(scartate[l].toString())}', style: const TextStyle(color: kSmorto)),
                   ]),
                   style: const TextStyle(fontSize: 12.5)),
             ),
@@ -5337,6 +5377,8 @@ class EtichettaPortata extends StatelessWidget {
     );
   }
 }
+
+String _breve(String s) => s.length <= 110 ? s : '${s.substring(0, 108).trimRight()}…';
 
 /// Sceglie un'altra etichetta per l'enigma e la manda al server.
 Future<void> cambiaPortata(BuildContext context, Gioco g, Map<String, dynamic> e, VoidCallback aggiorna) async {
@@ -5353,12 +5395,12 @@ Future<void> cambiaPortata(BuildContext context, Gioco g, Map<String, dynamic> e
           ),
           const Padding(
             padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text('Solo gli internazionali escono in 1v1, tornei e Daily.', style: TextStyle(color: kSmorto, fontSize: 13)),
+            child: Text('Ogni enigma compare solo nelle lingue che ha. Online si gioca se c\'è nelle lingue di tutti i giocatori; il Daily usa solo quelli in 6 lingue.', style: TextStyle(color: kSmorto, fontSize: 13)),
           ),
           for (final x in ['internazionale', ...Enigma.nomiLingue.keys])
             ListTile(
               leading: Icon(x == attuale ? Icons.radio_button_checked : Icons.radio_button_off, color: kOroChiaro),
-              title: Text(x == 'internazionale' ? '🌍 Internazionale' : 'Solo ${Enigma.nomiLingue[x]}', style: const TextStyle(color: kTesto)),
+              title: Text(x == 'internazionale' ? '🌍 In tutte le lingue che ha' : 'Solo ${Enigma.nomiLingue[x]}', style: const TextStyle(color: kTesto)),
               onTap: () => Navigator.pop(c, x),
             ),
         ]),

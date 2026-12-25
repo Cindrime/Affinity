@@ -5,7 +5,8 @@
 // - l'enigma resta approvato (non torna in «Da approvare») e le lingue nuove valgono subito;
 // - una lingua che non passa dopo 3 correzioni resta mancante con il motivo: l'enigma continua in italiano;
 // - l'admin vede tutto nella pagina «Traduzioni aggiunte» e può togliere una lingua con un tocco.
-export const LINGUE = ["it", "en", "es", "pt", "fr", "de"];
+import { LINGUE, baseDi, haLingua } from "./lingue_enigma.js";
+export { LINGUE, haLingua };
 const ESTERE = LINGUE.slice(1);
 const pad9 = (n) => String(n).padStart(9, "0");
 const testo = (t, n) => String(t == null ? "" : t).replace(/[<>\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
@@ -15,13 +16,7 @@ export function chiaveQ(id) {
   return m && +m[1] > 0 ? "q:" + pad9(+m[1]) : null;
 }
 
-// Una lingua c'è se ha risposte accettate e almeno 3 indizi (stessa regola di haLingua nell'app).
-export function haLingua(v, l) {
-  if (l === "it") return true;
-  const x = v && v.lingue && v.lingue[l];
-  return !!x && Array.isArray(x.accettate) && x.accettate.length > 0 && Array.isArray(x.indizi) && x.indizi.length >= 3;
-}
-
+// Una lingua c'è se ha risposte accettate e almeno 3 indizi (haLingua, stessa regola dell'app).
 export function mancanti(v) {
   return ESTERE.filter((l) => !haLingua(v, l));
 }
@@ -53,6 +48,7 @@ export async function daTradurre(st, { riprova = false, limite = 2000 } = {}) {
   for (const [, v] of await st.list({ prefix: "q:" })) {
     if (!v || v.stato !== "ok" || !Array.isArray(v.indizi) || v.indizi.length < 3) continue;
     if (v.portata && v.portata !== "internazionale") continue;
+    if (baseDi(v) !== "it") continue; // Mira traduce dall'italiano: chi non ce l'ha resta nelle lingue che ha
     const fallite = v.traduzioneFallita || {};
     const manca = mancanti(v).filter((l) => riprova || !fallite[l]);
     if (!manca.length) continue;
@@ -79,7 +75,7 @@ export async function aggiungi(st, corpo, ora = Date.now()) {
     const ok = linguaValida(v, l, x);
     if (typeof ok === "string") { rifiutate[l] = ok; continue; }
     v.lingue = v.lingue && typeof v.lingue === "object" ? v.lingue : {};
-    if (!haLingua(v, "it") || !v.lingue.it) v.lingue.it = versioneItaliana(v);
+    if (baseDi(v) === "it" && !v.lingue.it) v.lingue.it = versioneItaliana(v);
     v.lingue[l] = ok;
     v.lingueAggiunte = { ...(v.lingueAggiunte || {}), [l]: { quando, chi } };
     if (v.traduzioneFallita) delete v.traduzioneFallita[l];

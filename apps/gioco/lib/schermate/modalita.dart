@@ -483,7 +483,7 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
     setState(() => _cerca = 0);
     await g.sincronizzaPercorso();
     if (!mounted || _cerca == null || ricerca != _ricercaId) return;
-    final (j, err) = await g.account.accOnline(widget.classificata ? 'duello-cerca' : 'duello-classica-cerca', {'enigma': g.enigmaDuello(classificata: widget.classificata, online: true).id, 'elo': g.progressi.livelloOnesto, if (!widget.classificata) 'classificata': false});
+    final (j, err) = await g.account.accOnline(widget.classificata ? 'duello-cerca' : 'duello-classica-cerca', {'enigma': g.enigmaDuello(classificata: widget.classificata).id, 'elo': g.progressi.livelloOnesto, if (!widget.classificata) 'classificata': false});
     if (!mounted || _cerca == null || ricerca != _ricercaId) {
       final codice = j?['duello']?['codice'];
       if (codice != null) await account.accOnline('duello-annulla', {'codice': codice});
@@ -531,7 +531,7 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
     if (_bloccato) return;
     _erroreRete = null;
     setState(() => _occupato = true);
-    final (j, err) = await g.account.accOnline('duello-crea', {'enigma': g.enigmaDuello(classificata: true, online: true).id});
+    final (j, err) = await g.account.accOnline('duello-crea', {'enigma': g.enigmaDuello(classificata: true).id});
     if (!mounted) return;
     setState(() => _occupato = false);
     if (err != null || j?['duello'] is! Map) {
@@ -610,14 +610,14 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
     setState(() => _occupato = true);
     final classificata = ritorno == null && !_amichevole;
     // Anche la rivincita rispetta gli enigmi sospesi e le lingue online.
-    final alternativa = g.poolDuello(classificata: classificata, online: true)
+    final alternativa = g.poolDuello(classificata: classificata)
         .where((e) => e.id != precedente).firstOrNull;
     if (alternativa == null) {
       setState(() => _occupato = false);
       _avviso(context, tr('Duello temporaneamente non disponibile.'), errore: true);
       return;
     }
-    final scelto = g.enigmaDuello(classificata: classificata, online: true).id;
+    final scelto = g.enigmaDuello(classificata: classificata).id;
     final enigma = scelto == precedente ? alternativa.id : scelto;
     final account = g.account;
     final (j, err) = await account.accOnline(ritorno == null ? 'duello-invita' : 'duello-rivincita', {

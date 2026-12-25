@@ -59,7 +59,11 @@ class Note:
 
     def enigma(self, e):
         """Un enigma in uno qualunque dei formati del gioco (catalogo, traduzioni, server)."""
-        self.metti("it", *(e.get("forme") or []), *filter(None, (e.get("parola"), e.get("parolaArchivio"))))
+        # senza italiano (25/12/2026) la parola è nella lingua di base e il concetto italiano è parolaIt
+        base = e["lingua"] if e.get("lingua") in self.forme else "it"
+        self.metti(base, *(e.get("forme") or []), *filter(None, (e.get("parola"), e.get("parolaArchivio"))))
+        if e.get("parolaIt"):
+            self.metti("it", e["parolaIt"])
         for l, v in (e.get("lingue") or {}).items():
             if l in self.forme and isinstance(v, dict):
                 self.metti(l, *(v.get("accettate") or []))

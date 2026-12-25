@@ -5,7 +5,8 @@
 // (risolti e recenti, anche delle altre modalità) e sceglie un enigma nuovo per TUTTI E DUE.
 // Finiti i nuovi, tornano solo quelli giocati da più tempo.
 // Interruttore admin: «Duelli senza ripetizioni» (cfg:duelli-vari:v1, campo attivo; acceso di base).
-import { percorsi, scegliDuello, enigmaDa, idsV2, soloInternazionali } from './percorsi.js';
+import { percorsi, scegliDuello, enigmaDa, idsV2, vaBenePer } from './percorsi.js';
+import { parolaComune } from './lingue_enigma.js';
 
 export const CHIAVE_CFG = 'cfg:duelli-vari:v1';
 const chiave = (uid) => 'dvis:' + uid;
@@ -14,7 +15,7 @@ const MASSIMO = 600;
 export const attivo = async (st) => (await st.get(CHIAVE_CFG))?.attivo !== false;
 const caso = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 // Si confronta la parola, non solo l'id: due enigmi con la stessa soluzione per chi gioca sono una ripetizione.
-const parolaDi = (id) => enigmaDa(id)?.parola?.trim().toLowerCase() || id;
+const parolaDi = (id) => (enigmaDa(id) && parolaComune(enigmaDa(id))) || id;
 
 /** Quante partite fa il giocatore ha visto ogni parola (0 = l'ultima). Chi non c'è non l'ha mai vista. */
 async function distanze(st, uid) {
@@ -26,15 +27,16 @@ async function distanze(st, uid) {
 
 /**
  * L'enigma di un duello tra i giocatori [uids]. [proposto] (dal telefono) si tiene se è nuovo per tutti.
- * [esclusi]: mai (le vittorie già contate per la Classificata); [fermi]: sospesi, tolti o non internazionali per l'admin;
- * [varia]: la Classica pesca anche dagli enigmi approvati in 6 lingue (interruttore «Classica varia»).
+ * [esclusi]: mai (le vittorie già contate per la Classificata); [fermi]: sospesi o tolti dall'admin;
+ * [lingue]: quelle di chi gioca, l'enigma deve esserci in tutte; [portate]: catalogo reso di una lingua sola dall'admin;
+ * [varia]: la Classica pesca anche dagli enigmi approvati di Mira (interruttore «Classica varia»).
  */
-export async function scegli(st, { classica, proposto, uids, esclusi = [], fermi = new Set(), varia = true }) {
-  if (!await attivo(st)) return scegliDuello(classica, proposto, esclusi);
+export async function scegli(st, { classica, proposto, uids, esclusi = [], fermi = new Set(), varia = true, lingue, portate }) {
+  if (!await attivo(st)) return scegliDuello(classica, proposto, esclusi, { lingue, portate });
   const fissi = classica ? percorsi.classica : percorsi.classificata;
-  const pool = soloInternazionali([...fissi, ...(!classica || varia ? idsV2() : [])])
-    .filter((id) => !esclusi.includes(id) && !fermi.has(id));
-  if (!pool.length) return scegliDuello(classica, proposto, esclusi);
+  const pool = [...fissi, ...(!classica || varia ? idsV2() : [])]
+    .filter((id) => !esclusi.includes(id) && !fermi.has(id) && vaBenePer(id, lingue, portate));
+  if (!pool.length) return scegliDuello(classica, proposto, esclusi, { lingue, portate });
   const viste = await Promise.all(uids.map((uid) => distanze(st, uid)));
   const daQuanto = (id) => Math.min(...viste.map((v) => v.get(parolaDi(id)) ?? Infinity));
   const conEta = pool.map((id) => ({ id, eta: daQuanto(id) }));

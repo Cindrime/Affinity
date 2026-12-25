@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "strumenti/enigmi_nuovi"))
 sys.path.insert(0, str(ROOT / "strumenti/mira"))
 import lotto_mira as lotto
 import enigmi_v3 as mira
+import concetti
 
 APP = ROOT / "apps/gioco/assets/dati"
 LINGUE = lotto.LINGUE
@@ -144,7 +145,7 @@ class Concetti(unittest.TestCase):
             prime = lotto.leggi(lotto.prepara(Path(cartella) / "prime", 60, []))["parole"]
             self.assertTrue(all(map(lotto.coperta, prime)))
 
-    def test_rifiuta_una_soluzione_cambiata_nella_traduzione(self):
+    def test_segna_la_lingua_con_una_soluzione_cambiata(self):
         voce = self.voci[0]
         with patch.object(mira.v2, "chiama", return_value={}):
             chiave, dati, _ = mira.v2.da_elenco_nuovo(voce)
@@ -154,10 +155,17 @@ class Concetti(unittest.TestCase):
         trad = {l: {"target_word": w.upper()} for l, w in voce["parole"].items()}
         risposta = {"cross_lang_safe": True, "pivot_en": trad.pop("en"), "translations": trad}
         with patch.object(mira, "chiama_utente", return_value=risposta):
-            mira.genera(p, 0, [])
+            diverse = lambda c: [l for l, x in c["lingue"].items() if x["soluzione_diversa"]]
+            self.assertEqual(diverse(mira.genera(p, 0, [])), [])
             trad["pt"]["target_word"] = "outra solução"
-            with self.assertRaisesRegex(ValueError, "catalogo in pt"):
-                mira.genera(p, 0, [])
+            self.assertEqual(diverse(mira.genera(p, 0, [])), ["pt"])
+
+    def test_un_enigma_senza_italiano_occupa_il_concetto(self):
+        note = concetti.Note()
+        note.enigma({"lingua": "en", "parola": "flute", "forme": ["flute", "flutes"], "parolaIt": "flauto", "lingue": {}})
+        self.assertIn(concetti.chiave("flauto"), note.forme["it"])
+        self.assertIn(concetti.chiave("flutes"), note.forme["en"])
+        self.assertNotIn(concetti.chiave("flute"), note.forme["it"])
 
 
 if __name__ == "__main__":

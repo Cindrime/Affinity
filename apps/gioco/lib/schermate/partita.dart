@@ -1390,7 +1390,9 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                       )),
                     ];
                     // Su display bassi o con testo molto ingrandito anche i comandi scorrono.
-                    if (box.maxHeight < 460 || MediaQuery.textScalerOf(context).scale(14) > 21) {
+                    // Anche con un indizio lungo fermo sopra i comandi: meglio scorrere che tagliarlo.
+                    final lungo = indizioFermo && indizi.isNotEmpty ? math.max(0, indizi.last.testo.length - 120) : 0;
+                    if (box.maxHeight < 460 + lungo * .6 || MediaQuery.textScalerOf(context).scale(14) > 21) {
                       return RawScrollbar(
                         controller: _scorrimentoCompatto,
                         thumbVisibility: true, interactive: false,
@@ -1601,7 +1603,8 @@ class _FasciaIndizi extends StatelessWidget {
                 : tr('Indizio {numero} di {totale}', {'numero': ultimo.numero, 'totale': totale}), dimensione: 10.5)),
             const SizedBox(height: 8),
             Text(ultimo.testo, textAlign: TextAlign.center,
-              style: serif(21, color: const Color(0xFFFFF3DB), spacing: 0, weight: FontWeight.w600).copyWith(height: 1.2)),
+              // gli indizi possono essere lunghi (nessun limite di parole): si stringe il carattere, mai il testo
+              style: serif(ultimo.testo.length <= 120 ? 21 : ultimo.testo.length <= 200 ? 18 : 16.5, color: const Color(0xFFFFF3DB), spacing: 0, weight: FontWeight.w600).copyWith(height: 1.2)),
             if (ultimo.voto != null) Padding(padding: const EdgeInsets.only(top: 4), child: Icon(
               ultimo.voto! ? Icons.thumb_up_alt_rounded : Icons.thumb_down_alt_rounded, size: 16, color: kCiano)),
           ])),

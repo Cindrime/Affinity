@@ -172,7 +172,7 @@ export function promptScheda(parola, categoria, fontiTesto, problemi = []) {
     "Scala di rivelazione (obbligatoria): indizio 1 vero per una ventina di risposte, indizio 2 per una decina, indizio 3 lascia 3-5 risposte, indizio 4 al massimo 2, indizio 5 una sola (definizione chiara).\n" +
     "Indizi chiari, mai vaghi: anche gli indizi 1 e 2 dicono un fatto concreto e vero della cosa (dove si trova, di cosa è fatta, cosa fa), non frasi che vanno bene per qualunque cosa.\n" +
     "Regole: frasi complete in italiano corretto, al massimo 18 parole, con il punto finale. Mai la parola nascosta, le sue forme, parole della stessa radice o sue traduzioni. " +
-    "Niente numeri (neanche in lettere), date, nomi di persone, marche o opere. Nomi di luoghi geografici e formule solo negli indizi 4 e 5. " +
+    "Niente nomi di persone, marche o opere. Numeri e date sono ammessi solo se li dicono le fonti. Nomi di luoghi geografici e formule solo negli indizi 4 e 5. " +
     "Il genere grammaticale non deve tradire la soluzione: frasi impersonali o soggetti generici (\"Si usa…\", \"Serve a…\"). Niente etichette con i due punti, niente acrostici. " +
     "Ogni indizio deve essere vero in tutti i paesi e traducibile in ogni lingua.\n" +
     (problemi.length ? "La versione precedente aveva questi problemi, correggili: " + problemi.join("; ") + "\n" : "") +
@@ -210,7 +210,6 @@ export function leggiScheda(grezzo, parola, fonti) {
     const n = i + 1;
     if (t.split(/\s+/).length > 18) problemi.push("indizio " + n + " ha più di 18 parole");
     if (contieneParola(t, parola)) problemi.push("indizio " + n + " contiene la parola nascosta o la sua radice");
-    if (/\d/.test(t)) problemi.push("indizio " + n + " contiene un numero");
     if (!(numeri[i] >= 1 && numeri[i] <= fonti.length)) problemi.push("indizio " + n + " non dice da quale fonte viene");
     if (frasiCopiate(t, fonti.map((f) => f.testo))) problemi.push("indizio " + n + " copia una frase della fonte: riscrivilo con parole tue");
   });
@@ -229,7 +228,7 @@ export function promptLingua(codice, scheda, parola) {
   const lingua = LINGUE_ENIGMA[codice];
   return "Sei Mira. Ricevi la scheda madre italiana di un enigma del gioco Allusive (soluzione italiana «" + parola + "») e la rendi in " + lingua + ".\n" +
     "- Stesso ordine e stesso contenuto di ogni indizio, frasi naturali per un madrelingua, non parola per parola. Non aggiungere né togliere informazioni.\n" +
-    "- Al massimo 18 parole per indizio, con il punto finale. Niente numeri.\n" +
+    "- Al massimo 18 parole per indizio, con il punto finale. Numeri e date restano uguali.\n" +
     "- Trova la soluzione in " + lingua + " e le sue forme accettate (singolare, plurale, varianti comuni): negli indizi non usare mai la soluzione, le sue forme né parole della stessa radice.\n" +
     "- Il genere grammaticale non deve tradire la soluzione: frasi impersonali o soggetti generici.\n" +
     "- Solo parole e caratteri della lingua " + lingua + ".\n" +

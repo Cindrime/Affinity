@@ -16,9 +16,9 @@ class Enigma {
   /// Si mostra a fine partita; vuota per gli enigmi che non l'hanno ancora.
   final List<String> spiegazioni;
 
-  /// 'internazionale' se l'enigma esiste e regge in tutte e 6 le lingue, altrimenti il
-  /// codice della sola lingua in cui vale ('it', 'en', 'es', 'pt', 'fr', 'de').
-  /// Null = non ancora etichettato: oggi vale come internazionale (il gioco è solo in italiano).
+  /// 'internazionale', oppure il codice della sola lingua in cui vale ('it', 'en', 'es', 'pt', 'fr', 'de').
+  /// «Internazionale» vuol dire «in tutte le lingue che ha»: possono essere anche solo due o tre (vedi [disponibileIn]).
+  /// Null = non ancora etichettato: vale come internazionale.
   final String? portata;
 
   /// Il motivo dell'etichetta in una riga (per esempio «in inglese non c'è una parola comune»).
@@ -26,6 +26,9 @@ class Enigma {
 
   /// Categoria e sottocategoria scelte da Surrexi (per il catalogo stanno in categorie.json).
   final String? categoria, sottocategoria;
+
+  /// La parola italiana del concetto, per gli enigmi che in italiano non ci sono (serve a statistiche e difficoltà).
+  final String? parolaIt;
 
   /// Le versioni nelle 6 lingue (dicembre 2026): per ogni codice ('en', 'de'...) risposte accettate,
   /// 5 indizi e spiegazioni. Stessa parola per tutti: cambia solo la lingua in cui si gioca.
@@ -49,6 +52,7 @@ class Enigma {
     this.motivoPortata,
     this.categoria,
     this.sottocategoria,
+    this.parolaIt,
     this.lingue = const {},
     this.lingua = 'it',
   });
@@ -64,7 +68,7 @@ class Enigma {
   String get parolaItaliana {
     if (lingua == 'it') return parola;
     final acc = lingue['it']?['accettate'];
-    return acc is List && acc.isNotEmpty ? acc.first.toString().trim().toLowerCase() : parola;
+    return acc is List && acc.isNotEmpty ? acc.first.toString().trim().toLowerCase() : parolaIt ?? parola;
   }
 
   /// Le 6 lingue del gioco.
@@ -74,7 +78,7 @@ class Enigma {
   /// Un enigma senza traduzione non esce mai nelle altre lingue (prima restava in italiano).
   bool disponibileIn(String l) => giocabileIn(l) && haLingua(l);
 
-  /// Ha la versione in tutte e 6 le lingue (serve per Daily, duelli e tornei).
+  /// Ha la versione in tutte e 6 le lingue (serve per il Daily, che è lo stesso per tutti).
   bool get inTutteLeLingue => internazionale && lingueGioco.every(haLingua);
 
   /// Lo stesso enigma nella lingua [l]: parola, indizi, forme e spiegazioni in quella lingua.
@@ -101,7 +105,7 @@ class Enigma {
       spiegazione: def is String && def.trim().isNotEmpty ? def : null,
       spiegazioni: [for (final i in x['spiegazioni'] as List? ?? const []) i.toString()],
       portata: portata, motivoPortata: motivoPortata, categoria: categoria, sottocategoria: sottocategoria,
-      lingue: tutte, lingua: l,
+      parolaIt: parolaIt, lingue: tutte, lingua: l,
     );
   }
 
@@ -124,15 +128,15 @@ class Enigma {
         id: id, parola: parola, indizi: indizi ?? this.indizi, difficolta: difficolta, forme: forme, daily: daily,
         autore: autore, spiegazione: spiegazione, tema: tema, spiegazioni: spiegazioni ?? this.spiegazioni,
         portata: portata ?? this.portata, motivoPortata: motivoPortata ?? this.motivoPortata,
-        categoria: categoria, sottocategoria: sottocategoria, lingue: lingue ?? this.lingue, lingua: lingua,
+        categoria: categoria, sottocategoria: sottocategoria, parolaIt: parolaIt, lingue: lingue ?? this.lingue, lingua: lingua,
       );
 
 
   /// L'ultimo indizio è quasi una definizione: si mostra a fine partita.
   String get definizione => spiegazione ?? (indizi.isEmpty ? '' : indizi.last);
 
-  /// Solo gli enigmi internazionali possono uscire in 1v1, tornei e Daily:
-  /// così due giocatori di lingue diverse hanno sempre lo stesso enigma.
+  /// Non limitato dall'admin a una lingua sola. Nelle partite online è il server a scegliere enigmi
+  /// che ci sono nelle lingue di tutti i giocatori (eco/lingue_enigma.js).
   bool get internazionale => portata == null || portata == 'internazionale';
 
   /// Si può giocare in questa lingua? Gli internazionali ovunque, i locali solo nella loro.
@@ -169,6 +173,7 @@ class Enigma {
       motivoPortata: j['motivoPortata'] as String?,
       categoria: j['categoria'] as String?,
       sottocategoria: j['sottocategoria'] as String?,
+      parolaIt: (j['parolaIt'] as String?)?.trim().toLowerCase(),
       lingue: {
         for (final e in (j['lingue'] as Map? ?? const {}).entries)
           if (e.value is Map) e.key.toString(): Map<String, dynamic>.from(e.value as Map)
@@ -193,6 +198,7 @@ class Enigma {
         if (categoria != null) 'categoria': categoria,
         if (sottocategoria != null) 'sottocategoria': sottocategoria,
         if (lingue.isNotEmpty) 'lingue': lingue,
+        if (parolaIt != null) 'parolaIt': parolaIt,
         if (lingua != 'it') 'lingua': lingua,
       };
 

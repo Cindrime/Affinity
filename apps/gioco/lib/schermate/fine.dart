@@ -247,7 +247,7 @@ class _Fine extends StatelessWidget {
           ),
           ],
           if (e.spiegazioni.isNotEmpty) PercheIndizi(enigma: e, usati: p.indiziUsati, aperto: !p.risolta),
-          if (_statisticheDifficolta(g.difficoltaVere[e.parola]) case final descrizione?) ...[
+          if (_statisticheDifficolta(g.difficoltaVere[e.parolaItaliana]) case final descrizione?) ...[
             const SizedBox(height: 6),
             Text(descrizione,
                 textAlign: TextAlign.center,
