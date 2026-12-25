@@ -146,3 +146,7 @@ Partite vere su quattro telefoni simulati, con il server del gioco in memoria. D
 
 - **Causa**. L’enigma lo proponeva il telefono di chi apriva la ricerca: il server non ricordava le partite passate e non guardava cosa aveva già giocato chi entrava per secondo.
 - **Ora**. Il server tiene per ogni giocatore gli enigmi già usciti nei duelli, li unisce a quelli dei suoi progressi e ne sceglie uno nuovo per tutti e due (coda, codice, inviti, rivincita, rivali). Finiti i nuovi, tornano quelli di più tempo fa. Interruttore «Duelli senza ripetizioni». Solo server: vale per le app già installate. [Prove](../test/duelli_vari.test.mjs).
+
+## App Store · schermate Celestial per iPhone
+
+Su `codex/allusive-app-store`, dalla revisione `84ebdffd`, il [pacchetto con galleria e istruzioni](../apps/gioco/app_store/celestial/README.md) contiene dieci scene per ciascuna delle sei lingue. Le catture usano i widget Flutter dell’app con tema iOS, cataloghi del gioco e dati dimostrativi. Coprono partita, vittoria, duello classificato, 2v2, Battaglia, Detective, Avventura, Party, accesso al Daily e costellazioni. Le sei esecuzioni di cattura sono passate. Controllate le serie visive e i 60 JPEG sRGB da 1320 × 2868. Dal 25/12/2026 sostituiscono la vecchia serie in `app_store/screenshots`. Il video resta quello precedente.
