@@ -1,10 +1,7 @@
-Allusive estrena imagen.
+Allusive explica mejor sus pistas.
 
-• Nuevo diseño Celestial: Inicio, partida y todas las demás pantallas rediseñadas
-• Nueva música: cada modo tiene sus propios temas
-• Reto del día: un anagrama nuevo cada día en Inicio
-• Porcentajes más precisos: Allusive reconoce muchas más palabras y sus conexiones
-• Clásica con enigmas siempre distintos
-• Batalla y 2 contra 2 más fiables
-• Animaciones más ligeras: el teléfono se calienta menos
-• Muchas correcciones en todos los modos
+• «¿Por qué estas pistas?»: miles de explicaciones reescritas, más claras y curiosas
+• Partida más legible en teléfonos pequeños: pista y controles siempre a la vista
+• Insignias del mes: resuelve el Daily en 4, 12 o 24 días y recíbelas en el correo del juego
+• Menos enigmas repetidos en Clásica
+• Categorías, pistas y respuestas aceptadas corregidas en todos los idiomas

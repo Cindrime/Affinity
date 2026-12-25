@@ -1,10 +1,7 @@
-Allusive hat einen ganz neuen Look.
+Allusive erklärt seine Hinweise besser.
 
-• Neues Celestial-Design: Startseite, Partie und alle anderen Bildschirme neu gestaltet
-• Neue Musik: Jeder Modus hat eigene Stücke
-• Tagesrätsel: jeden Tag ein neues Anagramm auf der Startseite
-• Genauere Prozentwerte: Allusive kennt viel mehr Wörter und ihre Verbindungen
-• Klassisch mit immer neuen Rätseln
-• Schlacht und 2 gegen 2 laufen zuverlässiger
-• Leichtere Animationen: Das Handy wird weniger warm
-• Viele Korrekturen in allen Modi
+• „Warum diese Hinweise?“: Tausende Erklärungen neu geschrieben, klarer und interessanter
+• Besser lesbar auf kleinen Handys: Hinweis und Tasten immer im Blick
+• Abzeichen des Monats: Löse das Daily an 4, 12 oder 24 Tagen und erhalte sie in deiner Post
+• Weniger wiederholte Rätsel in Klassisch
+• Kategorien, Hinweise und akzeptierte Antworten in allen Sprachen korrigiert
