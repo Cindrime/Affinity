@@ -21,8 +21,10 @@ jobs:
           python3 - <<'P'
           import json,glob,re
           d=json.load(open('/tmp/a.json')); noti=set()
-          for f in glob.glob('eco/*.json')+glob.glob('apps/gioco/assets/dati/enigmi*.json'):
-              noti|=set(re.findall(r'aehtra-\d+',open(f).read()))
+          for a in ("approvati","riservati","riservati_admin","inattivi","in_revisione","da_confrontare","scartati_admin","admin_associati"):
+              noti|={i for i,v in json.load(open(f'eco/testi_{a}.json')).items() if v.get('parola') or v.get('lingue')}
+          noti|=set(json.load(open('eco/indice_proposte_admin.json')).values())
+          for p in json.load(open('eco/confronto_admin.json'))['proposte']: noti|=set(p.get('idCandidati') or [])
           s=[i for i in d['scartati'] if i not in noti]
           print('SERVER totale',d['totale'],'non approvati (in attesa, scartati o riservati)',len(d['scartati']),'non presenti negli archivi',len(s),s[:80], 'dopo 906:', [i for i in d['scartati'] if int(i.split('-')[1])>906])
           P
