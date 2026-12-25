@@ -484,7 +484,9 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
 
   Future<Affinita> _valutaTentativo(String parola) async {
     final g = widget.gioco;
-    if (widget.allenamentoOffline || widget.pistaAllenamento != null) return g.sasd.valuta(widget.enigma, parola);
+    if (widget.allenamentoOffline || widget.pistaAllenamento != null) {
+      return Partita.rispostaConSegni(widget.enigma, parola) ?? g.sasd.valuta(widget.enigma, parola);
+    }
     // La taratura privata del server conosce solo le parole italiane: nelle altre lingue decide il motore della lingua.
     if (!g.affinitaPrivataAttiva || !g.account.registrato || Lingua.codice.value != 'it' || g.linguaMotore != 'it' ||
         widget.modo != Modo.classic || !(g.catalogo.base.any((e) => e.id == widget.enigma.id) ||
@@ -1105,7 +1107,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     final indizioFermo = duello || widget.sopra != null;
     final misure = SchermataPartita.misurePartita(
       schermo.height - MediaQuery.paddingOf(context).vertical - (indizioFermo ? 150 : ultimo != null ? 100 : 40), ultimo != null);
-    final diametroOrbe = math.min(compatta || schermo.width < 365 ? 82.0 : math.min(200.0, schermo.width * .47), misure.$1);
+    final diametroMassimo = math.min(compatta || schermo.width < 365 ? 82.0 : math.min(200.0, schermo.width * .47), misure.$1);
     final indizi = [
       for (var i = 0; i < _p.indiziVisibili; i++)
         _Indizio(numero: i + 1, testo: widget.enigma.indizi[i], recente: i == _p.indiziVisibili - 1 && _p.extraSvelati == 0,
@@ -1152,6 +1154,13 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                 child: _impaginaPc(largo, tastiera, migliore, ultimo, Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: LayoutBuilder(builder: (context, box) {
+                    // La tastiera è già esclusa da box. Anche sui telefoni bassi
+                    // teniamo i comandi fermi e facciamo scorrere solo il centro.
+                    final testoGrande = MediaQuery.textScalerOf(context).scale(14) > 21;
+                    final comandiCompatti = !indizioFermo && !testoGrande && box.maxWidth >= 300 &&
+                        box.maxHeight >= 320 && box.maxHeight < 460;
+                    final pocoSpazio = comandiCompatti && box.maxHeight < 390;
+                    final diametroOrbe = pocoSpazio ? math.min(56.0, diametroMassimo) : diametroMassimo;
                     final campi = [
                       Row(children: [
                         if (box.maxWidth < 380)
@@ -1215,9 +1224,10 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                         Text(tr('☆ Da superare · {testo} · {percentuale}', {'testo': pista.parola.isEmpty ? tr('Prima prova') : pista.parola, 'percentuale': formattaPct(pista.percentuale)}),
                           style: const TextStyle(color:kSmorto), maxLines:1, overflow:TextOverflow.ellipsis),
                       const SizedBox(height: 4),
-                      if (!indizioFermo && indizi.isNotEmpty) _FasciaIndizi(indizi: indizi, restanti: _p.finita ? 0 : _p.indiziTotali - _p.indiziVisibili),
+                      if (!indizioFermo && indizi.isNotEmpty) _FasciaIndizi(indizi: indizi, compatta: pocoSpazio,
+                          restanti: _p.finita ? 0 : _p.indiziTotali - _p.indiziVisibili),
                       if (!indizioFermo) _Gemme(totali: _p.indiziTotali, accese: _p.indiziVisibili),
-                      if (duello && widget.classica && !_p.finita && !_spento && _commento != null)
+                      if ((duello || comandiCompatti) && widget.classica && !_p.finita && !_spento && _commento != null)
                         _Nastro(commento: _commento!, chiave: _chiaveCommento, spento: false,
                             compatto: compatta, umore: _umore),
                       if (!widget.classica && !_spento)
@@ -1247,7 +1257,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                         ),
                     ];
                     final comandi = [
-                      if (widget.classica && !duello)
+                      if (widget.classica && !duello && !comandiCompatti)
                         SizedBox(
                           height: math.max(compatta ? 57.0 : 70.0, MediaQuery.textScalerOf(context).scale(16) * 3.6 + 8),
                           child: !_p.finita && !_spento && _commento != null
@@ -1389,8 +1399,9 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                         },
                       )),
                     ];
-                    // Su display bassi o con testo molto ingrandito anche i comandi scorrono.
-                    if (box.maxHeight < 460 || MediaQuery.textScalerOf(context).scale(14) > 21) {
+                    // Con gli avversari in cima l'indizio è tra i comandi. Se lo spazio non basta
+                    // o il testo è molto ingrandito, resta la pagina scorrevole.
+                    if (testoGrande || (box.maxHeight < 460 && !comandiCompatti)) {
                       return RawScrollbar(
                         controller: _scorrimentoCompatto,
                         thumbVisibility: true, interactive: false,
@@ -1539,7 +1550,8 @@ class _FasciaIndizi extends StatelessWidget {
   final List<_Indizio> indizi;
   /// Indizi ancora da scoprire (si mostrano come righe chiuse nel libro).
   final int restanti;
-  const _FasciaIndizi({required this.indizi, this.restanti = 0});
+  final bool compatta;
+  const _FasciaIndizi({required this.indizi, this.restanti = 0, this.compatta = false});
 
   void apriLibro(BuildContext context) => showModalBottomSheet<void>(
         context: context, showDragHandle: true, isScrollControlled: true,
@@ -1595,11 +1607,12 @@ class _FasciaIndizi extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: ultimo.onVoto == null ? null : () => ultimo._valuta(context),
-          child: Padding(padding: const EdgeInsets.fromLTRB(44, 12, 44, 14), child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: Padding(padding: compatta ? const EdgeInsets.fromLTRB(44, 6, 44, 8) : const EdgeInsets.fromLTRB(44, 12, 44, 14),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
             ExcludeSemantics(child: DidascaliaCeleste(ultimo.extra
                 ? tr('Indizio extra')
                 : tr('Indizio {numero} di {totale}', {'numero': ultimo.numero, 'totale': totale}), dimensione: 10.5)),
-            const SizedBox(height: 8),
+            SizedBox(height: compatta ? 4 : 8),
             Text(ultimo.testo, textAlign: TextAlign.center,
               style: serif(21, color: const Color(0xFFFFF3DB), spacing: 0, weight: FontWeight.w600).copyWith(height: 1.2)),
             if (ultimo.voto != null) Padding(padding: const EdgeInsets.only(top: 4), child: Icon(

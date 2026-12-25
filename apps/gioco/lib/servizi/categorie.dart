@@ -67,7 +67,7 @@ class Categorie {
   (String, String)? di(Enigma e) {
     final c = e.categoria, s = e.sottocategoria;
     if (c != null && c.isNotEmpty && s != null && s.isNotEmpty) return (c, s);
-    return parole[e.parola];
+    return parole[e.parolaItaliana];
   }
 
   bool corrisponde(Enigma e, String? categoria, String? sottocategoria) {

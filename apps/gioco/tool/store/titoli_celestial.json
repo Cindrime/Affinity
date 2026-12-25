@@ -1,0 +1,74 @@
+{
+  "it": [
+    "Qual è la|parola nascosta?",
+    "Punta alle|tre stelle",
+    "Chi la trova|per primo?",
+    "Due contro due|con gli amici",
+    "Conquista|il podio",
+    "Risolvi il caso|del Corvo",
+    "Esplora mondi|di parole",
+    "Un telefono,|una serata insieme",
+    "Una sfida nuova|ogni giorno",
+    "Accendi la tua|costellazione"
+  ],
+  "en-US": [
+    "Can you guess|the hidden word?",
+    "Aim for|three stars",
+    "Who’ll find|the word first?",
+    "Pick a partner.|Play 2v2.",
+    "Race to|first place",
+    "Crack the case|of the Raven",
+    "Explore worlds|of words",
+    "One phone,|one game night",
+    "A new challenge|every day",
+    "Light up your|constellation"
+  ],
+  "es-ES": [
+    "¿Cuál es la|palabra oculta?",
+    "Consigue las|tres estrellas",
+    "¿Quién la adivina|primero?",
+    "Dos contra dos|entre amigos",
+    "Sube a lo más alto|del podio",
+    "Resuelve el caso|del Cuervo",
+    "Explora mundos|de palabras",
+    "Un móvil,|una noche de juegos",
+    "Un nuevo reto|cada día",
+    "Ilumina tu|constelación"
+  ],
+  "pt-BR": [
+    "Qual é a|palavra secreta?",
+    "Conquiste as|três estrelas",
+    "Quem acerta|primeiro?",
+    "Dois contra dois|entre amigos",
+    "Conquiste o topo|do pódio",
+    "Resolva o caso|do Corvo",
+    "Explore mundos|de palavras",
+    "Um celular,|uma noite de jogos",
+    "Um novo desafio|a cada dia",
+    "Ilumine sua|constelação"
+  ],
+  "fr-FR": [
+    "Quel est|le mot caché ?",
+    "Décroche les|trois étoiles",
+    "Qui trouvera|le mot en premier ?",
+    "Deux contre deux|entre amis",
+    "Vise le sommet|du podium",
+    "Résous l’affaire|du Corbeau",
+    "Explore des mondes|de mots",
+    "Un téléphone,|une soirée jeux",
+    "Un nouveau défi|chaque jour",
+    "Illumine ta|constellation"
+  ],
+  "de-DE": [
+    "Wie lautet das|gesuchte Wort?",
+    "Hol dir|drei Sterne",
+    "Wer errät|das Wort zuerst?",
+    "Zwei gegen zwei|mit Freunden",
+    "Erobere den|ersten Platz",
+    "Löse den Fall|des Raben",
+    "Entdecke neue|Wortwelten",
+    "Ein Handy,|ein Spieleabend",
+    "Jeden Tag ein|neues Rätsel",
+    "Lass dein Sternbild|leuchten"
+  ]
+}

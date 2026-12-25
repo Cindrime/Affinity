@@ -40,6 +40,7 @@ class Mondo {
 List<Mondo> mondiAvventura(Gioco g) {
   final per = <String, Map<String, Enigma>>{};
   for (final e in g.catalogo.liberi) {
+    if (g.catalogoFermi.contains(e.id)) continue;
     final t = temaDelCatalogo(g, e);
     // «Patata» e «pomme de terre» sono la stessa tappa. La tastiera
     // della partita, a differenza dei minigiochi, accetta gli spazi.
@@ -90,7 +91,9 @@ int stelleDa(Partita p) => !p.risolta ? 0 : p.indiziUsati <= 2 ? 3 : p.indiziUsa
 /// (o il più difficile dei 10), da risolvere in 2 minuti. Si apre quando tutti i livelli hanno una stella.
 Enigma bossDi(Gioco g, Mondo m) {
   final dentro = {for (final e in m.livelli) e.id};
-  final fuori = g.catalogo.liberi.where((e) => temaDelCatalogo(g, e) == m.tema && !dentro.contains(e.id) && !e.parolaItaliana.contains(' ')).toList();
+  final fuori = g.catalogo.liberi.where((e) =>
+      !g.catalogoFermi.contains(e.id) && temaDelCatalogo(g, e) == m.tema &&
+      !dentro.contains(e.id) && !e.parolaItaliana.contains(' ')).toList();
   final pool = fuori.isNotEmpty ? fuori : m.livelli;
   return pool.reduce((a, b) {
     final d = Progressi.valoreDifficolta(g.difficoltaDi(a)).compareTo(Progressi.valoreDifficolta(g.difficoltaDi(b)));
@@ -620,6 +623,7 @@ class SchermataCostellazioni extends StatelessWidget {
   Widget build(BuildContext context) {
     final per = <String, List<Enigma>>{};
     for (final e in gioco.catalogo.tutti) {
+      if (gioco.catalogoFermi.contains(e.id)) continue;
       per.putIfAbsent(temaDelCatalogo(gioco, e) ?? 'Varie', () => []).add(e);
     }
     final temi = per.keys.toList()..sort();

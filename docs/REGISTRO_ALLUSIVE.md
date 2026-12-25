@@ -2,7 +2,42 @@
 
 Questo registro distingue i lavori conclusi, le scelte già discusse e le proposte ancora da valutare. Prima di pianificare interventi controlla anche le modifiche successive alla revisione indicata, inclusi eventuali lavori di altri collaboratori.
 
-**Ultima revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
+**Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
+
+## Concetti per Mira · ramo codex/allusive-spiegazioni
+
+A partire da `f3927c84`, [15.000 concetti](../strumenti/enigmi_nuovi/CONCETTI.md) con 90.000 forme in sei lingue, significato italiano, 28 categorie, difficoltà stimata e 750 lotti da 20. L'esportatore offline W1 privilegia le 5.751 schede con copertura lessicale completa, di cui 2.619 per intero in tutte le lingue. Le 9.249 in riserva richiedono un'opzione esplicita. Per 3.589 la sola lacuna riguarda il tedesco.
+
+Il generatore V3 utilizza il senso nelle nuove schede, controlla le soluzioni e isola le alternative fra tentativi. Verificati lettura integrale, esclusioni locali, vocabolari, bilanciamento, importazione simulata e cartelle di prova. Restano da validare la resa del modello e le traduzioni sul campo. Nessun avvio GPU, intervento sulle affinità, importazione in produzione o rilascio del gioco.
+
+## Spiegazioni degli indizi · ramo codex/allusive-spiegazioni
+
+Partenza da `475cba89`. Riesame di 24.810 coppie indizio–spiegazione in sei lingue. Le 392 schede incluse e le 407 approvate condividono due ID. Si aggiungono 30 schede riservate a espansioni e tornei. Sono state modificate 10.647 spiegazioni su 823 degli 827 ID distinti. Il conteggio esclude le copie. Il confronto strutturale dei cinque JSON conferma che sono cambiate soltanto stringhe negli array `spiegazioni`.
+
+| Lingua | Spiegazioni cambiate | Schede interessate |
+| --- | ---: | ---: |
+| it | 1.226 | 605 |
+| en | 2.004 | 752 |
+| fr | 2.058 | 742 |
+| de | 2.001 | 778 |
+| es | 1.563 | 650 |
+| pt | 1.795 | 751 |
+
+Per Natale (`aehtra-498`) si spiegano attesa, luminarie, doni, presepe e data della celebrazione in varie comunità cristiane. Per il peso sulla Luna si distingue la forza dalla massa. I controlli lessicali aiutano a individuare copie e testi incompleti. Il giudizio sul nesso tra indizio e risposta rimane editoriale.
+
+Prove locali superate sul catalogo, sulle traduzioni e sul cambio di lingua in modalità diverse (63 casi Node nei file `eco/testi_approvati.test.mjs`, `test/spiegazioni_multilingue.test.mjs`, `test/traduzioni_enigmi.test.mjs` e `test/qa_catalogo_modalita_lingue.test.mjs`). Altre 12 prove Flutter in `spiegazioni_risultato_test.dart` aprono il pannello finale in sei lingue a 320×568 e 430×932 con tre indizi usati e due non visti.
+
+Restano escluse le bozze, gli scarti, le decisioni amministrative successive e i dati privati presenti solo sul server. Restano valide le precedenze previste da `testoGioco` e `testoRiservato`. Nessun intervento sull’affinità o in produzione. Nessuna build iOS.
+
+## Prove del primo mese · ramo codex/allusive-spiegazioni
+
+Dopo [996b3213](https://github.com/Cindrime/Affinity/commit/996b321338260edd1e1b024436f80232f66d9471) sono state corrette le categorie e i temi dopo il cambio di lingua, le forme dichiarate con trattini o cifre, la rotazione a catalogo esaurito e l’esclusione delle schede sospese in Avventura, nei minigiochi e nelle Costellazioni. Sul telefono compatto il campo e i comandi restano sopra la tastiera e il titolo di vittoria è leggibile. Corretto il supporto degli interruttori nel pannello pubblicità.
+
+[Rapporto con risultati, metodo e limiti](QA_MARATONA_ALLUSIVE.md) · [827 ID](qa_spiegazioni/schede.tsv) · [540 giornate](qa_spiegazioni/giornate.tsv) · [128 viste e stati in due formati](qa_spiegazioni/viste.tsv).
+
+Sul [commit 66b6aa43](https://github.com/Cindrime/Affinity/commit/66b6aa4303c14c7c9ee5b657c0fd614bc6463e60) sono passati 940 test Flutter, con il confronto fotografico eseguito a parte. Tutti i 319 file Node in `test` hanno avuto esito positivo tra prove iniziali e ripetizioni.
+
+22.184 partite simulate locali, fra cui 18 profili da 20 partite al giorno per 30 giorni e 20 partite in stanze con quattro giocatori simulati. L’ultimo enigma nuovo compare il giorno 7 nella scelta automatica con soli contenuti inclusi e il giorno 26 o 27 nell’ipotesi con le schede approvate locali. Restano documentati dubbi su varianti, quattordici temi e una sottocategoria, tre casi linguistici senza percentuale locale e la mancanza del riferimento fotografico `foto/00_intro.png`. Nessuna operazione sul servizio in produzione, build iOS o modifica ai dati di Mira.
 
 ## Concetti per Mira · collegati alla produzione (25/12/2026)
 
@@ -111,3 +146,7 @@ Partite vere su quattro telefoni simulati, con il server del gioco in memoria. D
 
 - **Causa**. L’enigma lo proponeva il telefono di chi apriva la ricerca: il server non ricordava le partite passate e non guardava cosa aveva già giocato chi entrava per secondo.
 - **Ora**. Il server tiene per ogni giocatore gli enigmi già usciti nei duelli, li unisce a quelli dei suoi progressi e ne sceglie uno nuovo per tutti e due (coda, codice, inviti, rivincita, rivali). Finiti i nuovi, tornano quelli di più tempo fa. Interruttore «Duelli senza ripetizioni». Solo server: vale per le app già installate. [Prove](../test/duelli_vari.test.mjs).
+
+## App Store · schermate Celestial per iPhone
+
+Su `codex/allusive-app-store`, dalla revisione `84ebdffd`, il [pacchetto con galleria e istruzioni](../apps/gioco/app_store/celestial/README.md) contiene dieci scene per ciascuna delle sei lingue. Le catture usano i widget Flutter dell’app con tema iOS, cataloghi del gioco e dati dimostrativi. Coprono partita, vittoria, duello classificato, 2v2, Battaglia, Detective, Avventura, Party, accesso al Daily e costellazioni. Le sei esecuzioni di cattura sono passate. Controllate le serie visive e i 60 JPEG sRGB da 1320 × 2868. Dal 25/12/2026 sostituiscono la vecchia serie in `app_store/screenshots`. Il video resta quello precedente.
