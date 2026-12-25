@@ -316,7 +316,38 @@ function animaPalco(debutto) {
   }
 }
 
+let timerRicordo;
+function mostraRicordo(st, disegnaAncora, tv) {
+  clearTimeout(timerRicordo);
+  const finale = st.finale;
+  if (st.fase !== "fine" || !finale) return false;
+  const trascorso = Math.max(0, colleg.ora() - finale.inizio);
+  const indice = Math.floor(trascorso / finale.durata), m = finale.momenti[indice];
+  if (!m) return false;
+  const nome = esc(nomeDi(st, m.id));
+  const scena = {
+    coro: ["Una mente sola", "In " + m.quanti + " avete scritto la stessa parola.", "«" + esc(m.parola) + "»"],
+    solista: ["Fuori dal coro", "Tutti «" + esc(m.comune) + "». E " + nome + "?", "«" + esc(m.parola) + "»"],
+    impostore: ["Sotto copertura", "L’impostore l’ha fatta franca.", nome],
+    rimonta: ["Cambio al vertice", "Dal " + m.posto + "° posto in testa in un solo round.", nome],
+    soffio: ["A un soffio", nome + " ha sfiorato la soluzione.", String(m.pct).replace(".", ",") + "%"],
+    lampo: ["Colpo di fulmine", "Soluzione al primo tentativo!", nome],
+  }[m.tipo];
+  if (!scena) return false;
+  sfondo("lanterne");
+  const salta = tv || st.io?.capo;
+  const volto = m.id ? '<img src="' + imgAv(avDi(st, m.id)) + '" alt="">' : "✦";
+  disegna('<div class="' + (tv ? 'tv' : 'tel') + ' ricordi"><section class="ricordo ' + m.tipo + '" role="status" aria-atomic="true">' +
+    '<div class="tag">Momenti della serata · ' + (indice + 1) + '/' + finale.momenti.length + ' · Round ' + m.round + '</div>' +
+    '<div class="orbita-ricordo" aria-hidden="true">' + volto + '</div><h1 class="s">' + scena[0] + '</h1><p>' + scena[1] +
+    '</p><strong>' + scena[2] + '</strong></section>' +
+    (salta ? '<button id="salta-ricordi" class="btn chiaro" data-az="podio">Vai al podio ›</button>' : '') + '</div>');
+  timerRicordo = setTimeout(disegnaAncora, finale.durata - trascorso % finale.durata + 10);
+  return true;
+}
+
 function disegnaTv(st) {
+  if (mostraRicordo(st, () => disegnaTv(st), true)) return;
   const debutto = st.fase === "fine" && ultimaTv?.fase !== "fine";
   if (st.missioni && st.fase === "fine" && ultimaTv?.fase !== "fine") {
     timerFinale = setTimeout(() => {
@@ -537,6 +568,7 @@ function telefono(codice) {
         <div class="pan" style="padding:14px;font-size:15px;line-height:1.5">📺 Guarda la TV: domande e classifica sono lì. Il telefono serve per scrivere e votare.</div>
         <button class="btn" data-az="entra">Entra nella serata</button>${err}</div>`);
     }
+    if (mostraRicordo(st, disegnaTel, false)) return;
     let corpo = "";
     const R = st.round;
     if (st.fase === "attesa") {

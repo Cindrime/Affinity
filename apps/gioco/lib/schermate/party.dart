@@ -17,6 +17,10 @@ import 'party_dati.dart';
 import '../servizi/lingua.dart';
 import '../servizi/listino.dart';
 import '../servizi/posizione_lingua.dart';
+import '../servizi/aspetto_remoto.dart';
+import '../widget/movimento.dart' show movimentoRidotto;
+
+part 'party_momenti.dart';
 
 // Gli stessi colori accompagnano la scelta e la presentazione del round.
 Color _accentoParty(String tipo) => switch (tipo) {
@@ -58,6 +62,7 @@ class GiocatoreParty {
 /// Impostazioni della serata.
 class ImpostazioniParty {
   List<GiocatoreParty> giocatori = [];
+  final momenti = MomentiParty();
   List<String> round = ['classic', 'telepatia', 'bomba', 'caos', 'finale'];
   int secondi = 20;
   double difficolta = 0; // spostamento sul livello: -150 facile, 0 normale, +150 difficile
@@ -413,7 +418,11 @@ class _SerataState extends State<_Serata> with ScenaMusica<_Serata> {
     return riserva;
   }
 
-  void _fineRound() => setState(() => _classifica = true);
+  void _fineRound() {
+    if (_classifica) return;
+    imp.momenti.chiudiRound(imp);
+    setState(() => _classifica = true);
+  }
 
   void _prossimo() {
     if (!_classifica) return;
@@ -444,10 +453,14 @@ class _SerataState extends State<_Serata> with ScenaMusica<_Serata> {
         banner: _tipo == 'classic' ? 'classica' : _tipo,
         onTap: () {
           if (!_presentazione) return;
+          imp.momenti.apriRound(imp, _round + 1);
           Effetti.suono('party_round');
           setState(() => _presentazione = false);
         },
       );
+    } else if (_classifica && _round + 1 == imp.round.length &&
+        imp.momenti.scene.isNotEmpty && AspettoRemoto.funzione('momenti_party')) {
+      corpo = FinaleParty(scene: imp.momenti.scene, podio: _prossimo);
     } else if (_classifica) {
       corpo = _Classifica(imp: imp, ultimo: _round + 1 >= imp.round.length, onAvanti: _prossimo);
     } else {
@@ -838,6 +851,9 @@ class _RoundClassicState extends State<_RoundClassic> {
       }
     }
     final risolto = a?.esatta == true;
+    if (a?.percentuale != null) {
+      widget.imp.momenti.tentativo(_chi, pct, risolto, primo: _risposte.length == 1);
+    }
     if (risolto) {
       _chi.trovate++;
       punti += widget.finale ? 300 : 100;
@@ -982,6 +998,7 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
 
   final _somme = <GiocatoreParty, double>{};
   void _calcola() {
+    widget.imp.momenti.telepatia(_risposte);
     _punti = {};
     for (final a in _g) {
       final p = (_somme[a]! / (_g.length - 1)).round();
@@ -1292,6 +1309,7 @@ class _RoundImpostoreState extends State<_RoundImpostore> {
       }
       _esito = tr('Preso! {nome} era l\'impostore. Ora può salvarsi indovinando la parola.', {'nome': _impostore.nome});
     } else {
+      widget.imp.momenti.impostore(_impostore);
       _impostore.punti += 100;
       _esito = tr('L\'impostore era {nome} e l\'ha fatta franca! +100', {'nome': _impostore.nome});
     }

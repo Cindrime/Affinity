@@ -1,3 +1,4 @@
+import '../servizi/aspetto_remoto.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -293,6 +294,53 @@ class _StelleTentativi extends CustomPainter {
       rivelata != oldDelegate.rivelata || migliore != oldDelegate.migliore;
 }
 
+/// Le tappe restano allineate alle rispettive didascalie. L’altezza indica
+/// la percentuale già assegnata dal gioco. Anche i tentativi fra due tappe
+/// sono visibili, ciascuno al suo posto in ordine di invio.
+class RottaTentativi extends CustomPainter {
+  final List<Tentativo> tentativi, tappe;
+  final double fase;
+  RottaTentativi(this.tentativi,this.tappe,this.fase);
+
+  static double quota(Tentativo t) => 16 + 28 * (1 - t.percentuale.clamp(0,100) / 100);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if(tappe.length<2 || size.isEmpty)return;
+    final passo=size.width/tappe.length;
+    final penna=Paint()..style=PaintingStyle.stroke..strokeCap=StrokeCap.round..strokeWidth=1.3;
+    final punto=Paint();
+    int indice=0;
+    for(int i=1;i<tappe.length;i++){
+      final a=tappe[i-1], b=tappe[i];
+      final t=(fase*tappe.length-i).clamp(0.0,1.0);
+      if(t<=0) break;
+      final x=passo*(i-.5);
+      final inizio=Offset(x,quota(a)), fine=Offset(x+passo,quota(b));
+      final p=Path()..moveTo(inizio.dx,inizio.dy);
+      while(indice<tentativi.length && tentativi[indice].ordine<b.ordine){
+        final e=tentativi[indice++];
+        if(e.ordine<=a.ordine)continue;
+        final posizione=(e.ordine-a.ordine)/(b.ordine-a.ordine);
+        if(posizione>t)continue;
+        final y=Offset(x+passo*posizione,quota(e));
+        p.lineTo(y.dx,y.dy);
+        canvas.drawCircle(y,1.6,punto..color=kCiano.withValues(alpha:.85));
+      }
+      final f=Offset.lerp(inizio,fine,t)!;
+      p.lineTo(f.dx,f.dy);
+      penna.shader=const LinearGradient(colors:[kCiano,kOroChiaro]).createShader(
+        Rect.fromLTWH(x,0,passo,60));
+      canvas.drawPath(p,penna);
+      if(t<1)canvas.drawCircle(f,2.4,punto..color=kOroChiaro);
+    }
+  }
+
+  @override
+  bool shouldRepaint(RottaTentativi old)=>fase!=old.fase ||
+    !listEquals(tappe,old.tappe) || !listEquals(tentativi,old.tentativi);
+}
+
 /// I nodi seguono l'ordine delle parole realmente inviate dal giocatore.
 class CostellazioneFinale extends StatelessWidget {
   final List<Tentativo> tentativi;
@@ -313,6 +361,8 @@ class CostellazioneFinale extends StatelessWidget {
     void apriLegame() => showDialog<void>(context: context, builder: (ctx) => AlertDialog(
       title: Text(tr('La pista di «{parola}»', {'parola': migliore!.parola})), content: Text(frase!),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Chiudi')))]));
+    final rotta = tappe.length > 1 && AspettoRemoto.funzione('atlante_illustrato');
+    final nodi = [for(final t in tappe)t.tentativo];
     final svolta = tappe.where((t) => t.salto > 0).firstOrNull;
     final animato = !MediaQuery.disableAnimationsOf(context) &&
         !MediaQuery.accessibleNavigationOf(context) && GraficaVfx.qualita.value != QualitaVfx.eco;
@@ -323,7 +373,9 @@ class CostellazioneFinale extends StatelessWidget {
         inizio: .42, fine: .78,
         anima: animato,
         durataLocale: Duration(milliseconds: 360 * tappe.length),
-        builder: (_, fase, __) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        builder: (_, fase, __) => CustomPaint(
+          painter: rotta ? RottaTentativi(tentativi,nodi,fase) : null,
+          child:Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (var i = 0; i < tappe.length; i++) Expanded(child: Builder(builder: (_) {
             final t = tappe[i].tentativo;
             final luce = (fase * tappe.length - i).clamp(0.0, 1.0).toDouble();
@@ -334,11 +386,10 @@ class CostellazioneFinale extends StatelessWidget {
             return Semantics(button: apribile, label: '${tr(tappe[i].titolo)}, ${t.parola}, ${formattaPct(t.percentuale)}',
               excludeSemantics: true, onTap: apribile ? apriLegame : null,
               child: InkWell(onTap: apribile ? apriLegame : null, child: Column(children: [
-                // I collegamenti restano alla stessa altezza anche quando si
-                // accende l'ultima stella. Riutilizza la fase della sequenza.
-                SizedBox(height: 34, child: Row(children: [
-                  Expanded(child: Divider(color: i == 0 ? Colors.transparent : colore, thickness: 1)),
-                  SizedBox.square(dimension: 32, child: Center(
+                SizedBox(height: rotta ? 60 : 34, child: Row(children: [
+                  Expanded(child: Divider(color: rotta || i == 0 ? Colors.transparent : colore, thickness: 1)),
+                  Transform.translate(offset:Offset(0,rotta ? RottaTentativi.quota(t)-30 : 0),
+                    child:SizedBox.square(dimension: 32, child: Center(
                     child: Transform.scale(
                       scale: soluzione ? .78 + .22 * Curves.easeOutCubic.transform(luce) : 1,
                       child: DecoratedBox(
@@ -352,8 +403,8 @@ class CostellazioneFinale extends StatelessWidget {
                           shadows: decisiva ? [Shadow(color: kOro.withValues(alpha: .75 * luce), blurRadius: 9)] : null),
                       ),
                     ),
-                  )),
-                  Expanded(child: Divider(color: i == tappe.length - 1 ? Colors.transparent : colore, thickness: 1)),
+                  ))),
+                  Expanded(child: Divider(color: rotta || i == tappe.length - 1 ? Colors.transparent : colore, thickness: 1)),
                 ])),
                 Text(tr(tappe[i].titolo), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kSmorto)),
                 // una parola lunga si stringe invece di andare a capo a metà («lampad-a»)
@@ -363,7 +414,7 @@ class CostellazioneFinale extends StatelessWidget {
                     fontWeight: soluzione ? FontWeight.bold : FontWeight.normal))),
               ])));
           })),
-        ]),
+        ])),
       ),
       if (frase != null)
         TextButton.icon(onPressed: apriLegame, icon: const Icon(Icons.star_rounded, color:kOroChiaro),

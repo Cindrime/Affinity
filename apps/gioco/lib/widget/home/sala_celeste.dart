@@ -136,7 +136,8 @@ class NucleoCeleste extends StatefulWidget {
   final double orbita;
   final VoidCallback onTap;
   final String etichetta;
-  const NucleoCeleste({super.key, required this.orbita, required this.onTap, required this.etichetta});
+  final Widget? evoluzione;
+  const NucleoCeleste({super.key, this.evoluzione, required this.orbita, required this.onTap, required this.etichetta});
 
   @override
   State<NucleoCeleste> createState() => _NucleoCelesteState();
@@ -183,6 +184,8 @@ class _NucleoCelesteState extends State<NucleoCeleste> with SingleTickerProvider
             scale: _premuto ? .97 : 1,
             duration: const Duration(milliseconds: 120),
             child: Stack(alignment: Alignment.center, children: [
+              if (widget.evoluzione case final decorazione?)
+                Positioned.fill(child: IgnorePointer(child: RepaintBoundary(child: decorazione))),
               if (!fermo)
                 Positioned.fill(
                     child: IgnorePointer(

@@ -1,3 +1,4 @@
+import '../widget/prologo_solo.dart';
 import '../widget/movimento.dart';
 import '../widget/effetto_vittoria.dart';
 import '../widget/pc_largo.dart' show ColonnaPc;
@@ -97,7 +98,11 @@ class _SchermataIntroState extends State<SchermataIntro> {
             _aiuti = aiuti;
           }),
       esci: chiudi,
-      celebrazione: _esito == 'vinta' ? _Soluzione(parola: enigma.parola) : null,
+      celebrazione: _esito == 'vinta' ? Column(mainAxisSize: MainAxisSize.min, children: [
+        _Soluzione(parola: enigma.parola),
+        if (AspettoRemoto.funzione('prologo_solo') && widget.gioco.catalogo.solo.firstOrNull == enigma.id)
+          PrologoSolo([enigma.parolaItaliana], widget.gioco.catalogo.solo.length),
+      ]) : null,
       azioni: (context) => Column(mainAxisSize: MainAxisSize.min, children: [
             if (_esito == 'vinta' && SchermataTutorial.daMostrare(widget.gioco))
               Padding(

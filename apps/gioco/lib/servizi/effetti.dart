@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'dart:math' as math;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
@@ -33,6 +33,24 @@ class Effetti {
   static Future<void> _operazioneMusica = Future.value();
   static double _mix = 0, _obiettivo = 0;
   static int _transizione = 0;
+  static double _livelloPartita = 1, _livelloAtteso = 1;
+  static MusicaPartita? _partita;
+
+  /// Un solo direttore alla volta, anche durante il cambio di round.
+  static MusicaPartita iniziaPartita({double migliore = 0, int? secondi}) {
+    final regia = _partita = MusicaPartita._(migliore, secondi);
+    regia._applica();
+    return regia;
+  }
+
+  @visibleForTesting
+  static ({double caldo, double livello}) get obiettivoPartita =>
+      (caldo: _obiettivo, livello: _livelloAtteso);
+
+  static void _allineaMix() {
+    _mix = _obiettivo;
+    _livelloPartita = _livelloAtteso;
+  }
   static bool _inVista = true, _riposoLungo = false, _caldaSospesa = false;
   static Timer? _guardiaRiposo;
 
@@ -329,7 +347,7 @@ class Effetti {
           calda.setSource(AssetSource('suoni/musica_calda.mp3')),
         ]);
         if (!musica) return;
-        _mix = _obiettivo;
+        _allineaMix();
         _sottofondo = _visibile ? .05 : 1;
         await _volumi();
         _musicaAccesa = true;
@@ -420,7 +438,7 @@ class Effetti {
       await Future.wait([_piatto(0).setReleaseMode(ReleaseMode.stop), _piatto(1).setReleaseMode(ReleaseMode.stop)]);
       _modoRemoto = true;
       _musicaAccesa = true;
-      _mix = _obiettivo;
+      _allineaMix();
       final giro = ++_giro;
       if (!await _suonaProssimo(giro, const Duration(milliseconds: 2500))) {
         _modoRemoto = false;
@@ -648,7 +666,7 @@ class Effetti {
       if (!_musicaAccesa) return;
       final riprendi = _visibile && musica;
       if (riprendi) {
-        _mix = _obiettivo;
+        _allineaMix();
         try { await _volumi(); } catch (_) { /* Si riprova al prossimo cambio. */ }
       }
       final players = _modoRemoto
@@ -724,7 +742,7 @@ class Effetti {
     });
   }
 
-  static double get _gain => _sbloccoInPrimoPiano ? 0 : _sottofondo;
+  static double get _gain => _sbloccoInPrimoPiano ? 0 : _sottofondo * _livelloPartita;
 
   /// Volume dei brani del server: un po' più su quando sei vicino alla parola.
   static double _volumeRemoto() => _gain * (.55 * (1 + .15 * _mix)).clamp(0.0, 1.0);
@@ -771,20 +789,29 @@ class Effetti {
     }
   }
 
-  static Future<void> vicinanza(double pct) async {
-    // Nessun nuovo crescendo mentre si sta già suonando la vittoria.
-    final caldo = pct >= 100 ? 0.0 : const [0.0, .12, .29, .53, .78, 1.0][_fascia(pct)];
-    if (_obiettivo == caldo) return;
+  static double _calore(double pct) =>
+      pct >= 100 ? 0.0 : const [0.0, .12, .29, .53, .78, 1.0][_fascia(pct)];
+
+  static Future<void> vicinanza(double pct) => _miscela(_calore(pct), 1);
+
+  // Un’unica rampa per i due strati locali o il volume del brano remoto.
+  // Il rientro dell'accordo di vittoria rimane indipendente e moltiplicativo.
+  static Future<void> _miscela(double caldo, double livello, {bool vittoria = false}) async {
+    if (_obiettivo == caldo && _livelloAtteso == livello) return;
     _obiettivo = caldo;
+    _livelloAtteso = livello;
     final id = ++_transizione;
-    if (!_musicaAccesa || !_visibile) return;
-    final prima = _mix;
-    final passi = caldo > prima ? (caldo >= .78 ? 6 : 8) : 14;
+    if (!_musicaAccesa || !_visibile || !musica) return;
+    final prima = _mix, base = _livelloPartita;
+    // Otto intervalli da 45 ms per chiudere sull’ultimo accento aptico.
+    final passi = vittoria ? 9 : caldo > prima ? (caldo >= .78 ? 6 : 8) : 14;
     try {
       for (var passo = 1; passo <= passi; passo++) {
         if (id != _transizione || !_musicaAccesa || !_visibile || !musica) return;
         final t = passo / passi;
-        _mix = passo == passi ? caldo : prima + (caldo - prima) * t * t * (3 - 2 * t);
+        final k = t * t * (3 - 2 * t);
+        _mix = passo == passi ? caldo : prima + (caldo - prima) * k;
+        _livelloPartita = passo == passi ? livello : base + (livello - base) * k;
         await _volumi();
         if (passo < passi) await Future<void>.delayed(const Duration(milliseconds: 45));
       }
@@ -792,6 +819,70 @@ class Effetti {
   }
 }
 
+
+/// Regia guidata dagli eventi della partita. Non misura il tempo e non apre
+/// lettori. Usa il conto alla rovescia esistente, anche quando salta un secondo.
+class MusicaPartita {
+  double _migliore, _urgenza;
+  int _senzaRecord = 0;
+  bool _lettura = false;
+
+  MusicaPartita._(this._migliore, int? secondi)
+      : _urgenza = _soglia(secondi);
+
+  static double _soglia(int? n) => switch (n ?? 0) {
+    > 0 && <= 5 => 1,
+    > 5 && <= 12 => .68,
+    > 12 && <= 20 => .35,
+    _ => 0,
+  };
+
+  void tempo(int secondi) {
+    final nuova = _soglia(secondi);
+    if (nuova == _urgenza || secondi <= 0) return;
+    _urgenza = nuova;
+    _lettura = false;
+    _applica();
+  }
+
+  void indizio() {
+    _lettura = true;
+    _applica();
+  }
+
+  void tentativo(double migliore) {
+    _senzaRecord = migliore > _migliore ? 0 : _senzaRecord + 1;
+    _migliore = migliore;
+    _lettura = false;
+    _applica();
+  }
+
+  void _applica() {
+    if (!identical(Effetti._partita, this)) return;
+    if (!AspettoRemoto.funzione('musica_dinamica')) {
+      unawaited(Effetti.vicinanza(_migliore));
+      return;
+    }
+    // Un indizio lascia spazio alla lettura fino alla mossa successiva.
+    // Negli ultimi cinque secondi prevale il conto alla rovescia.
+    if (_lettura && _urgenza < 1) {
+      unawaited(Effetti._miscela(0, .68));
+      return;
+    }
+    // In stallo il secondo strato si ritira, poi torna al nuovo record.
+    // A intensità nulla il lettore caldo viene sospeso da _volumi.
+    final slancio = _senzaRecord >= 4 ? 0.0 : _senzaRecord >= 2 ? .55 : 1.0;
+    final caldo = math.max(_urgenza, Effetti._calore(_migliore) * slancio);
+    unawaited(Effetti._miscela(caldo, .84 + .16 * caldo));
+  }
+
+  void concludi({bool vittoria = false}) {
+    if (!identical(Effetti._partita, this)) return;
+    Effetti._partita = null;
+    unawaited(Effetti._miscela(0, 1,
+        vittoria: vittoria && AspettoRemoto.funzione('musica_dinamica')));
+  }
+}
 
 /// Un lettore per voce, conservato a fine riproduzione. Solo l'ultimo
 /// comando può partire: un download lento non crea una coda di clic.

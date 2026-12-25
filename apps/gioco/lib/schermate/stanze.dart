@@ -16,6 +16,7 @@ import '../tema.dart';
 import 'negozio.dart' show Intestazione;
 import 'partita.dart';
 import '../servizi/aspetto_remoto.dart';
+import '../widget/replay_coppia.dart';
 import 'round_stanza.dart';
 import '../servizi/lingua.dart';
 
@@ -714,6 +715,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
                 ]),
         ),
       if (fine) const SizedBox(height: 10),
+      if (due && fine && !intesa && io != null && s['motivo'] != 'ritiro' && AspettoRemoto.funzione('replay_sfide'))
+        SvoltaCoppia(esiti: esiti, squadra: io['squadra'].toString(), mioNick: io['nick'].toString()),
       if (s['finito'] == true && s['motivo'] == 'ritiro')
         Padding(
           padding: EdgeInsets.only(bottom: 10),

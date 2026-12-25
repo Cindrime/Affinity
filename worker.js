@@ -54,6 +54,7 @@ import * as Fasce from "./eco/fasce_tornei.js";
 import {sezioneAdmin} from "./eco/sezioni_admin_5a.js";
 import * as Interruttori from "./eco/interruttori.js";
 import * as VariantiStanza from "./eco/varianti_stanza.js";
+import * as ReplaySfide from "./eco/replay_sfide.js";
 import * as TraduzioniEnigmi from "./eco/traduzioni_enigmi.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
 import { quadro, pannello } from './eco/nuovi.js';
@@ -65,7 +66,7 @@ import { casiPerLingua, linguaCaso, motivoTraduzioneNonValida, soloTesto, titolo
 import { SAGHE, pulisciSaga, pulisciMistero, importaSaga, sbloccoInSequenza, soloTipiNoti } from "./eco/saghe.js";
 import * as DuelliVari from './eco/duelli_vari.js';
 import { percorsi, percorsoUtente, registraSolo, registraVittoria, rispostaEsatta, internazionale, enigmi as catalogoEditoriale, enigmiV2, inLingua, linguaValida, inPoolDuello } from './eco/percorsi.js';
-import { accendiGiorno, atlanteClub } from "./eco/cielo_club.js";
+import { stellaVerificata, atlanteClub } from "./eco/cielo_club.js";
 import { idGiornalieroClub, schedaClub, tappeGuerraClub } from "./eco/enigmi_club.js";
 import {nomeAmmesso as nomeValido6, gestisciEccezioni} from "./eco/nomi6.js";
 import { rivincita } from "./eco/rivincita.js";
@@ -4083,20 +4084,36 @@ export class Utenti extends DurableObject {
   }
   // Enigmi v2 di Mira approvati in tutte e 6 le lingue: entrano nei duelli classificati (letti dalla Raccolta ogni 5 minuti).
   async poolV2() {
-    const ora = Date.now();
-    if (this._v2t && ora - this._v2t < 300000) return;
-    this._v2t = ora;
+    // Anche due richieste contemporanee aspettano la stessa lettura del manifesto.
+    if (this._v2InCorso) return this._v2InCorso;
+    if (this._v2t && Date.now() - this._v2t < 300000) return;
+    this._v2InCorso = this.caricaPoolV2();
+    try {
+      await this._v2InCorso;
+      this._v2t = Date.now();
+    } finally { this._v2InCorso = null; }
+  }
+  async caricaPoolV2() {
     try {
       const r = await this.ecoCx(null).rac("duello-pool");
-      if (!Array.isArray(r.enigmi)) return;
-      enigmiV2.clear();
-      for (const e of r.enigmi) if (e && e.id && !catalogoEditoriale.has(e.id)) enigmiV2.set(e.id, e);
-      this.fermiDuello = new Set(r.fermi || []);
+      if (Array.isArray(r?.enigmi)) {
+        enigmiV2.clear();
+        for (const e of r.enigmi) if (e && e.id && !catalogoEditoriale.has(e.id)) enigmiV2.set(e.id, e);
+        this.fermiDuello = new Set(r.fermi || []);
+      }
     } catch (e) { /* senza Raccolta restano quelli di prima */ }
+    if (!this.env.ASPETTO) return;
     try {
       const r = await this.env.ASPETTO.get(this.env.ASPETTO.idFromName("aspetto")).fetch(new Request("https://x/manifesto"));
-      this.classicaVaria = (await r.json()).regole?.["funzioni.classica_varia"]?.valore !== false;
-    } catch (e) { /* senza manifesto resta la scelta di prima (accesa di base) */ }
+      const regole = r.ok && (await r.json()).regole;
+      if (!regole || typeof regole !== "object" || Array.isArray(regole)) throw new Error("Manifesto assente");
+      this.classicaVaria = regole["funzioni.classica_varia"]?.valore !== false;
+      this.regolaReplay = regole["funzioni.replay_sfide"];
+    } catch (e) {
+      // Mantieni il comportamento della Classica. Se non possiamo verificare
+      // l'interruttore, la partita resta giocabile senza registrare progressi.
+      this.regolaReplay = { valore: false };
+    }
   }
   // Un enigma che nessuno dei giocatori ha già visto (eco/duelli_vari.js).
   enigmaDuello(st, classica, proposto, uids, esclusi = []) {
@@ -5092,7 +5109,10 @@ export class Utenti extends DurableObject {
       });
     }
     if (p === "duello-stato" || p === "duello-mossa") {
-      let d = await st.get("dl:" + String(b.codice || u.searchParams.get("codice") || "").replace(/\D/g, "").slice(0, 4));
+      const chiave = "dl:" + String(b.codice || u.searchParams.get("codice") || "").replace(/\D/g, "").slice(0, 4);
+      // Il polling di un telefono non deve cancellare una mossa simultanea dell'altro.
+      return VariantiStanza.inOrdine(this, chiave, async () => {
+      let d = await st.get(chiave);
       if (!d || Date.now() - d.t > 3600000) return J({ errore: "Duello non trovato o scaduto." }, 404);
       if (d.a.id === s.id && d.casuale && !d.b && Date.now()-d.t>=5000) {
         d = await Rivali.assegnaRivale(st,d.codice,s.id,Date.now());
@@ -5136,6 +5156,7 @@ export class Utenti extends DurableObject {
         await st.put("dl:" + d.codice, d);
       }
       if (p === "duello-mossa" && !d.vincitore) {
+        const prima = ReplaySfide.attivo(this.regolaReplay, io.visto) ? ReplaySfide.record(d) : null;
         io.best = Math.max(io.best, Math.min(99.99, +b.best || 0)); io.tent = Math.max(io.tent || 0, Math.min(200, Math.floor(+b.tentativi || 0)));
         if (b.arreso === true) io.arreso = true;
         if (b.risolta === true && !io.risolta && !io.arreso && typeof b.parola === "string" &&
@@ -5157,9 +5178,11 @@ export class Utenti extends DurableObject {
           await this.premiaDuello(d, io.id, "L'avversario si è arreso nel duello: hai vinto!");
           await this.eloDuello(d, io.id);
         }
+        ReplaySfide.registra(d, io.visto, prima);
         await st.put("dl:" + d.codice, d);
       }
       return J({ ok: true, duello: this.vistaDuello(d, s.id) });
+      });
     }
     if (p === "sfida-crea") {
       const id = await st.get("n:" + String(b.nick || "").toLowerCase());
@@ -5752,6 +5775,7 @@ export class Utenti extends DurableObject {
         ...(Number.isFinite(io.ratingPrima) && Number.isFinite(io.ratingDopo)
           ? { ratingPrima: io.ratingPrima, ratingDopo: io.ratingDopo } : {}) },
       ...(d.annullato ? { annullato: true } : {}),
+      ...(ReplaySfide.attivo(this.regolaReplay, Date.now()) ? ReplaySfide.concluso(d, mio) : {}),
       ...(d.amichevole && !d.classica ? { amichevole: true } : {}),
       avversario: lui ? { nick: lui.nick, best: lui.best || 0, tent: lui.tent || 0, risolta: !!lui.risolta, arreso: !!lui.arreso } : null };
   }
@@ -6600,6 +6624,7 @@ export class Utenti extends DurableObject {
             ultima = club.membri.filter((id) => !e.risolti.includes(id));
           }
         }
+        if (verificata) await stellaVerificata(txn, club, settimana(new Date(oggi + "T12:00:00Z")), oggi, s.id, s.u.nick);
         await txn.put(ck, cs);
         return {club, premia, ultima};
       });
@@ -6608,7 +6633,6 @@ export class Utenti extends DurableObject {
       for (const id of esito.ultima || []) await this.regalo(id, {chiave: "club-ultima:" + c.nome + ":" + oggi + ":" + id,
         messaggio: "Al club «" + c.nome + "» manca una sola stella oggi: risolvi l'enigma del club e completate la figura!"});
       if (esito.premia) for (const id of c.membri) await this.regalo(id, {monete: 20, chiave: "club-enigma:" + c.creato + ":" + c.nome + ":" + oggi + ":" + id, messaggio: "Metà del club ha risolto l'enigma del giorno: +20 monete a tutti!"});
-      if (verificata) await accendiGiorno(st, c, settimana(new Date(oggi + "T12:00:00Z")), oggi, s.id, s.u.nick);
       this.cache?.delete("club");
       const club = await this.vistaClubPiena(c, s.id);
       if (b.apri === true && club.enigma && /^aehtra-/.test(club.enigma.id) && !catalogoEditoriale.has(club.enigma.id)) await this.poolV2();

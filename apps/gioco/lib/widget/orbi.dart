@@ -87,7 +87,8 @@ class OrbGioca extends StatefulWidget {
   final bool targhetta;
   /// Dove si centra l'immagine dentro l'orbe (le scene delle feste hanno il palco in alto: vedi [allineamentoScena]).
   final Alignment allineamentoTrama;
-  const OrbGioca({super.key, this.targhetta = false, this.allineamentoTrama = Alignment.center, this.dimensione = 170, required this.onTap, this.colore, this.simbolo, this.soloSfera = false, this.opacitaTitolo = 1, this.ombraNucleo = 0, this.rivelazioneTitolo, this.chiaveTitolo, this.secondaTrama, this.fusione = 0, this.carica = 0, this.sotto = 'QUICK PLAY', this.titolo = 'GIOCA', this.trama, this.chiaveScritta});
+  final Widget? evoluzione;
+  const OrbGioca({super.key, this.evoluzione, this.targhetta = false, this.allineamentoTrama = Alignment.center, this.dimensione = 170, required this.onTap, this.colore, this.simbolo, this.soloSfera = false, this.opacitaTitolo = 1, this.ombraNucleo = 0, this.rivelazioneTitolo, this.chiaveTitolo, this.secondaTrama, this.fusione = 0, this.carica = 0, this.sotto = 'QUICK PLAY', this.titolo = 'GIOCA', this.trama, this.chiaveScritta});
   @override
   State<OrbGioca> createState() => _OrbGiocaState();
 }
@@ -181,7 +182,10 @@ class _OrbGiocaState extends State<OrbGioca> {
                 ),
                 child: widget.soloSfera ? (widget.simbolo == null ? null : Center(child: SigilloStellare(widget.simbolo!, tinta ?? kOroChiaro, d * .60))) :
                 CustomPaint(painter: _VetroHome(natale: natale, luce: 1 - widget.ombraNucleo),
-                  child: Padding(padding: EdgeInsets.symmetric(horizontal: d * .075), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  child: Stack(fit: StackFit.expand, children: [
+                  if (widget.evoluzione case final decorazione?)
+                    IgnorePointer(child: decorazione),
+                  Padding(padding: EdgeInsets.symmetric(horizontal: d * .075), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Opacity(opacity: widget.opacitaTitolo, child: CustomPaint(
                     size: Size.square(d * .158), painter: const _PlayOro(),
                   )),
@@ -194,7 +198,8 @@ class _OrbGiocaState extends State<OrbGioca> {
                       style: TextStyle(fontSize: d * (tr(widget.sotto).length > 10 ? .06 : .075), letterSpacing: tr(widget.sotto).length > 10 ? 1 : 2,
                         color: const Color(0xFFF9F3E9), fontWeight: FontWeight.w600,
                         shadows: const [Shadow(color: kInchiostro, blurRadius: 5)])))),
-                ]))),
+                ])),
+                ])),
               )),
             ));
     // alone fisso a metà della vecchia pulsazione (26-36): ne cambia solo la luce

@@ -116,3 +116,24 @@ select.campo option { background:#15102b }
 @media (prefers-reduced-motion: reduce) {
   .entra, .pulsa, .sfondo, .barra { animation:none; transition:none }
 }
+
+/* Finale. Un movimento breve per l'ingresso e uno per la battuta, senza loop. */
+.ricordi { align-items:center; justify-content:center; text-align:center; gap:4vmin; overflow-y:auto; }
+.ricordo { --luce:var(--ciano); width:100%; overflow-wrap:anywhere; font-size:clamp(18px,4.2vmin,4vw);
+  animation:ricordo .46s ease-out backwards; }
+.tel .ricordo { font-size:clamp(18px,5vw,24px); }
+.ricordo.solista,.ricordo.impostore { --luce:var(--rosa); }
+.ricordo.rimonta,.ricordo.lampo { --luce:var(--oro); }
+.ricordo .tag { font-size:.62em; letter-spacing:.12em; }
+.ricordo h1 { font-size:1.9em; line-height:1.06; }
+.ricordo p { margin:.48em auto; max-width:32em; }
+.ricordo strong { display:block; font-size:1.5em; color:var(--luce); animation:ricordo .45s .68s backwards; }
+.orbita-ricordo { position:relative; display:grid; place-items:center; width:2.1em; height:2.1em; margin:.66em auto;
+  font-size:2em; color:var(--luce); border:2px solid; border-radius:50%; box-shadow:0 0 .85em -.24em; }
+.orbita-ricordo img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+.orbita-ricordo::before,.orbita-ricordo::after { content:""; position:absolute; inset:24% -32%; border:1px solid;
+  border-radius:50%; transform:rotate(-18deg); border-top-color:transparent; }
+.orbita-ricordo::after { inset:2% -2% auto auto; width:.14em; height:.14em; background:currentColor; box-shadow:0 0 .16em; }
+@keyframes ricordo { from { opacity:0; transform:translateY(.4em) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .ricordo,.ricordo strong { animation:none; } }
+.tv.ricordi .btn { width:auto; padding-inline:2em; font-size:clamp(16px,2.4vmin,30px); }

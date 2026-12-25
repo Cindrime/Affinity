@@ -1,3 +1,4 @@
+import '../widget/figure_celesti.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
 import 'package:flutter/material.dart';
 import '../widget/filigrana_premio.dart';
@@ -72,15 +73,10 @@ class _SchermataRaccoltaState extends State<SchermataRaccolta> {
 /// giocatore riceve 50 monete e il titolo «Custode · tema» da mettere nel profilo. Si controlla
 /// all'apertura della Raccolta e del profilo.
 Future<void> controllaCostellazioni(BuildContext context, Gioco g) async {
-  final per = <String, List<String>>{};
-  for (final e in g.catalogo.tutti) {
-    final t = g.temaDi(e);
-    if (t == null || t == 'Varie') continue;
-    per.putIfAbsent(t, () => []).add(e.id);
-  }
+  final per = tavoleAttive(g)..remove('Varie');
   final m = Modi(g.progressi), ris = g.progressi.risolti;
   for (final t in per.keys) {
-    if (per[t]!.length < 3 || !per[t]!.every(ris.contains)) continue;
+    if (per[t]!.length < 3 || !per[t]!.every((e) => ris.contains(e.id))) continue;
     if (!await m.segnaCostellazione(t)) continue;
     await g.progressi.guadagna('costellazione', premioCostellazione, rif: t);
     if (!context.mounted) return;
@@ -88,7 +84,8 @@ Future<void> controllaCostellazioni(BuildContext context, Gioco g) async {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF141832),
-        icon: FiligranaPremio(completa: true, child: Container(
+        icon: atlanteAttivo ? SizedBox(height: 148, width: 235, child: QuadroAstrale(
+          pagineAstrali(t,per[t]!,ris).last,scena:true)) : FiligranaPremio(completa: true, child: Container(
           height: 98,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),

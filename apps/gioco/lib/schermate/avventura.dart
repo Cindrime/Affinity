@@ -1,3 +1,6 @@
+import '../widget/mondi_vivi.dart';
+import '../servizi/aspetto_remoto.dart';
+import '../widget/figure_celesti.dart';
 import '../widget/scena_musica.dart';
 import '../widget/modalita/campo_parola.dart';
 import '../widget/modalita/fregi_mini.dart';
@@ -409,6 +412,12 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
                   child: SizedBox(
                     height: passo * m.livelli.length + 40,
                     child: Stack(children: [
+                      if (AspettoRemoto.funzione('mondi_vivi'))
+                        Positioned.fill(child: MondiVivi(
+                          tema: m.tema,
+                          superati: apertoOk ? m.tappe.where((id) => (_stelle[id] ?? 0) > 0).length : 0,
+                          boss: apertoOk && _modi.stelleBoss(m.tema) > 0,
+                        )),
                       Positioned.fill(child: RepaintBoundary(child: CustomPaint(
                         painter: _Sentiero([for (final id in m.tappe) apertoOk && (_stelle[id] ?? 0) > 0], passo)))),
                       if (prossima > 0 && !movimentoRidotto(context))
@@ -621,11 +630,7 @@ class SchermataCostellazioni extends StatelessWidget {
   const SchermataCostellazioni({super.key, required this.gioco});
   @override
   Widget build(BuildContext context) {
-    final per = <String, List<Enigma>>{};
-    for (final e in gioco.catalogo.tutti) {
-      if (gioco.catalogoFermi.contains(e.id)) continue;
-      per.putIfAbsent(temaDelCatalogo(gioco, e) ?? 'Varie', () => []).add(e);
-    }
+    final per = tavoleAttive(gioco);
     final temi = per.keys.toList()..sort();
     final ris = gioco.progressi.risolti;
     final accese = temi.where((t) => per[t]!.every((e) => ris.contains(e.id))).length;
@@ -647,11 +652,14 @@ class SchermataCostellazioni extends StatelessWidget {
                   final t = temi[i - 1];
                   final lista = per[t]!;
                   final trovate = lista.where((e) => ris.contains(e.id)).length;
+                  final figura = figureAstrali[t] ?? stellaPolare;
+                  final pagine = pagineAstrali(t,lista,ris);
+                  final aperta = pagine.where((p)=>!p.completa).firstOrNull ?? pagine.last;
                   return SuperficieCeleste(
                     margine: const EdgeInsets.only(bottom: 11),
                     scelta: trovate == lista.length,
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                    onTap: () => showDialog<void>(
+                    onTap: atlanteAttivo ? () => esploraFigura(context,gioco,t,lista) : () => showDialog<void>(
                       context: context,
                       builder: (c) => AlertDialog(
                         backgroundColor: const Color(0xFF141832),
@@ -670,7 +678,17 @@ class SchermataCostellazioni extends StatelessWidget {
                         Padding(padding: const EdgeInsets.only(top: 4), child: Text('$trovate/${lista.length}',
                           style: const TextStyle(color: kOroChiaro, fontSize: 13, fontWeight: FontWeight.w700))),
                       ]),
-                      SizedBox(height: 86, width: double.infinity, child: CustomPaint(painter: _Costellazione(t, lista, ris))),
+                      if (atlanteAttivo) ...[
+                        const SizedBox(height: 8),
+                        Stack(alignment: Alignment.bottomLeft, children:[
+                          SizedBox(height: 145,width: double.infinity,child:QuadroAstrale(aperta)),
+                          Padding(padding:const EdgeInsets.all(6),child:DecoratedBox(
+                            decoration:BoxDecoration(color:const Color(0xDB0C1024),borderRadius:BorderRadius.circular(9)),
+                            child:Padding(padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),
+                              child:Text(tr(figura.nome),style:serif(16,color:figura.colore))))),
+                        ]),
+                      ] else
+                        SizedBox(height: 86, width: double.infinity, child: CustomPaint(painter: _Costellazione(t, lista, ris))),
                     ]),
                   );
                 },

@@ -191,6 +191,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   /// Lampo: secondi rimasti (null se la partita non ha un limite).
   ValueNotifier<int>? _restano;
   Timer? _orologio;
+  late final MusicaPartita _musica;
 
   @override
   void initState() {
@@ -225,6 +226,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
         restano.value = widget.fineRound == null
             ? restano.value - 1
             : math.max(0, (scadenza.difference(DateTime.now()).inMilliseconds / 1000).ceil());
+        _musica.tempo(restano.value);
         if (restano.value <= 5 && restano.value > 0 &&
             WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
           Effetti.vibra(1);
@@ -237,6 +239,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
         }
       });
     }
+    _musica = Effetti.iniziaPartita(migliore: _p.migliore, secondi: _restano?.value);
     Effetti.avviaMusica();
     // coach personali (13/12/2026): quello che il coach sa del giocatore va preso PRIMA della partita
     if (CoachGioco.attivo && widget.ripresaDuello == null) _profiloCoach = CoachGioco.profilo(widget.gioco, widget.enigma, widget.modo);
@@ -297,7 +300,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     _timerRecord?.cancel();
     widget.duelloConcluso?.removeListener(_esitoRemoto);
     widget.fineRound?.removeListener(_esitoRemoto);
-    Effetti.vicinanza(0);
+    _musica.concludi();
     _orologio?.cancel();
     _restano?.dispose();
     _timerCommento?.cancel();
@@ -592,7 +595,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     } else if (e.tipo == TipoEsito.valido) {
       Effetti.tentativo(e.tentativo!.percentuale, record: _saltoRecord != null);
     }
-    if (_p.classifica.isNotEmpty) Effetti.vicinanza(_p.classifica.first.percentuale);
+    if (e.tipo == TipoEsito.valido && !_p.finita) _musica.tentativo(_p.migliore);
     if (widget.classica) {
       final voce = _vociClassica.dopo(_p, e);
       if (voce != null) _visualizzaCommento(voce);
@@ -618,6 +621,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   Future<void> _concludi({bool mostraFine = true}) async {
     if (_conclusioneAvviata) return;
     _conclusioneAvviata = true;
+    _musica.concludi(vittoria: _p.risolta);
     _orologio?.cancel();
     _timerCommento?.cancel();
     _codaCommenti.clear();
@@ -628,8 +632,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     }
     final r = widget.pistaAllenamento != null || widget.allenamentoOffline ? const Ricompensa() : await widget.gioco.fine(_p, avventura: widget.avventura);
     widget.onFine?.call(_p);
-    if (!_p.risolta) Effetti.suono('persa');
-    Effetti.vicinanza(0);
+    if (mounted && !_p.risolta) Effetti.suono('persa');
     if (!mounted) return;
     if (!mostraFine || widget.duelloConcluso != null) {
       await _chiudi(true);
@@ -658,7 +661,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
           specialista: Personaggio.specialista(widget.gioco.temaDi(widget.enigma), prima.risolti));
       if (!mounted) return;
     }
-    final prossimo = await mostraFineGioco(context, _p, widget.gioco, r, uscita: widget.etichettaUscita,
+    final prossimo = await mostraFineGioco(context, _p, widget.gioco, r, uscita: widget.etichettaUscita, restano: _restano?.value,
         continua: widget.percorsoSolo && !_p.risolta ? tr('Riprova') : widget.etichettaContinua,
         commento: widget.classica ? VociClassica.finale(_p) : null, percorsoSolo: widget.percorsoSolo, unoSolo: widget.unoSolo,
         senzaDomande: widget.limite != null || widget.onFine != null || widget.onMossa != null || widget.duelloConcluso != null,
@@ -693,6 +696,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   }
 
   void _riscontroIndizio(String testo, {bool guida = false}) {
+    _musica.indizio();
     Effetti.vibra(1);
     Effetti.suono(guida ? 'surrexi' : 'indizio');
     _annuncia(testo);
