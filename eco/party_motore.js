@@ -11,6 +11,7 @@
 import { assegna, mostraCarte, traditore } from "./party_missioni.js";
 import { creaAttivita } from "./party_attivita.js";
 import { asta, latoAssente } from "./party_asta.js";
+import { momentoRound, finaleParty } from "./party_momenti.js";
 import { disegno } from "./party_disegno.js";
 
 export const MAX_GIOCATORI = 10;
@@ -151,7 +152,12 @@ function chiudiRound(s, ctx) {
     const recupero = prima.get(g.id) - dopo.get(g.id);
     if (recupero > 0) statMax(g, "rimonta", recupero);
   }
-  s.storia.push({ tipo: s.round.tipo, titolo: s.round.titolo, punti: { ...s.round.punti } });
+  const voce = { tipo: s.round.tipo, titolo: s.round.titolo, punti: { ...s.round.punti } };
+  if (s.momentiAttivi && !s.squadreAsta) {
+    const momento = momentoRound(s.round, presenti(s), prima, dopo);
+    if (momento) voce.momento = momento;
+  }
+  s.storia.push(voce);
   s.fase = "svela";
   s.scadenza = ctx.ora + num(d.svelaSecondi, 14, 3, 120) * 1000;
 }
@@ -580,6 +586,8 @@ export function vista(s, chi, formati, ora) {
     round: s.round ? { tipo: s.round.tipo, titolo: s.round.titolo, testo: s.round.testo, aspetto: d?.aspetto || s.round.tipo, ...(s.fase === "presenta" ? {} : TIPI[s.round.tipo].vista(s, chi, !chi)) } : null,
   };
   if (s.fase === "fine") out.titoli = titoli(s, formati), out.durataMinuti = Math.max(1, Math.round(((s.finita || ora) - (s.iniziata || ora)) / 60000));
+  const finale = finaleParty(s, giocatori, ora);
+  if (finale) out.finale = finale;
   if (chi) out.io = { id: chi.id, nome: chi.nome, capo: !!chi.capo, punti: chi.punti };
   if (s.squadreAsta) out.squadreAsta = s.squadreAsta;
   mostraCarte(s, chi, out);

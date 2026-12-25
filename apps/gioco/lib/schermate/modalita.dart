@@ -7,6 +7,7 @@ import '../widget/modalita/fregi_mini.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
 import 'benvenuto.dart' show InvitoAccount;
 import '../widget/pista_duello.dart';
+import '../widget/replay_sfide.dart';
 import '../widget/costellazione_tentativi.dart';
 import '../widget/sigillo_stellare.dart';
 import 'dart:async';
@@ -926,6 +927,8 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
         ),
         const SizedBox(height: 12),
         if (esito.isEmpty && SchermataDuello.salvato(g) != null) Text(tr('La soluzione sarà disponibile alla conferma del risultato. Puoi riaprire il duello dalla Home.')),
+        if (esito.isNotEmpty && stato != null && AspettoRemoto.funzione('replay_sfide'))
+          ReplayDuello(stato: stato),
         if (dettagli != null) dettagli,
         if (_ospite) Padding(padding: const EdgeInsets.only(top: 12), child: Text(
           tr('Crea un account per salvare vittorie e classifica.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 13))),
