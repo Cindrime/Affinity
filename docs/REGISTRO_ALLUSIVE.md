@@ -8,7 +8,7 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 
 [15.000 concetti](../strumenti/enigmi_nuovi/CONCETTI.md) in sei lingue con significato italiano, 750 lotti da 20, presi dal ramo `codex/allusive-spiegazioni` (solo quel commit: le spiegazioni riviste e le prove del primo mese dello stesso ramo non sono in main). `strumenti/mira/concetti.py` sceglie i prossimi concetti liberi dal lotto 1 per `crea_ora_mira.py` e per la prova W1, senza doppioni con catalogo, enigmi del server e «Da approvare» nelle sei lingue. Il server ricorda i concetti già provati (`/api/enigmi-concetti`). Interruttore «Concetti pronti per Mira», acceso. Si usano solo le 2.619 schede con una parola intera nei sei vocabolari.
 
-Corretti nello stesso lavoro: la coda «Da approvare» non veniva letta né per i doppioni né per il tetto. Resta da misurare la resa del modello, alla prima macchina accesa.
+Corretti nello stesso lavoro: la coda «Da approvare» non veniva letta né per i doppioni né per il tetto. Controllo sul server vero del 25/12: 2.610 concetti liberi, 9 saltati perché varianti già accettate. Resta da misurare la resa del modello, alla prima macchina accesa.
 
 ## Conclusi sul ramo di consolidamento
 

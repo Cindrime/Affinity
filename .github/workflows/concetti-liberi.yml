@@ -3,9 +3,6 @@ name: Concetti liberi per Mira
 # e quali sono i prossimi. Non accende macchine e non crea enigmi. Si avvia a mano da Actions › Run workflow.
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/project-thread-e6f091']
-    paths: ['.github/workflows/concetti-liberi.yml', 'strumenti/mira/concetti.py']
 permissions:
   contents: read
 jobs:
@@ -16,16 +13,3 @@ jobs:
       - run: python3 strumenti/mira/concetti.py
         env:
           AFFINITY_TOKEN: ${{ secrets.AFFINITY_TOKEN }}
-      - run: |
-          curl -s -A AllusiveMira/1.0 -m 60 "https://affinity.sascau1607.workers.dev/api/enigmi" -o /tmp/a.json
-          python3 - <<'P'
-          import json,glob,re
-          d=json.load(open('/tmp/a.json')); noti=set()
-          for a in ("approvati","riservati","riservati_admin","inattivi","in_revisione","da_confrontare","scartati_admin","admin_associati"):
-              noti|={i for i,v in json.load(open(f'eco/testi_{a}.json')).items() if v.get('parola') or v.get('lingue')}
-          noti|=set(json.load(open('eco/indice_proposte_admin.json')).values())
-          for p in json.load(open('eco/confronto_admin.json'))['proposte']: noti|=set(p.get('idCandidati') or [])
-          s=[i for i in d['scartati'] if i not in noti]
-          print('SERVER totale',d['totale'],'non approvati (in attesa, scartati o riservati)',len(d['scartati']),'non presenti negli archivi',len(s),s[:80], 'dopo 906:', [i for i in d['scartati'] if int(i.split('-')[1])>906])
-          P
-          curl -s -o /dev/null -w "ROTTA %{http_code}\n" -A AllusiveMira/1.0 "https://affinity.sascau1607.workers.dev/api/enigmi-concetti"
