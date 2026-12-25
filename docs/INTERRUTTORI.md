@@ -60,6 +60,16 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | coerenza-monete | giocatori | acceso | Mostra agli amministratori le differenze tra saldo e movimenti senza correggerle. |
 | funzioni.bivio | gioco | acceso | Tra i minigiochi, indovina partendo da un indizio condiviso e scegli quali piste seguire. |
 | funzioni.testimone_bugiardo | gioco | acceso | Casi speciali in Detective. Ricostruisci la parola e identifica chi mente. |
+| funzioni.atlante_illustrato | gioco | acceso | Disegni per tema, ricordi interattivi e incontri fra costellazioni. |
+| funzioni.sfera_evolutiva | gioco | acceso | Mostra le scoperte e le figure conquistate nel vetro della Home. |
+| funzioni.prologo_solo | gioco | acceso | Svela gli oggetti trovati nel percorso iniziale e apre il portale finale. |
+| funzioni.vittorie_astrali | gioco | acceso | Effetti brevi legati al modo in cui si risolve un enigma. |
+| funzioni.mondi_vivi | gioco | acceso | Il paesaggio cambia con le tappe e i boss di Avventura. |
+| funzioni.tavolo_indagini | gioco | acceso | Collegamenti e deduzioni nelle storie Detective. |
+| funzioni.musica_dinamica | gioco | acceso | Adatta il sottofondo al ritmo della partita. |
+| funzioni.replay_sfide | gioco | acceso | Mostra i progressi a fine duello e i contributi di squadra. |
+| funzioni.momenti_party | gioco | acceso | Racconta i momenti più divertenti prima del podio. |
+| funzioni.osservatorio_club | gioco | acceso | Mostra le scoperte accumulate insieme dal club. |
 | funzioni.intesa_2v2 | gioco | acceso | Permette di creare stanze con indizi diversi per i due compagni e un suggerimento a testa per round. |
 | funzioni.bluff_battaglia | gioco | acceso | Permette di creare battaglie con dichiarazione segreta, rischio e risposta finale. |
 | funzioni.daily_ieri | gioco | acceso | Mostra in Archivio le piste più comuni dopo la partita. Raccoglie solo tentativi del catalogo per statistiche aggregate degli account. |

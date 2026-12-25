@@ -45,7 +45,7 @@ class PrologoSolo extends StatelessWidget {
           child: AspectRatio(
               aspectRatio: 1.77,
               child: Stack(fit: StackFit.expand, children: [
-                Image.asset('assets/grafica/prologo.png',
+                Image.asset('assets/grafica/prologo.webp',
                     fit: BoxFit.fill,
                     cacheWidth: 1024,
                     excludeFromSemantics: true),
