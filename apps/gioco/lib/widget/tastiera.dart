@@ -178,7 +178,7 @@ class Tastiera extends StatelessWidget {
       onLettera: onLettera,
       onCancella: onCancella,
       onInvio: onInvio,
-      accettata: (l) => RegExp(r"^[a-z' ]$").hasMatch(l) || _accenti.contains(l),
+      accettata: (l) => RegExp(r"^[a-z0-9' -]$").hasMatch(l) || _accenti.contains(l),
       child: tastiera,
     );
   }

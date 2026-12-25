@@ -14,6 +14,7 @@ void main() {
       for (final tema in (dati['temi'] as Map).keys)
         for (final livello in dati['livelli'] as List) 'badge_${tema}_$livello',
       ...(dati['speciali'] as Map).keys.cast<String>(),
+      for (final o in (jsonDecode(File('../../eco/premi_daily.json').readAsStringSync()) as Map)['obiettivi'] as List) '${o['id']}',
     };
     final g = await preparaGioco(t, server: MockClient((_) async => http.Response('{}', 200)));
     await t.runAsync(GraficaNuova.carica);

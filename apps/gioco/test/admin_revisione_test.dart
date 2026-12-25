@@ -191,8 +191,8 @@ void main() {
     await tester.runAsync(() async => g = await Gioco.carica());
     await tester.pumpWidget(MaterialApp(theme: temaAffinity, home: SchermataAdmin(gioco: g, enigmiProva: _enigmi(), schedaIniziale: 0, dettaglio: true)));
     await tester.pump(const Duration(seconds: 1));
-    final prima = find.text('Elimina').evaluate().length;
-    expect(prima, greaterThan(0));
+    await tester.tap(find.text('Revisione alla cieca'));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.ensureVisible(find.text('Elimina').first);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Elimina').first);

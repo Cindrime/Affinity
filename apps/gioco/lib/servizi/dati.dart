@@ -957,15 +957,7 @@ class Gioco {
     final recenti = progressi.recenti;
     final nuovi = possibili.where((e) => !progressi.risolti.contains(e.id) && !recenti.contains(e.id)).toList();
     var scelta = nuovi;
-    if (scelta.isEmpty && varia) {
-      // finiti i nuovi: quelli già risolti ma non giocati di recente; se sono tutti recenti,
-      // la metà giocata da più tempo (mai l'enigma appena finito)
-      scelta = possibili.where((e) => !recenti.contains(e.id)).toList();
-      if (scelta.isEmpty && possibili.isNotEmpty) {
-        final ordinati = [...possibili]..sort((a, b) => recenti.indexOf(a.id).compareTo(recenti.indexOf(b.id)));
-        scelta = ordinati.take(math.max(1, ordinati.length ~/ 2)).toList();
-      }
-    }
+    if (scelta.isEmpty && varia) scelta = _daRigiocare(possibili);
     if (scelta.isEmpty) scelta = possibili;
     return _sceltaPesata(scelta, rnd ?? math.Random(), 0, ampia: varia);
   }
@@ -996,6 +988,8 @@ class Gioco {
     // poteva aspettare il server fino a 2,5 s (e per gli enigmi senza legami sul server, come quelli del club, la
     // richiesta ripartiva a ogni parola). Ora la parola si valuta subito con i dati del telefono; i legami arrivati dal
     // server valgono dalla parola dopo.
+    final letterale = Partita.rispostaConSegni(e, t);
+    if (letterale != null) return letterale;
     unawaited(preparaLegamiDalServer(e));
     final locale = sasd.valuta(e, t);
     if (sasd.percentuali == null || !locale.datiMancanti || !await caricaPercentuali(e.parola)) return locale;
@@ -1319,7 +1313,7 @@ class Gioco {
     }
     return (tot, liberi);
   }
-  String? temaDi(Enigma e) => (e.tema != null && e.tema!.isNotEmpty) ? e.tema : temi[e.parola];
+  String? temaDi(Enigma e) => (e.tema != null && e.tema!.isNotEmpty) ? e.tema : temi[e.parolaItaliana];
 
   static const premioLoki = 60;
 
@@ -1667,9 +1661,20 @@ class Gioco {
     }
   }
 
+  // A catalogo esaurito, usa prima gli enigmi fuori dalla cronologia.
+  // Se anche il gruppo più piccolo è tutto in cronologia, riparti dalla
+  // metà giocata meno di recente, come nella Classica varia.
+  List<Enigma> _daRigiocare(List<Enigma> candidati) {
+    final recenti = progressi.recenti;
+    final lontani = candidati.where((e) => !recenti.contains(e.id)).toList();
+    if (lontani.isNotEmpty || candidati.isEmpty) return lontani;
+    final ordine = [...candidati]..sort((a, b) => recenti.indexOf(a.id).compareTo(recenti.indexOf(b.id)));
+    return ordine.take(math.max(1, ordine.length ~/ 2)).toList();
+  }
+
   /// L'enigma della prossima partita normale: casuale, ma pesato sull'abilità del giocatore.
   /// Si preferiscono quelli vicini al suo livello onesto (un po' sopra, per crescere),
-  /// mai quelli già risolti, fermati dall'admin o giocati di recente.
+  /// dando precedenza agli enigmi ancora da risolvere e meno recenti.
   Enigma enigmaPerTe({math.Random? rnd, String? tema, double spostamento = 0, String? categoria, String? sottocategoria}) {
     final caso = rnd ?? math.Random();
     if (categoria != null) {
@@ -1679,8 +1684,7 @@ class Gioco {
         final recenti = progressi.recenti.toSet();
         var scelta = tutti.where((e) => !progressi.risolti.contains(e.id) && !recenti.contains(e.id)).toList();
         if (scelta.isEmpty) scelta = tutti.where((e) => !progressi.risolti.contains(e.id)).toList();
-        if (scelta.isEmpty) scelta = tutti.where((e) => !recenti.contains(e.id)).toList();
-        if (scelta.isEmpty) scelta = tutti;
+        if (scelta.isEmpty) scelta = _daRigiocare(tutti);
         return _sceltaPesata(scelta, caso, spostamento);
       }
     }
@@ -1688,7 +1692,8 @@ class Gioco {
     bool libero(Enigma e) => !progressi.risolti.contains(e.id) && !catalogoFermi.contains(e.id);
     var pool = catalogo.liberi.where((e) => libero(e) && !recenti.contains(e.id)).toList();
     if (pool.isEmpty) pool = catalogo.liberi.where(libero).toList();
-    if (pool.isEmpty) pool = catalogo.liberi.where((e) => !catalogoFermi.contains(e.id)).toList();
+    final ripasso = pool.isEmpty;
+    if (ripasso) pool = catalogo.liberi.where((e) => !catalogoFermi.contains(e.id)).toList();
     if (pool.isEmpty) pool = catalogo.liberi;
     // obiettivo: poco sopra il livello; chi ha giocato poco resta vicino al suo livello
     // allenamento (idea 6): solo il tema scelto, se ce ne sono abbastanza
@@ -1696,7 +1701,7 @@ class Gioco {
       final sulTema = pool.where((e) => temaDi(e) == tema).toList();
       if (sulTema.length >= 3) pool = sulTema;
     }
-    return _sceltaPesata(pool, caso, spostamento);
+    return _sceltaPesata(ripasso ? _daRigiocare(pool) : pool, caso, spostamento);
   }
 
   /// Un enigma vicino al livello del giocatore (un po' sopra), con qualche sorpresa.

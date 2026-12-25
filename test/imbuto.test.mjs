@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { crea } from "./ambiente.mjs";
+import { PROVE_DAL, PROVE_AL } from "../eco/imbuto.js";
 import worker from "../eco/worker_avventure.js";
 
 const giornoRoma = (ms) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date(ms));
@@ -41,23 +42,25 @@ test("il link di sfida rispetta le varianti regionali e le preferenze del browse
 
 test("imbuto: installazione, prima partita, prima parola, giorno dopo e 7 giorni, solo conteggi", async () => {
   const a = crea();
+  // dieci giorni fa, o quindici se cade nei giorni 15–18/12/2026 in cui i web di prova sono nascosti
+  const d = [10, 15].find((n) => { const g = giornoRoma(Date.parse(giorniFa(n))); return g < PROVE_DAL || g > PROVE_AL; });
   const capo = await a.giocatore("capo", { admin: true });
   const manda = (eventi) => a.chiama("/api/fb/eventi", { corpo: eventi });
   // A: telefono nuovo (build nuova): avvio, partita persa, poi trovata; torna il giorno dopo e dopo 8 giorni
-  await manda([{ tipo: "avvio", primo: true, dispositivo: "tel-aaaaaaaaaa", quando: giorniFa(10) }]);
-  await manda([{ tipo: "partita", risolta: false, dispositivo: "tel-aaaaaaaaaa", quando: giorniFa(10) }, { tipo: "partita", risolta: true, dispositivo: "tel-aaaaaaaaaa", quando: giorniFa(10) }]);
-  await manda([{ tipo: "avvio", primo: false, dispositivo: "tel-aaaaaaaaaa", quando: giorniFa(9) }]);
-  await manda([{ tipo: "partita", risolta: true, dispositivo: "tel-aaaaaaaaaa", quando: giorniFa(2) }]);
+  await manda([{ tipo: "avvio", primo: true, dispositivo: "tel-aaaaaaaaaa", quando: giorniFa(d) }]);
+  await manda([{ tipo: "partita", risolta: false, dispositivo: "tel-aaaaaaaaaa", quando: giorniFa(d) }, { tipo: "partita", risolta: true, dispositivo: "tel-aaaaaaaaaa", quando: giorniFa(d) }]);
+  await manda([{ tipo: "avvio", primo: false, dispositivo: "tel-aaaaaaaaaa", quando: giorniFa(d - 1) }]);
+  await manda([{ tipo: "partita", risolta: true, dispositivo: "tel-aaaaaaaaaa", quando: giorniFa(d - 8) }]);
   // B: aveva già l'app prima delle misure: non è un'installazione, e le sue partite non contano
-  await manda([{ tipo: "avvio", primo: false, dispositivo: "tel-bbbbbbbbbb", quando: giorniFa(10) }, { tipo: "partita", risolta: true, dispositivo: "tel-bbbbbbbbbb", quando: giorniFa(10) }]);
+  await manda([{ tipo: "avvio", primo: false, dispositivo: "tel-bbbbbbbbbb", quando: giorniFa(d) }, { tipo: "partita", risolta: true, dispositivo: "tel-bbbbbbbbbb", quando: giorniFa(d) }]);
   // C: dal browser, apre e basta
-  await manda([{ tipo: "avvio", primo: true, dispositivo: "web-1-2", quando: giorniFa(10) }]);
+  await manda([{ tipo: "avvio", primo: true, dispositivo: "web-1-2", quando: giorniFa(d) }]);
   // D: build vecchia (niente «avvio»): conta dalla prima partita
-  await manda([{ tipo: "partita", risolta: false, dispositivo: "tel-dddddddddd", quando: giorniFa(10) }]);
+  await manda([{ tipo: "partita", risolta: false, dispositivo: "tel-dddddddddd", quando: giorniFa(d) }]);
 
   const r = await a.chiama("/api/gestione/imbuto", { token: capo.token });
   assert.equal(r.status, 200);
-  const g = r.j.righe.find((x) => x.giorno === giornoRoma(Date.parse(giorniFa(10))));
+  const g = r.j.righe.find((x) => x.giorno === giornoRoma(Date.parse(giorniFa(d))));
   assert.deepEqual({ inst: g.inst, web: g.web, gioc: g.gioc, trov: g.trov, g2: g.g2, g7: g.g7 }, { inst: 3, web: 1, gioc: 2, trov: 1, g2: 1, g7: 1 });
   // da dove arrivano: app e browser separati
   assert.deepEqual({ appInst: g.appInst, webGioc: g.webGioc, appGioc: g.appGioc }, { appInst: 2, webGioc: 0, appGioc: 2 });

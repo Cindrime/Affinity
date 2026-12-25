@@ -131,10 +131,34 @@ class Partita {
     if (!finita) arresa = true;
   }
 
+  // La tastiera non offre il trattino. Conserva la grafia del catalogo
+  // anche quando il giocatore separa i termini con uno spazio. Le cifre
+  // nelle formule vanno invece mantenute (H2O non equivale a «ho»).
+  static Affinita? rispostaConSegni(Enigma e, String testo) {
+    final scritta = testo.trim().toLowerCase();
+    for (final forma in e.forme) {
+      if (forma.contains('-') &&
+          (scritta == forma || scritta == forma.replaceAll('-', ' ') ||
+              scritta == forma.replaceAll('-', ''))) {
+        return Affinita(100, forma, esatta: true);
+      }
+      if (forma.contains(_cifre)) {
+        if (scritta == forma) return Affinita(100, forma, esatta: true);
+        String lettere(String testo) => senzaAccenti(normalizza(testo)).replaceAll(RegExp(r"[\s']"), '');
+        if (lettere(scritta) == lettere(forma) && !e.forme.contains(scritta)) {
+          return Affinita(null, scritta);
+        }
+      }
+    }
+    return null;
+  }
+
+  static final _cifre = RegExp(r'[0-9]');
+
   Esito prova(String testo, {Affinita? valutazione}) {
     if (finita) return const Esito(TipoEsito.finita);
     if (testo.trim().isEmpty) return const Esito(TipoEsito.vuoto);
-    final a = valutazione ?? sasd.valuta(enigma, testo);
+    final a = valutazione ?? rispostaConSegni(enigma, testo) ?? sasd.valuta(enigma, testo);
     if (tentativi.any((t) => t.parola == a.parola)) {
       return Esito(TipoEsito.ripetuto, tentativo: tentativi.firstWhere((t) => t.parola == a.parola), correttaDa: a.correttaDa);
     }

@@ -13,6 +13,7 @@ export const sezioniAggiuntive = [
   ['posta-daily',['Promemoria Daily','cfg:posta-daily:v1']],
   ['benvenuto-posta',['Messaggio di benvenuto','cfg:benvenuto-posta:v1']],
   ['serie-rischio',['Avviso di serie a rischio','cfg:serie-rischio:v1']],
+  ['premi-daily',['Badge mensili del Daily','cfg:premi-daily:v1']],
   ['durata-sessioni',['Durata delle sessioni','cfg:durata-sessioni']],
   ['tentativi-recupero',['Attesa per il recupero password','cfg:tentativi-recupero']],
   ['silenzio-notturno',['Silenzio notturno','cfg:silenzio']],

@@ -1,0 +1,85 @@
+<!doctype html>
+<meta charset="UTF-8">
+<title>Allusive · Composizione per App Store</title>
+<style>
+@font-face {font-family:Celeste;src:url(../../assets/caratteri/CormorantGaramond.ttf);font-weight:300 700}
+* {box-sizing:border-box}
+body{margin:0;width:1320px;height:2868px;background:#0b0c22;overflow:hidden;color:#fff4d9}
+#fondale{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cielo{position:absolute;inset:0;background:
+ radial-gradient(ellipse 66% 15% at 50% 7%,#09091dd9 0%,#09081b87 51%,transparent 87%),
+ linear-gradient(180deg,#0c0b2257,#120c250d 32%,#0a0a2399 86%,#090921e8),
+ linear-gradient(var(--velo),var(--velo));}
+#simbolo{position:absolute;left:609px;top:43px;width:102px;height:98px;filter:drop-shadow(0 0 23px #f4cb6580)}
+#titolo{position:absolute;top:152px;left:0;width:1320px;height:292px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;font:700 140px/.94 Celeste;letter-spacing:-.036em;filter:drop-shadow(0 6px 12px #080718cc)}
+#titolo div{width:max-content;padding:0 12px;white-space:nowrap;line-height:1.04}
+#titolo div + div{margin-top:-.075em;background:linear-gradient(#fff7df 16%,#ffdfa1 51%,#eeb26f 93%);color:transparent;background-clip:text}
+#carta{position:absolute;width:1056px;height:2294.4px;left:132px;top:507px;border-radius:43px;background:#16132a;box-shadow:0 4px 0 1px #392245,0 0 0 5px #ffe4af,0 0 0 13px #131127,0 0 0 15px #e4b475cb,0 0 53px 8px #f2c57350,0 22px 57px 31px #030417c9}
+#app{display:block;width:100%;height:100%;border-radius:inherit}
+#carta:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 2px #f8d89455;border-radius:inherit}
+svg{position:absolute;inset:0;overflow:hidden}
+</style>
+<img id="fondale" alt="">
+<div id="cielo"></div>
+<svg width="1320" height="2868" viewBox="0 0 1320 2868" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="l"><stop stop-color="#f6c68b" stop-opacity="0"/><stop offset=".45" stop-color="#ffebbc"/><stop offset=".55" stop-color="#ffebbc"/><stop offset="1" stop-color="#f6c68b" stop-opacity="0"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#fffadf"/><stop offset=".14" stop-color="#fff2c3" stop-opacity=".85"/><stop offset=".48" stop-color="#ffdb78" stop-opacity=".18"/><stop offset="1" stop-color="#ffdea1" stop-opacity="0"/></radialGradient>
+ <g id="etoile"><circle r="69" fill="url(#halo)"/><path d="M0 -46 Q2 -3 32 0 Q2 3 0 46 Q-2 3 -32 0 Q-2 -3 0 -46" fill="#ffefbc"/></g>
+</defs>
+<g id="poussiere"></g>
+<g fill="none" stroke="#ffe0a2" stroke-width="1.8">
+<path d="M-25 411 Q660 -247 1345 411" opacity=".66"/>
+<path d="M-25 386 Q660 -229 1345 386" stroke-dasharray="3 13" opacity=".65"/>
+<path d="M-10 535 Q660 -445 1330 535" opacity=".24"/>
+<path d="M-50 214 Q171 400 180 1060 T-10 2320 M1370 214 Q1149 400 1140 1060 T1330 2320" opacity=".55"/>
+<ellipse cx="660" cy="1282" rx="730" ry="1255" transform="rotate(18 660 1282)" opacity=".32"/>
+<ellipse cx="660" cy="1282" rx="730" ry="1230" transform="rotate(-18 660 1282)" opacity=".32"/>
+<path d="M130 466H1190" stroke="url(#l)" stroke-width="2.5"/>
+</g>
+<use href="#etoile" transform="translate(135 275) scale(.8)"/>
+<use href="#etoile" transform="translate(1185 275) scale(.8)"/>
+<use href="#etoile" transform="translate(660 466) scale(.53)"/>
+<use href="#etoile" transform="translate(55 1292) scale(.7)"/>
+<use href="#etoile" transform="translate(1265 1292) scale(.7)"/>
+<use href="#etoile" transform="translate(660 2844) scale(.43)"/>
+</svg>
+<img id="simbolo" alt="Allusive" src="../../assets/grafica/marchio/segno.svg">
+<div id="titolo"><div></div><div></div></div>
+<div id="carta"><img id="app" alt=""></div>
+<script>
+const scenari=[
+ ['arte/osservatorio.webp','#160f3870'], ['sfondi/sfondo_aurora.jpg','#07223956'],
+ ['arte/anfiteatro.webp','#23113868'],['arte/cittadella.webp','#141f3d54'],
+ ['arte/arena.webp','#530e2568'],['arte/carta_detective.webp','#07343899'],
+ ['sfondi/scena_avventura.webp','#13275e4c'],['sfondi/sfondo_party.jpg','#52104455'],
+ ['sfondi/sfondo_daily.jpg','#45213a4a'],['sfondi/sfondo_nebulosa.jpg','#24194b44']
+];
+async function disegna({lingua,numero,titolo}) {
+  const [sfondo,velo]=scenari[numero-1];
+  document.documentElement.lang=lingua;
+  document.body.style.setProperty('--velo',velo);
+  document.getElementById('fondale').src='../../assets/grafica/'+sfondo;
+  const foto=document.getElementById('app');
+  foto.src='../../build/celestial/'+lingua.slice(0,2)+'/'+String(numero).padStart(2,'0')+'.png';
+  const t=document.getElementById('titolo'), righe=titolo.split('|');
+  [...t.children].forEach((el,i)=>el.textContent=righe[i]);
+  await Promise.all([...document.images].map(x=>x.decode()));
+  await document.fonts.load('700 140px Celeste');
+  await document.fonts.ready;
+  if(foto.naturalWidth!==1320||foto.naturalHeight!==2868||righe.length!==2)throw Error('Formato o titolo errato');
+  let px=140;
+  t.style.fontSize=px+'px';
+  while([...t.children].some(el=>el.offsetWidth>1022)&&px>=92)t.style.fontSize=--px+'px';
+  if(px<92)throw Error('Titolo da accorciare: '+titolo);
+  let seed=12+numero,stars='';
+  const r=()=>((seed=seed*16807%2147483647)/2147483647);
+  for(let i=0;i<420;i++){
+    const x=r()*1320,y=r()*2868;
+    if(x>150&&x<1170&&y>125)continue;
+    stars+='<circle fill="#fff3da" cx="'+x+'" cy="'+y+'" r="'+(r()*2.2+.65)+'" opacity="'+(r()*.73+.22)+'"/>';
+  }
+  document.getElementById('poussiere').innerHTML=stars;
+  return px;
+}
+</script>
