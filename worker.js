@@ -119,7 +119,7 @@ const ROTTE_POD = new Set([
   "/api/aehtra/pausa-enigmi", "/api/aehtra/pod", "/api/aehtra/voce-campione", "/api/aehtra/adattatore", "/api/aehtra/calibra",
   "/api/aehtra/dati-esito", "/api/aehtra/dati-elenco", "/api/aehtra/dati-scarica", "/api/aehtra/lotto-progresso", "/api/aehtra/lotto-stato", "/api/aehtra/chat",
   "/api/categorie-proposte", "/api/diario", "/api/diario-dati", "/api/difficolta", "/api/enigmi", "/api/enigmi-amati",
-  "/api/enigmi-categoria", "/api/enigmi-crea-ora", "/api/enigmi-da-rivedere", "/api/enigmi-rivisto", "/api/espansioni-richieste", "/api/fb/eventi", "/api/lezioni",
+  "/api/enigmi-categoria", "/api/enigmi-crea-ora", "/api/enigmi-concetti", "/api/enigmi-da-rivedere", "/api/enigmi-rivisto", "/api/espansioni-richieste", "/api/fb/eventi", "/api/lezioni",
   "/api/enigmi-da-tradurre", "/api/enigmi-lingue", "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto", "/api/casi-lingua", "/api/casi-testo", "/api/produzione-mira", "/api/affinita/mira-da-giudicare",
 ]);
 // Traduzioni dei casi Detective fatte a mano (contenuti/casi-lingue.json), tenute in memoria 10 minuti.
@@ -1753,6 +1753,20 @@ export class Raccolta extends DurableObject {
       const k = "mimp:" + String(new URL(req.url).searchParams.get("nome") || "").slice(0, 200);
       if (req.method === "POST") { await this.ctx.storage.put(k, await req.json()); return Response.json({ ok: true }); }
       return Response.json({ fatto: (await this.ctx.storage.get(k)) || null });
+    }
+    // Catalogo dei 15.000 concetti (25/12/2026): quali Mira ha già provato, così un pod nuovo riparte da dove si era rimasti.
+    if (pth === "/api/enigmi-concetti") {
+      const st = this.ctx.storage;
+      if (req.method === "POST") {
+        let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
+        const id = String((b && b.id) || "");
+        if (!/^(Q|[A-Z]{2})\d{1,12}$/.test(id)) return Response.json({ errore: "id del concetto non valido" }, { status: 400 });
+        await st.put("cnc:" + id, { parola: String(b.parola || "").slice(0, 60), creato: b.creato === true, esito: String(b.esito || "").slice(0, 200), quando: new Date().toISOString() });
+        return Response.json({ ok: true });
+      }
+      const provati = {};
+      for (const [k, v] of await st.list({ prefix: "cnc:" })) provati[k.slice(4)] = v;
+      return Response.json({ provati });
     }
     if (pth === "/api/enigmi" || pth === "/api/enigmi-add") {
       const st = this.ctx.storage;
@@ -7456,6 +7470,11 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       const rac0 = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
       if (req.method === "POST") return rac0.fetch(new Request("https://x/api/eco-int/crea-ora-fatto", { method: "POST", body: await req.text(), headers: { "x-admin": TOKEN } }));
       return rac0.fetch(new Request("https://x/api/eco-int/crea-ora-prendi", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } }));
+    }
+    if (u.pathname === "/api/enigmi-concetti") {
+      if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
+      const stub = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
+      return stub.fetch(new Request("https://x/api/enigmi-concetti", { method: req.method, body: req.method === "POST" ? await req.text() : undefined }));
     }
     if (u.pathname === "/api/enigmi-da-tradurre" || u.pathname === "/api/enigmi-lingue") {
       // traduzioni di Mira (14/12/2026): solo col token (pod o admin)
