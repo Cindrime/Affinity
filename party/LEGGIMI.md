@@ -113,6 +113,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory /tmp/serata-mira
 
 Aprire `http://127.0.0.1:8080/`. Le tre partite registrano le viste di TV e giocatore prodotte dal motore con quattro ospiti fittizi. Enigmi e valori di affinità sono di prova. Il catalogo è consultabile anche per altri numeri di giocatori. La galleria Flutter è un extra facoltativo della sola anteprima privata, visibile se presente in `flutter/index.html`. Non si creano stanze reali.
 
+Con `?tv=1&serata=spettacolo&scena=28` si entra in Solo TV alla presentazione del processo. Le altre serate disponibili sono `classica` e `asta`. La numerazione delle scene parte da 1. Se il browser lo consente, il pulsante schermo intero in Solo TV ingrandisce solo il tabellone e avvia la riproduzione. Invio o un tocco mettono in pausa e riprendono, le frecce cambiano scena ed Esc torna al lettore.
+
 ## L’asta delle parole
 
 Nella sala TV seleziona **L’asta delle parole**. Si gioca in 4–10 con un telefono a testa. Per scegliere con chi giocare, entrate alternando Sole e Luna. In ogni squadra a turno un capitano offre e il compagno successivo fa da portavoce. Gli altri aiutano la squadra a decidere la risposta.

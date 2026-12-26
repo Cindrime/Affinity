@@ -2,14 +2,16 @@
 const el=id=>document.getElementById(id);
 const tv=el('tv').firstElementChild.contentWindow,tel=el('tel').firstElementChild.contentWindow;
 const clock=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
-let dati=[],inizio=[],durata=0,i=-1,ora=0,base=0,inCorso=false,richiesta=0;
+let tic,dati=[],inizio=[],durata=0,i=-1,ora=0,base=0,inCorso=false,richiesta=0;
 function scala(){
   for(const id of ['tv','tel']){
     const box=el(id);
-    box.firstElementChild.style.transform='scale('+box.getBoundingClientRect().width/(id==='tv'?1280:390)+')';
+    const scalaBox=document.fullscreenElement===box?Math.min(innerWidth/1280,innerHeight/720)
+        :box.getBoundingClientRect().width/(id==='tv'?1280:390);
+    box.firstElementChild.style.transform='scale('+scalaBox+')';
   }
 }
-new ResizeObserver(scala).observe(el('schermi'));scala();
+new ResizeObserver(scala).observe(el('schermi'));window.addEventListener('resize',scala);scala();
 function proietta(n){
   const f=dati[n];if(!f)return;
   if(n!==i+1)tv.regiaParty.azzera();
@@ -42,7 +44,7 @@ function vai(n){
   base=performance.now()-inizio[n];posizione(inizio[n]);
 }
 function pausa(){
-  inCorso=false;
+  clearInterval(tic);inCorso=false;
   tv.regiaParty?.sospendi(true);
   el('play').textContent=ora>=durata?'Rivedi':'Riprendi';
 }
@@ -51,12 +53,13 @@ function riproduci(){
   if(inCorso)return pausa();
   if(ora>=durata)vai(0);
   inCorso=true;
+  tic=setInterval(()=>posizione(performance.now()-base),70);
   base=performance.now()-ora;
   tv.regiaParty.attiva();
   tv.regiaParty.sospendi(false);
   el('play').textContent='Pausa';
 }
-setInterval(()=>{if(inCorso)posizione(performance.now()-base)},70);
+
 async function apri(){
   const numero=++richiesta;
   pausa();el('play').disabled=true;
@@ -75,7 +78,17 @@ async function apri(){
   vai(0);el('play').disabled=false;el('play').textContent='▶ Inizia';
 }
 window.addEventListener('load',()=>{
-  apri().catch(()=>{el('titolo').textContent='Ricarica la pagina per avviare Mira.'});
+  const opzioni=new URLSearchParams(location.search);
+  const serata=opzioni.get('serata');
+  if([...el('serata').options].some(o=>o.value===serata))el('serata').value=serata;
+  apri().then(()=>{
+    const scena=Number(opzioni.get('scena'));
+    if(Number.isInteger(scena)&&scena>1&&scena<=dati.length)vai(scena-1);
+    if(opzioni.get('tv')==='1'){
+      el('solo').click();
+      el('play').focus({preventScroll:true});
+    }
+  }).catch(()=>{el('titolo').textContent='Ricarica la pagina per avviare Mira.'});
   el('serata').onchange=apri;
   el('scene').onchange=()=>vai(Number(el('scene').value));
   el('indietro').onclick=()=>vai(i-1);el('avanti').onclick=()=>vai(i+1);
@@ -85,13 +98,23 @@ window.addEventListener('load',()=>{
     el('solo').textContent=document.body.classList.toggle('solo')?'TV + telefono':'Solo TV';scala();
   };
   if(!document.fullscreenEnabled)el('max').hidden=true;
-  el('max').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})};
+  el('max').onclick=()=>{
+    if(document.fullscreenElement)return document.exitFullscreen();
+    // In Solo TV il tabellone occupa l'intero pannello, come in salotto.
+    const palco=document.body.classList.contains('solo');
+    if(palco&&!inCorso)riproduci();
+    (palco?el('tv'):document.documentElement).requestFullscreen().then(scala).catch(()=>{});
+  };
+  document.onfullscreenchange=()=>{scala();if(!document.fullscreenElement)el('max').focus({preventScroll:true})};
+  el('tv').addEventListener('click',()=>{if(document.fullscreenElement===el('tv'))riproduci()});
   document.onvisibilitychange=()=>{if(document.hidden&&inCorso)pausa()};
   document.onkeydown=e=>{
-    if(e.target.matches('button,select,input,a'))return;
+    if(el('catalogo').open||e.target.matches('select,input'))return;
+    if(document.fullscreenElement===el('tv')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();riproduci();return}
+    if(e.target.matches('button,a')&&e.key===' ')return;
     if(e.key===' '){e.preventDefault();riproduci()}
-    if(e.key==='ArrowRight')vai(i+1);
-    if(e.key==='ArrowLeft')vai(i-1);
+    if(e.key==='ArrowRight'){e.preventDefault();vai(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();vai(i-1)}
   };
   fetch('flutter/index.html',{method:'HEAD'}).then(r=>{el('flutter').hidden=!r.ok}).catch(()=>{});
 });
