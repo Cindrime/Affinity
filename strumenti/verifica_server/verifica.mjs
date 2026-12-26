@@ -11,6 +11,11 @@ const BASE = (process.env.BASE || 'https://cindrime.eu').replace(/\/$/, '');
 const RISERVA = 'https://affinity.sascau1607.workers.dev';
 const UA = 'Allusive-verifica-server/1.0 (GitHub Actions)';
 const risultati = [];
+// La guida si chiama Mira (26/12/2026): il nome vecchio in una risposta qualsiasi del server viene segnalato.
+// «Surrexi|Aethra» è la regola con cui l’app stessa sostituisce i nomi vecchi.
+// Solo con la maiuscola: in minuscolo resta nei nomi tecnici (rotte, chiavi). «@Surrexi» è un nickname.
+const NOME_VECCHIO = /(?<![\w@])(?:Surrexi|SURREXI)(?!\w|\|Aethra)/;
+const conNomeVecchio = new Map();
 const corto = (x, n = 220) => String(x ?? '').replace(/\s+/g, ' ').slice(0, n);
 
 async function http(percorso, {metodo, corpo, token, base = BASE, testa = {}, attesa = 30000, binario = false, segui = false} = {}) {
@@ -26,6 +31,8 @@ async function http(percorso, {metodo, corpo, token, base = BASE, testa = {}, at
         body: corpo === undefined ? undefined : JSON.stringify(corpo), signal: AbortSignal.timeout(attesa), redirect: segui ? 'follow' : 'manual'});
       const buf = Buffer.from(await r.arrayBuffer());
       const testo = binario ? '' : buf.toString('utf8');
+      const vecchio = NOME_VECCHIO.exec(testo);
+      if (vecchio) conNomeVecchio.set(url.split('?')[0], testo.slice(Math.max(0, vecchio.index - 60), vecchio.index + 60));
       let j = null;
       if (!binario) { try { j = JSON.parse(testo); } catch {} }
       return {status: r.status, j, testo, buf, ms: Date.now() - t0, h: r.headers, url: r.url, ritentato: prova > 0};
@@ -345,6 +352,25 @@ if (process.env.AFFINITY_TOKEN) {
     return dd.join(' · ');
   });
 }
+
+// ---------------------------------------------------------------- nome della guida
+await prova('Nome della guida', 'I testi pubblicati dicono Mira e non Surrexi', async () => {
+  const file = ['/app.webmanifest', '/contenuti/lezioni.json', '/gioco/main.dart.js',
+    ...LINGUE_GIOCO.filter(l => l !== 'it').map(l => `/gioco/assets/assets/lingue/${l}.json`)];
+  let mira = 0;
+  for (const f of file) {
+    const r = ok200(await http(f, {segui: true}), f);
+    vero(!NOME_VECCHIO.test(r.testo), `${f}: c'è ancora «Surrexi»: ${corto(conNomeVecchio.get(BASE + f))}`);
+    mira += (r.testo.match(/\bMira\b/g) || []).length;
+  }
+  vero(mira > 0, 'il nome Mira non compare mai: file sbagliati?');
+  return `${file.length} file, «Mira» ${mira} volte`;
+});
+await prova('Nome della guida', 'Nessuna risposta del server dice Surrexi', async () => {
+  if (!conNomeVecchio.size) return 'nessuna, in tutto il giro';
+  // può venire anche da un testo scritto da un giocatore: si segnala senza bloccare
+  return '⚠️ AVVISO: ' + [...conNomeVecchio].map(([u, t]) => `${u.replace(BASE, '')} «${corto(t, 120)}»`).join(' | ');
+});
 
 // ---------------------------------------------------------------- rapporto
 const ko = risultati.filter(r => !r.ok);
