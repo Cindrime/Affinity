@@ -306,7 +306,7 @@ export async function partita(serata = "spettacolo") {
     ];
     for (const frase of copione) {
       const id = sala.round.dati.protagonista;
-      scena("La storia passa a " + sala.giocatori.find(x => x.id === id).nome, 4400, id);
+      scena(sala.giocatori.find(x => x.id === id).nome + " continua la storia", 4400, id);
       await parola(id, frase);
     }
     conferma(giulia);

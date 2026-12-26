@@ -6,7 +6,7 @@
 body{margin:0;background:radial-gradient(ellipse at 30% 45%,#221b48,transparent 71%),linear-gradient(151deg,#11132e,#080819);font:500 14px DM,system-ui;color:#f8f2ff;min-height:100vh;min-height:100dvh}
 button,a,select{font:inherit;text-decoration:none;color:inherit;cursor:pointer;background:#181838;border:1px solid #dfcbff38;border-radius:32px;min-height:41px;padding:0 16px;touch-action:manipulation}
 button:hover,a:hover,select:hover{background:#292251;border-color:#ffc876aa}
-header,nav,a,#acciones,.trasporto,.info,.tempo,#azioni{display:flex;align-items:center}
+header,nav,a,.trasporto,.info,.tempo,#azioni{display:flex;align-items:center}
 header{height:68px;padding:0 3vw;gap:14px}
 header img{width:125px}
 header span{font:600 26px CG;color:#fde5b6;padding-left:13px;border-left:1px solid #f6da9d50}
@@ -86,3 +86,8 @@ dialog button{color:#ffe8b5}
  #azioni{gap:4px}
  #comandi{padding:5px 0}
 }
+
+#tv:fullscreen{background:#050414;border-radius:0;box-shadow:none;cursor:pointer;display:grid;grid-template:100% / 100%;place-items:center}
+#tv:fullscreen iframe{position:static;pointer-events:none;transform-origin:center;grid-area:1/1}
+#tv:fullscreen:after{content:'';position:absolute;inset:0}
+:focus-visible{outline:2px solid #ffdc93;outline-offset:3px}
