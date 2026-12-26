@@ -71,10 +71,10 @@ class Allenamento extends StatefulWidget {
   final Widget? celebrazione;
 
   /// Primi 3 minuti (13/12/2026): la prima partita del nuovo giocatore è guidata. Si parte dagli
-  /// indizi più chiari, Surrexi aiuta da sola dopo qualche tentativo (un indizio in più, poi le
+  /// indizi più chiari, Mira aiuta da sola dopo qualche tentativo (un indizio in più, poi le
   /// lettere) e spiega in una riga cosa sta succedendo. Regole dal pannello admin:
   /// `primi.indiziFacili` (2: quanti indizi, dai più chiari; 0 = tutti), `primi.aiutoDopo`
-  /// (3 tentativi; 0 = niente aiuto automatico), `primi.consigli` (true: frasi brevi di Surrexi).
+  /// (3 tentativi; 0 = niente aiuto automatico), `primi.consigli` (true: frasi brevi di Mira).
   final bool guidata;
 
   /// Fine della partita (una volta sola): «vinta» o «svelata», tentativi validi, aiuti dati.
@@ -178,7 +178,7 @@ class _AllenamentoState extends State<Allenamento> with ScenaMusica<Allenamento>
       messaggioAiuto = null;
       _consiglio = null;
       _battuta++;
-      // aiuto gentile: dopo qualche tentativo valido senza trovarla, Surrexi dà da sola un aiuto
+      // aiuto gentile: dopo qualche tentativo valido senza trovarla, Mira dà da sola un aiuto
       if (aiutoDopo > 0 && !partita.risolta && esito.tipo != TipoEsito.ripetuto && esito.tipo != TipoEsito.sconosciuta) {
         tentativiDaAiuto++;
         if (tentativiDaAiuto >= aiutoDopo) aiuta(automatico: true);
@@ -196,7 +196,7 @@ class _AllenamentoState extends State<Allenamento> with ScenaMusica<Allenamento>
     return [for (var i = 0; i < r.length; i++) i < lettere ? String.fromCharCode(r[i]) : '_'].join(' ');
   }
 
-  /// La frase di Surrexi sotto l'indizio.
+  /// La frase di Mira sotto l'indizio.
   String fraseSurrexi(Tentativo? t) {
     if (partita.risolta && widget.guidata) {
       if (partita.tentativi.length == 1) {
@@ -206,7 +206,7 @@ class _AllenamentoState extends State<Allenamento> with ScenaMusica<Allenamento>
     }
     if (partita.risolta || svelata) return tr('La parola è «{parola}».', {'parola': widget.enigma.parola});
     if (messaggioAiuto != null) return messaggioAiuto!;
-    if (t == null) return tr('Sono Surrexi. Leggi l’indizio e prova la prima parola che ti viene in mente.');
+    if (t == null) return tr('Sono Mira. Leggi l’indizio e prova la prima parola che ti viene in mente.');
     if (_consiglio != null) return _consiglio!;
     if (consigli && partita.tentativi.length > 1) {
       final migliore = partita.classifica.first;
@@ -235,7 +235,7 @@ class _AllenamentoState extends State<Allenamento> with ScenaMusica<Allenamento>
         : messaggioAiuto != null ? StatoVivo.pensa
         : incoraggia ? StatoVivo.felice
         : t != null ? StatoVivo.pensa : StatoVivo.parla;
-    // schermi bassi (iPhone SE) o testo grande: orbe e tasti più bassi, così la frase di Surrexi si vede senza scorrere
+    // schermi bassi (iPhone SE) o testo grande: orbe e tasti più bassi, così la frase di Mira si vede senza scorrere
     final basso = MediaQuery.sizeOf(context).height < 760 || MediaQuery.textScalerOf(context).scale(16) > 20;
     final vittoria = partita.risolta && widget.celebrazione != null;
     // Lascia spazio alle parole sui due lati dell'orbe anche a partita finita.

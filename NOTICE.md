@@ -1,17 +1,17 @@
 # Note legali / licenze di terze parti
 
 Questo file raccoglie le attribuzioni richieste dalle licenze dei componenti
-di terze parti usati internamente da Surrexi. Non è pensato per essere
+di terze parti usati internamente da Mira. Non è pensato per essere
 mostrato nell'app: è la nota di licenza conservata nel repository.
 
 ## Modello linguistico di base
 
-Il modello linguistico di Surrexi è stato addestrato a partire da un modello
+Il modello linguistico di Mira è stato addestrato a partire da un modello
 open source della famiglia Qwen (© Alibaba Cloud; da dicembre 2026
 Qwen4-35B-A3B, prima Qwen3.5-9B), rilasciato sotto licenza
 Apache License 2.0 (<https://www.apache.org/licenses/LICENSE-2.0>), poi
 sottoposto a un ulteriore addestramento e affinamento specifico per
-diventare Surrexi. Il nome "Surrexi", l'app Allusive, il suo codice, i suoi
+diventare Mira. Il nome "Mira", l'app Allusive, il suo codice, i suoi
 contenuti e il resto dell'addestramento sono opera originale di Andrei e
 non sono affiliati né sponsorizzati da Alibaba Cloud o dal progetto Qwen.
 

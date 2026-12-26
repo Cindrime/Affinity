@@ -21,11 +21,11 @@ Map<String, dynamic>? _semaforoDi(Map<String, dynamic> e) => e['semaforo'] is Ma
 
 String _colore(Map<String, dynamic> e) => (_semaforoDi(e)?['colore'] ?? '').toString();
 
-/// Verde e approvabile in blocco: mai le proposte dei giocatori, solo gli enigmi di Surrexi ancora da decidere.
+/// Verde e approvabile in blocco: mai le proposte dei giocatori, solo gli enigmi di Mira ancora da decidere.
 bool _verdeApprovabile(Map<String, dynamic> e) =>
     _colore(e) == 'verde' && (e['stato'] ?? 'nuovo') == 'nuovo' && e['origine'] != 'giocatore' && e['proposta'] != true && e['id'].toString().startsWith('aehtra-');
 
-/// I motivi del semaforo in una riga, da mettere già scritti quando si rimanda l'enigma a Surrexi.
+/// I motivi del semaforo in una riga, da mettere già scritti quando si rimanda l'enigma a Mira.
 String _motiviSemaforo(Map<String, dynamic> e) {
   final motivi = [for (final m in _semaforoDi(e)?['motivi'] as List? ?? const []) m.toString()];
   return motivi.isEmpty ? '' : 'Semaforo: ${motivi.join('; ')}.';
@@ -174,7 +174,7 @@ class _LingueAffiancateState extends State<_LingueAffiancate> {
 }
 
 /// Correzione con un tocco: 2-3 versioni pronte dell'indizio (scritte sul server e già controllate).
-/// Ritorna l'enigma aggiornato, 'surrexi' se si preferisce mandarlo a Surrexi, null se si chiude.
+/// Ritorna l'enigma aggiornato, 'surrexi' se si preferisce mandarlo a Mira, null se si chiude.
 Future<Object?> _correggiIndizio(BuildContext context, Gioco gioco, Map<String, dynamic> e, int indice) {
   final indizi = [for (final x in e['indizi'] as List? ?? const []) x.toString()];
   return showModalBottomSheet<Object>(
@@ -221,7 +221,7 @@ class _FoglioCorrezioneState extends State<_FoglioCorrezione> {
     setState(() {
       _errore = err;
       _versioni = [for (final x in j?['alternative'] as List? ?? const []) x.toString()];
-      if (err == null && _versioni!.isEmpty) _errore = 'Nessuna versione ha passato i controlli. Chiedine altre o manda a Surrexi.';
+      if (err == null && _versioni!.isEmpty) _errore = 'Nessuna versione ha passato i controlli. Chiedine altre o manda a Mira.';
     });
   }
 
@@ -296,7 +296,7 @@ class _FoglioCorrezioneState extends State<_FoglioCorrezione> {
                 child: TextButton.icon(
                   onPressed: _salva ? null : () => Navigator.pop(context, 'surrexi'),
                   icon: const Icon(Icons.flag_outlined, color: _kGiallo),
-                  label: const Text('Manda a Surrexi', style: TextStyle(color: _kGiallo)),
+                  label: const Text('Manda a Mira', style: TextStyle(color: _kGiallo)),
                 ),
               ),
             ]),
@@ -315,7 +315,7 @@ class _Sospeso {
   _Sospeso(this.e, this.invia, [this.prima]);
 }
 
-/// Revisione «una carta alla volta»: scorri a destra per approvare, a sinistra per rimandare a Surrexi.
+/// Revisione «una carta alla volta»: scorri a destra per approvare, a sinistra per rimandare a Mira.
 class _UnaAllaVolta extends StatefulWidget {
   final List<Map<String, dynamic>> enigmi;
   final Map<String, String> nomiEsp;
@@ -439,7 +439,7 @@ class _UnaAllaVoltaState extends State<_UnaAllaVolta> {
           ),
           const Padding(
             padding: EdgeInsets.only(bottom: 6),
-            child: Text('Scorri a destra per approvare, a sinistra per rimandare a Surrexi.', style: TextStyle(color: kSmorto, fontSize: 12)),
+            child: Text('Scorri a destra per approvare, a sinistra per rimandare a Mira.', style: TextStyle(color: kSmorto, fontSize: 12)),
           ),
         ]),
       ),

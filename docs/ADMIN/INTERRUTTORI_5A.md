@@ -2,7 +2,7 @@
 
 **Stato attuale.** Apri la sezione con la chiave abituale del pannello web. I link qui sotto omettono la chiave. La tabella mostra ogni interruttore, il suo effetto e lo stato al momento della lettura. Per cambiare una voce cerca il codice nell’app in **Impostazioni → Interruttori**. Se appare «Non disponibile», riprova prima di intervenire.
 
-[Modalità di gioco](https://cindrime.eu/api/admin?interruttori=gioco) · [Nuovi giocatori e serie](https://cindrime.eu/api/admin?interruttori=giocatori) · [Eventi e tornei](https://cindrime.eu/api/admin?interruttori=eventi) · [Monete, guadagni e pubblicità](https://cindrime.eu/api/admin?interruttori=guadagni) · [Contenuti e SURREXI](https://cindrime.eu/api/admin?interruttori=contenuti) · [Avanzate](https://cindrime.eu/api/admin?interruttori=tecnico)
+[Modalità di gioco](https://cindrime.eu/api/admin?interruttori=gioco) · [Nuovi giocatori e serie](https://cindrime.eu/api/admin?interruttori=giocatori) · [Eventi e tornei](https://cindrime.eu/api/admin?interruttori=eventi) · [Monete, guadagni e pubblicità](https://cindrime.eu/api/admin?interruttori=guadagni) · [Contenuti e MIRA](https://cindrime.eu/api/admin?interruttori=contenuti) · [Avanzate](https://cindrime.eu/api/admin?interruttori=tecnico)
 
 **Esempi.** Gli stati indicati sotto sono i valori iniziali del [codice di riferimento](https://github.com/Cindrime/Affinity/tree/f94b6e3b). Le impostazioni salvate possono essere diverse.
 
@@ -31,7 +31,7 @@ Nel [pannello web](https://cindrime.eu/api/admin) trovi anche questi comandi.
 
 ## Premi e acquisti
 
-Apri [Surrexi e Shop → Guadagni e pubblicità](../../apps/gioco/lib/schermate/admin.dart#L279). **Guadagni è spento** e blocca pubblicità e acquisti reali anche quando le singole opzioni sono accese.
+Apri [Mira e Shop → Guadagni e pubblicità](../../apps/gioco/lib/schermate/admin.dart#L279). **Guadagni è spento** e blocca pubblicità e acquisti reali anche quando le singole opzioni sono accese.
 
 | Voce | Stato iniziale | Esempio |
 |---|---|---|
@@ -46,7 +46,7 @@ Apri [Surrexi e Shop → Guadagni e pubblicità](../../apps/gioco/lib/schermate/
 
 | Sezione | Stato iniziale | Esempio |
 |---|---|---|
-| [SURREXI](../../apps/gioco/lib/schermate/admin.dart#L278) | Chat e Plus spenti | Consente una conversazione o l’accesso alle funzioni Plus. |
+| [MIRA](../../apps/gioco/lib/schermate/admin.dart#L278) | Chat e Plus spenti | Consente una conversazione o l’accesso alle funzioni Plus. |
 | [Enigmi](../../apps/gioco/lib/schermate/admin.dart#L1074) · [Casi](../../apps/gioco/lib/schermate/admin.dart#L4600) | Pause spente | Ferma solo i nuovi casi lasciando attiva la produzione di enigmi. |
 | [Espansioni](../../apps/gioco/lib/schermate/admin.dart#L277) | Bozze automatiche spente · pubblicazione automatica accesa | Prepara una bozza in automatico o pubblica un pacchetto completo idoneo. |
 | [Impostazioni del giocatore](../../apps/gioco/lib/servizi/notifiche.dart#L239) | Avviso serale spento | Ricorda il torneo delle 20:50 di Roma sul telefono. |

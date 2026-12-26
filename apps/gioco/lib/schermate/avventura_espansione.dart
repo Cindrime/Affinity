@@ -88,7 +88,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> with ScenaMusi
       '$_chiave:visita', DateTime.now().toIso8601String());
 
   /// «Nella puntata precedente…» (dicembre 2026): se riapri una storia lasciata a metà da
-  /// almeno 2 giorni, Surrexi ricorda dove eri arrivato con il finale dell'ultima tappa.
+  /// almeno 2 giorni, Mira ricorda dove eri arrivato con il finale dell'ultima tappa.
   String? _puntataPrecedente() {
     final prefs = widget.gioco.prefs, k = '$_chiave:visita', ora = DateTime.now();
     final prima = DateTime.tryParse(prefs.getString(k) ?? '');

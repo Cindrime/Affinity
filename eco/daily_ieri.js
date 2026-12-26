@@ -8,7 +8,7 @@ const giornoUTC = (g) => Date.parse(g + "T00:00:00Z") / 86400000;
 export const ieri = (oggi) => new Date((giornoUTC(oggi) - 1) * 86400000).toISOString().slice(0, 10);
 
 // Stesso indice di Catalogo.daily sul telefono, anche quando il Daily di
-// Surrexi è assente o incompleto. La soluzione non arriva mai dal client.
+// Mira è assente o incompleto. La soluzione non arriva mai dal client.
 const solo = new Set(catalogo.percorsi.solo);
 const ordine = catalogo.daily?.length ? catalogo.daily : catalogo.enigmi.map(e => e.id);
 const altri = ordine.filter(id => !solo.has(id));

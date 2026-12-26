@@ -4,7 +4,7 @@ import {crea} from './ambiente.mjs';
 const fb='/api/fb/eventi';
 const key='k=segreto-di-prova';
 
-test('La coda Allusive contiene solo eventi del gioco; Surrexi riceve solo un cursore senza dati', async () => {
+test('La coda Allusive contiene solo eventi del gioco; Mira riceve solo un cursore senza dati', async () => {
   const a=crea();
   await a.R.evento({tipo:'indizio_corretto', prima:'prima privata', dopo:'dopo privato', motivo:'nota'});
   await a.R.evento({tipo:'correzione',domanda:'ciao',risposta:'ciao'});

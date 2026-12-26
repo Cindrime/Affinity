@@ -623,7 +623,7 @@ class _SchermataClubState extends State<SchermataClub> {
       for (final (i, x) in ((c['torneo'] as Map?)?['classifica'] as List? ?? const []).take(5).indexed)
         _riga(Icons.emoji_events_outlined, '${i + 1}° ${x['nome']}', destra: '${x['punti']}', bottino: i < 3 ? Bottino.coppa : null),
       if ((c['aethra'] as Map?)?['commento'].toString().isNotEmpty == true) ...[
-        _titolo(tr('Il commento di Surrexi')),
+        _titolo(tr('Il commento di Mira')),
         Text('${Lingua.cita(testoDellaGuida((c['aethra'] as Map)['commento'].toString()))}', style: const TextStyle(color: kCiano, fontStyle: FontStyle.italic)),
       ],
       if ((c['onori'] as List? ?? const []).isNotEmpty) ...[
@@ -695,7 +695,7 @@ class _SchermataClubState extends State<SchermataClub> {
         Padding(
           padding: const EdgeInsets.only(top: 10),
           child: Text.rich(TextSpan(children: [
-            const TextSpan(text: 'SURREXI  ', style: TextStyle(color: kOro, fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w800)),
+            const TextSpan(text: 'MIRA  ', style: TextStyle(color: kOro, fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w800)),
             TextSpan(text: testoDellaGuida(tr(((c['aethra'] as Map?)?['motto'] ?? '').toString()))),
           ]), style: const TextStyle(color: kCiano, fontStyle: FontStyle.italic, fontSize: 13.5)),
         ),

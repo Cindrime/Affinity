@@ -4,7 +4,7 @@ import {scartaConfig} from "./cache_pubblica.js";
 // legge e cambia da qui OGNI funzione accendibile, dovunque sia salvata:
 //   - "aspetto":  regole del manifesto (funzioni.<nome>, serie.notifiche…) lette dall'app all'avvio
 //   - "utenti":   configurazioni nel Durable Object Utenti (fasce, eventi, badge, sfida, pubblicità, monete…)
-//   - "raccolta": configurazioni nel Durable Object Raccolta (espansioni, Surrexi…)
+//   - "raccolta": configurazioni nel Durable Object Raccolta (espansioni, Mira…)
 //   - "ambiente": variabili del Worker su Cloudflare (solo lettura: si cambiano dalla dashboard)
 // REGOLA (docs/INTERRUTTORI.md): chi aggiunge una funzione accendibile aggiunge qui la sua voce.
 // Voci con `inArrivo`: la funzione è in una PR non ancora unita; il pannello la mostra spenta e bloccata.
@@ -24,7 +24,7 @@ export const SEZIONI = [
   { id: "giocatori", nome: "Nuovi giocatori e serie", nota: "Prima partita guidata, salvaserie e promemoria." },
   { id: "eventi", nome: "Eventi e tornei", nota: "Calendario, tornei, badge e sfide." },
   { id: "guadagni", nome: "Monete, guadagni e pubblicità", nota: "Tutto ciò che tocca monete e soldi veri. Le voci delicate chiedono conferma." },
-  { id: "contenuti", nome: "Contenuti e Surrexi", nota: "Espansioni nello Shop e servizi di Surrexi per i giocatori." },
+  { id: "contenuti", nome: "Contenuti e Mira", nota: "Espansioni nello Shop e servizi di Mira per i giocatori." },
   { id: "tecnico", nome: "Avanzate", nota: "Impostazioni tecniche del server." },
 ];
 
@@ -66,13 +66,13 @@ export const INTERRUTTORI = [
   carta("intesa_2v2", "Intesa · 2 contro 2", "Permette di creare stanze con indizi diversi per i due compagni e un suggerimento a testa per round."),
   carta("bluff_battaglia", "Bluff · Battaglia", "Permette di creare battaglie con dichiarazione segreta, rischio e risposta finale."),
   carta("daily_ieri", "Il Daily di ieri", "Mostra in Archivio le piste più comuni dopo la partita. Raccoglie solo tentativi del catalogo per statistiche aggregate degli account."),
-  carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
+  carta("detective", "Detective", "Carta «Detective»: i gialli di Mira."),
   carta("avventura", "Avventura", "Carta «Avventura»: mondi e costellazioni."),
   carta("categorie", "Categorie", "Carta «Categorie» in «Altri modi di giocare»."),
   carta("lampo", "Lampo", "Carta «Lampo»: 90 secondi con serie e bonus."),
   carta("allenamento", "Allenamento", "Carta «Allenamento» sui punti deboli."),
   carta("enigma_settimana", "Enigma della settimana", "Carta dell'enigma creato da un giocatore."),
-  carta("al_contrario", "Al contrario", "Carta «Al contrario»: il giocatore dà gli indizi, Surrexi indovina."),
+  carta("al_contrario", "Al contrario", "Carta «Al contrario»: il giocatore dà gli indizi, Mira indovina."),
   carta("filo", "Filo", "Mostra la carta «Filo» per scoprire il tema nascosto."),
   carta("catena", "Catena", "Mostra la carta «Catena» per giocare in 60 secondi."),
   carta("intruso", "Intruso", "Mostra la carta «Intruso» per trovare chi non c’entra."),
@@ -82,7 +82,7 @@ export const INTERRUTTORI = [
   carta("mappa", "Mappa", "Carta «Mappa» delle parole della community."),
   carta("raccolta", "Raccolta", "Carta «Raccolta»: stelle, temi e parole."),
   carta("bacheca", "Bacheca", "Carta «Bacheca»: premi e traguardi."),
-  carta("diario", "Diario di Surrexi", "Carta «Diario di Surrexi»."),
+  carta("diario", "Diario di Mira", "Carta «Diario di Mira»."),
 
   // ---------------------------------------------------------------- nuovi giocatori e serie (PR 203)
   { id: "promemoria-ospite", sezione: "giocatori", nome: "Promemoria per gli ospiti", cosa: "Suggerisce di creare un account alla soglia di partite prevista.", dove: "utenti", chiave: "promemoria-ospite:v1", campo: "attivo", base: cataloghi.promemoria_ospite_5a, predefinito: false },
@@ -98,7 +98,7 @@ export const INTERRUTTORI = [
   { id: "ritorno-push", sezione: "giocatori", nome: "Notifica di ritorno", cosa: "A chi ha dato il consenso alle notifiche e manca da 3 giorni manda al massimo una notifica ogni 3 giorni, solo di giorno nel suo fuso.", dove: "utenti", chiave: "cfg:ritorno-push:v1", campo: "attivo", base: { version: 1, giorniAssenza: 3, giorniTraInvii: 3 }, predefinito: true },
   { id: "serie-rischio", sezione: "giocatori", nome: "Serie Daily a rischio", cosa: "Dalle 20 di Roma avvisa in posta se la serie è attiva e il Daily di oggi manca.", dove: "utenti", chiave: "cfg:serie-rischio:v1", campo: "attivo", base:{version:1}, predefinito:true },
   { id: "premi-daily", sezione: "giocatori", nome: "Badge mensili del Daily", cosa: "Chi risolve il Daily in 4, 12 o 24 giorni dello stesso mese riceve un badge in posta, una volta sola e senza monete.", dove: "utenti", chiave: "cfg:premi-daily:v1", campo: "attivo", base:{version:1}, predefinito:true },
-  { id: "primi.consigli", sezione: "giocatori", nome: "Consigli di Surrexi nella prima partita", cosa: "Frasi brevi che spiegano cosa fare durante la prima partita.", dove: "aspetto", chiave: "primi.consigli", predefinito: true, pannello: "Aspetto, premi e negozio" },
+  { id: "primi.consigli", sezione: "giocatori", nome: "Consigli di Mira nella prima partita", cosa: "Frasi brevi che spiegano cosa fare durante la prima partita.", dove: "aspetto", chiave: "primi.consigli", predefinito: true, pannello: "Aspetto, premi e negozio" },
   { id: "funzioni.salvaserie", sezione: "giocatori", nome: "Salvaserie", cosa: "Avviso nella Home e frase a fine Daily per non perdere la serie.", dove: "aspetto", chiave: "funzioni.salvaserie", predefinito: true, pannello: "Aspetto, premi e negozio" },
   { id: "funzioni.esporta_dati", sezione: "giocatori", nome: "Scarica i miei dati", cosa: "Mostra in Account il tasto per scaricare e condividere i propri dati in formato JSON.", dove: "aspetto", chiave: "funzioni.esporta_dati", predefinito: true, pannello: "Aspetto, premi e negozio" },
   { id: "funzioni.rimuovi_amico", sezione: "giocatori", nome: "Rimuovi amico", cosa: "Permette di rimuovere un amico dopo conferma, senza bloccarlo.", dove: "aspetto", chiave: "funzioni.rimuovi_amico", predefinito: true, pannello: "Aspetto, premi e negozio" },
@@ -137,11 +137,11 @@ export const INTERRUTTORI = [
   { id: "pubblicita.interstiziali", sezione: "guadagni", nome: "Annunci tra una partita e l'altra", cosa: "Annunci a tutto schermo rari (regole di frequenza in «Guadagni e pubblicità»).", dove: "utenti", chiave: "cfg:pubblicita", campo: "interstiziali", predefinito: false, delicato: true, pannello: "Guadagni e pubblicità" },
   { id: "pubblicita.saltaDopoVideo", sezione: "guadagni", nome: "Niente annuncio dopo un video", cosa: "Se il giocatore ha appena visto un video con premio, il prossimo annuncio salta.", dove: "utenti", chiave: "cfg:pubblicita", campo: "saltaDopoVideo", predefinito: true, pannello: "Guadagni e pubblicità" },
 
-  // ---------------------------------------------------------------- contenuti e Surrexi
+  // ---------------------------------------------------------------- contenuti e Mira
   { id: "import-json", sezione: "contenuti", nome: "Importa file JSON (Enigmi e Casi Detective)", cosa: "Mostra nel pannello admin il tasto «Importa file JSON» per caricare enigmi e casi nella coda «Da approvare».", dove: "raccolta", chiave: "cfg:import-json:v1", campo: "attivo", base:{version:1}, predefinito:true },
   { id: "ricerca-enigmi", sezione: "contenuti", nome: "Crea enigmi con ricerca web", cosa: "Mostra nel pannello admin il tasto «Crea con ricerca»: il telefono cerca e apre le pagine, Mira sceglie da sola cosa leggere e scrive l'enigma solo con fatti trovati nelle fonti, nelle 6 lingue. Finisce nella coda «Da approvare» con le fonti.", dove: "raccolta", chiave: "cfg:ricerca-enigmi:v1", campo: "attivo", base:{version:1}, predefinito:true },
   { id: "traduzioni-enigmi", sezione: "contenuti", nome: "Traduzioni di Mira degli enigmi approvati", cosa: "Mira traduce in inglese, spagnolo, portoghese, francese e tedesco gli enigmi approvati che esistono solo in italiano (con revisora madrelingua e giocatore di prova) e le lingue che passano i controlli entrano subito nel gioco. Spento = Mira non riceve enigmi da tradurre e non può aggiungere lingue; quelle già aggiunte restano. Elenco e tasto «togli» nella pagina Traduzioni degli enigmi.", dove: "raccolta", chiave: "cfg:traduzioni-enigmi:v1", campo: "attivo", base:{version:1}, predefinito:true },
-  { id: "diario-giovedi", sezione: "contenuti", nome: "Diario di Surrexi anche il giovedì", cosa: "Oltre alla pagina della domenica sera, il Diario di Surrexi ne scrive una anche il giovedì sera (dalle 18, ora italiana). Spento = una sola pagina a settimana.", dove: "raccolta", chiave: "cfg:diario-giovedi:v1", campo: "attivo", base:{version:1}, predefinito:true },
+  { id: "diario-giovedi", sezione: "contenuti", nome: "Diario di Mira anche il giovedì", cosa: "Oltre alla pagina della domenica sera, il Diario di Mira ne scrive una anche il giovedì sera (dalle 18, ora italiana). Spento = una sola pagina a settimana.", dove: "raccolta", chiave: "cfg:diario-giovedi:v1", campo: "attivo", base:{version:1}, predefinito:true },
   { id: "partite-anonime", sezione: "contenuti", nome: "Partite anonime per Mira", cosa: "Il server salva da solo, senza nick né id, le partite (parole provate, affinità, indizi, esito) per migliorare Mira. Dopo 24 mesi toglie il nick dalle partite originali. Si scaricano dal pannello.", dove: "raccolta", chiave: "cfg:partite-anonime:v1", campo: "attivo", base:{version:1}, predefinito:true },
   { id: "archivio-partite", sezione: "contenuti", nome: "Archivio partite", cosa: "Permette di archiviare o ripristinare con conferma le partite oltre dodici mesi.", dove: "raccolta", chiave: "cfg:archivio-partite:v1", campo: "attivo", base:{version:1}, predefinito:true, delicato:true },
   { id: "espansioni.auto", sezione: "contenuti", nome: "Bozze automatiche delle espansioni", cosa: "Quando ci sono abbastanza enigmi il server prepara una bozza di espansione.", dove: "raccolta", chiave: "cfg:espansioni", campo: "auto", predefinito: false, pannello: "Espansioni" },
@@ -170,10 +170,10 @@ export const INTERRUTTORI = [
   { id: "funzioni.pagine_server", sezione: "contenuti", nome: "Pagine create dal pannello", cosa: "Le pagine fatte in Aspetto › Home e avvisi › Pagine (titoli, testi, immagini, tasti) si aprono dai tasti degli avvisi. Spento = i tasti verso le pagine non fanno nulla.", dove: "aspetto", chiave: "funzioni.pagine_server", predefinito: true, pannello: "Aspetto, premi e negozio" },
   { id: "funzioni.risparmio_calore", sezione: "contenuti", nome: "Protezione dal calore", cosa: "Appena l'iPhone si intiepidisce la grafica passa da sola a Eco (animazioni ferme) e la Home chiede meno spesso al server; torna normale quando il telefono si raffredda. Spento = Eco solo quando il telefono è già caldo.", dove: "aspetto", chiave: "funzioni.risparmio_calore", predefinito: true },
   { id: "funzioni.animazioni_leggere", sezione: "contenuti", nome: "Animazioni leggere", cosa: "Contro il telefono bollente: le animazioni di sfondo (cielo, orbe, cornici, video del profilo) si muovono 20 volte al secondo invece di 30 e si fermano dopo 10 secondi senza tocchi; con la grafica Eco restano ferme del tutto. I numeri si cambiano con le regole grafica.fps_ambiente e grafica.riposo_secondi. Spento = come prima (30 al secondo, ferme dopo 15 secondi).", dove: "aspetto", chiave: "funzioni.animazioni_leggere", predefinito: true },
-  { id: "funzioni.celestial", sezione: "contenuti", nome: "Edizione Celestial", cosa: "La Home come sala dell'osservatorio, con la sfera e la scelta Classica/Classificata dorata, e il benvenuto con Surrexi. Spento = Home e benvenuto di prima; le altre schermate restano nel nuovo stile.", dove: "aspetto", chiave: "funzioni.celestial", predefinito: true },
+  { id: "funzioni.celestial", sezione: "contenuti", nome: "Edizione Celestial", cosa: "La Home come sala dell'osservatorio, con la sfera e la scelta Classica/Classificata dorata, e il benvenuto con Mira. Spento = Home e benvenuto di prima; le altre schermate restano nel nuovo stile.", dove: "aspetto", chiave: "funzioni.celestial", predefinito: true },
   { id: "funzioni.musica_server", sezione: "contenuti", nome: "Musica dal server", cosa: "Chi ha acceso «Musica ambient» sente i brani scaricati dal server (quelli di Natale solo fino al 6/1). Spento = la musica di prima, dentro l'app.", dove: "aspetto", chiave: "funzioni.musica_server", predefinito: true },
-  { id: "surrexi.creazioni", sezione: "contenuti", nome: "Creazioni di Surrexi", cosa: "Enigma infinito e «Fai scrivere un caso» del Detective, visibili solo se Mira li sa fare.", dove: "raccolta", chiave: "cfg:surrexi-giocatori", campo: "creazioni", predefinito: false, pannello: "Surrexi" },
-  { id: "surrexi.fuori", sezione: "contenuti", nome: "Surrexi fuori servizio", cosa: "Acceso = i giocatori vedono «Surrexi è fuori servizio» e i messaggi non si consumano.", dove: "raccolta", chiave: "cfg:aethra-fuori", campo: "fuori", predefinito: false, delicato: true, pannello: "Surrexi" },
+  { id: "surrexi.creazioni", sezione: "contenuti", nome: "Creazioni di Mira", cosa: "Enigma infinito e «Fai scrivere un caso» del Detective, visibili solo se Mira li sa fare.", dove: "raccolta", chiave: "cfg:surrexi-giocatori", campo: "creazioni", predefinito: false, pannello: "Mira" },
+  { id: "surrexi.fuori", sezione: "contenuti", nome: "Mira fuori servizio", cosa: "Acceso = i giocatori vedono «Mira è fuori servizio» e i messaggi non si consumano.", dove: "raccolta", chiave: "cfg:aethra-fuori", campo: "fuori", predefinito: false, delicato: true, pannello: "Mira" },
 
   // ---------------------------------------------------------------- avanzate
   { id: "categorie-pareri", sezione: "tecnico", nome: "Categorie dei pareri", cosa: "Permette di filtrare i pareri per idea, errore, enigma o altro.", dove: "utenti", chiave: "categorie-pareri:v1", campo: "attivo", base: cataloghi.categorie_pareri_5a, predefinito: false },
@@ -197,7 +197,7 @@ export const INTERRUTTORI = [
 ];
 
 export const perId = new Map(INTERRUTTORI.map((x) => [x.id, x]));
-const MESSAGGIO_FUORI = "Surrexi è fuori servizio per un po'. I tuoi messaggi non vengono consumati: riprova più tardi.";
+const MESSAGGIO_FUORI = "Mira è fuori servizio per un po'. I tuoi messaggi non vengono consumati: riprova più tardi.";
 
 // Regola del manifesto valida adesso (rispetta dal/al come AspettoRemoto nell'app)
 function regolaAttiva(regole, chiave, ora) {
@@ -220,7 +220,7 @@ export async function nelDO(st, dove, req, b, ora = Date.now()) {
     const prima = (await st.get(v.chiave)) || {};
     const dopo = { ...(v.base || {}), ...prima, [v.campo]: b.acceso };
     const quando = new Date(ora).toISOString(), chi = String(b.chi || "admin").slice(0, 40);
-    // stessi registri delle rotte di prima: l'audit delle monete e «chi/quando» di Surrexi ed espansioni
+    // stessi registri delle rotte di prima: l'audit delle monete e «chi/quando» di Mira ed espansioni
     if (v.chiave === "cfg:eco") dopo.audit = [...(prima.audit || []), { t: quando, chi, scritture: b.acceso, nota: "Interruttori del pannello" }].slice(-50);
     if (v.chiave === "cfg:aethra-fuori") { dopo.messaggio = b.acceso ? prima.messaggio || MESSAGGIO_FUORI : ""; dopo.t = quando; dopo.chi = chi; }
     if (v.chiave === "cfg:surrexi-giocatori") { dopo.t = quando; dopo.chi = chi; }
@@ -309,7 +309,7 @@ export const frase = (b) => {
 // Andrei, 13/12 19:54: «solo quelli che mi costringono ad aprire iva spenti, tutto il resto lo voglio acceso».
 // Le funzioni qui sotto si accendono UNA volta sola al primo avvio del server aggiornato; se poi l'admin
 // le spegne dal pannello restano spente. Restano spente: Guadagni, acquisti in euro, annunci e acquisti
-// di prova (partita IVA), Creazioni di Surrexi (serve Mira accesa per i giocatori), «Surrexi fuori servizio»
+// di prova (partita IVA), Creazioni di Mira (serve Mira accesa per i giocatori), «Mira fuori servizio»
 // (non è una funzione), «premi di valore solo con email confermata» (è un blocco, non una funzione).
 export const ACCESE_13_12 = ["funzioni.domanda_eta", "funzioni.avviso_genitori", "fasce", "eventi", "badge", "sfida-diretta", "espansioni.auto"];
 export const SEGNO_ACCESE = "interruttori:accese-20261213";

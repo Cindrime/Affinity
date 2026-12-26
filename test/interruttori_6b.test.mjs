@@ -9,5 +9,5 @@ test('Regole · riferimenti e valori iniziali',()=>{
   for(const k of ['guadagni','interstiziali','scritture','pausaCasi','bozzeAutomatiche','avvisoSerale'])
     assert.equal(valori.get(k),false,k);
   for(const k of ['video','funzioni.detective','pubblicaDaSola','App Store']) assert.equal(valori.get(k),true,k);
-  assert.equal(valori.get('SURREXI.chat'),'spenta');
+  assert.equal(valori.get('MIRA.chat'),'spenta');
 });

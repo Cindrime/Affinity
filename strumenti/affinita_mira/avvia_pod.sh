@@ -1,7 +1,7 @@
 #!/bin/bash
 # Mette in piedi Mira base (Qwen4-35B-A3B Q4_K_M, senza adattatore) su un pod RunPod temporaneo e lancia
 # il calcolo delle affinità. Pod: immagine runpod/pytorch (ha nvcc e /start.sh), GPU 48 GB (A40/A6000, sm86).
-# TRAPPOLE (strumenti/affinita_mira/LEGGIMI.md): il Worker di Surrexi «adotta» i pod RUNNING non suoi e
+# TRAPPOLE (strumenti/affinita_mira/LEGGIMI.md): il Worker di Mira «adotta» i pod RUNNING non suoi e
 # cambia il comando in avvio.sh e RIAVVIA il pod una volta (disco del container svuotato): lanciare questo
 # script solo DOPO quel riavvio. Poi chiudere avvio.sh per pid (mai pkill -f, e mai il pid 1 / la bash -c
 # del comando, che contengono anch'essi «avvio.sh»).

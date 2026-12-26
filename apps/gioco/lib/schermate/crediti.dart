@@ -18,10 +18,10 @@ class SchermataCrediti extends StatelessWidget {
     (tr("Frasi usate per creare gli enigmi"), tr("Tatoeba (tatoeba.org), contributori di Tatoeba, CC BY 2.0 FR; UD Italian-MarkIT (Paccosi, Palmero Aprosio, Tonelli), CC BY 4.0.")),
     (tr("Relazioni tra le parole"), tr("MultiWordNet (Fondazione Bruno Kessler), CC BY 3.0; Princeton WordNet 3.0, licenza WordNet.")),
     (tr("Paesi, capitali e comuni"), tr("Alcuni indizi contengono informazioni da «countries» di mledoze (github.com/mledoze/countries), disponibile con licenza Open Database License (ODbL) 1.0; «comuni-italiani» di Michele Locati, dati ISTAT, licenza CC BY 4.0.")),
-    (firmaSurrexi, tr("Surrexi, la guida di Allusive, è basata su un modello linguistico della famiglia Qwen (© Alibaba Cloud, licenza Apache 2.0), modificato con un nostro ulteriore addestramento, e gira sui nostri server con llama.cpp (licenza MIT). Allusive non è affiliato né sponsorizzato da Alibaba Cloud.")),
+    (firmaSurrexi, tr("Mira, la guida di Allusive, è basata su un modello linguistico della famiglia Qwen (© Alibaba Cloud, licenza Apache 2.0), modificato con un nostro ulteriore addestramento, e gira sui nostri server con llama.cpp (licenza MIT). Allusive non è affiliato né sponsorizzato da Alibaba Cloud.")),
     (tr("Immagini create con IA"), tr("Carte, sfondi, temi delle feste, premi e copertine dei casi Detective sono generati con FLUX.1 [schnell] (Black Forest Labs), licenza Apache 2.0.")),
     (tr("Animazioni create con IA"), tr("Gli sfondi animati sono generati da una macchina con LTX-Video (Lightricks), LTXV Open Weights License; ognuno porta la scritta «Animazione creata con IA».")),
-    (tr("Testi automatici del server"), tr("Traduzioni, diario di Surrexi, testi dei temi delle feste e proposte di indizi sono preparati con Cloudflare Workers AI usando Mistral Small 3.1 (Mistral AI) e Qwen3 30B A3B (Alibaba Cloud), entrambi con licenza Apache 2.0, M2M100 (Meta, MIT) e BGE-M3 (BAAI, MIT).")),
+    (tr("Testi automatici del server"), tr("Traduzioni, diario di Mira, testi dei temi delle feste e proposte di indizi sono preparati con Cloudflare Workers AI usando Mistral Small 3.1 (Mistral AI) e Qwen3 30B A3B (Alibaba Cloud), entrambi con licenza Apache 2.0, M2M100 (Meta, MIT) e BGE-M3 (BAAI, MIT).")),
     (tr("Codice dell’app"), tr("Allusive è scritto con Flutter (Google, licenza BSD) e pacchetti open source: l’elenco completo, con il testo di ogni licenza, è nel tasto qui sotto.")),
   ];
 

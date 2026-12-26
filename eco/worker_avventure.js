@@ -200,8 +200,8 @@ export default {
     if (limitePubblico) return limitePubblico;
     if (req.body) { const errore=await controllaCorpo(req); if (errore) return errore; }
     // domini secondari (cindrime.it/.online/.art/.shop e www.cindrime.eu) → cindrime.eu, stesso percorso.
-    // Solo il dominio nudo e www: aehtra.cindrime.eu e mira.cindrime.eu (Surrexi/Mira) arrivano qui
-    // inoltrati dal Worker aehtra e NON vanno rinviati (il 301 rompeva accesso e registrazione di Surrexi).
+    // Solo il dominio nudo e www: aehtra.cindrime.eu e mira.cindrime.eu (Mira) arrivano qui
+    // inoltrati dal Worker aehtra e NON vanno rinviati (il 301 rompeva accesso e registrazione di Mira).
     if (dominioSecondario(url.hostname)) {
       return Response.redirect('https://cindrime.eu' + url.pathname + url.search, 301);
     }
@@ -251,7 +251,7 @@ export default {
     if (percorso === '/api/admin/limite-amici') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (percorso === '/api/admin/limite-club') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (richiestaSfida(url)) return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
-    // Diario di Surrexi nelle 6 lingue (11/12/2026): le build uscite non dicono la lingua quando lo chiedono,
+    // Diario di Mira nelle 6 lingue (11/12/2026): le build uscite non dicono la lingua quando lo chiedono,
     // quindi si ricorda (in sottofondo, solo un'impronta dell'indirizzo) la lingua di gioco che l'app usa
     // nelle altre chiamate: partite, account, motori delle lingue. La richiesta si copia prima di inoltrarla.
     if (!blocco && typeof ctx?.waitUntil === 'function' && env.AFFINITY_TOKEN && env.RACCOLTA && (percorso === '/api/fb/eventi' || percorso.startsWith('/api/acc/') || percorso.startsWith('/api/motore/'))) {

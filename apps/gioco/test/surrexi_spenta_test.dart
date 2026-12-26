@@ -1,4 +1,4 @@
-// Surrexi spenta dall'admin: ai giocatori il tasto centrale della barra in basso non si mostra (niente «in viaggio»
+// Mira spenta dall'admin: ai giocatori il tasto centrale della barra in basso non si mostra (niente «in viaggio»
 // davanti ai revisori Apple); l'admin lo vede sempre; riaccesa dal pannello ricompare per tutti, senza nuova build.
 // Con SURREXI_FOTO=/cartella salva anche le foto della Home.
 import 'dart:io';
@@ -50,10 +50,10 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   }
 
-  testWidgets('Spenta: il giocatore non vede Surrexi, la barra ha 4 voci', (tester) async {
+  testWidgets('Spenta: il giocatore non vede Mira, la barra ha 4 voci', (tester) async {
     await apri(tester, admin: false);
-    expect(find.bySemanticsLabel('Parla con Surrexi'), findsNothing);
-    expect(find.bySemanticsLabel('Surrexi è in viaggio'), findsNothing);
+    expect(find.bySemanticsLabel('Parla con Mira'), findsNothing);
+    expect(find.bySemanticsLabel('Mira è in viaggio'), findsNothing);
     for (final v in ['Home', 'Modalità', 'Shop', 'Club']) {
       expect(find.byTooltip(v), findsOneWidget);
     }
@@ -62,16 +62,16 @@ void main() {
 
   testWidgets('Spenta: l\'admin la vede ancora', (tester) async {
     await apri(tester, admin: true);
-    expect(find.bySemanticsLabel('Surrexi è in viaggio'), findsOneWidget);
+    expect(find.bySemanticsLabel('Mira è in viaggio'), findsOneWidget);
     await foto(tester, 'spenta_admin');
   });
 
   testWidgets('Riaccesa dal pannello: ricompare al giocatore senza riavviare', (tester) async {
     await apri(tester, admin: false);
-    expect(find.bySemanticsLabel('Parla con Surrexi'), findsNothing);
+    expect(find.bySemanticsLabel('Parla con Mira'), findsNothing);
     serviziSurrexi.value = const ServiziSurrexi(chat: 'monete');
     await tester.pump();
-    expect(find.bySemanticsLabel('Parla con Surrexi'), findsOneWidget);
+    expect(find.bySemanticsLabel('Parla con Mira'), findsOneWidget);
     await foto(tester, 'accesa_giocatore');
   });
 
@@ -92,10 +92,10 @@ void main() {
     serviziSurrexi.value = ServiziSurrexi.spenti;
     await tester.pumpWidget(RepaintBoundary(key: const ValueKey('foto'), child: MaterialApp(theme: temaAffinity, home: SchermataDetective(gioco: g))));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Fai scrivere un caso a Surrexi'), findsNothing);
+    expect(find.text('Fai scrivere un caso a Mira'), findsNothing);
     await foto(tester, 'detective_senza_scrivi');
     serviziSurrexi.value = const ServiziSurrexi(creazioni: true);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Fai scrivere un caso a Surrexi'), findsOneWidget);
+    expect(find.text('Fai scrivere un caso a Mira'), findsOneWidget);
   });
 }

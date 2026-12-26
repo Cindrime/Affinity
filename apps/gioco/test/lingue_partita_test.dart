@@ -1,7 +1,7 @@
 // Partite vere nelle 5 lingue straniere, come le fa un giocatore (dicembre 2026).
 // Build 638: in inglese il caldo/freddo usava le parole italiane (cera, torta, fiamma).
 // Qui per ogni lingua: prima apertura con il motore da scaricare (copre l'app finché non è pronto),
-// Daily e enigmi di Surrexi solo italiani dal server (non devono uscire), intro e Daily giocati
+// Daily e enigmi di Mira solo italiani dal server (non devono uscire), intro e Daily giocati
 // con la tastiera del gioco fino alla soluzione.
 // Foto: flutter test --update-goldens test/lingue_partita_test.dart (finiscono in test/prove_lingue/).
 import 'dart:convert';
@@ -37,7 +37,7 @@ class _Percorsi extends Fake with MockPlatformInterfaceMixin implements PathProv
   Future<String?> getTemporaryPath() async => d;
 }
 
-/// Il Daily di oggi sul server vero il 7/12: enigma di Surrexi SOLO in italiano (nessuna lingua).
+/// Il Daily di oggi sul server vero il 7/12: enigma di Mira SOLO in italiano (nessuna lingua).
 const _dailySoloItaliano = {
   'giorno': '2026-12-07',
   'enigma': {
@@ -50,7 +50,7 @@ const _dailySoloItaliano = {
   },
 };
 
-/// Enigmi di Surrexi approvati: uno solo in italiano, uno in tutte e 6 le lingue.
+/// Enigmi di Mira approvati: uno solo in italiano, uno in tutte e 6 le lingue.
 final _approvati = {
   'enigmi': [
     {'id': 'aehtra-900', 'parola': 'candela', 'indizi': ['Faccio luce.', 'Ho uno stoppino.', 'Mi consumo bruciando.', 'Sono di cera.', 'Sto sulla torta di compleanno.']},
@@ -89,7 +89,7 @@ void main() {
       SharedPreferences.setMockInitialValues({'allusive-lingua': l, 'avvio_logo_visto': true});
       Gioco.statoMotore.value = null;
 
-      // server finto: motore della lingua scaricabile, Daily e enigmi di Surrexi solo italiani
+      // server finto: motore della lingua scaricabile, Daily e enigmi di Mira solo italiani
       final scaricati = <String>[];
       final server = MockClient((req) async {
         final p = req.url.path;
@@ -170,7 +170,7 @@ void main() {
       expect(daily.inTutteLeLingue, isTrue);
       expect(g.sasd.conosce(daily.parola) || daily.parola.contains(' '), isTrue, reason: 'soluzione «${daily.parola}» nel motore $l');
 
-      // 4) enigmi di Surrexi solo italiani: non entrano nel gioco in $l
+      // 4) enigmi di Mira solo italiani: non entrano nel gioco in $l
       await tester.runAsync(() => http.runWithClient(() => g.scaricaEnigmiAehtra(), () => server));
       expect(g.catalogo.tuttiAehtra.map((e) => e.id), contains('aehtra-900'));
       expect(g.catalogo.aehtra, isEmpty);

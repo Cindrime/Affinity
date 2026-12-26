@@ -28,7 +28,7 @@ CATALOGHI = ['lib/servizi/premi.dart', 'lib/schermate/party_dati.dart',
 LINGUE = ['en', 'es', 'pt', 'fr', 'de']
 CARTELLA = 'assets/lingue'
 # parole che restano uguali in tutte le lingue (nomi propri, marchi, termini di gioco)
-UGUALI_OK = re.compile(r'^(Allusive|Surrexi|NOVA|Daily|Studio VFX|Eco|Standard|Ultra|Cinematic|Loki|Party|After Dark|Detective|Boss|Badge|Admin|Avatar|Ok|OK|Club|Online|Pass|Beta|beta)$')
+UGUALI_OK = re.compile(r'^(Allusive|Mira|NOVA|Daily|Studio VFX|Eco|Standard|Ultra|Cinematic|Loki|Party|After Dark|Detective|Boss|Badge|Admin|Avatar|Ok|OK|Club|Online|Pass|Beta|beta)$')
 
 
 def valore(lit):

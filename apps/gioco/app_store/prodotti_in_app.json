@@ -1,5 +1,5 @@
 {
-  "_nota": "Bozza dei prodotti da creare in App Store Connect (Allusive → Monetizzazione → Acquisti in-app). Gli ID devono essere IDENTICI a eco/config.js (PRODOTTI_APPSTORE) e lib/servizi/acquisti.dart. Prezzi in euro = fascia di prezzo Apple corrispondente; Apple calcola le altre valute. Nome max 30 caratteri, descrizione max 45. Il catalogo di prima uscita conserva tutti e cinque i prodotti elencati. Con Guadagni spento, nessuno dei cinque è in vendita alla prima uscita. Plus e i prodotti aethra_* servono solo quando Surrexi è aperta ai giocatori (oggi è spenta): crearli dopo.",
+  "_nota": "Bozza dei prodotti da creare in App Store Connect (Allusive → Monetizzazione → Acquisti in-app). Gli ID devono essere IDENTICI a eco/config.js (PRODOTTI_APPSTORE) e lib/servizi/acquisti.dart. Prezzi in euro = fascia di prezzo Apple corrispondente; Apple calcola le altre valute. Nome max 30 caratteri, descrizione max 45. Il catalogo di prima uscita conserva tutti e cinque i prodotti elencati. Con Guadagni spento, nessuno dei cinque è in vendita alla prima uscita. Plus e i prodotti aethra_* servono solo quando Mira è aperta ai giocatori (oggi è spenta): crearli dopo.",
   "alla_prima_uscita": [
     {"id": "monete_1000", "tipo": "Consumabile", "prezzo_eur": "0,99", "monete": 1000,
      "nome": {"it": "1.000 monete", "en": "1,000 coins", "es": "1.000 monedas", "pt-BR": "1.000 moedas", "fr": "1 000 pièces", "de": "1.000 Münzen"},
@@ -20,7 +20,7 @@
   "dopo_con_surrexi_aperta": [
     {"id": "affinity_plus_mensile", "tipo": "Abbonamento auto-rinnovabile, gruppo «Allusive Plus», durata 1 mese", "prezzo_eur": "DA DECIDERE (proposta 2,99)",
      "nome": {"it": "Allusive Plus", "en": "Allusive Plus", "es": "Allusive Plus", "pt-BR": "Allusive Plus", "fr": "Allusive Plus", "de": "Allusive Plus"},
-     "descrizione": {"it": "Surrexi con 100 messaggi al giorno", "en": "Surrexi with 100 messages a day", "es": "Surrexi con 100 mensajes al día", "pt-BR": "Surrexi com 100 mensagens por dia", "fr": "Surrexi avec 100 messages par jour", "de": "Surrexi mit 100 Nachrichten am Tag"}},
+     "descrizione": {"it": "Mira con 100 messaggi al giorno", "en": "Mira with 100 messages a day", "es": "Mira con 100 mensajes al día", "pt-BR": "Mira com 100 mensagens por dia", "fr": "Mira avec 100 messages par jour", "de": "Mira mit 100 Nachrichten am Tag"}},
     {"id": "aethra_pass", "tipo": "Consumabile", "prezzo_eur": "2,99"},
     {"id": "aethra_60", "tipo": "Consumabile", "prezzo_eur": "1,99"},
     {"id": "aethra_150", "tipo": "Consumabile", "prezzo_eur": "3,99"},

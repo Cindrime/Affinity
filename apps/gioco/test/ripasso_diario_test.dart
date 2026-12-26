@@ -24,7 +24,7 @@ void main() {
       await t.tap(riprova);
       await t.pumpAndSettle();
       expect(n, 2);
-      expect(find.text(vuoto ? tr('Il diario di Surrexi raccoglie una pagina per ogni settimana di gioco.') : 'Test'), findsOneWidget);
+      expect(find.text(vuoto ? tr('Il diario di Mira raccoglie una pagina per ogni settimana di gioco.') : 'Test'), findsOneWidget);
       if (!vuoto) expect(find.textContaining(Lingua.nomi['it']!), findsOneWidget);
       t.view.physicalSize = const Size(820, 1180);
       await t.pumpAndSettle();

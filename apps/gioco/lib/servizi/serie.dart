@@ -118,7 +118,7 @@ abstract final class SerieDaily {
   /// Testo del promemoria serale per il giorno [giorno], immaginando che il giocatore non apra
   /// il gioco prima di allora (così il testo resta vero anche se salta qualche giorno).
   static String testoNotifica({required Map<String, int> giorni, String? ultimaDaily, int serieDaily = 0, required int scudi, required String giorno}) {
-    final generico = tr('Il Daily di oggi ti aspetta: una parola nuova scelta da Surrexi.');
+    final generico = tr('Il Daily di oggi ti aspetta: una parola nuova scelta da Mira.');
     if (!acceso || !notificheConSerie) return generico;
     final s = StatoSerie.calcola(giorni: giorni, ultimaDaily: ultimaDaily, serieDaily: serieDaily, scudi: scudi, oggi: giorno, minima: minima);
     return switch (s.tipo) {

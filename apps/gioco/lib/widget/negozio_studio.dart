@@ -414,7 +414,7 @@ class _SfondiStudioState extends State<SfondiStudio> {
   }
 }
 
-String _nomePersonaggio(String? id) => id == null ? '' : id == 'aehtra' ? 'SURREXI' : id.toUpperCase();
+String _nomePersonaggio(String? id) => id == null ? '' : id == 'aehtra' ? 'MIRA' : id.toUpperCase();
 
 int colonneVetrina(BuildContext context) {
   final ridotto = MediaQuery.sizeOf(context).width < 370 || MediaQuery.textScalerOf(context).scale(12) > 15;

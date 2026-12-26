@@ -12,7 +12,7 @@ const attiva = async (a, admin) => {
   assert.equal((await a.chiama("/api/gestione/pubblicita", { token: admin.token, corpo: { guadagni: true } })).status, 200);
 };
 const saldo = async (a, g) => (await a.chiama("/api/acc/economia", { token: g.token })).j;
-// Surrexi per i giocatori: di base è spenta («in viaggio»); l'admin la accende a monete o a soldi veri
+// Mira per i giocatori: di base è spenta («in viaggio»); l'admin la accende a monete o a soldi veri
 const apriSurrexi = async (a, admin, corpo = { chat: "monete" }) => {
   const r = await a.chiama("/api/gestione/surrexi-giocatori", { token: admin.token, corpo });
   assert.equal(r.status, 200, JSON.stringify(r.j)); return r.j;
@@ -225,7 +225,7 @@ test("espansioni: la generazione automatica parte solo con abbastanza enigmi", a
 });
 
 // ---------------- PROPOSTE ----------------
-test("proposte: coda admin prima di Surrexi, motivazione, cronologia, stato per l'autore", async () => {
+test("proposte: coda admin prima di Mira, motivazione, cronologia, stato per l'autore", async () => {
   const a = crea();
   const admin = await a.giocatore("admin1", { admin: true });
   const g = await a.giocatore("gaia");
@@ -235,7 +235,7 @@ test("proposte: coda admin prima di Surrexi, motivazione, cronologia, stato per 
   let r = await proponi("gatto"); assert.equal(r.status, 200); const p1 = r.j.id;
   assert.ok(p1.startsWith("prop-"));
   assert.equal((await proponi("gatto")).status, 409, "doppione in attesa");
-  // Surrexi (il pod) non la vede
+  // Mira (il pod) non la vede
   const pod = (await a.chiama("/api/enigmi?da=0&tutti=1&k=segreto-di-prova")).j;
   assert.ok(!pod.enigmi.some((x) => x.parola === "gatto"));
   assert.equal((await a.chiama("/api/enigmi-da-rivedere?k=segreto-di-prova")).j.enigmi.length, 0);
@@ -255,8 +255,8 @@ test("proposte: coda admin prima di Surrexi, motivazione, cronologia, stato per 
   assert.equal(reg.storia.at(-1).chi, "admin1"); assert.deepEqual(reg.originale.parola, "gatto");
   // decisione ripetuta: già decisa
   assert.equal((await a.chiama("/api/gestione/proposta-decidi", { token: admin.token, corpo: { id: p1, azione: "approva" } })).status, 409);
-  assert.equal(await eventiAddestramento(a), eventiPrima, "rifiuto: niente arriva a Surrexi");
-  // seconda proposta: inviata a Surrexi (stesso percorso di «Rifai»)
+  assert.equal(await eventiAddestramento(a), eventiPrima, "rifiuto: niente arriva a Mira");
+  // seconda proposta: inviata a Mira (stesso percorso di «Rifai»)
   const p2 = (await proponi("cane")).j.id;
   r = await a.chiama("/api/gestione/rifai", { token: admin.token, corpo: { id: p2, motivo: "migliora il terzo indizio" } });
   assert.equal(r.status, 200);
@@ -767,7 +767,7 @@ async function usoAethraInterno(a, token, azione, chiave) {
   return { status: r.status, j: await r.json() };
 }
 
-test("Surrexi dal gioco: pass di stagione, messaggi, tempo, regali admin, messaggio restituito se non risponde", async () => {
+test("Mira dal gioco: pass di stagione, messaggi, tempo, regali admin, messaggio restituito se non risponde", async () => {
   const a = crea();
   const admin = await a.giocatore("admin1", { admin: true });
   const g = await a.giocatore("ines", { monete: 9000, saldoServer: true });
@@ -848,14 +848,14 @@ test("acquisti App Store: verificati con Apple, una volta per transazione, mai p
   assert.ok(jwtVisto.startsWith("Bearer ey") && jwtVisto.split(".").length === 3, "JWT firmato per Apple");
   assert.equal((await compra(h, "1000000001")).status, 409, "la stessa transazione non vale per un altro account");
   assert.equal((await compra(g, "1000000002")).status, 200);
-  assert.equal((await a.chiama("/api/acc/aethra-stato", { token: g.token })).j.passAttivo, true, "pass Surrexi comprato in euro");
+  assert.equal((await a.chiama("/api/acc/aethra-stato", { token: g.token })).j.passAttivo, true, "pass Mira comprato in euro");
   assert.equal((await compra(g, "1000000003")).status, 400, "altra app");
   assert.equal((await compra(g, "1000000004")).status, 409, "rimborsato");
   assert.equal((await compra(g, "9999999999")).status, 404, "inesistente");
   assert.ok(chiamate > 0);
 });
 
-test("AFFINITY Plus comprende Surrexi finché Apple conferma l’abbonamento", async () => {
+test("AFFINITY Plus comprende Mira finché Apple conferma l’abbonamento", async () => {
   const { generateKeyPairSync } = await import("node:crypto");
   const { PRODOTTO_PLUS, AETHRA_PLUS_TETTO_GIORNO } = await import("../eco/config.js");
   const { privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
@@ -951,7 +951,7 @@ test("AFFINITY Plus comprende Surrexi finché Apple conferma l’abbonamento", a
   assert.equal((await acc("aethra-stato")).j.inclusoInPlus, false);
 });
 
-test("espansioni create dall'admin: enigmi assegnati all'approvazione, richieste a Surrexi, taglia e pubblicazione", async () => {
+test("espansioni create dall'admin: enigmi assegnati all'approvazione, richieste a Mira, taglia e pubblicazione", async () => {
   const a = crea();
   const admin = await a.giocatore("admin1", { admin: true });
   const g = await a.giocatore("dora");
@@ -960,7 +960,7 @@ test("espansioni create dall'admin: enigmi assegnati all'approvazione, richieste
   assert.equal((await a.chiama("/api/gestione/espansione-crea", { token: g.token, corpo: { titolo: "x" } })).status, 403);
   const r = await crea_({ titolo: "Dei moderni e dei antichi", descrizione: "Divinità di ogni tempo", tema: "dei e divinità di religioni antiche e moderne", taglia: "piccolo" });
   const id = r.j.id;
-  // richiesta a Surrexi: il pod la vede, e gli enigmi che manda la fanno scendere
+  // richiesta a Mira: il pod la vede, e gli enigmi che manda la fanno scendere
   await a.chiama("/api/gestione/espansione-chiedi-aethra", { token: admin.token, corpo: { id, quanti: 2 } });
   let rq = (await a.chiama("/api/espansioni-richieste?k=segreto-di-prova")).j.richieste;
   assert.equal(rq.length, 1); assert.equal(rq[0].quanti, 2); assert.match(rq[0].tema, /divinità/);
@@ -974,7 +974,7 @@ test("espansioni create dall'admin: enigmi assegnati all'approvazione, richieste
   const tutti = (await a.chiama("/api/enigmi?da=0&tutti=1&k=segreto-di-prova")).j.enigmi;
   const zeus = tutti.find((x) => x.parola === "zeus"), odino = tutti.find((x) => x.parola === "odino");
   assert.equal(zeus.perEspansione, id);
-  // approvazione: va nell'espansione indicata da Surrexi, o in quella scelta dall'admin
+  // approvazione: va nell'espansione indicata da Mira, o in quella scelta dall'admin
   assert.equal((await a.chiama("/api/gestione/enigma", { token: admin.token, corpo: { id: zeus.id, stato: "ok", destinazione: "espansioni" } })).status, 200);
   const altri = await a.enigmi(5, { da: 40, stato: "nuovo" });
   assert.equal((await a.chiama("/api/gestione/enigma", { token: admin.token, corpo: { id: altri[0], stato: "ok", destinazione: "espansioni", espansione: id } })).status, 200);
@@ -990,7 +990,7 @@ test("espansioni create dall'admin: enigmi assegnati all'approvazione, richieste
   assert.ok(!(await a.chiama("/api/enigmi?approvati=1")).j.enigmi.some((x) => x.parola === "zeus"), "mai gratis");
 });
 
-test("Surrexi sceglie da sola l'espansione (o ne crea una), l'admin approva o rende gratis; piena → seguito", async () => {
+test("Mira sceglie da sola l'espansione (o ne crea una), l'admin approva o rende gratis; piena → seguito", async () => {
   const a = crea();
   const admin = await a.giocatore("admin1", { admin: true });
   const lotto = (parole, espansione) => parole.map((parola) => ({ parola, indizi: ["a", "b", "c", "d", "e"], espansione }));
@@ -1006,7 +1006,7 @@ test("Surrexi sceglie da sola l'espansione (o ne crea una), l'admin approva o re
   // «Rendi gratis»: va nel gioco normale
   assert.equal((await a.chiama("/api/gestione/enigma", { token: admin.token, corpo: { id: id("thor"), stato: "ok", gratis: true } })).status, 200);
   assert.ok((await a.chiama("/api/enigmi?approvati=1")).j.enigmi.some((x) => x.parola === "thor"));
-  // «Approva»: va nell'espansione scelta da Surrexi; alla quinta si pubblica, la sesta va nel seguito
+  // «Approva»: va nell'espansione scelta da Mira; alla quinta si pubblica, la sesta va nel seguito
   for (const p of ["zeus", "era", "ade", "atena", "apollo", "ares"]) assert.equal((await a.chiama("/api/gestione/enigma", { token: admin.token, corpo: { id: id(p), stato: "ok" } })).status, 200);
   l = (await a.chiama("/api/gestione/espansioni", { token: admin.token })).j.pacchetti;
   const primo = l.find((x) => x.titolo === "Dei dell'Olimpo"), secondo = l.find((x) => x.titolo === "Dei dell'Olimpo II");
@@ -1108,7 +1108,7 @@ test("«Crea enigmi ora»: l'admin chiede, il pod la prende una volta sola e la 
   assert.equal((await chiedi({ quanti: 3 })).status, 200, "dopo la fine se ne può chiedere un'altra");
 });
 
-test("Surrexi fuori servizio: l'admin la spegne con un tasto, nessun messaggio consumato, e la riaccende", async () => {
+test("Mira fuori servizio: l'admin la spegne con un tasto, nessun messaggio consumato, e la riaccende", async () => {
   const a = crea();
   const admin = await a.giocatore("admin1", { admin: true });
   const g = await a.giocatore("lia");
@@ -1176,7 +1176,7 @@ test("Rendi/togli admin a un giocatore, dalla scheda Giocatori del pannello nell
   assert.equal((await a.chiama("/api/gestione/utenti", { token: admin.token })).j.utenti.find(x => x.nick === "mara").admin, false);
 });
 
-test("Surrexi come servizio: il gioco chiama solo la sua API con la chiave, senza conoscere il pod", async () => {
+test("Mira come servizio: il gioco chiama solo la sua API con la chiave, senza conoscere il pod", async () => {
   const a = crea({ AETHRA_API_URL: "https://aethra.prova", AETHRA_API_KEY: "chiave-servizio" });
   const admin = await a.giocatore("admin1", { admin: true });
   const g = await a.giocatore("nina");
@@ -1845,7 +1845,7 @@ test("lega a divisioni: a fine settimana i primi 5 salgono e gli ultimi 5 scendo
   if (!s.j.attivo) assert.equal((await a.chiama("/api/acc/serale-esito", { token: io.token, corpo: { sera: s.j.sera, indice: 0 } })).status >= 400, true);
 });
 
-test("Surrexi per i giocatori: l'admin sceglie spenta, monete o soldi veri per la chat e per «Monete e Plus»", async () => {
+test("Mira per i giocatori: l'admin sceglie spenta, monete o soldi veri per la chat e per «Monete e Plus»", async () => {
   const a = crea();
   const admin = await a.giocatore("admin1", { admin: true });
   const g = await a.giocatore("teo", { monete: 20000, saldoServer: true });
@@ -1873,7 +1873,7 @@ test("Surrexi per i giocatori: l'admin sceglie spenta, monete o soldi veri per l
   assert.equal(r.status, 200); assert.equal(r.j.restituito, true);
   const st = (await a.chiama("/api/acc/aethra-stato", { token: g.token })).j;
   assert.equal(st.modi.chat, "monete"); assert.equal(st.prodottiApple.pass, "aethra_pass");
-  // Plus a monete: 30 giorni, Surrexi inclusa
+  // Plus a monete: 30 giorni, Mira inclusa
   assert.equal((await plus()).status, 503, "Plus ancora spento");
   await apriSurrexi(a, admin, { plus: "monete" });
   const prima = (await saldo(a, g)).saldo.monete;
@@ -1890,7 +1890,7 @@ test("Surrexi per i giocatori: l'admin sceglie spenta, monete o soldi veri per l
   assert.equal((await parla(3)).j.viaggio, true);
 });
 
-test("Surrexi a soldi veri: si sceglie solo con l'App Store pronto, e le monete non comprano più i messaggi", async () => {
+test("Mira a soldi veri: si sceglie solo con l'App Store pronto, e le monete non comprano più i messaggi", async () => {
   const a = crea({ APPLE_IAP_KEY_ID: "K", APPLE_IAP_ISSUER_ID: "i", APPLE_IAP_PRIVATE_KEY: "x", APPLE_BUNDLE_ID: "com.affinityla.affinity" });
   const admin = await a.giocatore("admin1", { admin: true });
   const g = await a.giocatore("ugo", { monete: 9000 });

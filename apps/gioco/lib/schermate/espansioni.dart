@@ -317,7 +317,7 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
         Padding(
           padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
           child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Semantics(header: true, child: Text(tr('Espansioni di Surrexi'), style: serif(19, color: kOroTitolo, spacing: .025))),
+            Semantics(header: true, child: Text(tr('Espansioni di Mira'), style: serif(19, color: kOroTitolo, spacing: .025))),
             TextButton.icon(icon: const Icon(Icons.auto_stories_outlined, size: 18), label: Text(tr('Apri Storie')), onPressed: () async {
               await Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataStorie(gioco: widget.gioco)));
               if (mounted) await _carica();

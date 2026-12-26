@@ -122,7 +122,7 @@ class Notifiche {
       await _plugin.zonedSchedule(
         1,
         tr('Allusive'),
-        tr('Il Daily di oggi ti aspetta: una parola nuova scelta da Surrexi.'),
+        tr('Il Daily di oggi ti aspetta: una parola nuova scelta da Mira.'),
         quando,
         NotificationDetails(
           android: AndroidNotificationDetails('daily', tr('Daily'), channelDescription: tr('Una notifica al giorno per il Daily')),
@@ -191,7 +191,7 @@ class Notifiche {
       }
       // dal giorno dopo l'ultimo: il promemoria di sempre, ogni giorno alla stessa ora
       final d = DateTime.parse(_piuGiorni(oggi, inizio + _giorniSerie));
-      await _plugin.zonedSchedule(1, tr('Allusive'), tr('Il Daily di oggi ti aspetta: una parola nuova scelta da Surrexi.'),
+      await _plugin.zonedSchedule(1, tr('Allusive'), tr('Il Daily di oggi ti aspetta: una parola nuova scelta da Mira.'),
           tz.TZDateTime(luogo, d.year, d.month, d.day, oraSicura(h)), dettagli,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,

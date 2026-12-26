@@ -109,7 +109,7 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 6));
   });
-  testWidgets('Surrexi offre il recupero se manca la fine della stagione',
+  testWidgets('Mira offre il recupero se manca la fine della stagione',
       (t) async {
     addTearDown(() => serviziSurrexi.value = ServiziSurrexi.spenti);
     var letture = 0;

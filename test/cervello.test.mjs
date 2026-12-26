@@ -74,7 +74,7 @@ test("cervello: solo gli admin vedono e cambiano la scelta; scelte inventate rif
 
 test("cervello: le istruzioni di sistema del gioco arrivano a Mira dentro l'ultima domanda", () => {
   const c = corpoPerMira({ stream: true, max_tokens: 900, temperature: 0.7, messages: [
-    { role: "system", content: "Sei Surrexi, la guida di Allusive." },
+    { role: "system", content: "Sei Mira, la guida di Allusive." },
     { role: "user", content: "prima" }, { role: "assistant", content: "risposta" },
     { role: "user", content: [{ type: "text", text: "cosa vedi?" }, { type: "image_url", image_url: { url: "data:image/jpeg;base64,AAAA" } }] },
   ] });
@@ -83,7 +83,7 @@ test("cervello: le istruzioni di sistema del gioco arrivano a Mira dentro l'ulti
   assert.equal(c.max_tokens, 900);
   assert.ok(!c.messages.some((m) => m.role === "system"));
   assert.equal(c.messages[0].content, "prima");
-  assert.match(c.messages[2].content[0].text, /^Istruzioni del gioco Allusive[\s\S]*Sei Surrexi[\s\S]*Richiesta:\ncosa vedi\?$/);
+  assert.match(c.messages[2].content[0].text, /^Istruzioni del gioco Allusive[\s\S]*Sei Mira[\s\S]*Richiesta:\ncosa vedi\?$/);
   assert.equal(c.messages[2].content[1].type, "image_url");
 });
 
@@ -97,7 +97,7 @@ test("cervello: la voce segue Mira (su Thunder dal suo percorso d'ingresso, su R
   assert.equal((await b.chiama("/api/aehtra/voce", { corpo: { testo: "Ciao" } })).status, 200);
   assert.ok(b.chiamate.some((x) => x.url === "https://abc123pod-8000.proxy.runpod.net/v1/audio/speech"));
 
-  // Thunder senza percorso (server di Mira non ancora aggiornato) e nessuna Surrexi: voce spenta, niente indirizzi a caso
+  // Thunder senza percorso (server di Mira non ancora aggiornato) e nessuna Mira: voce spenta, niente indirizzi a caso
   const c = ambiente({ mira: { provider: "thunder", id: "0b8f3a2c-1d2e-4f50-9a6b-7c8d9e0f1a2b" } });
   const rc = await c.chiama("/api/aehtra/voce", { corpo: { testo: "Ciao" } });
   assert.equal(rc.status, 503);

@@ -172,3 +172,13 @@ Ramo `codex/allusive-universo`, base `6cda950f`. [Galleria delle 12 catture, per
 - **Storie e partita.** Tavolo Detective con collegamenti e note locali, due deduzioni specifiche per *La caduta del Corvo*. Paesaggi e alba dopo il boss in Avventura. Musica adattiva con le basi esistenti.
 - **Insieme.** Sorpassi, replay numerico a duello confermato, svolta e contributi in 2 contro 2, fino a tre ricordi prima del podio Party, osservatorio Club a cinque stadi. I dati condivisi e il tabellone TV richiedono i servizi aggiornati del ramo.
 - **Verifiche.** 112 test Node superati. Il giro generale Flutter ha dato 966 successi e 10 errori mentre i lavori erano in corso. I dieci casi (mappa Solo, traduzioni e risorse temporaneamente indisponibili durante due esecuzioni concorrenti) sono passati nella ripetizione isolata da 91 prove, seguita da 26 verifiche mirate superate. I conteggi si sovrappongono. Provati 320×568, 430×932, riduzione movimento, sei lingue e 10.800 partite simulate. Chromium locale per finale TV e telefono. Analisi Dart senza errori, nove avvisi in vecchi componenti Home. Escluso il confronto di `foto_test.dart` perché la cartella delle immagini campione non è nel repository. Restano da verificare su hardware audio, temperature, sincronizzazione e resa fisica.
+
+## La guida si chiama Mira · 26 dicembre 2026
+
+Richiesta di Andrei: «Surrexi» diventa «Mira» ovunque si vede.
+
+- **Cambiati.** Testi dell'app nelle sei lingue, gioco web, messaggi e notifiche del server, Party, pannello admin, privacy, termini, crediti e bozze dei prodotti App Store. Il pannello «Chi scrive per Allusive» non offre più la vecchia intelligenza, tolta il 15/12.
+- **Testi già salvati.** Pagine del diario, titoli delle espansioni e messaggi restano nel database com'erano; il nome si aggiorna mentre si mostrano ([server](../eco/nome_guida.js), `testoDellaGuida` nell'app). I nickname non si toccano.
+- **Restano.** Indirizzi, chiavi salvate, id degli interruttori e dei prodotti, nomi di file e classi. Le voci storiche di questo registro conservano il nome di allora.
+- **Immagini.** Lettura automatica delle immagini del gioco: nessuna scritta con il vecchio nome. I video non sono stati letti.
+- **Prove.** [Nome della guida](../test/nome_guida.test.mjs), che fallisce se il vecchio nome torna nei testi.

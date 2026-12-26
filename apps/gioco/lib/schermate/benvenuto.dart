@@ -564,7 +564,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
     ]);
   }
 
-  /// Nella scelta iniziale c'è Surrexi; con le scene di prima il fondo si fa notte sotto i comandi.
+  /// Nella scelta iniziale c'è Mira; con le scene di prima il fondo si fa notte sotto i comandi.
   Widget _fondo(Widget contenuto) {
     if (_fase != _Fase.scelta || _sceneOk.isEmpty) return contenuto;
     if (_surrexiInScena) return ScenaSurrexi(cielo: .17, child: contenuto);
@@ -578,7 +578,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: kInchiostro,
         resizeToAvoidBottomInset: true,
-        // La scena di Surrexi copre tutto: sotto non serve disegnare (e animare) il cosmo.
+        // La scena di Mira copre tutto: sotto non serve disegnare (e animare) il cosmo.
         body: _surrexiInScena ? _pagina() : Cosmo(scena: 'accesso',
           sfondo: _fase == _Fase.scelta && _sceneOk.isNotEmpty && _sceneOk.first != kImgSurrexiScena ? _sceneOk[_scena] : null,
           intensitaNebulosa: .56,
@@ -598,7 +598,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
                     ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12)
                     : const EdgeInsets.fromLTRB(22, 20, 22, 24);
                 final scelta = _fase == _Fase.scelta;
-                // Celestial: Surrexi resta in vista fra il logo e i comandi, che stanno in fondo
+                // Celestial: Mira resta in vista fra il logo e i comandi, che stanno in fondo
                 final scena = scelta && _sceneOk.isNotEmpty;
                 return SingleChildScrollView(
                   key: ValueKey(_fase),

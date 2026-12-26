@@ -5,7 +5,7 @@ String _tv(String frase, [Map<String, Object?> valori = const {}]) =>
     testoVerbali(Lingua.codice.value, frase, valori);
 String get _titoloVerbali => _tv('Il testimone bugiardo');
 
-// Salvataggio separato dai casi di Surrexi. Un fascicolo può essere riaperto
+// Salvataggio separato dai casi di Mira. Un fascicolo può essere riaperto
 // senza perdere il verdetto raggiunto, anche se si esce durante una rilettura.
 Map<String, dynamic> _archivio(Gioco g) =>
     SegnalibroStorie.leggi(g, 'verbali-v1');

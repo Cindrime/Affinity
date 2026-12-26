@@ -61,7 +61,7 @@ test("«Togli pubblicità»: lo stato del giocatore parte spento", async () => {
   assert.equal((await a.chiama("/api/acc/pubblicita-stato", { token: g.token })).j.senzaPubblicita, true);
 });
 
-test("«Guadagni» spento: niente acquisti con soldi veri, Surrexi «soldi» nascosta; acceso: torna tutto", async () => {
+test("«Guadagni» spento: niente acquisti con soldi veri, Mira «soldi» nascosta; acceso: torna tutto", async () => {
   const a = crea({ APPLE_IAP_KEY_ID: "k", APPLE_IAP_ISSUER_ID: "i", APPLE_IAP_PRIVATE_KEY: "p", APPLE_BUNDLE_ID: "com.affinityla.affinity" });
   const admin = await a.giocatore("capo", { admin: true });
   const g = await a.giocatore("vera");

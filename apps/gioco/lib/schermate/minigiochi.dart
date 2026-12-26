@@ -672,7 +672,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
     if (_tentativi >= 3) _chiudi();
   }
 
-  /// Il ponte di Surrexi e quanto vale: se lo raggiungi o lo superi, +10 punti.
+  /// Il ponte di Mira e quanto vale: se lo raggiungi o lo superi, +10 punti.
   double _ponteAehtra = 0;
   double _valorePonte(String x) => math.min(_sim(g, _a, x), _sim(g, _b, x));
 
@@ -695,7 +695,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
     if (_migliore == _ponteAehtra) {
       return _bonusPonte ? "${tr('In parità')} · +${tr('{n} punti', {'n': 10})}" : tr('In parità');
     }
-    if (_bonusPonte) return tr('Hai fatto meglio di Surrexi: +10 punti!');
+    if (_bonusPonte) return tr('Hai fatto meglio di Mira: +10 punti!');
     return tr('Ti mancava {migliore} per arrivarci.', {'migliore': _pct(_ponteAehtra - _migliore)});
   }
 
@@ -779,7 +779,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
                           const SizedBox(height: 8),
                           if (_migliore > 0) Text(tr('Il tuo ponte migliore: {migliore}', {'migliore': _pct(_migliore)}), style: const TextStyle(color: kOro)),
                           if (_chiusa && _aehtra != null) ...[
-                            Text(tr('Il ponte di Surrexi: «{aehtra}» · {ponteAehtra}', {'aehtra': _aehtra, 'ponteAehtra': _pct(_ponteAehtra)}), textAlign: TextAlign.center,
+                            Text(tr('Il ponte di Mira: «{aehtra}» · {ponteAehtra}', {'aehtra': _aehtra, 'ponteAehtra': _pct(_ponteAehtra)}), textAlign: TextAlign.center,
                                 style: const TextStyle(color: kTesto, fontStyle: FontStyle.italic)),
                             Text(_messaggioPonte,
                                 style: TextStyle(color: _bonusPonte ? const Color(0xFF7BE0A0) : kSmorto, fontSize: 13)),

@@ -10,7 +10,7 @@ export const MONETE_MAX = 10000000;
 // il salvataggio lo scrive l'app, quindi senza tetto un account nuovo potrebbe partire con milioni di monete
 export const MIGRAZIONE_MAX = 5000;
 
-// ---- espansioni di Surrexi
+// ---- espansioni di Mira
 export const TAGLIE = { piccolo: 5, medio: 10, grande: 20 };
 export const PREZZI_ESPANSIONI = { piccolo: 150, medio: 280, grande: 500 }; // monete, bozza: l'admin può cambiarli prima di pubblicare
 export const PREZZO_MIN = 10, PREZZO_MAX = 5000;
@@ -276,7 +276,7 @@ export function estrai(lista, casuale) {
   return 0;
 }
 
-// ---- parlare con Surrexi dal gioco (dicembre 2026): serve il pass di stagione, poi messaggi o tempo
+// ---- parlare con Mira dal gioco (dicembre 2026): serve il pass di stagione, poi messaggi o tempo
 export const STAGIONE_INIZIO = "2026-11-30", STAGIONE_GIORNI = 28; // come l'app
 export function stagioneDi(ora) {
   const g = new Date(ora).toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
@@ -290,7 +290,7 @@ export function stagioneDi(ora) {
 }
 export const AETHRA_OFFERTE = {
   // prezzi in monete (cambio di riferimento: circa 1.000 monete = 1 €); il prezzo in euro è quello dell'App Store
-  "pass": { tipo: "pass", monete: 3000, crediti: 30, euro: "2,99 €", nome: "Pass Surrexi di stagione (con 30 messaggi)" },
+  "pass": { tipo: "pass", monete: 3000, crediti: 30, euro: "2,99 €", nome: "Pass Mira di stagione (con 30 messaggi)" },
   "crediti-60": { tipo: "crediti", monete: 2000, crediti: 60, euro: "1,99 €", nome: "60 messaggi" },
   "crediti-150": { tipo: "crediti", monete: 4000, crediti: 150, euro: "3,99 €", nome: "150 messaggi" },
   "tempo-7": { tipo: "tempo", monete: 3000, giorni: 7, euro: "2,99 €", nome: "7 giorni senza limiti" },
@@ -299,10 +299,10 @@ export const AETHRA_OFFERTE = {
 export const AETHRA_PLUS_TETTO_GIORNO = 100; // 7/12 Andrei: Plus e «senza limiti» con lo stesso tetto
 export const AETHRA_TETTO_GIORNO = 100; // anche «senza limiti» ha un tetto di sicurezza al giorno
 
-// ---- Surrexi per i giocatori (dicembre 2026): l'admin sceglie per la chat e per «Monete e Plus»
-// spenta = «Surrexi è in viaggio»; monete = si paga con le monete del gioco; soldi = si paga con l'App Store
+// ---- Mira per i giocatori (dicembre 2026): l'admin sceglie per la chat e per «Monete e Plus»
+// spenta = «Mira è in viaggio»; monete = si paga con le monete del gioco; soldi = si paga con l'App Store
 export const MODI_SURREXI = ["spenta", "monete", "soldi"];
-export const VIAGGIO_SURREXI = "Dalla stella più lontana, Surrexi ha visto accendersi la tua costellazione. Sta seguendo quella luce. Continua a giocare: potresti essere tra i primi a incontrarla.";
+export const VIAGGIO_SURREXI = "Dalla stella più lontana, Mira ha visto accendersi la tua costellazione. Sta seguendo quella luce. Continua a giocare: potresti essere tra i primi a incontrarla.";
 // Allusive Plus pagato con le monete (quando «Monete e Plus» è su «monete»): stessi vantaggi dell'abbonamento
 export const PLUS_MONETE = { monete: 10000, giorni: 30, nome: "Allusive Plus per 30 giorni" };
 

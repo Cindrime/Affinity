@@ -1,4 +1,4 @@
-// Daily in 6 lingue (7/12/2026): un enigma di Surrexi solo italiano non è mai il Daily di tutti.
+// Daily in 6 lingue (7/12/2026): un enigma di Mira solo italiano non è mai il Daily di tutti.
 // Senza un enigma completo in 6 lingue il server non manda enigma e le app usano quello del catalogo (tradotto).
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -18,7 +18,7 @@ void main() {
     }
   });
 
-  testWidgets('La prima frase di Surrexi è interamente sopra la tastiera',
+  testWidgets('La prima frase di Mira è interamente sopra la tastiera',
       (t) async {
     await apriVista(t, 'it',
         (g) => SchermataIntro(gioco: g, dopo: const SizedBox()),
@@ -28,7 +28,7 @@ void main() {
     for (final misura in [const Size(320, 568), const Size(430, 932)]) {
       t.view.physicalSize = misura;
       await t.pump();
-      final saluto = find.textContaining('Sono Surrexi.');
+      final saluto = find.textContaining('Sono Mira.');
       expect(t.getRect(saluto).bottom,
           lessThanOrEqualTo(t.getRect(find.byType(SingleChildScrollView).first).bottom));
       expect(find.text('Salta').hitTestable(), findsOneWidget);

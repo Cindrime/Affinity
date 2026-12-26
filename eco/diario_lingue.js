@@ -1,4 +1,4 @@
-// Diario di Surrexi nelle 6 lingue del gioco (11/12/2026), solo lato server.
+// Diario di Mira nelle 6 lingue del gioco (11/12/2026), solo lato server.
 //
 // La pagina della settimana nasce in italiano (diarioAutomatico in worker.js); poi il cron la traduce
 // nelle altre 5 lingue con i modelli di testo aperti di Workers AI (eco/modelli_aperti.js) e salva le
@@ -17,6 +17,7 @@
 
 import { MODELLI_TESTO_APERTI, testoRisposta } from "./modelli_aperti.js";
 import { LINGUE_GIOCO } from "./percorsi.js";
+import { conNomeMira } from "./nome_guida.js";
 
 export const LINGUE_DIARIO = LINGUE_GIOCO; // it, en, es, pt (brasiliano), fr, de
 const ALTRE = LINGUE_DIARIO.filter((l) => l !== "it");
@@ -138,14 +139,14 @@ export async function salvaLinguaIp(st, chiave, lingua) {
 export function paginaInLingua(p, lingua) {
   const { lingue, tentativiLingue, ...base } = p || {};
   const t = lingua !== "it" && lingue && lingue[lingua];
-  if (t && t.testo) return { ...base, titolo: t.titolo || base.titolo, testo: t.testo, lingua };
-  return { ...base, lingua: "it" };
+  if (t && t.testo) return { ...base, titolo: conNomeMira(t.titolo || base.titolo), testo: conNomeMira(t.testo), lingua };
+  return { ...base, ...(base.titolo != null ? { titolo: conNomeMira(base.titolo) } : {}), ...(base.testo != null ? { testo: conNomeMira(base.testo) } : {}), lingua: "it" };
 }
 
 function prompt(p, lingua) {
-  return "Traduci in " + NOMI[lingua] + " questa pagina del diario pubblico di Surrexi, l'intelligenza del gioco di parole AFFINITY. "
+  return "Traduci in " + NOMI[lingua] + " questa pagina del diario pubblico di Mira, l'intelligenza del gioco di parole AFFINITY. "
     + "Mantieni la prima persona, il tono caldo e un po' misterioso e la lunghezza. Non aggiungere né togliere fatti. "
-    + "I nomi Surrexi e AFFINITY restano uguali. Le parole del gioco tra virgolette «» traducile nella parola corrispondente "
+    + "I nomi Mira e AFFINITY restano uguali. Le parole del gioco tra virgolette «» traducile nella parola corrispondente "
     + "della lingua di arrivo, tra le virgolette tipiche di quella lingua. "
     + (lingua === "pt" ? "Usa il portoghese del Brasile (pt-BR), non quello europeo. " : "")
     + "Rispondi SOLO con un oggetto JSON {\"titolo\": \"...\", \"testo\": \"...\"}.\n\n"

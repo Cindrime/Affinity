@@ -12,7 +12,7 @@
 ## Regole fisse (valgono sempre)
 - **Mai unire in `main`.** Solo PR in bozza; unisce chi coordina. Non toccare le PR altrui né i rami `claude/…`.
 - **Un file per voce**: non toccare file di altre voci (evita conflitti). File condivisi (`eco/interruttori.js`, cataloghi lingua, `worker.js`): solo la riga necessaria.
-- **Nessun testo di gioco inventato da te** (frasi, enigmi, premi, descrizioni): i contenuti vengono dal server o da chi gestisce il gioco. Tu fai interfaccia, collegamenti, test, grafica con immagini già presenti. Etichette dell'interfaccia: italiano in `tr()` e traduzioni nelle altre 5 lingue (en, es, fr, de, pt-BR) con parole naturali; «Daily» non si traduce; la guida si chiama SURREXI.
+- **Nessun testo di gioco inventato da te** (frasi, enigmi, premi, descrizioni): i contenuti vengono dal server o da chi gestisce il gioco. Tu fai interfaccia, collegamenti, test, grafica con immagini già presenti. Etichette dell'interfaccia: italiano in `tr()` e traduzioni nelle altre 5 lingue (en, es, fr, de, pt-BR) con parole naturali; «Daily» non si traduce; la guida si chiama MIRA.
 - **Interruttori:** ogni funzione nuova ha la sua voce in `eco/interruttori.js` ed è **ACCESA di default**, tranne Guadagni, pubblicità e acquisti in euro (SPENTI). Se la funzione si regge su un interruttore già esistente, l'app lo rispetta.
 - **Licenze:** solo materiale originale o con sola citazione (CC BY, CC0, MIT, Apache, OFL). Mai CC BY-SA / ODbL. Nuove dipendenze: scrivilo in `IDEE.md`, non aggiungerle.
 - **Logo:** la «A» di Allusive non si cambia mai (vedi `AGENTS.md`).
@@ -299,7 +299,7 @@ Il testo arriva SEMPRE dal server (campo della risposta): nell'app non scrivere 
 ### 026 · B · Coerenza lingua: inglese
 - [ ] fatta (vale se esiste `CODEX/fatte/026.md`)
 
-**Obiettivo:** controllare in `apps/gioco/assets/lingue/` (inglese) che ogni stringa dell'interfaccia abbia la traduzione, che non ci siano frasi lasciate in italiano, segnaposto `{nome}` rotti o maiuscole incoerenti. «Daily» non si traduce mai; la guida si chiama SURREXI. Solo correzioni di forma; nuovi testi di gioco NO.
+**Obiettivo:** controllare in `apps/gioco/assets/lingue/` (inglese) che ogni stringa dell'interfaccia abbia la traduzione, che non ci siano frasi lasciate in italiano, segnaposto `{nome}` rotti o maiuscole incoerenti. «Daily» non si traduce mai; la guida si chiama MIRA. Solo correzioni di forma; nuovi testi di gioco NO.
 **File da toccare:** il solo file lingua en + `test/` (test che confronta le chiavi con l'italiano)
 **Come provarla:** `npm test` e `cd apps/gioco && flutter test test/lingua*`
 **Rischio:** basso
@@ -308,7 +308,7 @@ Il testo arriva SEMPRE dal server (campo della risposta): nell'app non scrivere 
 ### 027 · B · Coerenza lingua: spagnolo
 - [ ] fatta (vale se esiste `CODEX/fatte/027.md`)
 
-**Obiettivo:** controllare in `apps/gioco/assets/lingue/` (spagnolo) che ogni stringa dell'interfaccia abbia la traduzione, che non ci siano frasi lasciate in italiano, segnaposto `{nome}` rotti o maiuscole incoerenti. «Daily» non si traduce mai; la guida si chiama SURREXI. Solo correzioni di forma; nuovi testi di gioco NO.
+**Obiettivo:** controllare in `apps/gioco/assets/lingue/` (spagnolo) che ogni stringa dell'interfaccia abbia la traduzione, che non ci siano frasi lasciate in italiano, segnaposto `{nome}` rotti o maiuscole incoerenti. «Daily» non si traduce mai; la guida si chiama MIRA. Solo correzioni di forma; nuovi testi di gioco NO.
 **File da toccare:** il solo file lingua es + `test/` (test che confronta le chiavi con l'italiano)
 **Come provarla:** `npm test` e `cd apps/gioco && flutter test test/lingua*`
 **Rischio:** basso
@@ -317,7 +317,7 @@ Il testo arriva SEMPRE dal server (campo della risposta): nell'app non scrivere 
 ### 028 · B · Coerenza lingua: francese
 - [ ] fatta (vale se esiste `CODEX/fatte/028.md`)
 
-**Obiettivo:** controllare in `apps/gioco/assets/lingue/` (francese) che ogni stringa dell'interfaccia abbia la traduzione, che non ci siano frasi lasciate in italiano, segnaposto `{nome}` rotti o maiuscole incoerenti. «Daily» non si traduce mai; la guida si chiama SURREXI. Solo correzioni di forma; nuovi testi di gioco NO.
+**Obiettivo:** controllare in `apps/gioco/assets/lingue/` (francese) che ogni stringa dell'interfaccia abbia la traduzione, che non ci siano frasi lasciate in italiano, segnaposto `{nome}` rotti o maiuscole incoerenti. «Daily» non si traduce mai; la guida si chiama MIRA. Solo correzioni di forma; nuovi testi di gioco NO.
 **File da toccare:** il solo file lingua fr + `test/` (test che confronta le chiavi con l'italiano)
 **Come provarla:** `npm test` e `cd apps/gioco && flutter test test/lingua*`
 **Rischio:** basso
@@ -326,7 +326,7 @@ Il testo arriva SEMPRE dal server (campo della risposta): nell'app non scrivere 
 ### 029 · B · Coerenza lingua: tedesco
 - [ ] fatta (vale se esiste `CODEX/fatte/029.md`)
 
-**Obiettivo:** controllare in `apps/gioco/assets/lingue/` (tedesco) che ogni stringa dell'interfaccia abbia la traduzione, che non ci siano frasi lasciate in italiano, segnaposto `{nome}` rotti o maiuscole incoerenti. «Daily» non si traduce mai; la guida si chiama SURREXI. Solo correzioni di forma; nuovi testi di gioco NO.
+**Obiettivo:** controllare in `apps/gioco/assets/lingue/` (tedesco) che ogni stringa dell'interfaccia abbia la traduzione, che non ci siano frasi lasciate in italiano, segnaposto `{nome}` rotti o maiuscole incoerenti. «Daily» non si traduce mai; la guida si chiama MIRA. Solo correzioni di forma; nuovi testi di gioco NO.
 **File da toccare:** il solo file lingua de + `test/` (test che confronta le chiavi con l'italiano)
 **Come provarla:** `npm test` e `cd apps/gioco && flutter test test/lingua*`
 **Rischio:** basso
@@ -335,7 +335,7 @@ Il testo arriva SEMPRE dal server (campo della risposta): nell'app non scrivere 
 ### 030 · B · Coerenza lingua: portoghese del Brasile
 - [ ] fatta (vale se esiste `CODEX/fatte/030.md`)
 
-**Obiettivo:** controllare in `apps/gioco/assets/lingue/` (portoghese del Brasile) che ogni stringa dell'interfaccia abbia la traduzione, che non ci siano frasi lasciate in italiano, segnaposto `{nome}` rotti o maiuscole incoerenti. «Daily» non si traduce mai; la guida si chiama SURREXI. Solo correzioni di forma; nuovi testi di gioco NO.
+**Obiettivo:** controllare in `apps/gioco/assets/lingue/` (portoghese del Brasile) che ogni stringa dell'interfaccia abbia la traduzione, che non ci siano frasi lasciate in italiano, segnaposto `{nome}` rotti o maiuscole incoerenti. «Daily» non si traduce mai; la guida si chiama MIRA. Solo correzioni di forma; nuovi testi di gioco NO.
 **File da toccare:** il solo file lingua pt-BR + `test/` (test che confronta le chiavi con l'italiano)
 **Come provarla:** `npm test` e `cd apps/gioco && flutter test test/lingua*`
 **Rischio:** basso
@@ -611,7 +611,7 @@ Il testo arriva SEMPRE dal server (campo della risposta): nell'app non scrivere 
 **Rischio:** basso/medio
 **Interruttore:** nessuno
 
-### 061 · C · Diario di Surrexi: lingua di ripiego visibile
+### 061 · C · Diario di Mira: lingua di ripiego visibile
 - [ ] fatta (vale se esiste `CODEX/fatte/061.md`)
 
 **Obiettivo:** Se la pagina è in un'altra lingua (`linguaDa`), mostrare una riga UI che lo dice.

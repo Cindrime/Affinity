@@ -2,6 +2,7 @@ import '../widget/stato_vuoto.dart';
 import 'package:flutter/material.dart';
 import '../widget/icona_ricompensa.dart';
 import '../servizi/dati.dart';
+import '../servizi/disponibilita_aethra.dart' show testoDellaGuida;
 import '../servizi/missioni.dart';
 import '../servizi/posta.dart';
 import '../tema.dart';
@@ -130,13 +131,13 @@ class _SchermataPostaState extends State<SchermataPosta> {
                             spacing: 8,
                             runSpacing: 4,
                             children: [
-                              Semantics(header: true, child: Text(x.titolo, style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700))),
+                              Semantics(header: true, child: Text(testoDellaGuida(x.titolo), style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700))),
                               if (_nuove.contains(x.id))
                                 Text(tr('NUOVA'), style: TextStyle(color: kCiano, fontSize: Scala.minima, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
                             ],
                           ),
                           const SizedBox(height: 3),
-                          Text(x.testo, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
+                          Text(testoDellaGuida(x.testo), style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                           const SizedBox(height: 6),
                           Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                             if (x.monete > 0) FittedBox(fit: BoxFit.scaleDown, child: Monete(x.monete, dimensione: 14)),

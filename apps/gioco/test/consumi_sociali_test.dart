@@ -99,7 +99,7 @@ void main() {
   });
 
   testWidgets(
-      'Surrexi usa la modalità locale solo fino alla conferma del server',
+      'Mira usa la modalità locale solo fino alla conferma del server',
       (t) async {
     addTearDown(() => serviziSurrexi.value = ServiziSurrexi.spenti);
     final risposta = Completer<http.Response>();
@@ -119,13 +119,13 @@ void main() {
     await t.pump();
     await t.pump();
     expect(find.byType(TextField), findsNothing);
-    expect(find.text('Surrexi è in viaggio'), findsOneWidget);
+    expect(find.text('Mira è in viaggio'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 6));
   });
 
   for (final modalita in ['spenta', 'monete']) {
-    testWidgets('Surrexi da $modalita a monete legge lo stato una volta',
+    testWidgets('Mira da $modalita a monete legge lo stato una volta',
         (t) async {
       addTearDown(() => serviziSurrexi.value = ServiziSurrexi.spenti);
       var letture = 0;

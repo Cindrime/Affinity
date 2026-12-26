@@ -1025,7 +1025,7 @@ class _EditorSkinState extends State<EditorSkin> with _Salvataggio {
         _titoletto('Personaggio'),
         Wrap(spacing: 8, runSpacing: 6, children: [
           for (final p in _personaggi)
-            ChoiceChip(label: Text(p == 'aehtra' ? 'Surrexi' : _nomePers(p)), selected: pers == p, onSelected: pubblicato || occupato ? null : (_) {
+            ChoiceChip(label: Text(p == 'aehtra' ? 'Mira' : _nomePers(p)), selected: pers == p, onSelected: pubblicato || occupato ? null : (_) {
               setState(() { pers = p; nuove.clear(); impronte.clear(); });
               _caricaOriginali();
             }),

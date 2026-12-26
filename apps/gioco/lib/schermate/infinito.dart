@@ -7,7 +7,7 @@ import '../tema.dart';
 import 'partita.dart';
 import '../servizi/lingua.dart';
 
-/// Idea 14: Enigma infinito. Il giocatore sceglie un tema qualsiasi e Surrexi crea
+/// Idea 14: Enigma infinito. Il giocatore sceglie un tema qualsiasi e Mira crea
 /// enigmi su quello, uno dopo l'altro, finché vuole.
 class SchermataInfinito extends StatefulWidget {
   final Gioco gioco;
@@ -56,8 +56,8 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
     if (e == null) {
       _crea = false;
       setState(() => _avviso = g.aehtra.ultimoStato == 503 || g.aehtra.ultimoStato == 0
-          ? tr('Surrexi si sta svegliando: riprova tra un minuto.')
-          : tr('Surrexi non è riuscita a creare un enigma buono su questo tema. Riprova o cambia tema.'));
+          ? tr('Mira si sta svegliando: riprova tra un minuto.')
+          : tr('Mira non è riuscita a creare un enigma buono su questo tema. Riprova o cambia tema.'));
       return;
     }
     _fatte.add(e.parola);
@@ -161,7 +161,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
                 Column(children: [
                   AttesaCeleste(lato: 36, colore: kOro),
                   SizedBox(height: 10),
-                  Text(tr('Surrexi sta scrivendo il tuo enigma…'), style: TextStyle(color: kSmorto)),
+                  Text(tr('Mira sta scrivendo il tuo enigma…'), style: TextStyle(color: kSmorto)),
                 ])
               else
                 PulsanteOro(_giocati == 0 ? tr('Crea un enigma') : tr('Un altro enigma'), onTap: _gioca),

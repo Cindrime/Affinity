@@ -14,7 +14,7 @@ const kNebbia = Color(0xFFC5CCE6);
 
 const _ombraTesto = [Shadow(color: Color(0xFF070921), blurRadius: 7, offset: Offset(0, 2))];
 
-/// Surrexi a figura intera, con la sfera: benvenuto e «Parla con Surrexi».
+/// Mira a figura intera, con la sfera: benvenuto e «Parla con Mira».
 const kImgSurrexiScena = 'assets/grafica/celeste/surrexi.webp';
 /// Sui telefoni l'immagine è larga: così restano in vista il volto e la sfera.
 const kPostoSurrexi = Alignment(.56, -1);
@@ -559,7 +559,7 @@ class TappaCeleste extends StatelessWidget {
   ]));
 }
 
-/// Surrexi con la sfera dietro alla pagina: cielo notturno sopra, dove sta il logo, e notte sotto i comandi.
+/// Mira con la sfera dietro alla pagina: cielo notturno sopra, dove sta il logo, e notte sotto i comandi.
 class ScenaSurrexi extends StatelessWidget {
   final double cielo;
   final Widget child;

@@ -22,8 +22,8 @@
   },
   {
    "id": "contenuti",
-   "nome": "Contenuti e Surrexi",
-   "nota": "Espansioni nello Shop e servizi di Surrexi per i giocatori."
+   "nome": "Contenuti e Mira",
+   "nota": "Espansioni nello Shop e servizi di Mira per i giocatori."
   },
   {
    "id": "tecnico",
@@ -36,7 +36,7 @@
    "id": "funzioni.detective",
    "sezione": "gioco",
    "nome": "Detective",
-   "cosa": "Carta «Detective»: i gialli di Surrexi.",
+   "cosa": "Carta «Detective»: i gialli di Mira.",
    "acceso": true,
    "predefinito": true,
    "cambiato": false,
@@ -114,7 +114,7 @@
    "id": "funzioni.al_contrario",
    "sezione": "gioco",
    "nome": "Al contrario",
-   "cosa": "Carta «Al contrario»: il giocatore dà gli indizi, Surrexi indovina.",
+   "cosa": "Carta «Al contrario»: il giocatore dà gli indizi, Mira indovina.",
    "acceso": true,
    "predefinito": true,
    "cambiato": false,
@@ -243,8 +243,8 @@
   {
    "id": "funzioni.diario",
    "sezione": "gioco",
-   "nome": "Diario di Surrexi",
-   "cosa": "Carta «Diario di Surrexi».",
+   "nome": "Diario di Mira",
+   "cosa": "Carta «Diario di Mira».",
    "acceso": true,
    "predefinito": true,
    "cambiato": false,
@@ -270,7 +270,7 @@
   {
    "id": "primi.consigli",
    "sezione": "giocatori",
-   "nome": "Consigli di Surrexi nella prima partita",
+   "nome": "Consigli di Mira nella prima partita",
    "cosa": "Frasi brevi che spiegano cosa fare durante la prima partita.",
    "acceso": true,
    "predefinito": true,
@@ -572,7 +572,7 @@
   {
    "id": "surrexi.creazioni",
    "sezione": "contenuti",
-   "nome": "Creazioni di Surrexi",
+   "nome": "Creazioni di Mira",
    "cosa": "Enigma infinito e «Fai scrivere un caso» del Detective, visibili solo se Mira li sa fare.",
    "acceso": false,
    "predefinito": false,
@@ -581,13 +581,13 @@
    "chi": null,
    "delicato": false,
    "modificabile": true,
-   "pannello": "Surrexi"
+   "pannello": "Mira"
   },
   {
    "id": "surrexi.fuori",
    "sezione": "contenuti",
-   "nome": "Surrexi fuori servizio",
-   "cosa": "Acceso = i giocatori vedono «Surrexi è fuori servizio» e i messaggi non si consumano.",
+   "nome": "Mira fuori servizio",
+   "cosa": "Acceso = i giocatori vedono «Mira è fuori servizio» e i messaggi non si consumano.",
    "acceso": false,
    "predefinito": false,
    "cambiato": false,
@@ -595,7 +595,7 @@
    "chi": null,
    "delicato": true,
    "modificabile": true,
-   "pannello": "Surrexi"
+   "pannello": "Mira"
   },
   {
    "id": "pagamenti.sandbox",

@@ -732,7 +732,7 @@ const regolePronte = <(String, String, String)>[
   ('primi.enigma', '"spiaggia"', 'Enigma della prima partita: "spiaggia" (facilissimo), "solo" o id del catalogo'),
   ('primi.indiziFacili', '2', 'Prima partita: quanti indizi, dai più chiari (0 = tutti)'),
   ('primi.aiutoDopo', '3', 'Prima partita: aiuto automatico ogni N tentativi (0 = mai)'),
-  ('primi.consigli', 'true', 'Prima partita: frasi brevi di Surrexi su cosa fare'),
+  ('primi.consigli', 'true', 'Prima partita: frasi brevi di Mira su cosa fare'),
   ('enigmi.tetto_coda', '300', 'Produzione automatica di Mira: si ferma con tanti enigmi in «Da approvare»'),
   ('grafica.fps_ambiente', '20', 'Telefono che scalda: animazioni di sfondo, ridisegni al secondo (5-60; vale con «Animazioni leggere» acceso)'),
   ('grafica.riposo_secondi', '10', 'Telefono che scalda: secondi senza tocchi prima che le animazioni si fermino (3-600)'),

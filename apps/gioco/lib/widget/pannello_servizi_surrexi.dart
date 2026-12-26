@@ -4,9 +4,9 @@ import '../servizi/disponibilita_aethra.dart';
 import '../tema.dart';
 import '../servizi/lingua.dart';
 
-/// L'admin decide, senza nuove build, come i giocatori trovano Surrexi:
-/// la chat (con «Chiedi a Surrexi» in partita) e «Monete e Plus» del negozio.
-/// Spenta = «Surrexi è in viaggio»; Monete = si paga con le monete; Soldi veri = App Store.
+/// L'admin decide, senza nuove build, come i giocatori trovano Mira:
+/// la chat (con «Chiedi a Mira» in partita) e «Monete e Plus» del negozio.
+/// Spenta = «Mira è in viaggio»; Monete = si paga con le monete; Soldi veri = App Store.
 class PannelloServiziSurrexi extends StatefulWidget {
   final Gioco gioco;
   const PannelloServiziSurrexi({super.key, required this.gioco});
@@ -64,9 +64,9 @@ class _PannelloServiziSurrexiState extends State<PannelloServiziSurrexi> {
   Widget build(BuildContext context) {
     final s = _stato;
     return Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(tr('Surrexi per i giocatori'), style: serif(20, color: kOroChiaro)),
+      Text(tr('Mira per i giocatori'), style: serif(20, color: kOroChiaro)),
       const SizedBox(height: 4),
-      Text(tr('Vale subito per tutti, senza aggiornare l’app. Spenta: il tasto Surrexi sparisce dalla barra in basso per i giocatori (tu, da admin, lo vedi sempre). A rispondere in chat è chi hai scelto qui sopra.'),
+      Text(tr('Vale subito per tutti, senza aggiornare l’app. Spenta: il tasto Mira sparisce dalla barra in basso per i giocatori (tu, da admin, lo vedi sempre).'),
           style: TextStyle(color: kSmorto, fontSize: 12.5)),
       if (s == null)
         Padding(
@@ -74,13 +74,13 @@ class _PannelloServiziSurrexiState extends State<PannelloServiziSurrexi> {
           child: Text(_errore ?? tr('Leggo le impostazioni…'), style: const TextStyle(color: kTesto, fontSize: 13)),
         )
       else ...[
-        _scelta(tr('Chat con Surrexi e «Chiedi a Surrexi»'), tr('Il pulsante al centro della barra in basso e l’aiuto in partita. Con le monete o con i soldi veri si comprano pass e messaggi.'), 'chat', s.chat, s.soldiPronti),
-        _scelta(tr('Monete e Plus'), tr('L’abbonamento Allusive Plus nel negozio (Surrexi inclusa, 100 messaggi al giorno). Con le monete costa {plusMonetePrezzo} monete per 30 giorni.', {'plusMonetePrezzo': plusMonetePrezzo}), 'plus', s.plus, s.soldiPronti),
+        _scelta(tr('Chat con Mira e «Chiedi a Mira»'), tr('Il pulsante al centro della barra in basso e l’aiuto in partita. Con le monete o con i soldi veri si comprano pass e messaggi.'), 'chat', s.chat, s.soldiPronti),
+        _scelta(tr('Monete e Plus'), tr('L’abbonamento Allusive Plus nel negozio (Mira inclusa, 100 messaggi al giorno). Con le monete costa {plusMonetePrezzo} monete per 30 giorni.', {'plusMonetePrezzo': plusMonetePrezzo}), 'plus', s.plus, s.soldiPronti),
         const SizedBox(height: 12),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(tr('Enigma infinito e «Fai scrivere un caso»'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700, fontSize: 15)),
-          subtitle: Text(tr('Surrexi li crea al momento: vanno accesi solo quando Mira è attiva dietro le quinte. Spenti, i giocatori non li vedono e ricompaiono da soli appena li accendi, senza aggiornare l’app.'),
+          subtitle: Text(tr('Mira li crea al momento: vanno accesi solo quando è attiva dietro le quinte. Spenti, i giocatori non li vedono e ricompaiono da soli appena li accendi, senza aggiornare l’app.'),
               style: const TextStyle(color: kSmorto, fontSize: 12.5)),
           value: s.creazioni,
           onChanged: _occupato ? null : (v) => _aggiorna({'creazioni': v}),
