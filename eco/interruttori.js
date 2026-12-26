@@ -66,6 +66,7 @@ export const INTERRUTTORI = [
   { ...carta("recupero_premi", "Recupero dei premi", "Accantona le quote delle prime soluzioni oltre il tetto e le recupera con le vittorie successive entro i limiti giornalieri."), delicato: true },
   carta("varieta_party", "Varietà nelle rivincite Party", "Nelle nuove stanze distribuisce i ruoli segreti e ricorda i testi recenti fino alla chiusura della stanza."),
   carta("ritmo_party", "Ritmo Party TV", "Nelle nuove serate adatta le pause ai testi e ai sorpassi. I tempi per giocare e votare restano invariati."),
+  carta("party_palco", "Party TV · Mira e musica", "Mira 3D, battute registrate e album Celestial nelle nuove sale. Spento mantiene il tabellone e la regia testuale."),
   carta("momenti_party", "Momenti della serata", "Racconta i momenti più divertenti prima del podio."),
   carta("osservatorio_club", "Osservatorio del club", "Mostra le scoperte accumulate insieme dal club."),
   carta("intesa_2v2", "Intesa · 2 contro 2", "Permette di creare stanze con indizi diversi per i due compagni e un suggerimento a testa per round."),

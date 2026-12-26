@@ -2624,6 +2624,8 @@
  "Ricevi uno scudo: la prossima penalità non ti tocca.": "You get a shield: the next penalty won't hit you.",
  "Cambio enigma!": "Puzzle switch!",
  "Mira cambia la parola segreta. Si riparte.": "Mira changes the secret word. Start again.",
+ "Punti del round: {n}": "Points this round: {n}",
+ "Rivincita con lo stesso gruppo": "Play again with the same group",
  "Sfida diretta": "Head-to-head",
  "Tu contro il primo in classifica: chi fa di più prende +50.": "You against the leader: whoever scores more gets +50.",
  "Soglia alta": "High bar",

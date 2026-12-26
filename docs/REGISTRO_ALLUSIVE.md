@@ -142,6 +142,14 @@ Lavoro nell'app Flutter sul ramo `allusive-collezione-3d` dopo `5b7d74dd`. Nessu
 - **Integrata sul ramo `allusive-collezione-3d`** a partire da `e7b2d4a0`. Dal 28/12 il catalogo in Bacheca è riservato agli amministratori, con 160 illustrazioni e relative sculture statiche. Collegamenti contestuali in Profilo, Negozio, Avventura, Svela dopo la soluzione, Prova di grado e Ruota. La consultazione non assegna premi e non cambia lo stato degli acquisti. Interruttore `funzioni.collezione_3d`.
 - **Visore**. Rotazione, zoom, confronto con il disegno e vista del rilievo. Si carica un modello alla volta, con ritorno all’illustrazione in caso di errore o protezione del dispositivo. Pagina locale generata da `apps/gioco/tool/visore_3d` con licenza Three.js incorporata. Testi nelle sei lingue.
 - **Verifiche**. Reimportazione in Blender e confronto delle impronte dei 160 file. Nessun bordo aperto o non manifold rilevato. Compilazione web release del gioco, 59 test Flutter mirati e prova degli interruttori superati. Apertura di ogni modello nel visore Flutter Web tramite ingresso di prova senza account. Da controllare su dispositivi fisici il comportamento delle WebView, il consumo e la dimensione installata. Nessuna build iOS o pubblicazione in produzione.
+## Party con Mira · ramo party-mira
+
+Base `20a0bfe3`. Lavoro sul ramo, senza rilascio, build iOS o modifiche alle affinità.
+
+- **TV e telefoni.** Mira in 3D sul tabellone, con posa leggera di riserva, 58 incisioni italiane di Melania per 29 situazioni, labiale animato, sottotitoli e dieci brani dell’album già presente. Regolazioni separate, conto alla rovescia e podio. Il nuovo interruttore `funzioni.party_palco` si applica alle nuove sale.
+- **Motore.** 22 serate riviste e tre maratone adattive da 30, 60 e 90 minuti. 14 tipi di attività, più finali distinti, rotazione degli spunti, attese calibrate e indizi che avanzano anche quando nessuno risponde.
+- **App Flutter.** Hub Party e accesso alla sala TV con codice, ritratto di Mira, partita locale su un telefono, riepilogo, condivisione e rivincita con rotazione dei giocatori. Il timer della Bomba tiene conto delle interruzioni. Il 3D e il parlato sono sul tabellone TV.
+- **Prove.** Test del motore con 864 partite attive, 108 maratone senza risposte e verifiche separate per l’asta. Test Flutter mirati e schermate da widget. In Chromium, prova locale con dieci partecipanti simulati e controllo delle 131 scene delle tre riproduzioni a quattro giocatori. Istruzioni in [party/LEGGIMI.md](../party/LEGGIMI.md). Da provare su iPhone e TV fisici per prestazioni, audio e compatibilità.
 
 ## Enigmi: ogni lingua per conto suo, filtri meno severi, fatti e difficoltà (25/12/2026)
 

@@ -13,6 +13,7 @@ import { assegna, mostraCarte, traditore } from "./party_missioni.js";
 import { creaAttivita } from "./party_attivita.js";
 import { asta, latoAssente } from "./party_asta.js";
 import { momentoRound, finaleParty } from "./party_momenti.js";
+import { programmaPerGruppo } from "./party_scalette.js";
 import { disegno } from "./party_disegno.js";
 import { piana } from "./composti.js";
 
@@ -43,7 +44,12 @@ export function nuovaStanza({ codice, ora, formati, lingua = "it" }) {
 
 const presenti = (s) => s.giocatori.filter((g) => !g.uscito);
 const online = (s) => presenti(s).filter((g) => g.online !== false);
-export const definizioneSerata = (s, formati) => formati.serate.find((x) => x.id === s.serata) || formati.serate[0];
+function scaletta(s, serata) {
+  if (!serata.minuti) return serata;
+  const n = s.fase !== "attesa" && s.platea ? s.platea : Math.max(2, presenti(s).length);
+  return programmaPerGruppo(serata, n, s.opzioni, d => adatta(s, d, n), d => durataRound(s, d, n), s.ritmoAttivo === true);
+}
+export const definizioneSerata = (s, formati) => scaletta(s, formati.serate.find((x) => x.id === s.serata) || formati.serate[0]);
 const defRound = (s, formati) => definizioneSerata(s, formati).round[s.indice];
 
 // L’ordine di ingresso stabilizza il disegno, ma non decide né posti né premi.
@@ -96,6 +102,19 @@ export function esci(s, id) {
 const stat = (g, k, v = 1) => { g.stat[k] = (g.stat[k] || 0) + v; };
 const statMax = (g, k, v, extra) => { if (!(k in g.stat) || v > g.stat[k]) { g.stat[k] = v; if (extra) Object.assign(g.stat, extra); } };
 
+// Il tempo del motore governa sia la vista sia la prossima notifica WebSocket.
+function indiziVisibili(r, ora) {
+  if (!r.indiziOgni) return r.indizi.length;
+  const trascorso = Math.max(0, ora - r.partenza);
+  return Math.min(r.indizi.length, 1 + Math.floor(trascorso / (r.indiziOgni * 1000)));
+}
+
+export function prossimoAvviso(s, ora) {
+  if (s.fase !== "gioco" || s.round?.tipo !== "indovina") return s.scadenza;
+  const r = s.round.dati, n = indiziVisibili(r, ora);
+  return n < r.indizi.length ? Math.min(s.scadenza, r.partenza + n * r.indiziOgni * 1000) : s.scadenza;
+}
+
 // ---------------------------------------------------------------- flusso della serata
 // Il reset conserva soltanto la memoria della stanza tra una partita e la successiva.
 export function rivincita(s) {
@@ -112,6 +131,7 @@ export function avvia(s, { formati, ora, rnd, servizi }) {
     if (lato) return { errore: "Servono due telefoni collegati per squadra. Controlla " + lato + "." };
   }
   s.iniziata = ora;
+  s.platea = presenti(s).length;
   if (s.opzioni.missioni !== false && formati.missioni?.length >= presenti(s).length) {
     assegna(s, mescola(formati.missioni, rnd), rnd, definizioneSerata(s, formati).round.some(r => r.tipo === "traditore"));
   }
@@ -282,6 +302,7 @@ export const TIPI = {
       s.usati.push(e.id);
       const quanti = num(d.indizi, 3, 1, e.indizi.length);
       Object.assign(s.round.dati, { enigma: e.id, parola: e.parola, indizi: e.indizi.slice(0, quanti), migliori: {}, tentativi: {}, trovate: [] ,
+        limite: d.maxTentativi == null ? null : num(d.maxTentativi, 60, 1, 500),
         indiziOgni: num(d.indiziOgni, 0, 0, 120), partenza: ora });
       s.fase = "gioco"; s.scadenza = ora + num(d.secondi, 90, 10, 600) * 1000;
     },
@@ -304,7 +325,8 @@ export const TIPI = {
       if (v.esatta) { r.trovate.push(g.id); stat(g, "trovate"); g.stat.tempoTrovata = Math.min(g.stat.tempoTrovata ?? 1e9, ora - r.partenza); }
       return { ok: true, pct, esatta: !!v.esatta };
     },
-    tuttiPronti: (s) => online(s).every((g) => s.round.dati.trovate.includes(g.id)),
+    tuttiPronti: (s, d) => online(s).every((g) => s.round.dati.trovate.includes(g.id)
+      || (s.round.dati.tentativi[g.id]?.length ?? 0) >= num(d.maxTentativi, 60, 1, 500)),
     async fineFase(s, d) {
       const r = s.round.dati, P = { trovata: 100, primo: 50, fattore: 1, ...(d.punti || {}) };
       for (const g of presenti(s)) {
@@ -313,17 +335,22 @@ export const TIPI = {
       }
       return true;
     },
-    vista(s, chi, tv) {
+    vista(s, chi, tv, ora = Date.now()) {
       const r = s.round.dati;
       const svelato = s.fase !== "gioco";
-      const visibili = r.indiziOgni ? Math.min(r.indizi.length, 1 + Math.floor((Date.now() - r.partenza) / (r.indiziOgni * 1000))) : r.indizi.length;
+      const visibili = indiziVisibili(r, ora);
       const out = {
         indizi: tv || svelato ? r.indizi.slice(0, svelato ? r.indizi.length : visibili) : null,
         vicinanza: presenti(s).map((g) => ({ id: g.id, pct: r.migliori[g.id]?.pct ?? null, trovata: r.trovate.includes(g.id), tentativi: (r.tentativi[g.id] || []).length,
           ...(svelato ? { parola: r.migliori[g.id]?.parola ?? null } : {}) })),
         ...(svelato ? { soluzione: r.parola } : {}),
       };
-      if (chi) out.miei = (r.tentativi[chi.id] || []).slice(-8).reverse(), out.trovata = r.trovate.includes(chi.id);
+      if (chi) {
+        const miei = r.tentativi[chi.id] || [];
+        out.miei = miei.slice(-8).reverse();
+        out.trovata = r.trovate.includes(chi.id);
+        if (r.limite != null) out.tentativiRimasti = Math.max(0, r.limite - miei.length);
+      }
       return out;
     },
   },
@@ -440,8 +467,19 @@ export const TIPI = {
         r.preso = max > 0 && piuVotati.length === 1 && piuVotati[0] === r.impostore;
         r.conta = conta;
         for (const [chi, v] of Object.entries(r.voti)) if (v === r.impostore && chi !== r.impostore) s.round.punti[chi] = (s.round.punti[chi] || 0) + P.scoperto;
-        const imp = s.giocatori.find((g) => g.id === r.impostore);
-        if (!r.preso) { s.round.punti[r.impostore] = (s.round.punti[r.impostore] || 0) + P.franca; if (imp) stat(imp, "fatteFranche"); return true; }
+        if (!r.preso) {
+          // Il silenzio della sala non è un bluff. Occorrono un indizio
+          // ammesso e il voto di almeno una persona diversa dall’impostore.
+          const gruppo = presenti(s), imp = gruppo.find(g => g.id === r.impostore);
+          const votanti = gruppo.some(g => g !== imp && gruppo.some(x => x.id === r.voti[g.id]));
+          if (!imp || !r.associazioni[r.impostore] || !votanti) {
+            r.senzaVerdetto = true;
+            return true;
+          }
+          s.round.punti[r.impostore] = P.franca;
+          stat(imp, "fatteFranche");
+          return true;
+        }
         s.fase = "ultima"; s.scadenza = ora + num(d.secondiUltima, 25, 5, 120) * 1000;
         return false;
       }
@@ -467,7 +505,7 @@ export const TIPI = {
         votato: presenti(s).map((g) => ({ id: g.id, fatto: r.voti[g.id] != null })),
       };
       if (s.fase === "ultima") out.impostore = r.impostore;
-      if (svelato) Object.assign(out, { impostore: r.impostore, parola: r.parola, preso: r.preso, conta: r.conta || {}, ultima: r.ultima });
+      if (svelato) Object.assign(out, { impostore: r.impostore, parola: r.parola, preso: r.preso, senzaVerdetto: !!r.senzaVerdetto, conta: r.conta || {}, ultima: r.ultima });
       if (chi) {
         out.ruolo = chi.id === r.impostore ? "impostore" : "sa";
         if (chi.id !== r.impostore) out.parola = r.parola;
@@ -483,7 +521,11 @@ export const TIPI = {
       const spunti = d.spunti?.length ? d.spunti : formati.spunti || [];
       if (!spunti.length) throw Error("Nessuno spunto.");
       let spunto = estraiTesto(s, spunti, rnd);
-      if (spunto.includes("{parola}")) { const e = await servizi.enigma({ usati: s.usati, lingua: s.lingua, difficolta: "facile", rnd }); if (e) { spunto = spunto.replaceAll("{parola}", e.parola); if (s.varietaAttiva) s.usati.push(e.id); } }
+      if (spunto.includes("{parola}")) {
+        const e = await servizi.enigma({ usati: s.usati, lingua: s.lingua, difficolta: "facile", rnd });
+        if (e) s.usati.push(e.id);
+        spunto = spunto.replaceAll("{parola}", () => e?.parola || "Luna");
+      }
       s.round.dati = { spunto: riempi(spunto, valoriTesto(s, rnd)), risposte: {}, voti: {}, ordine: [] };
       s.fase = "gioco"; s.scadenza = ora + num(d.secondi, 60, 10, 300) * 1000;
     },
@@ -594,10 +636,13 @@ function ruoloGiocabile(s,d) {
   return true;
 }
 
-function inScaletta(s, d, n) {
-  return TIPI[d.tipo] && ruoloGiocabile(s,d) && (!d.opzione || s.opzioni[d.opzione] !== false)
+// Regole fisse della prova: non dipendono da chi è collegato in questo momento.
+function adatta(s, d, n) {
+  return TIPI[d.tipo] && (!d.opzione || s.opzioni[d.opzione] !== false)
     && n >= (d.minGiocatori || TIPI[d.tipo].minGiocatori || 0);
 }
+
+const inScaletta = (s, d, n) => adatta(s, d, n) && ruoloGiocabile(s, d);
 
 // Stima dei timer. Le risposte anticipate, il comando Avanti e la prova
 // facoltativa dell’impostore possono accorciare o prolungare la partita.
@@ -605,28 +650,30 @@ function durataSerata(s, serata, n, attivi) {
   // L'asta ha un numero variabile di rilanci e una durata editoriale dedicata.
   if (serata.id === "asta") return serata.durata;
   let secondi = 0;
-  for (const d of serata.round) {
-    if (!inScaletta(s, d, n)) continue;
-    const adatta = dinamico(s, d) && serata.id !== "asta";
-    secondi += presentazione(s, d, d.testo) + num(d.svelaSecondi, adatta ? rivelazione(d,n) : 14, 3, 120);
-    if (d.classifica !== false) secondi += num(d.classificaSecondi, adatta ? pausaClassifica(n,true,false) : 10, 3, 120);
-    switch (d.tipo) {
-      case "indovina": secondi += num(d.secondi, 90, 10, 600); break;
-      case "telepatia": secondi += num(d.secondi, 40, 10, 300); break;
-      case "scrivi_vota":
-      case "impostore":
-        secondi += num(d.secondi, d.tipo === "scrivi_vota" ? 60 : 45, 10, 300)
-          + num(d.secondiVoto, 30, 10, 300);
-        break;
-      case "momento": secondi += d.sceglie ? num(d.secondi, 25, 5, 300) : num(d.secondi, 20, 3, 300); break;
-      case "disegno": secondi += num(d.secondi, 70, 20, 180); break;
-      default:
-        secondi += num(d.secondi, 30, 5, 300) * (d.tipo === "storia" ? attivi : 1);
-        if (d.tipo === "processo") secondi += num(d.secondiVoto, 20, 5, 300);
-    }
-  }
+  for (const d of serata.round) if (inScaletta(s, d, n)) secondi += durataRound(s, d, n, attivi);
   const minuti = Math.max(1, Math.round(secondi / 60));
   return minuti === 1 ? "circa 1 minuto" : "circa " + minuti + " minuti";
+}
+
+function durataRound(s, d, n, attivi = n) {
+  const adatta = dinamico(s, d);
+  let secondi = presentazione(s, d, d.testo) + num(d.svelaSecondi, adatta ? rivelazione(d, n) : 14, 3, 120);
+  if (d.classifica !== false) secondi += num(d.classificaSecondi, adatta ? pausaClassifica(n, true, false) : 10, 3, 120);
+  switch (d.tipo) {
+    case "indovina": secondi += num(d.secondi, 90, 10, 600); break;
+    case "telepatia": secondi += num(d.secondi, 40, 10, 300); break;
+    case "scrivi_vota":
+    case "impostore":
+      secondi += num(d.secondi, d.tipo === "scrivi_vota" ? 60 : 45, 10, 300)
+        + num(d.secondiVoto, 30, 10, 300);
+      break;
+    case "momento": secondi += d.sceglie ? num(d.secondi, 25, 5, 300) : num(d.secondi, 20, 3, 300); break;
+    case "disegno": secondi += num(d.secondi, 70, 20, 180); break;
+    default:
+      secondi += num(d.secondi, 30, 5, 300) * (d.tipo === "storia" ? attivi : 1);
+      if (d.tipo === "processo") secondi += num(d.secondiVoto, 20, 5, 300);
+  }
+  return secondi;
 }
 
 // Quello che vede ognuno. chi = giocatore (telefono) o null (TV).
@@ -640,12 +687,12 @@ export function vista(s, chi, formati, ora) {
   const giocati = s.storia.length + (d && !["classifica","svela"].includes(s.fase) ? 1 : 0);
   const giocatori = s.giocatori.filter((g) => !g.uscito).map((g) => ({ id: g.id, nome: g.nome, avatar: g.avatar, punti: g.punti, posto: posti.get(g.id), ultimiPunti: g.ultimiPunti, capo: !!g.capo, online: g.online !== false }));
   const out = {
-    codice: s.codice, fase: s.fase, ora, scadenza: s.scadenza,
+    codice: s.codice, fase: s.fase, ora, scadenza: s.scadenza, palcoAttivo: s.palcoAttivo !== false,
     serata: { id: serata.id, nome: serata.nome, durata: durataSerata(s, serata, numero, attivi), round: previsti.map((r) => r.titolo) },
-    serate: s.fase === "attesa" ? formati.serate.map((x) => ({ id: x.id, nome: x.nome, descrizione: x.descrizione, durata: durataSerata(s, x, numero, attivi), minimo: x.minimo })) : undefined,
+    serate: s.fase === "attesa" ? formati.serate.map((x) => ({ id: x.id, nome: x.nome, descrizione: x.descrizione, durata: durataSerata(s, scaletta(s, x), numero, attivi), minimo: x.minimo })) : undefined,
     opzioni: s.fase === "attesa" ? (formati.opzioni || []).map((o) => ({ ...o, acceso: s.opzioni[o.id] !== false })) : undefined,
     indice: s.indice, numeroRound: giocati, totale: giocati + previsti.length - Math.min(s.indice + 1, serata.round.length), giocatori,
-    round: s.round ? { tipo: s.round.tipo, titolo: s.round.titolo, testo: s.round.testo, aspetto: d?.aspetto || s.round.tipo, ...(s.fase === "presenta" ? {} : TIPI[s.round.tipo].vista(s, chi, !chi)) } : null,
+    round: s.round ? { tipo: s.round.tipo, titolo: s.round.titolo, testo: s.round.testo, aspetto: d?.aspetto || s.round.tipo, ...(s.fase === "presenta" ? {} : TIPI[s.round.tipo].vista(s, chi, !chi, ora)) } : null,
   };
   if (s.fase === "classifica" && s.round?.risultati) {
     out.risalite = s.round.risultati.cambi;
