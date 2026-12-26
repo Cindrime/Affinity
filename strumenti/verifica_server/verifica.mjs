@@ -12,8 +12,9 @@ const RISERVA = 'https://affinity.sascau1607.workers.dev';
 const UA = 'Allusive-verifica-server/1.0 (GitHub Actions)';
 const risultati = [];
 // La guida si chiama Mira (26/12/2026): il nome vecchio in una risposta qualsiasi del server viene segnalato.
+// «Surrexi|Aethra» è la regola con cui l’app stessa sostituisce i nomi vecchi.
 // Solo con la maiuscola: in minuscolo resta nei nomi tecnici (rotte, chiavi). «@Surrexi» è un nickname.
-const NOME_VECCHIO = /(?<![\w@])(?:Surrexi|SURREXI)(?!\w)/;
+const NOME_VECCHIO = /(?<![\w@])(?:Surrexi|SURREXI)(?!\w|\|Aethra)/;
 const conNomeVecchio = new Map();
 const corto = (x, n = 220) => String(x ?? '').replace(/\s+/g, ' ').slice(0, n);
 
