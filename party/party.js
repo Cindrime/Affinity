@@ -81,6 +81,7 @@ setInterval(() => {
     const s = Math.max(0, Math.ceil((+el.dataset.scade - (colleg ? colleg.ora() : Date.now())) / 1000));
     el.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
     window.contoParty.tick(el, s);
+    if (el.closest(".tv")) window.regiaParty.volata?.(s<=5 && ["gioco","scelta","vota","ultima"].includes(el.dataset.fase));
   }
 }, 250);
 const orologio = (st) => st.scadenza ? '<span class="orologio" data-fase="' + st.fase + '" data-scade="' + st.scadenza + '"></span>' : "";
@@ -93,7 +94,9 @@ function disegna(html) {
   ultimoHtml = html;
   const a = document.activeElement, id = a && a.id, val = a && a.value, sel = a && a.selectionStart;
   const valori = {}; for (const el of $app.querySelectorAll("input[id]")) valori[el.id] = el.value;
+  const scaletta = $app.querySelector?.(".scaletta")?.open;
   $app.innerHTML = html;
+  if (scaletta && $app.querySelector(".scaletta")) $app.querySelector(".scaletta").open=true;
   for (const [k, v] of Object.entries(valori)) { const el = document.getElementById(k); if (el && !el.value) el.value = v; }
   if (id) { const el = document.getElementById(id); if (el) { el.focus(); if (val != null && el.value === val && sel != null) try { el.setSelectionRange(sel, sel); } catch {} } }
 }
@@ -130,30 +133,38 @@ async function home() {
   sfondo("lanterne");
   let attivo = true;
   try { attivo = (await (await fetch("/api/party/config", { cache: "no-store" })).json()).attivo !== false; } catch {}
-  disegna(`<div class="tel entra">
-    <div class="testa"><img class="logo" src="${LOGO}" alt=""><div class="s" style="font-size:28px">Allusive Party</div></div>
-    <p class="smo">Giochi di parole per serate tra amici. La TV fa da tabellone, ognuno gioca dal suo telefono: niente app, niente account.</p>
-    ${attivo ? `<div class="pan" style="padding:18px;border:2px solid var(--oro)">
-      <div class="s" style="font-size:26px">📺 Organizza la serata</div>
-      <p style="margin:8px 0 14px;line-height:1.45">Apri questa pagina sulla TV o sul computer (oppure manda lo schermo del telefono alla TV) e premi qui. Gli amici entrano col QR. Da 2 a 10 giocatori.</p>
-      <button class="btn" id="crea">Crea la serata</button><div class="errore" id="err1"></div></div>` :
-      `<div class="pan" style="padding:18px"><div class="s" style="font-size:22px">Allusive Party è in pausa</div><p class="smo">Riprova più tardi.</p></div>`}
-    <div class="pan" style="padding:18px">
-      <div class="s" style="font-size:22px">Ho un codice</div>
-      <input class="campo" id="codice" inputmode="numeric" maxlength="5" placeholder="5 cifre" autocomplete="off" style="margin:10px 0;letter-spacing:.3em">
-      <button class="btn chiaro" id="vai">Entra</button><div class="errore" id="err2"></div></div>
-    <p class="smo" style="text-align:center;font-size:13px;margin-top:auto">Per giocare da soli e nelle competizioni c'è <a class="oro" href="/gioco/">Allusive</a>.</p>
+  disegna(`<div class="tel entra ingresso">
+    <div class="testa"><img class="logo" src="${LOGO}" alt=""><h1 class="s">Allusive Party</h1></div>
+    <div class="invito-party">
+      <div class="tag">Da 2 a 10 giocatori</div>
+      <p class="s">Una serata sotto le stelle</p>
+      <p>Un tabellone per tutti e un telefono a testa. Bastano i browser, senza account.</p>
+    </div>
+    ${attivo ? `<section class="pan organizza">
+      <h2 class="s">Sulla TV o sul computer</h2>
+      <p>Apri qui il tabellone. Gli amici entreranno col QR o con il codice sullo schermo.</p>
+      <button class="btn" id="crea">Crea la serata</button><div class="errore" role="alert" id="err1"></div></section>` :
+      `<section class="pan organizza"><h2 class="s">Nuove serate in pausa</h2><p>Se hai già una stanza, usa il codice per rientrare.</p></section>`}
+    <section class="pan unisciti">
+      <h2 class="s"><label for="codice">Sul tuo telefono</label></h2>
+      <p>Inserisci il codice di 5 cifre che vedi sulla TV.</p>
+      <input class="campo" id="codice" inputmode="numeric" maxlength="5" placeholder="· · · · ·" autocomplete="off" aria-describedby="err2">
+      <button class="btn chiaro" id="vai">Entra nella sala</button><div class="errore" role="alert" id="err2"></div></section>
+    <a class="oro ritorna" href="/gioco/">Torna ad Allusive</a>
   </div>`);
   const crea = document.getElementById("crea");
   if (crea) crea.onclick = async () => {
-    crea.disabled = true;
+    crea.disabled = true; crea.textContent = "Preparo la sala…";
     try {
       const r = await fetch("/api/party/crea", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
       const j = await r.json();
       if (!j.codice) throw Error(j.errore || "Non riesco a creare la serata.");
       scrivi("party-tv", { codice: j.codice, tv: j.tv });
       location.href = "/party/tv";
-    } catch (e) { document.getElementById("err1").textContent = e.message; crea.disabled = false; }
+    } catch {
+      document.getElementById("err1").textContent = "Non riesco ad aprire la sala. Controlla la connessione e riprova.";
+      crea.disabled = false; crea.textContent = "Crea la serata";
+    }
   };
   const vai = () => {
     const c = document.getElementById("codice").value.replace(/\D/g, "");
@@ -346,8 +357,23 @@ function mostraRicordo(st, disegnaAncora, tv) {
   return true;
 }
 
+// Il distacco e le rimonte sono ricavati soltanto dai punteggi già pubblici.
+function cronaca(st) {
+  const [a,b]=ordinati(st);
+  if(!a||!b)return "";
+  const distacco=a.punti-b.punti;
+  if(!distacco)return a.punti ? "Parità in vetta" : "";
+  const prima=st.giocatori.filter(g=>g.punti-g.ultimiPunti>a.punti-a.ultimiPunti).length+1;
+  if(prima>1)return esc(a.nome)+" risale dal "+prima+"° posto e passa in testa!";
+  return esc(b.nome)+" insegue "+esc(a.nome)+" a "+distacco+(distacco===1?" punto":" punti");
+}
+
 function disegnaTv(st) {
-  if (mostraRicordo(st, () => disegnaTv(st), true)) return;
+  if (mostraRicordo(st, () => disegnaTv(st), true)) {
+    window.luciParty.aggiorna({...st, fase:"ricordi"});
+    window.regiaParty.aggiorna({...st, fase:"ricordi"});
+    return;
+  }
   const debutto = st.fase === "fine" && ultimaTv?.fase !== "fine";
   if (st.missioni && st.fase === "fine" && ultimaTv?.fase !== "fine") {
     timerFinale = setTimeout(() => {
@@ -399,14 +425,15 @@ function disegnaTv(st) {
         <div style="flex:1;font-size:1.9vw;font-weight:700">${esc(g.nome)}</div>
         <div class="cia" style="font-size:1.6vw;margin-right:1.4vw">${g.ultimiPunti ? "+" + g.ultimiPunti : ""}</div>
         <div class="s oro" style="font-size:2.4vw">${g.punti}</div></div>`).join("")}</div>
-      <div class="smo" style="margin-top:1vw">${(st.numeroRound ?? st.indice + 1) < st.totale ? "Prossimo round tra poco…" : "Ultimo round finito: il podio!"}</div></div>`;
+      <div class="cronaca">${cronaca(st)}</div>
+      <div class="smo">${(st.numeroRound ?? st.indice + 1)<st.totale ? "Tra poco · "+esc(st.serata.round[st.indice+1]||"Prossima prova") : "Tutti al podio!"}</div></div>`;
   } else if (st.fase === "fine") {
     corpo = st.squadreAsta ? window.astaParty.vista(st, null, esc) : palco(st);
   } else {
     corpo = tvRound(st);
   }
   if (paginaFinale && st.missioni) corpo = `<div class="corpo epilogo"><div class="s">Le missioni segrete</div>${carteFinali(st)}</div>`;
-  disegna(`<div class="tv fase-${st.fase} tipo-${R?.tipo || "sala"}">${testa(st.fase === "attesa" ? "Serata " + st.codice : st.round ? "Round " + (st.numeroRound ?? st.indice + 1) + " di " + st.totale + " · " + esc(st.round.titolo) : "")}${corpo}${comandi}</div>`);
+  disegna(`<div class="tv fase-${st.fase} tipo-${R?.tipo || "sala"}">${st.round && st.totale && st.fase!=="fine" ? `<div class="percorso-tv" aria-hidden="true" style="--coperto:${(st.numeroRound ?? st.indice+1)*100/st.totale}%"></div>`:""}${testa(st.fase === "attesa" ? "Serata " + st.codice : st.round ? "Round " + (st.numeroRound ?? st.indice + 1) + " di " + st.totale + " · " + esc(st.round.titolo) : "")}${corpo}${comandi}</div>`);
   animaPalco(debutto);
   window.luciParty.aggiorna(st);
   window.regiaParty.aggiorna(st);
@@ -456,7 +483,7 @@ function tvRound(st) {
     if (st.fase === "vota") return `<div class="corpo" style="flex-direction:column"><div class="s" style="font-size:3.4vw">Chi è l'impostore? Votate dal telefono</div>${lista}</div>`;
     if (st.fase === "ultima") return `<div class="corpo" style="flex-direction:column;align-items:center;text-align:center;justify-content:center">
       <div class="s titolone">Preso! È ${esc(nomeDi(st, R.impostore))}</div><div class="pan" style="padding:1.4vw 2vw;font-size:2vw;margin-top:1vw">Ultima possibilità: se indovina la parola, si salva!</div></div>`;
-    return `<div class="corpo" style="flex-direction:column"><div class="s" style="font-size:3.4vw">${R.preso ? "Scoperto" : "L'ha fatta franca"}: era ${esc(nomeDi(st, R.impostore))}! ${punti(R.impostore)}</div>
+    return `<div class="corpo" style="flex-direction:column"><div class="s" style="font-size:3.4vw">${R.senzaVerdetto ? "Bluff non assegnato" : R.preso ? "Scoperto" : "L'ha fatta franca"}: era ${esc(nomeDi(st, R.impostore))}! ${punti(R.impostore)}</div>
       <div class="smo" style="font-size:1.8vw">La parola era <b class="oro">${esc(R.parola).toUpperCase()}</b>${R.ultima ? ` · l'impostore ha detto «${esc(R.ultima.parola)}» ${R.ultima.giusta ? "✓ e si salva!" : "✗"}` : ""}</div>${lista}</div>`;
   }
   if (R.tipo === "scrivi_vota") {
@@ -576,7 +603,8 @@ function telefono(codice) {
     if (st.fase === "attesa") {
       corpo = me.capo ? `<div class="s" style="font-size:26px">Sei il capo della serata 👑</div>
         ${catalogo(st)}
-        <div class="smo">${st.serata.round.map(esc).join(" · ")}</div>
+        <details class="scaletta"><summary>Scaletta · ${st.serata.round.length} round</summary>
+          <ol>${st.serata.round.map(x=>'<li>'+esc(x)+'</li>').join("")}</ol></details>
         <p class="smo">${st.giocatori.length === 1 ? "Per ora ci sei solo tu." : st.giocatori.length + " giocatori dentro."}</p>
         <button class="btn" data-az="avvia" ${st.giocatori.length < 2 || window.astaParty.occorrono(st) ? "disabled" : ""}>${window.astaParty.occorrono(st) ? "Servono due telefoni collegati per squadra" : st.giocatori.length < 2 ? "Aspetta almeno un altro giocatore" : "Via!"}</button>`
         : `<div class="s" style="font-size:26px">Sei dentro! 🎉</div><p class="smo">Guarda la TV. Si comincia quando ${esc(st.giocatori.find((g) => g.capo)?.nome || "il capo")} preme «Via!».</p>`;
@@ -613,7 +641,7 @@ function telefono(codice) {
     const carta = !m ? "" : `<div class="segreto"><button class="chip" data-az="carta" aria-expanded="${aperta}">${aperta ? "Nascondi" : "✧ Missione segreta"}${m.fatta ? " ✓" : ""}</button>
       ${aperta ? `<div class="pan"><b class="oro">${m.traditore ? "Sei il traditore" : "Solo per te"}</b><p>${esc(m.testo)}</p>
       <button class="chip" data-az="missione">${m.fatta ? "Annulla conferma" : "Missione compiuta"}</button></div>` : ""}</div>`;
-    disegna(`<div class="tel">${testa}${carta}${corpo}${err}${capoAvanti}<button class="chip" data-az="esci" style="align-self:center;opacity:.6;font-size:13px;margin-top:${capoAvanti ? "4px" : "auto"}">Esci dalla serata</button></div>`);
+    disegna(`<div class="tel fase-${st.fase} tipo-${R?.tipo || "sala"}">${testa}${carta}${corpo}${err}${capoAvanti}<button class="chip" data-az="esci" style="align-self:center;opacity:.6;font-size:13px;margin-top:${capoAvanti ? "4px" : "auto"}">Esci dalla serata</button></div>`);
     window.disegnoParty.monta(st, me, a => colleg.manda(a));
   }
 }
@@ -626,7 +654,7 @@ function telSvela(st, me) {
   const extra = votoTraditore(st, me) || window.attivitaParty.tel(st, me, esc);
   if (extra) return extra;
   if (R.tipo === "indovina") return `<div class="pan" style="padding:12px">La parola era <b class="oro">${esc(R.soluzione)}</b></div>`;
-  if (R.tipo === "impostore") return `<div class="pan" style="padding:12px">L'impostore era <b class="oro">${esc(nomeDi(st, R.impostore))}</b> · parola: <b>${esc(R.parola)}</b></div>`;
+  if (R.tipo === "impostore") return `<div class="pan" style="padding:12px">${R.senzaVerdetto?"Bluff non assegnato. ":""}L'impostore era <b class="oro">${esc(nomeDi(st, R.impostore))}</b> · parola: <b>${esc(R.parola)}</b></div>`;
   return "";
 }
 
@@ -639,7 +667,7 @@ function telRound(st, me) {
     <button class="btn" data-az="manda">Manda</button>`;
   if (R.tipo === "indovina") {
     if (R.trovata) return `<div class="s grande">L'hai trovata! 🏁</div><p>Era <b class="oro">${esc(R.miei?.find((t) => t.pct >= 100)?.parola || "")}</b>. Aspetta gli altri…</p>`;
-    return `<div class="s" style="font-size:28px">La tua parola</div><div class="smo" style="font-size:14px">Gli indizi sono sulla TV 📺</div>${inviaBox("Scrivi una parola…")}
+    return `<div class="s" style="font-size:28px">La tua parola</div><div class="smo" style="font-size:14px">${R.tentativiRimasti===0?"Tentativi finiti · segui la TV":R.tentativiRimasti>0?(R.tentativiRimasti===1?"Ultimo tentativo":R.tentativiRimasti+" tentativi rimasti"):"Gli indizi sono sulla TV 📺"}</div>${R.tentativiRimasti===0?"":inviaBox("Scrivi una parola…")}
       <div class="tag" style="margin-top:6px">I tuoi tentativi (solo tu li vedi)</div>
       <div style="font-size:18px;line-height:1.8">${(R.miei || []).map((t) => `«${esc(t.parola)}» · <span class="${t.pct >= 70 ? "oro" : ""}">${pct(t.pct)}</span>`).join("<br>") || '<span class="smo">Nessuno ancora</span>'}</div>`;
   }

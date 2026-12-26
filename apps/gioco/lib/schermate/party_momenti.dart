@@ -19,6 +19,8 @@ class MomentiParty {
   (GiocatoreParty, double)? _vicino;
   Map<GiocatoreParty, int> _prima = {};
 
+  int variazione(GiocatoreParty g) => g.punti - (_prima[g] ?? g.punti);
+
   void apriRound(ImpostazioniParty imp, int round) {
     _round = round;
     _episodio = null;

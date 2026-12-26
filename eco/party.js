@@ -5,7 +5,8 @@
 // Contenuti delle serate: party/formati.json (guida: party/LEGGIMI.md).
 // Interruttore nel pannello admin: «Allusive Party (serate con TV)» = funzioni.party_tv (acceso).
 import { DurableObject } from "cloudflare:workers";
-import formati from "../party/formati.json" with { type: "json" };
+import base from "../party/formati.json" with { type: "json" };
+import { conMaratone } from "./party_scalette.js";
 import { segna } from "./party_missioni.js";
 import * as M from "./party_motore.js";
 import { riprendiAsta } from "./party_asta.js";
@@ -16,6 +17,7 @@ import { percentualeConMira, regolaAccesa } from "./affinita_mira.js";
 
 export const CHIAVE_PARTY = "funzioni.party_tv";
 const CHIAVE_ASTA = "funzioni.party_asta";
+const formati = conMaratone(base);
 const senzaAsta = { ...formati, serate: formati.serate.filter(x => x.id !== "asta") };
 const catalogo = acceso => acceso ? formati : senzaAsta;
 const SCADE = 6 * 3600 * 1000;       // una serata ferma da 6 ore si cancella
@@ -96,8 +98,13 @@ export class Party extends DurableObject {
     const s = this.s;
     s.toccata = this.adesso();
     await this.ctx.storage.put("s", s);
-    const prossima = s.scadenza != null && s.fase !== "fine" ? s.scadenza : s.toccata + SCADE;
-    await this.ctx.storage.setAlarm(Math.min(prossima, s.toccata + SCADE));
+    await this.programma(s.toccata);
+  }
+  programma(ora) {
+    // Lo stesso allarme avanza gli indizi anche se nessuno scrive sul telefono.
+    const s = this.s, limite = s.toccata + SCADE;
+    const prossima = s.scadenza != null && s.fase !== "fine" ? M.prossimoAvviso(s, ora) : limite;
+    return this.ctx.storage.setAlarm(Math.min(prossima, limite));
   }
   ctxMotore() { return { formati: catalogo(this.s.astaAttiva !== false), ora: this.adesso(), rnd: Math.random, servizi: this.servizi }; }
   presenze() {
@@ -126,6 +133,7 @@ export class Party extends DurableObject {
       this.s = M.nuovaStanza({ codice, ora, formati });
       this.s.tv = casuale();
       this.s.astaAttiva = await regolaAccesa(this.env, CHIAVE_ASTA);
+      this.s.palcoAttivo = await regolaAccesa(this.env, "funzioni.party_palco");
       await this.salva();
       return J({ ok: true, codice, tv: this.s.tv });
     });
@@ -277,7 +285,8 @@ export class Party extends DurableObject {
         await M.scaduto(s, this.ctxMotore());
         await this.salva(); this.trasmetti();
       } else {
-        await this.ctx.storage.setAlarm(s.scadenza != null && s.fase !== "fine" ? s.scadenza : s.toccata + SCADE);
+        await this.programma(ora);
+        if (s.fase === "gioco" && s.round?.tipo === "indovina") this.trasmetti();
       }
     });
   }

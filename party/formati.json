@@ -11,35 +11,35 @@
       "id": "classica",
       "nome": "Serata classica",
       "descrizione": "Un po' di tutto: parole segrete, telepatia, impostore e gran finale.",
-      "durata": "circa 10 minuti",
+      "durata": "circa 9 minuti",
       "minimo": 2,
       "round": [
-        { "tipo": "indovina", "titolo": "Classica", "testo": "Una parola segreta, tre indizi sulla TV. Scrivete dal telefono: più siete vicini, più punti.", "secondi": 90, "indizi": 3 },
+        { "tipo": "indovina", "titolo": "Classica", "testo": "Una parola, tre indizi sulla TV. Scrivete dal telefono e provate ad avvicinarvi alla soluzione.", "secondi": 90, "indizi": 3 },
         { "tipo": "telepatia", "titolo": "Telepatia", "testo": "Vi do un tema: scrivete di nascosto la prima parola che vi viene in mente. Più pensate uguale, più punti.", "secondi": 40 },
-        { "tipo": "momento", "titolo": "Sfida per l'ultimo", "testo": "{primo} sceglie una sfida per {ultimo}.", "sceglie": "primo", "lista": "sfide", "opzioni": 3, "opzione": "sfide" },
+        { "tipo": "momento", "titolo": "Sfida per l'ultimo", "testo": "{primo}, scegli una sfida per {ultimo}. Si può passare.", "sceglie": "primo", "lista": "sfide", "opzioni": 3, "opzione": "sfide", "svelaSecondi": 20 },
         { "tipo": "impostore", "titolo": "Impostore", "testo": "Tutti conoscono la parola tranne uno. Scrivete un'associazione, poi votate chi finge.", "secondi": 45, "secondiVoto": 30 },
         { "tipo": "scrivi_vota", "titolo": "La più bella", "testo": "Rispondete allo spunto, poi votate la risposta migliore (non la vostra).", "secondi": 60, "secondiVoto": 30 },
-        { "tipo": "indovina", "titolo": "Gran finale", "testo": "Ultimo round: i punti valgono doppio!", "secondi": 90, "indizi": 3, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Gran finale", "testo": "Trovate la parola segreta con tre indizi. Il punteggio di questo round raddoppia!", "secondi": 90, "indizi": 3, "moltiplicatore": 2, "classifica": false }
       ]
     },
     {
       "id": "veloce",
       "nome": "Serata veloce",
       "descrizione": "Quattro round rapidi, per scaldarsi.",
-      "durata": "circa 6 minuti",
+      "durata": "circa 5 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "indovina", "titolo": "Lampo", "testo": "Trovate la parola in un minuto!", "secondi": 60, "indizi": 3 },
         { "tipo": "telepatia", "titolo": "Telepatia", "testo": "Prima parola che vi viene in mente.", "secondi": 30 },
         { "tipo": "indovina", "titolo": "Indizi a goccia", "testo": "Gli indizi arrivano uno alla volta.", "secondi": 75, "indizi": 5, "indiziOgni": 15 },
-        { "tipo": "indovina", "titolo": "Gran finale", "testo": "Punti doppi!", "secondi": 60, "indizi": 3, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Tutto in un colpo", "testo": "Tre indizi insieme. Avete un solo tentativo a testa, scegliete bene!", "secondi": 35, "indizi": 3, "maxTentativi": 1, "classifica": false }
       ]
     },
     {
       "id": "cena",
       "nome": "La cena è servita",
       "descrizione": "Dal primo boccone al brindisi. In tre o più, occhio a chi bluffa.",
-      "durata": "circa 8 minuti",
+      "durata": "circa 7 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "telepatia", "titolo": "Telepatia", "testo": "Una parola a testa, in segreto. Cosa scriveranno gli altri?", "secondi": 35, "classifica": false,
@@ -77,14 +77,26 @@
             "Tutti insieme, fate il rumore di un ristorante un secondo prima di chiudere."
           ]
         },
-        { "tipo": "indovina", "titolo": "Gran finale", "testo": "Tre indizi, uno alla volta. Trovate la parola segreta per chiudere in bellezza. Punti doppi!", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Il conto", "testo": "Il conto si paga con una parola. Gli indizi arrivano ogni quindici secondi.", "secondi": 55, "indizi": 3, "indiziOgni": 15, "classifica": false },
+        { "tipo": "disegno", "titolo": "Il dolce della casa", "testo": "Chi ha la parola la disegna sul telefono. Gli altri guardano la TV e ordinano il dolce giusto.", "secondi": 65, "classifica": false,
+          "spunti": [
+            "gelato",
+            "torta",
+            "biscotto",
+            "ciambella",
+            "budino",
+            "croissant",
+            "muffin",
+            "cannolo"
+          ]
+        }
       ]
     },
     {
       "id": "amici",
       "nome": "Amici per caso",
       "descrizione": "Un rompighiaccio per chi si incontra per la prima volta.",
-      "durata": "circa 10 minuti",
+      "durata": "circa 9 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "telepatia", "titolo": "Squillo", "testo": "Qualcuno ha suonato alla porta. Rispondete con una parola, in segreto.", "secondi": 30,
@@ -132,14 +144,22 @@
             "Il messaggio del vicino che vuole unirsi alla festa"
           ]
         },
-        { "tipo": "indovina", "titolo": "Parola d’ordine", "testo": "Chiudiamo con tre indizi e una parola segreta. Punti doppi!", "secondi": 50, "indizi": 3, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Parola d’ordine", "testo": "Per entrare nel locale serve una parola d’ordine. Avete tre indizi e due tentativi.", "secondi": 50, "indizi": 3, "classifica": false, "maxTentativi": 2 },
+        { "tipo": "chi_di_noi", "titolo": "Il gruppo è nato", "testo": "Chi si prenderà questo incarico? Fate la vostra scelta in segreto. Votate un’altra persona.", "secondi": 25, "classifica": false, "minGiocatori": 3,
+          "spunti": [
+            "Chi di noi organizzerebbe un viaggio con una moneta e una mappa?",
+            "Chi di noi riuscirebbe a farci entrare tutti in un solo selfie?",
+            "Chi di noi ordinerebbe per tutti senza sbagliare un gusto?",
+            "Chi di noi manderebbe una cartolina al gruppo da casa sua?"
+          ]
+        }
       ]
     },
     {
       "id": "famiglia",
       "nome": "Famiglia cosmica",
       "descrizione": "Il salotto è in orbita. Chi ha dato le chiavi dell’astronave al gatto?",
-      "durata": "circa 10 minuti",
+      "durata": "circa 9 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "telepatia", "titolo": "Bagagli", "testo": "Decolliamo tra poco. Scrivi una parola che pensi abbiano in mente anche gli altri.", "secondi": 35, "classifica": false,
@@ -190,14 +210,28 @@
             "Inventate un saluto di famiglia con le mani e ripetetelo insieme."
           ]
         },
-        { "tipo": "indovina", "titolo": "Si torna", "testo": "Tre indizi per ritrovare la parola che ci riporta a casa. Punti doppi!", "indizi": 3, "secondi": 75, "indiziOgni": 15, "difficolta": "facile", "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Si torna", "testo": "Il pilota automatico chiede una parola segreta. Gli indizi arrivano uno alla volta.", "indizi": 3, "secondi": 55, "indiziOgni": 15, "difficolta": "facile", "classifica": false },
+        { "tipo": "disegno", "titolo": "Cartolina dalla Luna", "testo": "Da lassù la Terra è piccola. Disegnate un ricordo di casa e fate indovinare la parola a chi è a bordo.", "secondi": 65, "classifica": false,
+          "spunti": [
+            "casa",
+            "gatto",
+            "cane",
+            "letto",
+            "poltrona",
+            "libro",
+            "lampada",
+            "bicicletta",
+            "spazzolino",
+            "orsacchiotto"
+          ]
+        }
       ]
     },
     {
       "id": "intesa",
       "nome": "Quanto ci conosciamo?",
-      "descrizione": "Pensate alla stessa parola? Provateci anche in due. Gli enigmi decidono chi vince.",
-      "durata": "da 5 a 8 minuti",
+      "descrizione": "Enigmi da risolvere e abitudini da indovinare. Quanto vi conoscete, anche in due?",
+      "durata": "circa 7 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "telepatia", "titolo": "Colazione al buio", "testo": "Scrivete una parola a testa. A risposte svelate, raccontatevi perché proprio quella.", "secondi": 30,
@@ -241,14 +275,23 @@
             "La foto di una torta storta con cento candeline accese"
           ]
         },
-        { "tipo": "indovina", "titolo": "L’ultima scintilla", "testo": "Un ultimo enigma a punti doppi. Tenete la soluzione per voi fino allo scadere!", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "L’ultima scintilla", "testo": "Risolvete l’enigma in silenzio. Solo alla fine scoprirete se avete pensato alla stessa parola.", "secondi": 55, "indizi": 3, "indiziOgni": 15, "classifica": false },
+        { "tipo": "intesa", "titolo": "Ti conosco", "testo": "Una persona scrive la sua risposta. Tutti gli altri provano a prevederla. Usate una parola.", "secondi": 40, "classifica": false,
+          "spunti": [
+            "Quale frutto sceglierebbe {nome} per una spremuta?",
+            "Che colore sceglierebbe {nome} per dipingere una porta?",
+            "Quale animale porterebbe {nome} su un’isola deserta?",
+            "Quale sport proverebbe {nome} con un giorno di tempo?",
+            "Con quale strumento salirebbe sul palco {nome}?"
+          ]
+        }
       ]
     },
     {
       "id": "giallo",
       "nome": "Nessuno è innocente",
       "descrizione": "È sparita la Luna. Da tre giocatori si aprono anche gli interrogatori.",
-      "durata": "circa 11 minuti",
+      "durata": "circa 10 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "telepatia", "titolo": "La scena del furto", "testo": "La Luna è sparita alle tre. Scrivete una parola per ricostruire la scena.", "secondi": 35, "classifica": false,
@@ -261,8 +304,8 @@
             "Un oggetto da detective"
           ]
         },
-        { "tipo": "impostore", "titolo": "Il testimone", "testo": "Solo una persona ignora la parola. Lasciate un indizio e votate chi finge.", "secondi": 40, "minGiocatori": 3, "secondiVoto": 25, "secondiUltima": 20 },
-        { "tipo": "scrivi_vota", "titolo": "Alibi di ferro", "testo": "Convincete la giuria con una frase. Votate l’alibi più fantasioso.", "secondi": 55, "minGiocatori": 3, "secondiVoto": 25, "lunghezza": 60,
+        { "tipo": "impostore", "titolo": "Il testimone", "testo": "Solo una persona ignora la parola. Lasciate un indizio e votate chi finge.", "secondi": 50, "minGiocatori": 3, "secondiVoto": 25, "secondiUltima": 20 },
+        { "tipo": "scrivi_vota", "titolo": "Alibi di ferro", "testo": "Convincete la giuria con una frase. Votate l’alibi più fantasioso.", "secondi": 60, "minGiocatori": 3, "secondiVoto": 25, "lunghezza": 60,
           "spunti": [
             "Perché avevi una scala lunga 400 mila chilometri?",
             "Come spieghi la polvere di stelle nel tuo zaino?",
@@ -272,7 +315,7 @@
             "Spiega lo scontrino per dodici tonnellate di formaggio."
           ]
         },
-        { "tipo": "indovina", "titolo": "Messaggio in codice", "testo": "Il ladro ha lasciato un enigma. Scoprite la parola dai tre indizi.", "secondi": 60, "indizi": 3, "indiziOgni": 15 },
+        { "tipo": "indovina", "titolo": "Messaggio in codice", "testo": "Il ladro ha lasciato un enigma. Scoprite la parola dai tre indizi.", "secondi": 75, "indizi": 3, "indiziOgni": 15 },
         { "tipo": "momento", "titolo": "Identikit", "testo": "{ultimo} sceglie la scena da ricostruire insieme. Si può passare.", "secondi": 20, "opzione": "sfide", "classifica": false, "svelaSecondi": 20, "sceglie": "ultimo", "opzioni": 3,
           "testi": [
             "Tutti immobili come se vi avessero appena colti sul fatto!",
@@ -281,8 +324,8 @@
             "Fate la faccia di chi ha appena trovato la Luna in tasca."
           ]
         },
-        { "tipo": "impostore", "titolo": "La soffiata", "testo": "Una nuova parola, un nuovo sorteggio. Scrivete un indizio e smascherate chi improvvisa.", "secondi": 40, "minGiocatori": 3, "secondiVoto": 25, "secondiUltima": 20 },
-        { "tipo": "indovina", "titolo": "La cassaforte", "testo": "La Luna è qui dentro! La combinazione è una parola. Tre tentativi a testa, punti doppi.", "secondi": 60, "indizi": 3, "maxTentativi": 3, "moltiplicatore": 2 }
+        { "tipo": "impostore", "titolo": "La soffiata", "testo": "Una nuova parola, un nuovo sorteggio. Scrivete un indizio e smascherate chi improvvisa.", "secondi": 50, "minGiocatori": 3, "secondiVoto": 25, "secondiUltima": 20 },
+        { "tipo": "indovina", "titolo": "La cassaforte", "testo": "La Luna è qui dentro! La combinazione è una parola. Tre tentativi a testa, punti doppi.", "secondi": 75, "indizi": 3, "maxTentativi": 3, "moltiplicatore": 2 }
       ]
     },
     {
@@ -328,14 +371,14 @@
             "{casuale}, mima uno strumento musicale invisibile."
           ]
         },
-        { "tipo": "indovina", "titolo": "Fuori tempo", "testo": "Trenta secondi per trovare la parola. Tutti gli indizi subito, punti doppi!", "secondi": 30, "indizi": 3, "difficolta": "facile", "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Fuori tempo", "testo": "Trenta secondi per trovare la parola. Tutti gli indizi subito, punti doppi!", "secondi": 30, "indizi": 3, "difficolta": "facile", "moltiplicatore": 2, "classifica": false }
       ]
     },
     {
       "id": "compleanno",
       "nome": "Il compleanno del secolo",
       "descrizione": "Una festa a sorpresa e un desiderio da esprimere tutti insieme.",
-      "durata": "circa 10 minuti",
+      "durata": "circa 9 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "telepatia", "titolo": "Il piano", "testo": "Si prepara la sorpresa. Scegli una parola che potrebbe venire in mente a tutti.", "secondi": 35, "classifica": false,
@@ -383,14 +426,22 @@
             "Inventate un applauso di compleanno. {casuale} dà il ritmo e gli altri lo seguono."
           ]
         },
-        { "tipo": "indovina", "titolo": "La ciliegina", "testo": "Sotto la ciliegina si nasconde una parola. Tre indizi e punti doppi!", "indizi": 3, "secondi": 75, "indiziOgni": 15, "difficolta": "facile", "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "La ciliegina", "testo": "Sotto la ciliegina c’è una parola segreta. Chi la trova prima che si spengano le candeline?", "indizi": 3, "secondi": 55, "indiziOgni": 15, "difficolta": "facile", "classifica": false },
+        { "tipo": "scrivi_vota", "titolo": "Gli auguri dal futuro", "testo": "Scrivete una riga di auguri dal futuro. Votate quella che vorreste rileggere al prossimo compleanno.", "secondi": 40, "classifica": false, "secondiVoto": 20, "punti": {"voto": 35}, "minGiocatori": 3,
+          "spunti": [
+            "Tra dieci anni spegnerai le candeline su…",
+            "Un regalo del futuro che oggi nessuno sa ancora usare",
+            "Il titolo del film che racconterà questa festa",
+            "Il giorno dopo la festa, il giornale titola…"
+          ]
+        }
       ]
     },
     {
       "id": "torneo",
       "nome": "La grande sfida",
       "descrizione": "Sfida tra tavoli. Scegliete un nome e usate un telefono per tavolo.",
-      "durata": "circa 19 minuti",
+      "durata": "circa 16 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "indovina", "titolo": "Gong", "testo": "Consultatevi a bassa voce. Ogni tavolo invia le sue risposte dal proprio telefono.", "secondi": 75, "indizi": 3, "difficolta": "facile" },
@@ -447,7 +498,7 @@
         { "tipo": "indovina", "titolo": "Un colpo", "testo": "Tutti gli indizi subito. Avete un solo tentativo per tavolo. Scegliete con cura.", "secondi": 40, "indizi": 3, "maxTentativi": 1 },
         { "tipo": "impostore", "titolo": "Il bluff", "testo": "Un tavolo ignora la parola. Scrivete un indizio e votate chi bluffa.", "secondi": 45, "minGiocatori": 3, "secondiVoto": 25, "secondiUltima": 20 },
         { "tipo": "indovina", "titolo": "Volata", "testo": "Quarantacinque secondi. Provate tutte le parole che vi vengono in mente.", "secondi": 45, "indizi": 3 },
-        { "tipo": "indovina", "titolo": "La coppa", "testo": "L’ultimo enigma vale doppio. Gli indizi arrivano ogni venti secondi. Buona fortuna!", "secondi": 80, "indizi": 3, "indiziOgni": 20, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "La coppa", "testo": "L’ultimo enigma vale doppio. Gli indizi arrivano ogni venti secondi. Buona fortuna!", "secondi": 80, "indizi": 3, "indiziOgni": 20, "moltiplicatore": 2, "classifica": false }
       ]
     },
     {
@@ -497,14 +548,22 @@
             "Le chiavi aprono anche un pianeta. Cosa c’è dentro?"
           ]
         },
-        { "tipo": "indovina", "titolo": "I rintocchi", "testo": "Chiudiamo con tre indizi e una parola segreta. Punti doppi!", "secondi": 50, "indizi": 3, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "I rintocchi", "testo": "Le chiavi sono in cassaforte. Scoprite la parola che apre la serratura.", "secondi": 50, "indizi": 3, "classifica": false },
+        { "tipo": "storia", "titolo": "Mezzanotte e un minuto", "testo": "Le chiavi sono salve. Una frase a testa per raccontare cosa succede ora. L’ultima chiude il racconto.", "secondi": 18, "classifica": false, "svelaSecondi": 25,
+          "spunti": [
+            "La Luna girò la chiave e dietro la porta trovò il mare.",
+            "La Luna aprì il portone e la notte sgattaiolò fuori.",
+            "Le chiavi della Luna aprivano anche una valigia senza nome.",
+            "Allo scoccare della mezzanotte le chiavi si misero a cantare."
+          ]
+        }
       ]
     },
     {
       "id": "natale",
       "nome": "Speciale Natale",
       "descrizione": "Turno di notte al Polo Nord tra renne in sciopero, pacchi smarriti e cori improvvisati.",
-      "durata": "circa 10 minuti",
+      "durata": "circa 9 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "telepatia", "titolo": "Gli elfi", "testo": "Gli elfi leggono nel pensiero. Provateci anche voi con una parola sola.", "secondi": 35, "classifica": false,
@@ -552,13 +611,25 @@
             "Fate i pupazzi di neve. È spuntato il sole, scioglietevi al rallentatore!"
           ]
         },
-        { "tipo": "indovina", "titolo": "Il pacco", "testo": "È rimasto un pacco senza etichetta. Scopri la parola con tre indizi. Punti doppi!", "indizi": 3, "secondi": 75, "indiziOgni": 15, "difficolta": "facile", "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Il pacco", "testo": "Il pacco non ha più l’etichetta. Trovate la parola nascosta tra i tre indizi.", "indizi": 3, "secondi": 55, "indiziOgni": 15, "difficolta": "facile", "classifica": false },
+        { "tipo": "mimo", "titolo": "Regalo senza fiocco", "testo": "Chi ha la parola mima il regalo in silenzio. Gli altri scrivono sul telefono cosa c’è nel pacco.", "secondi": 55, "classifica": false, "opzione": "sfide",
+          "spunti": [
+            "sci",
+            "chitarra",
+            "pattini",
+            "sciarpa",
+            "libro",
+            "tamburo",
+            "aquilone",
+            "bicicletta"
+          ]
+        }
       ]
     },
     {
       "id": "spettacolo",
       "nome": "La notte dei talenti",
-      "descrizione": "Sette prove da palcoscenico. Da tre giocatori, con le sfide attive, le provate tutte.",
+      "descrizione": "Mimo, disegno, improvvisazione e un copione da scrivere insieme. In tre o più, con sfide e missioni attive, giocate tutte e dieci le prove.",
       "durata": "circa 13 minuti",
       "minimo": 2,
       "round": [
@@ -570,7 +641,7 @@
             "Chi di noi dirigerebbe un coro di gatti?"
           ]
         },
-        { "tipo": "mimo", "titolo": "Sipario", "testo": "Chi mima guarda il telefono. Gli altri indovinano la parola senza aiuti sonori.", "secondi": 60, "opzione": "sfide", "spunti": ["giocoliere", "ballerina", "pianista", "mago", "fotografo", "cantante", "violinista", "pagliaccio"] },
+        { "tipo": "mimo", "titolo": "Sipario", "testo": "Chi mima guarda il telefono. Gli altri indovinano la parola senza aiuti sonori.", "secondi": 80, "opzione": "sfide", "spunti": ["giocoliere", "ballerina", "pianista", "mago", "fotografo", "cantante", "violinista", "pagliaccio"] },
         { "tipo": "telepatia", "titolo": "Dietro le quinte", "testo": "Scrivete una parola a testa senza consultarvi. Seguite l’istinto del gruppo.", "secondi": 30, "classifica": false,
           "temi": [
             "Un oggetto nel camerino di una star",
@@ -579,8 +650,8 @@
             "Una cosa che luccica sotto i riflettori"
           ]
         },
-        { "tipo": "disegno", "titolo": "Scenografia", "testo": "Chi ha la parola disegna sul telefono. Osservate la TV e provate a indovinare.", "secondi": 70, "spunti": ["corona", "chitarra", "microfono", "cilindro", "tromba", "palloncino", "tamburo", "stella", "maschera", "pianoforte"] },
-        { "tipo": "processo", "titolo": "La protesta", "testo": "La corte è riunita. Prima ascoltate la difesa, poi date il vostro verdetto.", "secondi": 45, "secondiVoto": 20, "opzione": "sfide",
+        { "tipo": "disegno", "titolo": "Scenografia", "testo": "Chi ha la parola disegna sul telefono. Osservate la TV e provate a indovinare.", "secondi": 85, "spunti": ["corona", "chitarra", "microfono", "cilindro", "tromba", "palloncino", "tamburo", "stella", "maschera", "pianoforte"] },
+        { "tipo": "processo", "titolo": "La protesta", "testo": "La corte è riunita. Prima ascoltate la difesa, poi date il vostro verdetto.", "secondi": 65, "secondiVoto": 20, "opzione": "sfide",
           "spunti": [
             "{nome} ha venduto biglietti per uno spettacolo invisibile.",
             "{nome} ha sostituito il direttore d’orchestra con un metronomo.",
@@ -588,7 +659,7 @@
             "{nome} ha iniziato a chiedere il bis prima della sigla."
           ]
         },
-        { "tipo": "intesa", "titolo": "Faccia a faccia", "testo": "Una persona risponde per sé. Gli altri cercano di scrivere la stessa parola.", "secondi": 40,
+        { "tipo": "intesa", "titolo": "Faccia a faccia", "testo": "Una persona risponde per sé. Gli altri cercano di scrivere la stessa parola.", "secondi": 45,
           "spunti": [
             "Che animale sceglierebbe {nome} come assistente di scena?",
             "Quale strumento vorrebbe saper suonare {nome}?",
@@ -596,7 +667,7 @@
             "Quale città sceglierebbe {nome} per il debutto?"
           ]
         },
-        { "tipo": "non_ridere", "titolo": "Il provino", "testo": "Entra in scena chi viene scelto. Gli altri provano a restare seri. Siate sinceri!", "secondi": 30, "opzione": "sfide", "classifica": false,
+        { "tipo": "non_ridere", "titolo": "Il provino", "testo": "Entra in scena chi viene scelto. Gli altri provano a restare seri. Siate sinceri!", "secondi": 50, "opzione": "sfide", "classifica": false,
           "spunti": [
             "{nome}, recita un addio drammatico a una ciabatta.",
             "{nome}, interpreta una sirena d’allarme con il singhiozzo.",
@@ -612,15 +683,15 @@
             "Il nostro spettacolo iniziò dalla fine per un piccolo errore."
           ]
         },
-        { "tipo": "traditore", "titolo": "Il traditore", "testo": "Chi ha provato a farvi cambiare idea? Votate in segreto. 50 punti a chi lo scopre.", "secondi": 30, "opzione": "missioni", "minGiocatori": 3, "classifica": false },
-        { "tipo": "indovina", "titolo": "Applausi", "testo": "Ultima parola da scoprire. Tre indizi sulla TV, uno alla volta. Punti doppi!", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
+        { "tipo": "traditore", "titolo": "Il traditore", "testo": "Chi ha provato a farvi cambiare idea? Votate in segreto. 50 punti a chi lo scopre.", "secondi": 35, "opzione": "missioni", "minGiocatori": 3, "classifica": false },
+        { "tipo": "indovina", "titolo": "Applausi", "testo": "Il sipario si chiude con una parola. Tre indizi, uno alla volta. Questo enigma vale doppio!", "secondi": 75, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
       ]
     },
     {
       "id": "halloween",
       "nome": "Halloween",
       "descrizione": "Un castello da esplorare e un fantasma che ha paura del buio.",
-      "durata": "circa 12 minuti",
+      "durata": "circa 10 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "telepatia", "titolo": "Il portone", "testo": "Scrivete una parola a testa senza consultarvi. Seguite l’istinto del gruppo.", "secondi": 30, "classifica": false,
@@ -658,14 +729,22 @@
           ]
         },
         { "tipo": "traditore", "titolo": "Il traditore", "testo": "Chi ha provato a farvi cambiare idea? Votate in segreto. 50 punti a chi lo scopre.", "secondi": 30, "opzione": "missioni", "minGiocatori": 3, "classifica": false },
-        { "tipo": "indovina", "titolo": "Fuga dal castello", "testo": "Ultima parola da scoprire. Tre indizi sulla TV, uno alla volta. Punti doppi!", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Fuga dal castello", "testo": "La porta del castello ha una serratura a voce. Scrivete la parola che la fa aprire.", "secondi": 55, "indizi": 3, "indiziOgni": 15, "classifica": false },
+        { "tipo": "non_ridere", "titolo": "Il fantasma ha il singhiozzo", "testo": "Qualcuno deve far ridere la sala. Chi guarda vota con sincerità, anche se è scappato solo un sorriso!", "secondi": 40, "classifica": false, "opzione": "sfide",
+          "spunti": [
+            "{nome}, fai il fantasma che perde il lenzuolo a ogni starnuto.",
+            "{nome}, spiega a un vampiro come si usa uno spazzolino minuscolo.",
+            "{nome}, vendi una casa infestata senza nominare i fantasmi.",
+            "{nome}, fai un ululato da lupo mannaro con il singhiozzo."
+          ]
+        }
       ]
     },
     {
       "id": "capodanno",
       "nome": "Capodanno",
       "descrizione": "Un salto nel futuro prima che scocchi la mezzanotte.",
-      "durata": "circa 11 minuti",
+      "durata": "circa 10 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "chi_di_noi", "titolo": "Primi auguri", "testo": "Chi vi viene in mente? Votate in segreto un’altra persona.", "secondi": 30, "minGiocatori": 3, "classifica": false,
@@ -710,14 +789,22 @@
           ]
         },
         { "tipo": "traditore", "titolo": "Il traditore", "testo": "Chi ha provato a farvi cambiare idea? Votate in segreto. 50 punti a chi lo scopre.", "secondi": 30, "opzione": "missioni", "minGiocatori": 3, "classifica": false },
-        { "tipo": "indovina", "titolo": "Dodici rintocchi", "testo": "Ultima parola da scoprire. Tre indizi sulla TV, uno alla volta. Punti doppi!", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Dodici rintocchi", "testo": "Una parola per fermare l’orologio. Leggete gli indizi e preparate il brindisi.", "secondi": 55, "indizi": 3, "indiziOgni": 15, "classifica": false },
+        { "tipo": "telepatia", "titolo": "In alto i calici", "testo": "Una sola parola per il primo brindisi dell’anno. Più siete in sintonia, più punti fate. Valgono doppio!", "secondi": 30, "classifica": false, "moltiplicatore": 2,
+          "temi": [
+            "Un augurio di una sola parola",
+            "Qualcosa che si vede a mezzanotte nel cielo",
+            "Una cosa che vale la pena imparare quest’anno",
+            "Un profumo che vi ricorda il primo giorno dell’anno"
+          ]
+        }
       ]
     },
     {
       "id": "addio",
       "nome": "Addio al celibato e al nubilato",
       "descrizione": "La squadra della festa ha una missione. Portare le fedi in salvo!",
-      "durata": "circa 11 minuti",
+      "durata": "circa 10 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "intesa", "titolo": "Compagni di viaggio", "testo": "Una persona risponde per sé. Gli altri cercano di scrivere la stessa parola.", "secondi": 40,
@@ -762,7 +849,15 @@
           ]
         },
         { "tipo": "traditore", "titolo": "Il traditore", "testo": "Chi ha provato a farvi cambiare idea? Votate in segreto. 50 punti a chi lo scopre.", "secondi": 30, "opzione": "missioni", "minGiocatori": 3, "classifica": false },
-        { "tipo": "indovina", "titolo": "Fedi ritrovate", "testo": "Ultima parola da scoprire. Tre indizi sulla TV, uno alla volta. Punti doppi!", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Fedi ritrovate", "testo": "Si apre il portagioie se scrivete la parola giusta. Avete tre tentativi.", "secondi": 55, "indizi": 3, "indiziOgni": 15, "classifica": false, "maxTentativi": 3 },
+        { "tipo": "processo", "titolo": "L’ultimo testimone", "testo": "Le fedi sono salve, ma la giuria ha ancora una domanda. Difendetevi a voce o sul telefono, poi si vota.", "secondi": 45, "classifica": false, "secondiVoto": 20, "opzione": "sfide",
+          "spunti": [
+            "{nome} ha usato una delle fedi per fare bolle di sapone.",
+            "{nome} ha affidato le fedi a un piccione viaggiatore.",
+            "{nome} ha scambiato il portafedi con la scatola delle mentine.",
+            "{nome} ha fatto incidere sulle fedi la password del Wi-Fi."
+          ]
+        }
       ]
     },
     {
@@ -807,7 +902,15 @@
           ]
         },
         { "tipo": "traditore", "titolo": "Il traditore", "testo": "Chi ha provato a farvi cambiare idea? Votate in segreto. 50 punti a chi lo scopre.", "secondi": 30, "opzione": "missioni", "minGiocatori": 3, "classifica": false },
-        { "tipo": "indovina", "titolo": "Il primo ballo", "testo": "Ultima parola da scoprire. Tre indizi sulla TV, uno alla volta. Punti doppi!", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Il primo ballo", "testo": "Il giradischi è bloccato. Per far partire la musica serve una parola segreta.", "secondi": 55, "indizi": 3, "indiziOgni": 15, "classifica": false },
+        { "tipo": "intesa", "titolo": "Il viaggio", "testo": "Chi è di turno sceglie una parola. Gli altri tavoli cercano di prevederla. Vietato suggerire!", "secondi": 40, "classifica": false,
+          "spunti": [
+            "Quale città sceglierebbe {nome} per il primo viaggio?",
+            "Quale fiore porterebbe a casa {nome} come ricordo?",
+            "Che dolce sceglierebbe {nome} alla fine della festa?",
+            "Con quale mezzo partirebbe {nome} per la luna di miele?"
+          ]
+        }
       ]
     },
     {
@@ -866,14 +969,28 @@
           ]
         },
         { "tipo": "traditore", "titolo": "Il traditore", "testo": "Chi ha provato a farvi cambiare idea? Votate in segreto. 50 punti a chi lo scopre.", "secondi": 30, "opzione": "missioni", "minGiocatori": 3, "classifica": false },
-        { "tipo": "indovina", "titolo": "Con lode", "testo": "Ultima parola da scoprire. Tre indizi sulla TV, uno alla volta. Punti doppi!", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Con lode", "testo": "La commissione vi ha lasciato una domanda in busta chiusa. Avete tre indizi per risolverla.", "secondi": 55, "indizi": 3, "indiziOgni": 15, "classifica": false },
+        { "tipo": "disegno", "titolo": "Tesi illustrata", "testo": "La commissione accetta soltanto disegni. Una persona disegna sul telefono, le altre indovinano.", "secondi": 65, "classifica": false,
+          "spunti": [
+            "libro",
+            "gufo",
+            "penna",
+            "matita",
+            "lampadina",
+            "righello",
+            "corona",
+            "zaino",
+            "computer",
+            "orologio"
+          ]
+        }
       ]
     },
     {
       "id": "azienda",
       "nome": "Cena aziendale",
       "descrizione": "Un’azienda sulla Luna, una riunione lampo e una squadra per tavolo.",
-      "durata": "circa 13 minuti",
+      "durata": "circa 12 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "telepatia", "titolo": "Primo giorno", "testo": "Scrivete una parola a testa senza consultarvi. Seguite l’istinto del gruppo.", "secondi": 30, "classifica": false,
@@ -911,14 +1028,15 @@
           ]
         },
         { "tipo": "traditore", "titolo": "Il traditore", "testo": "Chi ha provato a farvi cambiare idea? Votate in segreto. 50 punti a chi lo scopre.", "secondi": 30, "opzione": "missioni", "minGiocatori": 3, "classifica": false },
-        { "tipo": "indovina", "titolo": "Fine turno", "testo": "Ultima parola da scoprire. Tre indizi sulla TV, uno alla volta. Punti doppi!", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Fine turno", "testo": "Il badge per uscire è una parola. Trovate quella giusta prima che chiuda la navetta.", "secondi": 55, "indizi": 3, "indiziOgni": 15, "classifica": false },
+        { "tipo": "impostore", "titolo": "Il passeggero clandestino", "testo": "Sulla navetta c’è un imbucato. Solo lui ignora la parola. Scrivete un indizio, poi votate chi bluffa.", "secondi": 40, "classifica": false, "secondiVoto": 20, "secondiUltima": 20, "minGiocatori": 3 }
       ]
     },
     {
       "id": "ferragosto",
       "nome": "Ferragosto",
       "descrizione": "Ombrelloni, gare di tuffi e un mistero nella borsa frigo.",
-      "durata": "circa 11 minuti",
+      "durata": "circa 10 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "intesa", "titolo": "Prima fila", "testo": "Una persona risponde per sé. Gli altri cercano di scrivere la stessa parola.", "secondi": 40,
@@ -949,14 +1067,22 @@
           ]
         },
         { "tipo": "traditore", "titolo": "Il traditore", "testo": "Chi ha provato a farvi cambiare idea? Votate in segreto. 50 punti a chi lo scopre.", "secondi": 30, "opzione": "missioni", "minGiocatori": 3, "classifica": false },
-        { "tipo": "indovina", "titolo": "Al tramonto", "testo": "Ultima parola da scoprire. Tre indizi sulla TV, uno alla volta. Punti doppi!", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Al tramonto", "testo": "Per aprire la borsa frigo manca una parola. Tre indizi per ritrovare il gelato.", "secondi": 55, "indizi": 3, "indiziOgni": 15, "classifica": false },
+        { "tipo": "scrivi_vota", "titolo": "Annunci dal lido", "testo": "Scrivete un ultimo annuncio da spiaggia. Votate quello che vorreste davvero sentire al microfono.", "secondi": 40, "classifica": false, "secondiVoto": 20, "punti": {"voto": 35}, "minGiocatori": 3,
+          "spunti": [
+            "Un messaggio all’ombrellone che è volato via",
+            "Il nuovo slogan per il gelato che non si scioglie mai",
+            "Il saluto del bagnino ai gabbiani di fine turno",
+            "La previsione più improbabile per la spiaggia di domani"
+          ]
+        }
       ]
     },
     {
       "id": "scuola",
       "nome": "Festa di fine scuola",
       "descrizione": "L’ultima campanella ha le gambe. Chi riesce a prenderla?",
-      "durata": "circa 11 minuti",
+      "durata": "circa 10 minuti",
       "minimo": 2,
       "round": [
         { "tipo": "disegno", "titolo": "Alla lavagna", "testo": "Chi ha la parola disegna sul telefono. Osservate la TV e provate a indovinare.", "secondi": 70, "spunti": ["libro", "zaino", "righello", "penna", "forbici", "sedia", "mela", "lavagna", "gomma", "quaderno"] },
@@ -994,7 +1120,15 @@
           ]
         },
         { "tipo": "traditore", "titolo": "Il traditore", "testo": "Chi ha provato a farvi cambiare idea? Votate in segreto. 50 punti a chi lo scopre.", "secondi": 30, "opzione": "missioni", "minGiocatori": 3, "classifica": false },
-        { "tipo": "indovina", "titolo": "Buone vacanze", "testo": "Ultima parola da scoprire. Tre indizi sulla TV, uno alla volta. Punti doppi!", "secondi": 60, "indizi": 3, "indiziOgni": 15, "moltiplicatore": 2 }
+        { "tipo": "indovina", "titolo": "Buone vacanze", "testo": "La campanella ha preso il largo. Qual è la parola per farla tornare?", "secondi": 55, "indizi": 3, "indiziOgni": 15, "classifica": false },
+        { "tipo": "telepatia", "titolo": "Ricreazione infinita", "testo": "La campanella è tornata! Scrivete una parola per il primo giorno di vacanza. La sintonia vale doppio.", "secondi": 30, "classifica": false, "moltiplicatore": 2,
+          "temi": [
+            "Una cosa da mettere in valigia per prima",
+            "Qualcosa da fare prima di colazione in vacanza",
+            "Il gusto del primo gelato delle vacanze",
+            "Un posto dove vi dareste appuntamento domani"
+          ]
+        }
       ]
     },
     {

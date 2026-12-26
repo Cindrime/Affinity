@@ -1,0 +1,88 @@
+@font-face{font-family:DM;src:url(risorse/caratteri/DMSans.ttf)}
+@font-face{font-family:CG;src:url(risorse/caratteri/CormorantGaramond.ttf)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--oro:#ffe3a3}
+body{margin:0;background:radial-gradient(ellipse at 30% 45%,#221b48,transparent 71%),linear-gradient(151deg,#11132e,#080819);font:500 14px DM,system-ui;color:#f8f2ff;min-height:100vh;min-height:100dvh}
+button,a,select{font:inherit;text-decoration:none;color:inherit;cursor:pointer;background:#181838;border:1px solid #dfcbff38;border-radius:32px;min-height:41px;padding:0 16px;touch-action:manipulation}
+button:hover,a:hover,select:hover{background:#292251;border-color:#ffc876aa}
+header,nav,a,#acciones,.trasporto,.info,.tempo,#azioni{display:flex;align-items:center}
+header{height:68px;padding:0 3vw;gap:14px}
+header img{width:125px}
+header span{font:600 26px CG;color:#fde5b6;padding-left:13px;border-left:1px solid #f6da9d50}
+nav{margin-left:auto;gap:8px}#max{font-size:21px;padding-inline:12px}
+main,.pista{display:grid;justify-items:center;align-items:center}
+main{min-height:calc(100dvh - 78px)}
+section{width:min(94vw,calc((100dvh - 225px)*2.29),1770px);min-width:min(94vw,620px)}
+#schermi{width:100%;display:flex;align-items:center;justify-content:center;gap:1.75%}
+.pista{width:100%}
+#tv,#tel{position:relative;overflow:hidden;background:#0e0e27;box-shadow:0 0 0 1px #ecd19468,0 16px 38px #0505129e}
+#tv{width:77%;aspect-ratio:16/9;border-radius:1vw}
+#tel{width:21%;aspect-ratio:390/810;border-radius:2.1vw;box-shadow:0 0 0 2px #88768f,0 0 0 5px #090a19,0 15px 44px #050512ae}
+iframe{position:absolute;border:0;transform-origin:top left;width:1280px;height:720px}
+#tel iframe{width:390px;height:810px}
+#comandi{position:relative;padding:22px 0 15px}
+.info{gap:14px;min-height:31px}
+.live{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:#90f7ee}
+.live:before{content:'✦';margin-right:7px}
+#titolo{font-size:17px}
+#chi{margin-left:auto;color:#d7cde8}
+.tempo{gap:15px;margin-top:8px}
+#tempo{width:90px;flex:none;font-size:12px;font-variant-numeric:tabular-nums;color:#e3ddf2;text-align:right}
+input{width:100%;margin:0;accent-color:var(--oro);cursor:pointer;height:24px}
+#azioni{justify-content:space-between;margin-top:8px;gap:12px}
+.scelta{width:min(33%,300px);min-width:0}
+select{max-width:100%;width:100%;text-overflow:ellipsis}
+.trasporto{gap:8px}
+.trasporto button{font-size:23px}
+#play{background:linear-gradient(175deg,#fff1bf,#edbb78);box-shadow:0 4px 20px #daa24629;border:none;color:#211738;font-size:16px;font-weight:800;min-width:132px;height:48px}
+#play:disabled{opacity:.54}
+.solo #tel{display:none}
+.solo #tv{width:100%}
+.solo section{width:min(95vw,calc((100dvh - 225px)*1.77))}
+@media(max-width:740px) and (orientation:portrait){
+ header{height:57px;gap:6px;padding:0 10px}header img{width:91px}
+ header span{display:none}nav{gap:5px}
+ nav a,nav button{font-size:12px;padding:0 10px;min-height:35px}
+ main{min-height:0}section,.solo section{width:94vw;min-width:0}
+ #schermi{flex-direction:column;gap:11px}
+ #tv{width:100%;border-radius:9px}
+ #tel{width:clamp(115px,calc((100dvh - 53vw - 256px)*.48),260px);border-radius:17px}
+ #comandi{padding:10px 0}
+ .info{gap:7px;line-height:1.1}.live{font-size:0}.live:before{font-size:14px;margin:0}
+ #titolo{font-size:14px}
+ #chi{font-size:11px;text-align:right;max-width:32%}
+ #azioni{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scelta{width:100%}select{font-size:12px;padding:0 8px;min-height:36px}
+ .trasporto{grid-column:span 2;grid-row:1;justify-content:center}
+ .tempo{margin:0}#play{height:44px}
+}
+@media(orientation:landscape) and (max-height:570px){
+ header{height:38px}header img{width:85px}header span{font-size:18px}
+ nav a,nav button{font-size:11px;min-height:30px}
+ main{min-height:auto}section{width:min(95vw,calc((100dvh - 138px)*2.3));min-width:0}
+ .solo section{width:min(95vw,calc((100dvh - 138px)*1.77))}
+ #comandi{padding:3px 0}.info{min-height:20px}.live{display:none}
+ #titolo,#chi{font-size:12px}
+ #azioni,.tempo{margin-top:0;gap:4px}select,button,#play{min-width:0;padding:0 10px;font-size:11px;min-height:33px;height:33px}
+}
+dialog{width:min(94vw,640px);height:min(90dvh,800px);background:#14142f;color:#f5eeff;border-radius:22px;border:1px solid #b7966866;padding:0 20px 20px;overscroll-behavior:contain}
+dialog::backdrop{background:#040315bd}
+dialog form,.filtri,.filtri label{display:flex;align-items:center;gap:12px}
+dialog form{background:#14142f;justify-content:space-between;position:sticky;top:0;padding:16px 0}
+dialog h1{color:var(--oro);font:600 36px CG;margin:0}
+.filtri{flex-wrap:wrap}
+.filtri input{width:18px}
+.filtri select{width:auto}
+dialog p,dialog li{color:#d7cde8;line-height:1.55}
+dialog details{border-top:1px solid #fef0ce26;padding:13px 0}
+dialog summary{font-size:17px;font-weight:650;cursor:pointer;color:var(--oro)}
+dialog small{display:block;color:#a6e6ff;font:500 13px DM;margin-left:19px}
+dialog button{color:#ffe8b5}
+@media(max-width:425px){header img{width:75px}nav{gap:4px}nav button,nav a{font-size:11px;padding:0 8px}#max{padding:0 8px}}
+@media(max-width:365px){#max{display:none}.filtri{gap:6px}.filtri label{font-size:12px;gap:4px}dialog{padding-inline:13px}dialog select{padding-inline:8px}}
+@media(orientation:portrait) and (max-width:740px) and (max-height:720px){
+ header{height:44px}#tel{width:clamp(72px,calc((100dvh - 53vw - 219px)*.48),200px)}
+ .trasporto button,#play,select{min-height:35px;height:35px}
+ #azioni{gap:4px}
+ #comandi{padding:5px 0}
+}

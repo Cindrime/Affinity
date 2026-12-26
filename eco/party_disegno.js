@@ -1,6 +1,7 @@
 // Una pennellata per messaggio, al sollevamento del dito. Colore seguito da
 // coppie x,y a 8 bit in esadecimale. Il limite
 // complessivo è più stretto per contenere lo stato spedito a ogni telefono.
+import { pesca } from "./party_scalette.js";
 import { protagonista } from "./party_attivita.js";
 
 const MAX_INCHIOSTRO = 12000;
@@ -11,10 +12,9 @@ export const disegno = {
   inizia(s, d, { ora, rnd }) {
     const presenti = s.giocatori.filter(g => !g.uscito && g.online !== false);
     if (!presenti.length || !d.spunti?.length) throw Error("Disegno non disponibile.");
-    const scegli = a => a[Math.floor(rnd() * a.length)];
     const artista = protagonista(s, presenti, rnd);
     s.round.dati = {
-      artista: artista.id, nome: artista.nome, parola: scegli(d.spunti),
+      artista: artista.id, nome: artista.nome, parola: pesca(s, d.spunti, rnd),
       tratti: [], revisione: 0, inchiostro: MAX_INCHIOSTRO, indovinato: [], prove: {},
     };
     s.fase = "gioco";

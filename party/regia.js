@@ -1,13 +1,10 @@
 // Regia del tabellone. Nessun dato privato del telefono, nessun servizio vocale remoto.
 (() => {
   "use strict";
-  // Identificativi stabili per i doppiatori. Aggiungere solo le registrazioni disponibili
-  // a clip (es. "inizio-1"). Il relativo file è /party/voci/inizio-1.mp3.
-  const clip = new Set();
   const copione = {
     sala: ["Aprite la porta alle stelle.", "Scegliete il vostro posto nel cielo.", "La notte è vostra."],
     arrivo: ["C’è una nuova stella in sala!", "Fate spazio nella costellazione.", "Un applauso di benvenuto!", "Ecco un’altra mente da decifrare."],
-    inizio: ["Io sono Surrexi. Si va in scena!", "Luci basse, menti accese. Si parte!", "Benvenuti nella mia costellazione.", "Dichiaro aperti i giochi!"],
+    inizio: ["Io sono Mira. Si va in scena!", "Luci basse, menti accese. Si parte!", "Benvenuti nella mia costellazione.", "Dichiaro aperti i giochi!"],
     astaIndizi: ["Aggiudicata! Adesso scegliete bene le parole."],
     astaRisposta: ["Consultatevi, la risposta è una sola."],
     asta: ["Quante parole vi bastano?", "Capitani, occhio al rilancio!", "Chi osa offrire di meno?"],
@@ -62,12 +59,11 @@
   let muto = false, sbloccato = false, sintesi = false;
   const sintetizzatore = window.speechSynthesis;
   const italiana = () => sintetizzatore?.getVoices().find(v => v.localService && /^it(-|$)/i.test(v.lang));
-  let saluto;
+  let saluto, fraseSospesa = false;
   function interrompi() {
     clearTimeout(saluto);
     if (uscita) { uscita.disconnect(); uscita = null; }
-    if (audio) { audio.pause(); audio = null; }
-    if (frase) { sintetizzatore.cancel(); frase = null; }
+    fermaVoce();
   }
   function suona(tipo) {
     if (!contesto || !melodie[tipo] || contesto.state === "closed") return;
@@ -115,54 +111,155 @@
     frase.lang = v.lang;
     sintetizzatore.speak(frase);
   }
-  function recita(battuta) {
-    if (!clip.has(battuta.id)) return parla(battuta);
-    const registrazione = audio = new Audio("/party/voci/" + battuta.id + ".mp3");
-    registrazione.play().catch(() => { if (registrazione === audio) parla(battuta); });
+  // La regia mantiene le reazioni testuali in assenza di audio o WebGL.
+  let palco, musica, canzone, corrente, tipoOra, turno = 0, ultimaClip = '', inizio = 0;
+  let voci = true, brani = true, pausa = false, caricata = false;
+  const varianti=new Map(), storia=new Map();
+  const sveglia=()=>window.dispatchEvent(new Event('mira-posa'));
+  function movimento(){
+    return {clip:ultimaClip,t:audio && !pausa ? contesto.currentTime-inizio : -1};
   }
-  function attiva() {
-    if (muto || !barra) return;
-    sbloccato = true;
+  function disponibile(){return corrente?.palcoAttivo!==false}
+  function attivo(){return sbloccato&&!muto&&!document.hidden&&!pausa}
+  function mix(){
+    if(!musica && contesto && disponibile() && attivo()){
+      try { musica=window.colonnaParty?.crea(contesto); } catch { /* La voce è indipendente dai brani. */ }
+    }
+    if(corrente)musica?.scena(corrente,brani&&disponibile()&&attivo());
+  }
+  function fermaVoce(){
+    turno++;
+    if(audio){audio.onended=null;audio.stop();audio.disconnect();audio=null}
+    if(frase){sintetizzatore.cancel();frase=null}
+    ultimaClip='';
+    musica?.voce(false);
+    sveglia();
+  }
+  async function recita(tipo){
+    if(!voci || !attivo() || !tipo)return;
+    const id=++turno;
+    if(sintesi&&italiana())return parla({testo:testo.textContent});
+    if(!contesto||!disponibile()||!window.battuteMira?.[tipo])return;
+    const clip=tipo+(varianti.get(tipo)===1?2:1);
+    varianti.set(tipo,Number(clip.at(-1)));
     try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) contesto ||= new AC();
-      if (contesto?.state === "suspended") contesto.resume().catch(() => {});
-    } catch { /* Il tabellone resta leggibile anche senza audio. */ }
-    aggiornaTasti();
+      const r=await fetch('/party/voci/'+clip+'.mp3');
+      if(!r.ok||id!==turno)return;
+      const buffer=await contesto.decodeAudioData(await r.arrayBuffer());
+      if(id!==turno || !attivo())return;
+      const fonte=contesto.createBufferSource();
+      fonte.buffer=buffer;fonte.connect(contesto.destination);
+      audio=fonte;ultimaClip=clip;
+      musica?.voce(true);
+      inizio=contesto.currentTime+.055;
+      fonte.onended=()=>{
+        fonte.disconnect();
+        if(audio!==fonte)return;
+        audio=null;ultimaClip='';musica?.voce(false);sveglia();
+      };
+      fonte.start(inizio);sveglia();
+    } catch { /* Resta il testo se manca la registrazione. */ }
   }
-  function aggiornaTasti() {
-    suono.textContent = muto || !sbloccato ? "Attiva audio" : "Silenzia";
-    voce.hidden = !italiana();
-    voce.textContent = "Voce locale " + (sintesi ? "✓" : "");
-    voce.setAttribute("aria-pressed", String(sintesi));
+  function attiva(){
+    if(!barra)return;
+    const prima=!sbloccato;
+    sbloccato=true;
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(AC)contesto ||= new AC();
+      if(contesto?.state==='suspended')contesto.resume().catch(()=>{});
+    }catch{}
+    aggiornaTasti();mix();
+    if(prima&&tipoOra&&corrente.fase==='attesa'&&!pausa)annuncia(tipoOra);
   }
-  function monta() {
-    barra = document.createElement("aside");
-    barra.id = "regia";
-    barra.setAttribute("aria-label", "Regia TV");
-    barra.innerHTML = '<div><button type="button"></button><button type="button" title="Voce sintetica italiana del dispositivo"></button></div><p role="status"><b>Surrexi</b> <span></span></p>';
+  function aggiornaTasti(){
+    suono.textContent=muto||!sbloccato?'Attiva audio':'Silenzia';
+    voce.hidden=!disponibile()&&!italiana();
+    voce.textContent=!voci?'Voce off':sintesi?'Locale':'Mira';
+    voce.title='Voce di Mira, voce locale se disponibile o solo sottotitoli';
+    voce.setAttribute('aria-pressed',String(voci));
+    canzone.hidden=!disponibile();
+    canzone.textContent=brani?'Musica ✓':'Musica';
+    canzone.setAttribute('aria-pressed',String(brani));
+  }
+  function sospendi(v){
+    if (pausa===v) return;
+    pausa=v;
+    if (v) {
+      musica?.arresta();
+      fraseSospesa=!!audio;
+      if (audio) contesto.suspend().catch(()=>{});
+      else interrompi();
+    } else {
+      contesto?.resume().catch(()=>{});
+      mix();
+      if(fraseSospesa&&audio) sveglia();
+      else if(tipoOra&&attivo()) annuncia(tipoOra);
+      fraseSospesa=false;
+    }
+  }
+  function monta(){
+    barra=document.createElement('aside');
+    barra.id='regia';
+    barra.setAttribute('aria-label','Regia TV');
+    barra.innerHTML='<div><button type="button"></button><button type="button"></button><button type="button"></button></div><p role="status"><b>Mira</b> <span></span></p>';
     document.body.append(barra);
-    [suono, voce] = barra.querySelectorAll("button");
-    testo = barra.querySelector("span");
-    // Sul primo gesto la TV sblocca il suono. Su questi due pulsanti lo facciamo direttamente.
-    for (const evento of ["pointerdown", "keydown"]) barra.addEventListener(evento, e => e.stopPropagation());
-    suono.onclick = () => {
-      muto = sbloccato && !muto;
-      if (muto) interrompi();
+    [suono,voce,canzone]=barra.querySelectorAll('button');
+    testo=barra.querySelector('span');
+    palco=document.createElement('div');palco.id='mira-palco';palco.setAttribute('aria-hidden','true');
+    palco.hidden=true;document.body.append(palco);
+    for(const ev of ['pointerdown','keydown'])barra.addEventListener(ev,e=>e.stopPropagation());
+    suono.onclick=()=>{
+      muto=sbloccato&&!muto;
+      if(muto){interrompi();mix();aggiornaTasti()}
       else attiva();
-      aggiornaTasti();
     };
-    voce.onclick = () => {
-      sintesi = !sintesi;
-      if (sintesi) { muto = false; attiva(); }
-      if (frase) { sintetizzatore.cancel(); frase = null; }
-      aggiornaTasti();
+    voce.onclick=()=>{
+      fermaVoce();
+      if(voci&&!sintesi&&italiana())sintesi=true;
+      else {voci=!voci;sintesi=false}
+      if(voci)muto=false;
+      const prima=sbloccato;attiva();
+      if(voci&&prima&&tipoOra&&testo.textContent)annuncia(tipoOra);
     };
-    sintetizzatore?.addEventListener?.("voiceschanged", aggiornaTasti);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) interrompi(); });
+    canzone.onclick=()=>{brani=!brani;if(brani)muto=false;attiva()};
+    sintetizzatore?.addEventListener?.('voiceschanged',aggiornaTasti);
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){interrompi();musica?.arresta()}else mix();
+    });
+    window.addEventListener('pagehide',()=>{interrompi();musica?.arresta()});
     aggiornaTasti();
   }
-
+  function inquadra(st){
+    const grande=st.fase==='presenta'||(st.fase==='fine'&&document.querySelector('.finale .podio:not(.esteso)'));
+    palco.hidden=!disponibile();
+    palco.dataset.piano=grande?'scena':'bordo';
+    document.body.classList.toggle('con-mira',disponibile());
+    document.body.classList.toggle('proscenio',disponibile()&&!!grande);
+    if(!caricata && disponibile() && !riduci.matches && !navigator.connection?.saveData){
+      caricata=true;
+      const lib=document.createElement('script');
+      lib.src='/party/palco/interprete.js';
+      document.head.append(lib);
+    }
+    sveglia();
+  }
+  function annuncia(tipo){
+    if(!tipo)return;
+    const conVoce=voci&&disponibile()&&!sintesi&&window.battuteMira?.[tipo];
+    // Lascia spazio alle conversazioni e non ripete la stessa incisione a ogni svelamento.
+    const frequente=['arrivo','voto','svela','rimonta','asta','pareggio'].includes(tipo);
+    const silenziosa=frequente&&performance.now()-(storia.get(tipo)??-Infinity)<(tipo==='arrivo'?12000:46000);
+    testo.textContent=conVoce&&!silenziosa?window.battuteMira[tipo]:pesca(tipo).testo;
+    clearTimeout(scadenza);
+    scadenza=setTimeout(()=>{testo.textContent=''},tipo==='fine'?8100:5700);
+    if(!attivo())return;
+    suona(tipo);
+    if(silenziosa&&!sintesi)return;
+    storia.set(tipo,performance.now());
+    if(tipo==='fine'&&!riduci.matches)saluto=setTimeout(()=>recita(tipo),3800);
+    else recita(tipo);
+  }
   let precedente, chiave;
   const riduci = matchMedia("(prefers-reduced-motion: reduce)");
   function evidenzia(el, ritardo = 0) {
@@ -202,7 +299,7 @@
       if (tipo === "traditore" && round.scoperto) return ["smascherato"];
       const parole = round.scritto?.map(x => x.parola);
       if (tipo === "telepatia" && parole?.length > 1 && parole[0] && new Set(parole).size === 1) return ["uguali"];
-      if (tipo === "impostore" && round.preso === false && round.votato?.some(x => x.fatto)) return ["bluff"];
+      if (tipo === "impostore" && !round.senzaVerdetto && round.preso === false && round.votato?.some(x => x.fatto)) return ["bluff"];
       if (prima?.fase === "vota") evidenzia(document.querySelector(".tv .corpo"), 180);
       return ["svela"];
     }
@@ -218,31 +315,33 @@
     return [];
   }
   function aggiorna(st) {
+    corrente=st;
     if (!barra) monta();
+    const epilogo=st.fase==='fine' && !!document.querySelector('.epilogo');
     // L'HTTP di riserva ripubblica l'intera stanza ogni secondo. Una sola
     // battuta per cambio scena, anche quando si aggiornano i voti in diretta.
     const presenti = st.fase === "attesa" ? st.giocatori.map(g => g.id).join(",") : "";
     const nuova = [st.codice, st.indice, st.fase, presenti].join("/");
-    if (nuova === chiave) return;
+    if (nuova === chiave) {
+      if(st.fase==='fine' && epilogo===document.body.classList.contains('proscenio'))inquadra(st);
+      return;
+    }
     chiave = nuova;
+    inquadra(st);
     const [tipo, nome] = scena(st, precedente);
     precedente = st;
     clearTimeout(scadenza);
     interrompi();
     barra.dataset.scena = tipo || "";
     testo.textContent = "";
+    tipoOra=tipo;mix();aggiornaTasti();
     if (!tipo) return;
-    const battuta = pesca(tipo);
-    testo.textContent = (nome ? nome + " · " : "") + battuta.testo;
-    scadenza = setTimeout(() => { testo.textContent = ""; }, 6200);
-    if (!riduci.matches) {
-      barra.querySelector("p").animate?.([{opacity: 0}, {opacity: 1}], {duration: 260});
-    }
-    if (!muto && sbloccato && !document.hidden) {
-      suona(tipo);
-      if (tipo === "fine" && !riduci.matches) saluto = setTimeout(() => recita(battuta), 4200);
-      else recita(battuta);
-    }
+    annuncia(tipo);
+    if(nome)testo.textContent=nome+' · '+testo.textContent;
   }
-  window.regiaParty = { aggiorna, attiva, copione };
+  function azzera(){
+    chiave=null;precedente=null;storia.clear();interrompi();clearTimeout(scadenza);
+  }
+  window.regiaParty={aggiorna,attiva,copione,movimento,sospendi,azzera,
+    volata(v){musica?.volata(v)}};
 })();

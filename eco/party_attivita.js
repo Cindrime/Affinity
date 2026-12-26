@@ -1,5 +1,7 @@
 // Attività in salotto. Lo stato persistito contiene solo dati serializzabili.
 // Nessuna risposta privata viene copiata in blocco nella vista della sala.
+import { pesca } from "./party_scalette.js";
+
 const presenti = s => s.giocatori.filter(g => !g.uscito);
 const attivi = s => presenti(s).filter(g => g.online !== false);
 const pubblico = s => presenti(s).filter(g => g.id !== s.round.dati.protagonista);
@@ -43,7 +45,7 @@ function inizia(s, d, { ora, rnd }) {
     r.protagonista = protagonista(s, gruppo, rnd).id;
   }
   const nome = gruppo.find(g => g.id === r.protagonista)?.nome;
-  r.spunto = estrai(d.spunti, rnd).replaceAll("{nome}", () => nome || "");
+  r.spunto = pesca(s, d.spunti, rnd).replaceAll("{nome}", () => nome || "");
   fase(s, "gioco", ora, d.secondi);
 }
 

@@ -61,6 +61,7 @@ export const INTERRUTTORI = [
   carta("tavolo_indagini", "Tavolo delle indagini", "Collegamenti e deduzioni nelle storie Detective."),
   carta("musica_dinamica", "Musica dinamica", "Adatta il sottofondo al ritmo della partita."),
   carta("replay_sfide", "Replay delle sfide", "Mostra i progressi a fine duello e i contributi di squadra."),
+  carta("party_palco", "Party TV · Mira e musica", "Mira 3D, battute registrate e album Celestial nelle nuove sale. Spento mantiene il tabellone e la regia testuale."),
   carta("momenti_party", "Momenti della serata", "Racconta i momenti più divertenti prima del podio."),
   carta("osservatorio_club", "Osservatorio del club", "Mostra le scoperte accumulate insieme dal club."),
   carta("intesa_2v2", "Intesa · 2 contro 2", "Permette di creare stanze con indizi diversi per i due compagni e un suggerimento a testa per round."),

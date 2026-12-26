@@ -12,7 +12,7 @@ import { storage } from "../../test/ambiente.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const porta = +(process.argv[2] || 8790);
-const tipi = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".ttf": "font/ttf", ".svg": "image/svg+xml" };
+const tipi = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".ttf": "font/ttf", ".glb": "model/gltf-binary", ".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".svg": "image/svg+xml" };
 const disco = (p) => {
   // /gioco/assets/assets/... (sito compilato) = apps/gioco/assets/... nella repo
   const rel = p.startsWith("/gioco/assets/assets/") ? "apps/gioco/assets/" + p.slice(21) : p.slice(1);

@@ -20,7 +20,7 @@ export function momentoRound(round, giocatori, prima, dopo) {
       }
     }
   }
-  if (round.tipo === "impostore" && d.preso === false && Object.keys(d.conta || {}).length &&
+  if (round.tipo === "impostore" && d.preso === false && !d.senzaVerdetto && Object.keys(d.conta || {}).length &&
       giocatori.some(g => g.id === d.impostore)) {
     return { tipo: "impostore", id: d.impostore };
   }

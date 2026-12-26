@@ -1,5 +1,5 @@
-/// Contenuti della modalità Party: temi della Telepatia, eventi del Caos, carte di After Dark,
-/// battute della conduttrice (Surrexi). Tutto sul telefono, niente rete.
+/// Contenuti della modalità Party: temi della Telepatia, eventi del Caos e
+/// battute della conduttrice (Mira). Tutto sul telefono, niente rete.
 library;
 
 /// Temi per la Telepatia: ognuno scrive di nascosto la prima parola che gli viene in mente.
@@ -56,7 +56,7 @@ const descrizioneCaos = {
   EventoCaos.invertito: ('Giro invertito', 'Da adesso l\'ordine dei turni va al contrario.'),
   EventoCaos.jackpot: ('Jackpot', 'Dal 70% in su ottieni 150 punti extra.'),
   EventoCaos.scudo: ('Scudo', 'Ricevi uno scudo: la prossima penalità non ti tocca.'),
-  EventoCaos.cambioEnigma: ('Cambio enigma!', 'Surrexi cambia la parola segreta. Si riparte.'),
+  EventoCaos.cambioEnigma: ('Cambio enigma!', 'Mira cambia la parola segreta. Si riparte.'),
   EventoCaos.sfida: ('Sfida diretta', 'Tu contro il primo in classifica: chi fa di più prende +50.'),
   EventoCaos.soglia: ('Soglia alta', 'Sotto il 50% questo turno non vale niente.'),
   EventoCaos.ruba: ('Ladro di punti', 'Dal 60% in su rubi 30 punti a chi è in testa, se non sei tu.'),

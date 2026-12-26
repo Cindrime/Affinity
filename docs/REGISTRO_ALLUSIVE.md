@@ -5,6 +5,15 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 
+## Party con Mira · ramo codex/party-mira
+
+Base `20a0bfe3`. Lavoro sul ramo, senza rilascio, build iOS o modifiche alle affinità.
+
+- **TV e telefoni.** Mira in 3D sul tabellone, con posa leggera di riserva, 58 incisioni italiane di Melania per 29 situazioni, labiale animato, sottotitoli e dieci brani dell’album già presente. Regolazioni separate, conto alla rovescia e podio. Il nuovo interruttore `funzioni.party_palco` si applica alle nuove sale.
+- **Motore.** 22 serate riviste e tre maratone adattive da 30, 60 e 90 minuti. 14 tipi di attività, più finali distinti, rotazione degli spunti, attese calibrate e indizi che avanzano anche quando nessuno risponde.
+- **App Flutter.** Hub Party e accesso alla sala TV con codice, ritratto di Mira, partita locale su un telefono, riepilogo, condivisione e rivincita con rotazione dei giocatori. Il timer della Bomba tiene conto delle interruzioni. Il 3D e il parlato sono sul tabellone TV.
+- **Prove.** Test del motore con 864 partite attive, 108 maratone senza risposte e verifiche separate per l’asta. Test Flutter mirati e schermate da widget. In Chromium, prova locale con dieci partecipanti simulati e controllo delle 131 scene delle tre riproduzioni a quattro giocatori. Istruzioni in [party/LEGGIMI.md](../party/LEGGIMI.md). Da provare su iPhone e TV fisici per prestazioni, audio e compatibilità.
+
 ## Enigmi: ogni lingua per conto suo, filtri meno severi, fatti e difficoltà (25/12/2026)
 
 - **Lingue parziali**. Mira giudica ogni lingua da sola e l'enigma si salva con quelle riuscite: compare solo lì. Online (duelli, 2v2, battaglie, sfide, tornei) il server sceglie enigmi nelle lingue di chi gioca (`eco/lingue_enigma.js`). Daily, Serale e Weekend restano a 6 lingue. Senza italiano la scheda è nella prima lingua riuscita e non può andare nelle espansioni. Interruttore `enigmi-lingue`.

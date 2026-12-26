@@ -1,4 +1,5 @@
 import '../widget/scena_musica.dart';
+import '../widget/condividi.dart' show condividi;
 import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
 import '../widget/sigillo_stellare.dart';
 import 'dart:async';
@@ -68,6 +69,18 @@ class ImpostazioniParty {
   double difficolta = 0; // spostamento sul livello: -150 facile, 0 normale, +150 difficile
   /// Due squadre (Sole e Luna) che si alternano: serve un numero pari di giocatori, almeno 4.
   bool squadre = false;
+
+  /// I posti ruotano, i colori delle squadre e le regole restano identici.
+  /// Si ricreano i giocatori per non riportare punti, scudi e pagelle.
+  ImpostazioniParty rivincita() => ImpostazioniParty()
+    ..round = [...round]
+    ..secondi = secondi
+    ..difficolta = difficolta
+    ..squadre = squadre
+    ..giocatori = [
+      for (final g in [...giocatori.skip(1), ...giocatori.take(1)])
+        GiocatoreParty(g.nome, g.ritratto)..squadra = g.squadra,
+    ];
 }
 
 /// Nomi delle due squadre.
@@ -370,7 +383,8 @@ class _SceltaRound extends StatelessWidget {
 class _Serata extends StatefulWidget {
   final Gioco gioco;
   final ImpostazioniParty imp;
-  const _Serata({required this.gioco, required this.imp});
+  final Set<String> evitate;
+  const _Serata({required this.gioco, required this.imp, this.evitate = const {}});
   @override
   State<_Serata> createState() => _SerataState();
 }
@@ -386,7 +400,7 @@ class _SerataState extends State<_Serata> with ScenaMusica<_Serata> {
   ImpostazioniParty get imp => widget.imp;
   String get _tipo => imp.round[_round];
 
-  final _giaUsate = <String>{};
+  late final _giaUsate = {...widget.evitate};
   Enigma? _corrente;
   Enigma _enigma({double extra = 0}) {
     var e = widget.gioco.enigmaPerTe(spostamento: imp.difficolta + extra);
@@ -429,7 +443,7 @@ class _SerataState extends State<_Serata> with ScenaMusica<_Serata> {
     if (_round + 1 >= imp.round.length) {
       _classifica = false;
       Effetti.suono('corona');
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => _Podio(gioco: widget.gioco, imp: imp)));
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => _Podio(gioco: widget.gioco, imp: imp, evitate: _giaUsate)));
       return;
     }
     setState(() {
@@ -450,6 +464,7 @@ class _SerataState extends State<_Serata> with ScenaMusica<_Serata> {
         titolo: tr(p.$1),
         testo: tr(p.$2),
         pulsante: tr('Via!'),
+        progresso: (_round, imp.round.length),
         banner: _tipo == 'classic' ? 'classica' : _tipo,
         onTap: () {
           if (!_presentazione) return;
@@ -462,7 +477,7 @@ class _SerataState extends State<_Serata> with ScenaMusica<_Serata> {
         imp.momenti.scene.isNotEmpty && AspettoRemoto.funzione('momenti_party')) {
       corpo = FinaleParty(scene: imp.momenti.scene, podio: _prossimo);
     } else if (_classifica) {
-      corpo = _Classifica(imp: imp, ultimo: _round + 1 >= imp.round.length, onAvanti: _prossimo);
+      corpo = _Classifica(imp: imp, indice: _round, onAvanti: _prossimo);
     } else {
       corpo = switch (_tipo) {
         'telepatia' => _RoundTelepatia(key: ValueKey('t$_round'), gioco: widget.gioco, imp: imp, onFine: _fineRound, rnd: _rnd),
@@ -499,14 +514,48 @@ class _SerataState extends State<_Serata> with ScenaMusica<_Serata> {
 
 // ================================================================ pezzi comuni
 
+/// Ritratto leggero renderizzato dallo stesso modello 3D del tabellone.
+/// La regia animata rimane sullo schermo condiviso.
+class RitrattoMiraParty extends StatelessWidget {
+  const RitrattoMiraParty({super.key});
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/grafica/personaggi/mira_party.webp',
+    fit: BoxFit.contain,
+    alignment: Alignment.bottomCenter,
+    cacheHeight: (144 * MediaQuery.devicePixelRatioOf(context)).ceil(),
+    excludeFromSemantics: true,
+  );
+}
+
+class _Avanzamento extends StatelessWidget {
+  final int indice, totale;
+  const _Avanzamento(this.indice, this.totale);
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+    for (var i = 0; i < totale; i++)
+      Expanded(child: Container(
+        height: 3,
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(4),
+          color: i == indice ? kOroChiaro : i < indice ? kCiano : kBordoTasto,
+        ),
+      )),
+  ]);
+}
+
 class _Annuncio extends StatelessWidget {
   final String sopra, titolo, testo, pulsante;
   final VoidCallback onTap;
   final Widget? extra;
   /// Banner del round (pacchetto Studio): sta in cima al riquadro, sotto la conduttrice.
   final String? banner;
+  final (int, int)? progresso;
   const _Annuncio(
-      {required this.sopra, required this.titolo, required this.testo, required this.pulsante, required this.onTap, this.extra, this.banner});
+      {required this.sopra, required this.titolo, required this.testo, required this.pulsante, required this.onTap, this.extra, this.banner, this.progresso});
   @override
   Widget build(BuildContext context) => Center(
         child: SingleChildScrollView(
@@ -530,14 +579,16 @@ class _Annuncio extends StatelessWidget {
                     colore: _accentoParty(banner ?? 'finale'),
                     child: Align(
                       alignment: banner == null ? Alignment.center : const Alignment(-.84, 0),
-                      child: Image.asset(kImgPersonaggio('aehtra', banner == null ? 'posa2' : 'parla'),
-                        height: 120, cacheHeight: (120 * MediaQuery.devicePixelRatioOf(context)).ceil(),
-                        excludeFromSemantics: true),
+                      child: const RitrattoMiraParty(),
                     ),
                   )),
                 ]),
               ),
               const SizedBox(height: 8),
+              if (progresso case (final indice, final totale)) ...[
+                _Avanzamento(indice, totale),
+                const SizedBox(height: 10),
+              ],
               Text(sopra, textAlign: TextAlign.center, style: TextStyle(color: _accentoParty(banner ?? 'finale'), letterSpacing: 1.5, fontSize: 12, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               if (titolo.isNotEmpty)
@@ -545,7 +596,11 @@ class _Annuncio extends StatelessWidget {
               else
                 const Icon(Icons.flare_rounded, color: Color(0xFFFFB374), size: 28),
               const SizedBox(height: 10),
-              Text('${Lingua.cita(testo)}',
+              if (banner != null) ...[
+                const Text('Mira', style: TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13)),
+                const SizedBox(height: 2),
+              ],
+              Text(Lingua.cita(testo),
                   textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 16, fontStyle: FontStyle.italic, height: 1.4)),
               if (extra != null) ...[const SizedBox(height: 12), extra!],
               const SizedBox(height: 18),
@@ -607,13 +662,14 @@ class _TempoState extends State<_Tempo> {
   void initState() {
     super.initState();
     _t = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) return;
+      // La miccia continua durante il passaggio, mai in un dialogo o a schermo spento.
+      if (!mounted || ModalRoute.isCurrentOf(context) == false) return;
+      final stato = WidgetsBinding.instance.lifecycleState;
+      if (stato != null && stato != AppLifecycleState.resumed) return;
       _resta--;
       // Il testo della miccia segreta non cambia mai.
       if (!widget.nascosto) setState(() {});
-      if (_resta <= 3 && _resta > 0 &&
-          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
-          ModalRoute.isCurrentOf(context) == true) {
+      if (_resta <= 3 && _resta > 0) {
         Effetti.vibra(1);
         // Il conto alla rovescia della bomba è segreto.
         if (!widget.nascosto) Effetti.suono('party_tick');
@@ -1428,9 +1484,10 @@ int _posto(List<GiocatoreParty> ordine, int i) =>
 
 class _Classifica extends StatelessWidget {
   final ImpostazioniParty imp;
-  final bool ultimo;
+  final int indice;
+  bool get ultimo => indice + 1 == imp.round.length;
   final VoidCallback onAvanti;
-  const _Classifica({required this.imp, required this.ultimo, required this.onAvanti});
+  const _Classifica({required this.imp, required this.indice, required this.onAvanti});
 
   @override
   Widget build(BuildContext context) {
@@ -1442,7 +1499,11 @@ class _Classifica extends StatelessWidget {
         child: Pannello(
           raggio: 22,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
+            _Avanzamento(indice, imp.round.length),
+            const SizedBox(height: 10),
             Semantics(header: true, child: Text(tr('Classifica'), style: serif(26))),
+            Text(tr('ROUND {numero} DI {totale}', {'numero': indice + 1, 'totale': imp.round.length}),
+                textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kSmorto)),
             const SizedBox(height: 10),
             if (imp.squadre) ...[
               Row(children: [
@@ -1465,10 +1526,21 @@ class _Classifica extends StatelessWidget {
                   Expanded(child: Text(imp.squadre ? '${ord[i].nome} · ${nomiSquadre[ord[i].squadra]}' : ord[i].nome,
                       style: TextStyle(color: _posto(ord, i) == 1 ? kOroChiaro : kTesto, fontWeight: _posto(ord, i) == 1 ? FontWeight.w700 : FontWeight.w500, fontSize: 16))),
                   ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .23),
-                    child: Text('${ord[i].punti}', style: serif(18, color: kOro), textAlign: TextAlign.end)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                      Text('${ord[i].punti}', style: serif(18, color: kOro), textAlign: TextAlign.end),
+                      if (imp.momenti.variazione(ord[i]) case final delta when delta != 0)
+                        Text(delta > 0 ? '+$delta' : '$delta',
+                            semanticsLabel: tr('Punti del round: {n}', {'n': delta}),
+                            style: TextStyle(color: delta > 0 ? kCiano : const Color(0xFFFF9B9B),
+                                fontSize: 12, fontWeight: FontWeight.bold)),
+                    ])),
                 ]),
               ),
             const SizedBox(height: 14),
+            if (!ultimo) Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(tr(presentazioni[imp.round[indice + 1]]!.$1), textAlign: TextAlign.center,
+                  style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700))),
             PulsanteOro(ultimo ? tr('Il podio!') : tr('Prossimo round'), onTap: onAvanti),
           ]),
         ),
@@ -1496,7 +1568,8 @@ class _VoceFesta extends StatelessWidget {
 class _Podio extends StatefulWidget {
   final Gioco gioco;
   final ImpostazioniParty imp;
-  const _Podio({required this.gioco, required this.imp});
+  final Set<String> evitate;
+  const _Podio({required this.gioco, required this.imp, required this.evitate});
   @override
   State<_Podio> createState() => _PodioState();
 }
@@ -1508,11 +1581,18 @@ class _PodioState extends State<_Podio> with ScenaMusica<_Podio> {
   ImpostazioniParty get imp => widget.imp;
   bool _chiusura = false;
 
-  Future<void> _chiudi() async {
+  Future<void> _chiudi({bool rivincita = false}) async {
     if (_chiusura || ModalRoute.isCurrentOf(context) == false) return;
     setState(() => _chiusura = true);
     await widget.gioco.progressi.guadagna('party-fine', 30);
-    if (mounted && ModalRoute.isCurrentOf(context) != false) Navigator.of(context).pop();
+    if (!mounted || ModalRoute.isCurrentOf(context) == false) return;
+    if (rivincita) {
+      final prossima = imp.rivincita();
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) =>
+          _Serata(gioco: widget.gioco, imp: prossima, evitate: widget.evitate)));
+    } else {
+      Navigator.of(context).pop();
+    }
   }
 
   @override
@@ -1581,9 +1661,27 @@ class _PodioState extends State<_Podio> with ScenaMusica<_Podio> {
             ),
             const SizedBox(height: 14),
             PagellaParty(imp: imp),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
+            Center(child: Builder(builder: (c) => TextButton.icon(
+              icon: const Icon(Icons.ios_share_rounded, size: 18),
+              label: Text(tr('Condividi')),
+              // Condividi il risultato del tavolo, mai gli indizi o i tentativi.
+              onPressed: _chiusura ? null : () => condividi(c,
+                  ['Allusive Party', vincitore,
+                    if (imp.squadre) '${nomiSquadre[0]} ${puntiSquadra(imp, 0)} · ${puntiSquadra(imp, 1)} ${nomiSquadre[1]}',
+                    for (var i = 0; i < ord.length; i++)
+                      tr('{i}° {nome} · {punti} punti', {'i': _posto(ord, i), 'nome': ord[i].nome, 'punti': ord[i].punti}),
+                  ].join('\n')),
+            ))),
+            const SizedBox(height: 6),
             PulsanteOro(tr('Fine serata (+30 monete)').replaceFirst('30', '${Listino.premio('party-fine', 30)}'),
                 onTap: _chiusura ? null : _chiudi),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _chiusura ? null : () => _chiudi(rivincita: true),
+              icon: const Icon(Icons.replay_rounded, size: 18),
+              label: Text(tr('Rivincita con lo stesso gruppo'), textAlign: TextAlign.center),
+            ),
           ]),
         ),
       ),
