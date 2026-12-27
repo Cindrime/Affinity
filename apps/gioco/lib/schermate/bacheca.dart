@@ -10,6 +10,7 @@ import '../servizi/lingua.dart';
 import '../servizi/date_lingua.dart';
 import '../servizi/grafica_nuova.dart';
 import '../widget/collezione.dart' show Trofeo;
+import '../widget/collezione_3d.dart';
 
 /// Stesso insieme di premi per il contatore del Profilo e per la Bacheca.
 List<Trofeo> trofeiBacheca() => Trofeo.tutti.where((t) =>
@@ -57,6 +58,7 @@ class SchermataBacheca extends StatelessWidget {
                   ),
                 ),
               ])),
+              const AccessoCollezione3D(),
               ColoredBox(color: const Color(0xB3090C21), child: TabBar(
                 // testo grande o lingue lunghe: la scritta si stringe invece di finire sotto la vicina
                 labelPadding: const EdgeInsets.symmetric(horizontal: 6),
@@ -149,6 +151,17 @@ Widget _ombra(Widget img) => Opacity(
       ),
     );
 
+/// Nel dettaglio di un premio ancora in ombra resta solo il comando di chiusura.
+Widget _azioniPremio(BuildContext context, String immagine, bool vinto) {
+  final chiudi = PulsanteScuro(icona: Icons.close, testo: tr('Chiudi'), onTap: () => Navigator.pop(context));
+  if (!vinto || !haModello3D(immagine)) return chiudi;
+  return Row(children: [
+    PulsanteModello3D(percorso: immagine),
+    const SizedBox(width: 8),
+    Expanded(child: chiudi),
+  ]);
+}
+
 /// Tessera di un premio della grafica nuova (badge a livelli, medaglie, coppe, trofei).
 class _TesseraNuova extends StatelessWidget {
   final Progressi p;
@@ -182,7 +195,7 @@ class _TesseraNuova extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(vinto ? tr('Vinto') : tr('Non ancora vinto'), style: TextStyle(color: vinto ? kCiano : kSmorto, fontSize: 13)),
                 const SizedBox(height: 12),
-                PulsanteScuro(icona: Icons.close, testo: tr('Chiudi'), onTap: () => Navigator.pop(c)),
+                _azioniPremio(c, t.immagine, vinto),
               ])),
             ),
           ),
@@ -301,7 +314,7 @@ void mostraPremio(BuildContext context, Progressi p, PremioStudio x) {
           else
             Text('${x.valore(p).clamp(0, x.soglia)} / ${x.soglia}', style: const TextStyle(color: kSmorto, fontSize: 13)),
           const SizedBox(height: 12),
-          PulsanteScuro(icona: Icons.close, testo: tr('Chiudi'), onTap: () => Navigator.pop(c)),
+          _azioniPremio(c, x.immagine, vinto),
         ])),
       ),
     ),

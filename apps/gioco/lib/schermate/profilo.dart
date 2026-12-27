@@ -10,9 +10,10 @@ import '../widget/icona_ricompensa.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
-import '../widget/movimento.dart' show movimentoRidotto;
+import '../widget/movimento.dart' show movimentoRidotto, SuperficieTattile;
 import '../widget/avatar.dart';
 import '../widget/collezione.dart';
+import '../widget/collezione_3d.dart';
 import '../widget/cosmetici.dart';
 import '../widget/effetto_vittoria.dart';
 import '../servizi/premi.dart';
@@ -214,6 +215,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
     final trovate = pr.risolti.length;
     final sfondo = _sfondoStudio?.immagine ?? _sfondoProfilo.immagine;
     final latoAstro = (MediaQuery.sizeOf(context).width * .58).clamp(180.0, 270.0);
+    final fiammella = _scheda == 1 ? emblemaSerie(pr.recordSerie) : null;
     final statistiche = [
       [tr('Parole trovate'), '$trovate', Icons.auto_awesome],
       [tr('Partite giocate'), '${pr.partite}', Icons.sports_esports_outlined],
@@ -252,6 +254,8 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                             child: Stemma(dati: cl['stemma'] as Map?, dimensione: 40, animato: !fermo && (cl['acquisti'] as List).contains('stemma_animato'))),
                     ]),
                   )),
+                  Positioned(right: latoAstro * .17, top: latoAstro * .13,
+                    child: PulsanteModello3D(percorso: Ritratto.per(pr.ritratto).immagine)),
                   Positioned(right: latoAstro * .17, bottom: latoAstro * .13, child: IconButton(
                     tooltip: tr('Personalizza profilo'),
                     onPressed: () => setState(() => _scheda = 2),
@@ -361,15 +365,16 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 _sezione(tr('Statistiche')),
                 const SizedBox(height: 12),
                 Row(children: [
-                  Expanded(child: _Capsula(figlio: Monete(pr.monete, dimensione: 16), etichetta: tr('monete'))),
+                  Expanded(child: _Capsula(figlio: Monete(pr.monete, dimensione: 16), etichetta: tr('monete'),
+                      immagine3D: percorsoRicompensa(Bottino.moneta))),
                   const SizedBox(width: 8),
                   Expanded(child: _Capsula(figlio: Text('${pr.perfetti}', style: serif(18, spacing: 0)), etichetta: tr('perfetti'))),
                   const SizedBox(width: 8),
                   Expanded(child: _Capsula(figlio: Row(mainAxisSize: MainAxisSize.min, children: [
                     // grafica nuova: emblema della serie più lunga raggiunta
-                    if (emblemaSerie(pr.recordSerie) case final e?) ...[Image.asset(e, width: 22, height: 22), const SizedBox(width: 4)],
+                    if (fiammella != null) ...[Image.asset(fiammella, width: 22, height: 22), const SizedBox(width: 4)],
                     Text('${pr.recordSerie}', style: serif(18, spacing: 0)),
-                  ]), etichetta: tr('record serie'))),
+                  ]), etichetta: tr('record serie'), immagine3D: fiammella)),
                 ]),
                 const SizedBox(height: 8),
                 Row(children: [
@@ -379,7 +384,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                         const SizedBox(width: 6),
                         Text('${pr.gettoni}', style: serif(18, spacing: 0)),
                       ]),
-                      etichetta: tr('gettoni indizio'))),
+                      etichetta: tr('gettoni indizio'), immagine3D: percorsoRicompensa(Bottino.gettone))),
                   const SizedBox(width: 8),
                   Expanded(child: _Capsula(
                       figlio: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -387,7 +392,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                         const SizedBox(width: 6),
                         Text('${pr.scudi}', style: serif(18, spacing: 0)),
                       ]),
-                      etichetta: tr('scudi serie'))),
+                      etichetta: tr('scudi serie'), immagine3D: percorsoRicompensa(Bottino.scudo))),
                   const SizedBox(width: 8),
                   Expanded(child: _Capsula(
                       figlio: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -531,9 +536,13 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
 class _Capsula extends StatelessWidget {
   final Widget figlio;
   final String etichetta;
-  const _Capsula({required this.figlio, required this.etichetta});
+  final String? immagine3D;
+  const _Capsula({required this.figlio, required this.etichetta, this.immagine3D});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final percorso = immagine3D;
+    final disponibile = percorso != null && haModello3D(percorso);
+    final tessera = Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
@@ -545,11 +554,28 @@ class _Capsula extends StatelessWidget {
           border: Border.all(color: kOro.withValues(alpha: .28)),
         ),
         child: Column(children: [
-          FittedBox(fit: BoxFit.scaleDown, child: figlio),
+          FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+            figlio,
+            if (disponibile) ...[
+              const SizedBox(width: 4),
+              const Icon(Icons.view_in_ar_outlined, size: 14, color: kOroChiaro),
+            ],
+          ])),
           const SizedBox(height: 3),
           ParoleIntere(etichetta, righe: 2, stile: const TextStyle(color: kSmorto, fontSize: 12)),
         ]),
       );
+    if (!disponibile) return tessera;
+    // È selezionabile tutta la tessera, non soltanto il piccolo simbolo 3D.
+    return Semantics(
+      button: true, hint: tr('Guarda in 3D'),
+      child: SuperficieTattile(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => apriCollezione3D(context, percorso: percorso),
+        child: tessera,
+      ),
+    );
+  }
 }
 
 class _CartaTrofeo extends StatelessWidget {

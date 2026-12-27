@@ -17,6 +17,7 @@ import '../tema.dart';
 import '../widget/salone.dart';
 import '../widget/vfx_cosmici.dart' show ApparizioneCosmica;
 import '../widget/collezione.dart';
+import '../widget/collezione_3d.dart';
 import '../widget/avatar.dart';
 import '../widget/orbi.dart';
 import '../widget/tastiera.dart';
@@ -166,6 +167,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     required String nome,
     required Widget scena,
     required Future<void> Function() usa,
+    String? immagine3D,
     int? prezzo,
     String? requisito,
     String? rarita,
@@ -187,7 +189,14 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
             const SizedBox(height: 5),
             Semantics(header: true, child: Text(nome, textAlign: TextAlign.center, style: serif(23))),
             const SizedBox(height: 12),
-            IgnorePointer(child: scena),
+            // Il comando apre solo l'oggetto. Non conferma l'uso o l'acquisto.
+            if (immagine3D != null && haModello3D(immagine3D))
+              Stack(fit: StackFit.passthrough, children: [
+                IgnorePointer(child: scena),
+                PositionedDirectional(top: 8, end: 8, child: PulsanteModello3D(percorso: immagine3D)),
+              ])
+            else
+              IgnorePointer(child: scena),
             const SizedBox(height: 12),
             if (requisito != null) Text(requisito, style: const TextStyle(color: kSmorto))
             else
@@ -517,13 +526,16 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         onHorizontalDragEnd: (d) => sposta((d.primaryVelocity ?? 0) < 0 ? 1 : -1),
         child: Row(children: [
           freccia(Icons.chevron_left_rounded, tr('Indietro'), -1),
-          Expanded(child: Center(child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 260),
-            child: Container(
-              key: ValueKey(k.id), width: lato, height: lato,
-              decoration: const BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x40FFB75E), blurRadius: 40)]),
-              child: Image.asset(k.immagine, fit: BoxFit.contain, semanticLabel: k.nome,
-                cacheWidth: (lato * MediaQuery.devicePixelRatioOf(context)).ceil()))))),
+          Expanded(child: Center(child: Stack(children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              child: Container(
+                key: ValueKey(k.id), width: lato, height: lato,
+                decoration: const BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x40FFB75E), blurRadius: 40)]),
+                child: Image.asset(k.immagine, fit: BoxFit.contain, semanticLabel: k.nome,
+                  cacheWidth: (lato * MediaQuery.devicePixelRatioOf(context)).ceil()))),
+            PositionedDirectional(top: 0, end: 0, child: PulsanteModello3D(percorso: k.immagine)),
+          ]))),
           freccia(Icons.chevron_right_rounded, tr('Avanti'), 1),
         ]),
       ),
@@ -538,7 +550,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       PulsanteOro(
         inUso ? tr('In uso') : posseduto ? tr('Usa') : tr('Acquista · {prezzo}', {'prezzo': k.prezzo}),
         onTap: inUso ? null : () => _provaCosmetico(
-          nome: tr('Orbe {nome}', {'nome': k.nome}), scena: _provaOrbe(k),
+          nome: tr('Orbe {nome}', {'nome': k.nome}), scena: _provaOrbe(k), immagine3D: k.immagine,
           prezzo: k.prezzo > 0 && !posseduto ? k.prezzo : null,
           usa: () => _aspetto(k.id, k.prezzo, tr('Skin {nome}', {'nome': k.nome}), (pr) => pr.skin = k.id),
         )),
@@ -751,7 +763,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       prezzo: !pr.posseduti.contains(k.id) && k.prezzo > 0,
                       attivo: pr.skin == k.id,
                       onTap: () => _provaCosmetico(
-                        nome: tr('Orbe {nome}', {'nome': k.nome}), scena: _provaOrbe(k),
+                        nome: tr('Orbe {nome}', {'nome': k.nome}), scena: _provaOrbe(k), immagine3D: k.immagine,
                         prezzo: k.prezzo > 0 && !pr.posseduti.contains(k.id) ? k.prezzo : null,
                         usa: () => _aspetto(k.id, k.prezzo, tr('Skin {nome}', {'nome': k.nome}), (pr) => pr.skin = k.id),
                       ),
@@ -878,7 +890,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                           prezzo: !_ritrattoTuo(r) && r.prezzo > 0,
                           attivo: pr.ritratto == r.id,
                           onTap: () => _provaCosmetico(
-                            nome: r.nome, scena: _provaAvatar(cornice: pr.cornice, ritratto: r.id),
+                            nome: r.nome, scena: _provaAvatar(cornice: pr.cornice, ritratto: r.id), immagine3D: r.immagine,
                             prezzo: r.prezzo > 0 && !_ritrattoTuo(r) ? r.prezzo : null,
                             requisito: !_ritrattoTuo(r) && r.prezzo == 0 ? StudioRemoto.premio(r.id)?.come : null,
                             usa: () => _ritratto(r),

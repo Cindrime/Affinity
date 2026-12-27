@@ -1,5 +1,6 @@
 import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
 import '../widget/collezione.dart' show kImgEmblema;
+import '../widget/collezione_3d.dart';
 import 'package:flutter/material.dart';
 import '../servizi/effetti.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -124,6 +125,7 @@ class _SchermataProvaState extends State<SchermataProva> {
   @override
   Widget build(BuildContext context) {
     final finita = _superata || _fallita;
+    final emblema = kImgEmblema(Progressi.gradi.indexWhere((x) => x.$2 == _a).clamp(0, 99));
     return Scaffold(
       body: Cosmo(scena: 'anfiteatro', 
         child: SafeArea(
@@ -136,9 +138,12 @@ class _SchermataProvaState extends State<SchermataProva> {
             Center(child: DidascaliaCeleste(_superata ? tr('Grado raggiunto') : tr('Il prossimo grado'))),
             const SizedBox(height: 4),
             Semantics(header: true, child: Text(_a, textAlign: TextAlign.center, style: serif(36, color: kAvorio))),
-            Center(child: AstrolabioCeleste(
-              lato: (MediaQuery.sizeOf(context).height * .32).clamp(170.0, 290.0),
-              child: FractionallySizedBox(widthFactor: .62, child: Image.asset(kImgEmblema(Progressi.gradi.indexWhere((x) => x.$2 == _a).clamp(0, 99)), fit: BoxFit.contain, excludeFromSemantics: true)))),
+            Center(child: Stack(children: [
+              AstrolabioCeleste(
+                lato: (MediaQuery.sizeOf(context).height * .32).clamp(170.0, 290.0),
+                child: FractionallySizedBox(widthFactor: .62, child: Image.asset(emblema, fit: BoxFit.contain, excludeFromSemantics: true))),
+              if (_superata) PositionedDirectional(bottom: 0, end: 0, child: PulsanteModello3D(percorso: emblema)),
+            ])),
             const SizedBox(height: 6),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Flexible(child: _Grado(_da, attivo: !_superata)),

@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart' show rootBundle;
 import '../servizi/grafica_nuova.dart';
 import '../widget/icona_ricompensa.dart';
+import '../widget/collezione_3d.dart';
 import 'package:flutter/material.dart';
 import '../servizi/giri_ruota.dart';
 import '../servizi/dati.dart';
@@ -57,6 +58,7 @@ class SchermataRuota extends StatefulWidget {
 }
 
 class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProviderStateMixin {
+  static const _immagineRuota = 'assets/grafica/arte/ruota_astrale.webp';
   late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200));
   double _da = 0, _a = 0;
   bool _gira = false;
@@ -286,7 +288,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                           top: 20,
                           child: AnimatedBuilder(
                             animation: _c,
-                            child: Image.asset('assets/grafica/arte/ruota_astrale.webp', width:lato,height:lato),
+                            child: Image.asset(_immagineRuota, width:lato,height:lato),
                             builder: (_, child) {
                               final angolo = _da + (_a-_da)*Curves.easeOutCubic.transform(_c.value);
                               return CustomPaint(foregroundPainter:_Ruota(_vinto,angolo,_immagini),
@@ -302,6 +304,8 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                             ),
                           ),
                         ),
+                        if (!_gira)
+                          const PositionedDirectional(top: 0, end: 0, child: PulsanteModello3D(percorso: _immagineRuota)),
                         AnimatedBuilder(animation: _c,
                           child: const CustomPaint(size: Size(40, 50), painter: _PuntaRuota()),
                           builder: (context, child) {

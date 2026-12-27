@@ -11,6 +11,7 @@ import '../servizi/listino.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../widget/icona_ricompensa.dart';
+import '../widget/collezione_3d.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
@@ -228,7 +229,11 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
         icon: const IconaRicompensa(Bottino.scrigno, ripiego: Icons.inventory_2_rounded, colore: kOro, lato: 48),
         title: Text(tr('Forziere di «{tema}»', {'tema': nomeTema(m.tema)}), style: serif(21), textAlign: TextAlign.center),
         content: Text(tr('Hai preso tutte le 30 stelle del mondo.\n+{premioForziere} monete', {'premioForziere': premioForziere}), textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
-        actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Grazie!')))],
+        actions: [
+          if (haModello3D(percorsoRicompensa(Bottino.scrigno)))
+            PulsanteModello3D(percorso: percorsoRicompensa(Bottino.scrigno)),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Grazie!'))),
+        ],
       ),
     );
   }
@@ -956,8 +961,18 @@ class _SchermataSvelaState extends State<SchermataSvela> {
                 ]),
               ),
               ])),
+              // Niente anteprima (neppure per VoiceOver) prima della soluzione.
               if (_risolta)
-                Padding(padding: const EdgeInsets.all(16), child: PulsanteOro(_indice + 1 >= _parole.length ? tr('Fine') : tr('Prossima immagine'), onTap: _avanti))
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(children: [
+                    if (haModello3D(immaginiSvela[_immagine]!)) ...[
+                      PulsanteModello3D(percorso: immaginiSvela[_immagine]!),
+                      const SizedBox(width: 8),
+                    ],
+                    Expanded(child: PulsanteOro(_indice + 1 >= _parole.length ? tr('Fine') : tr('Prossima immagine'), onTap: _avanti)),
+                  ]),
+                )
               else ...[
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
