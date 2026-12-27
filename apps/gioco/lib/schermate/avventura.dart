@@ -1,3 +1,5 @@
+import '../widget/scrigno_premio_3d.dart';
+import '../widget/scultura_3d.dart';
 import '../widget/mondi_vivi.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../widget/figure_celesti.dart';
@@ -226,7 +228,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF141832),
-        icon: const IconaRicompensa(Bottino.scrigno, ripiego: Icons.inventory_2_rounded, colore: kOro, lato: 48),
+        scrollable: true,
+        icon: const Center(child: ScrignoPremio3D(premio: Bottino.moneta, lato: 106)),
         title: Text(tr('Forziere di «{tema}»', {'tema': nomeTema(m.tema)}), style: serif(21), textAlign: TextAlign.center),
         content: Text(tr('Hai preso tutte le 30 stelle del mondo.\n+{premioForziere} monete', {'premioForziere': premioForziere}), textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
         actions: [
@@ -928,7 +931,14 @@ class _SchermataSvelaState extends State<SchermataSvela> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: Stack(fit: StackFit.expand, children: [
-                      Image.asset(immaginiSvela[_immagine]!, fit: BoxFit.cover),
+                      if (_risolta)
+                        Scultura3D(
+                          percorso: immaginiSvela[_immagine]!,
+                          stile: Stile3D.premio,
+                          alternativa: Image.asset(immaginiSvela[_immagine]!, fit: BoxFit.cover),
+                        )
+                      else
+                        Image.asset(immaginiSvela[_immagine]!, fit: BoxFit.cover),
                       GridView.count(
                         primary: false,
                         crossAxisCount: _lato,

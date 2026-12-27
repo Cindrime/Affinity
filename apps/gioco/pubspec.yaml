@@ -72,6 +72,7 @@ flutter:
     - assets/caratteri/CormorantGaramond-OFL.txt
     - assets/dati/
     - assets/modelli3d/
+    - assets/modelli3d/miniature/
     - assets/lingue/
     - assets/grafica/
     - assets/grafica/sigilli/

@@ -3,8 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../servizi/qualita_vfx.dart';
+import '../../servizi/ritmo.dart';
 import '../../tema.dart';
-import '../movimento.dart';
+import '../vetro_orbe.dart';
 
 /// Edizione Celestial (20/12/2026): la Home come sala dell'osservatorio.
 /// La sfera con la Cittadella è dipinta nello sfondo; sopra stanno il nucleo
@@ -19,7 +20,8 @@ const kImgSalaLarga = 'assets/grafica/celeste/home_larga.webp';
 class FondaleSalaCeleste extends StatelessWidget {
   /// Trama dell'orbe scelto nel negozio: prende il posto della Cittadella dentro la sfera di vetro.
   final String? orbe;
-  const FondaleSalaCeleste({super.key, this.orbe});
+  final int impulso;
+  const FondaleSalaCeleste({super.key, this.orbe, this.impulso = 0});
 
   static const _allineamento = Alignment(0, -.24);
   /// Misure del quadro e della sfera dipinta (centro e raggio interno al bordo di vetro).
@@ -39,8 +41,8 @@ class FondaleSalaCeleste extends StatelessWidget {
             fit: BoxFit.cover,
             alignment: _allineamento,
             cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(320, 1100)),
-        if (orbe case final trama?) LayoutBuilder(builder: (_, spazio) => Stack(children: [
-          Positioned.fromRect(rect: sfera(spazio.biggest), child: _OrbeNelVetro(trama)),
+        LayoutBuilder(builder: (_, spazio) => Stack(children: [
+          Positioned.fromRect(rect: sfera(spazio.biggest), child: _SferaSala(orbe, impulso)),
         ])),
         // bagliore caldo dietro la sfera
         const IgnorePointer(
@@ -69,6 +71,19 @@ class FondaleSalaCeleste extends StatelessWidget {
       ]);
 }
 
+/// La maschera appartiene alla sola trama 2D, mai alla vista nativa.
+class _SferaSala extends StatelessWidget {
+  const _SferaSala(this.trama, this.impulso);
+  final String? trama;
+  final int impulso;
+
+  @override
+  Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
+    if (trama case final immagine?) _OrbeNelVetro(immagine),
+    VetroOrbe(trama: trama, impulso: impulso),
+  ]);
+}
+
 /// L'orbe del negozio dentro la sfera di vetro dipinta.
 class _OrbeNelVetro extends StatelessWidget {
   final String trama;
@@ -90,7 +105,8 @@ class _OrbeNelVetro extends StatelessWidget {
 /// La sala in largo: la sfera a sinistra, i comandi a destra sul blu notte delle finestre.
 class FondaleSalaLarga extends StatelessWidget {
   final String? orbe;
-  const FondaleSalaLarga({super.key, this.orbe});
+  final int impulso;
+  const FondaleSalaLarga({super.key, this.orbe, this.impulso = 0});
 
   /// Misure del quadro largo e della sfera dipinta.
   static const _quadro = Size(2300, 1100), _centro = Offset(760, 466), _raggio = 266.0;
@@ -120,7 +136,7 @@ class FondaleSalaLarga extends StatelessWidget {
           Stack(children: [
             Positioned.fromRect(rect: q, child: Image.asset(kImgSalaLarga, fit: BoxFit.fill, excludeFromSemantics: true,
                 cacheWidth: (q.width * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(800, 2300))),
-            if (orbe case final trama?) Positioned.fromRect(rect: sfera(spazio.biggest), child: _OrbeNelVetro(trama)),
+            Positioned.fromRect(rect: sfera(spazio.biggest), child: _SferaSala(orbe, impulso)),
           ]),
           const IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
             begin: Alignment.topCenter, end: Alignment.bottomCenter,
@@ -143,20 +159,11 @@ class NucleoCeleste extends StatefulWidget {
   State<NucleoCeleste> createState() => _NucleoCelesteState();
 }
 
-class _NucleoCelesteState extends State<NucleoCeleste> with SingleTickerProviderStateMixin {
-  late final AnimationController _giro = AnimationController(vsync: this, duration: const Duration(seconds: 48));
+class _NucleoCelesteState extends State<NucleoCeleste> {
+  // Un solo ciclo comune alle due orbite, senza il salto dell'azzurra
+  // ogni 48 secondi. Il ritmo condiviso va a riposo quando non si gioca.
+  final _giro = CicloRitmo(29.0 * 48, fpsMassimi: 12);
   bool _premuto = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final fermo = movimentoRidotto(context) || GraficaVfx.qualita.value == QualitaVfx.eco;
-    if (fermo) {
-      _giro.stop();
-    } else if (!_giro.isAnimating) {
-      _giro.repeat();
-    }
-  }
 
   @override
   void dispose() {
@@ -168,7 +175,8 @@ class _NucleoCelesteState extends State<NucleoCeleste> with SingleTickerProvider
   Widget build(BuildContext context) {
     final o = widget.orbita;
     final nucleo = (o * .23).clamp(54.0, 92.0);
-    final fermo = movimentoRidotto(context) || GraficaVfx.qualita.value == QualitaVfx.eco;
+    final fermo = MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context) || !TickerMode.valuesOf(context).enabled;
     return Semantics(
       button: true,
       label: widget.etichetta,
@@ -187,13 +195,12 @@ class _NucleoCelesteState extends State<NucleoCeleste> with SingleTickerProvider
               if (widget.evoluzione case final decorazione?)
                 Positioned.fill(child: IgnorePointer(child: RepaintBoundary(child: decorazione))),
               if (!fermo)
-                Positioned.fill(
-                    child: IgnorePointer(
-                        child: RepaintBoundary(
-                            child: AnimatedBuilder(
-                  animation: _giro,
-                  builder: (_, __) => CustomPaint(painter: _Comete(_giro.value)),
-                )))),
+                Positioned.fill(child: IgnorePointer(child: ValueListenableBuilder<QualitaVfx>(
+                  valueListenable: GraficaVfx.qualita,
+                  builder: (_, qualita, comete) =>
+                      qualita == QualitaVfx.eco ? const SizedBox.shrink() : comete!,
+                  child: RepaintBoundary(child: CustomPaint(painter: _Comete(_giro))),
+                ))),
               Container(
                 width: nucleo,
                 height: nucleo,
@@ -221,8 +228,8 @@ class _NucleoCelesteState extends State<NucleoCeleste> with SingleTickerProvider
 }
 
 class _Comete extends CustomPainter {
-  final double t;
-  _Comete(this.t);
+  final Animation<double> giro;
+  _Comete(this.giro) : super(repaint: giro);
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
@@ -234,12 +241,13 @@ class _Comete extends CustomPainter {
       canvas.drawCircle(p, 2.5, Paint()..color = Colors.white);
     }
     // stessa coppia del prototipo: una azzurra in 29 s, una dorata in 48 s al contrario
-    cometa(size.width / 2, t * 2 * math.pi * 48 / 29, const Color(0xCC8CDAFF));
-    cometa(size.width / 2 * 1.24, -t * 2 * math.pi + .68, const Color(0xCCFFDA7C));
+    final t = giro.value * 2 * math.pi;
+    cometa(size.width / 2, t * 48, const Color(0xCC8CDAFF));
+    cometa(size.width / 2 * 1.24, -t * 29 + .68, const Color(0xCCFFDA7C));
   }
 
   @override
-  bool shouldRepaint(_Comete old) => old.t != t;
+  bool shouldRepaint(_Comete old) => old.giro != giro;
 }
 
 /// Piccola didascalia dorata con i filetti ai lati («DUELLO ONLINE»).

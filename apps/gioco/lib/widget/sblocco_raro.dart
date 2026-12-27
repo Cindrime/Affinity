@@ -6,6 +6,7 @@ import '../servizi/effetti.dart';
 import '../tema.dart';
 import 'effetto_vittoria.dart';
 import 'portale_premio.dart';
+import 'scultura_3d.dart';
 import '../servizi/qualita_vfx.dart';
 import '../servizi/lingua.dart';
 import '../servizi/ritmo.dart';
@@ -113,7 +114,13 @@ class _SbloccoState extends State<_Sblocco> {
                 decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: col.withValues(alpha: .55), blurRadius: 60, spreadRadius: 6)]),
                 child: x.categoria == 'avatar'
                     ? ClipOval(child: Image.asset(x.immagine, width: 190, height: 190, fit: BoxFit.cover, excludeFromSemantics: true))
-                    : Image.asset(x.immagine, width: 220, height: 220, excludeFromSemantics: true),
+                    : SizedBox.square(
+                        dimension: 220,
+                        child: ExcludeSemantics(child: Scultura3D(
+                          percorso: x.immagine, priorita: 10, stile: Stile3D.premio,
+                          alternativa: Image.asset(x.immagine, width: 220, height: 220, excludeFromSemantics: true),
+                        )),
+                      ),
               ),
             ),
             const SizedBox(height: 18),

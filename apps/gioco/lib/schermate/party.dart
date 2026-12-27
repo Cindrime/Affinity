@@ -1,3 +1,4 @@
+import '../widget/scultura_3d.dart';
 import '../widget/scena_musica.dart';
 import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
 import '../widget/sigillo_stellare.dart';
@@ -1534,10 +1535,14 @@ class _PodioState extends State<_Podio> with ScenaMusica<_Podio> {
           child: ListView(padding: const EdgeInsets.all(18), children: [
             PalcoParty(
               colore: kOroChiaro, podio: true,
-              child: Center(child: Image.asset('assets/grafica/coppe/coppa_party_oro.webp',
+              child: Center(child: SizedBox.square(dimension: 96, child: Scultura3D(
+                percorso: 'assets/grafica/coppe/coppa_party_oro.webp',
+                stile: Stile3D.premio,
+                alternativa: Image.asset('assets/grafica/coppe/coppa_party_oro.webp',
                   width: 96, height: 96, excludeFromSemantics: true,
                   cacheHeight: (96 * MediaQuery.devicePixelRatioOf(context)).ceil(),
-                  errorBuilder: (_, __, ___) => const Icon(Icons.emoji_events, size: 60, color: kOro))),
+                  errorBuilder: (_, __, ___) => const Icon(Icons.emoji_events, size: 60, color: kOro)),
+              ))),
             ),
             Semantics(header: true, child: Text(vincitore, textAlign: TextAlign.center,
                 style: serif(30, color: kOroChiaro))),

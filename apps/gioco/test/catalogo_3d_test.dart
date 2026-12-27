@@ -117,4 +117,21 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('Eco manuale tiene il dettaglio in 2D anche senza avviso termico',
+      (tester) async {
+    addTearDown(() => GraficaVfx.imposta(QualitaVfx.standard));
+    await GraficaVfx.imposta(QualitaVfx.eco);
+    expect(GraficaVfx.protezione.value, isNull);
+    await tester.pumpWidget(MaterialApp(
+        theme: temaAffinity,
+        home: const Scaffold(body: Center(child: AccessoCollezione3D()))));
+    await tester.tap(find.text('Galleria 3D'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scultura-0102')));
+    await tester.pumpAndSettle();
+    expect(find.text('Vista 2D per proteggere il dispositivo'), findsOneWidget);
+    expect(find.byType(Visore3D), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

@@ -1,3 +1,5 @@
+import '../widget/scrigno_premio_3d.dart';
+import '../widget/icona_ricompensa.dart';
 import '../widget/modalita/campo_parola.dart';
 import '../widget/modalita/fregi_mini.dart';
 import 'dart:async';
@@ -1033,12 +1035,14 @@ Future<void> apriForziere(BuildContext context, Gioco g) async {
     context: context,
     builder: (c) => AlertDialog(
       backgroundColor: const Color(0xFF141832),
+      scrollable: true,
       title: Text(tr('Forziere del giorno'), textAlign: TextAlign.center, style: serif(22)),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
-        if (GraficaNuova.se('assets/grafica/ricompense/scrigno_aperto.png') case final img?)
-          Image.asset(img, width: 120, height: 120)
-        else
-          const Text('🧰', style: TextStyle(fontSize: 64)),
+        ScrignoPremio3D(premio: switch (k) {
+          2 => Bottino.gettone,
+          3 => Bottino.scudo,
+          _ => Bottino.moneta,
+        }),
         const SizedBox(height: 6),
         Text(premi[k].$1, style: serif(26, color: kOro)),
         const SizedBox(height: 4),

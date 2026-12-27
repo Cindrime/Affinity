@@ -11,6 +11,7 @@ import '../servizi/date_lingua.dart';
 import '../servizi/grafica_nuova.dart';
 import '../widget/collezione.dart' show Trofeo;
 import '../widget/collezione_3d.dart';
+import '../widget/scultura_3d.dart';
 
 /// Stesso insieme di premi per il contatore del Profilo e per la Bacheca.
 List<Trofeo> trofeiBacheca() => Trofeo.tutti.where((t) =>
@@ -71,7 +72,7 @@ class SchermataBacheca extends StatelessWidget {
                 child: TabBarView(children: [
                   _Griglia(p: p, premi: premiBadge, nuovi: nBadge),
                   _Griglia(p: p, premi: premiMedaglie, nuovi: nMedaglie),
-                  _Griglia(p: p, premi: premiTrofei, nuovi: nTrofei),
+                  _Griglia(p: p, premi: premiTrofei, nuovi: nTrofei, mostraTeca: true),
                   _TicketMondiali(gioco: gioco),
                 ]),
               ),
@@ -87,25 +88,95 @@ class _Griglia extends StatelessWidget {
   final Progressi p;
   final List<PremioStudio> premi;
   final List<Trofeo> nuovi;
-  const _Griglia({required this.p, required this.premi, this.nuovi = const []});
+  final bool mostraTeca;
+  const _Griglia({required this.p, required this.premi, this.nuovi = const [], this.mostraTeca = false});
+
+  /// Un solo premio in primo piano. Una data di sblocco non basta a dimostrare
+  /// il possesso, che segue sempre la regola del premio.
+  Widget? _teca() {
+    PremioStudio? scelta;
+    int data = -1;
+    for (final x in premi) {
+      final quando = p.premiStudio?[x.id] ?? 0;
+      if (quando <= data || !x.vinto(p) || !haModello3D(x.immagine)) continue;
+      scelta = x;
+      data = quando;
+    }
+    if (scelta != null) {
+      return _InMostra(nome: scelta.nome, percorso: scelta.immagine, colore: scelta.colore);
+    }
+    for (final t in nuovi) {
+      if (t.vinto(p) && haModello3D(t.immagine)) {
+        return _InMostra(nome: t.nome, percorso: t.immagine, colore: kOro);
+      }
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, spazio) {
       final scala = MediaQuery.textScalerOf(context);
       final colonne = (spazio.maxWidth / scala.scale(116)).floor().clamp(2, 7).toInt();
-      return GridView.count(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
-        crossAxisCount: colonne,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-        mainAxisExtent: 96 + scala.scale(88),
-        children: [
-          for (final t in nuovi) _TesseraNuova(p: p, t: t),
-          for (final x in premi) _Tessera(p: p, x: x),
-        ],
-      );
+      final teca = mostraTeca ? _teca() : null;
+      return CustomScrollView(slivers: [
+        if (teca != null) SliverToBoxAdapter(child: teca),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
+          sliver: SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: colonne,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              mainAxisExtent: 96 + scala.scale(88),
+            ),
+            itemCount: nuovi.length + premi.length,
+            itemBuilder: (_, i) => i < nuovi.length
+                ? _TesseraNuova(p: p, t: nuovi[i])
+                : _Tessera(p: p, x: premi[i - nuovi.length]),
+          ),
+        ),
+      ]);
     },
   );
+}
+
+class _InMostra extends StatelessWidget {
+  final String nome, percorso;
+  final Color colore;
+  const _InMostra({required this.nome, required this.percorso, required this.colore});
+
+  @override
+  Widget build(BuildContext context) {
+    final lato = (MediaQuery.sizeOf(context).width * .29).clamp(86.0, 124.0);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 0),
+      child: Semantics(
+        button: true, label: nome, hint: tr('Guarda in 3D'),
+        child: GestureDetector(
+          onTap: () => apriCollezione3D(context, percorso: percorso),
+          behavior: HitTestBehavior.opaque,
+          child: ExcludeSemantics(child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: tecaPremio(true, colore),
+            child: Row(children: [
+              LustroPremio(colore: colore, child: SizedBox.square(
+                dimension: lato,
+                child: Scultura3D(percorso: percorso, alternativa: Image.asset(percorso, fit: BoxFit.contain)),
+              )),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(nome, style: serif(19, color: kOroChiaro)),
+                const SizedBox(height: 4),
+                Text(tr('Guarda in 3D'), style: const TextStyle(color: kCiano, fontSize: 13)),
+              ])),
+              const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
+            ]),
+          )),
+        ),
+      ),
+    );
+  }
 }
 
 BoxDecoration tecaPremio(bool vinto, Color accento) => BoxDecoration(
@@ -170,10 +241,7 @@ class _TesseraNuova extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vinto = t.vinto(p);
-    Widget img(double d) {
-      final i = Image.asset(t.immagine, width: d, height: d, fit: BoxFit.contain);
-      return vinto ? i : _ombra(i);
-    }
+    Widget img(double d, {bool dettaglio = false}) => _figuraPremio(t.immagine, d, vinto, dettaglio);
 
     return Semantics(
       button: true,
@@ -187,7 +255,7 @@ class _TesseraNuova extends StatelessWidget {
               raggio: 22,
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
               child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                LustroPremio(attivo: vinto, colore: kOro, child: img(170)),
+                LustroPremio(attivo: vinto, colore: kOro, child: img(170, dettaglio: true)),
                 const SizedBox(height: 8),
                 Text(t.nome, textAlign: TextAlign.center, style: serif(24)),
                 const SizedBox(height: 10),
@@ -232,17 +300,26 @@ class _TesseraNuova extends StatelessWidget {
   }
 }
 
+Widget _figuraPremio(String percorso, double lato, bool vinto, bool dettaglio) {
+  final disegno = Image.asset(percorso, width: lato, height: lato, fit: BoxFit.contain);
+  if (!vinto) return _ombra(disegno);
+  if (!haModello3D(percorso)) return disegno;
+  if (!dettaglio) return Miniatura3D(percorso: percorso, lato: lato, alternativa: disegno);
+  return SizedBox.square(
+    dimension: lato,
+    child: Scultura3D(percorso: percorso, alternativa: disegno, priorita: 10, stile: Stile3D.premio),
+  );
+}
+
 /// Immagine del premio: a colori se vinto, in ombra se no.
 class ImmaginePremio extends StatelessWidget {
   final PremioStudio x;
   final bool vinto;
   final double dimensione;
-  const ImmaginePremio({super.key, required this.x, required this.vinto, required this.dimensione});
+  final bool dettaglio;
+  const ImmaginePremio({super.key, required this.x, required this.vinto, required this.dimensione, this.dettaglio = false});
   @override
-  Widget build(BuildContext context) {
-    final img = Image.asset(x.immagine, width: dimensione, height: dimensione, fit: BoxFit.contain);
-    return vinto ? img : _ombra(img);
-  }
+  Widget build(BuildContext context) => _figuraPremio(x.immagine, dimensione, vinto, dettaglio);
 }
 
 class _Tessera extends StatelessWidget {
@@ -301,7 +378,7 @@ void mostraPremio(BuildContext context, Progressi p, PremioStudio x) {
         raggio: 22,
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
         child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          LustroPremio(attivo: vinto, colore: x.colore, child: ImmaginePremio(x: x, vinto: vinto, dimensione: 170)),
+          LustroPremio(attivo: vinto, colore: x.colore, child: ImmaginePremio(x: x, vinto: vinto, dimensione: 170, dettaglio: true)),
           const SizedBox(height: 8),
           Text(x.nome, textAlign: TextAlign.center, style: serif(24)),
           const SizedBox(height: 4),

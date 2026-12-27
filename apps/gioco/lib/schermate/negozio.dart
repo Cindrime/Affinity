@@ -18,6 +18,7 @@ import '../widget/salone.dart';
 import '../widget/vfx_cosmici.dart' show ApparizioneCosmica;
 import '../widget/collezione.dart';
 import '../widget/collezione_3d.dart';
+import '../widget/scultura_3d.dart';
 import '../widget/avatar.dart';
 import '../widget/orbi.dart';
 import '../widget/tastiera.dart';
@@ -238,7 +239,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         tinta: tinta ?? Cornice.per(cornice).coloreRarita,
         anteprima: true,
         child: Builder(builder: (c) => AvatarCornice(cornice: cornice, ritratto: ritratto, dimensione: 96,
-          vivo: !movimentoRidotto(c))),
+          vivo: !movimentoRidotto(c), primoPiano: true)),
       ),
       const SizedBox(height: 10),
       Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
@@ -250,7 +251,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   Widget _provaOrbe(SkinOrbe skin) => _palco(
     FittedBox(fit: BoxFit.scaleDown, child: Piedistallo(
       tinta: kViola, anteprima: true,
-      child: OrbGioca(dimensione: 148, trama: skin.trama,
+      child: OrbGioca(dimensione: 148, vetro3D: true, trama: skin.trama,
         titolo: tr('CLASSICA'), sotto: tr('ONLINE · 1 CONTRO 1'), onTap: null))),
     kViola,
   );
@@ -467,7 +468,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         ),
         child: Row(children: [
           if (immagine != null && GraficaNuova.c(immagine))
-            Image.asset(immagine, width: 48, height: 48, fit: BoxFit.contain)
+            Miniatura3D(percorso: immagine, lato: 48, alternativa: Image.asset(immagine, width: 48, height: 48, fit: BoxFit.contain))
           else
             Container(
               width: 48,
@@ -527,13 +528,21 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         child: Row(children: [
           freccia(Icons.chevron_left_rounded, tr('Indietro'), -1),
           Expanded(child: Center(child: Stack(children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 260),
-              child: Container(
-                key: ValueKey(k.id), width: lato, height: lato,
-                decoration: const BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x40FFB75E), blurRadius: 40)]),
-                child: Image.asset(k.immagine, fit: BoxFit.contain, semanticLabel: k.nome,
-                  cacheWidth: (lato * MediaQuery.devicePixelRatioOf(context)).ceil()))),
+            // Lo scorrimento sostituisce il soggetto nello stesso spazio. Una
+            // dissolvenza fra due visori terrebbe vivi entrambi durante lo swipe.
+            Container(
+              width: lato, height: lato,
+              decoration: const BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x40FFB75E), blurRadius: 40)]),
+              child: Semantics(
+                label: k.nome, image: true, excludeSemantics: true,
+                child: Scultura3D(
+                  key: ValueKey(k.id),
+                  percorso: k.immagine, stile: Stile3D.orbe,
+                  alternativa: Image.asset(k.immagine, fit: BoxFit.contain,
+                      cacheWidth: (lato * MediaQuery.devicePixelRatioOf(context)).ceil()),
+                ),
+              ),
+            ),
             PositionedDirectional(top: 0, end: 0, child: PulsanteModello3D(percorso: k.immagine)),
           ]))),
           freccia(Icons.chevron_right_rounded, tr('Avanti'), 1),
@@ -708,7 +717,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       ),
                       child: Row(children: [
                         if (GraficaNuova.se(percorsoRicompensa(Bottino.scrigno)) case final img?)
-                          Image.asset(img, width: 52, height: 52, fit: BoxFit.contain)
+                          Miniatura3D(percorso: img, lato: 52, alternativa: Image.asset(img, width: 52, height: 52, fit: BoxFit.contain))
                         else
                           const Icon(Icons.explore_rounded, color: kOroChiaro, size: 38),
                         const SizedBox(width: 12),
@@ -757,7 +766,12 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 _riga(SkinOrbe.tutte, (k) => _Oggetto(
                       anteprima: k.id == 'classico'
                           ? ClipOval(child: Image.asset(k.trama, width: 70, height: 70, fit: BoxFit.cover))
-                          : Image.asset(k.immagine, cacheWidth: (80 * MediaQuery.devicePixelRatioOf(context)).ceil(), width: 80, height: 70, fit: BoxFit.contain),
+                          : Miniatura3D(
+                              percorso: k.immagine, larghezza: 80, altezza: 70,
+                              cacheWidth: (80 * MediaQuery.devicePixelRatioOf(context)).ceil(),
+                              alternativa: Image.asset(k.immagine, width: 80, height: 70,
+                                cacheWidth: (80 * MediaQuery.devicePixelRatioOf(context)).ceil(), fit: BoxFit.contain),
+                            ),
                       nome: k.nome,
                       stato: _stato(k.id, k.prezzo, pr.skin == k.id),
                       prezzo: !pr.posseduti.contains(k.id) && k.prezzo > 0,
@@ -1054,7 +1068,7 @@ class _CartaPacchetto extends StatelessWidget {
             if (GraficaNuova.se('assets/grafica/ricompense/monete_pacchetto_${Acquisti.pacchetti.indexOf(p) + 1}.png') case final img?)
               Image.asset(img, width: 64, height: 64, fit: BoxFit.contain)
             else if (GraficaNuova.se(percorsoRicompensa(Bottino.moneta)) case final img?)
-              Image.asset(img, width: 48, height: 48, fit: BoxFit.contain)
+              Miniatura3D(percorso: img, lato: 48, alternativa: Image.asset(img, width: 48, height: 48, fit: BoxFit.contain))
             else
               const SizedBox.square(dimension: 40, child: CustomPaint(painter: MonetaCosmica())),
             const SizedBox(height: 4),

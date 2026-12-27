@@ -12,10 +12,8 @@ class Superficie3D {
   bool _chiuso = false;
 
   Future<Widget> apri(
-    String html,
-    String descrizione,
-    ValueChanged<String> ricevi,
-  ) async {
+      String html, String descrizione, ValueChanged<String> ricevi,
+      {required bool passiva}) async {
     return HtmlElementView.fromTagName(
       tagName: 'iframe',
       onElementCreated: (elemento) {
@@ -42,6 +40,11 @@ class Superficie3D {
           ..style.cssText =
               'display:block;border:0;width:100%;height:100%;touch-action:none'
           ..srcdoc = html.toJS;
+        if (passiva) {
+          frame.style.pointerEvents = 'none';
+          frame.tabIndex = -1;
+          frame.setAttribute('aria-hidden', 'true');
+        }
       },
     );
   }

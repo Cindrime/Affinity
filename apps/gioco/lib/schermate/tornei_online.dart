@@ -322,7 +322,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
           builder: (_, v, __) => SizedBox(height: 52, child: Stack(alignment: Alignment.center, children: [
             for (int i = 0; i < 4; i++) Transform.translate(offset: Offset((i - 1.5) * 23 * (1-v), 0),
               child: Opacity(opacity: 1-v, child: const IconaRicompensa(Bottino.ticket, ripiego: Icons.confirmation_number, colore: kOroChiaro, lato: 24))),
-            Opacity(opacity: v, child: const IconaRicompensa(Bottino.coppa, ripiego: Icons.workspace_premium, colore: kOroChiaro, lato: 44))
+            Opacity(opacity: v, child: const IconaRicompensa(Bottino.coppa, protagonista: true, ripiego: Icons.workspace_premium, colore: kOroChiaro, lato: 44))
           ])))),
         Text('${iscritto ? tr('Sei iscritto') : tr('Finale del circuito')} · ${_dataFinale(f['inizio'])}', textAlign: TextAlign.center),
         if (iscritto) TextButton(onPressed: () => _apri(Map<String,dynamic>.from(f)), child: Text(tr('Apri la finale')))

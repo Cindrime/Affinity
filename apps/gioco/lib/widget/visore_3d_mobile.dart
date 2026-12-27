@@ -12,10 +12,8 @@ class Superficie3D {
   bool _chiuso = false;
 
   Future<Widget> apri(
-    String html,
-    String descrizione,
-    ValueChanged<String> ricevi,
-  ) async {
+      String html, String descrizione, ValueChanged<String> ricevi,
+      {required bool passiva}) async {
     final controller = WebViewController();
     _controller = controller;
     await controller.setNavigationDelegate(NavigationDelegate(
@@ -40,9 +38,11 @@ class Superficie3D {
     await controller.loadHtmlString(html);
     return WebViewWidget(
       controller: controller,
-      gestureRecognizers: {
-        Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
-      },
+      gestureRecognizers: passiva
+          ? const {}
+          : {
+              Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
+            },
     );
   }
 

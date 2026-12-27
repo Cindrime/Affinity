@@ -19,9 +19,11 @@ class Visore3D extends StatelessWidget {
     required this.onErrore,
     required this.onPronto,
     required this.comando,
+    this.decorazione,
   });
 
   final String asset;
+  final String? decorazione;
   final String descrizione;
   final Widget anteprima;
   final VoidCallback onErrore;
@@ -64,6 +66,9 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
     'zoomOut',
     'clay',
     'color',
+    'pulse',
+    'open',
+    'close',
   };
   final _superficie = Superficie3D();
   Widget? _vista;
@@ -102,18 +107,38 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
 
   Future<void> _apri() async {
     if (_chiuso) return;
-    if (!RegExp(r'^assets/modelli3d/[0-9]{4}\.glb$')
-        .hasMatch(widget.visore.asset)) {
+    final stile = widget.visore.decorazione;
+    final vetro = stile == 'vetro' && widget.visore.asset == 'orbe:base';
+    if (stile != null &&
+        !const {
+          'oggetto',
+          'ritratto',
+          'orbe',
+          'premio',
+          'ruota',
+          'scrigno',
+          'vetro'
+        }.contains(stile)) {
+      _errore();
+      return;
+    }
+    if (!vetro &&
+        !RegExp(r'^assets/modelli3d/[0-9]{4}\.glb$')
+            .hasMatch(widget.visore.asset)) {
       _errore();
       return;
     }
     _attendi();
     widget.visore.onPronto(false);
     try {
-      final html = await rootBundle.loadString('assets/modelli3d/visore.html');
+      var html = await rootBundle.loadString('assets/modelli3d/visore.html');
       if (_chiuso) return;
-      final vista =
-          await _superficie.apri(html, widget.visore.descrizione, _ricevi);
+      if (stile != null) {
+        html = html.replaceFirst('<canvas>', '<canvas data-scena="$stile">');
+      }
+      final vista = await _superficie.apri(
+          html, widget.visore.descrizione, _ricevi,
+          passiva: stile != null);
       if (!_chiuso) setState(() => _vista = vista);
     } catch (_) {
       _errore();
@@ -141,6 +166,10 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
   Future<void> _carica() async {
     _inviato = true;
     try {
+      if (widget.visore.asset == 'orbe:base') {
+        await _superficie.comando('glass');
+        return;
+      }
       final dati = await rootBundle.load(widget.visore.asset);
       if (_chiuso) return;
       final base64 = await compute(_codifica, dati);

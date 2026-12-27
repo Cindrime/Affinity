@@ -1,3 +1,4 @@
+import '../widget/scultura_3d.dart';
 import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
 import '../widget/collezione.dart' show kImgEmblema;
 import '../widget/collezione_3d.dart';
@@ -141,7 +142,16 @@ class _SchermataProvaState extends State<SchermataProva> {
             Center(child: Stack(children: [
               AstrolabioCeleste(
                 lato: (MediaQuery.sizeOf(context).height * .32).clamp(170.0, 290.0),
-                child: FractionallySizedBox(widthFactor: .62, child: Image.asset(emblema, fit: BoxFit.contain, excludeFromSemantics: true))),
+                child: FractionallySizedBox(
+                  widthFactor: .62,
+                  heightFactor: .62,
+                  child: Scultura3D(
+                    percorso: emblema,
+                    stile: _superata ? Stile3D.premio : Stile3D.oggetto,
+                    impulso: _prossimo,
+                    alternativa: Image.asset(emblema, fit: BoxFit.contain, excludeFromSemantics: true),
+                  ),
+                )),
               if (_superata) PositionedDirectional(bottom: 0, end: 0, child: PulsanteModello3D(percorso: emblema)),
             ])),
             const SizedBox(height: 6),

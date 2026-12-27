@@ -14,6 +14,7 @@ import '../widget/movimento.dart' show movimentoRidotto, SuperficieTattile;
 import '../widget/avatar.dart';
 import '../widget/collezione.dart';
 import '../widget/collezione_3d.dart';
+import '../widget/scultura_3d.dart';
 import '../widget/cosmetici.dart';
 import '../widget/effetto_vittoria.dart';
 import '../servizi/premi.dart';
@@ -245,7 +246,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                     aura: fermo ? null : sceltaCosmetica(pr, 'aure'),
                     dimensione: latoAstro * .56,
                     child: Stack(clipBehavior: Clip.none, children: [
-                      AvatarCornice(cornice: pr.cornice, ritratto: pr.ritratto, dimensione: latoAstro * .56, vivo: !fermo),
+                      AvatarCornice(cornice: pr.cornice, ritratto: pr.ritratto, dimensione: latoAstro * .56, vivo: !fermo, primoPiano: true),
                       // cornice con stemma (negozio del club)
                       if (clubSalvato(g) case final cl? when (cl['acquisti'] as List? ?? const []).contains('cornice_stemma'))
                         Positioned(
@@ -294,7 +295,8 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 if (pr.titolo.isNotEmpty) Text(pr.titolo, textAlign: TextAlign.center, style: TextStyle(color: coloreTitolo(pr.titolo) ?? kAcqua, fontSize: 14)),
                 const SizedBox(height: 4),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Image.asset(kImgEmblema(pr.gradoIndice), width: 26, height: 26),
+                  Miniatura3D(percorso: kImgEmblema(pr.gradoIndice), lato: 26,
+                      alternativa: Image.asset(kImgEmblema(pr.gradoIndice), width: 26, height: 26)),
                   const SizedBox(width: 7),
                   Flexible(child: Text(tr('{grado} · Livello {livello}', {'grado': pr.grado, 'livello': pr.livello}), style: const TextStyle(color: Color(0xFFEAD9C4), fontSize: 15, fontWeight: FontWeight.w600))),
                 ]),
@@ -372,7 +374,10 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   const SizedBox(width: 8),
                   Expanded(child: _Capsula(figlio: Row(mainAxisSize: MainAxisSize.min, children: [
                     // grafica nuova: emblema della serie più lunga raggiunta
-                    if (fiammella != null) ...[Image.asset(fiammella, width: 22, height: 22), const SizedBox(width: 4)],
+                    if (fiammella != null) ...[
+                      Miniatura3D(percorso: fiammella, lato: 22, alternativa: Image.asset(fiammella, width: 22, height: 22)),
+                      const SizedBox(width: 4),
+                    ],
                     Text('${pr.recordSerie}', style: serif(18, spacing: 0)),
                   ]), etichetta: tr('record serie'), immagine3D: fiammella)),
                 ]),
@@ -583,7 +588,10 @@ class _CartaTrofeo extends StatelessWidget {
   final bool vinto;
   const _CartaTrofeo({required this.t, required this.vinto});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final disegno = Image.asset(t.immagine, fit: BoxFit.contain);
+    final apribile = vinto && haModello3D(t.immagine);
+    final carta = Container(
         padding: const EdgeInsets.all(8),
         decoration: tecaPremio(vinto, kOro),
         child: Column(children: [
@@ -594,7 +602,7 @@ class _CartaTrofeo extends StatelessWidget {
                 colorFilter: vinto
                     ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
                     : const ColorFilter.matrix([.33, .33, .33, 0, 0, .33, .33, .33, 0, 0, .33, .33, .33, 0, 0, 0, 0, 0, 1, 0]),
-                child: Image.asset(t.immagine, fit: BoxFit.contain),
+                child: apribile ? Miniatura3D(percorso: t.immagine, alternativa: disegno) : disegno,
               ),
             ),
           ),
@@ -606,6 +614,15 @@ class _CartaTrofeo extends StatelessWidget {
               style: TextStyle(color: vinto ? kOro : const Color(0xFFA39DC6), fontSize: Scala.minima, height: 1.2)),
         ]),
       );
+    if (!apribile) return carta;
+    return Semantics(
+      button: true, hint: tr('Guarda in 3D'),
+      child: SuperficieTattile(
+        onTap: () => apriCollezione3D(context, percorso: t.immagine),
+        borderRadius: BorderRadius.circular(16), child: carta,
+      ),
+    );
+  }
 }
 
 /// Le tre medaglie della panoramica: le ultime conquistate e la prossima da raggiungere.

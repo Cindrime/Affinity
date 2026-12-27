@@ -381,10 +381,11 @@ class _DettaglioState extends State<_Dettaglio> {
                                     color: kOroChiaro)),
                           ])),
                 Expanded(
-                    child: ValueListenableBuilder<String?>(
-                  valueListenable: GraficaVfx.protezione,
-                  builder: (context, motivo, _) {
-                    final eco = motivo != null;
+                    child: ListenableBuilder(
+                  listenable: Listenable.merge([GraficaVfx.protezione, GraficaVfx.qualita]),
+                  builder: (context, _) {
+                    final eco = GraficaVfx.protezione.value != null ||
+                        GraficaVfx.qualita.value == QualitaVfx.eco;
                     final pannello = DecoratedBox(
                       decoration: BoxDecoration(
                           color: const Color(0xec11132c),

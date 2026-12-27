@@ -1202,6 +1202,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         ..showSnackBar(SnackBar(content: Text(testo)));
     }
     final orbe = Aspetto.orbe == kImgSfondo ? null : Aspetto.orbe;
+    final impulso = iniziale ? 0 : classificata ? 2 : 1;
     Widget nucleo(double orbita) => NucleoCeleste(
       key: const ValueKey('home-gioca'),
       orbita: orbita,
@@ -1238,7 +1239,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     );
     if (larga) {
       return Stack(fit: StackFit.expand, children: [
-        FondaleSalaLarga(orbe: orbe),
+        FondaleSalaLarga(orbe: orbe, impulso: impulso),
         if (festa != null && festa.effetto.isNotEmpty && !MediaQuery.disableAnimationsOf(context))
           Positioned.fill(child: IgnorePointer(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento))),
         LayoutBuilder(builder: (context, spazio) {
@@ -1284,7 +1285,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       ]);
     }
     return Stack(fit: StackFit.expand, children: [
-      FondaleSalaCeleste(orbe: orbe),
+      FondaleSalaCeleste(orbe: orbe, impulso: impulso),
       if (festa != null && festa.effetto.isNotEmpty && !MediaQuery.disableAnimationsOf(context))
         Positioned.fill(child: IgnorePointer(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento))),
       LayoutBuilder(builder: (context, spazio) {
@@ -1528,6 +1529,7 @@ class _HeroState extends State<_Hero> {
                 math.min(widget.diametroMassimo, bounds.maxHeight / 1.15));
             return Center(child: _PressioneHome(child: Stack(alignment: Alignment.center, children: [
               RepaintBoundary(child: OrbGioca(key: _centro,
+                vetro3D: !trasformando, impulso3D: classificata ? 1 : 0,
                 evoluzione: !trasformando && AspettoRemoto.funzione('sfera_evolutiva')
                     ? SferaEvolutiva(widget.gioco.progressi.risolti.length, Modi(widget.gioco.progressi).costellazioniComplete)
                     : null,

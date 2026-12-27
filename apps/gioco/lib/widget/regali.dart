@@ -1,3 +1,4 @@
+import 'scultura_3d.dart';
 import 'package:flutter/material.dart';
 import '../servizi/grafica_nuova.dart';
 import 'icona_ricompensa.dart';
@@ -45,7 +46,11 @@ Future<void> mostraRegali(BuildContext context, List<Regalo> regali) {
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
         child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           if (!soloMessaggi && GraficaNuova.c(percorsoRicompensa(Bottino.regalo)))
-            Image.asset(percorsoRicompensa(Bottino.regalo), width: 84, height: 84)
+            SizedBox.square(dimension: 84, child: Scultura3D(
+              percorso: percorsoRicompensa(Bottino.regalo),
+              stile: Stile3D.premio,
+              alternativa: Image.asset(percorsoRicompensa(Bottino.regalo), width: 84, height: 84),
+            ))
           else
             Text(soloMessaggi ? '✉️' : '🎁', style: const TextStyle(fontSize: 54)),
           const SizedBox(height: 6),
@@ -118,7 +123,8 @@ Lettera letteraDaRegalo(Regalo r) {
 Widget _rigaBottino(Bottino b, String emoji, String testo, TextStyle stile) {
   if (!GraficaNuova.c(percorsoRicompensa(b))) return Text('$emoji $testo', style: stile);
   return Row(mainAxisSize: MainAxisSize.min, children: [
-    Image.asset(percorsoRicompensa(b), width: 26, height: 26),
+    Miniatura3D(percorso: percorsoRicompensa(b), lato: 26,
+      alternativa: Image.asset(percorsoRicompensa(b), width: 26, height: 26)),
     const SizedBox(width: 6),
     Flexible(child: Text(testo, textAlign: TextAlign.center, style: stile)),
   ]);

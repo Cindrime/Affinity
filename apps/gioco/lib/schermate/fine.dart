@@ -488,7 +488,7 @@ class _StelleVittoria extends StatelessWidget {
               child: child,
             ),
           ),
-          child: IconaRicompensa(Bottino.stella, lato: i == 1 ? 40 : 34, spenta: i >= stelle,
+          child: IconaRicompensa(Bottino.stella, lato: i == 1 ? 40 : 34, spenta: i >= stelle, protagonista: i == 1 && stelle >= 2,
               ripiego: i < stelle ? Icons.star_rounded : Icons.star_outline_rounded, colore: kOro),
         ),
     ])),

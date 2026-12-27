@@ -1,3 +1,4 @@
+import '../widget/scultura_3d.dart';
 import '../servizi/qualita_vfx.dart';
 import '../widget/sigillo_stellare.dart';
 import 'dart:math' as math;
@@ -288,7 +289,16 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                           top: 20,
                           child: AnimatedBuilder(
                             animation: _c,
-                            child: Image.asset(_immagineRuota, width:lato,height:lato),
+                            // Il GLB è frontale e immobile. Il disco e le incisioni usano
+                            // la stessa rotazione e lo stesso centro, anche nel ripiego 2D.
+                            child: SizedBox.square(
+                              dimension: lato,
+                              child: Scultura3D(
+                                percorso: _immagineRuota,
+                                stile: Stile3D.ruota,
+                                alternativa: Image.asset(_immagineRuota, width: lato, height: lato),
+                              ),
+                            ),
                             builder: (_, child) {
                               final angolo = _da + (_a-_da)*Curves.easeOutCubic.transform(_c.value);
                               return CustomPaint(foregroundPainter:_Ruota(_vinto,angolo,_immagini),

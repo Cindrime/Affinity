@@ -1,4 +1,5 @@
 import 'ritmo_visibile.dart';
+import 'vetro_orbe.dart';
 import 'scritta_stile.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
@@ -88,7 +89,10 @@ class OrbGioca extends StatefulWidget {
   /// Dove si centra l'immagine dentro l'orbe (le scene delle feste hanno il palco in alto: vedi [allineamentoScena]).
   final Alignment allineamentoTrama;
   final Widget? evoluzione;
-  const OrbGioca({super.key, this.evoluzione, this.targhetta = false, this.allineamentoTrama = Alignment.center, this.dimensione = 170, required this.onTap, this.colore, this.simbolo, this.soloSfera = false, this.opacitaTitolo = 1, this.ombraNucleo = 0, this.rivelazioneTitolo, this.chiaveTitolo, this.secondaTrama, this.fusione = 0, this.carica = 0, this.sotto = 'QUICK PLAY', this.titolo = 'GIOCA', this.trama, this.chiaveScritta});
+  /// Solo l'orbe grande o la prova selezionata nel negozio.
+  final bool vetro3D;
+  final int impulso3D;
+  const OrbGioca({super.key, this.vetro3D = false, this.impulso3D = 0, this.evoluzione, this.targhetta = false, this.allineamentoTrama = Alignment.center, this.dimensione = 170, required this.onTap, this.colore, this.simbolo, this.soloSfera = false, this.opacitaTitolo = 1, this.ombraNucleo = 0, this.rivelazioneTitolo, this.chiaveTitolo, this.secondaTrama, this.fusione = 0, this.carica = 0, this.sotto = 'QUICK PLAY', this.titolo = 'GIOCA', this.trama, this.chiaveScritta});
   @override
   State<OrbGioca> createState() => _OrbGiocaState();
 }
@@ -167,7 +171,10 @@ class _OrbGiocaState extends State<OrbGioca> {
               child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle,
                 image: widget.secondaTrama == null ? null : DecorationImage(
                   image: AssetImage(widget.secondaTrama!), fit: BoxFit.cover, alignment: allineamentoScena(widget.secondaTrama), opacity: widget.fusione)),
-                child: Container(
+                child: Stack(fit: StackFit.expand, children: [
+                  if (widget.vetro3D && !widget.soloSfera)
+                    VetroOrbe(trama: widget.trama ?? Aspetto.orbe, impulso: widget.impulso3D),
+                  Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   // velo scuro per far leggere titolo e simbolo; i medaglioni delle feste (orbi piccoli senza
@@ -200,7 +207,8 @@ class _OrbGiocaState extends State<OrbGioca> {
                         shadows: const [Shadow(color: kInchiostro, blurRadius: 5)])))),
                 ])),
                 ])),
-              )),
+              ),
+              ])),
             ));
     // alone fisso a metà della vecchia pulsazione (26-36): ne cambia solo la luce
     final aloneFisso = RepaintBoundary(child: Container(width: d, height: d, decoration: BoxDecoration(
@@ -457,10 +465,15 @@ class OrbAffinita extends StatelessWidget {
                     border: Border.all(color: const Color(0x75F8D3A0)),
                     image: DecorationImage(image: AssetImage(Aspetto.orbe), fit: BoxFit.cover),
                   ),
-                  child: const DecoratedBox(decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [Color(0xBA130F2C), Color(0x941A1033)], stops: [.35, .9]),
-                  )),
+                  child: Stack(fit: StackFit.expand, children: [
+                    // Il numero, la corona e le scie restano sopra il vetro.
+                    // Cambia solo con un tentativo accettato, mai mentre si scrive.
+                    VetroOrbe(trama: Aspetto.orbe, impulso: ultimoTentativo ?? -1),
+                    const DecoratedBox(decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(colors: [Color(0xBA130F2C), Color(0x941A1033)], stops: [.35, .9]),
+                    )),
+                  ]),
                 ),
               ),
           ),
