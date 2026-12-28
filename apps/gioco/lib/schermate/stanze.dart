@@ -119,7 +119,12 @@ Map<Object?, int> _posizioniPrecedenti(List<Map<String, dynamic>> giocatori, Lis
     final confronto = prima(b).compareTo(prima(a));
     return confronto == 0 ? a.compareTo(b) : confronto;
   });
-  return {for (final (posto, i) in indici.indexed) giocatori[i]['nick']: posto + 1};
+  // Una parità precedente non si può risolvere con l’ordine d’ingresso.
+  // Senza i decimali del turno precedente non mostriamo frecce ipotetiche.
+  return {for (final (posto, i) in indici.indexed)
+    if ((posto == 0 || prima(indici[posto-1]) != prima(i)) &&
+        (posto == indici.length-1 || prima(indici[posto+1]) != prima(i)))
+      giocatori[i]['nick']: posto + 1};
 }
 
 /// Un solo timer per lettura. In pausa lo eliminiamo del tutto, al ritorno
@@ -698,7 +703,10 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
     final presenti = gioc.where((x) => x['uscito'] != true).toList();
     final mancanti = math.max(0, (due ? 4 : 3) - presenti.length);
     int squadra(String q) => gioc.where((x) => x['squadra'] == q).fold<int>(0, (t, x) => math.max(t, (x['punti'] as num).toInt()));
-    bool haVinto(Map x) => fine && s['vince'] != '-' && s['vince'] == x[due ? 'squadra' : 'nick'];
+    final condiviso = fine && !due && !bluff && s['vince'] == '-' &&
+        gioc.where((x) => x['posto'] == 1 && (x['punti'] as num) > 0).length > 1;
+    bool haVinto(Map x) => condiviso ? x['posto'] == 1 :
+        fine && s['vince'] != '-' && s['vince'] == x[due ? 'squadra' : 'nick'];
     final vittoria = io != null && haVinto(io);
     LuceTrionfo? trionfo;
     if (vittoria && s['motivo'] != 'ritiro' && s['vince'] != null) {
@@ -710,7 +718,13 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
       }
     }
     final ordineBluff = bluff && fine ? s['ordine'] as List? : null;
+    final ufficiale = fine && !due && !bluff && gioc.every((g) => g.containsKey('posto'));
     final ord = [...gioc]..sort((a, b) {
+      if (ufficiale) {
+        final pa = a['posto'] as int? ?? gioc.length + 1;
+        final pb = b['posto'] as int? ?? gioc.length + 1;
+        return pa != pb ? pa.compareTo(pb) : gioc.indexOf(a).compareTo(gioc.indexOf(b));
+      }
       // Nei ritiri prevale il vincitore comunicato dal server, anche se era in svantaggio.
       if (haVinto(a) != haVinto(b)) return haVinto(a) ? -1 : 1;
       // A parità di punti il server considera le risposte corrette e i tempi.
@@ -722,10 +736,19 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
       if (due) return a['squadra'].toString().compareTo(b['squadra'].toString());
       return gioc.indexOf(a).compareTo(gioc.indexOf(b));
     });
+    // Se il podio ha un ex aequo, bastano le righe con i posti reali.
+    final podioDistinto = !ufficiale || (ord.length >= 3 &&
+        ord[0]['posto'] == 1 && ord[1]['posto'] == 2 && ord[2]['posto'] == 3 &&
+        (ord.length == 3 || ord[3]['posto'] != 3));
     final precedenti = due || s['motivo'] == 'ritiro'
         ? const <Object?, int>{} : _posizioniPrecedenti(gioc, esiti);
     final puntiA = squadra('A'), puntiB = squadra('B');
     final vantaggio = puntiA.compareTo(puntiB);
+    final ultimo = round == (s['totale'] as num? ?? 0) - 1;
+    final obiettivo = due && !fine && ultimo && io != null && (puntiA - puntiB).abs() == 2
+        ? (io['squadra'] == (puntiA > puntiB ? 'A' : 'B')
+            ? tr('Difendi il 2–0') : tr('Punta al 2–1'))
+        : null;
     final risultato = tr('Squadra A {squadra}  ·  Squadra B {squadra2}  (enigmi vinti)',
         {'squadra': puntiA, 'squadra2': puntiB});
     // Apri sempre dal codice d'invito, anche se la carta scelta era in fondo.
@@ -763,8 +786,9 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
           volto: vittoria ? voltoInScena(g.progressi.ritratto, Reazione3D.vittoria, 38) : null,
           trionfo: trionfo,
           vittoria: vittoria,
-          pareggio: s['vince'] == '-',
-          titolo: s['vince'] == '-' ? tr('Pareggio!') : due
+          pareggio: !condiviso && s['vince'] == '-',
+          titolo: condiviso ? (vittoria ? tr('Sei primo a pari merito!') : tr('Primo posto condiviso'))
+              : s['vince'] == '-' ? tr('Pareggio!') : due
               ? tr('Vince la squadra {vince}!', {'vince': s['vince']})
               : tr('Vince @{vince}!', {'vince': s['vince']}),
           dettaglio: due
@@ -777,7 +801,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
                   ], turni: [for (final e in esiti) e['vince']?.toString() ?? '-']))
               : Column(mainAxisSize: MainAxisSize.min, children: [
                   Text(bluff ? tr('Battaglia · Bluff') : tr('Battaglia'), style: const TextStyle(color: kSmorto, fontWeight: FontWeight.w600)),
-                  if (ord.length >= 3 && s['vince'] != '-' && s['motivo'] != 'ritiro')
+                  if (podioDistinto && ord.length >= 3 && s['vince'] != '-' && s['motivo'] != 'ritiro')
                     _PodioStanza([
                       for (final i in [1, 0, 2])
                         (nome: "@${ord[i]['nick']}", valore: "${ord[i]['punti']} pt", livello: i + 1,
@@ -812,6 +836,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
                   child: Text(risultato, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro,
                     fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()]))),
               ]),
+            if (obiettivo != null)
+              Text(obiettivo, textAlign: TextAlign.center, style: const TextStyle(color: kCiano)),
             if (compagno != null) ...[
               if (round >= 0 && !fine) const SizedBox(height: 3),
               Text("${tr('Compagno')} · @${compagno['nick']}", textAlign: TextAlign.center,
@@ -828,7 +854,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
         for (final x in gioc) _riga(x)
       else
         for (final (i, x) in ord.indexed)
-          _riga(x, posizione: due ? null : i + 1, precedente: precedenti[x['nick']]),
+          _riga(x, posizione: due ? null : ufficiale ? x['posto'] as int? : i + 1, precedente: precedenti[x['nick']]),
       if (round < 0 && s['ioHost'] == true) ...[
         const SizedBox(height: 14),
         Text(mancanti == 0 ? tr('Il tavolo è pronto') :

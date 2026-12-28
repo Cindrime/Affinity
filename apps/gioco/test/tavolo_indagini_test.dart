@@ -16,7 +16,7 @@ final saga = jsonDecode(
 Map corvo(String lingua) => saga['episodi'][0]['lingue'][lingua];
 
 // Simula la ripresa da una versione pre-taccuino a capitolo già letto.
-Future<Gioco> apri(WidgetTester t, String lingua, int n) async {
+Future<Gioco> apri(WidgetTester t, String lingua, int n, {Map? ordine}) async {
   final c = corvo(lingua);
   final capitoli = c['capitoli'] as List;
   return apriVista(t, lingua, (g) {
@@ -26,6 +26,7 @@ Future<Gioco> apri(WidgetTester t, String lingua, int n) async {
         'id': 'demo',
         'saga': {...c['saga'], 'id': saga['id'], 'episodio': 1, 'totale': 5}
       },
+      if (ordine != null) 'ordine': ordine,
       'fase': 'lettura',
       'capitolo': n,
       'trovata': true,
@@ -95,6 +96,34 @@ void main() {
     await tocca(t, find.byKey(const ValueKey('nota-0-0')));
     await tocca(t, find.text(tr('Elimina nota')));
     expect(dati()['note'], isEmpty);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
+  });
+  testWidgets('Ordine salvato · la prima prova mantiene numero, scelte e collegamenti',
+      (t) async {
+    final g = await apri(t, 'it', 0, ordine: {
+      'persone': [3, 0, 2, 1],
+      'prove': [[2, 0, 1]],
+    });
+    final tavolo = find.byTooltip(tr('Tavolo delle indagini'));
+    await tocca(t, tavolo);
+    expect(find.text('Bruno Valli'), findsOneWidget);
+    final filo = find.byKey(const ValueKey('filo-0-2'));
+    expect(t.getCenter(filo).dx,
+        lessThan(t.getCenter(find.byKey(const ValueKey('filo-0-0'))).dx));
+    await tocca(t, filo);
+    Map dati() => SegnalibroStorie.leggi(g, 'indagine');
+    expect(dati()['taccuino']['fili']['0-2'], [3]);
+    expect(dati()['ordine']['prove'][0], [2, 0, 1]);
+    expect(dati()['scelte']['0-2'], isFalse);
+    await tocca(t, find.byTooltip(tr('Indietro')));
+    Navigator.of(t.element(find.byType(SchermataDetective))).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => SchermataDetective(gioco: g)));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await tocca(t, tavolo);
+    await tocca(t, filo);
+    expect(dati()['taccuino']['fili'], isEmpty);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 5));
   });

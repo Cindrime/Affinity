@@ -53,6 +53,8 @@ Color _filo(int i) => _inchiostri[i % _inchiostri.length];
 class _TavoloIndagini extends StatefulWidget {
   final List<CapitoloCaso> capitoli;
   final List<Sospettato> persone;
+  final List<int> ordinePersone;
+  final List<List<int>> ordineProve;
   final Set<String> scartati;
   final Map<String, bool> scelte;
   final _Taccuino appunti;
@@ -60,6 +62,8 @@ class _TavoloIndagini extends StatefulWidget {
   const _TavoloIndagini(
       {required this.capitoli,
       required this.persone,
+      required this.ordinePersone,
+      required this.ordineProve,
       required this.scartati,
       required this.scelte,
       required this.appunti,
@@ -76,7 +80,8 @@ class _TavoloIndaginiState extends State<_TavoloIndagini> {
     if (widget.persone.isEmpty) return;
     setState(() {
       final s = widget.appunti.fili.putIfAbsent(k, () => {});
-      if (!s.add(persona)) s.remove(persona);
+      final indice = widget.ordinePersone[persona];
+      if (!s.add(indice)) s.remove(indice);
     });
     widget.salva();
   }
@@ -126,9 +131,13 @@ class _TavoloIndaginiState extends State<_TavoloIndagini> {
   Widget build(BuildContext context) {
     final cap = widget.capitoli[capitolo];
     final persone = widget.persone;
+    final prove = widget.ordineProve[capitolo];
     final collegamenti = [
-      for (final i in cap.indizi.asMap().keys)
-        {...?widget.appunti.fili['$capitolo-$i']}
+      for (final i in prove)
+        <int>{
+          for (final (n, indice) in widget.ordinePersone.indexed)
+            if (widget.appunti.fili['$capitolo-$i']?.contains(indice) == true) n,
+        },
     ];
     return _Fascicolo(
       titolo: tr('Tavolo delle indagini'),
@@ -196,9 +205,9 @@ class _TavoloIndaginiState extends State<_TavoloIndagini> {
                                     painter: _LegamiProve(
                                         persone.length, collegamenti)),
                                 Row(children: [
-                                  for (final i in cap.indizi.asMap().keys)
+                                  for (final (i, originale) in prove.indexed)
                                     _sigillo(
-                                        'filo-$capitolo-$i',
+                                        'filo-$capitolo-$originale',
                                         tr('Prova {n} · {nome}', {
                                           'n': i + 1,
                                           'nome': persone[persona].nome
@@ -206,7 +215,7 @@ class _TavoloIndaginiState extends State<_TavoloIndagini> {
                                         (i + 1).toString(),
                                         _filo(persona),
                                         collegamenti[i].contains(persona),
-                                        () => _collega('$capitolo-$i'),
+                                        () => _collega('$capitolo-$originale'),
                                         prova: true),
                                 ]),
                               ])));
@@ -222,8 +231,8 @@ class _TavoloIndaginiState extends State<_TavoloIndagini> {
                   ])),
             ],
             const SizedBox(height: 10),
-            for (final (i, p) in cap.indizi.indexed)
-              _carta(i, p.testo, collegamenti[i]),
+            for (final (i, originale) in prove.indexed)
+              _carta(i, cap.indizi[originale].testo, collegamenti[i]),
             _FoglioCaso(
                 child: Text(cap.svelato,
                     style: const TextStyle(color: kTesto, height: 1.4))),
@@ -273,7 +282,7 @@ class _TavoloIndaginiState extends State<_TavoloIndagini> {
   }
 
   Widget _carta(int i, String testo, Set<int> fili) {
-    final k = '$capitolo-$i',
+    final k = '$capitolo-${widget.ordineProve[capitolo][i]}',
         nota = widget.appunti.note[k],
         scelta = widget.scelte[k];
     final legato = fili.contains(persona);

@@ -8,6 +8,12 @@ il server (`eco/party.js`) e le pagine (`party/index.html`, `party/party.js`, `p
 per i contenuti. Dopo ogni modifica: `node --import ./test/registra.mjs --test test/party.test.mjs`
 (controlla anche che il file sia valido: tipi esistenti, testi non vuoti, nessun campo sconosciuto importante).
 
+## Varietà nelle rivincite
+
+L'interruttore `funzioni.varieta_party` si applica alla creazione della stanza. Il motore ricorda fino a 96 testi recenti prima della sostituzione dei nomi. Alla rivincita nella stessa stanza privilegia i testi ancora da vedere. Esaurita una lista, riparte a sorte dalla metà meno recente. Con un solo testo la ripetizione resta inevitabile. Per dare più varietà a un round conviene quindi offrire più alternative in `temi` o `spunti`.
+
+Impostore e Traditore privilegiano chi ha ricoperto meno spesso il ruolo di recente. Tutti i partecipanti collegati conservano una possibilità. Con meno di tre telefoni attivi prima del gioco si salta la prova segreta. Lo storico resta nella stanza e non compare sui dispositivi.
+
 ## Struttura del file
 
 ```jsonc

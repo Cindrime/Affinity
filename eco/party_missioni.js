@@ -1,12 +1,23 @@
 // Le missioni non assegnano punti sulla parola del giocatore.
 // Solo il voto finale sul Traditore può cambiare la classifica.
+import { ruoloSegreto } from "./party_varieta.js";
 const presenti = s => s.giocatori.filter(g => !g.uscito);
 
 export function assegna(s, mazzo, rnd, conTraditore) {
   const gruppo = presenti(s);
   s.missioni = {};
-  s.traditore = conTraditore && gruppo.length >= 3 ? gruppo[Math.floor(rnd() * gruppo.length)].id : null;
+  s.traditore = conTraditore && gruppo.filter(g => !s.varietaAttiva || g.online !== false).length >= 3 ? ruoloSegreto(s, gruppo, "traditore", rnd)?.id ?? null : null;
+  if (s.varietaAttiva) {
+    // Carte uniche: uno scambio non ripropone al vicino la propria ultima carta.
+    for (const [i,g] of gruppo.entries()) {
+      if (g.id === s.traditore || mazzo[i] !== g.ultimaMissione) continue;
+      const j = mazzo.findIndex((x,k) => k !== i && x !== g.ultimaMissione &&
+        gruppo[k]?.ultimaMissione !== mazzo[i]);
+      if (j >= 0) [mazzo[i],mazzo[j]] = [mazzo[j],mazzo[i]];
+    }
+  }
   gruppo.forEach((g, i) => {
+    if (s.varietaAttiva && g.id !== s.traditore) g.ultimaMissione = mazzo[i];
     s.missioni[g.id] = {
       testo: g.id === s.traditore ? "Convinci qualcuno a cambiare idea su una risposta senza farti scoprire." : mazzo[i],
       fatta: false,

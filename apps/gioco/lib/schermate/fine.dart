@@ -222,22 +222,8 @@ class _Fine extends StatelessWidget {
             const SizedBox(height: 12),
             MappaSolo(semi: g.semiCostellazioniSolo, completate: g.soloRisolti),
           ],
-          if (r.totale > 0) ...[
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(99),
-                color: const Color(0x20E9C88D),
-              ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                MoneteEsito(r.totale, anima: anima),
-                Flexible(child: Text(
-                    tr('  monete{testo}{testo2}', {'testo': r.bonusDaily > 0 ? tr(' · bonus Daily {bonusDaily}', {'bonusDaily': r.bonusDaily}) : '', 'testo2': r.bonusLivello > 0 ? tr(' · nuovo livello!') : ''}),
-                    style: const TextStyle(color: kOroChiaro, fontSize: 13))),
-              ]),
-            ),
-          ],
+          if (r.totale > 0 || (r.conferma != null && p.risolta))
+            PremioMonetePartita(premio: r, anima: anima),
           if (salvaRivincita && !p.risolta && p.tentativi.isNotEmpty)
             TextButton.icon(icon: const Icon(Icons.bookmark_add_outlined),
               label: Text(tr('Riprova domani')), onPressed: () async {
@@ -250,7 +236,7 @@ class _Fine extends StatelessWidget {
               }),
           if (p.risolta && !senzaPremi) _ForzierePartita(gioco: g),
           // pubblicità gentili: dopo il Daily vinto, le stesse monete ancora una volta con un video (scelta del giocatore)
-          if (p.modo == Modo.daily && p.risolta && !senzaPremi && r.monete + r.bonusDaily > 0) _DoppioDaily(gioco: g, monete: r.monete + r.bonusDaily),
+          if (p.modo == Modo.daily && p.risolta && !senzaPremi && r.monete + r.bonusDaily > 0) _DoppioDaily(gioco: g, premio: r),
           if (e.definizione.trim().isNotEmpty) ...[
           const SizedBox(height: 12),
           Padding(
@@ -503,10 +489,56 @@ class _StelleVittoria extends StatelessWidget {
   );
 }
 
+/// La richiesta è partita con il salvataggio della partita. Ricostruire
+/// la schermata non riaccredita nulla, neppure dopo un errore di rete.
+class PremioMonetePartita extends StatelessWidget {
+  final Ricompensa premio;
+  final bool anima;
+  const PremioMonetePartita({super.key, required this.premio, required this.anima});
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<AccreditiPartita>(
+    future: premio.conferma,
+    builder: (_, snapshot) {
+      final ricevuta = snapshot.connectionState == ConnectionState.done ? snapshot.data : null;
+      final stima = premio.conferma != null &&
+          (ricevuta?.partita == null || ricevuta?.daily == null || ricevuta?.livello == null);
+      final daily = ricevuta?.daily ?? premio.bonusDaily;
+      final livello = ricevuta?.livello ?? premio.bonusLivello;
+      final totale = (ricevuta?.partita ?? premio.monete) + daily + livello;
+      if (totale == 0 && premio.totale == 0) return const SizedBox.shrink();
+      const stile = TextStyle(color: kOroChiaro, fontSize: 13);
+      return Container(
+        margin: const EdgeInsets.only(top: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), color: const Color(0x20E9C88D)),
+        child: totale == 0
+            ? Text(tr('Nessuna moneta accreditata'), style: stile)
+            : Row(mainAxisSize: MainAxisSize.min, children: [
+                MoneteEsito(totale, anima: anima && !stima),
+                Flexible(child: Text(
+                  tr('  monete{testo}{testo2}', {
+                    'testo': daily > 0 ? tr(' · bonus Daily {bonusDaily}', {'bonusDaily': daily}) : '',
+                    'testo2': livello > 0 ? tr(' · nuovo livello!') : '',
+                  }) + (stima ? " · ${tr('Stima')}" : ''),
+                  style: stile)),
+              ]),
+      );
+    },
+  );
+}
+
+String messaggioVideoDaily(int previsti, int? accreditati) {
+  if (accreditati == 0) return tr('Nessuna moneta accreditata');
+  final n = accreditati ?? previsti;
+  final importo = "+${trN(n, '{n} moneta', '{n} monete')}";
+  return accreditati == null ? "${tr('Stima')} · $importo" : importo;
+}
+
 class _DoppioDaily extends StatefulWidget {
   final Gioco gioco;
-  final int monete;
-  const _DoppioDaily({required this.gioco, required this.monete});
+  final Ricompensa premio;
+  const _DoppioDaily({required this.gioco, required this.premio});
   static const chiave = 'pub-doppio-daily';
   @override
   State<_DoppioDaily> createState() => _DoppioDailyState();
@@ -517,6 +549,13 @@ class _DoppioDailyState extends State<_DoppioDaily> {
   @override
   Widget build(BuildContext context) {
     final g = widget.gioco;
+    final monete = widget.premio.premioVideoDaily(
+      saldoServer: g.account.economiaAttiva && g.account.registrato,
+    );
+    // A saldo server il premio della partita può avere raggiunto il tetto.
+    // Il video ha un limite proprio: mostra il suo importo esplicito.
+    final doppio = widget.premio.conferma == null &&
+        monete == widget.premio.monete + widget.premio.bonusDaily;
     final oggi = Progressi.giorno(DateTime.now());
     if (kIsWeb || !g.pubblicita.regole.value.premioDoppioDaily || g.prefs.getString(_DoppioDaily.chiave) == oggi || !g.videoDisponibile) {
       return const SizedBox.shrink();
@@ -526,9 +565,9 @@ class _DoppioDailyState extends State<_DoppioDaily> {
       child: OutlinedButton.icon(
         onPressed: _occupato ? null : () async {
           setState(() => _occupato = true);
-          final monete = widget.monete;
           final sessione = g.account.token;
           var ok = false;
+          int? accreditati;
           try {
             try {
               ok = await g.guardaVideoPremio();
@@ -539,19 +578,22 @@ class _DoppioDailyState extends State<_DoppioDaily> {
             if (ok) {
               await g.prefs.setString(_DoppioDaily.chiave, oggi);
               if (g.account.token != sessione) return;
-              await g.progressi.aggiungiMonete(monete, 'video-daily');
+              accreditati = await g.progressi.riscuotiVideoDaily(monete,
+                  saldoServer: g.account.economiaAttiva && g.account.registrato);
             }
           } finally {
             if (mounted) setState(() => _occupato = false);
           }
           if (!mounted || g.account.token != sessione) return;
-          if (ok) Effetti.suono('moneta');
+          if ((accreditati ?? 0) > 0) Effetti.suono('moneta');
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(ok ? tr('+{n} monete!', {'n': widget.monete}) : tr('Nessun video disponibile in questo momento, riprova tra poco.')),
+              content: Text(ok ? messaggioVideoDaily(monete, accreditati) : tr('Nessun video disponibile in questo momento, riprova tra poco.')),
               backgroundColor: const Color(0xFF141832)));
         },
         icon: const Icon(Icons.play_circle_outline),
-        label: Text(tr('Raddoppia le monete con un video (+{n})', {'n': widget.monete})),
+        label: Text(doppio
+            ? tr('Raddoppia le monete con un video (+{n})', {'n': monete})
+            : tr('Guarda un video · +{n} monete', {'n': monete})),
       ),
     );
   }
