@@ -1,4 +1,8 @@
 // Catture della scheda Celestial sui widget Flutter reali. Uso in app_store/celestial/README.md.
+import 'dart:math' as math;
+import 'package:affinity/schermate/home.dart';
+import 'package:affinity/servizi/parere.dart';
+import 'package:affinity/widget/collezione_3d.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -23,6 +27,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'mondi_celestial.dart';
 import 'sfide_celestial.dart';
+
+part 'filmato.dart';
 
 class _Percorsi extends Fake
     with MockPlatformInterfaceMixin
@@ -52,12 +58,12 @@ Future<void> _font(String famiglia, List<String> file) async {
 
 /// Tentativi mostrati nella partita (parole comuni, presenti nel vocabolario di ogni lingua).
 const _tentativi = {
-  'it': ['fuoco', 'cera', 'lampada'],
-  'en': ['fire', 'wax', 'lamp'],
-  'es': ['fuego', 'cera', 'luz'],
-  'pt': ['fogo', 'cera', 'luz'],
-  'fr': ['feu', 'cire', 'lampe'],
-  'de': ['feuer', 'wachs', 'lampe'],
+  'it': ['stella', 'cielo', 'sole'],
+  'en': ['star', 'sky', 'sun'],
+  'es': ['estrella', 'cielo', 'sol'],
+  'pt': ['estrela', 'noite', 'sol'],
+  'fr': ['astre', 'ciel', 'soleil'],
+  'de': ['stern', 'himmel', 'sonne'],
 };
 
 void main() => cattura(Platform.environment['AFFINITY_LINGUA'] ?? 'it');
@@ -100,8 +106,10 @@ void cattura(String lingua) {
   testWidgets('foto store $lingua', (tester) async {
     // 440×956 punti a 3x = 1320×2868, il formato 6,9" che l'App Store chiede
 
-    tester.view.physicalSize = const Size(1320, 2868);
-    tester.view.devicePixelRatio = 3;
+    final video = Platform.environment['ALLUSIVE_FILMATO'] == '1';
+    tester.view.physicalSize =
+        video ? const Size(886, 1920) : const Size(1320, 2868);
+    tester.view.devicePixelRatio = video ? 2 : 3;
     addTearDown(tester.view.reset);
     final cartella = Directory.systemTemp.createTempSync('allusive-store');
     PathProviderPlatform.instance = _Percorsi(cartella.path);
@@ -112,7 +120,7 @@ void cattura(String lingua) {
       'affinity-progressi-v1':
           '{"risolti":["a","b","c","d","e","f","g","h","i","j","k","l"],"punti":2650,"partite":16,"vittorie":12,"tentativi":61,"indizi":27,'
               '"perfetti":2,"serie":5,"record":7,"monete":1340,"nome":"Elio","cornice":"corona","titolo":"Mente brillante",'
-              '"ritratto":"ritratto_studio_01","gettoni":4,"scudi":1,"accessoUltimo":"${Progressi.giorno(DateTime.now())}","accessoSerie":5,"posseduti":["aurora","brillante","corona","ritratto_nova"],"ultime":["faro","bicchiere","ombrello","chiave","orologio","ponte","candela"]}',
+              '"ritratto":"ritratto_studio_01","gettoni":4,"scudi":1,"accessoUltimo":"${Progressi.giorno(DateTime.now())}","accessoSerie":5,"posseduti":["aurora","brillante","corona","ritratto_nova"],"ultime":["faro","bicchiere","ombrello","chiave","orologio","ponte","luna"]}',
     });
 
     late Gioco g;
@@ -178,11 +186,16 @@ void cattura(String lingua) {
       debugPrint('✓ $lingua $nome');
     }
 
-    final candela = g.catalogo.base
-        .firstWhere((e) => e.id == 'gen-0081176623181d6a7881')
-        .inLingua(lingua);
-    await mostra(
-        SchermataPartita(gioco: g, enigma: candela, modo: Modo.classic));
+    if (video) {
+      await filma(tester, key, g, lingua, mostra);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 6));
+      cartella.deleteSync(recursive: true);
+      return;
+    }
+    final luna =
+        g.catalogo.base.firstWhere((e) => e.id == 'p002').inLingua(lingua);
+    await mostra(SchermataPartita(gioco: g, enigma: luna, modo: Modo.classic));
     final invia = Lingua.traduci('Invia');
     Future<void> scrivi(String parola) async {
       for (final ch in parola.split('')) {
@@ -219,7 +232,7 @@ void cattura(String lingua) {
     await mostra(SchermataPartita(gioco: g, enigma: libro, modo: Modo.classic));
     mostraFineGioco(tester.element(find.byType(SchermataPartita)), partita, g,
         const Ricompensa(esperienza: 24, monete: 12),
-        senzaDomande: true);
+        senzaDomande: true, serie: (vittorie: 8, recordPrima: 7, bonus: 0));
     await tester.pump();
     for (var i = 0; i < 6; i++) {
       await advance(45);
@@ -227,6 +240,14 @@ void cattura(String lingua) {
     await foto('02');
     await sfideStore(tester, g, mostra, foto);
     await mondiStore(tester, g, lingua, mostra, foto);
+    await mostra(const Scaffold(body: Center(child: AccessoCollezione3D())));
+    await tester.tap(find.byType(AccessoCollezione3D));
+    await tester.pump();
+    await advance();
+    await advance();
+    await advance();
+    expect(find.byType(GridView), findsWidgets);
+    await foto('11');
     await mostra(SchermataParty(gioco: g));
     for (var i = 0; i < 2; i++) {
       await tester.tap(find.text(Lingua.traduci('Aggiungi giocatore')));
@@ -256,5 +277,5 @@ void cattura(String lingua) {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 6));
     cartella.deleteSync(recursive: true);
-  }, timeout: const Timeout(Duration(minutes: 3)));
+  }, timeout: const Timeout(Duration(minutes: 12)));
 }

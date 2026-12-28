@@ -5,6 +5,10 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 
+## App Store · Sei lingue · 28/12/2026
+
+[Materiali e istruzioni per Claude](../apps/gioco/app_store/stellare/README.md) per il gioco a `a1d3c052`. Dieci schermate iPhone e un video di 20 secondi per lingua, da Flutter Test su Linux con dati dimostrativi. Superate le sei catture fotografiche e le sei sequenze da 600 fotogrammi. Verificati dimensioni, decodifica, audio e 66 somme SHA-256. La cartella è separata dai materiali in uso. Prima del caricamento verificare corrispondenza con la build, disponibilità delle funzioni e selezione delle lingue.
+
 ## Otto interventi per l’aggiornamento · 28/12/2026
 
 Ramo `codex/allusive-collezione-3d`, base `1b2f85bd`. Integrazione in Flutter, plugin iOS locale e unione dei progressi in Eco. Affinità invariate.
