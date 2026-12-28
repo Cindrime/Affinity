@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import UIKit
 
@@ -5,6 +6,7 @@ import UIKit
 /// così Allusive passa da solo alla grafica Eco finché non torna fresco.
 public class CaloreTelefonoPlugin: NSObject, FlutterPlugin {
   private var canale: FlutterMethodChannel?
+  private var audio: FlutterMethodChannel?
   private var canalePush: FlutterMethodChannel?
   private var attesaToken: FlutterResult?
   private var riserva = false
@@ -19,6 +21,12 @@ public class CaloreTelefonoPlugin: NSObject, FlutterPlugin {
     istanza.canalePush = push
     registrar.addMethodCallDelegate(istanza, channel: push)
     registrar.addApplicationDelegate(istanza)
+    // Solo notifiche. Categoria, attivazione e silenzioso restano al lettore.
+    istanza.audio = FlutterMethodChannel(name: "allusive/sessione_audio", binaryMessenger: registrar.messenger())
+    NotificationCenter.default.addObserver(istanza, selector: #selector(interruzione(_:)),
+      name: AVAudioSession.interruptionNotification, object: nil)
+    NotificationCenter.default.addObserver(istanza, selector: #selector(uscitaAudio(_:)),
+      name: AVAudioSession.routeChangeNotification, object: nil)
     NotificationCenter.default.addObserver(istanza, selector: #selector(cambiato),
       name: ProcessInfo.thermalStateDidChangeNotification, object: nil)
     NotificationCenter.default.addObserver(istanza, selector: #selector(cambiato),
@@ -27,6 +35,27 @@ public class CaloreTelefonoPlugin: NSObject, FlutterPlugin {
     for name in [UIDevice.batteryLevelDidChangeNotification, UIDevice.batteryStateDidChangeNotification] {
       NotificationCenter.default.addObserver(istanza, selector: #selector(cambiato),
         name: name, object: nil)
+    }
+  }
+
+  @objc private func interruzione(_ nota: Notification) {
+    guard let valore = nota.userInfo?[AVAudioSessionInterruptionTypeKey] as? NSNumber,
+          let evento = AVAudioSession.InterruptionType(rawValue: valore.uintValue) else { return }
+    // Al risveglio iOS può comunicare in ritardo la semplice sospensione
+    // del processo. Questa pausa è già gestita dal ciclo di vita Flutter.
+    if (nota.userInfo?[AVAudioSessionInterruptionWasSuspendedKey] as? NSNumber)?.boolValue == true { return }
+    let opzioni = (nota.userInfo?[AVAudioSessionInterruptionOptionKey] as? NSNumber)?.uintValue ?? 0
+    let riprendi = AVAudioSession.InterruptionOptions(rawValue: opzioni).contains(.shouldResume)
+    DispatchQueue.main.async { [weak self] in
+      self?.audio?.invokeMethod(evento == .began ? "iniziata" : "terminata", arguments: riprendi)
+    }
+  }
+
+  @objc private func uscitaAudio(_ nota: Notification) {
+    guard let motivo = nota.userInfo?[AVAudioSessionRouteChangeReasonKey] as? NSNumber,
+          motivo.uintValue == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }
+    DispatchQueue.main.async { [weak self] in
+      self?.audio?.invokeMethod("scollegata", arguments: nil)
     }
   }
 

@@ -250,11 +250,27 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 ),
               ])),
               const SizedBox(height: 10),
+              ListenableBuilder(
+                listenable: Effetti.sessione,
+                builder: (_, __) => Effetti.sessione.ripresaManuale
+                    ? TextButton.icon(
+                        onPressed: Effetti.sessione.riprendi,
+                        icon: const Icon(Icons.volume_up_rounded),
+                        label: Text(tr('Riattiva audio')),
+                      )
+                    : const SizedBox.shrink(),
+              ),
               _interruttore(tr('Suoni'), tr('Tentativi, parola trovata, monete'), Icons.volume_up_outlined, Effetti.suoni, (v) async {
                 await Effetti.imposta(suoni: v);
                 if (v) Effetti.suono('trovata');
                 if (mounted) setState(() {});
               }),
+              if (Lingua.codice.value == 'it' && AspettoRemoto.funzione('mira_personale') && CoachGioco.attivo)
+                _interruttore(tr('Voce di Mira'), tr('Ascolta i commenti a fine partita toccando l’altoparlante.'),
+                    Icons.record_voice_over_outlined, Effetti.voceMira, (v) async {
+                  await Effetti.imposta(voceMira: v);
+                  if (mounted) setState(() {});
+                }),
               _interruttore(tr('Vibrazioni'), tr('Leggera se lontano, doppia se vicino, tripla alla soluzione'), Icons.vibration, Effetti.vibrazioni, (v) async {
                 _terminaProva();
                 await Effetti.imposta(vibrazioni: v);

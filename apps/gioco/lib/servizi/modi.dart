@@ -1,6 +1,7 @@
 import 'catena_giorno.dart';
 import 'dati.dart';
 import 'lingua.dart';
+import 'listino.dart';
 
 /// Dati delle modalità migliorate (dicembre 2026), salvati in [Progressi.modi]
 /// insieme al resto dei progressi (telefono + account). Nessuno di questi dati
@@ -125,20 +126,57 @@ class Modi {
   int get recordClassica => (_sezione('classica')['record'] as num? ?? 0).toInt();
   static const bonusSerieClassica = 25, ogniSerieClassica = 5;
 
-  /// Registra una partita di Classica finita. Restituisce la serie dopo la partita e le monete
-  /// di bonus (ogni 5 parole trovate di fila).
-  Future<(int, int)> registraClassica(bool trovata) async {
+  // Stesse soglie del servizio Eco, voce classica-serie. Anche da ospite
+  // si può riscuotere una singola volta per giorno e per lunghezza della serie.
+  static const _tettoSerie = 100;
+
+  Map<String, int> _bonusDelGiorno(String data) {
+    final c = _sezione('classica'), pagati = c['bonus'];
+    if (c['giornoBonus'] != data || pagati is! Map) return {};
+    return {
+      for (final e in pagati.entries)
+        if (e.key is String && e.value is int && e.value > 0) e.key as String: e.value as int,
+    };
+  }
+
+  int _importoDisponibile(Map<String, int> pagati) {
+    final residuo = _tettoSerie - pagati.values.fold<int>(0, (a, b) => a + b);
+    if (residuo <= 0) return 0;
+    return Listino.premio('classica-serie', bonusSerieClassica).clamp(0, residuo).toInt();
+  }
+
+  int? get prossimaSogliaClassica {
+    final pagati = _bonusDelGiorno(oggi());
+    if (_importoDisponibile(pagati) == 0) return null;
+    var prossima = (serieClassica ~/ ogniSerieClassica + 1) * ogniSerieClassica;
+    while (pagati.containsKey('$prossima')) {
+      prossima += ogniSerieClassica;
+    }
+    return prossima;
+  }
+
+  /// Il bonus della serie è separato dagli XP e dalle monete della prima
+  /// soluzione. Se il server non conferma l'importo, non lo annunciamo.
+  Future<(int, int)> registraClassica(bool trovata, {bool saldoServer = false}) async {
     final c = _sezione('classica');
     final serie = trovata ? serieClassica + 1 : 0;
     c['serie'] = serie;
     if (serie > recordClassica) c['record'] = serie;
-    var bonus = 0;
     if (serie > 0 && serie % ogniSerieClassica == 0) {
-      bonus = bonusSerieClassica;
-      await p.guadagna('classica-serie', bonus, rif: '${oggi()}-$serie');
+      final data = oggi(), chiave = '$serie';
+      final pagati = _bonusDelGiorno(data);
+      final importo = _importoDisponibile(pagati);
+      if (importo > 0 && !pagati.containsKey(chiave)) {
+        // Riserva anche le soglie in attesa di conferma. Un nuovo invio
+        // dopo una disconnessione spetta alla coda, con lo stesso ID.
+        c['giornoBonus'] = data;
+        c['bonus'] = {...pagati, chiave: importo};
+        final bonus = await p.riscuotiSerieClassica(importo, '$data-$serie', saldoServer: saldoServer);
+        return (serie, bonus ?? 0);
+      }
     }
     await p.salva();
-    return (serie, bonus);
+    return (serie, 0);
   }
 
   // ------------------------------------------------------------ Categorie e Raccolta

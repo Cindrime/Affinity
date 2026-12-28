@@ -367,6 +367,11 @@ bool rimontaConfermata(Map? stato, String nick) {
       passi.any((p) => p.sorpasso && p.io > p.altro);
 }
 
+bool _rimonta(Map? stato, String nick) =>
+    AspettoRemoto.funzione('replay_sfide') &&
+    AspettoRemoto.funzione('vittorie_astrali') &&
+    rimontaConfermata(stato, nick);
+
 /// Scelta nel riepilogo di fine duello.
 enum _Fine { continua, lobby, rivincita }
 
@@ -876,7 +881,9 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
     final nuovaRicerca = _daRicerca && esito.isNotEmpty && !_amichevole && !sbloccoInHome;
     _daRicerca = false;
     if (esito.isNotEmpty && esito != '-') {
-      unawaited(Effetti.suono(esito.toLowerCase() == g.account.nickOnline.toLowerCase() ? 'vittoria' : 'sconfitta'));
+      final vinto = esito.toLowerCase() == g.account.nickOnline.toLowerCase();
+      unawaited(Effetti.suono(!vinto ? 'sconfitta'
+          : _rimonta(stato, g.account.nickOnline) ? 'raro' : 'vittoria'));
     }
     final scelta = await _riepilogo(esito, stato: stato, soluzione: e.parola,
       nuovaRicerca:nuovaRicerca,
@@ -932,13 +939,14 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
               : (stato?['io']?['best'] as num? ?? 0) >= 80
                 ? voltoInScena(g.progressi.ritratto, Reazione3D.sorpresa, 38)
                 : null,
-          trionfo: AspettoRemoto.funzione('replay_sfide') && rimontaConfermata(stato, g.account.nickOnline)
+          trionfo: _rimonta(stato, g.account.nickOnline)
               ? const LuceTrionfo(Trionfo.rimonta) : null,
           attesa: esito.isEmpty,
           pareggio: esito == '-',
           vittoria: esito.isNotEmpty && esito != '-' && esito.toLowerCase() == g.account.nickOnline.toLowerCase(),
           titolo: esito.isEmpty ? tr('Risultato in attesa di conferma') : esito == '-' ? tr('Nessun vincitore') :
-            esito.toLowerCase() == g.account.nickOnline.toLowerCase() ? tr('Hai vinto il duello') : tr('Vince @{esito}', {'esito': esito}),
+            esito.toLowerCase() != g.account.nickOnline.toLowerCase() ? tr('Vince @{esito}', {'esito': esito})
+              : _rimonta(stato, g.account.nickOnline) ? tr('Vittoria in rimonta') : tr('Hai vinto il duello'),
           dettaglio: esito.isEmpty || soluzione == null ? null : Column(mainAxisSize: MainAxisSize.min, children: [
             const Divider(height: 12, color: Color(0x40585A89)),
             Text(tr('La soluzione'), style: const TextStyle(color: kSmorto, fontSize: 13)),

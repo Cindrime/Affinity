@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -52,4 +51,41 @@ String? linkSchedaDaily({
   }
   final url = 'https://cindrime.eu/daily/scheda/$l/$id/${risolta ? 1 : 0}/$indizi';
   return giorno == null ? url : '$url?giorno=$giorno';
+}
+
+/// Il titolo completo è tradotto, senza inserire frammenti italiani.
+String percorsoDaily({
+  required bool risolta,
+  required List<double> valori,
+  required int indizi,
+  required String link,
+}) {
+  final nodi = [
+    for (final n in valori)
+      if (n == 100) '✦'
+      else if (n >= 75) '◆'
+      else if (n >= 40) '◇'
+      else '·',
+  ];
+  return [
+    risolta ? tr('Allusive · Daily risolto') : tr('Allusive · Daily non risolto'),
+    tr('{tentativi} tentativi · {indiziUsati} indizi',
+        {'tentativi': valori.length, 'indiziUsati': indizi}),
+    for (var i = 0; i < nodi.length; i += 8)
+      nodi.skip(i).take(8).join('─'),
+    link,
+  ].join('\n');
+}
+
+/// La soluzione potrebbe essere corta, una forma composta o contenere
+/// punteggiatura. Un simbolo fisso evita di suggerirne anche la lunghezza.
+String oscuraSoluzione(String testo, Iterable<String> forme) {
+  final parole = forme.map((s) => s.trim()).where((s) => s.isNotEmpty).toSet().toList()
+    ..sort((a, b) => b.length.compareTo(a.length));
+  if (parole.isEmpty) return testo;
+  final alternative = parole.map((s) {
+    final forma = RegExp.escape(s).replaceAll(RegExp("[’']"), "[’']");
+    return s.length > 2 ? forma : r'(?<![\p{L}\p{M}])' + forma + r'(?![\p{L}\p{M}])';
+  }).join('|');
+  return testo.replaceAll(RegExp(alternative, unicode: true, caseSensitive: false), '✦✦✦');
 }

@@ -209,6 +209,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
   Future<void> _gioca(Mondo m, int k) async {
     final g = widget.gioco, e = m.livelli[k];
     final giaRisolto = (_stelle[m.tappe[k]] ?? 0) > 0;
+    final bossAperto = _bossAperto(m);
     _segna(m, k);
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => SchermataPartita(
@@ -220,6 +221,17 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
         etichettaUscita: tr('Percorso'),
         stelleDi: stelleDa, stelleConIndizi: stelleConIndizi,
         regolaStelle: regolaStelleAvventura,
+        // Letto dopo onFine dai migliori punteggi per tappa, anche in ripasso.
+        mondo: () {
+          final stelle = _stelleMondo(m);
+          final completo = m.tappe.every((id) => (_stelle[id] ?? 0) > 0);
+          return (
+            completato: !giaRisolto && completo,
+            stelle: stelle,
+            mancanti: _modi.forzieriAperti.contains(m.tema) ? -1 : math.max(0, stelleForziere - stelle),
+            apreBoss: !bossAperto && completo,
+          );
+        },
         onFine: (p) {
           final s = stelleDa(p);
           if (s > (_stelle[m.tappe[k]] ?? 0)) {

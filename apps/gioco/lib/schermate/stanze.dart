@@ -38,6 +38,18 @@ bool rimontaCoppia(List<Map> esiti, Object? squadra, Object? totale) {
   return inSvantaggio && vantaggio > 0;
 }
 
+/// Suono e titolo derivano dal medesimo esito ufficiale, anche alla ripresa.
+bool rimontaStanza(Map s) {
+  if (s['finito'] != true || s['modo'] != '2v2' || s['variante'] == 'intesa' ||
+      s['motivo'] == 'ritiro' || !AspettoRemoto.funzione('replay_sfide') ||
+      !AspettoRemoto.funzione('vittorie_astrali')) return false;
+  final giocatori = s['giocatori'], esiti = s['esiti'];
+  if (giocatori is! List || esiti is! List) return false;
+  final io = giocatori.whereType<Map>().where((x) => x['io'] == true).firstOrNull;
+  return io != null && io['uscito'] != true && io['squadra'] == s['vince'] &&
+      rimontaCoppia(esiti.whereType<Map>().toList(), io['squadra'], s['totale']);
+}
+
 Color _tintaSquadra(Object? squadra) => squadra == 'A' ? kCiano : const Color(0xFFFFBBAA);
 
 // Il totale di squadra è arrotondato una sola volta, dopo la somma.
@@ -340,7 +352,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
     }
     _tempo.allinea(nuova);
     if (nuova['finito'] == true) {
-      unawaited(Effetti.suono('corona'));
+      unawaited(Effetti.suono(rimontaStanza(nuova) ? 'grado' : 'corona'));
       _t?.cancel();
       unawaited(g.prefs.remove(SchermataStanze.chiaveRipresa(g)));
     }
@@ -712,8 +724,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
     if (vittoria && s['motivo'] != 'ritiro' && s['vince'] != null) {
       if (s['modo'] == 'battaglia' && gioc.length >= 3) {
         trionfo = LuceTrionfo(Trionfo.battaglia, avversari: gioc.length - 1);
-      } else if (due && !intesa && AspettoRemoto.funzione('replay_sfide') &&
-          rimontaCoppia(esiti, io['squadra'], s['totale'])) {
+      } else if (rimontaStanza(s)) {
         trionfo = const LuceTrionfo(Trionfo.rimonta);
       }
     }
@@ -787,7 +798,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
           trionfo: trionfo,
           vittoria: vittoria,
           pareggio: !condiviso && s['vince'] == '-',
-          titolo: condiviso ? (vittoria ? tr('Sei primo a pari merito!') : tr('Primo posto condiviso'))
+          titolo: trionfo?.scena == Trionfo.rimonta ? tr('Rimonta della squadra {squadra}!', {'squadra': s['vince']})
+              : condiviso ? (vittoria ? tr('Sei primo a pari merito!') : tr('Primo posto condiviso'))
               : s['vince'] == '-' ? tr('Pareggio!') : due
               ? tr('Vince la squadra {vince}!', {'vince': s['vince']})
               : tr('Vince @{vince}!', {'vince': s['vince']}),
