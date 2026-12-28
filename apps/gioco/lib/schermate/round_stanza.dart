@@ -4,6 +4,7 @@ import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../servizi/lingua.dart';
 import '../tema.dart';
+import 'tempo_stanza.dart';
 import '../widget/cartiglio_arena.dart';
 import '../widget/modalita/campo_parola.dart';
 import '../widget/pista_duello.dart' show CambioArena;
@@ -20,12 +21,14 @@ class RoundStanza extends StatefulWidget {
   final Gioco gioco;
   final Map<String, dynamic> stanza;
   final Enigma enigma;
+  final TempoStanza? tempo;
   final Future<bool> Function(Map<String, dynamic> mossa) invia;
   const RoundStanza(
       {super.key,
       required this.gioco,
       required this.stanza,
       required this.enigma,
+      this.tempo,
       required this.invia});
 
   @override
@@ -37,6 +40,7 @@ class _RoundStanzaState extends State<RoundStanza> {
   String? _errore;
   bool _invio = false, _resa = false;
   String? _daPassare;
+  String? _inAttesa;
 
   Map get _s => widget.stanza;
   bool get _intesa => _s['variante'] == 'intesa';
@@ -57,18 +61,30 @@ class _RoundStanzaState extends State<RoundStanza> {
     super.didUpdateWidget(oldWidget);
     // Una lettura può confermare il passaggio dopo una risposta di rete persa.
     if (_dati['inviata'] != null) _daPassare = null;
+    // Un invio di Intesa può essere arrivato anche se la risposta HTTP
+    // è andata persa. Non cancellare una nuova bozza nel frattempo.
+    if (_inAttesa != null && _tentativi.contains(_inAttesa)) {
+      _inAttesa = null;
+      _testo = '';
+    }
   }
 
   Future<void> _manda(Map<String, dynamic> mossa) async {
-    if (!mounted || _invio || _finito) return;
+    if (!mounted || _invio || _finito || widget.tempo?.value == 0) return;
     setState(() {
       _invio = true;
+      if (_intesa && mossa['azione'] == null && mossa['parola'] is String) {
+        _inAttesa = mossa['parola'];
+      }
       _errore = null;
     });
     try {
       final ok = await widget.invia(mossa);
       if (mounted && ok) {
-        if (mossa['parola'] != null && mossa['azione'] != 'passa') _testo = '';
+        if (mossa['parola'] != null && mossa['azione'] != 'passa') {
+          _inAttesa = null;
+          _testo = '';
+        }
         _daPassare = null;
         _resa = false;
       }
@@ -81,6 +97,7 @@ class _RoundStanzaState extends State<RoundStanza> {
     if (!mounted || !_scrive || _invio || testo.length > 40) return;
     setState(() {
       _errore = null;
+      _inAttesa = null;
       _testo = testo;
     });
   }
@@ -339,11 +356,13 @@ class _RoundStanzaState extends State<RoundStanza> {
                         "$titolo  ·  ${(_s['round'] as int) + 1}/${_s['totale']}",
                         style: serif(18))),
                 Icon(Icons.hourglass_top_rounded, color: kOroChiaro, size: 16),
-                Text(' $secondi s',
-                    style: const TextStyle(
-                        color: kOroChiaro,
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()])),
+                if (widget.tempo case final tempo?)
+                  ValueListenableBuilder<int>(
+                    valueListenable: tempo,
+                    builder: (_, sec, __) => _conto(sec),
+                  )
+                else
+                  _conto(secondi),
               ]),
               const SizedBox(height: 6),
               CambioArena(
@@ -366,6 +385,15 @@ class _RoundStanzaState extends State<RoundStanza> {
       ]);
     });
   }
+
+  Widget _conto(int sec) => Text(sec == 0 ? tr('In attesa…') : ' $sec s',
+      style: TextStyle(
+          color: sec > 0 && sec <= 5 ? const Color(0xFFFF9B9B) : kOroChiaro,
+          fontWeight: FontWeight.w700,
+          fontFeatures: const [
+            FontFeature.liningFigures(),
+            FontFeature.tabularFigures()
+          ]));
 
   List<Widget> _input(double altezza) => [
         Padding(

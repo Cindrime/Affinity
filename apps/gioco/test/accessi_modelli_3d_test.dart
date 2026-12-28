@@ -67,6 +67,15 @@ void main() {
         tastiera.onInvio();
         await t.pump();
         await t.pump(const Duration(milliseconds: 400));
+        final dissolvenza = find.descendant(
+            of: find.byKey(const ValueKey('svela-dissolvenza')),
+            matching: find.byType(Opacity));
+        if (attivo && parola == 'faro') {
+          expect(t.widget<Opacity>(dissolvenza).opacity,
+              allOf(greaterThan(0), lessThan(1)));
+          await t.pump(const Duration(milliseconds: 400));
+        }
+        expect(dissolvenza, findsNothing);
       }
       expect(find.text('Fine'), findsOneWidget);
       if (attivo) {

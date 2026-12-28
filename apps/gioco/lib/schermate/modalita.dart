@@ -810,6 +810,7 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
         titolo: 'DUELLO · @${(d['avversario'] as Map?)?['nick'] ?? '…'}'.toUpperCase(),
         classica: classica,
         ripresaDuello: ripresa,
+        chiaveBozzaDuello: riprendibile ? "duello:$codice:${d['creato']}" : null,
         salvaDuello: (p) {
           if (riprendibile) g.prefs.setString(chiave,jsonEncode({...base,
             'indizi':p.indiziUsati,'extra':p.extraSvelati,'parole':[

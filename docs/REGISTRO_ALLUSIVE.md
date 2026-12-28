@@ -5,6 +5,22 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 
+## Sette interventi sulle modalità esistenti · 28/12/2026
+
+Ramo `codex/allusive-collezione-3d`, a partire da `252ad419`. Interventi nell’app Flutter, nel servizio delle partite e nella Party TV. Restano invariati catalogo, motore delle affinità, punteggi e accrediti ufficiali.
+
+1. **Classica e duelli**. Durante la digitazione una parola già giocata mostra la percentuale precedente. Dopo un sorpasso il commento lascia spazio al record superato. La freccia accanto alla correzione recupera il testo originale per modificarlo, senza annullare o ripetere il tentativo. Una sola bozza locale, valida dieci minuti, è vincolata ad account, lingua, enigma e contesto di partita.
+2. **Avventura**. Prima di consumare un indizio che ridurrebbe le stelle, il pulsante indica la variazione. Dal forziere si possono rigiocare direttamente le tappe risolte migliorabili, ordinate per stelle recuperabili. Si conserva il risultato migliore.
+3. **Detective**. Alla ripresa si ritrovano gli indizi conservati e le esclusioni, senza anticipazioni. È possibile rivedere l’ipotesi prima di confermare l’accusa. Il verdetto ricollega le scelte alle prove utili e alle false piste.
+4. **Minigiochi**. Catena identifica il legame debole, Ordina segnala lo spostamento e Svela passa dall’immagine al premio 3D rispettando il movimento ridotto. In Intruso e Ponte si può leggere l’esito prima di avanzare. Il confronto con Mira in Ponte resta raggiungibile anche su schermo piccolo. Verificati fine partita, doppio tocco, accredito unico e seconda partita.
+5. **2 contro 2 e Battaglia**. Stanza e partita condividono il tempo aggiornato dal server, sospeso in background. Conferme e risposte tardive sono legate al round. A tempo esaurito la perdita di rete non equivale a una resa. Provati anche Intesa e Bluff.
+6. **Tornei a punteggio**. Nel dettaglio personale compaiono posizione provvisoria, distacco, massimo teorico quando calcolabile e premio stimato. Alla chiusura valgono i risultati ufficiali. Negli spareggi si distinguono punti, soluzioni, tempo e ordine d’iscrizione. Verificata anche la qualificazione con due primi a pari merito e un solo ticket.
+7. **Party TV**. L’interruttore `funzioni.ritmo_party` regola le pause delle nuove stanze in base a testo, risposte e sorpassi. Restano prioritari i tempi espliciti del formato. In classifica si vedono le risalite e sul telefono il prossimo titolo, anche dopo prove saltate. In Indovina la TV dispone più di sei risultati su due colonne.
+
+**Verifica locale.** Superati 174 test Flutter su 48 file e 149 test Node. Compilazione Flutter Web e avvio fino alla scelta di accesso verificati su Chromium a 320×568 e 430×932. Controllate le nuove stringhe nelle sei lingue. Analisi Dart senza errori o avvisi, con 16 segnalazioni informative di deprecazione. Simulata una Serata classica di sei round con quattro telefoni senza risposte. Le pause complessive passano da 192 a 112 secondi a parità di tempi di gioco e voto. Altre prove con scrittura, voti, sorpassi e durata manuale. Nel browser, 12 viste Party con 4 e 10 partecipanti, TV 1280×720 e telefono 320×568, anche con nomi lunghi. Risolti 104 pixel di eccedenza nei risultati TV a dieci.
+
+**Limiti e integrazione.** Prove con dati locali e servizi simulati. La distribuzione web richiede la divisione dell’archivio incluso in due parti, controllate byte per byte. Il rilascio richiederà anche il Worker aggiornato e gli asset Party coordinati con l’app. Nessun rilascio, build iOS, test su iPhone fisico o modifica a produzione.
+
 ## Osservatorio, ritratti e vittorie · 28/12/2026
 
 Lavoro nell'app Flutter sul ramo `codex/allusive-collezione-3d` dopo `5b7d74dd`. Nessun cambiamento ai valori di affinità, all'assegnazione dei premi o agli account.

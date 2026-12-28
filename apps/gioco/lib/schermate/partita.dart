@@ -73,12 +73,16 @@ class SchermataPartita extends StatefulWidget implements PaginaLargaPc {
   /// la fine partita mostra solo «Continua» e non un «Prossimo enigma» che in realtà farebbe uscire.
   final bool unoSolo;
   final ValueNotifier<bool>? fineRound;
+  final ValueNotifier<int>? secondiStanza;
+  final Widget? inviiStanza;
 
   /// Chiamato a fine partita con il risultato (sfide tra amici, Detective…).
   final void Function(Partita p)? onFine;
   /// Modalità con stelle proprie (Avventura): il riepilogo mostra queste, non quelle della partita.
   final int Function(Partita p)? stelleDi;
   final String? regolaStelle;
+  final int Function(int indizi)? stelleConIndizi;
+  final String? chiaveBozzaDuello;
 
   /// Lampo: tempo massimo; allo scadere l'enigma si chiude da solo.
   final Duration? limite;
@@ -99,8 +103,8 @@ class SchermataPartita extends StatefulWidget implements PaginaLargaPc {
       this.titolo, this.etichettaUscita, this.etichettaContinua, this.avventura = false, this.classica = false, this.unoSolo = false, this.fineRound,
       this.onFine,
       this.stelleDi,
-      this.regolaStelle,
-      this.limite,
+      this.regolaStelle, this.stelleConIndizi, this.chiaveBozzaDuello,
+      this.limite, this.secondiStanza, this.inviiStanza,
       this.onMossa,
       this.ripresaDuello, this.salvaDuello, this.duelloConcluso, this.sopra});
   @override
@@ -152,7 +156,47 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   double? _saltoRecord;
   int? _recordInScena;
   int? _ultimoInScena;
-  String? _motivoRecord;
+  String? _motivoRecord, _originale;
+  final _giaViste = <String,Tentativo>{};
+  AppLifecycleListener? _pausaBozza;
+  static const _bozza = 'partita-bozza-v1';
+  late final String _identita;
+
+  // Una sola bozza locale, mai scritture a ogni tasto. Una partita nuova
+  // non eredita testo da un altro account, lingua, stanza o rivincita.
+  void _ricordaBozza() {
+    final prefs = widget.gioco.prefs;
+    if (_input.value.testo.isEmpty || _p.finita || _conclusioneAvviata ||
+        widget.duelloConcluso?.value == true || widget.fineRound?.value == true) {
+      if (prefs.getStringList(_bozza)?.firstOrNull == _identita) {
+        unawaited(prefs.remove(_bozza));
+      }
+      return;
+    }
+    unawaited(prefs.setStringList(_bozza, [_identita,
+      DateTime.now().millisecondsSinceEpoch.toString(), _input.value.testo]));
+  }
+
+  void _ripristinaBozza() {
+    _identita = [
+      widget.gioco.account.codice, Lingua.codice.value, widget.enigma.id,
+      widget.chiaveBozzaDuello ?? (widget.percorsoSolo ? 'solo' : 'classica'),
+    ].join('|');
+    final prefs = widget.gioco.prefs;
+    final dati = prefs.getStringList(_bozza);
+    if (dati != null) {
+      unawaited(prefs.remove(_bozza));
+      if (dati.length == 3 && dati.first == _identita && dati.last.length <= 30) {
+        final tempo = DateTime.now().millisecondsSinceEpoch - (int.tryParse(dati[1]) ?? 0);
+        if (tempo >= 0 && tempo < const Duration(minutes: 10).inMilliseconds) {
+          _input.value = (testo: dati.last, avviso: null, correzione: null, sconosciuta: null);
+        }
+      }
+    }
+    _pausaBozza = AppLifecycleListener(onHide: _ricordaBozza, onResume: () {
+      if (prefs.getStringList(_bozza)?.firstOrNull == _identita) unawaited(prefs.remove(_bozza));
+    });
+  }
   Timer? _timerRecord;
   EventoVfx? _eventoVfx;
   int _sequenzaVfx = 0;
@@ -196,6 +240,10 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   @override
   void initState() {
     super.initState();
+    if (widget.chiaveBozzaDuello != null ||
+        (widget.classica && widget.duelloConcluso == null && widget.fineRound == null && widget.limite == null)) {
+      _ripristinaBozza();
+    }
     _input.addListener(_mostraInput);
     // legami di affinità dell'enigma dal server (tutti, anche i deboli): si chiedono subito, in sottofondo
     unawaited(widget.gioco.preparaLegamiDalServer(widget.enigma, attesa: const Duration(seconds: 10)));
@@ -213,7 +261,10 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     }
     widget.duelloConcluso?.addListener(_esitoRemoto);
     widget.fineRound?.addListener(_esitoRemoto);
-    if (widget.limite != null) {
+    if (widget.secondiStanza case final tempo?) {
+      _restano = ValueNotifier(tempo.value);
+      tempo.addListener(_sincronizzaStanza);
+    } else if (widget.limite != null) {
       final restano = _restano = ValueNotifier(widget.limite!.inSeconds);
       final scadenza = DateTime.now().add(widget.limite!);
       _orologio = Timer.periodic(const Duration(seconds: 1), (t) async {
@@ -242,6 +293,9 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     _musica = Effetti.iniziaPartita(migliore: _p.migliore, secondi: _restano?.value);
     Effetti.avviaMusica();
     // coach personali (13/12/2026): quello che il coach sa del giocatore va preso PRIMA della partita
+    for (final t in _p.tentativi) {
+      _giaViste[t.parola.toLowerCase()] = t;
+    }
     if (CoachGioco.attivo && widget.ripresaDuello == null) _profiloCoach = CoachGioco.profilo(widget.gioco, widget.enigma, widget.modo);
     if (widget.classica || widget.fineRound != null) return;
     _partiteAperte++;
@@ -265,6 +319,30 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
           final saluto = _saluto();
           if (saluto != null) unawaited(_mostraConPrioritaAethra(saluto));
         }
+      });
+    }
+  }
+
+  void _sincronizzaStanza() {
+    if (!mounted || _uscendo || _p.finita || widget.fineRound?.value == true) return;
+    final secondi = widget.secondiStanza!.value;
+    final prima = _restano!.value;
+    _restano!.value = secondi;
+    _musica.tempo(secondi);
+    if (secondi < prima && secondi <= 5 && secondi > 0 &&
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      Effetti.vibra(1);
+    }
+    _orologio?.cancel();
+    if (secondi == 0) {
+      // Il server può correggere il tempo o inviare il prossimo turno.
+      // Se manca la rete si torna alla stanza senza dichiarare una resa.
+      _orologio = Timer(const Duration(seconds: 5), () {
+        if (!mounted || _uscendo || _p.finita || widget.secondiStanza?.value != 0) return;
+        final rotta = ModalRoute.of(context);
+        if (rotta == null || !rotta.isActive) return;
+        Navigator.of(context).popUntil((r) => r == rotta);
+        _chiudi();
       });
     }
   }
@@ -295,11 +373,16 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   @override
   void dispose() {
     _timerRisposta?.cancel();
+    if (_pausaBozza != null) {
+      _ricordaBozza();
+      _pausaBozza!.dispose();
+    }
     _attesaRisposta.dispose();
     _cronologia.dispose();
     _timerRecord?.cancel();
     widget.duelloConcluso?.removeListener(_esitoRemoto);
     widget.fineRound?.removeListener(_esitoRemoto);
+    widget.secondiStanza?.removeListener(_sincronizzaStanza);
     _musica.concludi();
     _orologio?.cancel();
     _restano?.dispose();
@@ -523,6 +606,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
 
   bool _valutando = false;
   Future<void> _prova() async {
+    if (_uscendo || widget.secondiStanza?.value == 0) return;
     final inviato = _input.value;
     final t = inviato.testo.trim();
     if (t.isEmpty || _valutando || _p.finita) return;
@@ -539,20 +623,27 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
       if (mounted) _attesaRisposta.value = false;
     }
     if (!mounted || _p.finita) return;
+    if (_uscendo || widget.secondiStanza?.value == 0) return;
     if (a.datiMancanti) {
       if (_input.value == inviato) _avvisaInput(tr('Percentuali non disponibili per questa parola. Riprova tra poco.'));
       return;
     }
-    final recordPrima = _p.tentativi.isEmpty ? null : _p.migliore;
+    final precedente = _p.tentativi.isEmpty ? null :
+        _p.tentativi.reduce((a,b) => b.percentuale > a.percentuale ? b : a);
+    final recordPrima = precedente?.percentuale;
     final e = _p.prova(t, valutazione: a);
     if (e.tipo == TipoEsito.valido || e.tipo == TipoEsito.risolto) _codaCommenti.clear();
     if (e.tipo == TipoEsito.sconosciuta) widget.gioco.segnaSconosciuta(t);
+    if (e.tentativo case final tentativo?) {
+      _giaViste[tentativo.parola.toLowerCase()] = tentativo;
+    }
     if (_p.finita || _input.value == inviato) {
+      _originale = e.correttaDa == null ? null : t;
       final correzione = e.correttaDa != null && e.tentativo != null
           ? '${Lingua.cita(e.correttaDa!)} → ${e.tentativo!.parola}' : null;
       final sconosciuta = e.tipo == TipoEsito.sconosciuta ? t : null;
       final avviso = switch (e.tipo) {
-        TipoEsito.ripetuto => tr('«{parola}» l\'hai già provata', {'parola': e.tentativo!.parola}),
+        TipoEsito.ripetuto => "${tr('«{parola}» l\'hai già provata', {'parola': e.tentativo!.parola})} · ${formattaPct(e.tentativo!.percentuale)}",
         TipoEsito.sconosciuta => tr('Non conosco «{t}»: prova un\'altra parola', {'t': t}),
         _ => null,
       };
@@ -584,9 +675,20 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
           ? tr('Trovata! La parola era {parola}', {'parola': tentativo.parola})
           : fraseTentativo(tentativo, n >= 2 ? _p.tentativi[n - 2].percentuale : null, record: _saltoRecord != null));
       if (_motivoRecord != null || _saltoRecord != null) {
-        _timerRecord = Timer(const Duration(seconds: 3), () {
+        void chiudiRecord() {
           if (mounted) setState(() { _motivoRecord = null; _saltoRecord = null; });
-        });
+        }
+        // Mantieni prima il motivo del legame, poi usa la stessa riga per
+        // il confronto, lasciando intatte le dimensioni dell'orbe.
+        if (widget.classica && _saltoRecord != null && precedente != null && !_p.finita) {
+          _timerRecord = Timer(const Duration(milliseconds: 1700), () {
+            if (!mounted || _p.finita) return;
+            setState(() => _motivoRecord = tr('Supera «{parola}»', {'parola': precedente.parola}));
+            _timerRecord = Timer(const Duration(seconds: 2), chiudiRecord);
+          });
+        } else {
+          _timerRecord = Timer(const Duration(seconds: 3), chiudiRecord);
+        }
       }
     }
     if (e.tipo == TipoEsito.risolto) {
@@ -621,6 +723,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   Future<void> _concludi({bool mostraFine = true}) async {
     if (_conclusioneAvviata) return;
     _conclusioneAvviata = true;
+    if (_pausaBozza != null) _ricordaBozza();
     _musica.concludi(vittoria: _p.risolta);
     _orologio?.cancel();
     _timerCommento?.cancel();
@@ -684,6 +787,13 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   }
 
   /// Mostrato sul pulsante armato: quanto costa in premio il prossimo indizio.
+  String? get _cambioStelle {
+    final stelle = widget.stelleConIndizi;
+    if (stelle == null || !_p.altriIndizi || _p.finita) return null;
+    final prima = stelle(_p.indiziUsati), dopo = stelle(_p.indiziUsati + 1);
+    return prima == dopo ? null : tr('Stelle · {prima} → {dopo}', {'prima': prima, 'dopo': dopo});
+  }
+
   String get _costoIndizio {
     final prima = _p.anteprimaPremio(), dopo = _p.anteprimaPremio(indiziInPiu: 1);
     return tr('{punti} → {punti2} punti', {'punti': prima.punti, 'punti2': dopo.punti});
@@ -1062,6 +1172,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                     Semantics(header: true, child: Text(widget.enigma.parola.toUpperCase(),
                         textAlign: TextAlign.center, style: serif(34, color: accento))),
                     const SizedBox(height: 20),
+                    if (widget.inviiStanza != null) widget.inviiStanza!,
                     // La barra scandisce il passaggio al turno successivo. Non
                     // deve interrompere l'annuncio della soluzione a ogni frame.
                     ExcludeSemantics(child: SizedBox(width: 144, child: TweenAnimationBuilder<double>(
@@ -1185,6 +1296,9 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                           RepaintBoundary(child: ValueListenableBuilder<int>(
                             valueListenable: restano,
                             builder: (_, secondi, __) {
+                              if (secondi == 0 && widget.secondiStanza != null) {
+                                return Text(tr('In attesa…'), style: const TextStyle(color: kOroChiaro));
+                              }
                               final tinta = secondi <= 10 ? const Color(0xFFFF7A7A) : kOroChiaro;
                               return Row(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.timer_outlined, size: 17, color: tinta),
@@ -1199,6 +1313,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                           Monete(pr.monete, dimensione: 15),
                       ]),
                       if (widget.sopra != null) widget.sopra!,
+                      if (widget.inviiStanza != null) widget.inviiStanza!,
                       const SizedBox(height: 6),
                       Stack(children: [
                         if (migliore != null && ultimo != null)
@@ -1279,7 +1394,9 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                               ? _Azione(
                                   icona: Icons.lightbulb_outline,
                                   testo: _armato == 'indizio' ? tr('Tocca ancora') : tr('Indizio'),
-                                  dettaglio: _armato == 'indizio' ? _costoIndizio : _p.altriIndizi && !_p.finita && widget.classica ? _anteprimaIndizio : null,
+                                  dettaglio: _armato == 'indizio'
+                                      ? [_costoIndizio, if (_cambioStelle != null) _cambioStelle!].join('\n')
+                                      : _cambioStelle ?? (_p.altriIndizi && !_p.finita && widget.classica ? _anteprimaIndizio : null),
                                   evidenziato: _p.altriIndizi,
                                   onTap: _p.altriIndizi && !_p.finita ? _indizio : null)
                               : _Azione(
@@ -1345,6 +1462,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                           final messaggio = avviso ?? (mostraCorrezione
                               ? tr('Corretta: {correzione}', {'correzione': correzione}) : null);
                           final scrivendo = testo.isNotEmpty && messaggio == null;
+                          final gia = scrivendo ? _giaViste[testo.trim().toLowerCase()] : null;
                           return Row(children: [
                             Expanded(child: Semantics(
                               container: true,
@@ -1385,6 +1503,21 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                                           ),
                                         ),
                             ))),
+                            if (gia != null)
+                              Tooltip(message: tr('Tentativo {ordine}', {'ordine': gia.ordine}),
+                                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6),
+                                  child: Text('↺ ${formattaPct(gia.percentuale)}',
+                                    style: const TextStyle(fontSize: 13, color: kOroChiaro)))),
+                            if (mostraCorrezione && _originale != null && !_p.finita)
+                              IconButton(
+                                tooltip: tr('Ripristina «{parola}»', {'parola': _originale!}),
+                                onPressed: () {
+                                  if (_valutando || _input.value.testo.isNotEmpty || _originale == null) return;
+                                  _input.value = (testo: _originale!, avviso: null, correzione: null, sconosciuta: null);
+                                  _originale = null;
+                                },
+                                icon: const Icon(Icons.undo_rounded, color: kCiano),
+                              ),
                             if (_attesaRisposta.value && !_p.finita)
                               Semantics(liveRegion: true, label: tr('Controllo…'), child: Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 10),

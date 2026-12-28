@@ -149,6 +149,10 @@ void main() {
       await tocca(t, find.text(c['colpevole']));
       expect(find.text(tr('La tua ricostruzione')), findsNothing);
       await tocca(t, find.text(c['movente']));
+      expect(find.text(tr('La tua ricostruzione')), findsNothing);
+      expect(find.text(c['saga']['epilogo']), findsNothing);
+      expect(SegnalibroStorie.leggi(g, 'indagine')['fase'], 'movente');
+      await tocca(t, find.text(tr('Conferma')));
       expect(find.text(tr('Caso risolto!')), findsOneWidget);
       expect(find.text(tr('La tua ricostruzione')), findsOneWidget);
       if (lingua == 'it') {

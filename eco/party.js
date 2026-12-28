@@ -125,7 +125,9 @@ export class Party extends DurableObject {
       const { codice } = await req.json();
       this.s = M.nuovaStanza({ codice, ora, formati });
       this.s.tv = casuale();
-      this.s.astaAttiva = await regolaAccesa(this.env, CHIAVE_ASTA);
+      [this.s.astaAttiva, this.s.ritmoAttivo] = await Promise.all([
+        regolaAccesa(this.env, CHIAVE_ASTA), regolaAccesa(this.env, "funzioni.ritmo_party")
+      ]);
       await this.salva();
       return J({ ok: true, codice, tv: this.s.tv });
     });

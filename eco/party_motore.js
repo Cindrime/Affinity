@@ -109,13 +109,37 @@ export function avvia(s, { formati, ora, rnd, servizi }) {
   return prossimoRound(s, { formati, ora, rnd, servizi });
 }
 
+// Le tre pause usano un'unica scadenza per tutti. Un tempo esplicito
+// dell'autore ha sempre precedenza. Non accorciare scrittura, voto o asta.
+const dinamico = (s,d) => s.ritmoAttivo === true && d.tipo !== "asta";
+function presentazione(s,d,testo) {
+  const lettura = Math.max(4, Math.min(15, 2 + Math.ceil((testo || "").length / 17)));
+  return num(d.presentaSecondi, dinamico(s,d) ? lettura : 8, 0, 60);
+}
+function rivelazione(d, n, dati) {
+  const scritti = dati && Object.values(dati.risposte || {}).join(" ").length;
+  switch (d.tipo) {
+    case "indovina": return Math.min(12, 5 + Math.ceil(n / 2));
+    case "telepatia": return Math.min(13, 6 + Math.ceil(n / 2));
+    case "scrivi_vota": return Math.min(24, 7 + Math.ceil((scritti ?? n * 24) / 22));
+    case "momento": return 6;
+    case "impostore": return Math.min(16, 8 + Math.ceil(n / 2));
+    case "mimo": case "disegno": return 9;
+    case "storia": case "processo": case "traditore": return 16;
+    default: return 10;
+  }
+}
+function pausaClassifica(n, cambi, vetta) {
+  return Math.min(12, (vetta ? 8 : cambi ? 6 : 3) + Math.ceil(n / 4));
+}
+
 async function prossimoRound(s, ctx) {
   const serata = definizioneSerata(s, ctx.formati);
   for (s.indice++; s.indice < serata.round.length; s.indice++) {
     const d = serata.round[s.indice];
     if (!inScaletta(s, d, presenti(s).length)) continue;
     s.round = { tipo: d.tipo, titolo: riempi(d.titolo, valoriTesto(s, ctx.rnd)), testo: riempi(d.testo, valoriTesto(s, ctx.rnd)), dati: {}, punti: {} };
-    const secondi = num(d.presentaSecondi, 8, 0, 60);
+    const secondi = presentazione(s, d, s.round.testo);
     if (secondi > 0) { s.fase = "presenta"; s.scadenza = ctx.ora + secondi * 1000; return { ok: true }; }
     return iniziaTipo(s, ctx);
   }
@@ -148,6 +172,17 @@ function chiudiRound(s, ctx) {
     g.ultimiPunti = p; g.punti += p;
   }
   const dopo = posizioni(s);
+  if (dinamico(s,d)) {
+    const cambi = {};
+    let vetta = false;
+    for (const [id, posto] of dopo) {
+      const salto = prima.get(id) - posto;
+      if (salto > 0) cambi[id] = salto;
+      if (posto === 1 && salto > 0) vetta = true;
+    }
+    const variata = [...dopo].some(([id, posto]) => prima.get(id) !== posto);
+    s.round.risultati = { cambi, attesa: pausaClassifica(dopo.size, variata, vetta) };
+  }
   for (const g of presenti(s)) {
     const recupero = prima.get(g.id) - dopo.get(g.id);
     if (recupero > 0) statMax(g, "rimonta", recupero);
@@ -159,7 +194,7 @@ function chiudiRound(s, ctx) {
   }
   s.storia.push(voce);
   s.fase = "svela";
-  s.scadenza = ctx.ora + num(d.svelaSecondi, 14, 3, 120) * 1000;
+  s.scadenza = ctx.ora + num(d.svelaSecondi, dinamico(s,d) ? rivelazione(d, dopo.size, s.round.dati) : 14, 3, 120) * 1000;
 }
 
 // «avanti» del capo o della TV: salta l'attesa della fase in corso
@@ -176,7 +211,7 @@ export async function scaduto(s, ctx, forzato = false) {
   if (s.fase === "svela") {
     const d = defRound(s, ctx.formati);
     if (d.classifica === false) return prossimoRound(s, ctx);
-    s.fase = "classifica"; s.scadenza = ctx.ora + num(d.classificaSecondi, 10, 3, 120) * 1000;
+    s.fase = "classifica"; s.scadenza = ctx.ora + num(d.classificaSecondi, s.round.risultati?.attesa ?? 10, 3, 120) * 1000;
     return { ok: true };
   }
   if (s.fase === "classifica") return prossimoRound(s, ctx);
@@ -546,8 +581,9 @@ function durataSerata(s, serata, n, attivi) {
   let secondi = 0;
   for (const d of serata.round) {
     if (!inScaletta(s, d, n)) continue;
-    secondi += num(d.presentaSecondi, 8, 0, 60) + num(d.svelaSecondi, 14, 3, 120);
-    if (d.classifica !== false) secondi += num(d.classificaSecondi, 10, 3, 120);
+    const adatta = dinamico(s, d) && serata.id !== "asta";
+    secondi += presentazione(s, d, d.testo) + num(d.svelaSecondi, adatta ? rivelazione(d,n) : 14, 3, 120);
+    if (d.classifica !== false) secondi += num(d.classificaSecondi, adatta ? pausaClassifica(n,true,false) : 10, 3, 120);
     switch (d.tipo) {
       case "indovina": secondi += num(d.secondi, 90, 10, 600); break;
       case "telepatia": secondi += num(d.secondi, 40, 10, 300); break;
@@ -585,6 +621,12 @@ export function vista(s, chi, formati, ora) {
     indice: s.indice, numeroRound: giocati, totale: giocati + previsti.length - Math.min(s.indice + 1, serata.round.length), giocatori,
     round: s.round ? { tipo: s.round.tipo, titolo: s.round.titolo, testo: s.round.testo, aspetto: d?.aspetto || s.round.tipo, ...(s.fase === "presenta" ? {} : TIPI[s.round.tipo].vista(s, chi, !chi)) } : null,
   };
+  if (s.fase === "classifica" && s.round?.risultati) {
+    out.risalite = s.round.risultati.cambi;
+    // L'indice della scaletta include anche le prove saltate in precedenza.
+    const titolo = previsti[s.indice + 1]?.titolo;
+    if (titolo && !titolo.includes("{")) out.prossimoTitolo = titolo;
+  }
   if (s.fase === "fine") out.titoli = titoli(s, formati), out.durataMinuti = Math.max(1, Math.round(((s.finita || ora) - (s.iniziata || ora)) / 60000));
   const finale = finaleParty(s, giocatori, ora);
   if (finale) out.finale = finale;

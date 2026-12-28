@@ -5,6 +5,7 @@ import '../widget/modalita/fregi_mini.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
@@ -149,6 +150,26 @@ class _Fine extends StatelessWidget {
       );
 }
 
+// Quando la tastiera di gioco lascia posto al risultato, il tasto Invio
+// continua a funzionare anche da PC. Tenerlo premuto non salta la manche.
+class _AvantiMini extends StatelessWidget {
+  final bool ultima;
+  final VoidCallback onTap;
+  const _AvantiMini({required this.ultima, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    autofocus: true,
+    onKeyEvent: (_, evento) {
+      if (evento.logicalKey != LogicalKeyboardKey.enter &&
+          evento.logicalKey != LogicalKeyboardKey.numpadEnter) return KeyEventResult.ignored;
+      if (evento is KeyDownEvent) onTap();
+      return KeyEventResult.handled;
+    },
+    child: PulsanteOro(ultima ? tr('Risultati') : tr('Avanti'), onTap: onTap),
+  );
+}
+
 class _Scrivi extends StatefulWidget {
   final String suggerimento;
   final void Function(String) onInvio;
@@ -198,6 +219,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
   int _resta = _secondi, _punti = 0;
   Timer? _t;
   String? _msg;
+  (String, double)? _respinta;
   bool _fine = false, _record = false;
 
   bool _disponibile = true;
@@ -234,6 +256,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
     _punti = 0;
     _fine = false;
     _msg = null;
+    _respinta = null;
     _t?.cancel();
     _t = Timer.periodic(const Duration(seconds: 1), (t) async {
       if (!mounted) return;
@@ -259,6 +282,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
   bool _valutando = false;
   Future<void> _invia(String w) async {
     if (_fine || _valutando || _resta <= 0) return;
+    _respinta = null;
     final p = normalizza(w);
     if (!g.sasd.conosce(p)) return setState(() => _msg = tr('Non conosco «{p}»', {'p': p}));
     if (_catena.any((x) => x.$1 == p)) return setState(() => _msg = tr('«{p}» è già nella catena', {'p': p}));
@@ -281,7 +305,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
     final legame = s;
     if (legame < _soglia) {
       Effetti.vibra(1);
-      return setState(() => _msg = tr('«{p}» è al {s} da «{last}»: serve almeno {soglia}', {'p': p, 's': _pct(legame), 'last': _catena.last.$1, 'soglia': _pct(_soglia)}));
+      return setState(() => _respinta = (p, legame));
     }
     Effetti.suono('vicino');
     setState(() {
@@ -290,6 +314,33 @@ class _SchermataCatenaState extends State<SchermataCatena> {
       _resta = math.min(_secondi, _resta + 3);
       _msg = tr('+{catena} · +3 secondi', {'catena': 10 + (legame ~/ 10) + _catena.length});
     });
+  }
+
+  // La tessera valida resta l'ancora della catena. Il tentativo che manca
+  // la soglia è separato dagli anelli conquistati, anche per VoiceOver.
+  Widget _legameRespinto(String parola, double valore) {
+    final descrizione = tr('«{p}» è al {s} da «{last}»: serve almeno {soglia}', {
+      'p': parola, 's': _pct(valore), 'last': _catena.last.$1, 'soglia': _pct(_soglia),
+    });
+    const colore = Color(0xFFFFB9AA);
+    return Semantics(
+      liveRegion: true, label: descrizione, excludeSemantics: true,
+      child: _PianoMini(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(children: [
+          const Icon(Icons.link_off_rounded, color: colore, size: 20),
+          const SizedBox(width: 8),
+          Expanded(child: Wrap(
+            alignment: WrapAlignment.spaceBetween, spacing: 8, runSpacing: 3,
+            children: [
+              Text(parola, style: const TextStyle(color: colore, fontWeight: FontWeight.w700)),
+              Text('${_pct(valore)} < ${_pct(_soglia)}',
+                  style: const TextStyle(color: kTesto, fontSize: 13)),
+            ],
+          )),
+        ]),
+      ),
+    );
   }
 
   @override
@@ -388,7 +439,9 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                               if (i > 0) Text(_pct(x.$2), style: TextStyle(color: i == _catena.length - 1 ? kCiano : kSmorto)),
                             ]),
                           ),
-                          if (i == _catena.length - 1 && _msg != null)
+                          if (i == _catena.length - 1 && _respinta != null)
+                            _legameRespinto(_respinta!.$1, _respinta!.$2)
+                          else if (i == _catena.length - 1 && _msg != null)
                             _PianoMini(child: TestoAnnunciato(_msg!,
                               style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700))),
                         ],
@@ -482,7 +535,9 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
     _inizio = DateTime.now();
   }
 
-  Future<void> _scegli(String w) async {
+  bool _finalizzando = false;
+  Future<bool>? _premio;
+  void _scegli(String w) {
     if (_scelta != null) return;
     final giusto = w == _intruso;
     final sec = DateTime.now().difference(_inizio).inMilliseconds / 1000;
@@ -496,17 +551,26 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
     Effetti.suono(giusto ? 'trovata' : 'freddo');
     annuncia(context, '${giusto ? tr('Giusto! «{p}» era l\'intruso.', {'p': _intruso}) : tr('No: l\'intruso era «{p}».', {'p': _intruso})} '
         '${tr('Le altre erano di «{tema}»', {'tema': nomeCategoria(_tema)})}');
-    await Future<void>.delayed(const Duration(milliseconds: 1300));
-    if (!mounted) return;
-    if (++_manche >= 10) {
-      final r = await _salvaRecord(g, 'intruso', _punti);
+    // Si accredita all'ultima risposta anche se si esce leggendo il risultato.
+    if (_manche == 9) _premio = _salvaRecord(g, 'intruso', _punti);
+  }
+
+  Future<void> _avanti() async {
+    if (_scelta == null || _finalizzando || _fine) return;
+    if (_manche == 9) {
+      _finalizzando = true;
+      final r = await _premio!;
       if (mounted) setState(() {
-          _fine = true;
-          _record = r;
-        });
+        _fine = true;
+        _finalizzando = false;
+        _record = r;
+      });
       return;
     }
-    setState(_prossima);
+    setState(() {
+      _manche++;
+      _prossima();
+    });
   }
 
   @override
@@ -570,9 +634,26 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                           ),
                         ),
                       ),
-                    if (_scelta != null) _PianoMini(child: Text(tr('Le altre erano di «{tema}»', {'tema': nomeCategoria(_tema)}),
-                      textAlign: TextAlign.center, style: const TextStyle(color: kCiano))),
                     ])),
+                    if (_scelta != null) Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .22),
+                          child: SingleChildScrollView(child: _PianoMini(child: Column(children: [
+                            Text(_scelta == _intruso
+                                ? tr("Giusto! «{p}» era l'intruso.", {'p': _intruso})
+                                : tr("No: l'intruso era «{p}».", {'p': _intruso}),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+                            Text(tr('Le altre erano di «{tema}»', {'tema': nomeCategoria(_tema)}),
+                              textAlign: TextAlign.center, style: const TextStyle(color: kTesto)),
+                          ]))),
+                        ),
+                        const SizedBox(height: 8),
+                        _AvantiMini(ultima: _manche == 9, onTap: _avanti),
+                      ]),
+                    ),
                   ]),
           ),
         ),
@@ -594,6 +675,9 @@ class _SchermataPonteState extends State<SchermataPonte> {
   int _manche = 0, _punti = 0, _tentativi = 0;
   late String _a, _b;
   String? _msg, _aehtra;
+  (String, double, double)? _mio, _mira;
+  Future<bool>? _premio;
+  bool _finalizzando = false;
   double _migliore = 0;
   bool _fine = false, _record = false, _chiusa = false;
   bool _disponibile = true;
@@ -659,6 +743,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
     _tentativi = 0;
     _migliore = 0;
     _msg = _aehtra = null;
+    _mio = _mira = null;
     _chiusa = false;
   }
 
@@ -669,7 +754,10 @@ class _SchermataPonteState extends State<SchermataPonte> {
     if (p == _a || p == _b) return setState(() => _msg = tr('Non vale usare le due parole!'));
     final sa = _sim(g, _a, p), sb = _sim(g, _b, p), v = math.min(sa, sb);
     _tentativi++;
-    if (v > _migliore) _migliore = v;
+    if (_mio == null || v > _migliore) {
+      _mio = (p, sa, sb);
+      _migliore = v;
+    }
     setState(() => _msg = tr('«{p}»: {sa} con {a}, {sb} con {b} → ponte {v}', {'p': p, 'sa': _pct(sa), 'a': _a, 'sb': _pct(sb), 'b': _b, 'v': _pct(v)}));
     if (_tentativi >= 3) _chiudi();
   }
@@ -701,27 +789,69 @@ class _SchermataPonteState extends State<SchermataPonte> {
     return tr('Ti mancava {migliore} per arrivarci.', {'migliore': _pct(_ponteAehtra - _migliore)});
   }
 
-  Future<void> _chiudi() async {
+  void _chiudi() {
     if (_chiusa || _tentativi == 0) return;
     setState(() {
       _chiusa = true;
       _punti += (_migliore * 1.5).round();
       _aehtra = _ponteDiSurrexi();
       final x = _aehtra;
-      _ponteAehtra = x == null ? 0 : _valorePonte(x);
+      _mira = x == null ? null : (x, _sim(g, _a, x), _sim(g, _b, x));
+      _ponteAehtra = _mira == null ? 0 : math.min(_mira!.$2, _mira!.$3);
       if (_bonusPonte) _punti += 10;
     });
-    await Future<void>.delayed(const Duration(milliseconds: 2600));
-    if (!mounted) return;
-    if (++_manche >= 5) {
-      final r = await _salvaRecord(g, 'ponte', _punti);
+    if (_mira != null) annuncia(context, _messaggioPonte);
+    if (_manche == 4) _premio = _salvaRecord(g, 'ponte', _punti);
+  }
+
+  Future<void> _avanti() async {
+    if (!_chiusa || _finalizzando || _fine) return;
+    if (_manche == 4) {
+      _finalizzando = true;
+      final r = await _premio!;
       if (mounted) setState(() {
-          _fine = true;
-          _record = r;
-        });
+        _fine = true;
+        _finalizzando = false;
+        _record = r;
+      });
       return;
     }
-    setState(_prossima);
+    setState(() {
+      _manche++;
+      _prossima();
+    });
+  }
+
+  // Lato più debole evidenziato in entrambi i ponti. Solo punteggi già
+  // calcolati, nessuna nuova ricerca durante i ridisegni.
+  Widget _ponte(String chi, (String, double, double) ponte) {
+    final (parola, a, b) = ponte;
+    final valore = math.min(a, b);
+    Widget lato(String nome, double percentuale) => Column(children: [
+      Text(nome, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 14)),
+      Text(_pct(percentuale), textAlign: TextAlign.center, style: TextStyle(
+        color: percentuale == valore ? kOroChiaro : kSmorto,
+        fontWeight: percentuale == valore ? FontWeight.w800 : FontWeight.normal,
+      )),
+    ]);
+    return Semantics(
+      excludeSemantics: true,
+      label: '$chi. ${tr('«{p}»: {sa} con {a}, {sb} con {b} → ponte {v}', {
+        'p': parola, 'sa': _pct(a), 'a': _a, 'sb': _pct(b), 'b': _b, 'v': _pct(valore),
+      })}',
+      child: _PianoMini(child: Column(children: [
+        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
+          Text(chi, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
+          Text(parola, style: serif(20, color: kOroTitolo), textAlign: TextAlign.center),
+        ]),
+        const SizedBox(height: 4),
+        Row(children: [
+          Expanded(child: lato(_a, a)),
+          const CustomPaint(size: Size.square(22), painter: IncisioneMini(FregioMini.ponte)),
+          Expanded(child: lato(_b, b)),
+        ]),
+      ])),
+    );
   }
 
   @override
@@ -745,11 +875,13 @@ class _SchermataPonteState extends State<SchermataPonte> {
                         }))
                 : Column(children: [
                     Intestazione(gioco: g, titolo: tr('Ponte')),
-                    Expanded(child: ListView(key: ValueKey(_manche), padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), children: [
+                    Expanded(child: SingleChildScrollView(key: ValueKey((_manche, _chiusa)),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: Column(children: [
                     _ObiettivoMini(
                       stato: Text(tr('Ponte {manche} di 5 · {punti} punti · tentativo {tentativi}/3',
-                        {'manche': _manche + 1, 'punti': _punti, 'tentativi': math.min(3, _tentativi + 1)})),
-                      parole: LayoutBuilder(builder: (context, limiti) {
+                        {'manche': _manche + 1, 'punti': _punti, 'tentativi': _chiusa ? _tentativi : math.min(3, _tentativi + 1)})),
+                      parole: _chiusa ? null : LayoutBuilder(builder: (context, limiti) {
                         final stile = serif(24, color: kOroTitolo);
                         final scala = MediaQuery.textScalerOf(context);
                         final misura = TextPainter(
@@ -772,23 +904,32 @@ class _SchermataPonteState extends State<SchermataPonte> {
                           Flexible(child: ParoleIntere(_b, stile: stile)),
                         ]);
                       }),
-                      istruzioni: tr('Trova una parola vicina a tutte e due: vale la più bassa delle due percentuali.'),
+                      istruzioni: _chiusa && _mira != null
+                          ? _messaggioPonte
+                          : tr('Trova una parola vicina a tutte e due: vale la più bassa delle due percentuali.'),
                     ),
-                    if (_msg != null || _migliore > 0 || (_chiusa && _aehtra != null)) ...[
+                    if (_chiusa) ...[
+                      const SizedBox(height: 8),
+                      _ponte(tr('Tu'), _mio!),
+                      if (_mira case final mira?) ...[
+                        const SizedBox(height: 8),
+                        _ponte(tr('Mira'), mira),
+                      ],
+                    ] else if (_msg != null) ...[
                       const SizedBox(height: 12),
                       _PianoMini(child: Column(children: [
-                          if (_msg != null) TestoAnnunciato(_msg!, textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
+                        TestoAnnunciato(_msg!, textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
+                        if (_mio case final mio?) ...[
                           const SizedBox(height: 8),
-                          if (_migliore > 0) Text(tr('Il tuo ponte migliore: {migliore}', {'migliore': _pct(_migliore)}), style: const TextStyle(color: kOro)),
-                          if (_chiusa && _aehtra != null) ...[
-                            Text(tr('Il ponte di Mira: «{aehtra}» · {ponteAehtra}', {'aehtra': _aehtra, 'ponteAehtra': _pct(_ponteAehtra)}), textAlign: TextAlign.center,
-                                style: const TextStyle(color: kTesto, fontStyle: FontStyle.italic)),
-                            Text(_messaggioPonte,
-                                style: TextStyle(color: _bonusPonte ? const Color(0xFF7BE0A0) : kSmorto, fontSize: 13)),
-                          ],
+                          Text(tr('Il tuo ponte migliore: {migliore}', {'migliore': '${mio.$1} · ${_pct(_migliore)}'}),
+                              textAlign: TextAlign.center, style: const TextStyle(color: kOro)),
+                        ],
                       ])),
                     ],
-                    ])),
+                    ]))),
+                    if (_chiusa)
+                      Padding(padding: const EdgeInsets.all(12),
+                        child: _AvantiMini(ultima: _manche == 4, onTap: _avanti)),
                     if (!_chiusa && _tentativi > 0)
                       TextButton(style: TextButton.styleFrom(backgroundColor: const Color(0xEE13132D)), onPressed: _chiudi, child: Text(tr('Mi basta questo ponte'), style: TextStyle(color: kOroChiaro))),
                     if (!_chiusa)
@@ -893,6 +1034,16 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
     setState(_prossima);
   }
 
+  Widget _posizione(int da, int a) => Semantics(
+    label: tr('Dalla posizione {da} alla {a}', {'da': da + 1, 'a': a + 1}),
+    excludeSemantics: true,
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(a < da ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+          size: 17, color: const Color(0xFFFFBDBD)),
+      Text('${a + 1}', style: const TextStyle(color: Color(0xFFFFBDBD), fontWeight: FontWeight.w800)),
+    ]),
+  );
+
   @override
   Widget build(BuildContext context) => !_disponibile
       ? _catalogoVuoto(g, tr('Ordina'), 'carta_ordina')
@@ -964,8 +1115,10 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                                   const SizedBox(width: 6),
                                   Text(_pct(_vic[w]!), style: const TextStyle(color: kOroChiaro)),
                                   const SizedBox(width: 4),
-                                  Icon(_corretta(i) ? Icons.check_rounded : Icons.close_rounded, size: 18,
-                                    color: _corretta(i) ? const Color(0xFF8EE6B0) : const Color(0xFFFFBDBD)),
+                                  if (_corretta(i))
+                                    const Icon(Icons.check_rounded, size: 18, color: Color(0xFF8EE6B0))
+                                  else
+                                    _posizione(i, _giusto.indexOf(w)),
                                 ],
                                 if (!_controllato) const Icon(Icons.drag_handle, color: kSmorto),
                               ]),

@@ -23,6 +23,7 @@ import '../widget/regia_esito.dart';
 import '../servizi/lingua.dart';
 
 part 'tornei_righe.dart';
+part 'posizione_torneo.dart';
 
 String? _statoFascia(Map dati) {
   final testo = dati['statoTesto'];
@@ -1099,6 +1100,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
       if (t['iscritto'] != true)
         Pannello(child: Text(tr('Non sei iscritto a questo torneo: puoi seguirlo da «{scheda}».', {'scheda': t['formato'] == 'eliminazione' ? tr('Tabellone') : tr('Classifica')}), style: const TextStyle(color: kTesto))),
       if (t['mio'] is Map) _mieiPunti(t),
+      ..._proiezione(t),
     ];
   }
 
@@ -1154,10 +1156,17 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
 
   // --- Scheda «Classifica» / «Tabellone»
 
+  Iterable<Widget> _proiezione(Map t) sync* {
+    if (_errore == null && _inSospeso == null && t['stato'] == 'in_corso' && t['iscritto'] == true) {
+      if (t['mio']?['proiezione'] case final Map p) yield _ProiezioneTorneo(p);
+    }
+  }
+
   List<Widget> _schedaClassifica(Map<String, dynamic> t) {
     final risultato = t['risultato'] as Map?;
     final io = widget.gioco.account.nick;
     return [
+      ..._proiezione(t),
       if (t['stato'] == 'iscrizioni')
         Pannello(child: Text(tr('La classifica appare quando il torneo inizia.'), style: const TextStyle(color: kTesto))),
       if (t['tabellone'] is Map) ...[
@@ -1186,10 +1195,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
       if (risultato != null)
         Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(tr('Classifica finale'), style: serif(19)),
-          for (final r in (risultato['classifica'] as List? ?? const []).whereType<Map>())
-            Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Text(
-              tr('{posizione}° @{nick}{testo}{testo2}{testo3}', {'posizione': r['posizione'], 'nick': r['nick'], 'testo': r['punti'] != null ? ' · ${trN(r['punti'] as num, '{n} punto', '{n} punti')}' : '', 'testo2': _premioCircuito(r['premioCircuito']), 'testo3': (r['premio'] as num? ?? 0) > 0 ? ' · +${trN(r['premio'] as num, '{n} moneta', '{n} monete')}' : ''}),
-              style: TextStyle(color: r['nick'] == io ? kOroChiaro : kTesto, fontWeight: r['nick'] == io ? FontWeight.w700 : FontWeight.w400))),
+          ..._righeFinali((risultato['classifica'] as List? ?? const []).whereType<Map>(), io),
         ]))
       else if (t['stato'] == 'in_corso' && t['formato'] != 'eliminazione')
         Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1567,6 +1573,8 @@ class PodioTorneo extends StatelessWidget {
         ])),
       Semantics(header: true, child: Text(tr('Torneo concluso'), style: serif(22, color: kOroChiaro))),
       if (mia != null) Text(tr('La tua posizione: {posizione}°', {'posizione': mia['posizione']}), style: const TextStyle(color: kCiano, fontSize: 16)),
+      if (mia != null && t['mio']?['confronto'] is Map)
+        ..._distaccoTorneo(t['mio']['confronto'] as Map),
       if (accreditato > 0)
         Text(tr('Premio accreditato · {premio}', {
           'premio': trN(accreditato, '{n} moneta', '{n} monete'),

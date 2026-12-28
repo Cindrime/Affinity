@@ -91,7 +91,21 @@ List<Mondo> mondiAvventura(Gioco g) {
 /// Nel riepilogo del premio: le stelle dell'Avventura contano solo gli indizi (come sulla mappa).
 String get regolaStelleAvventura => tr('Avventura: 3 stelle con 1-2 indizi, 2 con 3-4, 1 con 5.');
 
-int stelleDa(Partita p) => !p.risolta ? 0 : p.indiziUsati <= 2 ? 3 : p.indiziUsati <= 4 ? 2 : 1;
+int stelleConIndizi(int n) => n <= 2 ? 3 : n <= 4 ? 2 : 1;
+int stelleDa(Partita p) => p.risolta ? stelleConIndizi(p.indiziUsati) : 0;
+
+/// Solo tappe già vinte e ancora raggiungibili. I forzieri si basano sul
+/// record della tappa stabile, anche se il catalogo ha cambiato l'enigma.
+List<({int indice, int guadagno})> recuperiStelle(Mondo m, Map<String,int> stelle) {
+  final righe = <({int indice, int guadagno})>[];
+  for (final (i,id) in m.tappe.indexed) {
+    final vinte = stelle[id] ?? 0;
+    if (vinte < 1 || vinte >= 3 || (i > 0 && (stelle[m.tappe[i-1]] ?? 0) < 1)) continue;
+    righe.add((indice:i, guadagno:3-vinte));
+  }
+  return righe..sort((a,b) => a.guadagno == b.guadagno
+      ? a.indice.compareTo(b.indice) : b.guadagno.compareTo(a.guadagno));
+}
 
 /// Livello boss di un mondo (dicembre 2026): l'enigma più difficile del tema fuori dai 10 livelli
 /// (o il più difficile dei 10), da risolvere in 2 minuti. Si apre quando tutti i livelli hanno una stella.
@@ -185,7 +199,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
         titolo: tr('{tema} · LIVELLO {n}', {'tema': nomeTema(m.tema).toUpperCase(), 'n': k + 1}),
         unoSolo: true,
         etichettaUscita: tr('Percorso'),
-        stelleDi: stelleDa,
+        stelleDi: stelleDa, stelleConIndizi: stelleConIndizi,
         regolaStelle: regolaStelleAvventura,
         onFine: (p) {
           final s = stelleDa(p);
@@ -254,7 +268,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
         limite: const Duration(minutes: 2),
         unoSolo: true,
         etichettaUscita: tr('Percorso'),
-        stelleDi: stelleDa,
+        stelleDi: stelleDa, stelleConIndizi: stelleConIndizi,
         regolaStelle: regolaStelleAvventura,
         onFine: (p) => stelle = stelleDa(p),
       ),
@@ -290,9 +304,49 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
     );
   }
 
+  Future<void> _recupera(Mondo m) async {
+    final righe = recuperiStelle(m, _stelle);
+    if (righe.isEmpty) return;
+    final scelta = await showModalBottomSheet<int>(
+      context: context, backgroundColor: const Color(0xFF13152D), showDragHandle: true,
+      useSafeArea: true, isScrollControlled: true,
+      constraints: BoxConstraints(maxWidth: 520, maxHeight: MediaQuery.sizeOf(context).height * .74),
+      builder: (ctx) => SafeArea(top:false, child: ListView(
+        shrinkWrap:true, padding: const EdgeInsets.fromLTRB(18,0,18,16),
+        children: [
+          Text(tr('Verso il forziere'), style: serif(22), textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          Text(tr('Stelle mancanti · {n}', {'n': stelleForziere - _stelleMondo(m)}),
+            style: const TextStyle(color:kOroChiaro), textAlign:TextAlign.center),
+          const SizedBox(height: 8),
+          Text(tr('Rigioca con uno o due indizi. Conservi sempre il tuo record.'),
+            style: const TextStyle(color:kSmorto), textAlign:TextAlign.center),
+          const SizedBox(height: 12),
+          for (final r in righe)
+            ListTile(
+              key: ValueKey('recupera-${r.indice}'),
+              onTap: () => Navigator.pop(ctx,r.indice),
+              title: Text(tr('Livello {liv}', {'liv': r.indice + 1}),style: const TextStyle(color:kTesto)),
+              subtitle: Row(children:[for(var i=0;i<3;i++)
+                Icon(i<3-r.guadagno ? Icons.star_rounded : Icons.star_border_rounded,
+                  color:i<3-r.guadagno ? kOro : kSmorto,size:18)]),
+              trailing: Row(mainAxisSize: MainAxisSize.min,children:[
+                Text('+${r.guadagno}',style: const TextStyle(color:kCiano,fontWeight:FontWeight.bold)),
+                const Icon(Icons.star_rounded,color:kCiano,size:18),
+                const Icon(Icons.chevron_right_rounded,color:kOro),
+              ]),
+            ),
+        ],
+      )),
+    );
+    if (!mounted || scelta == null || m != _mondi[_aperto]) return;
+    await _gioca(m, scelta);
+  }
+
   Widget _premiMondo(Mondo m) {
     final stelle = _stelleMondo(m), forziere = _modi.forzieriAperti.contains(m.tema);
     final boss = _bossAperto(m), stelleBoss = _modi.stelleBoss(m.tema);
+    final recuperabili = !forziere && stelle < stelleForziere && recuperiStelle(m,_stelle).isNotEmpty;
     Widget riga(IconData icona, Color colore, String titolo, String testo, VoidCallback? onTap) => Expanded(
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
@@ -322,8 +376,9 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
       child: Row(children: [
         riga(Icons.inventory_2_rounded, forziere ? const Color(0xFF8EE6B0) : kOro, tr('Forziere'),
-            forziere ? tr('Aperto') : stelle >= stelleForziere ? tr('Tocca per aprirlo!') : tr('{stelle}/{stelleForziere} stelle', {'stelle': stelle, 'stelleForziere': stelleForziere}),
-            !forziere && stelle >= stelleForziere ? () => _apriForziere(m) : null),
+            forziere ? tr('Aperto') : stelle >= stelleForziere ? tr('Tocca per aprirlo!')
+                : recuperabili ? tr('Recupera stelle') : tr('{stelle}/{stelleForziere} stelle', {'stelle': stelle, 'stelleForziere': stelleForziere}),
+            !forziere && stelle >= stelleForziere ? () => _apriForziere(m) : recuperabili ? () => _recupera(m) : null),
         const SizedBox(width: 8),
         riga(Icons.workspace_premium_rounded, stelleBoss > 0 ? const Color(0xFF8EE6B0) : const Color(0xFFFFA86A), tr('Boss'),
             stelleBoss > 0 ? tr('{stelleBoss} · rigioca', {'stelleBoss': '★' * stelleBoss}) : boss ? tr('2 minuti · +{premioBoss} monete', {'premioBoss': premioBoss}) : tr('Una stella in ogni livello'),
@@ -879,8 +934,36 @@ class _SchermataSvelaState extends State<SchermataSvela> {
     });
   }
 
+  // L'illustrazione resta sopra al modello durante il sollevamento
+  // delle tessere. Nessuna scultura è caricata prima dell'esito.
+  Widget _soggetto(BuildContext context) {
+    final percorso = immaginiSvela[_immagine]!;
+    final immagine = Image.asset(percorso, fit: BoxFit.cover);
+    if (!_risolta || !haModello3D(percorso) || !AspettoRemoto.funzione('sculture_3d')) {
+      return immagine;
+    }
+    final premio = Scultura3D(percorso: percorso, stile: Stile3D.premio, alternativa: immagine);
+    if (movimentoRidotto(context)) return premio;
+    return Stack(fit: StackFit.expand, children: [
+      premio,
+      TweenAnimationBuilder<double>(
+        key: const ValueKey('svela-dissolvenza'),
+        duration: const Duration(milliseconds: 660),
+        curve: const Interval(.42, 1, curve: Curves.easeInOut),
+        tween: Tween(begin: 1.0, end: 0.0),
+        child: immagine,
+        builder: (_, valore, child) => valore <= 0
+            ? const SizedBox.shrink()
+            : Opacity(opacity: valore, child: child),
+      ),
+    ]);
+  }
+
+  bool _chiusura = false;
   Future<void> _avanti() async {
+    if (!_risolta || _chiusura) return;
     if (_indice + 1 >= _parole.length) {
+      _chiusura = true;
       g.progressi.guadagna('minigioco', moneteMinigioco('svela', _punti));
       if (_punti > (g.progressi.recordMini['svela'] ?? 0)) g.progressi.recordMini['svela'] = _punti;
       await g.progressi.salva();
@@ -931,14 +1014,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: Stack(fit: StackFit.expand, children: [
-                      if (_risolta)
-                        Scultura3D(
-                          percorso: immaginiSvela[_immagine]!,
-                          stile: Stile3D.premio,
-                          alternativa: Image.asset(immaginiSvela[_immagine]!, fit: BoxFit.cover),
-                        )
-                      else
-                        Image.asset(immaginiSvela[_immagine]!, fit: BoxFit.cover),
+                      _soggetto(context),
                       GridView.count(
                         primary: false,
                         crossAxisCount: _lato,

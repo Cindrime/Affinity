@@ -20,6 +20,7 @@ import 'partita.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../widget/replay_coppia.dart';
 import 'round_stanza.dart';
+import 'tempo_stanza.dart';
 import '../widget/trionfo.dart';
 import '../servizi/lingua.dart';
 
@@ -244,6 +245,10 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
   // La partita e la stanza osservano la stessa risposta del server.
   ValueNotifier<bool>? _fineRound;
   final _diretta = ValueNotifier<Map<String, dynamic>?>(null);
+  final _tempo = TempoStanza();
+  final _riscontro = ValueNotifier<String?>(null);
+  int _numeroInvio = 0;
+  bool _finaleRegistrata = false;
 
   Gioco get g => widget.gioco;
 
@@ -263,6 +268,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
   void dispose() {
     _t?.cancel();
     _diretta.dispose();
+    _tempo.dispose();
+    _riscontro.dispose();
     _codice.dispose();
     // chi lascia la stanza (anche a partita iniziata) esce davvero: i round non lo aspettano più
     if (_s != null && widget.prova == null) {
@@ -318,7 +325,15 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
     _applicata = richiesta;
     final cambiata = !_inPartita && (_errore != null || _finaleDaConfermare != null || !_uguali(_s, nuova));
     _errore = null;
+    final cambiaTurno = _s?['round'] != nuova['round'] || nuova['finito'] == true;
     _s = nuova;
+    if (cambiaTurno) {
+      _finaleRegistrata = false;
+      _numeroInvio++;
+      _riscontro.value = null;
+      _fineRound?.value = true;
+    }
+    _tempo.allinea(nuova);
     if (nuova['finito'] == true) {
       unawaited(Effetti.suono('corona'));
       _t?.cancel();
@@ -338,14 +353,13 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
         !_uguali(barra['giocatori'], nuova['giocatori'])) {
       _diretta.value = nuova;
     }
-    if (nuova['finito'] == true || nuova['round'] != _roundGiocato) {
-      _fineRound?.value = true;
-    }
     final sospesa = _finaleDaConfermare;
     if (sospesa != null) {
       if (!_stessoRound(sospesa) || (nuova['giocatori'] as List).whereType<Map>().any((g) => g['io'] == true && g['risolta'] == true)) {
+        _finaleRegistrata = _stessoRound(sospesa);
         _finaleDaConfermare = null;
         _invioFinale = false;
+        _riscontro.value = null;
       } else if (!_invioFinale) {
         unawaited(_inviaFinale(sospesa));
       }
@@ -356,16 +370,31 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
   bool _stessoRound(Map<String, dynamic> dati) => _s?['finito'] != true &&
       _s?['codice'] == dati['codice'] && _s?['round'] == dati['round'] && _s?['enigma'] == dati['enigma'];
 
+  // Una risposta lenta non può sostituire la conferma di un invio più recente.
+  Future<void> _inviaProgresso(Map<String, dynamic> dati) async {
+    if (!mounted || !_stessoRound(dati) || _finaleRegistrata || _finaleDaConfermare != null) return;
+    final invio = ++_numeroInvio;
+    _riscontro.value = tr('Invio in corso…');
+    final (j, errore) = await g.account.accOnline('stanza-mossa', dati);
+    if (!mounted || invio != _numeroInvio || !_stessoRound(dati)) return;
+    _riscontro.value = errore == null && j?['ok'] == true
+        ? null : tr('Progresso locale. Lo invieremo con la prossima parola.');
+  }
+
   // Una sola mossa terminale per round. Un errore di rete si recupera al
   // prossimo aggiornamento della stanza, senza ripetere mosse già scadute.
   Future<void> _inviaFinale(Map<String, dynamic> dati) async {
-    if (!mounted || _invioFinale || !_stessoRound(dati)) return;
+    if (!mounted || _invioFinale || _finaleRegistrata || !_stessoRound(dati)) return;
     _invioFinale = true;
+    _numeroInvio++;
+    _riscontro.value = tr('Una mossa è in attesa di conferma.');
     if (_finaleDaConfermare == null) setState(() => _finaleDaConfermare = dati);
     final (j, errore) = await g.account.accOnline('stanza-mossa', dati);
     if (!mounted || !identical(_finaleDaConfermare, dati)) return;
     _invioFinale = false;
     if (errore == null && j?['ok'] == true) {
+      _finaleRegistrata = true;
+      _riscontro.value = null;
       setState(() => _finaleDaConfermare = null);
     }
   }
@@ -433,6 +462,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
       return;
     }
     setState(() => _s = Map<String, dynamic>.from(stanza));
+    _tempo.allinea(stanza);
     if (stanza['finito'] != true) {
       unawaited(g.prefs.setString(SchermataStanze.chiaveRipresa(g),
         '${stanza['codice']}|${DateTime.now().millisecondsSinceEpoch}'));
@@ -448,7 +478,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
     final s = _s!;
     if (s['variante'] == 'intesa' || s['variante'] == 'bluff') return;
     final round = (s['round'] as num).toInt();
-    if (!Ritmo.inPrimoPiano || _inPartita || s['finito'] == true || round < 0 || round <= _roundGiocato || (s['attesa'] as num) > 0) return;
+    if (!Ritmo.inPrimoPiano || _inPartita || s['finito'] == true || round < 0 ||
+        round <= _roundGiocato || (s['attesa'] as num) > 0 || _tempo.value <= 0) return;
     final e = g.catalogo.liberi.where((x) => x.id == s['enigma']).firstOrNull;
     if (e == null) return;
     _inPartita = true;
@@ -467,7 +498,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
       if (p.risolta || arreso) {
         unawaited(_inviaFinale(dati));
       } else {
-        g.account.accOnline('stanza-mossa', dati);
+        unawaited(_inviaProgresso(dati));
       }
     }
 
@@ -480,9 +511,17 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
         modo: Modo.classic,
         titolo: '${s['modo'] == '2v2' ? '2 CONTRO 2' : 'BATTAGLIA'} · ${round + 1}/${s['totale']}',
         limite: Duration(seconds: math.max(1, (s['resta'] as num).toInt())),
+        chiaveBozzaDuello: 'stanza|$codice|$round',
+        secondiStanza: _tempo,
+        inviiStanza: ValueListenableBuilder<String?>(
+          valueListenable: _riscontro,
+          builder: (_, testo, __) => testo == null ? const SizedBox.shrink() :
+              Semantics(liveRegion: true, child: Text(testo, textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13, color: kOroChiaro))),
+        ),
         sopra: ValueListenableBuilder<Map<String, dynamic>?>(
           valueListenable: _diretta,
-          builder: (context, stato, child) => BarraStanza(stanza: stato ?? s, round: round),
+          builder: (context, stato, child) => BarraStanza(stanza: stato ?? s, round: round, tempo: _tempo),
         ),
         onMossa: invia,
         onFine: (p) {
@@ -642,7 +681,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
       }
       return RoundStanza(
         key: ValueKey((s['codice'], round, enigma.id)),
-        gioco: g, stanza: s, enigma: enigma,
+        gioco: g, stanza: s, enigma: enigma, tempo: widget.prova == null ? _tempo : null,
         invia: (mossa) async {
           final dati = {
             'codice': s['codice'], 'round': round, 'enigma': enigma.id,
@@ -702,16 +741,20 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
           Semantics(header: true, child: Text(intesa ? tr('2 contro 2 · Intesa') : bluff ? tr('Battaglia · Bluff') :
               due ? tr('2 contro 2') : tr('Battaglia'), style: serif(20))),
           CodiceInvito('${s['codice']}', testo: tr('Codice {codice}', {'codice': s['codice']}), dimensione: 22),
-          CambioArena(valore: attesa, child: Text(
+          ValueListenableBuilder<int>(valueListenable: _tempo, builder: (_, valore, __) {
+            final secondi = widget.prova == null ? valore : (attesa > 0 ? attesa : s['resta']);
+            return CambioArena(valore: attesa > 0, child: Text(
               round < 0
                   ? tr('Dai il codice agli altri. {testo}', {'testo': due ? tr('Servono 4 giocatori.') : tr('Da 3 a 10 giocatori.')})
+                  : secondi == 0 ? tr('In attesa…')
                   : attesa > 0
-                          ? tr('Enigma {v} di {totale} tra {attesa} s…', {'v': round + 1, 'totale': s['totale'], 'attesa': s['attesa']})
-                          : tr('Enigma {v} di {totale} in corso · {resta} s', {'v': round + 1, 'totale': s['totale'], 'resta': s['resta']}),
+                          ? tr('Enigma {v} di {totale} tra {attesa} s…', {'v': round + 1, 'totale': s['totale'], 'attesa': secondi})
+                          : tr('Enigma {v} di {totale} in corso · {resta} s', {'v': round + 1, 'totale': s['totale'], 'resta': secondi}),
               textAlign: TextAlign.center,
               style: TextStyle(color: attesa > 0 ? kOroChiaro : kSmorto,
                 fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()],
-                shadows: attesa > 0 ? const [Shadow(color: Color(0x9FE5A55F), blurRadius: 9)] : null))),
+                shadows: attesa > 0 ? const [Shadow(color: Color(0x9FE5A55F), blurRadius: 9)] : null)));
+          }),
         ]),
       ),
       const SizedBox(height: 8),
@@ -867,9 +910,12 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
           child: SafeArea(
             child: Column(children: [
               Intestazione(gioco: g, titolo: tr('Stanze')),
-              if (_occupato) Semantics(liveRegion: true, child: movimentoArena(context)
-                  ? LinearProgressIndicator(semanticsLabel: tr('Caricamento…'), color: kOro)
-                  : Text(tr('Caricamento…'), style: const TextStyle(color: kOroChiaro))),
+              if (_occupato) Semantics(liveRegion: true, child:
+                  _s?['variante'] != null && (_s?['round'] as num? ?? -1) >= 0
+                  ? Text(tr('Invio in corso…'), style: const TextStyle(color: kOroChiaro, fontSize: 13))
+                  : movimentoArena(context)
+                      ? LinearProgressIndicator(semanticsLabel: tr('Caricamento…'), color: kOro)
+                      : Text(tr('Caricamento…'), style: const TextStyle(color: kOroChiaro))),
               if (_errore != null) AvvisoArena(_errore!, rete: _s != null),
               // 16/12/2026: anche gli ospiti (senza account) giocano nelle stanze col codice, come nel duello online;
               // le stanze del club restano agli account. Interruttore admin «Duello online senza account».
@@ -925,7 +971,8 @@ class _TavoloStellare extends StatelessWidget {
 class BarraStanza extends StatelessWidget {
   final Map<String, dynamic> stanza;
   final int round;
-  const BarraStanza({super.key, required this.stanza, required this.round});
+  final TempoStanza? tempo;
+  const BarraStanza({super.key, required this.stanza, required this.round, this.tempo});
 
   @override
   Widget build(BuildContext context) {
@@ -1000,16 +1047,20 @@ class BarraStanza extends StatelessWidget {
       ));
     }
 
+    Widget urgenza(int sec) => sec <= 0 || sec > 10 ? const SizedBox.shrink() :
+        Semantics(label: tr('Tempo rimasto: {secondiRimasti} s', {'secondiRimasti': sec}),
+          child: _TracciaArena(valore: sec / 10, tinta: sec <= 5 ? const Color(0xFFFF897B) : kArancio,
+            urgente: true));
+
     return LayoutBuilder(builder: (context, box) {
       final colonne = box.maxWidth >= MediaQuery.textScalerOf(context).scale(137) * 2 ? 2 : 1;
       final larghezza = box.maxWidth / colonne;
       return Column(mainAxisSize: MainAxisSize.min, children: [
         if (stanza['avvisoRete'] case final String avviso)
           AvvisoArena(avviso, compatto: true),
-        if (resta != null && resta <= 10 && resta > 0)
-          Semantics(label: tr('Tempo rimasto: {secondiRimasti} s', {'secondiRimasti': resta}),
-            child: _TracciaArena(valore: resta / 10, tinta: resta <= 5 ? const Color(0xFFFF897B) : kArancio,
-              urgente: true)),
+        if (tempo case final t?)
+          ValueListenableBuilder<int>(valueListenable: t, builder: (_, sec, __) => urgenza(sec))
+        else if (resta != null) urgenza(resta),
         if (compagno != null)
           Row(children: [
             Icon(Icons.group_rounded, color: _tintaSquadra(compagno['squadra']), size: 18),
