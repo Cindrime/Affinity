@@ -81,7 +81,10 @@ void main() {
       for (var i = 0; i < indizi.length; i++) {
         final indizio = indizi[i];
         expect(find.text(indizio['testo']), findsOneWidget);
-        await tocca(find.text(tr(indizio['vero'] ? 'Tieni' : 'Scarta')).at(i));
+        final carta = find.byKey(ValueKey('indizio-${capitoli.indexOf(capitolo)}-$i'));
+        expect(find.descendant(of: carta, matching: find.text(indizio['testo'])), findsOneWidget);
+        await tocca(find.descendant(of: carta,
+            matching: find.text(tr(indizio['vero'] ? 'Tieni' : 'Scarta'))));
       }
       await tocca(find.text(tr(capitolo == capitoli.last
           ? 'Unisci gli indizi' : 'Capitolo successivo')));
@@ -89,6 +92,7 @@ void main() {
     expect(find.text(tr('Il grande indizio')), findsOneWidget);
     await tocca(find.text(tr('Concludi il caso')));
     await tocca(find.text(caso['colpevole']));
+    expect(find.text(tr('Quale movente ti sembra più plausibile?')), findsOneWidget);
     await tocca(find.text(tr('Cambia ipotesi')));
     await tocca(find.text(caso['colpevole']));
     await tocca(find.text(caso['movente']));

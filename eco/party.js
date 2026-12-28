@@ -125,8 +125,9 @@ export class Party extends DurableObject {
       const { codice } = await req.json();
       this.s = M.nuovaStanza({ codice, ora, formati });
       this.s.tv = casuale();
-      [this.s.astaAttiva, this.s.ritmoAttivo] = await Promise.all([
-        regolaAccesa(this.env, CHIAVE_ASTA), regolaAccesa(this.env, "funzioni.ritmo_party")
+      [this.s.astaAttiva, this.s.ritmoAttivo, this.s.varietaAttiva] = await Promise.all([
+        regolaAccesa(this.env, CHIAVE_ASTA), regolaAccesa(this.env, "funzioni.ritmo_party"),
+        regolaAccesa(this.env, "funzioni.varieta_party")
       ]);
       await this.salva();
       return J({ ok: true, codice, tv: this.s.tv });
@@ -231,9 +232,7 @@ export class Party extends DurableObject {
         break;
       case "rivincita":
         if (!comanda || s.fase !== "fine") return { errore: "Solo il capo, a fine serata." };
-        if (s.squadreAsta) s.rivinciteAsta = (s.rivinciteAsta || 0) + 1;
-        s.giocatori = s.giocatori.filter((x) => !x.uscito).map((x) => ({ ...x, punti: 0, ultimiPunti: 0, stat: {} }));
-        Object.assign(s, { fase: "attesa", indice: -1, scadenza: null, round: null, storia: [], saltaMomenti: false, squadreAsta: null, missioni: null, traditore: null, iniziata: null, finita: null });
+        M.rivincita(s);
         break;
       case "missione":
         if (!g) return { errore: "Non sei in questa serata." };

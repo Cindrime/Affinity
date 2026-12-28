@@ -127,42 +127,125 @@ class Account {
   /// Un movimento di monete già fatto sul telefono: con l'economia attiva lo conferma il server
   /// (fisso, a tetto o spesa: decide il server) e il saldo del server sostituisce quello del telefono.
   /// Senza rete resta in coda con la stessa chiave: un nuovo invio non conta mai due volte.
-  Future<void> movimento(String voce, int monete, {String? rif}) async {
-    if (!economiaAttiva || !registrato) return;
+  Future<int?> movimento(String voce, int monete, {String? rif}) async {
+    if (!economiaAttiva || !registrato) return null;
     final dati = {'voce': voce, 'monete': monete, if (rif != null) 'rif': rif, 'chiave': nuovaChiave()};
-    await _inviaEco('movimento', dati);
+    return _inviaEco('movimento', dati);
   }
 
   /// Partita finita: il server calcola monete e XP (una sola volta per enigma).
-  Future<void> partitaEsito(Map<String, dynamic> dati) async {
-    if (!economiaAttiva || !registrato) return;
-    await _inviaEco('partita-esito', dati);
+  Future<int?> partitaEsito(Map<String, dynamic> dati) async {
+    if (!economiaAttiva || !registrato) return null;
+    return _inviaEco('partita-esito', dati);
   }
 
-  Future<void> _inviaEco(String rotta, Map<String, dynamic> dati) async {
-    await svuotaCodaEconomia();
-    final (j, e) = await _chiama(rotta, dati);
-    if (_eSenzaRete(e)) {
-      final coda = _p.getStringList(_kCodaEco) ?? [];
-      coda.add(jsonEncode({'r': rotta, 'd': dati}));
-      await _p.setStringList(_kCodaEco, coda.length > 200 ? coda.sublist(coda.length - 200) : coda);
-    } else if (j != null) {
-      applicaSaldo(j['saldo']);
+  // Una sola fila per sessione. Le risposte di partita, Daily e livello
+  // contengono saldi assoluti senza numero di sequenza.
+  (String?, String)? _sessioneEco;
+  Completer<bool>? _turnoEco;
+  bool _cambioProfilo = false;
+
+  bool get _profiloAttivo {
+    final proprietario = DatiAccount.proprietario(_p);
+    return registrato && !_uscendo && !_cambioProfilo &&
+        (proprietario.isEmpty || proprietario == codice);
+  }
+
+  static const _maxCodaEco = 200;
+
+  Future<int?> _inviaEco(String rotta, Map<String, dynamic> dati) =>
+      _filaEco(jsonEncode({'r': rotta, 'd': dati, 'profilo': codice, 'id': nuovaChiave()}));
+
+  // Le righe di vecchie versioni non hanno il campo profilo. Non inoltriamo
+  // mai rotte arbitrarie, record corrotti o intestati a un altro account.
+  (String, Map<String, dynamic>)? _leggiEco(String riga) {
+    try {
+      final m = jsonDecode(riga);
+      if (m is Map && (m['profilo'] == null || m['profilo'] == codice)) {
+        final d = m['d'];
+        if (d is Map<String, dynamic>) {
+          if (m['r'] == 'partita-esito' && d['partita'] is String) return ('partita-esito', d);
+          if (m['r'] == 'movimento' && d['voce'] is String && d['monete'] is int) return ('movimento', d);
+        }
+      }
+    } on FormatException {
+      // Prosegui con la riga successiva.
     }
+    Diagnostica.recuperoLocale('Movimento non valido o di un altro profilo ignorato');
+    return null;
   }
 
   Future<void> svuotaCodaEconomia() async {
-    final coda = _p.getStringList(_kCodaEco) ?? [];
-    if (coda.isEmpty || token == null) return;
-    var i = 0;
-    for (; i < coda.length; i++) {
-      final m = jsonDecode(coda[i]) as Map<String, dynamic>;
-      final (j, e) = await _chiama(m['r'] as String, (m['d'] as Map).cast<String, dynamic>());
-      if (_eSenzaRete(e)) break;
-      if (j != null) applicaSaldo(j['saldo']);
-    }
-    await _p.setStringList(_kCodaEco, coda.sublist(i));
+    await _filaEco(null);
   }
+
+  Future<int?> _filaEco(String? nuova) async {
+    if (!_profiloAttivo) return null;
+    final sessione = (token, codice);
+    final coda = _p.getStringList(_kCodaEco) ?? [];
+    if (nuova == null && coda.isEmpty) return null;
+    final prima = _sessioneEco == sessione ? _turnoEco : null;
+    final turno = Completer<bool>();
+    _sessioneEco = sessione;
+    _turnoEco = turno;
+    bool corrente() => sessione == (token, codice) && _profiloAttivo;
+    var prosegui = false;
+    try {
+      // La cache locale di SharedPreferences cambia prima dell'await. Una
+      // seconda chiamata trova anche i movimenti ancora in attesa di rete.
+      final piena = coda.length >= _maxCodaEco;
+      if (nuova != null && !piena) {
+        coda.add(nuova);
+        await _p.setStringList(_kCodaEco, coda);
+      }
+      if (prima != null && !await prima.future) return null;
+      if (!corrente()) return null;
+
+      // Svuotiamo solo il prefisso presente all'ingresso. Un invio che si
+      // accoda durante la richiesta avrà il proprio turno e la sua ricevuta.
+      final attuali = _p.getStringList(_kCodaEco) ?? [];
+      final fine = attuali.lastIndexOf(coda.last);
+      int? monete;
+      final righe = [...attuali.take(fine + 1), if (piena && nuova != null) nuova];
+      for (final riga in righe) {
+        if (!corrente()) return null;
+        // A coda piena aspettiamo spazio, senza eliminare movimenti in volo.
+        if (piena && riga == nuova) {
+          final restanti = _p.getStringList(_kCodaEco) ?? [];
+          if (restanti.length >= _maxCodaEco) return null;
+          await _p.setStringList(_kCodaEco, [riga, ...restanti]);
+          if (!corrente()) return null;
+        }
+        final movimento = _leggiEco(riga);
+        if (movimento != null) {
+          final (j, e) = await _chiama(movimento.$1, movimento.$2, recuperabile: true);
+          if (!corrente() || _eSenzaRete(e)) return null;
+          if (j != null) {
+            applicaSaldo(j['saldo']);
+            if (riga == nuova && j['ok'] == true && j['duplicato'] != true &&
+                j['monete'] is int) {
+              monete = j['monete'] as int;
+            }
+          }
+        }
+        final restanti = _p.getStringList(_kCodaEco) ?? [];
+        if (restanti.isEmpty || restanti.first != riga) return null;
+        await _p.setStringList(_kCodaEco, restanti.sublist(1));
+      }
+      prosegui = corrente();
+      return prosegui ? monete : null;
+    } catch (_) {
+      Diagnostica.recuperoLocale('Invio dei movimenti monetari interrotto');
+      return null;
+    } finally {
+      if (identical(_turnoEco, turno)) {
+        _turnoEco = null;
+        _sessioneEco = null;
+      }
+      turno.complete(prosegui);
+    }
+  }
+
   Map<String, String> get auth => token == null ? const {} : {'authorization': 'Bearer $token'};
 
   Future<void> _ricorda() => _p.setString(
@@ -183,8 +266,9 @@ class Account {
   /// mandano indizi e accettano la risposta in quella lingua.
   /// Dal PC (sito su Windows, Mac, Linux) si dice al server che i dieci enigmi di Solo non servono
   /// (interruttore «funzioni.pc_senza_percorso»): senza, il server rifiutava duelli e tornei (18/12/2026).
-  Future<(Map<String, dynamic>?, String?)> _chiama(String rotta, Map<String, dynamic>? dati) =>
-      _richiesta('/api/acc/$rotta', dati == null ? null : {'lingua': Lingua.codice.value, if (Gioco.pcSenzaPercorso) 'pc': true, ...dati});
+  Future<(Map<String, dynamic>?, String?)> _chiama(String rotta, Map<String, dynamic>? dati, {bool recuperabile = false}) =>
+      _richiesta('/api/acc/$rotta', dati == null ? null : {'lingua': Lingua.codice.value, if (Gioco.pcSenzaPercorso) 'pc': true, ...dati},
+          recuperabile: recuperabile);
 
   /// Rotte dell'account (amici, sfide, inviti, lega…): /api/acc/...
   Future<(Map<String, dynamic>?, String?)> acc(String rotta, [Map<String, dynamic>? dati]) => _chiama(rotta, dati);
@@ -347,7 +431,7 @@ class Account {
 
   Future<(Map<String, dynamic>?, String?)> _richiesta(String percorso, Map<String, dynamic>? dati,
       {Map<String, String> extra = const {}, Duration attesa = const Duration(seconds: 20),
-      void Function(int, Map<String, dynamic>)? erroreHttp}) async {
+      bool recuperabile = false, void Function(int, Map<String, dynamic>)? erroreHttp}) async {
     int? stato;
     try {
       final h = {...auth, ...extra};
@@ -355,6 +439,7 @@ class Account {
           ? await _s.get(percorso, intestazioni: h, attesa: attesa)
           : await _s.post(percorso, dati, intestazioni: h, attesa: attesa);
       stato = r.statusCode;
+      if (recuperabile && (stato >= 500 || stato == 408 || stato == 429)) return (null, _senzaRete);
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       if (r.statusCode == 401 && token != null && h['authorization'] == 'Bearer $token' && '${j['errore']}'.startsWith('Sessione scaduta')) {
         // il server non riconosce più questo accesso (scaduto, password cambiata, Esci da un altro telefono…):
@@ -370,7 +455,7 @@ class Account {
       // Il corpo della risposta può contenere dati privati. Conserviamo
       // soltanto la categoria di errore per la diagnostica interna.
       ultimoErroreRete = '$percorso · ${stato == null ? '' : 'HTTP $stato · '}${e.runtimeType}';
-      return (null, stato == null ? _senzaRete : tr('Errore del server.'));
+      return (null, stato == null || (recuperabile && stato < 400) ? _senzaRete : tr('Errore del server.'));
     }
   }
 
@@ -678,9 +763,14 @@ class Account {
   /// messi da parte per quando rientra, così chi entra dopo con un altro account non li vede.
   /// Vale anche quando la sessione scade o l'account viene tolto dal server.
   Future<void> _tornaOspite() async {
-    await DatiAccount.allinea(_p, codice);
-    await DatiAccount.passaA(_p, '', progressi: progressi.toJson());
-    await _dimentica();
+    _cambioProfilo = true;
+    try {
+      await DatiAccount.allinea(_p, codice);
+      await DatiAccount.passaA(_p, '', progressi: progressi.toJson());
+      await _dimentica();
+    } finally {
+      _cambioProfilo = false;
+    }
     progressi.applica({});
     progressi.nome = tr('Ospite');
     // il telefono vuoto non deve mai sembrare più nuovo del salvataggio dell'account

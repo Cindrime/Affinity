@@ -68,6 +68,7 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | funzioni.tavolo_indagini | gioco | acceso | Collegamenti e deduzioni nelle storie Detective. |
 | funzioni.musica_dinamica | gioco | acceso | Adatta il sottofondo al ritmo della partita. |
 | funzioni.replay_sfide | gioco | acceso | Mostra i progressi a fine duello e i contributi di squadra. |
+| funzioni.varieta_party | gioco | acceso | Nelle nuove stanze distribuisce i ruoli segreti e ricorda i testi recenti fino alla chiusura della stanza. |
 | funzioni.ritmo_party | gioco | acceso | Nelle nuove serate adatta le pause ai testi e ai sorpassi. I tempi per giocare e votare restano invariati. |
 | funzioni.momenti_party | gioco | acceso | Racconta i momenti più divertenti prima del podio. |
 | funzioni.osservatorio_club | gioco | acceso | Mostra le scoperte accumulate insieme dal club. |

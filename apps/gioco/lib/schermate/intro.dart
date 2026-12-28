@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart' show Enigma;
 import '../servizi/aspetto_remoto.dart';
 import '../servizi/dati.dart';
+import '../servizi/listino.dart';
 import '../tema.dart';
 import 'allenamento.dart';
 import 'tutorial.dart';
@@ -104,7 +105,7 @@ class _SchermataIntroState extends State<SchermataIntro> {
           PrologoSolo([enigma.parolaItaliana], widget.gioco.catalogo.solo.length),
       ]) : null,
       azioni: (context) => Column(mainAxisSize: MainAxisSize.min, children: [
-            if (_esito == 'vinta' && SchermataTutorial.daMostrare(widget.gioco))
+            if (_esito == 'vinta' && SchermataTutorial.daMostrare(widget.gioco) && Listino.benvenuto > 0)
               Padding(
                   padding: const EdgeInsets.only(bottom: 14),
                   child: DecoratedBox(
@@ -115,7 +116,10 @@ class _SchermataIntroState extends State<SchermataIntro> {
                       child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                     const Icon(Icons.stars_rounded, color: kOro, size: 23),
                     const SizedBox(width: 8),
-                    Flexible(child: Semantics(liveRegion: true, child: Text(tr('+20 monete di benvenuto'),
+                    Flexible(child: Semantics(liveRegion: true, child: Text(
+                      Listino.benvenuto == 1
+                          ? "+${trN(1, '{n} moneta', '{n} monete')}"
+                          : tr('+20 monete di benvenuto').replaceFirst('20', Lingua.numero(Listino.benvenuto)),
                       textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w700)))),
                   ])))),
             if (_esito == 'svelata')
