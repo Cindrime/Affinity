@@ -5,6 +5,10 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 
+## Collezione 3D e ritmo delle partite in produzione · 28/12/2026
+
+Unito in `main` il ramo `codex/allusive-collezione-3d`, con 159 modelli: il pinguino di Svela resta illustrato. Le voci qui sotto riportano i conteggi delle prove fatte sul ramo, quando i modelli erano 160. I cinque interruttori nuovi (`funzioni.collezione_3d`, `funzioni.sculture_3d`, `funzioni.osservatorio_personale`, `funzioni.gesti_ritratto`, `funzioni.ritmo_party`) sono accesi e descritti in `docs/INTERRUTTORI.md`. Da misurare su iPhone fisico temperatura, consumi e risposta dei tocchi sopra il visore.
+
 ## Sette interventi sulle modalità esistenti · 28/12/2026
 
 Ramo `codex/allusive-collezione-3d`, a partire da `252ad419`. Interventi nell’app Flutter, nel servizio delle partite e nella Party TV. Restano invariati catalogo, motore delle affinità, punteggi e accrediti ufficiali.
@@ -45,7 +49,7 @@ Lavoro nell'app Flutter sul ramo `codex/allusive-collezione-3d` dopo `5b7d74dd`.
 ## Collezione 3D · 27/12/2026
 
 - **Integrata sul ramo `codex/allusive-collezione-3d`** a partire da `e7b2d4a0`. La Bacheca apre il catalogo con 160 illustrazioni e relative sculture statiche. Collegamenti contestuali in Profilo, Negozio, Avventura, Svela dopo la soluzione, Prova di grado e Ruota. La consultazione non assegna premi e non cambia lo stato degli acquisti. Interruttore `funzioni.collezione_3d`.
-- **Modelli**. 159 Pixal3D e un pinguino Meshy, rifiniti in Blender. Rigenerati da riferimenti isolati i cinque busti 0041, 0044, 0045, 0051 e 0053 e i trofei 0628, 0635, 0646 e 0675. Conservati gli ID e le illustrazioni di gioco. Il retro è una ricostruzione artistica. I GLB pesano insieme 118,92 MB prima del confezionamento e contengono 1.966.590 triangoli complessivi.
+- **Modelli**. 159 sculture rifinite in Blender. Il pinguino di Svela conserva l’illustrazione. Rigenerati da riferimenti isolati i cinque busti 0041, 0044, 0045, 0051 e 0053 e i trofei 0628, 0635, 0646 e 0675. Conservati gli ID e le illustrazioni di gioco. Il retro è una ricostruzione artistica. I GLB pesano insieme 118,92 MB prima del confezionamento e contengono 1.966.590 triangoli complessivi.
 - **Visore**. Rotazione, zoom, confronto con il disegno e vista del rilievo. Si carica un modello alla volta, con ritorno all’illustrazione in caso di errore o protezione del dispositivo. Pagina locale generata da `apps/gioco/tool/visore_3d` con licenza Three.js incorporata. Testi nelle sei lingue.
 - **Verifiche**. Reimportazione in Blender e confronto delle impronte dei 160 file. Nessun bordo aperto o non manifold rilevato. Compilazione web release del gioco, 59 test Flutter mirati e prova degli interruttori superati. Apertura di ogni modello nel visore Flutter Web tramite ingresso di prova senza account. Da controllare su dispositivi fisici il comportamento delle WebView, il consumo e la dimensione installata. Nessuna build iOS o pubblicazione in produzione.
 

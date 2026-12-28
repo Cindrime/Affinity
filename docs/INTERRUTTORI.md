@@ -68,6 +68,7 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | funzioni.tavolo_indagini | gioco | acceso | Collegamenti e deduzioni nelle storie Detective. |
 | funzioni.musica_dinamica | gioco | acceso | Adatta il sottofondo al ritmo della partita. |
 | funzioni.replay_sfide | gioco | acceso | Mostra i progressi a fine duello e i contributi di squadra. |
+| funzioni.ritmo_party | gioco | acceso | Nelle nuove serate adatta le pause ai testi e ai sorpassi. I tempi per giocare e votare restano invariati. |
 | funzioni.momenti_party | gioco | acceso | Racconta i momenti più divertenti prima del podio. |
 | funzioni.osservatorio_club | gioco | acceso | Mostra le scoperte accumulate insieme dal club. |
 | funzioni.intesa_2v2 | gioco | acceso | Permette di creare stanze con indizi diversi per i due compagni e un suggerimento a testa per round. |
@@ -168,6 +169,10 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | funzioni.avvisi_home | contenuti | acceso | I riquadri creati in Aspetto › Home e avvisi compaiono in cima alla Home, nella lingua del giocatore, con il tasto che apre una parte del gioco o una pagina. Spento = nessun avviso in Home (restano salvati). |
 | funzioni.pagine_server | contenuti | acceso | Le pagine fatte in Aspetto › Home e avvisi › Pagine (titoli, testi, immagini, tasti) si aprono dai tasti degli avvisi. Spento = i tasti verso le pagine non fanno nulla. |
 | funzioni.risparmio_calore | contenuti | acceso | Appena l'iPhone si intiepidisce la grafica passa da sola a Eco (animazioni ferme) e la Home chiede meno spesso al server; torna normale quando il telefono si raffredda. Spento = Eco solo quando il telefono è già caldo. |
+| funzioni.osservatorio_personale | contenuti | acceso | Sala personale dalla Bacheca con trofei, orbi e costellazioni. Le visite agli amici mostrano solo ritratto, grado e serie già pubblici. Richiede Collezione 3D. |
+| funzioni.gesti_ritratto | contenuti | acceso | Gesti brevi dei ritratti nei duelli e nel profilo, nel rispetto delle impostazioni di movimento e risparmio. |
+| funzioni.sculture_3d | contenuti | acceso | Mostra i modelli di Collezione 3D direttamente nelle schermate. Spegnilo per mantenere solo la galleria. Con Eco o protezione termica attiva tornano le illustrazioni. |
+| funzioni.collezione_3d | contenuti | acceso | Apre i modelli da ruotare dalla Bacheca e dai dettagli degli oggetti. Se disattivata restano le illustrazioni e le regole dei premi non cambiano. |
 | funzioni.animazioni_leggere | contenuti | acceso | Contro il telefono bollente: le animazioni di sfondo (cielo, orbe, cornici, video del profilo) si muovono 20 volte al secondo invece di 30 e si fermano dopo 10 secondi senza tocchi; con la grafica Eco restano ferme del tutto. I numeri si cambiano con le regole grafica.fps_ambiente e grafica.riposo_secondi. Spento = come prima (30 al secondo, ferme dopo 15 secondi). |
 | funzioni.celestial | contenuti | acceso | La Home come sala dell'osservatorio, con la sfera e la scelta Classica/Classificata dorata, e il benvenuto con Mira. Spento = Home e benvenuto di prima; le altre schermate restano nel nuovo stile. |
 | funzioni.musica_server | contenuti | acceso | Chi ha acceso «Musica ambient» sente i brani scaricati dal server (quelli di Natale solo fino al 6/1). Spento = la musica di prima, dentro l'app. |

@@ -17,9 +17,9 @@ void main() {
     GraficaVfx.simula();
   });
 
-  test('Il catalogo abbina 160 illustrazioni a 160 GLB locali e autonomi', () {
-    expect(modelli3D, hasLength(160));
-    expect(modelli3D.map((m) => m.immagine).toSet(), hasLength(160));
+  test('Il catalogo abbina 159 illustrazioni a 159 GLB locali e autonomi', () {
+    expect(modelli3D, hasLength(159));
+    expect(modelli3D.map((m) => m.immagine).toSet(), hasLength(159));
     expect(modelli3D.map((m) => m.famiglia).toSet(), hasLength(10));
     final disponibili = Directory('assets/modelli3d')
         .listSync()
