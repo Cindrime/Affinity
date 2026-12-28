@@ -1,3 +1,5 @@
+import 'coach.dart';
+import 'mira_personale.dart';
 import 'dart:async';
 import 'listino.dart';
 import 'dart:convert';
@@ -28,6 +30,7 @@ import 'widget_home.dart';
 import 'aspetto_remoto.dart';
 import 'daily_ieri.dart';
 import 'ricordo_stella.dart';
+import 'ritmo_personale.dart';
 import 'cornici_speciali.dart';
 import 'notifiche.dart';
 import 'serie.dart';
@@ -56,7 +59,7 @@ class ArchivioTelefono implements Archivio {
 
 /// Risposta alle tre operazioni già inviate. Un valore nullo indica che
 /// manca la ricevuta, non che l'importo accreditato sia zero.
-typedef AccreditiPartita = ({int? partita, int? daily, int? livello});
+typedef AccreditiPartita = ({int? partita, int? daily, int? livello, RicevutaEco? dettaglio});
 
 /// Ricompensa di una partita.
 class Ricompensa {
@@ -104,6 +107,9 @@ class Progressi {
   static const maxScudi = 3;
   final SharedPreferences _p;
   Set<String> risolti = {};
+  /// La stessa scrittura conserva premio e identificativo. Un arresto
+  /// prima della conferma al server non deve far riscuotere due volte.
+  Set<String> regaliRitirati = {};
   Map<String, RicordoStella> stelle = {};
 
   /// Gli ultimi enigmi giocati (risolti o no): per un po' non tornano, così le partite cambiano sempre.
@@ -238,6 +244,9 @@ class Progressi {
   /// Saldi e progressi seguono la copia scelta dall'account. Le scoperte
   /// invece si sommano per ID, senza ripagare la stessa vittoria.
   void ripristinaProfilo(Map<String, dynamic> j, {required bool usaCopia}) {
+    // I due dispositivi possono aver migliorato record diversi offline.
+    // Confrontiamo i massimi senza sommare partite, saldi o premi.
+    final seconda = usaCopia ? toJson() : j;
     final Set<String> altri;
     final Map<String, RicordoStella> ricordi;
     if (usaCopia) {
@@ -249,6 +258,46 @@ class Progressi {
       ricordi = RicordoStella.carica(j, altri);
     }
     risolti.addAll(altri);
+    int massimo(String k, int v) => seconda[k] is int && (seconda[k] as int) > v ? seconda[k] as int : v;
+    punti = massimo('punti', punti);
+    recordSerie = massimo('record', recordSerie);
+    partite = massimo('partite', partite);
+    vittorie = massimo('vittorie', vittorie);
+    tentativiTotali = massimo('tentativi', tentativiTotali);
+    indiziTotali = massimo('indizi', indiziTotali);
+    perfetti = massimo('perfetti', perfetti);
+    risoltiConPoco = massimo('risoltiConPoco', risoltiConPoco);
+    void unisci(String k, Map<String,int> valori) {
+      final salvati = seconda[k];
+      if (salvati is! Map) return;
+      for (final e in salvati.entries) {
+        final id = e.key, v = e.value;
+        if (id is String && v is int && v > (valori[id] ?? -1)) valori[id] = v;
+      }
+    }
+    unisci('avventura', avventura);
+    unisci('recordMini', recordMini);
+    unisci('giorniDaily', giorniDaily);
+    // Una partita arretrata può allungare la serie dello stesso giorno
+    // senza avanzare la data. Il giorno successivo può invece ricominciare da 1.
+    final data = seconda['ultimaDaily'];
+    if (data is String && DateTime.tryParse(data) != null) {
+      if (data.compareTo(ultimaDaily ?? '') > 0) {
+        ultimaDaily = data;
+        if (seconda['serie'] is int) serieDaily = seconda['serie'] as int;
+      } else if (data == ultimaDaily) {
+        serieDaily = massimo('serie', serieDaily);
+      }
+    }
+    final accesso = seconda['accessoUltimo'];
+    if (accesso is String && DateTime.tryParse(accesso) != null) {
+      if (accesso.compareTo(accessoUltimo ?? '') > 0) {
+        accessoUltimo = accesso;
+        if (seconda['accessoSerie'] is int) accessoSerie = seconda['accessoSerie'] as int;
+      } else if (accesso == accessoUltimo) {
+        accessoSerie = massimo('accessoSerie', accessoSerie);
+      }
+    }
     for (final e in ricordi.entries) {
       stelle[e.key] = stelle[e.key]?.unisci(e.value) ?? e.value;
     }
@@ -257,6 +306,8 @@ class Progressi {
   /// Carica i progressi da un JSON (dal telefono o dall'account).
   void applica(Map<String, dynamic> j) {
     risolti = {for (final x in j['risolti'] as List? ?? const []) x.toString()};
+    final doni = j['regaliRitirati'];
+    regaliRitirati = doni is List ? doni.whereType<String>().toSet() : {};
     stelle = RicordoStella.carica(j, risolti);
     recenti = [for (final x in j['recenti'] as List? ?? const []) x.toString()];
     storico = [for (final x in j['storico'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
@@ -452,7 +503,7 @@ class Progressi {
     return true;
   }
 
-  Future<Ricompensa> registra(Partita p, {String? tema, String? difficolta, DateTime? oggiDaily, bool saldoServer = false, Future<int?>? accreditoPartita}) async {
+  Future<Ricompensa> registra(Partita p, {String? tema, String? difficolta, DateTime? oggiDaily, bool saldoServer = false, Future<int?>? accreditoPartita, Future<RicevutaEco?>? dettaglioPartita}) async {
     partite++;
     var scudiUsati = 0, seriePersa = 0, daRecuperare = 0;
     final provaPrima = provaDisponibile;
@@ -531,6 +582,7 @@ class Progressi {
     // subito anche se una di loro rimane in coda per mancanza di rete.
     Future<AccreditiPartita> ricevute() async => (
       partita: await accreditoPartita,
+      dettaglio: await dettaglioPartita,
       daily: daily == 0 ? 0 : await bonus,
       livello: bonusLiv == 0 ? 0 : await passaggio,
     );
@@ -621,6 +673,7 @@ class Progressi {
   Map<String, dynamic> toJson() => {
         'risolti': risolti.toList(),
         if (stelle.isNotEmpty) 'stelle': {for (final e in stelle.entries) e.key: e.value.toJson()},
+        if (regaliRitirati.isNotEmpty) 'regaliRitirati': regaliRitirati.toList(),
         'recenti': recenti,
         'votiEnigmi': votiEnigmi,
         'storico': storico,
@@ -980,7 +1033,14 @@ class Gioco {
     ].where((e) => !catalogoFermi.contains(e.id) && visti.add(e.id)).toList();
   }
 
-  Enigma enigmaDuello({bool classificata = false, math.Random? rnd}) {
+  Enigma enigmaDuello({bool classificata = false, math.Random? rnd}) =>
+      _classica(classificata, rnd, personale: false);
+
+  /// La stessa rosa della Classica, con un ritmo personale solo in singolo.
+  Enigma classicaLibera({math.Random? rnd}) =>
+      _classica(false, rnd, personale: true);
+
+  Enigma _classica(bool classificata, math.Random? rnd, {required bool personale}) {
     final possibili = poolDuello(classificata: classificata);
     final varia = !classificata && classicaVaria;
     final recenti = progressi.recenti;
@@ -988,7 +1048,7 @@ class Gioco {
     var scelta = nuovi;
     if (scelta.isEmpty && varia) scelta = _daRigiocare(possibili);
     if (scelta.isEmpty) scelta = possibili;
-    return _sceltaPesata(scelta, rnd ?? math.Random(), 0, ampia: varia);
+    return _sceltaPesata(scelta, rnd ?? math.Random(), 0, ampia: varia, personale: personale);
   }
 
   /// L'enigma di un duello nella lingua del giocatore: dal catalogo del telefono oppure,
@@ -1714,7 +1774,7 @@ class Gioco {
         var scelta = tutti.where((e) => !progressi.risolti.contains(e.id) && !recenti.contains(e.id)).toList();
         if (scelta.isEmpty) scelta = tutti.where((e) => !progressi.risolti.contains(e.id)).toList();
         if (scelta.isEmpty) scelta = _daRigiocare(tutti);
-        return _sceltaPesata(scelta, caso, spostamento);
+        return _sceltaPesata(scelta, caso, spostamento, personale: spostamento == 0);
       }
     }
     final recenti = progressi.recenti.toSet();
@@ -1735,16 +1795,25 @@ class Gioco {
 
   /// Un enigma vicino al livello del giocatore (un po' sopra), con qualche sorpresa.
   /// Con [ampia] (Classica varia) la difficoltà conta poco: tutti escono, quelli vicini al livello un po' di più.
-  Enigma _sceltaPesata(List<Enigma> pool, math.Random caso, double spostamento, {bool ampia = false}) {
+  Enigma _sceltaPesata(List<Enigma> pool, math.Random caso, double spostamento,
+      {bool ampia = false, bool personale = false}) {
+    final ritmo = personale && AspettoRemoto.funzione('ritmo_personale')
+        ? RitmoPersonale.leggi(progressi.storico, catalogo.lingua, progressi.elo)
+        : RitmoPersonale.normale;
     final obiettivo = progressi.elo + (progressi.partiteElo < 10 ? 20 : 70) + spostamento;
     final debole = temaDebole;
     final pesi = <double>[];
     var totale = 0.0;
     final sigma = ampia ? 400.0 : 170.0, minimo = ampia ? .35 : .04;
     for (final e in pool) {
-      final d = Progressi.valoreDifficolta(difficoltaDi(e)) - obiettivo;
+      final fascia = Progressi.valoreDifficolta(difficoltaDi(e));
+      final d = fascia - obiettivo;
       var w = math.exp(-(d * d) / (2 * sigma * sigma)) + minimo; // anche i lontani hanno una possibilità
-      if (debole != null && temaDi(e) == debole) w *= 1.3; // un po' più spesso il tema in cui si va peggio
+      if (ritmo.passo != PassoPersonale.normale) {
+        w *= ritmo.fattore(fascia, temaDi(e));
+      } else if (debole != null && temaDi(e) == debole) {
+        w *= 1.3; // un po' più spesso il tema in cui si va peggio
+      }
       if (e.autore == 'aehtra') w *= 1.15; // gli enigmi nuovi e approvati escono un po' di più
       pesi.add(w);
       totale += w;
@@ -1980,7 +2049,7 @@ class Gioco {
   }
 
   /// Salva i progressi e manda al server il feedback della partita (per far crescere Mira).
-  Future<Ricompensa> fine(Partita p, {bool avventura = false}) async {
+  Future<Ricompensa> fine(Partita p, {bool avventura = false, bool libera = false}) async {
     if (p.modo == Modo.daily && AspettoRemoto.funzione('daily_ieri')) {
       // Un confronto personale resta sul dispositivo, separato per profilo.
       unawaited(ricordaPiste(prefs, Progressi.giorno(oggiDaily), p, catalogo));
@@ -1995,11 +2064,23 @@ class Gioco {
         't': p.tentativi.length,
         's': p.durata.inSeconds,
         'm': p.modo.name,
+        'l': p.enigma.lingua,
+        if (libera && !avventura && p.modo == Modo.classic) ...{
+          'libera': true,
+          'fascia': Progressi.valoreDifficolta(p.difficoltaPunti),
+          if (temaDi(p.enigma) case final tema?) 'tema': tema,
+          if (progressi.risolti.contains(p.enigma.id)) 'ripasso': true,
+        },
         'q': DateTime.now().toIso8601String().substring(0, 16),
         'b': p.tentativi.isEmpty ? 0 : p.tentativi.map((t) => t.percentuale).reduce(math.max).round(),
       },
       ...progressi.storico,
     ].take(150).toList();
+    if (libera && AspettoRemoto.funzione('mira_personale') && CoachGioco.attivo &&
+        CoachGioco.scelto(prefs) == null) {
+      final battuta = BattutaMira.scegli(progressi.storico, Lingua.codice.value);
+      if (battuta != null) progressi.storico.first['mira'] = battuta.name;
+    }
     Obiettivi.partita(progressi, p);
     Stagioni.partita(progressi, p);
     MissioniStagione.partita(this, p);
@@ -2017,8 +2098,8 @@ class Gioco {
         'enigma': p.enigma.id,
       });
     }
-    final accredito = account.economiaAttiva && account.registrato ? Completer<int?>() : null;
-    final r = await progressi.registra(p, tema: temaDi(p.enigma), difficolta: difficoltaDi(p.enigma), oggiDaily: oggiDaily, saldoServer: accredito != null, accreditoPartita: accredito?.future);
+    final accredito = account.economiaAttiva && account.registrato ? Completer<RicevutaEco?>() : null;
+    final r = await progressi.registra(p, tema: temaDi(p.enigma), difficolta: difficoltaDi(p.enigma), oggiDaily: oggiDaily, saldoServer: accredito != null, accreditoPartita: accredito?.future.then((r) => r?.monete), dettaglioPartita: accredito?.future);
     // cornice della festa in corso (Natale, Capodanno…): tua per sempre giocando durante la festa
     if (CorniciSpeciali.dopoPartita(progressi).isNotEmpty) await progressi.salva();
     if (p.modo == Modo.daily) {
@@ -2027,7 +2108,7 @@ class Gioco {
       if (r.seriePersa > 0) unawaited(segnaSerie('fermata', r.seriePersa));
     }
     // economia sul server: le monete della partita le calcola il server, una volta per enigma (ID stabile della partita)
-    final invio = account.partitaEsito({
+    final invio = account.ricevutaPartita({
       'partita': '${p.enigma.id}-${p.inizio.microsecondsSinceEpoch}',
       'enigma': p.enigma.id,
       'tentativi': p.tentativi.length.clamp(1, 500),

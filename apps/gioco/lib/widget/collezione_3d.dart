@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../servizi/aspetto_remoto.dart';
@@ -236,10 +237,18 @@ class _Dettaglio extends StatefulWidget {
 
 class _DettaglioState extends State<_Dettaglio> {
   late Modello3D _modello = widget.modello;
+  Timer? _sfoglio;
+
   void _cambia(int delta) {
     final lista = widget.elenco;
     if (lista.length < 2) return;
     _modello = lista[(lista.indexOf(_modello) + delta) % lista.length];
+    // L'illustrazione e il titolo cambiano subito. Non creare una WebView
+    // nativa per ciascuna pressione ravvicinata sulle frecce della galleria.
+    _sfoglio?.cancel();
+    _sfoglio = Timer(const Duration(milliseconds: 180), () {
+      setState(() => _sfoglio = null);
+    });
     _riparti();
   }
 
@@ -252,6 +261,7 @@ class _DettaglioState extends State<_Dettaglio> {
 
   @override
   void dispose() {
+    _sfoglio?.cancel();
     _comando.dispose();
     super.dispose();
   }
@@ -329,7 +339,7 @@ class _DettaglioState extends State<_Dettaglio> {
         padding: const EdgeInsets.all(18), child: Center(child: _Arte(m)));
     return CustomPaint(
       painter: const _Piedistallo(),
-      child: eco || _errore || _illustrazione
+      child: eco || _errore || _illustrazione || _sfoglio != null
           ? arte
           : Visore3D(
               key: ValueKey(_tentativo),

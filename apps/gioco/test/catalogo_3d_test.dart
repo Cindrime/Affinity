@@ -139,4 +139,30 @@ void main() {
     expect(find.byType(Visore3D), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('Sfogliare dieci modelli avvia solo il visore finale',
+      (tester) async {
+    GraficaVfx.simula(calore: 2);
+    await tester.pumpWidget(MaterialApp(
+        theme: temaAffinity,
+        home: const Scaffold(body: Center(child: AccessoCollezione3D()))));
+    await tester.tap(find.text('Galleria 3D'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Coppe'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scultura-0102')));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 10; i++) {
+      await tester.tap(find.byTooltip('Modello successivo'));
+      if (i == 0) GraficaVfx.simula();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(Visore3D), findsNothing);
+    }
+    await tester.pump(const Duration(milliseconds: 85));
+    final coppe = modelli3D.where((m) => m.famiglia == 'Coppe').toList();
+    final indice = coppe.indexWhere((m) => m.id == '0102');
+    final finale = coppe[(indice + 10) % coppe.length];
+    expect(tester.widget<Visore3D>(find.byType(Visore3D)).asset, finale.asset);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

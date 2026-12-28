@@ -12,6 +12,10 @@ Prima del rilascio, sul dispositivo fisico verificare il caricamento a freddo, i
 
 ## Regia e consumi
 
+L'app controlla l'intestazione del GLB prima di consegnarlo al visore, che verifica anche il JSON e l'assenza di riferimenti esterni. Nel browser il modello passa come copia binaria trasferibile alla sola finestra della scena. Sul telefono la WebView riceve un blocco di 48 KiB alla volta, decodificato direttamente nel buffer finale. In pausa, il blocco successivo attende il primo layout al rientro. Se l'utente nel frattempo è uscito, la coda si interrompe. Sfogliando la galleria, il titolo e il disegno cambiano subito e il modello parte dopo 180 ms senza ulteriori cambi.
+
+Con `node trasferimento.test.mjs` controllare l'identità byte per byte dei 160 modelli e il rifiuto di blocchi troncati e risorse esterne. Nel campione del 28/12/2026 il carico utile per una visita completa ai 160 modelli nel browser passa da 159.050.816 caratteri base64 a 119.287.964 byte binari. Nel canale mobile la stringa base64 più grande da mantenere passa da 1.226.944 a 65.536 caratteri. Si tratta delle dimensioni delle rappresentazioni dei dati. Non sono misure di memoria totale, temperatura, banda Internet o durata della batteria.
+
 Il visore riceve soltanto il profilo di movimento ricavato dal catalogo locale, lo stile e (per le serie) la soglia associata al modello. `Stile3D.teca` aggiunge il piedistallo fisso. `Stile3D.ritratto` accetta `Reazione3D`. Cambiare `impulso` per ripetere lo stesso gesto. Si muove l'intero busto, senza simulare un rig facciale. Le scie sono un solo gruppo di punti. I modelli non ruotano a riposo.
 
 La durata di entrata parte dal primo rendering. I profili Standard e superiori hanno rispettivamente 480 e 576 pixel massimi sul lato lungo per le scene decorative, 960 e 1152 per la galleria. Tre ritardi ravvicinati riducono la risoluzione e sospendono le scie fino alla chiusura della scena. Limiti indicativi di 24 o 30 fotogrammi al secondo, 15 in condizioni di ritardo, fino a 60 su gesto in galleria e 30 se rallentata. Il tempo dei fotogrammi non è una misura della temperatura.

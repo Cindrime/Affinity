@@ -1,4 +1,13 @@
 {
+ "L’altra volta ti era sfuggita. Stavolta l’hai trovata!": "Da última vez, ela escapou. Agora você acertou!",
+ "Un solo indizio. Ti è bastato quello!": "Uma pista só. Foi o bastante!",
+ "Hai trovato la parola con meno tentativi.": "Você acertou a palavra com menos tentativas.",
+ "Dopo due enigmi difficili, ecco la svolta!": "Depois de dois enigmas difíceis, veio a virada!",
+ "Riparti dal primo indizio. Prova a leggerlo in un altro senso.": "Volte à primeira pista. Será que ela tem outro sentido?",
+ "Ascolta Mira": "Ouvir Mira",
+ "Ferma la voce": "Parar o áudio",
+ "Tetto giornaliero. Monete messe da parte: {n}. Recuperale da domani risolvendo di nuovo enigmi già vinti.": "Limite diário atingido. Moedas reservadas: {n}. A partir de amanhã, recupere-as resolvendo de novo enigmas já vencidos.",
+ "Monete recuperate incluse nel totale: {n}": "Moedas recuperadas já incluídas no total: {n}",
  "Sei primo a pari merito!": "Partilhas o primeiro lugar!",
  "Primo posto condiviso": "Primeiro lugar partilhado",
  "Stima": "Estimativa",

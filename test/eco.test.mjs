@@ -844,6 +844,7 @@ test("acquisti App Store: verificati con Apple, una volta per transazione, mai p
   assert.equal((await a.chiama("/api/gestione/pagamenti", { token: admin.token, corpo: { attivi: true, conferma: "ATTIVA PAGAMENTI" } })).j.attivi, true);
   const [r1, r2] = await Promise.all([compra(g, "1000000001"), compra(g, "1000000001")]);
   assert.ok(r1.status === 200 && r2.status === 200);
+  for (const r of [r1, r2]) assert.equal(r.j.saldo.monete, 3400);
   assert.equal((await saldo(a, g)).saldo.monete, 100 + 3300, "accreditato una volta");
   assert.ok(jwtVisto.startsWith("Bearer ey") && jwtVisto.split(".").length === 3, "JWT firmato per Apple");
   assert.equal((await compra(h, "1000000001")).status, 409, "la stessa transazione non vale per un altro account");
@@ -852,6 +853,21 @@ test("acquisti App Store: verificati con Apple, una volta per transazione, mai p
   assert.equal((await compra(g, "1000000003")).status, 400, "altra app");
   assert.equal((await compra(g, "1000000004")).status, 409, "rimborsato");
   assert.equal((await compra(g, "9999999999")).status, 404, "inesistente");
+  const { contoApple } = (await a.chiama("/api/acc/prodotti", { token: g.token })).j;
+  assert.ok(contoApple);
+  const prima = (await saldo(a, h)).saldo;
+  for (const [i, prodotto] of ["monete_1000", "aethra_60", "allusive_senza_pubblicita"].entries()) {
+    const id = "100000001" + i;
+    transazioni[id] = { ...transazioni["1000000001"], productId: prodotto, transactionId: id, appAccountToken: contoApple.toUpperCase() };
+    assert.equal((await compra(h, id)).status, 409, "prima verifica dal profilo sbagliato");
+    const recupero = await compra(g, id);
+    assert.equal(recupero.status, 200);
+    assert.equal(recupero.j.duplicato, false);
+    assert.equal((await compra(g, id)).j.duplicato, true);
+    assert.equal((await compra(h, id)).status, 409, "reinvio dal profilo sbagliato");
+  }
+  assert.deepEqual((await saldo(a, h)).saldo, prima);
+  assert.equal((await saldo(a, g)).saldo.monete, 4400);
   assert.ok(chiamate > 0);
 });
 

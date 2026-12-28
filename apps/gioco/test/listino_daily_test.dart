@@ -115,7 +115,7 @@ void main() {
     await mostra(Ricompensa(monete: 19, conferma: attesaSuccessiva.future));
     expect(t.widget<MoneteEsito>(find.byType(MoneteEsito)).totale, 19);
     expect(find.textContaining('Stima'), findsOneWidget);
-    attesaSuccessiva.complete((partita: 19, daily: 0, livello: 0));
+    attesaSuccessiva.complete((partita: 19, daily: 0, livello: 0, dettaglio: null));
     await t.pump();
     expect(g.progressi.monete, 615);
     expect(invii, 1);
@@ -123,7 +123,7 @@ void main() {
       final n = await a.partitaEsito({'partita': 'senza-premio'});
       return Ricompensa(
           monete: 30,
-          conferma: Future.value((partita: n, daily: 0, livello: 0)));
+          conferma: Future.value((partita: n, daily: 0, livello: 0, dettaglio: null)));
     }
 
     await mostra(await altra());

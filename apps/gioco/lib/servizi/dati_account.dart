@@ -25,6 +25,7 @@ class DatiAccount {
     'affinity-regali-ritirati',
     'affinity-coda-v1',
     'affinity-coda-economia-v1',
+    'affinity-coda-economia-riserva-v1',
     'affinity-club',
     'affinity-prima-sfida',
     'affinity-piste-daily',
@@ -65,11 +66,17 @@ class DatiAccount {
       for (final k in chiavi) {
         final v = p.get(k);
         if (v != null) scatola[k] = v is List ? [for (final x in v) '$x'] : v;
-        await p.remove(k);
       }
       if (progressi != null) scatola['_progressi'] = progressi;
-      await p.setString('$_prefisso$vecchio', jsonEncode(scatola));
-      await _pota(p);
+      // Mai cancellare la coda attiva prima di aver salvato l'archivio.
+      if (!await p.setString('$_prefisso$vecchio', jsonEncode(scatola))) {
+        throw StateError('Archivio del profilo non confermato');
+      }
+      for (final k in chiavi) {
+        if (p.containsKey(k) && !await p.remove(k)) {
+          throw StateError('Cambio profilo non completato');
+        }
+      }
     }
     Map<String, dynamic>? suoi;
     if (nuovo.isNotEmpty) {
@@ -82,11 +89,13 @@ class DatiAccount {
             await _rimetti(p, k, scatola[k]);
           }
           if (scatola['_progressi'] is Map) suoi = Map<String, dynamic>.from(scatola['_progressi'] as Map);
+          await p.remove('$_prefisso$nuovo');
         } catch (_) { Diagnostica.recuperoLocale('Ripristino dei dati locali incompleto'); }
-        await p.remove('$_prefisso$nuovo');
       }
     }
     await p.setString(kProprietario, nuovo);
+    // L'account che sta rientrando non deve essere quello potato.
+    if (vecchio.isNotEmpty) await _pota(p);
     return suoi;
   }
 
@@ -114,7 +123,7 @@ class DatiAccount {
       final l = [for (final x in v) '$x'];
       if (_daUnire.contains(k) && ora is List) {
         await p.setStringList(k, {...l, ...ora.map((x) => '$x')}.toList());
-      } else if (k == 'affinity-coda-v1' || k == 'affinity-coda-economia-v1') {
+      } else if (k == 'affinity-coda-v1' || k == 'affinity-coda-economia-v1' || k == 'affinity-coda-economia-riserva-v1') {
         await p.setStringList(k, [...l, if (ora is List) ...ora.map((x) => '$x')]);
       } else {
         await p.setStringList(k, l);

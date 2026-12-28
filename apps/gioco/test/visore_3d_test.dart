@@ -1,5 +1,6 @@
 import 'dart:typed_data' show Endian;
 import 'dart:convert';
+import 'dart:async';
 
 import 'package:affinity/widget/visore_3d.dart';
 import 'package:flutter/widgets.dart';
@@ -53,6 +54,7 @@ class _Controller extends PlatformWebViewController {
   _Controller(super.params) : super.implementation();
 
   final script = <String>[];
+  Completer<void>? blocco;
   late JavaScriptChannelParams canale;
   bool rimosso = false;
   String pagina = "";
@@ -83,6 +85,7 @@ class _Controller extends PlatformWebViewController {
   @override
   Future<void> runJavaScript(String javaScript) async {
     script.add(javaScript);
+    if (javaScript.contains('_glb.push')) await blocco?.future;
   }
 }
 
@@ -153,6 +156,8 @@ void main() {
       }
     });
     final parti = c.script.where((s) => s.contains('_glb.push')).toList();
+    expect(c.script.first, contains('.chunks(130000)'));
+    expect(c.script.last, contains('.load(window._glb.finish())'));
     expect(parti.length, 3);
     expect(parti.every((s) => s.length < 66000), isTrue);
     expect(parti.map((s) => s.split('"')[1]).join(),
@@ -177,6 +182,32 @@ void main() {
     c.evento('error');
     expect(errori, 0);
   });
+
+  for (final annulla in [false, true]) {
+    testWidgets('Pausa fra i blocchi e ${annulla ? "chiusura" : "ripresa"}',
+        (tester) async {
+      await tester.pumpWidget(visore(modello));
+      await tester.pump();
+      final c = piattaforma.controller;
+      c.blocco = Completer<void>();
+      c.evento('ready');
+      await tester.pump();
+      int parti() => c.script.where((s) => s.contains('_glb.push')).length;
+      expect(parti(), 1);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      c.blocco!.complete();
+      await tester.pump(const Duration(seconds: 40));
+      expect(parti(), 1);
+      expect(c.script.last, contains('pause'));
+      if (annulla) await tester.pumpWidget(const SizedBox.shrink());
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(parti(), annulla ? 1 : 3);
+      expect(c.script.last, contains(annulla ? 'dispose' : '.load('));
+      expect(errori, 0);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
 
   testWidgets(
       'Teca con profilo locale, memoria e pausa prima del primo fotogramma',

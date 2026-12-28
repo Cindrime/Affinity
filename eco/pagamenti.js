@@ -165,10 +165,15 @@ export async function verifica(cx, b) {
   if (!prodotto) return J({ errore: "Prodotto sconosciuto." }, 400);
   if (info.revocationDate) return J({ errore: "Acquisto rimborsato o annullato." }, 409);
   if (t.sandbox && !((await st.get("cfg:pagamenti")) || {}).sandbox) return J({ errore: "Acquisto di prova (sandbox) non accettato." }, 409);
+  // StoreKit può riconsegnare una ricevuta incompleta dopo un cambio di profilo.
+  // Il vincolo viene da Apple, mai dal corpo della richiesta. Le ricevute
+  // precedenti senza UUID restano compatibili. Plus verifica la sua linea di rinnovi.
+  if (!prodotto.plus && info.appAccountToken && String(info.appAccountToken).toLowerCase() !== await contoApple(uid))
+    return J({ errore: "Questo acquisto appartiene a un altro account." }, 409);
   const quantita = Math.max(1, Math.min(10, Math.floor(+info.quantity || 1)));
   return st.transaction(async (txn) => {
     const ancora = await txn.get("iap:" + id);
-    if (ancora) return ancora.uid === uid ? J({ ok: true, duplicato: true, ...ancora.esito }) : J({ errore: "Questo acquisto appartiene a un altro account." }, 409);
+    if (ancora) return ancora.uid === uid ? J({ ok: true, duplicato: true, ...ancora.esito, saldo: L.vista(await L.leggi(txn, uid)) }) : J({ errore: "Questo acquisto appartiene a un altro account." }, 409);
     let esito, eco = await L.assicuraTxn(txn, uid, ora);
     if (prodotto.monete) {
       const m = await L.muoviTxn(txn, uid, { chiave: "iap:" + id, tipo: "acquisto", monete: prodotto.monete * quantita, rif: info.productId, nota: prodotto.euro + (t.sandbox ? " (prova)" : "") }, ora);

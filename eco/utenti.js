@@ -24,7 +24,7 @@ const lingueTorneo = (t) => [...new Set([...t.iscritti.filter((g) => !g.rivale).
 const chiediLingue = (...l) => "&lingue=" + [...new Set(l.map(linguaValida))].join(",");
 import { percentualeTorneo, taraturaPrivata } from "./affinita.js";
 import { percentualeLingua } from "./motore_lingue.js";
-import { percentualeConMira, parolaNuovaMira, nonGiudicataMira } from "./affinita_mira.js";
+import { percentualeConMira, parolaNuovaMira, nonGiudicataMira, regolaAccesa } from "./affinita_mira.js";
 import {QUOTA_QUALIFICAZIONE, POSTI_QUALIFICAZIONE, prenotazione,
   ingressoGratis, rimborsaQualificazione, premiaQualificazione} from "./qualificazioni.js";
 import {regolaSerie, riservaSerie, nuovaSerie, chiudiManche} from "./serie_torneo.js";
@@ -146,6 +146,10 @@ async function eventoAttivo(cx) {
     return j?.evento && Date.parse(j.evento.fino) > cx.ora ? j.evento : null;
   } catch (e) { return null; }
 }
+// Il recupero occupa al massimo un decimo del tetto esistente. Mai un bonus
+// extra, mai moltiplicato di nuovo e solo su una rivincita vinta.
+const TETTO_RECUPERO = Math.floor(C.TETTO_MONETE_PARTITE_GIORNO / 10);
+
 // Partita risolta: il client manda SOLO l'ID stabile e i fatti della partita; importi calcolati qui.
 export async function partitaEsito(cx, b) {
   const { st, uid, ora } = cx;
@@ -157,24 +161,74 @@ export async function partitaEsito(cx, b) {
       tent < 1 || tent > 500 || ind < 1 || ind > 5 || sec < 0 || sec > 86400 || extra < 0) return no("Dati della partita non validi.");
   const risolta = b.risolta && sec >= 3;
   const giorno = new Date(ora).toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
-  const ev = await eventoAttivo(cx);
+  const [ev, recupero] = await Promise.all([
+    eventoAttivo(cx), risolta && regolaAccesa(cx.env, "funzioni.recupero_premi", ora),
+  ]);
+  // Gli ID del catalogo sono già disponibili. Per quelli dinamici chiediamo
+  // conferma alla Raccolta soltanto se c'è davvero un importo da differire o recuperare.
+  const idValido = recupero && b.enigma === enigma;
+  const dinamico = idValido && typeof cx.rac === "function" && /^aehtra-[1-9]\d{0,8}$/.test(enigma);
+  const ammesso = idValido && catalogo.has(enigma) ? true : dinamico ? null : false;
   const doppieMonete = ev?.tipo === "monete" ? 2 : 1, doppiPunti = ev?.tipo === "punti" ? 2 : 1;
-  return st.transaction(async (txn) => {
+  const registra = (premiabile) => st.transaction(async (txn) => {
     // ripetere la stessa partita restituisce lo stesso esito (idempotenza)
     const gia = await txn.get("lk:partita:" + uid + ":" + pid);
     if (gia) { const eco = await txn.get("eco:" + uid); return J({ ok: true, duplicato: true, saldo: L.vista(eco) }); }
     const tk = "tpg:" + giorno + ":" + uid, t = (await txn.get(tk)) || { monete: 0, partite: 0 };
-    // monete e XP una sola volta per enigma (come nell'app): la rivincita non riaccredita
+    // Il premio e gli XP maturano una sola volta per enigma.
     const giaRisolto = risolta && !!(await txn.get("lk:xp:" + uid + ":" + enigma));
-    let monete = risolta && !giaRisolto ? C.moneteDiPartita(tent, ind, extra) * Math.max(doppieMonete, await bonusOrario(txn, ora)) : 0;
-    if (t.partite >= C.TETTO_PARTITE_GIORNO) monete = 0;
-    monete = Math.max(0, Math.min(monete, C.TETTO_MONETE_PARTITE_GIORNO - t.monete));
+    const base = risolta && t.partite < C.TETTO_PARTITE_GIORNO ? C.moneteDiPartita(tent, ind, extra) : 0;
+    const premio = base && !giaRisolto ? base * Math.max(doppieMonete, await bonusOrario(txn, ora)) : 0;
+    const spazio = Math.max(0, C.TETTO_MONETE_PARTITE_GIORNO - t.monete);
+    const diretto = Math.min(premio, spazio);
+    let accantonate = 0, recuperate = 0;
+    const residuo = TETTO_RECUPERO - (t.recuperate || 0);
+    const ripetizione = giaRisolto && spazio > 0 && residuo > 0 && !t.riscossi?.includes(enigma);
+    if (premiabile !== false && base && (premio > diretto || ripetizione)) {
+      const eco = await L.leggi(txn, uid);
+      const attesa = eco?.premiDifferiti;
+      const libere = Math.max(0, C.MONETE_MAX - (eco?.monete || 0) - diretto);
+      if (premio > diretto) {
+        accantonate = Math.min(premio - diretto, libere);
+      } else if (attesa?.monete > 0 && attesa.giorno < giorno) {
+        recuperate = Math.min(base, attesa.monete, spazio, residuo, libere);
+      }
+      if (premiabile === null && (accantonate || recuperate)) return null;
+    }
+    const monete = diretto + recuperate;
     const xp = risolta && !giaRisolto ? C.xpDiPartita(tent, ind) * doppiPunti : 0;
-    const r = await L.muoviTxn(txn, uid, { chiave: "partita:" + uid + ":" + pid, tipo: "partita", monete, xp, rif: enigma }, ora);
+    const nota = accantonate ? "Monete accantonate: " + accantonate :
+      recuperate ? "Di cui recuperate: " + recuperate : undefined;
+    const r = await L.muoviTxn(txn, uid, { chiave: "partita:" + uid + ":" + pid, tipo: "partita", monete, xp, rif: enigma, nota }, ora);
     if (risolta && !giaRisolto) await txn.put("lk:xp:" + uid + ":" + enigma, r.voce.n);
-    await txn.put(tk, { monete: t.monete + monete, partite: t.partite + 1 });
-    return J({ ok: true, duplicato: false, monete: r.voce.monete, xp: r.voce.xp, saldo: L.vista(r.eco) });
+    const prima = r.eco.premiDifferiti;
+    const daRecuperare = (prima?.monete || 0) + accantonate - recuperate;
+    if (accantonate || recuperate) {
+      // Una sola voce aggregata nel conto, separata dal saldo spendibile.
+      // Una richiesta conclusa in ritardo non può retrodatare il credito.
+      if (daRecuperare) {
+        const ultimo = prima?.giorno || giorno;
+        r.eco.premiDifferiti = {monete: daRecuperare, giorno: accantonate && giorno > ultimo ? giorno : ultimo};
+      } else {
+        delete r.eco.premiDifferiti;
+      }
+      await txn.put("eco:" + uid, r.eco);
+    }
+    if (recuperate) {
+      t.recuperate = (t.recuperate || 0) + recuperate;
+      t.riscossi = [...(t.riscossi || []), enigma];
+    }
+    await txn.put(tk, { ...t, monete: t.monete + monete, partite: t.partite + 1 });
+    return J({ ok: true, duplicato: false, monete: r.voce.monete, xp: r.voce.xp, saldo: L.vista(r.eco),
+      ...(recupero && (accantonate || recuperate || daRecuperare) ? { accantonate, recuperate, daRecuperare } : {}) });
   });
+  const esito = await registra(ammesso);
+  if (esito !== null) return esito;
+  // Nessuna scrittura nella prima transazione. La verifica remota resta
+  // fuori da quella che rilegge saldo, idempotenza e spazio residuo.
+  const verifica = await cx.rac("id-premiabile?id=" + enigma).catch(() => null);
+  if (typeof verifica?.premiabile !== "boolean") return no("Riprova tra poco.", 503);
+  return registra(verifica.premiabile);
 }
 
 // ================= ESPANSIONI =================

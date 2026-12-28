@@ -49,7 +49,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
       final corrente = e;
       final partitePrima = g.progressi.partite, giaRisolto = g.progressi.risolti.contains(corrente.id);
       final avanti = await Navigator.of(context).push<bool>(MaterialPageRoute(
-        builder: (_) => SchermataPartita(gioco: g, enigma: corrente, modo: modo, titolo: titolo, classica: classica, unoSolo: prossimo == null,
+        builder: (_) => SchermataPartita(gioco: g, enigma: corrente, modo: modo, titolo: titolo, classica: classica, libera: classica, unoSolo: prossimo == null,
           etichettaUscita: widget.soloFocus ? tr('Solo Mode') : tr('Modalità')),
       ));
       if (!mounted) return;
@@ -178,7 +178,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
           // tre modalità su due colonne: l'ultima prende tutta la riga, niente buco a destra
           SezionePortale(titolo: tr('Modalità principali'), ultimaLarga: true, figli: AspettoRemoto.ordina('principali', {
             'classica': CartaPortale(titolo: tr('Classica'), descrizione: tr('Indovina la parola'), icona: Icons.blur_circular_rounded, accento: kOroChiaro, larghezza: _w,
-              immagine: kImgArte('carta_classica'), onTap: () => _partita(g.enigmaDuello(), classica: true, prossimo: g.enigmaDuello)),
+              immagine: kImgArte('carta_classica'), onTap: () => _partita(g.classicaLibera(), classica: true, prossimo: g.classicaLibera)),
             if (AspettoRemoto.funzione('detective')) 'detective': evidenziaCarta(scelta, 'detective', CartaPortale(titolo: tr('Detective'), descrizione: tr('Un giallo di Mira: trova il colpevole'), icona: Icons.manage_search_rounded, accento: const Color(0xFFFFA86A), larghezza: _w,
               // la luna dell'immagine è in alto a sinistra: il pallino dell'icona va a destra
               iconaADestra: true,
