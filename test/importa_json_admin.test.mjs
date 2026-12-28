@@ -47,7 +47,7 @@ test("import enigmi: stessa parola con indizi diversi entra, copie e quasi copie
   assert.equal(pod.salvati, 0);
 });
 
-for (const file of ["2026-12-28_trenta.json", "2026-12-28_cartella.json", ...[1, 2, 3, 4].map((n) => `2026-12-29_gruppo_${n}.json`)]) test("entra tutto in «Da approvare»: " + file, async () => {
+for (const file of ["2026-12-28_trenta.json", "2026-12-28_cartella.json", ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `2026-12-29_gruppo_${n}.json`)]) test("entra tutto in «Da approvare»: " + file, async () => {
   const { readFileSync } = await import("node:fs"), { valuta } = await import("../eco/semaforo.js");
   const dati = JSON.parse(readFileSync(new URL("../strumenti/mira_import/enigmi/" + file, import.meta.url)));
   assert.ok(dati.every((e) => valuta(e).colore !== "rosso"));
