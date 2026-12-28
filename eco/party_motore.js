@@ -198,7 +198,10 @@ function chiudiRound(s, ctx) {
     const recupero = prima.get(g.id) - dopo.get(g.id);
     if (recupero > 0) statMax(g, "rimonta", recupero);
   }
-  const voce = { tipo: s.round.tipo, titolo: s.round.titolo, punti: { ...s.round.punti } };
+  // Lo storico conserva i punti assegnati sul tabellone, inclusi i
+  // moltiplicatori e gli arrotondamenti. I valori base restano nel round.
+  const punti = Object.fromEntries(presenti(s).map(g => [g.id, g.ultimiPunti]));
+  const voce = { tipo: s.round.tipo, titolo: s.round.titolo, punti };
   if (s.momentiAttivi && !s.squadreAsta) {
     const momento = momentoRound(s.round, presenti(s), prima, dopo);
     if (momento) voce.momento = momento;
@@ -237,6 +240,9 @@ export async function azione(s, id, a, ctx) {
   const g = s.giocatori.find((x) => x.id === id && !x.uscito);
   if (!g) return { errore: "Non sei in questa serata." };
   if (!s.round || !TIPI[s.round.tipo]) return { errore: "Adesso non si gioca." };
+  // Il timer del server può svegliarsi dopo lo zero. La risposta non può
+  // cambiare il punteggio né essere interpretata come mossa della fase seguente.
+  if (s.scadenza != null && ctx.ora >= s.scadenza) return { errore: "Turno concluso. Guarda la TV." };
   const d = defRound(s, ctx.formati);
   const r = await TIPI[s.round.tipo].azione(s, d, g, a, ctx);
   if (r?.errore) return r;

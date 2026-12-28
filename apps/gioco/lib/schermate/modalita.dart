@@ -49,12 +49,15 @@ void _avviso(BuildContext context, String t, {bool errore = false}) => ScaffoldM
 Future<void> giocaLampo(BuildContext context, Gioco g) async {
   const limite = Duration(seconds: 90), enigmi = 5;
   final m = Modi(g.progressi);
+  final sessione = (g.account.token, g.account.codice);
+  bool attiva() => sessione == (g.account.token, g.account.codice);
   var ancora = true;
-  while (ancora && context.mounted) {
-    var serie = 0, punti = 0, trovate = 0, giocate = 0, moneteLampo = 0, uscito = false;
+  while (ancora && context.mounted && attiva()) {
+    var serie = 0, punti = 0, trovate = 0, giocate = 0, uscito = false;
+    final ricevute = <Future<PremioModo>>[];
     while (giocate < enigmi && context.mounted) {
       final e = g.enigmaPerTe(spostamento: -40);
-      var bonus = 0, risolta = false;
+      var bonus = 0, risolta = false, terminata = false;
       final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
         builder: (_) => SchermataPartita(
           gioco: g,
@@ -65,15 +68,20 @@ Future<void> giocaLampo(BuildContext context, Gioco g) async {
           etichettaContinua: giocate + 1 < enigmi ? tr('Prossimo enigma') : tr('Vedi il risultato'),
           limite: limite,
           onFine: (p) {
+            if (terminata || !attiva()) return;
+            terminata = true;
             if (!p.risolta) return;
             risolta = true;
             bonus = ((limite.inSeconds - p.durata.inSeconds).clamp(0, 90) ~/ 3) + serie * 2;
-            g.progressi.guadagna('lampo', bonus);
-            moneteLampo += bonus;
+            if (bonus > 0) ricevute.add(PremioModo.riscuoti(g, 'lampo', bonus));
           },
         ),
       ));
-      if (!context.mounted) return;
+      if (!context.mounted || !attiva()) return;
+      if (!terminata) {
+        uscito = true;
+        break;
+      }
       giocate++;
       if (risolta) {
         trovate++;
@@ -89,7 +97,11 @@ Future<void> giocaLampo(BuildContext context, Gioco g) async {
     }
     if (!context.mounted || giocate == 0) return;
     final record = await m.fineSessioneLampo(punti);
-    if (!context.mounted) return;
+    // I punti dipendono dalla partita, il bonus dal saldo effettivo.
+    // Una ricevuta assente non rende spendibile la previsione.
+    final accrediti = await Future.wait(ricevute);
+    final moneteLampo = accrediti.fold<int>(0, (n, x) => n + (x.confermato ?? 0));
+    if (!context.mounted || !attiva()) return;
     ancora = await showDialog<bool>(
       context: context,
       builder: (c) => _FineLampo(gioco: g, punti: punti, trovate: trovate, giocate: giocate, record: record, moneteLampo: moneteLampo,
@@ -177,7 +189,13 @@ class _SchermataContrarioState extends State<SchermataContrario> {
       _errore = null;
       _scritto = '';
     });
+    final sessione = (g.account.token, g.account.codice);
     await Future<void>.delayed(const Duration(milliseconds: 80));
+    if (!mounted) return;
+    if (sessione != (g.account.token, g.account.codice)) {
+      setState(() => _pensa = false);
+      return;
+    }
     final indizi = [..._giri.map((x) => x.$1), w];
     final ipotesi = g.sasd.indovina(indizi, quanti: 3, comuni: 16000);
     final forme = g.sasd.formeEsatte(_e);
@@ -190,10 +208,13 @@ class _SchermataContrarioState extends State<SchermataContrario> {
     });
     if (trovata) {
       final premio = _difficile ? 60 - 8 * (_giri.length - 1) : 40 - 6 * (_giri.length - 1);
-      await g.progressi.guadagna('ipotesi', premio);
+      final enigma = _e, giri = _giri.length;
       Effetti.suono('trovata');
       Effetti.vibra(3);
-      if (mounted) _avviso(context, tr('Mira ha capito «{parola}» con {giri} indizi: +{premio} monete', {'parola': _e.parola, 'giri': _giri.length, 'premio': premio}));
+      final ricevuta = await PremioModo.riscuoti(g, 'ipotesi', premio);
+      if (!mounted || !_vinto || enigma != _e || sessione != (g.account.token, g.account.codice)) return;
+      _avviso(context, ricevuta.avviso((n) => tr('Mira ha capito «{parola}» con {giri} indizi: +{premio} monete',
+          {'parola': enigma.parola, 'giri': giri, 'premio': n})));
     } else if (_finita) {
       Effetti.suono('persa');
     } else {

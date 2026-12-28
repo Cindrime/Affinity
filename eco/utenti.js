@@ -176,11 +176,21 @@ export async function partitaEsito(cx, b) {
   const doppieMonete = ev?.tipo === "monete" ? 2 : 1, doppiPunti = ev?.tipo === "punti" ? 2 : 1;
   const registra = (premiabile) => st.transaction(async (txn) => {
     // ripetere la stessa partita restituisce lo stesso esito (idempotenza)
-    const gia = await txn.get("lk:partita:" + uid + ":" + pid);
-    if (gia) { const eco = await txn.get("eco:" + uid); return J({ ok: true, duplicato: true, saldo: L.vista(eco) }); }
+    const chiave = "partita:" + uid + ":" + pid;
+    const gia = await txn.get("lk:" + chiave);
+    if (gia) {
+      // Una ricevuta persa può aver superato una soglia di livello. Il saldo
+      // corrente può già includere altre partite e non basta per ricostruirla.
+      const eco = await L.leggi(txn, uid), voce = await L.leggiMovimento(txn, uid, gia);
+      const ricevuta = voce?.tipo === "partita" && voce.chiave === chiave && voce.rif === enigma &&
+        Number.isSafeInteger(voce.xp) && Number.isSafeInteger(voce.xpDopo) &&
+        voce.xp >= 0 && voce.xpDopo >= voce.xp;
+      return J({ ok: true, duplicato: true, saldo: L.vista(eco),
+        ...(ricevuta ? { xpOriginali: voce.xp, xpDopo: voce.xpDopo } : {}) });
+    }
     const tk = "tpg:" + giorno + ":" + uid, t = (await txn.get(tk)) || { monete: 0, partite: 0 };
     // Il premio e gli XP maturano una sola volta per enigma.
-    const giaRisolto = risolta && !!(await txn.get("lk:xp:" + uid + ":" + enigma));
+    const giaRisolto = risolta && await L.giaRisoltoTxn(txn, uid, enigma);
     const base = risolta && t.partite < C.TETTO_PARTITE_GIORNO ? C.moneteDiPartita(tent, ind, extra) : 0;
     const premio = base && !giaRisolto ? base * Math.max(doppieMonete, await bonusOrario(txn, ora)) : 0;
     const spazio = Math.max(0, C.TETTO_MONETE_PARTITE_GIORNO - t.monete);
@@ -203,7 +213,7 @@ export async function partitaEsito(cx, b) {
     const xp = risolta && !giaRisolto ? C.xpDiPartita(tent, ind) * doppiPunti : 0;
     const nota = accantonate ? "Monete accantonate: " + accantonate :
       recuperate ? "Di cui recuperate: " + recuperate : undefined;
-    const r = await L.muoviTxn(txn, uid, { chiave: "partita:" + uid + ":" + pid, tipo: "partita", monete, xp, rif: enigma, nota }, ora);
+    const r = await L.muoviTxn(txn, uid, { chiave, tipo: "partita", monete, xp, rif: enigma, nota }, ora);
     if (risolta && !giaRisolto) await txn.put("lk:xp:" + uid + ":" + enigma, r.voce.n);
     const prima = r.eco.premiDifferiti;
     const daRecuperare = (prima?.monete || 0) + accantonate - recuperate;
@@ -222,7 +232,7 @@ export async function partitaEsito(cx, b) {
       t.recuperate = (t.recuperate || 0) + recuperate;
       t.riscossi = [...(t.riscossi || []), enigma];
     }
-    await txn.put(tk, { ...t, monete: t.monete + monete, partite: t.partite + 1 });
+    await txn.put(tk, { ...t, monete: t.monete + r.voce.monete, partite: t.partite + 1 });
     return J({ ok: true, duplicato: false, monete: r.voce.monete, xp: r.voce.xp, saldo: L.vista(r.eco),
       ...(recupero && (accantonate || recuperate || daRecuperare) ? { accantonate, recuperate, daRecuperare } : {}) });
   });
@@ -671,7 +681,7 @@ export async function torneoPreventivoIscrizione(cx, b) {
   if (t.iscritti.some((x) => x.id === uid)) return no("Sei già iscritto.", 409);
   if (t.iscritti.length >= t.capienza) return no("Il torneo è pieno.", 409);
   if (t.visibilita === "party" && String(b.codice || "").toUpperCase() !== t.codice) return no("Per un Party serve il codice dell'amico che l'ha creato.", 403);
-  const nonce = await C.firma(cx.token, { k: "iscr", u: uid, t: t.id, quota: t.quota, ver: C.ECO_VERSIONE, exp: ora + C.NONCE_SCADENZA_MS, n: crypto.randomUUID() });
+  const nonce = await C.firma(cx.token, { k: "iscr", u: uid, t: t.id, quota: t.quota, ingressi: t.ingressi?.[uid] || 0, ver: C.ECO_VERSIONE, exp: ora + C.NONCE_SCADENZA_MS, n: crypto.randomUUID() });
   return J({ id: t.id, quota: t.quota, ...condizioniIscrizione(t),
     nonce, scade: iso(ora + C.NONCE_SCADENZA_MS) });
 }
@@ -695,6 +705,9 @@ export async function torneoUnisciti(cx, b) {
     }
     // ogni iscrizione ha il suo numero: chi esce prima dell'inizio e rientra paga di nuovo (e il rimborso precedente resta unico)
     t.ingressi = t.ingressi || {};
+    // L’uscita invalida anche le altre conferme già in viaggio dallo stesso
+    // giocatore. Per rientrare dopo il rimborso serve un preventivo nuovo.
+    if ((c.ingressi ?? 0) !== (t.ingressi[uid] || 0)) return { errore: "Preventivo scaduto: richiedine uno nuovo.", status: 409 };
     const volta = (t.ingressi[uid] || 0) + 1;
     if (t.quota > 0) {
       const m = await L.muoviTxn(txn, uid, { chiave: "tq:" + uid + ":" + t.id + ":" + volta, tipo: "torneo-iscrizione", monete: -t.quota, rif: t.id }, ora);
@@ -960,7 +973,7 @@ async function premia(txn, t, ora) {
 // --- formato a punteggio: ognuno gioca gli stessi enigmi nel proprio tempo, entro t.fine
 function statoEnigma(t, uid, i, ora) {
   const g = t.giocatori[uid], s = g.enigmi[i];
-  if (s && !s.finito && ora - s.inizio > C.SECONDI_ENIGMA * 1000) { s.finito = true; s.scaduto = true; s.secondi = C.SECONDI_ENIGMA; }
+  if (s && !s.finito && ora - s.inizio >= C.SECONDI_ENIGMA * 1000) { s.finito = true; s.scaduto = true; s.secondi = C.SECONDI_ENIGMA; }
   return s;
 }
 function statPunteggio(t, uid) {
@@ -1052,7 +1065,7 @@ function apriTurno(t, coppie, ora) {
 const ordineDi = (t, id) => (t.iscritti.find((x) => x.id === id) || { ordine: 1e9 }).ordine;
 function decidiSfida(t, s, ora) {
   if (s.vincitore || s.bye) return;
-  for (const id of [s.a, s.b]) { const x = s.g[id]; if (x && !x.finito && ora - x.inizio > C.SECONDI_ENIGMA * 1000) { x.finito = true; x.scaduto = true; x.secondi = C.SECONDI_ENIGMA; } }
+  for (const id of [s.a, s.b]) { const x = s.g[id]; if (x && !x.finito && ora - x.inizio >= C.SECONDI_ENIGMA * 1000) { x.finito = true; x.scaduto = true; x.secondi = C.SECONDI_ENIGMA; } }
   const A = s.g[s.a], B = s.g[s.b];
   const fattoA = A && A.finito, fattoB = B && B.finito;
   const tempoScaduto = ora >= s.scade;
@@ -1156,7 +1169,7 @@ function mossaEliminazione(t, uid, b, ora) {
   let x = s.g[uid];
   if (!x) { if (ora >= s.scade) return { errore: "Tempo scaduto per questa sfida.", status: 409 }; x = s.g[uid] = { inizio: ora, indizi: 1, tentativi: 0, finito: false }; }
   if (x.finito) return { ok: true, finito: true };
-  if (ora - x.inizio > C.SECONDI_ENIGMA * 1000) { x.finito = true; x.scaduto = true; x.secondi = C.SECONDI_ENIGMA; return { ok: true, finito: true }; }
+  if (ora - x.inizio >= C.SECONDI_ENIGMA * 1000) { x.finito = true; x.scaduto = true; x.secondi = C.SECONDI_ENIGMA; return { ok: true, finito: true }; }
   if (azione === "apri") return { ok: true };
   if (azione === "indizio") { if (x.indizi < Math.min(5, e.indizi.length)) x.indizi++; return { ok: true }; }
   if (azione === "arrenditi") { x.msFine = Math.min(C.SECONDI_ENIGMA*1000, ora-x.inizio); x.finito = true; x.secondi = Math.round((ora - x.inizio) / 1000); return { ok: true }; }
@@ -1535,7 +1548,9 @@ export async function movimento(cx, b) {
     if (regola.giornoMax) monete = Math.min(monete, Math.max(0, regola.giornoMax - vg.m));
     monete = Math.min(monete, Math.max(0, C.TETTO_GUADAGNI_GIORNO - g.tot));
     const r = await L.muoviTxn(txn, uid, { chiave: ck, tipo: voce, monete, rif }, ora);
-    vg.n++; vg.m += monete; g[voce] = vg; g.tot += monete;
+    // Al limite del portafoglio il registro può aver accreditato meno.
+    // Le occasioni consumate contano comunque, le monete solo se entrate.
+    vg.n++; vg.m += r.voce.monete; g[voce] = vg; g.tot += r.voce.monete;
     await txn.put(gk, g);
     if (regola.unaVolta) await txn.put("vu:" + uid + ":" + voce, 1);
     if (regola.perChiave) await txn.put("vc:" + uid + ":" + voce + ":" + rif, 1);

@@ -18,6 +18,7 @@ import 'party_dati.dart';
 import 'tempo_locale.dart';
 import '../servizi/lingua.dart';
 import '../servizi/listino.dart';
+import '../servizi/modi.dart' show PremioModo;
 import '../servizi/posizione_lingua.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
@@ -1508,8 +1509,15 @@ class _PodioState extends State<_Podio> with ScenaMusica<_Podio> {
   Future<void> _chiudi() async {
     if (_chiusura || ModalRoute.isCurrentOf(context) == false) return;
     setState(() => _chiusura = true);
-    await widget.gioco.progressi.guadagna('party-fine', 30);
-    if (mounted && ModalRoute.isCurrentOf(context) != false) Navigator.of(context).pop();
+    final g = widget.gioco;
+    final sessione = (g.account.token, g.account.codice);
+    final online = g.account.registrato && g.account.economiaAttiva;
+    final premio = await PremioModo.riscuoti(g, 'party-fine', 30);
+    if (!mounted || ModalRoute.isCurrentOf(context) == false) return;
+    if (online && sessione == (g.account.token, g.account.codice)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(premio.testo())));
+    }
+    Navigator.of(context).pop();
   }
 
   @override
@@ -1583,7 +1591,10 @@ class _PodioState extends State<_Podio> with ScenaMusica<_Podio> {
             const SizedBox(height: 14),
             PagellaParty(imp: imp),
             const SizedBox(height: 16),
-            PulsanteOro(tr('Fine serata (+30 monete)').replaceFirst('30', '${Listino.premio('party-fine', 30)}'),
+            // Online il bonus può essere già esaurito su un altro dispositivo.
+            PulsanteOro(widget.gioco.account.registrato && widget.gioco.account.economiaAttiva
+                ? tr('Fine serata (+30 monete)').split(' (').first
+                : tr('Fine serata (+30 monete)').replaceFirst('30', '${Listino.premio('party-fine', 30)}'),
                 onTap: _chiusura ? null : _chiudi),
           ]),
         ),

@@ -3,6 +3,38 @@ import 'dati.dart';
 import 'lingua.dart';
 import 'listino.dart';
 
+/// La previsione resta separata dalla ricevuta anche se il tetto del
+/// giorno riduce il premio. Una risposta assente non equivale a zero.
+class PremioModo {
+  final int previsto;
+  final int? confermato;
+
+  const PremioModo(this.previsto, this.confermato);
+
+  static Future<PremioModo> riscuoti(Gioco g, String voce, int base, {String? rif}) async {
+    final previsto = Listino.premio(voce, base);
+    final confermato = await g.progressi.riscuotiPremio(voce, base,
+        rif: rif, saldoServer: g.account.registrato && g.account.economiaAttiva);
+    return PremioModo(previsto, confermato);
+  }
+
+  String testo({String suffisso = ''}) {
+    if (confermato == 0) return tr('Nessuna moneta accreditata');
+    final importo = confermato ?? previsto;
+    final premio = tr('+{punti} monete{testo}', {
+      'punti': importo,
+      'testo': importo == previsto ? suffisso : '',
+    });
+    return confermato == null ? "${tr('Stima')} · $premio" : premio;
+  }
+
+  /// Per gli avvisi che contengono già il contesto della ricompensa.
+  String avviso(String Function(int) frase) {
+    final n = confermato;
+    return n == null ? "${tr('Stima')} · ${frase(previsto)}" : frase(n);
+  }
+}
+
 /// Dati delle modalità migliorate (dicembre 2026), salvati in [Progressi.modi]
 /// insieme al resto dei progressi (telefono + account). Nessuno di questi dati
 /// finisce nel profilo pubblico: il server legge solo i campi che espone.
@@ -239,15 +271,30 @@ class Modi {
   }
 
   /// Premio per una parola trovata in Infinito, entro il tetto del giorno. Restituisce le monete date.
-  Future<int> premiaInfinito() async {
+  Future<int> premiaInfinito({bool saldoServer = false}) async {
     final gia = premiInfinitoOggi;
     if (gia >= tettoInfinito) return 0;
     final n = premioInfinito.clamp(0, tettoInfinito - gia);
     final i = _sezione('infinito');
-    i['giorno'] = oggi();
-    i['monete'] = gia + n;
-    await p.guadagna('infinito', n);
-    return n;
+    final giorno = oggi();
+    if (!saldoServer) {
+      // Riserva subito la quota locale in caso di due chiusure ravvicinate.
+      i['giorno'] = giorno;
+      i['monete'] = gia + n;
+      await p.guadagna('infinito', n);
+      return n;
+    }
+    final pagato = await p.riscuotiPremio('infinito', n, saldoServer: true);
+    if (pagato == null || pagato <= 0 || !identical(p.modi['infinito'], i)) return 0;
+    // Il tetto è condiviso fra dispositivi. Conta solo le monete ricevute
+    // su questo profilo, senza portare al nuovo giorno un bonus di ieri.
+    if (giorno == oggi()) {
+      final prima = premiInfinitoOggi;
+      i['giorno'] = giorno;
+      i['monete'] = prima + pagato;
+      await p.salva();
+    }
+    return pagato;
   }
 }
 

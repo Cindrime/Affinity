@@ -5,6 +5,20 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 
+## Economia e risultati delle partite · 28/12/2026
+
+**Ramo** `codex/allusive-collezione-3d`, base `7be3c8d4`. App Flutter e logica del server in `eco/`. Nessuna modifica alle affinità, ai prezzi, alle soglie o alla formula dei premi. Nessun aggiornamento in produzione. Per applicare tutte le correzioni occorre distribuire anche il server.
+
+**Confronto prima e dopo.** In 600 partite locali (450 vittorie, 150 rese, 180 prime soluzioni), i casi in cui la variazione mostrata differiva di un punto dalla differenza tra le due abilità visibili scendono da 158 a zero. Restano 9.123 XP e 4.351 monete finali partendo da 120. Due chiusure della stessa partita registrano una sola vittoria, un solo esito e una sola variazione. Le rivincite restano distinte. Altri 1.120 esiti verificano sette difficoltà, tentativi alle soglie, indizi, aiuti extra, stelle e punti della manche. Prova del riepilogo a 320 × 568 e 430 × 932 per vittoria con premio parziale, vittoria senza accredito e sconfitta.
+
+**Portafoglio.** In 120 partite con dieci enigmi già risolti prima del passaggio online e 24 reinvii, togliendo i doppi premi si passa da 1.280 a 960 monete e da 4.000 a 3.000 XP. Il server conserva gli ID iniziali alla prima migrazione. Nessun ricalcolo retroattivo per i saldi già migrati. Il conteggio ai tetti usa gli importi entrati. Online una stima non aumenta il saldo. La soglia di livello si calcola sulla ricevuta, anche dopo un riavvio. Il video Daily esclude bonus livello e recuperi. Un rifiuto esplicito per saldo o prezzo blocca lo sblocco. Senza risposta rimane la spesa locale se salvata in coda, da reinviare con la stessa chiave. Non viene revocato automaticamente un bene già usato offline se il server rifiuta la spesa al rientro.
+
+**Altre modalità.** Ricevute e importi parziali anche nei premi secondari, in Infinito, nei minigiochi, al podio Party e dopo i video del negozio. In Party lo storico include i moltiplicatori. La scadenza chiude il turno anche in caso di ritardo del timer. Nei tornei una vecchia conferma dopo il rimborso non iscrive di nuovo. Verificati anche 1 contro 1, Classificata, 2 contro 2 e Battaglia, inclusi reinvii, abbandoni e pareggi dove previsti.
+
+**Simulazione a 180 giorni.** 51.840 partite distribuite tra tre profili (2, 20 o 50 al giorno) e quattro scenari di catalogo e recupero premi. Con 20 partite al giorno, 2.724 vittorie su 3.600 e un acquisto di gettoni a settimana, il profilo arriva a 17.826 monete e livello 51 con 392 enigmi fissi. Con enigmi sempre nuovi e premi recuperabili arriva a 71.802 e al livello 99 il giorno 50. Nel caso estremo di 50 partite al giorno sempre nuove rimangono 103.380 monete accantonate perché il recupero richiede ripassi. Sono ipotesi di collaudo, non dati dei giocatori. Verificare il consumo effettivo delle monete prima di ribilanciare.
+
+**Controlli.** 271 test Node superati in una copia locale con il medesimo albero di dati delle affinità. Superati 268 test Flutter nella verifica estesa e due sessioni di 112 e 80 test mirati, in parte sovrapposti, dopo le correzioni al negozio. Analisi Dart senza errori o avvisi, 20 segnalazioni informative di deprecazione. Dati di prova, acquisti e rete simulati, risorse Flutter locali. Nessuna build iOS.
+
 ## Stabilità e consumi prima della consegna · 28/12/2026
 
 Interventi in `apps/gioco` sul ramo `codex/allusive-collezione-3d`, a partire da `6dc57cad`. Nessun cambio al motore delle affinità, ai modelli 3D o ai materiali App Store.

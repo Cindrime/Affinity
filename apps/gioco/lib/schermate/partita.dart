@@ -841,10 +841,16 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     await _chiudi(prossimo);
   }
 
+  // Nei ripassi resta il punteggio della manche. I premi di serie o
+  // recupero sono separati e dipendono dalla conferma del server.
+  bool get _soloPunteggio => widget.allenamentoOffline || widget.pistaAllenamento != null ||
+      widget.gioco.progressi.risolti.contains(_p.enigma.id);
+
   /// Sul pulsante Indizio della Classica: come cambia il premio base se lo chiedi (due righe brevi).
   String get _anteprimaIndizio {
+    if (_soloPunteggio) return _costoIndizio;
     final prima = _p.anteprimaPremio(), dopo = _p.anteprimaPremio(indiziInPiu: 1);
-    return tr('{punti} → {punti2} punti\n{monete} → {monete2} monete', {'punti': prima.punti, 'punti2': dopo.punti, 'monete': prima.monete, 'monete2': dopo.monete});
+    return tr('{punti} → {punti2} punti\n{monete} → {monete2} monete', {'punti': prima.punti, 'punti2': dopo.punti, 'monete': prima.monete * Progressi.moltMonete, 'monete2': dopo.monete * Progressi.moltMonete});
   }
 
   /// Mostrato sul pulsante armato: quanto costa in premio il prossimo indizio.
@@ -863,7 +869,8 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   String _effettoPremio({bool extra = false}) {
     final prima = _p.anteprimaPremio();
     final dopo = _p.anteprimaPremio(indiziInPiu: extra ? 0 : 1, extraInPiu: extra ? 1 : 0);
-    return tr('Se trovi la parola al prossimo tentativo, il premio base passa da {punti} a {punti2} punti e da {monete} a {monete2} monete.', {'punti': prima.punti, 'punti2': dopo.punti, 'monete': prima.monete, 'monete2': dopo.monete});
+    if (_soloPunteggio) return tr('{punti} → {punti2} punti', {'punti': prima.punti, 'punti2': dopo.punti});
+    return tr('Se trovi la parola al prossimo tentativo, il premio base passa da {punti} a {punti2} punti e da {monete} a {monete2} monete.', {'punti': prima.punti, 'punti2': dopo.punti, 'monete': prima.monete * Progressi.moltMonete, 'monete2': dopo.monete * Progressi.moltMonete});
   }
 
   void _riscontroIndizio(String testo, {bool guida = false}) {
@@ -1078,6 +1085,9 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
       ok = await pr.usaGettone();
     } else {
       ok = await pr.spendi(prezzoExtra);
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(pr.avvisoSpesa(prezzoExtra))));
+      }
     }
     if (ok && mounted && _p.altriExtra) {
       setState(() {
