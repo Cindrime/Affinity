@@ -82,6 +82,7 @@ import * as DailyIeri from "./eco/daily_ieri.js";
 import * as Imbuto from "./eco/imbuto.js";
 import * as EcoU from "./eco/utenti.js";
 import * as EcoL from "./eco/ledger.js";
+import {unisciTraguardi} from "./eco/progressi_uniti.js";
 import * as EcoC from "./eco/config.js";
 import * as EcoP from "./eco/pagamenti.js";
 import * as EcoPub from "./eco/pubblicita.js";
@@ -4899,13 +4900,41 @@ export class Utenti extends DurableObject {
     if (p === "salva") {
       const d = b.dati;
       if (!d || typeof d !== "object" || JSON.stringify(d).length > 1500000) return J({ errore: "Dati non validi o troppo grandi." }, 413);
-      // App con economia sul server (intestazione x-economia: 2): monete e XP sul telefono sono solo una copia; vale il server.
-      // L'app 1.16.0 non manda l'intestazione e il suo salvataggio resta esattamente come prima.
-      if (req.headers.get("x-economia") === "2" && d.nativa && typeof d.nativa === "object") {
-        const eco = await EcoL.leggi(st, s.id);
-        if (eco) { d.nativa.monete = eco.monete; d.nativa.punti = Math.max(+d.nativa.punti || 0, eco.xp); }
-      }
-      await st.put("d:" + s.id, { quando: new Date().toISOString(), dati: d });
+      // Saldo, lettura e unione nella stessa transazione anche fra due telefoni.
+      // Le vecchie app senza intestazione e senza consenso mantengono il formato precedente.
+      const server = req.headers.get("x-economia") === "2";
+      const salvato = await st.transaction(async tx => {
+        let dati = d, superato = false;
+        if ((b.unisciProgressi === true || server) && d.nativa && typeof d.nativa === "object" && !Array.isArray(d.nativa)) {
+          const precedente = (await tx.get("d:" + s.id))?.dati;
+          const prima = precedente?.nativa;
+          // Su una risposta tardiva preserva anche percorso e preferenze più recenti.
+          // Un orologio errato nel futuro non può bloccare tutti i prossimi salvataggi.
+          const tardi = Number.isSafeInteger(prima?.aggiornato) && prima.aggiornato <= Date.now() + 300000 &&
+            Number.isSafeInteger(d.nativa.aggiornato) && prima.aggiornato > d.nativa.aggiornato;
+          superato = tardi;
+          dati = tardi ? {...precedente, nativa:{...prima}} : {...d, nativa:{...d.nativa}};
+          unisciTraguardi(dati.nativa, tardi ? d.nativa : prima);
+          // Conserva le ricevute già registrate. Una vecchia copia non
+          // può confermare un nuovo regalo che la copia attiva non ha.
+          if (!tardi && Array.isArray(prima?.regaliRitirati)) {
+            const ricevuti = Array.isArray(d.nativa.regaliRitirati) ? d.nativa.regaliRitirati : [];
+            dati.nativa.regaliRitirati = [...new Set([...prima.regaliRitirati, ...ricevuti].reverse()
+              .filter(id => typeof id === "string" && id.length <= 256))].slice(0,300).reverse();
+          }
+          if (server) {
+            const eco = await EcoL.leggi(tx, s.id);
+            if (eco) {
+              dati.nativa.monete = eco.monete;
+              dati.nativa.punti = Math.max(+dati.nativa.punti || 0, eco.xp);
+            }
+          }
+          if (JSON.stringify(dati).length > 1500000) return false;
+        }
+        await tx.put("d:" + s.id, { quando: new Date().toISOString(), dati });
+        return {superato};
+      });
+      if (!salvato) return J({ errore: "Dati non validi o troppo grandi." }, 413);
       const casi = await casiPerBadge(st, this.env, d.nativa?.casiDetective);
       await st.transaction(async tx=>{
         await conta(tx,s.id);
@@ -4926,7 +4955,7 @@ export class Utenti extends DurableObject {
           await this.regalo(s.id, { monete: 100, messaggio: "Premio di benvenuto: ti ha invitato @" + chi.nick + "." });
         }
       }
-      return J({ ok: true });
+      return J({ ok: true, ...(salvato.superato && b.unisciProgressi === true ? {superato:true} : {}) });
     }
     // ---- conferma dell'email (dicembre 2026): stato, invio del codice, conferma con premio una volta
     if (p === "email-stato") {
@@ -4994,8 +5023,10 @@ export class Utenti extends DurableObject {
     if (p === "regali-ok") {
       const via = new Set((Array.isArray(b.ids) ? b.ids : []).map(String));
       await PremiDaily.confermaLettereDaily(st, s.id, [...via]);
-      const l = ((await st.get("r:" + s.id)) || []).filter((x) => !via.has(x.id));
-      if (l.length) await st.put("r:" + s.id, l); else await st.delete("r:" + s.id);
+      await st.transaction(async tx => {
+        const l = ((await tx.get("r:" + s.id)) || []).filter((x) => !via.has(x.id));
+        if (l.length) await tx.put("r:" + s.id, l); else await tx.delete("r:" + s.id);
+      });
       return J({ ok: true });
     }
     if (p === "esci") { await st.delete(s.chiaveSessione); return J({ ok: true }); }

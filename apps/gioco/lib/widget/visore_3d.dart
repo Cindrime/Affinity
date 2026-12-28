@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -66,7 +65,7 @@ class _Scena extends StatefulWidget {
   State<_Scena> createState() => _ScenaState();
 }
 
-String _codifica(ByteData dati) {
+Uint8List _verifica(ByteData dati) {
   if (dati.lengthInBytes < 20 ||
       dati.lengthInBytes > 3750000 ||
       dati.getUint32(0, Endian.little) != 0x46546c67 ||
@@ -74,7 +73,7 @@ String _codifica(ByteData dati) {
       dati.getUint32(8, Endian.little) != dati.lengthInBytes) {
     throw const FormatException('GLB non valido');
   }
-  return base64Encode(Uint8List.sublistView(dati));
+  return Uint8List.sublistView(dati);
 }
 
 class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
@@ -106,6 +105,22 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
   bool _pronto = false;
   bool _chiuso = false;
   bool _sospeso = false;
+  bool _attesaFrame = false;
+  Completer<void>? _ripresa;
+
+  // Prima della creazione della vista e fra i blocchi di un modello. La
+  // chiusura deve sbloccare anche un trasferimento sospeso indefinitamente.
+  Future<bool> _attiva() async {
+    while (!_chiuso && (_sospeso || _attesaFrame)) {
+      await (_ripresa ??= Completer<void>()).future;
+    }
+    return !_chiuso;
+  }
+
+  void _sblocca() {
+    _ripresa?.complete();
+    _ripresa = null;
+  }
 
   @override
   void initState() {
@@ -134,7 +149,7 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
   }
 
   Future<void> _apri() async {
-    if (_chiuso) return;
+    if (!await _attiva() || _chiuso) return;
     final stile = widget.visore.decorazione;
     final vetro = stile == 'vetro' && widget.visore.asset == 'orbe:base';
     if (stile != null &&
@@ -161,7 +176,7 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
     widget.visore.onPronto(false);
     try {
       var html = await rootBundle.loadString('assets/modelli3d/visore.html');
-      if (_chiuso) return;
+      if (!await _attiva() || _chiuso) return;
       final alta = GraficaVfx.qualita.value.index > QualitaVfx.standard.index;
       final attributi = <String>[if (alta) 'data-alta'];
       if (stile != null) {
@@ -209,14 +224,15 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
   Future<void> _carica() async {
     _inviato = true;
     try {
+      if (!await _attiva() || _chiuso) return;
       if (widget.visore.asset == 'orbe:base') {
         await _superficie.comando('glass');
         return;
       }
       final dati = await rootBundle.load(widget.visore.asset);
-      if (_chiuso) return;
-      final base64 = await compute(_codifica, dati);
-      if (!_chiuso) await _superficie.carica(base64);
+      if (await _attiva() && !_chiuso) {
+        await _superficie.carica(_verifica(dati), _attiva);
+      }
     } catch (_) {
       _errore();
     }
@@ -250,6 +266,17 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
     final pausa = _inPausa(state);
     if (_sospeso == pausa || _chiuso) return;
     _sospeso = pausa;
+    if (!pausa && !_pronto && !_attesaFrame) {
+      // Durante la pausa Flutter può aver ricevuto la richiesta di chiudere
+      // la schermata senza disegnarla. Aspetta il primo layout prima di
+      // inviare altri blocchi alla vista che potrebbe essere stata rimossa.
+      _attesaFrame = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _attesaFrame = false;
+        if (!_sospeso) _sblocca();
+      });
+      WidgetsBinding.instance.ensureVisualUpdate();
+    }
     _attendi();
     if (!pausa && _ricevitorePronto && !_inviato) unawaited(_carica());
     // Il canale può ricevere la pausa già durante la decodifica del GLB.
@@ -265,6 +292,7 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
   void _chiudi() {
     if (_chiuso) return;
     _chiuso = true;
+    _sblocca();
     _timeout?.cancel();
     unawaited(_superficie.chiudi());
   }

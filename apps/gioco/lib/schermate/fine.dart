@@ -1,3 +1,5 @@
+import '../servizi/mira_personale.dart';
+import '../widget/mira_fine.dart';
 import '../widget/prologo_solo.dart';
 import '../widget/figure_celesti.dart';
 import '../widget/vittorie_astrali.dart';
@@ -72,13 +74,19 @@ String? _statisticheDifficolta(Map<String, dynamic>? dati) {
 
 /// Fine partita nello stile del gioco web: la parola, la definizione (resta leggibile
 /// finché non si va avanti), stelle e punti. Restituisce true per il prossimo enigma.
-Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompensa r, {int? restano, String? uscita, String? continua, Commento? commento, bool percorsoSolo = false, bool salvaRivincita = false, bool senzaPremi = false, bool unoSolo = false, bool senzaDomande = false, int? stelle, String? regolaStelle}) async {
+Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompensa r, {bool libera = false, int? restano, String? uscita, String? continua, Commento? commento, bool percorsoSolo = false, bool salvaRivincita = false, bool senzaPremi = false, bool unoSolo = false, bool senzaDomande = false, int? stelle, String? regolaStelle}) async {
   // «Ti piace Allusive?»: una volta sola, dalla quinta partita, in fondo alla fine partita
   // 18/12: nelle partite a tempo con altri (stanze, duelli, tornei) niente domande: la partita va avanti
   // sugli altri telefoni. Si chiede alla prossima partita normale.
   final invito = !senzaPremi && !senzaDomande && Parere.invitoDaMostrare(g.prefs, g.progressi.partite);
   if (invito) await Parere.invitoVisto(g.prefs);
   if (!context.mounted) return false;
+  final recente = g.progressi.storico.firstOrNull;
+  final mira = libera && !senzaPremi && !senzaDomande && recente?['id'] == p.enigma.id &&
+      recente?['l'] == Lingua.codice.value && recente?['libera'] == true &&
+      CoachGioco.finaleDi(p)?.passo == null && CoachGioco.scelto(g.prefs) == null &&
+      CoachGioco.attivo && AspettoRemoto.funzione('mira_personale')
+      ? BattutaMira.values.where((b) => b.name == recente?['mira']).firstOrNull : null;
   final esito = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -90,7 +98,7 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
     builder: (c) => RegiaEsito(
       allArrivo: p.risolta && !senzaPremi && (r.esperienza > 0 || r.totale > 0)
           ? () => unawaited(Effetti.suono('costellazione')) : null,
-      child: _Fine(restano: restano, invitoParere: invito, unoSolo: unoSolo, p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle)),
+      child: _Fine(mira: mira, restano: restano, invitoParere: invito, unoSolo: unoSolo, p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle)),
   );
   // fascia d'età (13/12/2026): una volta sola dalla terza partita, se l'admin l'ha accesa; mai insieme
   // all'invito a dare un parere né alla finestra della recensione. Altrimenti manda ciò che è rimasto indietro.
@@ -137,7 +145,8 @@ class _Fine extends StatelessWidget {
   final String? regolaStelle;
   int get _stelle => stelle ?? p.stelle;
   final int? restano;
-  const _Fine({this.restano, this.invitoParere = false, this.unoSolo = false, this.stelle, this.regolaStelle, required this.percorsoSolo, required this.salvaRivincita, required this.senzaPremi,required this.p, required this.g, required this.r, this.uscita, this.continua, this.commento});
+  final BattutaMira? mira;
+  const _Fine({this.mira, this.restano, this.invitoParere = false, this.unoSolo = false, this.stelle, this.regolaStelle, required this.percorsoSolo, required this.salvaRivincita, required this.senzaPremi,required this.p, required this.g, required this.r, this.uscita, this.continua, this.commento});
 
   @override
   Widget build(BuildContext context) {
@@ -210,7 +219,9 @@ class _Fine extends StatelessWidget {
           else if (!percorsoSolo && p.risolta && !senzaPremi && atlanteAttivo)
             StellaTrovata(g,e),
           // coach personali: la frase del coach per questa partita vince su quella fissa
-          if (CoachGioco.finaleDi(p) case final coach?)
+          if (mira case final battuta?)
+            MiraFine(battuta)
+          else if (CoachGioco.finaleDi(p) case final coach?)
             VoceCoachFine(frase: coach, gioco: g)
           else if (commento case final c?)
             Text('${c.chi.nome} · «${c.frase}»', textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
@@ -506,9 +517,11 @@ class PremioMonetePartita extends StatelessWidget {
       final daily = ricevuta?.daily ?? premio.bonusDaily;
       final livello = ricevuta?.livello ?? premio.bonusLivello;
       final totale = (ricevuta?.partita ?? premio.monete) + daily + livello;
-      if (totale == 0 && premio.totale == 0) return const SizedBox.shrink();
+      final rinviate = ricevuta?.dettaglio?.accantonate ?? 0;
+      final incluse = ricevuta?.dettaglio?.recuperate ?? 0;
+      if (totale == 0 && premio.totale == 0 && rinviate == 0) return const SizedBox.shrink();
       const stile = TextStyle(color: kOroChiaro, fontSize: 13);
-      return Container(
+      final saldo = Container(
         margin: const EdgeInsets.only(top: 10),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), color: const Color(0x20E9C88D)),
@@ -524,6 +537,14 @@ class PremioMonetePartita extends StatelessWidget {
                   style: stile)),
               ]),
       );
+      if (rinviate == 0 && incluse == 0) return saldo;
+      return Column(mainAxisSize: MainAxisSize.min, children: [
+        if (totale != 0 || rinviate == 0) saldo,
+        if (rinviate > 0) Text(tr('Tetto giornaliero. Monete messe da parte: {n}. Recuperale da domani risolvendo di nuovo enigmi già vinti.', {'n': rinviate}),
+            style: stile, textAlign: TextAlign.center),
+        if (incluse > 0) Text(tr('Monete recuperate incluse nel totale: {n}', {'n': incluse}),
+            style: stile, textAlign: TextAlign.center),
+      ]);
     },
   );
 }

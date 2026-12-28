@@ -1,6 +1,7 @@
 // Visore locale. Nessun URL esterno. Le animazioni decorative hanno una durata finita.
 import * as T from 'three';
 import {allestisci} from './teca.mjs';
+import {chunks,verifica} from './trasferimento.mjs';
 import {posa,scia,apriFiocco} from './movimenti.mjs';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -133,18 +134,19 @@ function setup(){
   size();
 }
 async function load(data){
-  if(pending||closed||typeof data!=='string')return;
+  if(pending||closed)return;
   pending=true;
   try{
-    if(data.length>5000000)throw Error();
-    const chars=atob(data),bytes=new Uint8Array(chars.length);
-    for(let i=0;i<chars.length;i++)bytes[i]=chars.charCodeAt(i);
-    const v=new DataView(bytes.buffer);
-    if(v.getUint32(0,true)!==0x46546c67||v.getUint32(8,true)!==bytes.length)throw Error();
-    const gltf=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+v.getUint32(12,true))));
-    if([...gltf.buffers,...(gltf.images||[])].some(item=>'uri' in item))throw Error();
+    // Compatibilità con gli strumenti locali per le miniature.
+    if(typeof data==='string'){
+      if(data.length>5000000)throw Error();
+      const chars=atob(data),bytes=new Uint8Array(chars.length);
+      for(let i=0;i<chars.length;i++)bytes[i]=chars.charCodeAt(i);
+      data=bytes.buffer;
+    }
+    verifica(data);
     setup();
-    const result=await new GLTFLoader().parseAsync(bytes.buffer,'');
+    const result=await new GLTFLoader().parseAsync(data,'');
     if(closed){release(result.scene);return}
     const model=result.scene;
     const box=new T.Box3().setFromObject(model,true);
@@ -356,12 +358,14 @@ function command(cmd){
   controls.update();draw();
 }
 function onMessage(event){
-  if(host||event.source!==window.parent||typeof event.data!=='string')return;
+  if(host||event.source!==window.parent)return;
   const s=event.data;
+  if(s instanceof ArrayBuffer){load(s);return}
+  if(typeof s!=='string')return;
   if(s==='dispose')dispose();
   else if(s.startsWith('load:'))load(s.slice(5));
   else if(s.startsWith('command:'))command(s.slice(8));
 }
 window.addEventListener('message',onMessage);
-window.allusive3d={load,command,dispose};
+window.allusive3d={load,command,dispose,chunks};
 emit('ready');

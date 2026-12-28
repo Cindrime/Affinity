@@ -783,16 +783,17 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) unawaited(_controllaInviti());
   }
 
-  /// Regali e premi arrivati dal server: accreditati in silenzio e messi nella Posta (niente finestre).
+  /// La Posta riceve i messaggi prima che il server li rimuova. La Home
+  /// mostra i premi solo al profilo che li ha effettivamente ritirati.
   Future<void> _prendiRegali() async {
     if (!g.account.registrato) return;
-    final l = await g.account.ritiraRegali();
+    final sessione = (g.account.token, g.account.codice);
+    final l = await g.account.ritiraRegali(lettera: letteraDaRegalo);
+    if (!mounted || sessione != (g.account.token, g.account.codice)) return;
     final premi = <Regalo>[];
     for (final r in l) {
       if (r.monete > 0 || r.gettoni > 0 || r.scudi > 0 || r.punti > 0 || r.oggetto.isNotEmpty) {
         premi.add(r);
-      } else {
-        await Posta.aggiungi(g.prefs, letteraDaRegalo(r));
       }
     }
     if (mounted) setState(() {});
