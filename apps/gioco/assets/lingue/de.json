@@ -1,4 +1,13 @@
 {
+ "L’altra volta ti era sfuggita. Stavolta l’hai trovata!": "Letztes Mal ist dir das Wort entwischt. Diesmal hast du es gefunden!",
+ "Un solo indizio. Ti è bastato quello!": "Ein einziger Hinweis hat dir gereicht!",
+ "Hai trovato la parola con meno tentativi.": "Du hast das Wort mit weniger Versuchen gefunden.",
+ "Dopo due enigmi difficili, ecco la svolta!": "Nach zwei kniffligen Rätseln ist der Knoten geplatzt!",
+ "Riparti dal primo indizio. Prova a leggerlo in un altro senso.": "Lies den ersten Hinweis noch einmal. Könnte er etwas anderes bedeuten?",
+ "Ascolta Mira": "Mira anhören",
+ "Ferma la voce": "Wiedergabe stoppen",
+ "Tetto giornaliero. Monete messe da parte: {n}. Recuperale da domani risolvendo di nuovo enigmi già vinti.": "Tageslimit erreicht. Zurückgelegte Münzen: {n}. Löse ab morgen bereits geschaffte Rätsel erneut, um sie zu erhalten.",
+ "Monete recuperate incluse nel totale: {n}": "Im Gesamtbetrag enthaltene nachgeholte Münzen: {n}",
  "Sei primo a pari merito!": "Du teilst dir den ersten Platz!",
  "Primo posto condiviso": "Geteilter erster Platz",
  "Stima": "Schätzung",

@@ -60,6 +60,7 @@ class SchermataPartita extends StatefulWidget implements PaginaLargaPc {
 
   final Gioco gioco;
   final bool percorsoSolo;
+  final bool libera;
   final Tentativo? pistaAllenamento;
   final bool allenamentoOffline;
   final Enigma enigma;
@@ -97,7 +98,7 @@ class SchermataPartita extends StatefulWidget implements PaginaLargaPc {
   final ValueNotifier<bool>? duelloConcluso;
   const SchermataPartita(
       {super.key,
-      required this.gioco, this.percorsoSolo = false, this.pistaAllenamento, this.allenamentoOffline = false,
+      required this.gioco, this.percorsoSolo = false, this.libera = false, this.pistaAllenamento, this.allenamentoOffline = false,
       required this.enigma,
       required this.modo,
       this.titolo, this.etichettaUscita, this.etichettaContinua, this.avventura = false, this.classica = false, this.unoSolo = false, this.fineRound,
@@ -733,7 +734,8 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     if (widget.pistaAllenamento != null && !widget.percorsoSolo && _p.risolta) {
       await widget.gioco.archiviaRivincitaSolo(_p.enigma.id);
     }
-    final r = widget.pistaAllenamento != null || widget.allenamentoOffline ? const Ricompensa() : await widget.gioco.fine(_p, avventura: widget.avventura);
+    final r = widget.pistaAllenamento != null || widget.allenamentoOffline ? const Ricompensa() :
+        await widget.gioco.fine(_p, avventura: widget.avventura, libera: widget.libera);
     widget.onFine?.call(_p);
     if (mounted && !_p.risolta) Effetti.suono('persa');
     if (!mounted) return;
@@ -764,7 +766,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
           specialista: Personaggio.specialista(widget.gioco.temaDi(widget.enigma), prima.risolti));
       if (!mounted) return;
     }
-    final prossimo = await mostraFineGioco(context, _p, widget.gioco, r, uscita: widget.etichettaUscita, restano: _restano?.value,
+    final prossimo = await mostraFineGioco(context, _p, widget.gioco, r, libera: widget.libera, uscita: widget.etichettaUscita, restano: _restano?.value,
         continua: widget.percorsoSolo && !_p.risolta ? tr('Riprova') : widget.etichettaContinua,
         commento: widget.classica ? VociClassica.finale(_p) : null, percorsoSolo: widget.percorsoSolo, unoSolo: widget.unoSolo,
         senzaDomande: widget.limite != null || widget.onFine != null || widget.onMossa != null || widget.duelloConcluso != null,

@@ -1,4 +1,13 @@
 {
+ "L’altra volta ti era sfuggita. Stavolta l’hai trovata!": "It slipped past you last time. This time you got it!",
+ "Un solo indizio. Ti è bastato quello!": "One clue. That’s all you needed!",
+ "Hai trovato la parola con meno tentativi.": "You found the word in fewer guesses.",
+ "Dopo due enigmi difficili, ecco la svolta!": "Two tough puzzles, then a breakthrough!",
+ "Riparti dal primo indizio. Prova a leggerlo in un altro senso.": "Go back to the first clue. Could it mean something else?",
+ "Ascolta Mira": "Listen to Mira",
+ "Ferma la voce": "Stop playback",
+ "Tetto giornaliero. Monete messe da parte: {n}. Recuperale da domani risolvendo di nuovo enigmi già vinti.": "Daily limit reached. Coins set aside: {n}. Starting tomorrow, earn them by solving puzzles you’ve already beaten.",
+ "Monete recuperate incluse nel totale: {n}": "Recovered coins included in the total: {n}",
  "Sei primo a pari merito!": "You tied for first!",
  "Primo posto condiviso": "Tie for first place",
  "Stima": "Estimate",

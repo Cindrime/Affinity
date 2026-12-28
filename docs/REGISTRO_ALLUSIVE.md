@@ -2,8 +2,20 @@
 
 Questo registro distingue i lavori conclusi, le scelte già discusse e le proposte ancora da valutare. Prima di pianificare interventi controlla anche le modifiche successive alla revisione indicata, inclusi eventuali lavori di altri collaboratori.
 
-**Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
+**Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
+
+## Ritmo individuale, Mira e continuità fra dispositivi · 28/12/2026
+
+Ramo `allusive-collezione-3d`, base [8309915c](https://github.com/Cindrime/Affinity/commit/8309915c0de601448ace8cd1f66663d42859c8bd). Per l'integrazione servono sia l'app Flutter con le sue risorse sia il worker con i moduli Eco. Tre [interruttori](INTERRUTTORI.md) accesi per impostazione predefinita nel codice. Nessun intervento in produzione.
+
+1. **Ritmo individuale**. In Classica libera e Categorie, `funzioni.ritmo_personale` usa le nuove partite individuali documentate nella stessa lingua. Dopo due prove faticose favorisce opzioni più accessibili e dopo tre vittorie agevoli alza la difficoltà cercata. Osserva le ultime 12 voci per la sequenza e fino a 60 per i temi. Conserva una possibilità per ogni candidato. Su 1.000 estrazioni da un insieme di prova bilanciato, in Classica le facili dopo le difficoltà passano da 341 a 698 e le difficili dopo lo slancio da 308 a 676. In Categorie rispettivamente da 254 a 625 e da 299 a 638. L'effetto dipende dal catalogo disponibile. Nei 100 enigmi base della Classica, 96 sono normali. Invariati Elo, affinità, Daily, multiplayer e scelte esplicite.
+2. **Mira**. Con `funzioni.mira_personale` e i personaggi adattivi attivi, nella guida automatica il risultato individuale può richiamare una rivincita, una svolta o un progresso documentato. Tra due interventi lascia almeno due esiti liberi, evitando frasi già usate nelle otto partite recenti valide. Restano prioritari guida scelta e inviti specifici. Testo in sei lingue, cinque battute italiane registrate e incluse nell'app. Riproduzione al tocco con audio attivo, interrotta all'uscita o in secondo piano. Il controllo `python3 apps/gioco/tool/verifica_voce_mira.py` verifica anche il segnale nelle due metà di ogni file.
+3. **Premi**. Con `funzioni.recupero_premi` la quota esclusa dal tetto giornaliero nelle prime 60 partite su prime soluzioni verificate si recupera nei giorni successivi vincendo su enigmi già risolti. Fino a 60 monete al giorno comprese nelle 600. Il riepilogo separa accantonamento e accredito. Nelle [51.840 partite simulate](ECONOMIA_180.md) il profilo da 50 partite giornaliere con catalogo fisso recupera 4.352 monete entro il giorno 81. Con soli enigmi nuovi il residuo non si riscuote. Nessun ricalcolo retroattivo.
+4. **Continuità**. Il server unisce traguardi, soluzioni e stelle e protegge le serie alla stessa data, senza sommare portafogli o duplicare premi. Flutter separa le risposte per sessione e conserva i movimenti oltre i primi 200. Verificati 202 movimenti offline, salvataggi in ordine inverso, cambio profilo, regali e ricevute interrotte. La conferma di acquisto attende verifica e salvataggio, con controllo del conto Apple quando presente. Restano da provare riconsegna reale StoreKit e sincronizzazione fra due telefoni fisici. Le vecchie ricevute possono essere prive dell'identificativo di conto.
+5. **Visore 3D**. Trasferimento binario sul web, blocchi da 48 KiB su mobile, sospensione e chiusura del caricamento e gestione degli scorrimenti rapidi. Sui 160 GLB verificati byte per byte la stringa Base64 temporanea più lunga sul percorso mobile passa da 1.226.944 a 65.536 caratteri. Questa misura riguarda la conversione, non equivale al risparmio di RAM dell'app. Vedi [prove del visore](../apps/gioco/tool/visore_3d/README.md).
+
+**Verifiche locali.** Superati 208 test Flutter e una successiva esecuzione mirata di 30 test con casi sovrapposti, 173 test Node del servizio e 6 test JS del visore. A 120 minuti virtuali nessun callback di animazione residuo alla chiusura. Analisi Dart dei file modificati senza errori o avvisi, 13 note di deprecazione. Compilazione Flutter Web in copia temporanea, accesso ospite fino alla prima parola in Chromium a 320×568 e 430×932 e decodifica con segnale per tutte le cinque voci in entrambi i formati. Servizi esterni e service worker esclusi dal banco di prova. Temperatura e consumi reali richiedono un telefono. Nessuna build iOS.
 
 ## Longevità delle modalità esistenti · 28/12/2026
 
@@ -79,13 +91,13 @@ Lavoro nell'app Flutter sul ramo `allusive-collezione-3d` dopo `5b7d74dd`. Nessu
 
 Prove: `test/test_enigmi_v3_lingue.py`, `test/enigmi_lingue_parziali.test.mjs`, `test/difficolta_pubblica.test.mjs`, `apps/gioco/test/indizi_lunghi_test.dart`. **Limite**: tutto provato con risposte simulate, mai con Mira vera (macchine spente): resa, qualità della seconda lettura e tempi per enigma sono da misurare alla prima accensione. La lettura dei fatti la fa lo stesso modello che scrive: riduce gli errori, non li esclude.
 
-## Concetti per Mira · ramo codex/allusive-spiegazioni
+## Concetti per Mira · ramo allusive-spiegazioni
 
 A partire da `f3927c84`, [15.000 concetti](../strumenti/enigmi_nuovi/CONCETTI.md) con 90.000 forme in sei lingue, significato italiano, 28 categorie, difficoltà stimata e 750 lotti da 20. L'esportatore offline W1 privilegia le 5.751 schede con copertura lessicale completa, di cui 2.619 per intero in tutte le lingue. Le 9.249 in riserva richiedono un'opzione esplicita. Per 3.589 la sola lacuna riguarda il tedesco.
 
 Il generatore V3 utilizza il senso nelle nuove schede, controlla le soluzioni e isola le alternative fra tentativi. Verificati lettura integrale, esclusioni locali, vocabolari, bilanciamento, importazione simulata e cartelle di prova. Restano da validare la resa del modello e le traduzioni sul campo. Nessun avvio GPU, intervento sulle affinità, importazione in produzione o rilascio del gioco.
 
-## Spiegazioni degli indizi · ramo codex/allusive-spiegazioni
+## Spiegazioni degli indizi · ramo allusive-spiegazioni
 
 Partenza da `475cba89`. Riesame di 24.810 coppie indizio–spiegazione in sei lingue. Le 392 schede incluse e le 407 approvate condividono due ID. Si aggiungono 30 schede riservate a espansioni e tornei. Sono state modificate 10.647 spiegazioni su 823 degli 827 ID distinti. Il conteggio esclude le copie. Il confronto strutturale dei cinque JSON conferma che sono cambiate soltanto stringhe negli array `spiegazioni`.
 
@@ -104,7 +116,7 @@ Prove locali superate sul catalogo, sulle traduzioni e sul cambio di lingua in m
 
 Restano escluse le bozze, gli scarti, le decisioni amministrative successive e i dati privati presenti solo sul server. Restano valide le precedenze previste da `testoGioco` e `testoRiservato`. Nessun intervento sull’affinità o in produzione. Nessuna build iOS.
 
-## Prove del primo mese · ramo codex/allusive-spiegazioni
+## Prove del primo mese · ramo allusive-spiegazioni
 
 Dopo [996b3213](https://github.com/Cindrime/Affinity/commit/996b321338260edd1e1b024436f80232f66d9471) sono state corrette le categorie e i temi dopo il cambio di lingua, le forme dichiarate con trattini o cifre, la rotazione a catalogo esaurito e l’esclusione delle schede sospese in Avventura, nei minigiochi e nelle Costellazioni. Sul telefono compatto il campo e i comandi restano sopra la tastiera e il titolo di vittoria è leggibile. Corretto il supporto degli interruttori nel pannello pubblicità.
 
@@ -116,7 +128,7 @@ Sul [commit 66b6aa43](https://github.com/Cindrime/Affinity/commit/66b6aa4303c14c
 
 ## Concetti per Mira · collegati alla produzione (25/12/2026)
 
-[15.000 concetti](../strumenti/enigmi_nuovi/CONCETTI.md) in sei lingue con significato italiano, 750 lotti da 20, presi dal ramo `codex/allusive-spiegazioni` (solo quel commit: le spiegazioni riviste e le prove del primo mese dello stesso ramo non sono in main). `strumenti/mira/concetti.py` sceglie i prossimi concetti liberi dal lotto 1 per `crea_ora_mira.py` e per la prova W1, senza doppioni con catalogo, enigmi del server e «Da approvare» nelle sei lingue. Il server ricorda i concetti già provati (`/api/enigmi-concetti`). Interruttore «Concetti pronti per Mira», acceso. Si usano solo le 2.619 schede con una parola intera nei sei vocabolari.
+[15.000 concetti](../strumenti/enigmi_nuovi/CONCETTI.md) in sei lingue con significato italiano, 750 lotti da 20, presi dal ramo `allusive-spiegazioni` (solo quel commit: le spiegazioni riviste e le prove del primo mese dello stesso ramo non sono in main). `strumenti/mira/concetti.py` sceglie i prossimi concetti liberi dal lotto 1 per `crea_ora_mira.py` e per la prova W1, senza doppioni con catalogo, enigmi del server e «Da approvare» nelle sei lingue. Il server ricorda i concetti già provati (`/api/enigmi-concetti`). Interruttore «Concetti pronti per Mira», acceso. Si usano solo le 2.619 schede con una parola intera nei sei vocabolari.
 
 Corretti nello stesso lavoro: la coda «Da approvare» non veniva letta né per i doppioni né per il tetto. Controllo sul server vero del 25/12: 2.610 concetti liberi, 9 saltati perché varianti già accettate. Resta da misurare la resa del modello, alla prima macchina accesa.
 
@@ -150,7 +162,7 @@ Corretti nello stesso lavoro: la coda «Da approvare» non veniva letta né per 
 
 ## Edizione Celestial portata nell’app (21/12/2026, Claude)
 
-Richiesta di Andrei (20/12): portare su TestFlight il prototipo `celestial-edition/` del ramo `codex/allusive-celestial-edition`. Il prototipo resta sul suo ramo e non entra nel gioco; nell’app si rifanno le schermate in Flutter con i servizi veri.
+Richiesta di Andrei (20/12): portare su TestFlight il prototipo `celestial-edition/` del ramo `allusive-celestial-edition`. Il prototipo resta sul suo ramo e non entra nel gioco; nell’app si rifanno le schermate in Flutter con i servizi veri.
 
 | Ambito | Lavoro concluso | Verifiche e limiti |
 | --- | --- | --- |
@@ -224,11 +236,11 @@ Partite vere su quattro telefoni simulati, con il server del gioco in memoria. D
 
 ## App Store · schermate Celestial per iPhone
 
-Su `codex/allusive-app-store`, dalla revisione `84ebdffd`, il [pacchetto con galleria e istruzioni](../apps/gioco/app_store/celestial/README.md) contiene dieci scene per ciascuna delle sei lingue. Le catture usano i widget Flutter dell’app con tema iOS, cataloghi del gioco e dati dimostrativi. Coprono partita, vittoria, duello classificato, 2v2, Battaglia, Detective, Avventura, Party, accesso al Daily e costellazioni. Le sei esecuzioni di cattura sono passate. Controllate le serie visive e i 60 JPEG sRGB da 1320 × 2868. Dal 25/12/2026 sostituiscono la vecchia serie in `app_store/screenshots`. Il video resta quello precedente.
+Su `allusive-app-store`, dalla revisione `84ebdffd`, il [pacchetto con galleria e istruzioni](../apps/gioco/app_store/celestial/README.md) contiene dieci scene per ciascuna delle sei lingue. Le catture usano i widget Flutter dell’app con tema iOS, cataloghi del gioco e dati dimostrativi. Coprono partita, vittoria, duello classificato, 2v2, Battaglia, Detective, Avventura, Party, accesso al Daily e costellazioni. Le sei esecuzioni di cattura sono passate. Controllate le serie visive e i 60 JPEG sRGB da 1320 × 2868. Dal 25/12/2026 sostituiscono la vecchia serie in `app_store/screenshots`. Il video resta quello precedente.
 
 ## Universo · 25 dicembre 2026
 
-Ramo `codex/allusive-universo`, base `6cda950f`. [Galleria delle 12 catture, percorsi da provare e simulazioni](universo/README.md). Integrazione in Flutter e nei servizi di prova. Nessun rilascio, build iOS, modifica remota agli interruttori o intervento sulle affinità.
+Ramo `allusive-universo`, base `6cda950f`. [Galleria delle 12 catture, percorsi da provare e simulazioni](universo/README.md). Integrazione in Flutter e nei servizi di prova. Nessun rilascio, build iOS, modifica remota agli interruttori o intervento sulle affinità.
 
 - **Cielo personale.** 25 incisioni tematiche, figura di riserva, stelle esplorabili e tre storie tra coppie. Il diario conserva i ricordi, la tavola e il controllo del premio usano lo stesso insieme di enigmi attivi. Sfera progressiva nelle due Home, prologo illustrato dei dieci enigmi consultabile dalla Raccolta, traiettoria dei tentativi e cinque effetti d'esito. Conservate mappa di Solo e orbite di sblocco.
 - **Storie e partita.** Tavolo Detective con collegamenti e note locali, due deduzioni specifiche per *La caduta del Corvo*. Paesaggi e alba dopo il boss in Avventura. Musica adattiva con le basi esistenti.

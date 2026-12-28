@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
@@ -55,7 +56,13 @@ class Superficie3D {
     _frame?.contentWindow?.postMessage(dati.toJS, '*'.toJS);
   }
 
-  Future<void> carica(String base64) async => _invia('load:$base64');
+  Future<void> carica(Uint8List dati, Future<bool> Function() attiva) async {
+    if (!await attiva() || _chiuso) return;
+    // Non distaccare mai il buffer dell'AssetBundle, che può essere condiviso
+    // con altri asset o riusato. Trasferiamo una sola copia binaria esatta.
+    final glb = Uint8List.fromList(dati).buffer.toJS;
+    _frame?.contentWindow?.postMessage(glb, '*'.toJS, <JSObject>[glb].toJS);
+  }
 
   Future<void> comando(String comando) async => _invia('command:$comando');
 

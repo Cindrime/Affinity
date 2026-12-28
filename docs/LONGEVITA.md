@@ -21,9 +21,9 @@ In *Nessuno è innocente* il doppio incarico di Impostore nella stessa serata sc
 
 ## Progressione
 
-Il [confronto su 180 giorni](ECONOMIA_180.md) copre 25.920 partite. Il ritmo con cui entrano nuovi enigmi cambia molto il saldo finale. Prezzi e soglie restano invariati. Il telefono separa una stima dall'importo confermato. I movimenti di partita, Daily e livello vengono inviati in ordine per sessione, poiché le risposte includono un saldo assoluto senza numero di sequenza.
+Il [confronto su 180 giorni](ECONOMIA_180.md) copre 51.840 partite, con il recupero dei premi spento e acceso. Il ritmo con cui entrano nuovi enigmi cambia molto il saldo finale. Prezzi e soglie restano invariati. Il telefono separa una stima dall'importo confermato. I movimenti di partita, Daily e livello vengono inviati in ordine per sessione, poiché le risposte includono un saldo assoluto senza numero di sequenza.
 
-Il limite locale è 200 movimenti. A coda piena si cerca prima di liberare spazio. Se la rete resta indisponibile, un ulteriore movimento non è garantito. La prova non estende la serializzazione a tutte le altre rotte, ad esempio Ruota e Forziere.
+La coda principale contiene 200 movimenti. Se si riempie, il dispositivo accoda gli ulteriori movimenti in una riserva locale dello stesso profilo, finché la memoria locale permette la scrittura. Verificato il reinvio ordinato di 202 movimenti dopo la riconnessione. La prova non estende la serializzazione a tutte le altre rotte, ad esempio Ruota e Forziere.
 
 ## 2 contro 2 e Battaglia
 

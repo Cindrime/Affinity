@@ -46,22 +46,25 @@ class Superficie3D {
     );
   }
 
-  /// Il GLB non passa attraverso un URL data: né una singola chiamata nativa
-  /// da diversi MB. Il codice iniettato riceve solo blocchi di base64.
-  Future<void> carica(String base64) async {
+  /// Un solo blocco di 48 KiB (64 KiB in base64) per chiamata al canale.
+  /// La vista decodifica ogni blocco direttamente nella posizione finale.
+  Future<void> carica(Uint8List dati, Future<bool> Function() attiva) async {
     final controller = _controller;
     if (controller == null) return;
-    const passo = 64 * 1024;
-    await controller.runJavaScript('void(window._glb = [])');
-    for (var i = 0; i < base64.length; i += passo) {
-      if (_chiuso) return;
-      final fine = (i + passo).clamp(0, base64.length);
-      final blocco = jsonEncode(base64.substring(i, fine));
-      await controller.runJavaScript('void(window._glb.push($blocco))');
+    const passo = 48 * 1024;
+    await controller.runJavaScript(
+      'void(window._glb = window.allusive3d.chunks(${dati.length}))',
+    );
+    for (var i = 0; i < dati.length; i += passo) {
+      if (!await attiva() || _chiuso) return;
+      final fine = (i + passo).clamp(0, dati.length);
+      final blocco = base64Encode(Uint8List.sublistView(dati, i, fine));
+      // L'alfabeto base64 non contiene virgolette o caratteri di escape.
+      await controller.runJavaScript('void(window._glb.push("$blocco"))');
     }
-    if (!_chiuso) {
+    if (await attiva() && !_chiuso) {
       await controller.runJavaScript(
-        'void(window.allusive3d.load(window._glb.join(""))); window._glb = null; void 0;',
+        'void(window.allusive3d.load(window._glb.finish())); window._glb = null; void 0;',
       );
     }
   }

@@ -558,6 +558,12 @@ export async function rotte(rac, pth, req, token, ora) {
     }
     case "espansione": { const s = await scheda(st, u.searchParams.get("id") || ""); return R(s ? { vista: s.vista } : { errore: "non trovato", status: 404 }); }
     case "espansione-contenuto": { const c = await contenuto(st, u.searchParams.get("id") || ""); return R(c || { errore: "non trovato", status: 404 }); }
+    case "id-premiabile": {
+      // Solo per i premi differiti. Non inviamo soluzioni o contenuti all'altro oggetto.
+      const id = u.searchParams.get("id") || "";
+      const v = /^aehtra-[1-9]\d{0,8}$/.test(id) ? await st.get(chiaveQ(id)) : null;
+      return R({ premiabile: v?.id === id && !!enigmaValido(v) });
+    }
     case "risposta": {
       const v = testoRiservato(testoGioco(await st.get(chiaveQ(u.searchParams.get("id") || ""))));
       return R(v ? { forme: [v.parola, ...(Array.isArray(v.forme) ? v.forme : [])], ...(v.lingua ? { lingua: v.lingua } : {}), ...(v.lingue ? { lingue: v.lingue } : {}) } : { forme: [] });

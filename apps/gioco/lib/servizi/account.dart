@@ -17,6 +17,8 @@ import 'messaggio_servizio.dart';
 const kGoogleWebClientId = '35793393749-5t2tdcm9to478h8kn50vk8h9tlpoan8r.apps.googleusercontent.com';
 const kGoogleIosClientId = '35793393749-4i2ici3lrdvmfvk9urg3l8l2kncometa.apps.googleusercontent.com';
 
+typedef RicevutaEco = ({int monete, int accantonate, int recuperate, int daRecuperare});
+
 /// Account Allusive: registrazione, accesso, nickname e salvataggio dei progressi
 /// sul server di Allusive (rotte /api/acc/ del worker, Durable Object «Utenti»).
 /// Chi entra come ospite gioca solo sul telefono.
@@ -101,8 +103,10 @@ class Account {
 
   /// Crea il saldo sul server (solo se il server ha attivato l'economia) dopo aver salvato i progressi.
   Future<void> avviaEconomia() async {
-    if (!registrato) return;
+    if (!_profiloAttivo) return;
+    final sessione = (token, codice);
     final (j, _) = await _chiama('economia-avvia', {});
+    if (sessione != (token, codice) || !_profiloAttivo) return;
     if (j != null && j['attivo'] == true) {
       _economia(j['saldo']);
       await progressi.salva();
@@ -119,6 +123,16 @@ class Account {
   /// del profilo. La Ruota lo salva insieme al premio, mai separatamente.
   void applicaSaldoRuota(Map saldo) => _economia(saldo);
 
+  /// La ricevuta del server è valida anche prima di economia-avvia. StoreKit
+  /// deve poterla riconsegnare se il salvataggio fallisce o cambia il profilo.
+  Future<bool> applicaSaldoAcquisto(Map saldo) async {
+    if (!_profiloAttivo || saldo['monete'] is! int) return false;
+    final sessione = (token, codice);
+    _economia(saldo);
+    await progressi.salva(verificaScrittura: true);
+    return sessione == (token, codice) && _profiloAttivo;
+  }
+
   static String nuovaChiave() {
     final r = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
     return '$r-${(r.hashCode ^ identityHashCode(Object())).toUnsigned(32).toRadixString(36)}';
@@ -130,11 +144,14 @@ class Account {
   Future<int?> movimento(String voce, int monete, {String? rif}) async {
     if (!economiaAttiva || !registrato) return null;
     final dati = {'voce': voce, 'monete': monete, if (rif != null) 'rif': rif, 'chiave': nuovaChiave()};
-    return _inviaEco('movimento', dati);
+    return (await _inviaEco('movimento', dati))?.monete;
   }
 
   /// Partita finita: il server calcola monete e XP (una sola volta per enigma).
-  Future<int?> partitaEsito(Map<String, dynamic> dati) async {
+  Future<int?> partitaEsito(Map<String, dynamic> dati) async =>
+      (await ricevutaPartita(dati))?.monete;
+
+  Future<RicevutaEco?> ricevutaPartita(Map<String, dynamic> dati) async {
     if (!economiaAttiva || !registrato) return null;
     return _inviaEco('partita-esito', dati);
   }
@@ -152,8 +169,9 @@ class Account {
   }
 
   static const _maxCodaEco = 200;
+  static const _riservaEco = 'affinity-coda-economia-riserva-v1';
 
-  Future<int?> _inviaEco(String rotta, Map<String, dynamic> dati) =>
+  Future<RicevutaEco?> _inviaEco(String rotta, Map<String, dynamic> dati) =>
       _filaEco(jsonEncode({'r': rotta, 'd': dati, 'profilo': codice, 'id': nuovaChiave()}));
 
   // Le righe di vecchie versioni non hanno il campo profilo. Non inoltriamo
@@ -179,11 +197,12 @@ class Account {
     await _filaEco(null);
   }
 
-  Future<int?> _filaEco(String? nuova) async {
+  Future<RicevutaEco?> _filaEco(String? nuova) async {
     if (!_profiloAttivo) return null;
     final sessione = (token, codice);
     final coda = _p.getStringList(_kCodaEco) ?? [];
-    if (nuova == null && coda.isEmpty) return null;
+    final riserva = _p.getStringList(_riservaEco) ?? [];
+    if (nuova == null && coda.isEmpty && riserva.isEmpty) return null;
     final prima = _sessioneEco == sessione ? _turnoEco : null;
     final turno = Completer<bool>();
     _sessioneEco = sessione;
@@ -193,47 +212,50 @@ class Account {
     try {
       // La cache locale di SharedPreferences cambia prima dell'await. Una
       // seconda chiamata trova anche i movimenti ancora in attesa di rete.
-      final piena = coda.length >= _maxCodaEco;
-      if (nuova != null && !piena) {
-        coda.add(nuova);
-        await _p.setStringList(_kCodaEco, coda);
+      // Se la coda principale è piena, salviamo anche il 201° movimento
+      // PRIMA del tentativo di rete. Svuotiamo in ordine senza spostare
+      // righe tra le due chiavi (anche se il processo viene terminato).
+      final inRiserva = coda.length >= _maxCodaEco || riserva.isNotEmpty;
+      if (nuova != null) {
+        final lista = inRiserva ? riserva : coda;
+        lista.add(nuova);
+        if (!await _p.setStringList(inRiserva ? _riservaEco : _kCodaEco, lista)) {
+          Diagnostica.recuperoLocale('Movimento non confermato dal dispositivo');
+          return null;
+        }
       }
       if (prima != null && !await prima.future) return null;
       if (!corrente()) return null;
 
-      // Svuotiamo solo il prefisso presente all'ingresso. Un invio che si
-      // accoda durante la richiesta avrà il proprio turno e la sua ricevuta.
-      final attuali = _p.getStringList(_kCodaEco) ?? [];
-      final fine = attuali.lastIndexOf(coda.last);
-      int? monete;
-      final righe = [...attuali.take(fine + 1), if (piena && nuova != null) nuova];
-      for (final riga in righe) {
-        if (!corrente()) return null;
-        // A coda piena aspettiamo spazio, senza eliminare movimenti in volo.
-        if (piena && riga == nuova) {
-          final restanti = _p.getStringList(_kCodaEco) ?? [];
-          if (restanti.length >= _maxCodaEco) return null;
-          await _p.setStringList(_kCodaEco, [riga, ...restanti]);
+      // Una chiamata concorrente gestirà il proprio prefisso e la sua ricevuta.
+      RicevutaEco? ricevuta;
+      for (final (chiave, prefisso) in [(_kCodaEco, coda), (_riservaEco, riserva)]) {
+        if (prefisso.isEmpty) continue;
+        final attuali = _p.getStringList(chiave) ?? [];
+        final fine = attuali.lastIndexOf(prefisso.last);
+        for (final riga in attuali.take(fine + 1)) {
           if (!corrente()) return null;
-        }
-        final movimento = _leggiEco(riga);
-        if (movimento != null) {
-          final (j, e) = await _chiama(movimento.$1, movimento.$2, recuperabile: true);
-          if (!corrente() || _eSenzaRete(e)) return null;
-          if (j != null) {
-            applicaSaldo(j['saldo']);
-            if (riga == nuova && j['ok'] == true && j['duplicato'] != true &&
-                j['monete'] is int) {
-              monete = j['monete'] as int;
+          final movimento = _leggiEco(riga);
+          if (movimento != null) {
+            final (j, e) = await _chiama(movimento.$1, movimento.$2, recuperabile: true);
+            if (!corrente() || _eSenzaRete(e)) return null;
+            if (j != null) {
+              applicaSaldo(j['saldo']);
+              if (riga == nuova && j['ok'] == true && j['duplicato'] != true &&
+                  j['monete'] is int) {
+                int quota(Object? n) => n is int && n > 0 ? n : 0;
+                ricevuta = (monete: j['monete'] as int, accantonate: quota(j['accantonate']),
+                    recuperate: quota(j['recuperate']), daRecuperare: quota(j['daRecuperare']));
+              }
             }
           }
+          final restanti = _p.getStringList(chiave) ?? [];
+          if (restanti.isEmpty || restanti.first != riga) return null;
+          if (!await _p.setStringList(chiave, restanti.sublist(1))) return null;
         }
-        final restanti = _p.getStringList(_kCodaEco) ?? [];
-        if (restanti.isEmpty || restanti.first != riga) return null;
-        await _p.setStringList(_kCodaEco, restanti.sublist(1));
       }
       prosegui = corrente();
-      return prosegui ? monete : null;
+      return prosegui ? ricevuta : null;
     } catch (_) {
       Diagnostica.recuperoLocale('Invio dei movimenti monetari interrotto');
       return null;
@@ -650,12 +672,16 @@ class Account {
   /// Aggiorna profilo e progressi dal server (all'avvio).
   Future<void> aggiorna() async {
     if (!registrato) return;
+    final sessione = (token, codice);
+    bool stessaSessione() => sessione == (token, codice) && _profiloAttivo;
     final (j, e) = await _chiama('io', null);
+    if (!stessaSessione()) return;
     // sessione non più valida: ci pensa già _richiesta (il telefono torna ospite)
     if (e != null) return;
     if (j == null || j['profilo'] is! Map<String, dynamic>) return;
     _profilo(j['profilo'] as Map<String, dynamic>);
     await _unisciCancellate(j['postaCancellate'], manda: true);
+    if (!stessaSessione()) return;
     _riprendi(j['salvataggio']);
     _economia(j['economia']);
     await _ricorda();
@@ -691,38 +717,65 @@ class Account {
 
   /// Ritira i regali mandati dalla pagina admin (monete, cornici, titoli) e li aggiunge ai progressi.
   static const _kRitirati = 'affinity-regali-ritirati';
+  final _ritiriInCorso = <(String?, String)>{};
 
-  Future<List<Regalo>> ritiraRegali() async {
-    if (!registrato) return const [];
-    final (j, e) = await _chiama('regali', const {'badgeDaily': true});
-    if (e != null) return const [];
-    await _unisciCancellate(j!['cancellate']);
-    final tolte = Posta.cancellate(_p);
-    final tutti = <Regalo>[];
-    for (final x in j['regali'] as List? ?? const []) {
-      try {
-        tutti.add(Regalo.daJson(Map<String, dynamic>.from(x as Map)));
-      } catch (_) { /* Ignora il singolo regalo non leggibile e conserva gli altri. */ }
+  Future<List<Regalo>> ritiraRegali({Lettera Function(Regalo)? lettera}) async {
+    final sessione = (token, codice);
+    if (!_profiloAttivo || !_ritiriInCorso.add(sessione)) return const [];
+    bool corrente() => sessione == (token, codice) && _profiloAttivo;
+    try {
+      final (j, e) = await _chiama('regali', const {'badgeDaily': true});
+      if (!corrente() || e != null || j == null || j['regali'] is! List) return const [];
+      await _unisciCancellate(j['cancellate']);
+      if (!corrente()) return const [];
+      final tolte = Posta.cancellate(_p);
+      final tutti = <String, Regalo>{};
+      for (final x in j['regali'] as List) {
+        if (x is! Map || x['id'] == null) continue;
+        try {
+          final r = Regalo.daJson(Map<String, dynamic>.from(x));
+          if (r.id.isNotEmpty) tutti.putIfAbsent(r.id, () => r);
+        } catch (_) { /* Un regalo illeggibile resta sul server. */ }
+      }
+      if (tutti.isEmpty) return const [];
+      final ritirati = {...?_p.getStringList(_kRitirati), ...progressi.regaliRitirati};
+      final nuovi = [for (final r in tutti.values)
+        if (!ritirati.contains(r.id) && !tolte.contains('regalo-${r.id}')) r];
+      if (lettera != null) {
+        for (final r in nuovi) {
+          if (r.monete == 0 && r.gettoni == 0 && r.scudi == 0 && r.punti == 0 && r.oggetto.isEmpty) {
+            await Posta.aggiungi(_p, lettera(r));
+            if (!corrente()) return const [];
+          }
+        }
+      }
+      for (final r in nuovi) {
+        if (!r.accreditato) progressi.monete += r.monete;
+        progressi.punti += r.punti;
+        progressi.gettoni += r.gettoni;
+        progressi.scudi = (progressi.scudi + r.scudi).clamp(0, Progressi.maxScudi);
+        if (r.oggetto.isNotEmpty) progressi.posseduti.add(r.oggetto);
+      }
+      // I tentativi di conferma rinnovano la posizione degli ID. Su un
+      // riavvio tra i due salvataggi bastano gli ID del JSON dei progressi.
+      ritirati..removeAll(tutti.keys)..addAll(tutti.keys);
+      progressi.regaliRitirati = ritirati.skip(ritirati.length > 300 ? ritirati.length - 300 : 0).toSet();
+      await progressi.salva(verificaScrittura: true);
+      if (!corrente()) return const [];
+      await _p.setStringList(_kRitirati, progressi.regaliRitirati.toList());
+      if (!corrente()) return const [];
+      // regali-ok cancella la lettera. Lasciamola sul server finché anche
+      // la copia dell'account non contiene premio e identificativo.
+      if (await salvaSulServer() && corrente()) {
+        await _chiama('regali-ok', {'ids': tutti.keys.toList()});
+      }
+      return corrente() ? nuovi : const [];
+    } catch (_) {
+      Diagnostica.recuperoLocale('Ritiro regali da completare');
+      return const [];
+    } finally {
+      _ritiriInCorso.remove(sessione);
     }
-    if (tutti.isEmpty) return const [];
-    // regali già ritirati su questo telefono: non si danno né si mostrano una seconda volta
-    final ritirati = (_p.getStringList(_kRitirati) ?? const <String>[]).toSet();
-    final nuovi = [for (final r in tutti) if (!ritirati.contains(r.id) && !tolte.contains('regalo-${r.id}')) r];
-    ritirati.addAll(nuovi.map((r) => r.id));
-    await _p.setStringList(_kRitirati, ritirati.toList().length > 300 ? ritirati.toList().sublist(ritirati.length - 300) : ritirati.toList());
-    // conferma subito al server (anche quelli vecchi, se la conferma precedente non era arrivata)
-    await _chiama('regali-ok', {'ids': [for (final r in tutti) r.id]});
-    if (nuovi.isEmpty) return const [];
-    for (final r in nuovi) {
-      if (!r.accreditato) progressi.monete += r.monete;
-      progressi.punti += r.punti;
-      progressi.gettoni += r.gettoni;
-      progressi.scudi = (progressi.scudi + r.scudi).clamp(0, Progressi.maxScudi);
-      if (r.oggetto.isNotEmpty) progressi.posseduti.add(r.oggetto);
-    }
-    await progressi.salva();
-    await salvaSulServer();
-    return nuovi;
   }
 
   /// Manda i progressi all'account.
@@ -730,10 +783,12 @@ class Account {
     if (_p.getBool('allusive-web-ripristino') == true) return false;
     _attesa?.cancel();
     if (!registrato) return false;
-    final (_, e) = await _richiesta('/api/acc/salva', {
+    final sessione = (token, codice);
+    final (salvato, e) = await _richiesta('/api/acc/salva', {
+      'unisciProgressi': true,
       'dati': {..._altri, 'nativa': progressi.toJson()}
     }, extra: economiaAttiva ? const {'x-economia': '2'} : const {});
-    if (e != null) return false;
+    if (e != null || salvato?['superato'] == true || sessione != (token, codice)) return false;
     ultimoSalvataggio = DateTime.now().toUtc().toIso8601String();
     await _ricorda();
     return true;
