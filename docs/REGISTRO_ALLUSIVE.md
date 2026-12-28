@@ -5,6 +5,12 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 
+## Galleria riservata e duello localizzato · 28/12/2026
+
+Su richiesta del proprietario, solo un account amministratore con sessione attiva vede **Bacheca → Galleria 3D**, anche quando l’Osservatorio è disattivato. L’interruttore generale resta `funzioni.collezione_3d`. I giocatori possono ancora ruotare l’oggetto aperto dal gioco e vedere il proprio Osservatorio. I dettagli singoli non danno accesso al catalogo. I 160 GLB restano nella distribuzione. La limitazione riguarda l’interfaccia. Corretto anche il titolo del duello nelle sei lingue, che in precedenza rimaneva in italiano.
+
+Superati 81 test Flutter su permessi, Osservatorio, Bacheca, dettagli, ricompense e duelli, oltre a 13 test Node del visore e degli interruttori. Test con account simulati, nessuna modifica in produzione o compilazione iOS.
+
 ## App Store · Sei lingue · 28/12/2026
 
 [Materiali e istruzioni per Claude](../apps/gioco/app_store/stellare/README.md) per il gioco a `a1d3c052`. Dieci schermate iPhone e un video di 20 secondi per lingua, da Flutter Test su Linux con dati dimostrativi. Superate le sei catture fotografiche e le sei sequenze da 600 fotogrammi. Verificati dimensioni, decodifica, audio e 66 somme SHA-256. La cartella è separata dai materiali in uso. Prima del caricamento verificare corrispondenza con la build, disponibilità delle funzioni e selezione delle lingue.
@@ -95,6 +101,9 @@ Lavoro nell'app Flutter sul ramo `allusive-collezione-3d` dopo `5b7d74dd`. Nessu
 
 - **Integrata sul ramo `allusive-collezione-3d`** a partire da `e7b2d4a0`. La Bacheca apre il catalogo con 160 illustrazioni e relative sculture statiche. Collegamenti contestuali in Profilo, Negozio, Avventura, Svela dopo la soluzione, Prova di grado e Ruota. La consultazione non assegna premi e non cambia lo stato degli acquisti. Interruttore `funzioni.collezione_3d`.
 - **Modelli**. 160 sculture rifinite in Blender. Rigenerati da riferimenti isolati i cinque busti 0041, 0044, 0045, 0051 e 0053 e i trofei 0628, 0635, 0646 e 0675. Conservati gli ID e le illustrazioni di gioco. Il retro è una ricostruzione artistica. I GLB pesano insieme 118,92 MB prima del confezionamento e contengono 1.966.590 triangoli complessivi.
+
+- **Integrata sul ramo `codex/allusive-collezione-3d`** a partire da `e7b2d4a0`. Dal 28/12 il catalogo in Bacheca è riservato agli amministratori, con 160 illustrazioni e relative sculture statiche. Collegamenti contestuali in Profilo, Negozio, Avventura, Svela dopo la soluzione, Prova di grado e Ruota. La consultazione non assegna premi e non cambia lo stato degli acquisti. Interruttore `funzioni.collezione_3d`.
+- **Modelli**. 159 Pixal3D e un pinguino Meshy, rifiniti in Blender. Rigenerati da riferimenti isolati i cinque busti 0041, 0044, 0045, 0051 e 0053 e i trofei 0628, 0635, 0646 e 0675. Conservati gli ID e le illustrazioni di gioco. Il retro è una ricostruzione artistica. I GLB pesano insieme 118,92 MB prima del confezionamento e contengono 1.966.590 triangoli complessivi.
 - **Visore**. Rotazione, zoom, confronto con il disegno e vista del rilievo. Si carica un modello alla volta, con ritorno all’illustrazione in caso di errore o protezione del dispositivo. Pagina locale generata da `apps/gioco/tool/visore_3d` con licenza Three.js incorporata. Testi nelle sei lingue.
 - **Verifiche**. Reimportazione in Blender e confronto delle impronte dei 160 file. Nessun bordo aperto o non manifold rilevato. Compilazione web release del gioco, 59 test Flutter mirati e prova degli interruttori superati. Apertura di ogni modello nel visore Flutter Web tramite ingresso di prova senza account. Da controllare su dispositivi fisici il comportamento delle WebView, il consumo e la dimensione installata. Nessuna build iOS o pubblicazione in produzione.
 
