@@ -35,11 +35,25 @@ class Effetti {
   static int _transizione = 0;
   static double _livelloPartita = 1, _livelloAtteso = 1;
   static MusicaPartita? _partita;
+  // Inciso locale di dieci secondi. Nessun lettore attivo fuori dal finale,
+  // nessun timer proprio. Gli effetti sonori hanno un interruttore distinto.
+  static final _battito = _Voce();
+  static bool _inFinale = false;
+  static void _fermaBattito() {
+    if (!_inFinale) return;
+    _inFinale = false;
+    _battito.ferma();
+  }
+
+  @visibleForTesting
+  static bool get finaleRitmico => _inFinale;
 
   /// Un solo direttore alla volta, anche durante il cambio di round.
   static MusicaPartita iniziaPartita({double migliore = 0, int? secondi}) {
+    _fermaBattito();
     final regia = _partita = MusicaPartita._(migliore, secondi);
     regia._applica();
+    if (secondi != null) regia._ritmo(secondi);
     return regia;
   }
 
@@ -657,6 +671,7 @@ class Effetti {
     _orologio?.cancel();
     _guardiaRiposo?.cancel();
     if (!_visibile) {
+      _fermaBattito();
       _rientro?.cancel();
       _sottofondo = 1;
     } else if (_preparazioneRimandata) {
@@ -710,6 +725,7 @@ class Effetti {
   }
 
   static Future<void> fermaMusica({bool sfuma = false}) {
+    _fermaBattito();
     ++_transizione;
     ++_giro;
     _rientro?.cancel();
@@ -784,6 +800,7 @@ class Effetti {
 
   static Future<void> primoPianoSblocco(bool attivo) async {
     _sbloccoInPrimoPiano = attivo;
+    if (attivo) _fermaBattito();
     if (_musicaAccesa) {
       try { await _volumi(); } catch (_) { /* Il volume verrà ricalcolato al prossimo aggiornamento. */ }
     }
@@ -826,6 +843,7 @@ class MusicaPartita {
   double _migliore, _urgenza;
   int _senzaRecord = 0;
   bool _lettura = false;
+  int _ritardi = 0;
 
   MusicaPartita._(this._migliore, int? secondi)
       : _urgenza = _soglia(secondi);
@@ -837,7 +855,33 @@ class MusicaPartita {
     _ => 0,
   };
 
+  void _ritmo(int secondi) {
+    if (!identical(Effetti._partita, this)) return;
+    if (secondi <= 0 || secondi > 10 || !Effetti.musica ||
+        !Effetti._visibile || Effetti._sbloccoInPrimoPiano ||
+        !AspettoRemoto.funzione('musica_dinamica') ||
+        (_lettura && secondi > 5)) {
+      Effetti._fermaBattito();
+      return;
+    }
+    if (Effetti._inFinale || _ritardi >= 2 || secondi < 2 ||
+        (!Effetti._musicaAccesa && !Effetti._prova)) return;
+    Effetti._inFinale = true;
+    if (!Effetti._prova) {
+      unawaited(Effetti._battito.suona('percussioni', .21,
+        scadenzaMs: 400, da: Duration(seconds: 10 - secondi),
+        seSaltata: () {
+          // Un solo recupero al tick successivo, senza riavviare round vecchi.
+          if (identical(Effetti._partita, this)) {
+            _ritardi++;
+            Effetti._inFinale = false;
+          }
+        }));
+    }
+  }
+
   void tempo(int secondi) {
+    _ritmo(secondi);
     final nuova = _soglia(secondi);
     if (nuova == _urgenza || secondi <= 0) return;
     _urgenza = nuova;
@@ -866,6 +910,7 @@ class MusicaPartita {
     // Un indizio lascia spazio alla lettura fino alla mossa successiva.
     // Negli ultimi cinque secondi prevale il conto alla rovescia.
     if (_lettura && _urgenza < 1) {
+      Effetti._fermaBattito();
       unawaited(Effetti._miscela(0, .68));
       return;
     }
@@ -878,6 +923,7 @@ class MusicaPartita {
 
   void concludi({bool vittoria = false}) {
     if (!identical(Effetti._partita, this)) return;
+    Effetti._fermaBattito();
     Effetti._partita = null;
     unawaited(Effetti._miscela(0, 1,
         vittoria: vittoria && AspettoRemoto.funzione('musica_dinamica')));
@@ -895,7 +941,7 @@ class _Voce {
   bool get occupata => _inAvvio || _player?.state == PlayerState.playing;
   Future<void> _coda = Future.value();
 
-  Future<void> suona(String file, double volume, {int? scadenzaMs, bool prepara = false}) {
+  Future<void> suona(String file, double volume, {int? scadenzaMs, bool prepara = false, Duration? da, VoidCallback? seSaltata}) {
     final id = ++_richiesta;
     _inAvvio = true;
     final attesa = Stopwatch()..start();
@@ -914,12 +960,17 @@ class _Voce {
           await p.setVolume(volume);
           _volume = volume;
         }
-        if (prepara || id != _richiesta ||
-            (scadenzaMs != null && attesa.elapsedMilliseconds > scadenzaMs)) return;
+        if (da != null && id == _richiesta) await p.seek(da);
+        if (prepara || id != _richiesta) return;
+        if (scadenzaMs != null && attesa.elapsedMilliseconds > scadenzaMs) {
+          seSaltata?.call();
+          return;
+        }
         await p.resume();
       } catch (_) {
         _file = null;
         _volume = null;
+        if (id == _richiesta) seSaltata?.call();
       } finally {
         if (id == _richiesta) _inAvvio = false;
       }

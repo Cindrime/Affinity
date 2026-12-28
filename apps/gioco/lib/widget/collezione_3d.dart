@@ -382,9 +382,10 @@ class _DettaglioState extends State<_Dettaglio> {
                           ])),
                 Expanded(
                     child: ListenableBuilder(
-                  listenable: Listenable.merge([GraficaVfx.protezione, GraficaVfx.qualita]),
+                  listenable: Listenable.merge([GraficaVfx.protezione, GraficaVfx.qualita, GraficaVfx.riserva]),
                   builder: (context, _) {
                     final eco = GraficaVfx.protezione.value != null ||
+                        GraficaVfx.riserva.value ||
                         GraficaVfx.qualita.value == QualitaVfx.eco;
                     final pannello = DecoratedBox(
                       decoration: BoxDecoration(

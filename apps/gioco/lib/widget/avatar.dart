@@ -179,8 +179,13 @@ class AvatarCornice extends StatefulWidget {
   final bool vivo;
   /// Solo il volto in primo piano utilizza il visore. Le liste usano il render.
   final bool primoPiano;
+  /// Solo il busto 3D reagisce. Un nuovo impulso ripete anche lo stesso gesto.
+  final Reazione3D reazione;
+  final int impulso;
+  final ValueChanged<bool>? onPronto;
   const AvatarCornice({super.key, required this.cornice, this.ritratto = 'avatar',
-      this.dimensione = 64, this.vivo = false, this.primoPiano = false});
+      this.dimensione = 64, this.vivo = false, this.primoPiano = false,
+      this.reazione = Reazione3D.saluto, this.impulso = 0, this.onPronto});
   @override
   State<AvatarCornice> createState() => _AvatarCorniceState();
 }
@@ -225,7 +230,8 @@ class _AvatarCorniceState extends State<AvatarCornice> {
     // Mantiene i ritratti Studio, i contenuti remoti e l'avatar predefinito.
     if (modelloPerImmagine(asset) == null) return disegno;
     return widget.primoPiano
-        ? Scultura3D(percorso: asset, stile: Stile3D.ritratto, alternativa: disegno)
+        ? Scultura3D(percorso: asset, stile: Stile3D.ritratto, alternativa: disegno,
+            impulso: widget.impulso, reazione: widget.reazione, onPronto: widget.onPronto)
         : Miniatura3D(percorso: asset, cacheWidth: pixel, alternativa: disegno);
   }
   // Le cornici ferme non devono registrarsi al ritmo di ogni fotogramma.

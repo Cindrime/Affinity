@@ -29,6 +29,7 @@ import 'minigiochi.dart' show apriForziere;
 import 'archivio_daily.dart' show SchermataArchivioDaily;
 import '../widget/condividi.dart';
 import '../widget/voto_enigma.dart';
+import '../widget/trionfo.dart';
 import '../servizi/lingua.dart';
 import '../servizi/notifiche.dart';
 import '../servizi/recensione.dart';
@@ -196,6 +197,8 @@ class _Fine extends StatelessWidget {
         raggio: 22,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           _QuadroEsito(
+            eclissi: !senzaPremi && p.risolta && p.indiziUsati == 1 && p.extraSvelati == 0 &&
+                AspettoRemoto.funzione('vittorie_astrali'),
             impresa: !senzaPremi && AspettoRemoto.funzione('vittorie_astrali')
                 ? impresaDi(p,g.progressi.storico, restano: restano) : null,
             p: p, g: g, anima: anima, stelle: _stelle, compatto: compatto,
@@ -350,7 +353,8 @@ class _QuadroEsito extends StatelessWidget {
   final String? regola;
   final int? esperienza;
   final Impresa? impresa;
-  const _QuadroEsito({this.impresa, required this.p, required this.g, required this.anima,
+  final bool eclissi;
+  const _QuadroEsito({this.impresa, required this.eclissi, required this.p, required this.g, required this.anima,
     required this.stelle, required this.regola, required this.esperienza, required this.compatto, required this.nuovoLivello});
 
   @override
@@ -380,11 +384,15 @@ class _QuadroEsito extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: Stack(children: [
-        if (impresa case final tipo?) Positioned.fill(child: GestoVittoria(tipo)),
         // Le scintille restano nella scena, dietro parola e numeri.
         if (p.risolta && anima)
           Positioned.fill(child: EffettoVittoriaAnimato.di(
             cosmetico('effetti', g.progressi.effetto), centroY: .38)),
+        // Sul primo indizio la corona sostituisce il gesto ordinario. Lasciamo
+        // la precedenza ai record e alle soluzioni all'ultimo secondo.
+        if (eclissi && impresa != Impresa.ultimoSecondo && impresa != Impresa.record)
+          const Positioned.fill(child: LuceTrionfo(Trionfo.eclissi))
+        else if (impresa case final tipo?) Positioned.fill(child: GestoVittoria(tipo)),
         Container(
         margin: const EdgeInsets.all(1),
         padding: compatto ? const EdgeInsets.all(7) : const EdgeInsets.fromLTRB(8, 13, 8, 12),

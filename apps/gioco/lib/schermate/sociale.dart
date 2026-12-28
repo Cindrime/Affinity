@@ -1,3 +1,4 @@
+import 'osservatorio.dart';
 import '../widget/scultura_3d.dart';
 import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
@@ -180,6 +181,9 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                       ]) else NumeriCelesti([
                         ('${d['livello']}', tr('livello')), ('${d['elo']}', tr('livello onesto')), ('${d['duello']}', tr('Elo duelli')),
                       ]),
+                      if (osservatorioAttivo && d['amico'] == true)
+                        if (SalaPersonale.visita(d) case final sala?)
+                          Center(child: AccessoOsservatorio.amico(sala)),
                       if (d['amico'] == true) Padding(padding: const EdgeInsets.only(top: 14), child: PulsanteOro(
                         tr('🎁 Regala monete').replaceFirst('🎁', '').trim(), altezza: 48, dimensione: 16, onTap: _invioRegalo ? null : _regala)),
                       const SizedBox(height: 14),

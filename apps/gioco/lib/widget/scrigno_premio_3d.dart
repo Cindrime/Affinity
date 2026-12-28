@@ -7,8 +7,8 @@ import 'movimento.dart';
 import 'scultura_3d.dart';
 
 /// Lo scrigno si apre dopo l'accredito. Il coperchio appartiene al GLB.
-/// Per l'oggetto che sale dal fondo basta una miniatura dello stesso premio,
-/// così non servono due contesti grafici per una sola scena.
+/// In volo il premio è una miniatura. A fine corsa prende il posto dello
+/// scrigno, così i due GLB non hanno mai bisogno di due visori insieme.
 class ScrignoPremio3D extends StatelessWidget {
   final Bottino premio;
   final double lato;
@@ -17,6 +17,7 @@ class ScrignoPremio3D extends StatelessWidget {
   static const _aperto = 'assets/grafica/ricompense/scrigno_aperto.png';
   static final _condizioni = Listenable.merge([
     GraficaVfx.qualita,
+    GraficaVfx.riserva,
     GraficaVfx.protezione,
     AspettoRemoto.versione,
   ]);
@@ -33,6 +34,7 @@ class ScrignoPremio3D extends StatelessWidget {
                 : const Center(
                     child: Text('🧰', style: TextStyle(fontSize: 56)));
             if (movimentoRidotto(context) ||
+                GraficaVfx.riserva.value ||
                 GraficaVfx.protezione.value != null ||
                 !AspettoRemoto.funzione('sculture_3d') ||
                 !AspettoRemoto.funzione('collezione_3d') ||
@@ -42,7 +44,10 @@ class ScrignoPremio3D extends StatelessWidget {
               return alternativa;
             }
             return _Apertura(
-                premio: premio, lato: lato, alternativa: alternativa);
+                key: ValueKey(premio),
+                premio: premio,
+                lato: lato,
+                alternativa: alternativa);
           },
         )),
       );
@@ -53,7 +58,10 @@ class _Apertura extends StatefulWidget {
   final double lato;
   final Widget alternativa;
   const _Apertura(
-      {required this.premio, required this.lato, required this.alternativa});
+      {super.key,
+      required this.premio,
+      required this.lato,
+      required this.alternativa});
 
   @override
   State<_Apertura> createState() => _AperturaState();
@@ -67,7 +75,10 @@ class _AperturaState extends State<_Apertura>
   );
 
   void _apri() {
-    if (mounted) _volo.forward(from: 0);
+    if (!mounted || !_volo.isDismissed) return;
+    _volo.forward().then((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -80,6 +91,28 @@ class _AperturaState extends State<_Apertura>
   Widget build(BuildContext context) {
     final percorso = percorsoRicompensa(widget.premio);
     final lato = widget.lato;
+    final diametro = lato * .82;
+    final illustrazione = Image.asset(percorso,
+        width: diametro, height: diametro, fit: BoxFit.contain);
+    Widget alone(Widget immagine) => DecoratedBox(
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            gradient:
+                RadialGradient(colors: [Color(0x99FFC652), Color(0x00FFC652)]),
+          ),
+          child: immagine,
+        );
+    if (_volo.isCompleted) {
+      return Center(
+          child: alone(SizedBox.square(
+        dimension: diametro,
+        child: Scultura3D(
+            percorso: percorso,
+            stile: Stile3D.premio,
+            priorita: 10,
+            alternativa: illustrazione),
+      )));
+    }
     return Stack(fit: StackFit.expand, children: [
       Scultura3D(
         percorso: percorsoRicompensa(Bottino.scrigno),
@@ -87,36 +120,32 @@ class _AperturaState extends State<_Apertura>
         stile: Stile3D.scrigno,
         priorita: 10,
         impulso: 1,
-        onPronto: _apri,
+        onPronto: (pronto) {
+          if (pronto) _apri();
+        },
       ),
       AnimatedBuilder(
         animation: _volo,
-        child: Miniatura3D(
-          lato: lato * .32,
+        child: alone(Miniatura3D(
+          lato: diametro,
           percorso: percorso,
-          alternativa:
-              Image.asset(percorso, width: lato * .32, height: lato * .32),
-        ),
+          alternativa: illustrazione,
+        )),
         builder: (_, immagine) {
           // Il coperchio ruota per 650 ms. Il premio oltrepassa il
           // bordo anteriore solo quando c'è abbastanza spazio.
-          final t = const Interval(.34, 1, curve: Curves.easeOutCubic)
+          final t = const Interval(.34, .72, curve: Curves.easeOutCubic)
               .transform(_volo.value);
           if (t <= 0) return const SizedBox.shrink();
+          final primoPiano = const Interval(.65, 1, curve: Curves.easeInOut)
+              .transform(_volo.value);
           return Center(
             child: Transform.translate(
-              offset: Offset(-.09 * lato * t, (.095 - .28 * t) * lato),
+              offset:
+                  Offset(-.09 * t, .095 - .28 * t) * (lato * (1 - primoPiano)),
               child: Transform.scale(
-                scale: t * (1 + .68 * (1 - t)),
-                child: DecoratedBox(
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(color: Color(0x99FFC652), blurRadius: 13)
-                    ],
-                  ),
-                  child: immagine,
-                ),
+                scale: .42 * t + .58 * primoPiano,
+                child: immagine,
               ),
             ),
           );

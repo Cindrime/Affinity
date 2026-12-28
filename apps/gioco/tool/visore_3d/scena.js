@@ -1,13 +1,22 @@
 // Visore locale. Nessun URL esterno. Le animazioni decorative hanno una durata finita.
 import * as T from 'three';
+import {allestisci} from './teca.mjs';
+import {posa,scia,apriFiocco} from './movimenti.mjs';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const canvas=document.querySelector('canvas');
+let fiocco,origineFiocco;
 let renderer,controls,scene,camera,mesh,environment,observer,frame,neutral;
 let closed=false,paused=false,pending=false,firstFrame=true;
 const mode=canvas.dataset.scena;
+const alta=canvas.hasAttribute('data-alta');
+const gesto=mode==='ritratto'||mode==='orbe'?mode:canvas.dataset.gesto;
+const intensita=Math.min(1,Math.log2(1+Number(canvas.dataset.giorni||0))/10);
+const ridotto=matchMedia('(prefers-reduced-motion: reduce)');
+let scintille,lampada,teca,raggio=1;
+let leggero=false,lenti=0,ultimo=-Infinity;
 const host=window.Visore3D;
 function emit(event){
   if(closed)return;
@@ -33,8 +42,12 @@ function dispose(){
   cancelAnimationFrame(frame);
   window.removeEventListener('message',onMessage);
   document.removeEventListener('visibilitychange',visibility);
+  ridotto.removeEventListener?.('change',movimento);
   observer?.disconnect();
+  scintille?.geometry.dispose();
+  scintille?.material.dispose();
   controls?.dispose();
+  release(teca);
   release(mesh);
   neutral?.dispose();
   environment?.dispose();
@@ -44,20 +57,43 @@ function dispose(){
 function fail(){emit('error');dispose()}
 function draw(){
   if(frame||!mesh||paused||closed||document.hidden)return;
-  frame=requestAnimationFrame(()=>{
+  const richiesto=performance.now();
+  function mostra(adesso){
     frame=0;
     if(closed||paused||document.hidden)return;
+    // Anche su schermi a 120 Hz i gesti non richiedono più di 60 fps.
+    if(!mode&&adesso-ultimo<(leggero?32:16)){
+      frame=requestAnimationFrame(mostra);return;
+    }
+    ultimo=adesso;
     try{
       renderer.render(scene,camera);
-      if(firstFrame){firstFrame=false;emit('loaded')}
+      if(firstFrame){
+        firstFrame=false;emit('loaded');
+        // La compilazione a freddo può assorbire tutta l'entrata del premio.
+        // Il primo fotogramma effettivo, non l'inizio del caricamento, dà il via.
+        if(avvio){timer=setTimeout(avvio,32);avvio=null}
+        return;
+      }
+      // Ignora il costo di compilazione degli shader al primo frame. Dopo
+      // tre ritardi ravvicinati riduce il budget per il resto della scena.
+      const spesa=performance.now()-richiesto;
+      lenti=spesa>(mode?62:52)?lenti+1:Math.max(0,lenti-1);
+      if(!leggero&&lenti>=3){
+        leggero=true;
+        if(scintille)scintille.visible=false;
+        size();
+      }
     }catch{fail()}
-  });
+  }
+  frame=requestAnimationFrame(mostra);
 }
 function size(){
   if(closed)return;
   const w=Math.max(canvas.clientWidth,1),h=Math.max(canvas.clientHeight,1);
-  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1,(mode?576:1152)/Math.max(w,h)));
-  renderer.setSize(w,h,false);
+  const limite=leggero?(mode?320:640):alta?(mode?576:1152):(mode?480:960);
+  const dpr=Math.min(leggero?1.25:2,window.devicePixelRatio||1,limite/Math.max(w,h));
+  renderer.setDrawingBufferSize(w,h,dpr);
   const a=1.13/Math.min(w,h);
   Object.assign(camera,{top:h*a,bottom:-h*a,left:-w*a,right:w*a});
   camera.updateProjectionMatrix();draw();
@@ -83,7 +119,7 @@ function setup(){
   environment=gen.fromScene(room,.05,.1,100,{size:mode?64:128});
   scene.environment=environment.texture;
   room.dispose();gen.dispose();
-  const key=new T.DirectionalLight(0xffecd4,1.3);
+  const key=lampada=new T.DirectionalLight(0xffecd4,1.3);
   key.position.set(3,5,4);
   const rim=new T.DirectionalLight(0xa6caff,1.5);
   rim.position.set(-2,1,-3);
@@ -92,6 +128,7 @@ function setup(){
   }
   canvas.addEventListener('webglcontextlost',fail);
   observer=new ResizeObserver(size);observer.observe(canvas);
+  ridotto.addEventListener?.('change',movimento);
   document.addEventListener('visibilitychange',visibility);
   size();
 }
@@ -125,10 +162,27 @@ async function load(data){
     });
     if(!Number.isFinite(radius)||radius<.00001){release(model);throw Error()}
     model.position.sub(center);
-    mesh=new T.Group();mesh.add(model);mesh.scale.setScalar(1/radius);
+    mesh=new T.Group();mesh.add(model);raggio=radius;mesh.scale.setScalar(1/raggio);
+    if(mode==='premio'&&gesto==='regalo'){
+      const coperchio=model.getObjectByName('Fiocco');
+      if(coperchio){
+        mesh.updateMatrixWorld(true);
+        // Il perno è il centro del coperchio, anche dopo la conversione Z-up / Y-up.
+        const centro=new T.Box3().setFromObject(coperchio,true).getCenter(new T.Vector3());
+        origineFiocco=mesh.worldToLocal(centro);
+        fiocco=new T.Group();
+        fiocco.position.copy(origineFiocco);
+        mesh.add(fiocco);
+        fiocco.attach(coperchio);
+      }
+    }
+    if(mode==='teca'){
+      teca=allestisci(T,mesh);
+      scene.add(teca);
+    }
     if(mode==='scrigno'){mesh.position.y=-.22;mesh.rotation.x=.20}
     scene.add(mesh);
-    if(mode)animate('entry');
+    if(mode){preparaScia();animate('entry')}
     draw();
   }catch{fail()}
 }
@@ -168,20 +222,67 @@ function glass(){
   }catch{fail()}
 }
 
-// Al massimo 24 fotogrammi al secondo, nessuna rotazione a riposo.
-let timer,finish;
+function preparaScia(){
+  if(ridotto.matches||!['coppa','trofeo','scudo','fiamma','grado','scrigno','regalo','stella'].includes(gesto))return;
+  const n=gesto==='fiamma'?Math.round(9+15*intensita):alta?26:18;
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(new Float32Array(3*n),3));
+  const materiale=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    uniforms:{luce:{value:0},dimensione:{value:0},
+      tono:{value:new T.Color(gesto==='scudo'?0x71e9ff:gesto==='fiamma'?0xff8a30:0xffdd85)}},
+    vertexShader:`
+      uniform float dimensione;
+      void main(){
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        gl_PointSize=dimensione*(.75+.25*cos(position.x*63.));
+      }`,
+    fragmentShader:`
+      uniform vec3 tono;
+      uniform float luce;
+      void main(){
+        vec2 p=abs(gl_PointCoord*2.-1.);
+        float d=length(p);
+        float croce=1.-smoothstep(.0,.2,min(p.x,p.y));
+        float a=(1.-smoothstep(0.,1.,d))*(.32+.68*croce);
+        gl_FragColor=vec4(mix(tono,vec3(1.),1.-smoothstep(.0,.31,d)),luce*a);
+      }`
+  });
+  scintille=new T.Points(geo,materiale);
+  scintille.frustumCulled=false;scintille.visible=false;
+  scene.add(scintille);
+}
+function brilla(t){
+  if(!scintille||leggero)return;
+  scintille.visible=t>0&&t<1;
+  if(!scintille.visible)return;
+  const pos=scintille.geometry.attributes.position;
+  scia(pos.array,gesto,t,intensita);
+  pos.needsUpdate=true;
+  const u=scintille.material.uniforms;
+  u.luce.value=Math.sin(t*Math.PI)*.95;
+  u.dimensione.value=Math.max(4,Math.min(canvas.width,canvas.height)*.062);
+}
+
+// Nessun timer a riposo. I movimenti decorativi durano al massimo 940 ms.
+let timer,finish,avvio;
 function stop(){
-  clearTimeout(timer);
+  clearTimeout(timer);avvio=null;
   if(finish)finish();
   finish=null;
 }
+function movimento(){
+  if(ridotto.matches){stop();draw()}
+}
 function animate(action){
   if(!mesh||!mode||closed||paused||document.hidden)return;
-  stop();
-  if(mode==='ruota'){draw();return}
   const lid=mode==='scrigno'?mesh.getObjectByName('Coperchio'):null;
-  const start=performance.now(),from=lid?.rotation.x||0;
-  const duration=lid?650:mode==='premio'?840:action==='entry'?920:580;
+  const from=lid?.rotation.x||0;
+  stop();
+  if(mode==='ruota'||(mode==='scrigno'&&action==='entry')){draw();return}
+  let start=performance.now();
+  const duration=lid?650:mode==='premio'?840:action==='entry'?920:
+    action==='pensa'?940:action==='sorpresa'?480:640;
   const target=action==='open'?-1.7:0;
   function pose(t){
     const glow=Math.sin(t*Math.PI),ease=1-Math.pow(1-t,3);
@@ -190,23 +291,37 @@ function animate(action){
     }else if(mode==='vetro'){
       mesh.material.uniforms.phase.value=glow;
     }else{
-      const swing=mode==='ritratto'?.22:mode==='premio'?1.25:.52;
-      mesh.rotation.y=action==='entry'?-swing*(1-ease):glow*.23;
-      mesh.rotation.x=glow*(mode==='ritratto'?.025:.08);
-      mesh.position.y=mode==='premio'?-.31*(1-ease)+glow*.085:
-        mode==='ritratto'?-.105+glow*.02:glow*.032;
+      const p=posa(gesto,action,t);
+      mesh.rotation.set(p.x,p.y,p.z);
+      mesh.position.y=mode==='teca'?Math.max(0,p.quota):p.quota;
+      mesh.scale.setScalar(p.scala/raggio);
+      if(fiocco){
+        const q=apriFiocco(t);
+        fiocco.position.copy(origineFiocco);
+        fiocco.position.x+=q.scarto*raggio;
+        fiocco.position.y+=q.altezza*raggio;
+        fiocco.rotation.z=q.inclinazione;
+        mesh.position.y=p.quota*.32-q.altezza*.46;
+        mesh.scale.multiplyScalar(.87);
+      }
     }
+    if(lampada)lampada.intensity=1.3+glow*((mode==='premio'||mode==='teca')?.82:.35);
+    if(action!=='close')brilla(t);
   }
   finish=()=>pose(1);
   function step(){
     if(closed||paused||document.hidden){stop();return}
     const t=Math.min(1,(performance.now()-start)/duration);
     pose(t);draw();
-    if(t<1)timer=setTimeout(step,1000/24);
+    if(t<1)timer=setTimeout(step,1000/(leggero?15:alta?30:24));
     else finish=null;
   }
-  if(mode==='scrigno'&&action==='entry'){stop();draw();return}
-  step();
+  if(ridotto.matches){stop();draw();return}
+  if(firstFrame){
+    pose(0);
+    avvio=()=>{start=performance.now();step()};
+    draw();
+  }else step();
 }
 
 function visibility(){
@@ -220,7 +335,8 @@ function command(cmd){
   if(cmd==='resume'){paused=false;draw();return}
   if(!mesh)return;
   if(mode){
-    if(['pulse','open','close'].includes(cmd))animate(cmd);
+    if(['pulse','open','close'].includes(cmd)||
+      (mode==='ritratto'&&['saluto','pensa','sorpresa','vittoria','rivincita'].includes(cmd)))animate(cmd);
     return;
   }
   switch(cmd){

@@ -1,3 +1,5 @@
+import '../widget/volto_duello.dart';
+import '../widget/scultura_3d.dart' show Reazione3D;
 import '../widget/scena_musica.dart';
 import '../widget/cartiglio_arena.dart';
 import '../widget/scelta_affinity.dart';
@@ -18,7 +20,22 @@ import 'partita.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../widget/replay_coppia.dart';
 import 'round_stanza.dart';
+import '../widget/trionfo.dart';
 import '../servizi/lingua.dart';
+
+/// Un punto per round vinto. Non si presume una rimonta da un pareggio,
+/// da un ritiro o da una sequenza incompleta.
+bool rimontaCoppia(List<Map> esiti, Object? squadra, Object? totale) {
+  if ((squadra != 'A' && squadra != 'B') || esiti.length != totale) return false;
+  var vantaggio = 0, inSvantaggio = false;
+  for (final (i, turno) in esiti.indexed) {
+    final vince = turno['vince'];
+    if (turno['round'] != i || !const ['A', 'B', '-'].contains(vince)) return false;
+    if (vince != '-') vantaggio += vince == squadra ? 1 : -1;
+    if (vantaggio < 0) inSvantaggio = true;
+  }
+  return inSvantaggio && vantaggio > 0;
+}
 
 Color _tintaSquadra(Object? squadra) => squadra == 'A' ? kCiano : const Color(0xFFFFBBAA);
 
@@ -644,6 +661,15 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
     int squadra(String q) => gioc.where((x) => x['squadra'] == q).fold<int>(0, (t, x) => math.max(t, (x['punti'] as num).toInt()));
     bool haVinto(Map x) => fine && s['vince'] != '-' && s['vince'] == x[due ? 'squadra' : 'nick'];
     final vittoria = io != null && haVinto(io);
+    LuceTrionfo? trionfo;
+    if (vittoria && s['motivo'] != 'ritiro' && s['vince'] != null) {
+      if (s['modo'] == 'battaglia' && gioc.length >= 3) {
+        trionfo = LuceTrionfo(Trionfo.battaglia, avversari: gioc.length - 1);
+      } else if (due && !intesa && AspettoRemoto.funzione('replay_sfide') &&
+          rimontaCoppia(esiti, io['squadra'], s['totale'])) {
+        trionfo = const LuceTrionfo(Trionfo.rimonta);
+      }
+    }
     final ordineBluff = bluff && fine ? s['ordine'] as List? : null;
     final ord = [...gioc]..sort((a, b) {
       // Nei ritiri prevale il vincitore comunicato dal server, anche se era in svantaggio.
@@ -691,6 +717,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
       const SizedBox(height: 8),
       if (fine)
         TestataEsito(
+          volto: vittoria ? voltoInScena(g.progressi.ritratto, Reazione3D.vittoria, 38) : null,
+          trionfo: trionfo,
           vittoria: vittoria,
           pareggio: s['vince'] == '-',
           titolo: s['vince'] == '-' ? tr('Pareggio!') : due

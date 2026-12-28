@@ -1,3 +1,4 @@
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../widget/scena_musica.dart';
 import '../widget/lustro_premi.dart';
 import 'stanze.dart' show CodiceInvito;
@@ -17,6 +18,8 @@ import '../widget/avatar.dart';
 import '../widget/figura_atlante.dart';
 import '../widget/scena_destinazione.dart';
 import '../servizi/aspetto_remoto.dart';
+import '../widget/trionfo.dart';
+import '../widget/regia_esito.dart';
 import '../servizi/lingua.dart';
 
 part 'tornei_righe.dart';
@@ -259,6 +262,8 @@ class _TorneiOnlineState extends State<TorneiOnline> {
   Future<void> _confermaFinale(Map f) async {
     final mondiale = f['mondiale'] == true;
     final si = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
+      icon: const Center(child: ExcludeSemantics(child: IconaRicompensa(Bottino.ticket,
+        protagonista: true, ripiego: Icons.confirmation_number, colore: kOroChiaro, lato: 48))),
       scrollable: true, title: Text(mondiale ? tr('Torneo mondiale') : tr('Finale del circuito')),
       content: Text(mondiale ? tr("{inizio}\n\nTabellone da 4 a 8 giocatori. Quarti al meglio di 5. Semifinali al meglio di 7 con 90 secondi di pausa dopo il quarto enigma. Finale al meglio di 10 con tre minuti di pausa dopo il quinto. Sul 5–5 contano indizi, tentativi e tempo totali, poi l’ordine di iscrizione. Il ticket torna disponibile se esci prima dell’inizio o il torneo viene annullato.", {'inizio': _dataFinale(f['inizio'] ?? f['iscrizioniFino'])}) : (Pubblicita.guadagniAccesi ? tr('{inizio}\n\nTorneo a punteggio da 4 a 32 giocatori. A parità di punti contano soluzioni, tempo e ordine di iscrizione. Il podio richiede almeno una soluzione. Il primo vince il ticket mondiale e 30 giorni senza video. Il secondo ne vince 7, il terzo 3. Si accede con quattro ticket, che vengono restituiti se la finale viene annullata o se esci prima dell’inizio.', {'inizio': _dataFinale(f['inizio'] ?? f['iscrizioniFino'])}) : tr('{inizio}\n\nTorneo a punteggio da 4 a 32 giocatori. A parità di punti contano soluzioni, tempo e ordine di iscrizione. Il podio richiede almeno una soluzione. Il primo vince il ticket mondiale. Si accede con quattro ticket, che vengono restituiti se la finale viene annullata o se esci prima dell’inizio.', {'inizio': _dataFinale(f['inizio'] ?? f['iscrizioniFino'])}))),
       actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Indietro'))),
@@ -318,7 +323,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
       if (f['qualificati'] != null) Text(tr("Qualificati · {qualificati}. Le iscrizioni aprono al quarto giocatore con quattro ticket.", {'qualificati': f['qualificati']}), style: const TextStyle(color:kSmorto)),
       if ((pronto || iscritto) && f['id'] != null) ...[
         Semantics(label: tr('Sigillo della finale'), child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0.0, end: 1.0), duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 720),
+          tween: Tween(begin: 0.0, end: 1.0), duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 720),
           builder: (_, v, __) => SizedBox(height: 52, child: Stack(alignment: Alignment.center, children: [
             for (int i = 0; i < 4; i++) Transform.translate(offset: Offset((i - 1.5) * 23 * (1-v), 0),
               child: Opacity(opacity: 1-v, child: const IconaRicompensa(Bottino.ticket, ripiego: Icons.confirmation_number, colore: kOroChiaro, lato: 24))),
@@ -478,6 +483,8 @@ class _TorneiOnlineState extends State<TorneiOnline> {
                       color: (biglietti ?? 0) > i ? const Color(0xFF443248) : kInchiostro,
                       border: Border.all(color: (biglietti ?? 0) > i ? kOro : kBordoTasto)),
                     child: IconaRicompensa(Bottino.ticket, lato: 24, spenta: (biglietti ?? 0) <= i,
+                      // Un solo biglietto in primo piano, e solo dopo la conferma del server.
+                      protagonista: i + 1 == min(4, biglietti ?? 0),
                       ripiego: (biglietti ?? 0) > i ? Icons.confirmation_number : Icons.confirmation_number_outlined,
                       colore: (biglietti ?? 0) > i ? kOroChiaro : kSmorto)),
                 ],
@@ -1142,44 +1149,8 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
     ]);
   }
 
-  Widget _podio(Map t) {
-    final classifica = ((t['risultato'] as Map?)?['classifica'] as List? ?? const []).whereType<Map>().toList();
-    final io = widget.gioco.account.nick;
-    final mia = classifica.where((r) => r['nick'] == io).firstOrNull;
-    final accreditato = mia?['premio'] as num? ?? 0;
-    return Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Semantics(header: true, child: Text(tr('Torneo concluso'), style: serif(22, color: kOroChiaro))),
-      if (mia != null) Text(tr('La tua posizione: {posizione}°', {'posizione': mia['posizione']}), style: const TextStyle(color: kCiano, fontSize: 16)),
-      if (accreditato > 0)
-        Text(tr('Premio accreditato · {premio}', {
-          'premio': trN(accreditato, '{n} moneta', '{n} monete'),
-        }), style: const TextStyle(color: kOroChiaro)),
-      const SizedBox(height: 10),
-      for (final r in classifica.take(3))
-        Container(
-          margin: const EdgeInsets.symmetric(vertical: 3),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14),
-            gradient: LinearGradient(colors: [
-              (r['nick'] == io ? kCiano : LustroPremio.metallo((r['posizione'] as num?)?.toInt() ?? 1)).withValues(alpha: .14), const Color(0x10122035)
-            ])),
-          child: Row(children: [
-            if (r['posizione'] is int && r['posizione'] >= 1 && r['posizione'] <= 3)
-              LustroPremio(colore: LustroPremio.metallo(r['posizione']),
-                child: MedagliaPodio(r['posizione'], lato: 34))
-            else Text('${r['posizione'] ?? '—'}', style: const TextStyle(color: kOroChiaro)),
-            const SizedBox(width: 10),
-            Expanded(child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 10, children: [
-              Text('@${r['nick']}', style: TextStyle(color: r['nick'] == io ? kCiano : kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
-              if (r['punti'] != null) Text(trN(r['punti'] as num, '{n} punto', '{n} punti'), style: const TextStyle(color: kOroChiaro)),
-            ])),
-          ])),
-      if (classifica.isEmpty) Text(tr('Classifica in arrivo.'), style: const TextStyle(color: kSmorto)),
-      const SizedBox(height: 8),
-      TextButton(onPressed: () => setState(() => _scheda = 1),
-          child: Text(t['formato'] == 'eliminazione' ? tr('Vedi il tabellone') : tr('Vedi la classifica completa'))),
-    ]));
-  }
+  Widget _podio(Map t) => PodioTorneo(t:t, io:widget.gioco.account.nick,
+    classificaCompleta: () => setState(() => _scheda = 1));
 
   // --- Scheda «Classifica» / «Tabellone»
 
@@ -1570,4 +1541,60 @@ String _premioCircuito(Object? premio) {
   if (premio == null) return '';
   if (Pubblicita.guadagniAccesi) return ' · $premio';
   return '$premio'.startsWith('Ticket') ? ' · ${tr('Ticket mondiale')}' : '';
+}
+
+/// Il podio usa soltanto il risultato confermato, senza leggere o scrivere saldi.
+class PodioTorneo extends StatelessWidget {
+  final Map t;
+  final String io;
+  final VoidCallback? classificaCompleta;
+  const PodioTorneo({super.key, required this.t, required this.io, this.classificaCompleta});
+
+  @override
+  Widget build(BuildContext context) {
+    final classifica = ((t['risultato'] as Map?)?['classifica'] as List? ?? const []).whereType<Map>().toList();
+    final mia = classifica.where((r) => r['nick'] == io).firstOrNull;
+    final accreditato = mia?['premio'] as num? ?? 0;
+    return Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // Il premio in monete può arrivare anche fuori dal podio. Fa fede
+      // soltanto la classifica definitiva, compresi i primi a pari merito.
+      if (mia?['posizione'] == 1 && (mia?['risolti'] ?? 1) != 0 &&
+          AspettoRemoto.funzione('vittorie_astrali'))
+        const RegiaEsito(child: Stack(alignment: Alignment.center, children: [
+          Positioned.fill(child: LuceTrionfo(Trionfo.torneo)),
+          Center(child: IconaRicompensa(Bottino.coppa, lato: 72, protagonista: true,
+              ripiego: Icons.emoji_events_rounded, colore: kOroChiaro)),
+        ])),
+      Semantics(header: true, child: Text(tr('Torneo concluso'), style: serif(22, color: kOroChiaro))),
+      if (mia != null) Text(tr('La tua posizione: {posizione}°', {'posizione': mia['posizione']}), style: const TextStyle(color: kCiano, fontSize: 16)),
+      if (accreditato > 0)
+        Text(tr('Premio accreditato · {premio}', {
+          'premio': trN(accreditato, '{n} moneta', '{n} monete'),
+        }), style: const TextStyle(color: kOroChiaro)),
+      const SizedBox(height: 10),
+      for (final r in classifica.take(3))
+        Container(
+          margin: const EdgeInsets.symmetric(vertical: 3),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14),
+            gradient: LinearGradient(colors: [
+              (r['nick'] == io ? kCiano : LustroPremio.metallo((r['posizione'] as num?)?.toInt() ?? 1)).withValues(alpha: .14), const Color(0x10122035)
+            ])),
+          child: Row(children: [
+            if (r['posizione'] is int && r['posizione'] >= 1 && r['posizione'] <= 3)
+              LustroPremio(colore: LustroPremio.metallo(r['posizione']),
+                child: MedagliaPodio(r['posizione'], lato: 34))
+            else Text('${r['posizione'] ?? '—'}', style: const TextStyle(color: kOroChiaro)),
+            const SizedBox(width: 10),
+            Expanded(child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 10, children: [
+              Text('@${r['nick']}', style: TextStyle(color: r['nick'] == io ? kCiano : kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
+              if (r['punti'] != null) Text(trN(r['punti'] as num, '{n} punto', '{n} punti'), style: const TextStyle(color: kOroChiaro)),
+            ])),
+          ])),
+      if (classifica.isEmpty) Text(tr('Classifica in arrivo.'), style: const TextStyle(color: kSmorto)),
+      const SizedBox(height: 8),
+      if (classificaCompleta != null) TextButton(onPressed: classificaCompleta,
+          child: Text(t['formato'] == 'eliminazione' ? tr('Vedi il tabellone') : tr('Vedi la classifica completa'))),
+    ]));
+  }
 }

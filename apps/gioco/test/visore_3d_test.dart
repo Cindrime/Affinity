@@ -55,6 +55,7 @@ class _Controller extends PlatformWebViewController {
   final script = <String>[];
   late JavaScriptChannelParams canale;
   bool rimosso = false;
+  String pagina = "";
   void evento(String nome) =>
       canale.onMessageReceived(JavaScriptMessage(message: nome));
   @override
@@ -65,7 +66,10 @@ class _Controller extends PlatformWebViewController {
   @override
   Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {}
   @override
-  Future<void> loadHtmlString(String html, {String? baseUrl}) async {}
+  Future<void> loadHtmlString(String html, {String? baseUrl}) async {
+    pagina = html;
+  }
+
   @override
   Future<void> addJavaScriptChannel(JavaScriptChannelParams params) async {
     canale = params;
@@ -93,10 +97,11 @@ void main() {
     ..setUint32(4, 2, Endian.little)
     ..setUint32(8, 130000, Endian.little);
 
-  Widget visore(String asset) => Directionality(
+  Widget visore(String asset, {String? stile}) => Directionality(
         textDirection: TextDirection.ltr,
         child: Visore3D(
           asset: asset,
+          decorazione: stile,
           descrizione: 'Coppa',
           anteprima: const Text('Anteprima'),
           comando: comandi,
@@ -115,7 +120,8 @@ void main() {
         .setMockMessageHandler('flutter/assets', (richiesta) async {
       final chiave = utf8.decode(Uint8List.sublistView(richiesta!));
       if (chiave.endsWith('visore.html'))
-        return const StringCodec().encodeMessage('<html></html>');
+        return const StringCodec()
+            .encodeMessage('<html><canvas></canvas></html>');
       return chiave == modello ? dati : null;
     });
   });
@@ -172,6 +178,26 @@ void main() {
     expect(errori, 0);
   });
 
+  testWidgets(
+      'Teca con profilo locale, memoria e pausa prima del primo fotogramma',
+      (tester) async {
+    await tester.pumpWidget(visore(modello, stile: 'teca'));
+    await tester.pump();
+    final c = piattaforma.controller;
+    expect(c.pagina, contains('data-scena="teca" data-gesto="coppa"'));
+    c.evento('ready');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    expect(c.script.last, contains('pause'));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    expect(c.script.last, contains('resume'));
+    tester.binding.handleMemoryPressure();
+    await tester.pump();
+    expect(c.script.last, contains('dispose'));
+    expect(find.text('Anteprima'), findsOneWidget);
+    expect(errori, 1);
+    c.evento('loaded');
+    expect(stati, isNot(contains(true)));
+  });
   testWidgets('Timeout sospeso in background, anteprima in caso di errore',
       (tester) async {
     await tester.pumpWidget(visore(modello));

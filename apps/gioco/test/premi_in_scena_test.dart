@@ -55,7 +55,7 @@ void main() {
     final scudo = find.byWidgetPredicate((w) =>
         w is Miniatura3D && w.percorso == percorsoRicompensa(Bottino.scudo));
     expect(scudo, findsNothing);
-    scultura.onPronto!();
+    scultura.onPronto!(true);
     await t.pump();
     await t.pump(const Duration(milliseconds: 525));
     expect(scudo, findsOneWidget);

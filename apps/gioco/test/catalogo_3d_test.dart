@@ -41,6 +41,11 @@ void main() {
       final doc = jsonDecode(utf8.decode(Uint8List.sublistView(
           dati, 20, 20 + header.getUint32(12, Endian.little)))) as Map;
       expect(doc['meshes'], isNotEmpty);
+      if (m.id == '0259') {
+        expect((doc['nodes'] as List).where((n) => n['name'] == 'Fiocco'),
+            hasLength(1));
+        expect((doc['meshes'] as List).length, greaterThan(1));
+      }
       expect(doc['images'], isNotEmpty);
       for (final entry in [...doc['buffers'], ...doc['images']]) {
         expect((entry as Map).containsKey('uri'), isFalse, reason: m.id);

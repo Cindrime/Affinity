@@ -5,8 +5,31 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../servizi/catalogo_3d.dart';
+import '../servizi/qualita_vfx.dart';
 import 'visore_3d_mobile.dart'
     if (dart.library.js_interop) 'visore_3d_web.dart';
+
+/// Le categorie provengono dal catalogo locale. Non inserire mai nel
+/// documento i nomi tradotti, le descrizioni o i dati del giocatore.
+String gestoModello3D(Modello3D modello) => switch (modello.famiglia) {
+      'Coppe' => 'coppa',
+      'Studio · Trofei' || 'Trofei' => 'trofeo',
+      'Avatar' => 'ritratto',
+      'Serie' => 'fiamma',
+      'Emblemi' => 'grado',
+      'Orbi' => 'orbe',
+      'Ricompense' => switch (modello.id) {
+          '0252' || '0254' => 'moneta',
+          '0259' => 'regalo',
+          '0261' => 'scrigno',
+          '0262' => 'scudo',
+          '0263' => 'stella',
+          '0264' => 'ticket',
+          _ => 'oggetto',
+        },
+      _ => 'oggetto',
+    };
 
 /// Una sola scena alla volta. Ogni cambio di modello chiude il canale della
 /// scena precedente, anche se il primo GLB è ancora in caricamento.
@@ -67,6 +90,11 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
     'clay',
     'color',
     'pulse',
+    'saluto',
+    'pensa',
+    'sorpresa',
+    'vittoria',
+    'rivincita',
     'open',
     'close',
   };
@@ -117,6 +145,7 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
           'premio',
           'ruota',
           'scrigno',
+          'teca',
           'vetro'
         }.contains(stile)) {
       _errore();
@@ -133,8 +162,22 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
     try {
       var html = await rootBundle.loadString('assets/modelli3d/visore.html');
       if (_chiuso) return;
+      final alta = GraficaVfx.qualita.value.index > QualitaVfx.standard.index;
+      final attributi = <String>[if (alta) 'data-alta'];
       if (stile != null) {
-        html = html.replaceFirst('<canvas>', '<canvas data-scena="$stile">');
+        attributi.add('data-scena="$stile"');
+        final m =
+            modelli3D.where((m) => m.asset == widget.visore.asset).firstOrNull;
+        if (m != null) {
+          attributi.add('data-gesto="${gestoModello3D(m)}"');
+          if (m.famiglia == 'Serie') {
+            final giorni = int.tryParse(m.nome) ?? 0;
+            attributi.add('data-giorni="$giorni"');
+          }
+        }
+      }
+      if (attributi.isNotEmpty) {
+        html = html.replaceFirst('<canvas>', '<canvas ${attributi.join(' ')}>');
       }
       final vista = await _superficie.apri(
           html, widget.visore.descrizione, _ricevi,
@@ -209,8 +252,15 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
     _sospeso = pausa;
     _attendi();
     if (!pausa && _ricevitorePronto && !_inviato) unawaited(_carica());
-    if (_pronto) unawaited(_invia(pausa ? 'pause' : 'resume'));
+    // Il canale può ricevere la pausa già durante la decodifica del GLB.
+    // Aspettare il primo fotogramma può bloccare la ripresa in background.
+    if (_ricevitorePronto && _inviato) {
+      unawaited(_invia(pausa ? 'pause' : 'resume'));
+    }
   }
+
+  @override
+  void didHaveMemoryPressure() => _errore();
 
   void _chiudi() {
     if (_chiuso) return;

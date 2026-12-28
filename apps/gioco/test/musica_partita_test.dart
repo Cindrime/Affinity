@@ -59,11 +59,33 @@ void main() {
     b.concludi();
   });
 
+  test('Percussioni solo nel finale attivo e mai trascinate nella rivincita', () {
+    final m = Effetti.iniziaPartita(secondi: 12);
+    expect(Effetti.finaleRitmico, isFalse);
+    m.tempo(10);
+    expect(Effetti.finaleRitmico, isTrue);
+    m.indizio();
+    m.tempo(8);
+    expect(Effetti.finaleRitmico, isFalse);
+    m.tempo(5);
+    expect(Effetti.finaleRitmico, isTrue);
+    final altra = Effetti.iniziaPartita();
+    m.tempo(4);
+    expect(Effetti.finaleRitmico, isFalse);
+    altra.tempo(7);
+    m.concludi();
+    expect(Effetti.finaleRitmico, isTrue);
+    altra.tempo(0);
+    expect(Effetti.finaleRitmico, isFalse);
+    altra.concludi();
+  });
+
   test('Con regia disattivata si conserva il mix storico per fascia', () {
     AspettoRemoto.imposta(regole: {'funzioni.musica_dinamica': false});
     final m = Effetti.iniziaPartita(secondi: 15);
     m.tentativo(61);
     m.tempo(4);
+    expect(Effetti.finaleRitmico, isFalse);
     m.indizio();
     expect(Effetti.obiettivoPartita, (caldo: .53, livello: 1.0));
     m.concludi();

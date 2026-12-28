@@ -6,9 +6,13 @@ import '../servizi/catalogo_3d.dart';
 import '../servizi/qualita_vfx.dart';
 import 'visore_3d.dart';
 
-enum Stile3D { oggetto, ritratto, orbe, premio, ruota, scrigno }
+enum Stile3D { oggetto, ritratto, orbe, premio, ruota, scrigno, teca }
+
+/// Gesti del busto, privi di dipendenze da uno scheletro facciale.
+enum Reazione3D { saluto, pensa, sorpresa, vittoria, rivincita }
 
 bool get _consentito =>
+    !GraficaVfx.riserva.value &&
     GraficaVfx.qualita.value != QualitaVfx.eco &&
     GraficaVfx.protezione.value == null &&
     AspettoRemoto.funzione('collezione_3d') &&
@@ -16,6 +20,7 @@ bool get _consentito =>
 
 final _condizioni = Listenable.merge([
   GraficaVfx.qualita,
+  GraficaVfx.riserva,
   GraficaVfx.protezione,
   AspettoRemoto.versione,
 ]);
@@ -100,14 +105,16 @@ class Scultura3D extends StatefulWidget {
       required this.percorso,
       required this.alternativa,
       this.impulso = 0,
+      this.reazione = Reazione3D.saluto,
       this.onPronto,
       this.priorita = 0,
       this.stile = Stile3D.oggetto});
   final String percorso;
   final Widget alternativa;
   final int impulso, priorita;
-  final VoidCallback? onPronto;
+  final ValueChanged<bool>? onPronto;
   final Stile3D stile;
+  final Reazione3D reazione;
 
   @override
   State<Scultura3D> createState() => _Scultura3DState();
@@ -162,6 +169,8 @@ class _Scultura3DState extends State<Scultura3D> with WidgetsBindingObserver {
   bool get _sfera =>
       widget.percorso == 'orbe:base' && widget.stile == Stile3D.orbe;
   bool get _ammessa =>
+      (widget.stile != Stile3D.ritratto ||
+          AspettoRemoto.funzione('gesti_ritratto')) &&
       _inPagina &&
       !_errore &&
       _memoria &&
@@ -208,6 +217,7 @@ class _Scultura3DState extends State<Scultura3D> with WidgetsBindingObserver {
 
   void _spegni() {
     _ritardo?.cancel();
+    if (_pronta && mounted) widget.onPronto?.call(false);
     _pronta = false;
     if (_viva && mounted) setState(() => _viva = false);
   }
@@ -236,9 +246,11 @@ class _Scultura3DState extends State<Scultura3D> with WidgetsBindingObserver {
 
   void _anima() {
     if (!_pronta || !_ammessa) return;
-    final comando = widget.stile == Stile3D.scrigno
-        ? (widget.impulso == 1 ? 'open' : 'close')
-        : 'pulse';
+    final comando = switch (widget.stile) {
+      Stile3D.scrigno => widget.impulso == 1 ? 'open' : 'close',
+      Stile3D.ritratto => widget.reazione.name,
+      _ => 'pulse',
+    };
     _comando.value = '${++_seq}:$comando';
   }
 
@@ -248,7 +260,15 @@ class _Scultura3DState extends State<Scultura3D> with WidgetsBindingObserver {
     if (widget.percorso != oldWidget.percorso ||
         widget.stile != oldWidget.stile) {
       _errore = _pronta = false;
-    } else if (oldWidget.impulso != widget.impulso) {
+      if (_Regia.attiva == this) {
+        // Un dito che scorre fra i premi non deve aprire una WebView
+        // per ogni oggetto attraversato. Riparte solo l'ultimo soggetto.
+        _viva = false;
+        _accendi();
+      }
+    } else if (oldWidget.impulso != widget.impulso ||
+        (widget.stile == Stile3D.ritratto &&
+            widget.reazione != oldWidget.reazione)) {
       _anima();
     }
     _verifica();
@@ -287,9 +307,13 @@ class _Scultura3DState extends State<Scultura3D> with WidgetsBindingObserver {
       comando: _comando,
       onPronto: (v) {
         _pronta = v;
-        if (v) widget.onPronto?.call();
-        if (v && widget.stile == Stile3D.scrigno && widget.impulso == 1)
+        widget.onPronto?.call(v);
+        if (v &&
+            ((widget.stile == Stile3D.scrigno && widget.impulso == 1) ||
+                (widget.stile == Stile3D.ritratto &&
+                    widget.reazione != Reazione3D.saluto))) {
           _anima();
+        }
       },
       onErrore: () {
         if (mounted) {

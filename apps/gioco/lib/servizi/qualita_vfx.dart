@@ -20,6 +20,10 @@ class GraficaVfx {
   /// Perché in questo momento la grafica è più leggera di quella scelta (null se non lo è).
   static final protezione = ValueNotifier<String?>(null);
 
+  /// Solo le scene WebGL si fermano a batteria bassa, senza cambiare
+  /// la scelta grafica o indicare che sia attivo il Risparmio di sistema.
+  static final riserva = ValueNotifier<bool>(false);
+
   /// Interruttore admin «Protezione dal calore» (`funzioni.risparmio_calore`, acceso di default):
   /// acceso = appena iOS dice che il telefono è tiepido la grafica passa subito a Eco (animazioni
   /// d'ambiente ferme), invece di aspettare che sia caldo. Lo imposta main.dart dal manifesto del server.
@@ -110,6 +114,7 @@ class GraficaVfx {
     final risparmio = dati['risparmio'];
     if (c is! int || c < 0 || c > 3 || risparmio is! bool) return;
     _versioneStato++;
+    riserva.value = dati['riserva'] == true;
     _risparmio = risparmio;
     _calore = c;
     _ricalcola();
@@ -117,8 +122,8 @@ class GraficaVfx {
 
   /// Solo per le prove automatiche.
   @visibleForTesting
-  static void simula({bool risparmio = false, int calore = 0}) =>
-      _leggi({'risparmio': risparmio, 'termico': calore});
+  static void simula({bool risparmio = false, int calore = 0, bool batteriaBassa = false}) =>
+      _leggi({'risparmio': risparmio, 'termico': calore, 'riserva': batteriaBassa});
 }
 
 class _RipresaTermica with WidgetsBindingObserver {
