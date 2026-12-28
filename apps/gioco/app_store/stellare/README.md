@@ -11,15 +11,15 @@ Ogni lingua ha dieci JPEG verticali sRGB da 1320 × 2868 per iPhone da 6,9″ e 
 | Français | [10 captures](screenshots/fr-FR) | [Vidéo](anteprime/fr-FR.mp4) |
 | Português do Brasil | [10 capturas](screenshots/pt-BR) | [Vídeo](anteprime/pt-BR.mp4) |
 
-## Galleria italiana
+## Schermate italiane
 
 | 01 · Indizi | 02 · Record |
 | --- | --- |
 | [![Indizi](screenshots/it/01_indizi.jpg)](screenshots/it/01_indizi.jpg) | [![Record](screenshots/it/02_record.jpg)](screenshots/it/02_record.jpg) |
 | **03 · Costellazioni** | **04 · Detective** |
 | [![Costellazioni](screenshots/it/03_costellazioni.jpg)](screenshots/it/03_costellazioni.jpg) | [![Detective](screenshots/it/04_detective.jpg)](screenshots/it/04_detective.jpg) |
-| **05 · Avventura** | **06 · Galleria 3D** |
-| [![Avventura](screenshots/it/05_avventura.jpg)](screenshots/it/05_avventura.jpg) | [![Galleria](screenshots/it/06_galleria.jpg)](screenshots/it/06_galleria.jpg) |
+| **05 · Avventura** | **06 · Duello 1 contro 1** |
+| [![Avventura](screenshots/it/05_avventura.jpg)](screenshots/it/05_avventura.jpg) | [![Duello 1 contro 1](screenshots/it/06_duello.jpg)](screenshots/it/06_duello.jpg) |
 | **07 · Due contro due** | **08 · Battaglia** |
 | [![Squadre](screenshots/it/07_squadre.jpg)](screenshots/it/07_squadre.jpg) | [![Battaglia](screenshots/it/08_battaglia.jpg)](screenshots/it/08_battaglia.jpg) |
 | **09 · Party** | **10 · Daily** |
@@ -27,7 +27,7 @@ Ogni lingua ha dieci JPEG verticali sRGB da 1320 × 2868 per iPhone da 6,9″ e 
 
 ## Passaggio a Claude
 
-- Integrare prima il commit del gioco, inclusi Flutter, il plugin iOS locale e il modulo Eco del worker. Applicare poi il commit dei materiali. I contenuti precedenti restano separati. Questa cartella non avvia il caricamento.
+- Usare la versione aggiornata della cartella in questo commit. Se si integrano i commit singoli su una base precedente, rispettare la sequenza `a1d3c052`, `907db298`, `e209411c` e questa revisione dei materiali. Includere il plugin iOS locale e il modulo Eco del worker. Il file 06 deve essere `06_duello.jpg` in ogni lingua, senza la vecchia sesta schermata. I contenuti precedenti restano separati. Questa cartella non avvia il caricamento.
 - Da questa cartella eseguire `shasum -a 256 -c SHA256SUMS`. Ci sono 66 file da verificare. In App Store Connect scegliere la lingua, l’anteprima MP4 e la serie 01–10 corrispondente. Controllare il poster prima della conferma. Un buon punto di partenza è il fotogramma a 10,5 secondi, dopo l’arrivo delle stelle.
 - Per usare il caricatore del progetto dopo approvazione, sostituire la serie completa per ciascuna lingua in `apps/gioco/app_store/screenshots/<locale>/` e l’MP4 in `apps/gioco/app_store/anteprime/<locale>.mp4`. Non sovrapporre due serie con nomi diversi. Verificare che il caricatore selezioni questi contenuti e non una variante stagionale.
 - Controllare la corrispondenza con la build iPhone effettiva, con gli interruttori, i requisiti d’accesso e le eventuali funzioni a pagamento. Collaudare su iPhone l’aggiornamento della versione distribuita, i ripristini StoreKit, la musica con la voce di Mira, la chiamata e lo scollegamento delle cuffie. Questa consegna non include una compilazione iOS né l’invio ad Apple.
@@ -36,7 +36,9 @@ Ogni lingua ha dieci JPEG verticali sRGB da 1320 × 2868 per iPhone da 6,9″ e 
 
 Catture dei widget di Allusive tramite Flutter Test su Linux, con tema iOS, profili e stanze locali dimostrative. Le immagini aggiungono marchio, titoli e illustrazioni del gioco attorno alle schermate. Il record e la prima schermata sono due partite distinte. Detective usa il catalogo del Corvo con un esempio di selezione settimanale. Nessuna soluzione del Daily è visibile.
 
-L’anteprima registra 600 fotogrammi per lingua. Nella Classica il giocatore inserisce una prima ipotesi, richiede un indizio, risolve e riceve il risultato. Seguono la mappa di Avventura, lo scorrimento della Galleria 3D e la Home. Lo scorrimento mostra le miniature reali del catalogo. Il montaggio sincronizza i suoni locali con i tocchi e usa le tracce ambientali incluse nel gioco.
+L’anteprima registra 600 fotogrammi per lingua. Nella Classica il giocatore inserisce una prima ipotesi, richiede un indizio, risolve e riceve il risultato. Al secondo 11,33 tocca il forziere del giorno. Il premio è quello estratto dall’app per la partita dimostrativa e può variare. Seguono la mappa di Avventura e la Home. La vista del catalogo è riservata agli amministratori ed è esclusa dai materiali. Il montaggio sincronizza i suoni locali con i tocchi e usa le tracce ambientali incluse nel gioco.
+
+Il duello è una partita ripresa con un avversario simulato e ipotesi valutate dal motore di ciascuna lingua. La cattura Flutter su Linux non include la WebView nativa. Per lo scrigno e la ricompensa, `scrigno.cjs` riproduce il visore WebGL di Allusive con i GLB distribuiti e registra le pose. Il test le inserisce nella superficie della scultura, mentre Flutter gestisce il dialogo, il volo del premio e il saldo. Confrontare la sequenza con iPhone prima dell’invio.
 
 ## Rigenerazione facoltativa
 
@@ -45,8 +47,9 @@ Dalla cartella `apps/gioco` con le dipendenze Flutter installate, l’intero cat
 ```sh
 bash tool/store/cattura_serie.sh
 CHROMIUM=/usr/bin/chromium node tool/store/stellare.cjs
+CHROMIUM=/usr/bin/chromium node tool/store/scrigno.cjs
 ALLUSIVE_FILMATO=1 bash tool/store/cattura_serie.sh
 python3 tool/store/audio_stellare.py
 ```
 
-Dopo una nuova cattura, rivedere le immagini, i filmati e le somme di controllo. Testi dei suggerimenti e animazioni possono cambiare.
+Per aggiornare solo la sesta schermata, anteporre `ALLUSIVE_DUELLO=1` ai primi due comandi e fermarsi lì. Dopo una nuova cattura, rivedere le immagini, i filmati e le somme di controllo. Testi dei suggerimenti e animazioni possono cambiare.

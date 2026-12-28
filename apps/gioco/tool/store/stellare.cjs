@@ -3,15 +3,15 @@ const {chromium} = require('playwright');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const testi = require('./titoli_celestial.json');
-const ordine = [1,2,10,6,7,11,4,5,8,9];
-const nomi = ['indizi','record','costellazioni','detective','avventura','galleria','squadre','battaglia','party','daily'];
+const ordine = [1,2,10,6,7,3,4,5,8,9];
+const nomi = ['indizi','record','costellazioni','detective','avventura','duello','squadre','battaglia','party','daily'];
 const nuovi = {
-  it: ['Mi vedi nel cielo.|Chi sono?', 'Batti il tuo|record', 'Esplora la|galleria 3D'],
-  'de-DE': ['Du siehst mich nachts.|Was bin ich?', 'Brich deinen|Rekord', 'Erkunde die|3D-Galerie'],
-  'fr-FR': ['On me voit la nuit.|Qui suis-je ?', 'Bats ton|record', 'Explore la|galerie 3D'],
-  'en-US': ['You see me at night.|What am I?', 'Beat your|best streak', 'Explore the|3D gallery'],
-  'es-ES': ['Me ves de noche.|¿Qué soy?', 'Supera tu|récord', 'Explora la|galería 3D'],
-  'pt-BR': ['Você me vê à noite.|O que eu sou?', 'Supere seu|recorde', 'Explore a|galeria 3D'],
+  it: ['Mi vedi nel cielo.|Chi sono?', 'Batti il tuo|record', 'Duello 1 contro 1|Chi indovina prima?'],
+  'de-DE': ['Du siehst mich nachts.|Was bin ich?', 'Brich deinen|Rekord', 'Duell 1 gegen 1|Wer rät schneller?'],
+  'fr-FR': ['On me voit la nuit.|Qui suis-je ?', 'Bats ton|record', 'Duel 1 contre 1|Qui trouvera en premier ?'],
+  'en-US': ['You see me at night.|What am I?', 'Beat your|best streak', '1v1 duel|Who’ll guess it first?'],
+  'es-ES': ['Me ves de noche.|¿Qué soy?', 'Supera tu|récord', 'Duelo 1 contra 1|¿Quién acierta antes?'],
+  'pt-BR': ['Você me vê à noite.|O que eu sou?', 'Supere seu|recorde', 'Duelo 1 contra 1|Quem acerta primeiro?'],
 };
 async function crea(){
   const root=path.resolve(__dirname,'../..');
@@ -25,7 +25,6 @@ async function crea(){
     });
     await page.goto('http://localhost/tool/store/celestial.html');
     await page.evaluate(()=>{
-      scenari.push(['arte/trofei.webp','#1b0e3444']);
       scenari[0]=['sfondi/sfondo_nebulosa.jpg','#12093654'];
       scenari[1]=['sfondi/sfondo_vittoria.jpg','#23153854'];
       const firma = document.createElement('img');
@@ -42,10 +41,11 @@ async function crea(){
     `});
     for(const lingua of (process.argv.length>2 ? process.argv.slice(2) : Object.keys(nuovi))){
       const titoli=testi[lingua].slice();
-      [titoli[0],titoli[1],titoli[10]]=nuovi[lingua];
+      [titoli[0],titoli[1],titoli[2]]=nuovi[lingua];
       const out=path.join(root,'app_store/stellare/screenshots',lingua);
       await fs.mkdir(out,{recursive:true});
       for(const [i,numero] of ordine.entries()){
+        if(process.env.ALLUSIVE_DUELLO==='1' && numero!==3)continue;
         const px=await page.evaluate(opts=>disegna(opts),{lingua,numero,titolo:titoli[numero-1]});
         const nome=String(i+1).padStart(2,'0')+'_'+nomi[i]+'.jpg';
         await page.screenshot({path:path.join(out,nome),type:'jpeg',quality:96});
