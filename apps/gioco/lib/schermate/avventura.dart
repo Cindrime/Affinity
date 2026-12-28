@@ -24,7 +24,7 @@ import '../servizi/svela_dati.dart';
 import '../tema.dart';
 import '../widget/tastiera.dart';
 import 'negozio.dart' show Intestazione;
-import 'minigiochi.dart' show moneteMinigioco, salvaRecordMini;
+import 'minigiochi.dart' show EsitoMini, concludiMini;
 import 'partita.dart';
 import '../servizi/contenuti_lingua.dart';
 import '../servizi/lingua.dart';
@@ -269,7 +269,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
     final sessione = (g.account.token, g.account.codice);
     await _modi.apriForziere(m.tema);
     if (sessione != (g.account.token, g.account.codice)) return;
-    await g.progressi.guadagna('avventura-forziere', premioForziere, rif: m.tema);
+    final premio = await PremioModo.riscuoti(g, 'avventura-forziere', premioForziere, rif: m.tema);
     if (!mounted || sessione != (g.account.token, g.account.codice)) return;
     setState(() {});
     if (ModalRoute.of(context)?.isCurrent == false) return;
@@ -282,7 +282,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
         scrollable: true,
         icon: const Center(child: ScrignoPremio3D(premio: Bottino.moneta, lato: 106)),
         title: Text(tr('Forziere di «{tema}»', {'tema': nomeTema(m.tema)}), style: serif(21), textAlign: TextAlign.center),
-        content: Text(tr('Hai preso tutte le 30 stelle del mondo.\n+{premioForziere} monete', {'premioForziere': premioForziere}), textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
+        content: Text(premio.avviso((n) => tr('Hai preso tutte le 30 stelle del mondo.\n+{premioForziere} monete', {'premioForziere': n})), textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
         actions: [
           if (haModello3D(percorsoRicompensa(Bottino.scrigno)))
             PulsanteModello3D(percorso: percorsoRicompensa(Bottino.scrigno)),
@@ -315,9 +315,11 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
       final prima = _modi.stelleBoss(m.tema);
       await _modi.salvaBoss(m.tema, stelle);
       if (sessione != (g.account.token, g.account.codice)) return;
-      if (prima == 0) await g.progressi.guadagna('avventura-boss', premioBoss, rif: m.tema);
-      if (mounted && prima == 0) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Boss di «{tema}» battuto! +{premioBoss} monete', {'tema': nomeTema(m.tema), 'premioBoss': premioBoss}))));
+      if (prima == 0) {
+        final premio = await PremioModo.riscuoti(g, 'avventura-boss', premioBoss, rif: m.tema);
+        if (!mounted || sessione != (g.account.token, g.account.codice)) return;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(premio.avviso((n) =>
+            tr('Boss di «{tema}» battuto! +{premioBoss} monete', {'tema': nomeTema(m.tema), 'premioBoss': n})))));
       }
     }
     if (mounted) setState(() {});
@@ -1007,14 +1009,14 @@ class _SchermataSvelaState extends State<SchermataSvela> {
   }
 
   bool _chiusura = false;
-  Future<bool>? _premio;
-  Future<bool> _incassa() => _premio ??= salvaRecordMini(g.progressi, 'svela', _punti);
+  Future<EsitoMini>? _premio;
+  Future<EsitoMini> _incassa() => _premio ??= concludiMini(g, 'svela', _punti);
 
   Future<void> _avanti() async {
     if (!_risolta || _chiusura) return;
     if (_indice + 1 >= _parole.length) {
       _chiusura = true;
-      await _incassa();
+      final esito = await _incassa();
       if (!mounted) return;
       if (ModalRoute.isCurrentOf(context) == false) {
         // Se nel frattempo è stato aperto il modello 3D, si potrà
@@ -1027,7 +1029,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
         builder: (c) => AlertDialog(
           backgroundColor: const Color(0xFF141832),
           title: Text(trN(_punti, '{n} punto', '{n} punti'), style: serif(24, color: kOro)),
-          content: Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco('svela', _punti), 'testo': MinigiocoDelGiorno.e('svela') ? tr(' (×2 oggi)') : ''}), style: const TextStyle(color: kTesto)),
+          content: Text(esito.premio.testo(suffisso: esito.doppio ? tr(' (×2 oggi)') : ''), style: const TextStyle(color: kTesto)),
           actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Chiudi'), style: TextStyle(color: kOroChiaro)))],
         ),
       );

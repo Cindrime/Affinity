@@ -84,7 +84,7 @@ class _BundleStudioState extends State<BundleStudio> {
     }
     if (!await _conferma(context, b.nome, tr('Dentro trovi:\n• {nomeOggettoStudio}', {'nomeOggettoStudio': b.righe(nomeOggettoStudio).join('\n• ')}), b.prezzo)) return;
     if (!await pr.spendi(b.prezzo, 'bundle')) {
-      if (mounted) _avviso(context, tr('Ti servono {monete} monete in più', {'monete': b.prezzo - pr.monete}));
+      if (mounted) _avviso(context, pr.avvisoSpesa(b.prezzo));
       return;
     }
     b.consegna(pr);
@@ -184,7 +184,7 @@ class _PremiInVenditaState extends State<PremiInVendita> {
     final pr = widget.pr, prezzo = x.prezzo!;
     if (!await _conferma(context, x.nome, tr('{tipo} {rarita}. Oppure vincilo giocando: {toLowerCase}.', {'tipo': _tipoNome(x.tipo), 'rarita': tr(x.rarita), 'toLowerCase': x.come.toLowerCase()}), prezzo)) return;
     if (!await pr.spendi(prezzo, 'premio')) {
-      if (mounted) _avviso(context, tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
+      if (mounted) _avviso(context, pr.avvisoSpesa(prezzo));
       return;
     }
     pr.posseduti.add(x.id);
@@ -247,7 +247,7 @@ class _SkinPersonaggiState extends State<SkinPersonaggi> {
     } else if (x.prezzo != null && x.inPeriodo()) {
       if (!await _conferma(context, x.nome, tr('Skin {rarita} per {personaggio}.', {'rarita': tr(x.rarita), 'personaggio': _nomePersonaggio(x.personaggio)}), x.prezzo!)) return;
       if (!await pr.spendi(x.prezzo!, 'skin')) {
-        if (mounted) _avviso(context, tr('Ti servono {monete} monete in più', {'monete': x.prezzo! - pr.monete}));
+        if (mounted) _avviso(context, pr.avvisoSpesa(x.prezzo!));
         return;
       }
       pr.posseduti.add(x.id);
@@ -353,7 +353,7 @@ class _SfondiStudioState extends State<SfondiStudio> {
     if (ok != true || !mounted) return;
     if (compra) {
       if (!await pr.spendi(x.prezzo!, 'sfondo')) {
-        if (mounted) _avviso(context, tr('Ti servono {monete} monete in più', {'monete': x.prezzo! - pr.monete}));
+        if (mounted) _avviso(context, pr.avvisoSpesa(x.prezzo!));
         return;
       }
       pr.posseduti.add(x.id);

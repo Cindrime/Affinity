@@ -54,18 +54,24 @@ double? legameLibero(Gioco g, String a, String b) {
 
 String _pct(double p) => formattaPct(p);
 
-/// Salva il record del minigioco; restituisce true se è nuovo.
-Future<bool> salvaRecordMini(Progressi p, String gioco, int punti) async {
+/// Salva il record anche quando il premio è nullo o il server ha già
+/// applicato il tetto. Il punteggio non dipende dal numero di monete.
+Future<bool> salvaRecordMini(Progressi p, String gioco, int punti) async =>
+    (await _salvaMini(p, gioco, punti, saldoServer: false)).record;
+
+typedef EsitoMini = ({bool record, PremioModo premio, bool doppio});
+
+Future<EsitoMini> concludiMini(Gioco g, String gioco, int punti) =>
+    _salvaMini(g.progressi, gioco, punti,
+        saldoServer: g.account.registrato && g.account.economiaAttiva);
+
+Future<EsitoMini> _salvaMini(Progressi p, String gioco, int punti, {required bool saldoServer}) async {
   final nuovo = punti > (p.recordMini[gioco] ?? 0);
   if (nuovo) p.recordMini[gioco] = punti;
-  final premio = moneteMinigioco(gioco, punti);
-  if (premio > 0) {
-    await p.guadagna('minigioco', premio);
-  } else if (nuovo) {
-    // Con premio a zero guadagna non scrive i progressi.
-    await p.salva();
-  }
-  return nuovo;
+  final previsto = moneteMinigioco(gioco, punti);
+  final doppio = MinigiocoDelGiorno.e(gioco);
+  final monete = await p.riscuotiPremio('minigioco', previsto, saldoServer: saldoServer);
+  return (record: nuovo, premio: PremioModo(previsto, monete), doppio: doppio);
 }
 
 /// Monete di una partita a un minigioco: un decimo dei punti (al massimo 60), doppie se è il minigioco del giorno.
@@ -130,10 +136,11 @@ class _ObiettivoMini extends StatelessWidget {
 class _Fine extends StatelessWidget {
   final String titolo, testo;
   final int punti;
-  final bool record;
+  final EsitoMini esito;
+  bool get record => esito.record;
   final VoidCallback onAncora;
   final String gioco;
-  const _Fine({required this.gioco, required this.titolo, required this.testo, required this.punti, required this.record, required this.onAncora});
+  const _Fine({required this.gioco, required this.titolo, required this.testo, required this.punti, required this.esito, required this.onAncora});
   @override
   Widget build(BuildContext context) => Center(
         child: SingleChildScrollView(
@@ -150,7 +157,7 @@ class _Fine extends StatelessWidget {
               const SizedBox(height: 8),
               Text(trN(punti, '{n} punto', '{n} punti'), textAlign: TextAlign.center, style: serif(28, color: kOro)),
               if (record) Text(tr('Nuovo record!'), textAlign: TextAlign.center, style: TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
-              Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco(gioco, punti), 'testo': MinigiocoDelGiorno.e(gioco) ? tr(' · ×2 minigioco del giorno') : ''}), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
+              Text(esito.premio.testo(suffisso: esito.doppio ? tr(' · ×2 minigioco del giorno') : ''), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
               const SizedBox(height: 10),
               Text(testo, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
               const SizedBox(height: 16),
@@ -232,7 +239,8 @@ class _SchermataCatenaState extends State<SchermataCatena> {
   Timer? _t;
   String? _msg;
   (String, double)? _respinta;
-  bool _fine = false, _record = false;
+  bool _fine = false;
+  late EsitoMini _esito;
 
   bool _disponibile = true;
   Gioco get g => widget.gioco;
@@ -279,13 +287,13 @@ class _SchermataCatenaState extends State<SchermataCatena> {
         // Il giocatore può uscire mentre si salva il record.
         final gioco = g, partita = _sfida;
         final sessione = (gioco.account.token, gioco.account.codice);
-        final r = await salvaRecordMini(gioco.progressi, 'catena', _punti);
+        final r = await concludiMini(gioco, 'catena', _punti);
         if (partita != null && sessione == (gioco.account.token, gioco.account.codice)) {
           await Modi(gioco.progressi).salvaCatena(partita, _punti);
         }
         if (mounted) setState(() {
           _fine = true;
-          _record = r;
+          _esito = r;
         });
       }
     });
@@ -392,7 +400,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                       titolo: tr('Catena di {catena}', {'catena': _catena.length - 1}),
                       testo: _catena.map((x) => x.$1).join(' → '),
                       punti: _punti,
-                      record: _record,
+                      esito: _esito,
                       onAncora: () => setState(() => _nuova(giornaliera: false))),
                     if (_delGiorno)
                       Padding(padding: const EdgeInsets.fromLTRB(22, 0, 22, 20),
@@ -496,7 +504,8 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
   late String _intruso, _tema;
   DateTime _inizio = DateTime.now();
   String? _scelta;
-  bool _fine = false, _record = false;
+  bool _fine = false;
+  late EsitoMini _esito;
 
   Gioco get g => widget.gioco;
 
@@ -555,7 +564,7 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
   }
 
   bool _finalizzando = false;
-  Future<bool>? _premio;
+  Future<EsitoMini>? _premio;
   void _scegli(String w) {
     if (_scelta != null) return;
     final giusto = w == _intruso;
@@ -571,7 +580,7 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
     annuncia(context, '${giusto ? tr('Giusto! «{p}» era l\'intruso.', {'p': _intruso}) : tr('No: l\'intruso era «{p}».', {'p': _intruso})} '
         '${tr('Le altre erano di «{tema}»', {'tema': nomeCategoria(_tema)})}');
     // Si accredita all'ultima risposta anche se si esce leggendo il risultato.
-    if (_manche == 9) _premio = salvaRecordMini(g.progressi, 'intruso', _punti);
+    if (_manche == 9) _premio = concludiMini(g, 'intruso', _punti);
   }
 
   Future<void> _avanti() async {
@@ -582,7 +591,7 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
       if (mounted) setState(() {
         _fine = true;
         _finalizzando = false;
-        _record = r;
+        _esito = r;
       });
       return;
     }
@@ -610,7 +619,7 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                     titolo: tr('Intruso'),
                     testo: _giuste == 1 ? tr('Un intruso scovato su 10.') : tr('{giuste} intrusi scovati su 10.', {'giuste': _giuste}),
                     punti: _punti,
-                    record: _record,
+                    esito: _esito,
                     onAncora: () => setState(() {
                           _manche = _punti = _giuste = 0;
                           _fine = false;
@@ -695,10 +704,11 @@ class _SchermataPonteState extends State<SchermataPonte> {
   late String _a, _b;
   String? _msg, _aehtra;
   (String, double, double)? _mio, _mira;
-  Future<bool>? _premio;
+  Future<EsitoMini>? _premio;
   bool _finalizzando = false;
   double _migliore = 0;
-  bool _fine = false, _record = false, _chiusa = false;
+  bool _fine = false, _chiusa = false;
+  late EsitoMini _esito;
   bool _disponibile = true;
   Gioco get g => widget.gioco;
 
@@ -801,7 +811,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
       if (_bonusPonte) _punti += 10;
     });
     if (_mira != null) annuncia(context, _messaggioPonte);
-    if (_manche == 4) _premio = salvaRecordMini(g.progressi, 'ponte', _punti);
+    if (_manche == 4) _premio = concludiMini(g, 'ponte', _punti);
   }
 
   Future<void> _avanti() async {
@@ -812,7 +822,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
       if (mounted) setState(() {
         _fine = true;
         _finalizzando = false;
-        _record = r;
+        _esito = r;
       });
       return;
     }
@@ -866,7 +876,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
                     titolo: tr('Ponte'),
                     testo: tr('Cinque ponti costruiti.'),
                     punti: _punti,
-                    record: _record,
+                    esito: _esito,
                     onAncora: () => setState(() {
                           _usate.clear();
                           _manche = _punti = 0;
@@ -956,7 +966,8 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
   late String _centro;
   late List<String> _parole5, _giusto;
   late Map<String, double> _vic;
-  bool _controllato = false, _fine = false, _record = false;
+  bool _controllato = false, _fine = false;
+  late EsitoMini _esito;
   bool _disponibile = true;
   Gioco get g => widget.gioco;
 
@@ -1017,7 +1028,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
   // Stessa tolleranza per punti, colori, icone e annuncio accessibile.
   bool _corretta(int i) => (_vic[_parole5[i]]! - _vic[_giusto[i]]!).abs() < 2;
 
-  Future<bool>? _premio;
+  Future<EsitoMini>? _premio;
   Future<void> _controlla() async {
     if (_controllato || _fine) return;
     final giusti = List.generate(5, _corretta).where((ok) => ok).length;
@@ -1025,7 +1036,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
       _controllato = true;
       _punti += giusti * (20 + 2 * _manche) + (giusti == 5 ? 50 : 0);
     });
-    if (_manche == 4) _premio = salvaRecordMini(g.progressi, 'ordina', _punti);
+    if (_manche == 4) _premio = concludiMini(g, 'ordina', _punti);
     Effetti.suono(giusti >= 4 ? 'trovata' : giusti >= 2 ? 'vicino' : 'freddo');
     annuncia(context, '${trN(giusti, '{n} posizione giusta su 5.', '{n} posizioni giuste su 5.')} ${tr('Ordine giusto: {giusto}', {'giusto': _giusto.join(', ')})}');
   }
@@ -1036,7 +1047,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
       final r = await _premio!;
       if (mounted) setState(() {
           _fine = true;
-          _record = r;
+          _esito = r;
         });
       return;
     }
@@ -1065,7 +1076,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                     titolo: tr('Ordina'),
                     testo: tr('Cinque manche completate.'),
                     punti: _punti,
-                    record: _record,
+                    esito: _esito,
                     onAncora: () => setState(() {
                           _manche = _punti = 0;
                           _fine = false;

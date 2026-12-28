@@ -65,6 +65,7 @@ typedef AccreditiPartita = ({int? partita, int? daily, int? livello, RicevutaEco
 class Ricompensa {
   final int esperienza, monete, bonusDaily, bonusLivello, scudiUsati;
   final Future<AccreditiPartita>? conferma;
+  final Future<RicevutaEco?>? esitoServer;
   final bool nuovoLivello;
 
   /// Salvaserie: la serie (di almeno `serie.minima` giorni) che con questo Daily è ripartita da 1
@@ -80,7 +81,7 @@ class Ricompensa {
   /// Vero se con questa partita si è sbloccata una prova di grado.
   final bool provaSbloccata;
   const Ricompensa(
-      {this.esperienza = 0, this.monete = 0, this.conferma,
+      {this.esperienza = 0, this.monete = 0, this.conferma, this.esitoServer,
       this.bonusDaily = 0,
       this.bonusLivello = 0,
       this.nuovoLivello = false,
@@ -90,6 +91,14 @@ class Ricompensa {
       this.deltaElo = 0,
       this.provaSbloccata = false});
   int get totale => monete + bonusDaily + bonusLivello;
+
+  /// La quota recuperata appartiene a un altro giorno. Il video riguarda
+  /// solo ciò che la partita e il bonus di oggi hanno davvero accreditato.
+  int videoConfermato(AccreditiPartita? ricevuta) {
+    if (ricevuta == null || ricevuta.partita == null || ricevuta.daily == null) return 0;
+    final recupero = ricevuta.dettaglio?.recuperate ?? 0;
+    return (ricevuta.partita! - recupero + ricevuta.daily!).clamp(0, 300);
+  }
 
   /// Il video del Daily non raddoppia il passaggio di livello. La voce
   /// video-daily in eco/config.js accetta fino a 300 monete sul server.
@@ -215,35 +224,37 @@ class Progressi {
   /// che lo manda al server solo quando l'economia è attiva (altrimenti resta tutto sul telefono come prima).
   Future<int?> Function(String voce, int monete, String? rif)? movimentoMonete;
 
-  /// Guadagno di monete per una voce che il server conosce (fisso, a tetto o una volta: decide il server).
-  Future<void> guadagna(String voce, int n, {String? rif}) =>
-      _guadagna(voce, n, rif: rif);
+  bool Function()? _usaSaldoServer;
 
-  /// Il saldo locale resta immediato. Solo il messaggio dopo il video
-  /// aspetta la ricevuta della medesima operazione, se il saldo è online.
-  Future<int?> riscuotiVideoDaily(int n, {required bool saldoServer}) =>
-      _guadagna('video-daily', n, attendiConferma: saldoServer);
+  /// Un premio online rimane in coda finché Account riceve il nuovo saldo.
+  /// Una stima non deve diventare spendibile, neppure durante un riavvio.
+  Future<int?> riscuotiPremio(String voce, int n, {String? rif, required bool saldoServer}) =>
+      _riscuoti(voce, Listino.premio(voce, n), rif, saldoServer);
 
-  /// Il listino e il tetto della serie sono già stati applicati in Modi.
-  /// Quando il saldo è online solo il server può aumentarlo. L'invio entra
-  /// subito nella coda della sessione corrente, anche se la risposta tarda.
-  Future<int?> riscuotiSerieClassica(int n, String rif, {required bool saldoServer}) async {
-    if (!saldoServer) monete += n;
-    final ricevuta = movimentoMonete?.call('classica-serie', n, rif);
-    await salva();
-    if (!saldoServer) return n;
-    if (ricevuta == null) return null;
-    return ricevuta.timeout(const Duration(milliseconds: 700), onTimeout: () => null);
+  Future<void> guadagna(String voce, int n, {String? rif}) async {
+    await _riscuoti(voce, Listino.premio(voce, n), rif, _usaSaldoServer?.call() == true,
+        attendi: false);
   }
 
-  Future<int?> _guadagna(String voce, int n, {String? rif, bool attendiConferma = false}) async {
-    // premi fissi cambiati dal pannello (regola «listino»): lo stesso numero che dà il server
-    n = Listino.premio(voce, n);
-    if (n <= 0) return 0;
-    monete += n;
-    await salva();
+  Future<int?> riscuotiVideoDaily(int n, {required bool saldoServer}) =>
+      riscuotiPremio('video-daily', n, saldoServer: saldoServer);
+
+  // Il listino e il tetto della serie sono già stati applicati in Modi.
+  Future<int?> riscuotiSerieClassica(int n, String rif, {required bool saldoServer}) =>
+      _riscuoti('classica-serie', n, rif, saldoServer);
+
+  Future<int?> _riscuoti(String voce, int n, String? rif, bool saldoServer, {bool attendi = true}) async {
+    if (n <= 0) {
+      // Un record o un premio ritirato si salva anche con listino a zero.
+      await salva();
+      return 0;
+    }
+    if (!saldoServer) monete += n;
     final ricevuta = movimentoMonete?.call(voce, n, rif);
-    return attendiConferma ? await ricevuta : n;
+    await salva();
+    if (!saldoServer) return n;
+    if (!attendi || ricevuta == null) return null;
+    return ricevuta.then<int?>((n) => n).timeout(const Duration(milliseconds: 700), onTimeout: () => null);
   }
 
   Progressi(this._p) {
@@ -423,7 +434,9 @@ class Progressi {
   }
 
   /// Livello: 400 punti per livello, come una scala lenta.
-  int get livello => 1 + (punti / 400).floor().clamp(0, 98);
+  static int livelloDi(int xp) => 1 + (xp ~/ 400).clamp(0, 98);
+  static int premioLivello(int livello) => 5 + (livello % 10 == 0 ? 25 : 0);
+  int get livello => livelloDi(punti);
   double get progressoLivello => (punti % 400) / 400;
   int get puntiAlProssimo => 400 - punti % 400;
 
@@ -503,7 +516,7 @@ class Progressi {
     final prima = elo;
     elo = (elo + k * (risultato - atteso)).clamp(400, 2600).toDouble();
     partiteElo++;
-    return (elo - prima).round();
+    return livelloOnesto - prima.round();
   }
 
   int get percentualeVittorie => partite == 0 ? 0 : (100 * vittorie / partite).round();
@@ -542,16 +555,43 @@ class Progressi {
     return true;
   }
 
+  Future<bool> Function(String, int)? _addebita;
+  bool _spesaInCorso = false;
+
+  String avvisoSpesa(int prezzo, {int? soglia}) {
+    final mancanti = prezzo - monete;
+    if (mancanti <= 0) return tr('Acquisto non riuscito. Riprova tra poco.');
+    if (soglia != null) return tr('Ti servono {monete} monete in più, o arriva al livello {soglia}', {'monete': mancanti, 'soglia': soglia});
+    return tr('Ti servono {monete} monete in più', {'monete': mancanti});
+  }
+
   /// Spende monete se bastano (con l'economia attiva la spesa la conferma il server).
   Future<bool> spendi(int n, [String voce = 'varie']) async {
-    if (monete < n) return false;
+    if (n < 0 || monete < n || _spesaInCorso) return false;
+    if (n > 0 && _usaSaldoServer?.call() == true) {
+      _spesaInCorso = true;
+      try {
+        return await _addebita!(voce, n);
+      } finally {
+        _spesaInCorso = false;
+      }
+    }
     monete -= n;
-    await salva();
     if (n > 0) movimentoMonete?.call('spesa:$voce', n, null);
+    await salva();
     return true;
   }
 
-  Future<Ricompensa> registra(Partita p, {String? tema, String? difficolta, DateTime? oggiDaily, bool saldoServer = false, Future<int?>? accreditoPartita, Future<RicevutaEco?>? dettaglioPartita}) async {
+  // Il secondo evento di chiusura condivide l'operazione, non solo il
+  // premio. Una vera rivincita ha una nuova Partita e conta normalmente.
+  final _registrazioni = Expando<Future<Ricompensa>>();
+
+  Future<Ricompensa> registra(Partita p, {String? tema, String? difficolta, DateTime? oggiDaily,
+      bool saldoServer = false, Future<int?>? accreditoPartita, Future<RicevutaEco?>? dettaglioPartita}) =>
+      _registrazioni[p] ??= _registra(p, tema, difficolta, oggiDaily, saldoServer, accreditoPartita, dettaglioPartita);
+
+  Future<Ricompensa> _registra(Partita p, String? tema, String? difficolta, DateTime? oggiDaily,
+      bool saldoServer, Future<int?>? accreditoPartita, Future<RicevutaEco?>? dettaglioPartita) async {
     partite++;
     var scudiUsati = 0, seriePersa = 0, daRecuperare = 0;
     final provaPrima = provaDisponibile;
@@ -588,8 +628,12 @@ class Progressi {
       if (p.tentativi.length == 1 && p.indiziUsati == 1) perfetti++;
       if (p.indiziUsati <= 2) risoltiConPoco++;
       if (!risolti.contains(p.enigma.id)) {
-        esperienza = p.esperienza * moltPunti; // anche il server raddoppia durante l'evento
-        punti += esperienza;
+        // Online il saldo e gli XP arrivano dalla stessa ricevuta, anche
+        // per una soluzione troppo rapida o già premiata su un altro device.
+        if (!saldoServer) {
+          esperienza = p.esperienza * moltPunti;
+          punti += esperienza;
+        }
         m = p.monete * moltMonete;
       }
       stelle.putIfAbsent(p.enigma.id, () => RicordoStella.vinta(p, prima: !risolti.contains(p.enigma.id)));
@@ -619,23 +663,25 @@ class Progressi {
       if (p.risolta) daily = Listino.premio('daily-bonus', 40);
     }
     for (var l = livelloPrima + 1; l <= livello; l++) {
-      bonusLiv += 5 + (l % 10 == 0 ? 25 : 0);
+      bonusLiv += premioLivello(l);
     }
-    monete += m + daily + bonusLiv;
-    await salva();
-    // con l'economia sul server: le monete della partita le calcola il server (partita-esito), queste due voci hanno un tetto
+    if (!saldoServer) monete += m + daily + bonusLiv;
+    // Registra i movimenti prima del primo await, sul profilo che ha giocato.
     final bonus = daily > 0 ? movimentoMonete?.call('daily-bonus', daily, null) : null;
     final passaggio = bonusLiv > 0 ? movimentoMonete?.call('livello', bonusLiv, '$livello') : null;
-    // Le tre richieste sono indipendenti. Il risultato si può aprire
-    // subito anche se una di loro rimane in coda per mancanza di rete.
-    Future<AccreditiPartita> ricevute() async => (
-      partita: await accreditoPartita,
-      dettaglio: await dettaglioPartita,
-      daily: daily == 0 ? 0 : await bonus,
-      livello: bonusLiv == 0 ? 0 : await passaggio,
-    );
+    await salva();
+    Future<AccreditiPartita> ricevute() async {
+      final dettaglio = await dettaglioPartita;
+      return (
+        partita: await accreditoPartita,
+        dettaglio: dettaglio,
+        daily: daily == 0 ? 0 : await bonus,
+        livello: dettaglio?.livello != null ? await dettaglio!.livello : bonusLiv == 0 ? 0 : await passaggio,
+      );
+    }
     return Ricompensa(
         conferma: saldoServer && accreditoPartita != null ? ricevute() : null,
+        esitoServer: dettaglioPartita,
         esperienza: esperienza, monete: m,
         bonusDaily: daily,
         bonusLivello: bonusLiv,
@@ -1940,6 +1986,8 @@ class Gioco {
 
   Gioco._(this.sasd, this.catalogo, this.progressi, this.feedback, this.server, this.cartella, this.prefs)
       : account = Account(prefs, server, progressi) {
+    progressi._addebita = account.addebita;
+    progressi._usaSaldoServer = () => account.economiaAttiva && account.registrato;
     progressi.movimentoMonete = (voce, n, rif) => account.movimento(voce, n, rif: rif);
   }
 
@@ -2096,8 +2144,13 @@ class Gioco {
     }
   }
 
-  /// Salva i progressi e manda al server il feedback della partita (per far crescere Mira).
-  Future<Ricompensa> fine(Partita p, {bool avventura = false, bool libera = false}) async {
+  final _chiusure = Expando<Future<Ricompensa>>();
+  Future<Ricompensa> fine(Partita p, {bool avventura = false, bool libera = false}) =>
+      _chiusure[p] ??= _fine(p, avventura, libera);
+
+  Future<Ricompensa> _fine(Partita p, bool avventura, bool libera) async {
+    final sessione = (account.token, account.codice);
+    final secondi = p.durata.inSeconds;
     if (p.modo == Modo.daily && AspettoRemoto.funzione('daily_ieri')) {
       // Un confronto personale resta sul dispositivo, separato per profilo.
       unawaited(ricordaPiste(prefs, Progressi.giorno(oggiDaily), p, catalogo));
@@ -2110,7 +2163,7 @@ class Gioco {
         'r': p.risolta,
         'i': p.indiziUsati,
         't': p.tentativi.length,
-        's': p.durata.inSeconds,
+        's': secondi,
         'm': p.modo.name,
         'l': p.enigma.lingua,
         if (libera && !avventura && p.modo == Modo.classic) ...{
@@ -2138,7 +2191,7 @@ class Gioco {
         'risolta': p.risolta,
         'indizi': p.indiziUsati,
         'tentativi': p.tentativi.length,
-        'secondi': p.durata.inSeconds,
+        'secondi': secondi,
         'modo': p.modo.name,
         'elo': progressi.livelloOnesto,
         'grado': progressi.grado,
@@ -2146,8 +2199,20 @@ class Gioco {
         'enigma': p.enigma.id,
       });
     }
-    final accredito = account.economiaAttiva && account.registrato ? Completer<RicevutaEco?>() : null;
-    final r = await progressi.registra(p, tema: temaDi(p.enigma), difficolta: difficoltaDi(p.enigma), oggiDaily: oggiDaily, saldoServer: accredito != null, accreditoPartita: accredito?.future.then((r) => r?.monete), dettaglioPartita: accredito?.future);
+    // economia sul server: le monete della partita le calcola il server, una volta per enigma (ID stabile della partita)
+    final invio = account.economiaAttiva && account.registrato ? account.ricevutaPartita({
+      'partita': '${p.enigma.id}-${p.inizio.microsecondsSinceEpoch}',
+      'enigma': p.enigma.id,
+      'tentativi': p.tentativi.length.clamp(1, 500),
+      'indizi': p.indiziUsati,
+      'secondi': secondi,
+      'risolta': p.risolta,
+      'extraSvelati': p.extraSvelati,
+    }) : null;
+    final r = await progressi.registra(p, tema: temaDi(p.enigma), difficolta: difficoltaDi(p.enigma),
+        oggiDaily: oggiDaily, saldoServer: invio != null, accreditoPartita: invio?.then((r) => r?.monete),
+        dettaglioPartita: invio);
+    if (sessione != (account.token, account.codice)) return r;
     // cornice della festa in corso (Natale, Capodanno…): tua per sempre giocando durante la festa
     if (CorniciSpeciali.dopoPartita(progressi).isNotEmpty) await progressi.salva();
     if (p.modo == Modo.daily) {
@@ -2155,17 +2220,7 @@ class Gioco {
       if (r.scudiUsati > 0) unawaited(segnaSerie('scudo', progressi.serieDaily));
       if (r.seriePersa > 0) unawaited(segnaSerie('fermata', r.seriePersa));
     }
-    // economia sul server: le monete della partita le calcola il server, una volta per enigma (ID stabile della partita)
-    final invio = account.ricevutaPartita({
-      'partita': '${p.enigma.id}-${p.inizio.microsecondsSinceEpoch}',
-      'enigma': p.enigma.id,
-      'tentativi': p.tentativi.length.clamp(1, 500),
-      'indizi': p.indiziUsati,
-      'secondi': p.durata.inSeconds,
-      'risolta': p.risolta,
-      'extraSvelati': p.extraSvelati,
-    });
-    accredito?.complete(invio);
+    if (sessione != (account.token, account.codice)) return r;
     await feedback.aggiungi({
       'tipo': 'partita',
       if (account.registrato) 'giocatore': account.nick,
@@ -2178,7 +2233,7 @@ class Gioco {
       'autore': p.enigma.autore,
       'risolta': p.risolta,
       'indizi': p.indiziUsati,
-      'secondi': p.durata.inSeconds,
+      'secondi': secondi,
       'tentativi': [for (final t in p.tentativi) [t.parola, t.percentuale]],
       'extra': p.extraSvelati,
       'elo': progressi.livelloOnesto,

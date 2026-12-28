@@ -4,6 +4,7 @@ import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import 'tempo_locale.dart';
+import '../servizi/modi.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -484,7 +485,9 @@ Future<void> giocaControLoki(BuildContext context, Gioco g) async {
   final e = g.enigmaPerTe();
   final caso = math.Random();
   final secondiLoki = 45 + caso.nextInt(40) + (Progressi.valoreDifficolta(g.difficoltaDi(e)) - 1000).clamp(0, 600) ~/ 10;
-  var vinta = false;
+  final sessione = (g.account.token, g.account.codice);
+  Future<PremioModo>? premio;
+  bool terminata = false;
   await Navigator.of(context).push(MaterialPageRoute(
     builder: (_) => SchermataPartita(unoSolo: true, 
       gioco: g,
@@ -493,16 +496,20 @@ Future<void> giocaControLoki(BuildContext context, Gioco g) async {
       titolo: tr('DUELLO · LOKI'),
       sopra: _BarraLoki(secondi: secondiLoki),
       onFine: (p) {
+        if (terminata || sessione != (g.account.token, g.account.codice)) return;
+        terminata = true;
         if (p.risolta && p.durata.inSeconds < secondiLoki) {
-          vinta = true;
-          g.progressi.guadagna('duello-loki', 15);
+          premio = PremioModo.riscuoti(g, 'duello-loki', 15);
         }
       },
     ),
   ));
-  if (!context.mounted) return;
+  if (!terminata) return;
+  final ricevuta = await premio;
+  if (!context.mounted || sessione != (g.account.token, g.account.codice)) return;
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    content: Text(vinta ? tr('Hai battuto LOKI: +15 monete!') : tr('LOKI ha vinto questa volta. «Ritenta, se hai coraggio.»')),
+    content: Text(ricevuta?.avviso((n) => tr('Hai battuto LOKI: +15 monete!').replaceFirst('15', Lingua.numero(n)))
+        ?? tr('LOKI ha vinto questa volta. «Ritenta, se hai coraggio.»')),
     backgroundColor: const Color(0xFF141832),
   ));
 }

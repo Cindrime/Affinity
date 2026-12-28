@@ -171,6 +171,13 @@ class _Fine extends StatelessWidget {
         Navigator.pop(context, prossimo);
       }
     }
+    Widget quadro(int xp, bool passaggio) => _QuadroEsito(
+            eclissi: !senzaPremi && p.risolta && p.indiziUsati == 1 && p.extraSvelati == 0 &&
+                AspettoRemoto.funzione('vittorie_astrali'),
+            impresa: traguardo?.gesto, traguardo: traguardo?.riga,
+            p: p, g: g, anima: anima, stelle: _stelle, compatto: compatto,
+            regola: regolaStelle, esperienza: senzaPremi ? null : xp, nuovoLivello: passaggio,
+          );
     final azioni = unoSolo
         ? PulsanteOro(uscita ?? tr('Continua'), onTap: () => chiudi(false), dimensione: 15)
         : Row(children: [
@@ -215,13 +222,13 @@ class _Fine extends StatelessWidget {
         padding: compatto ? const EdgeInsets.fromLTRB(12, 10, 12, 12) : const EdgeInsets.fromLTRB(16, 14, 16, 16),
         raggio: 22,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          _QuadroEsito(
-            eclissi: !senzaPremi && p.risolta && p.indiziUsati == 1 && p.extraSvelati == 0 &&
-                AspettoRemoto.funzione('vittorie_astrali'),
-            impresa: traguardo?.gesto, traguardo: traguardo?.riga,
-            p: p, g: g, anima: anima, stelle: _stelle, compatto: compatto,
-            regola: regolaStelle, esperienza: senzaPremi ? null : r.esperienza, nuovoLivello: r.nuovoLivello,
-          ),
+          if (r.esitoServer == null)
+            quadro(r.esperienza, r.nuovoLivello)
+          else
+            FutureBuilder(
+              future: r.esitoServer,
+              builder: (_, stato) => quadro(stato.data?.xp ?? 0, stato.data?.livello != null),
+            ),
           const SizedBox(height: 6),
           if (percorsoSolo && p.risolta && AspettoRemoto.funzione('prologo_solo'))
             PrologoSolo.da(g)
@@ -256,7 +263,15 @@ class _Fine extends StatelessWidget {
               }),
           if (p.risolta && !senzaPremi) _ForzierePartita(gioco: g),
           // pubblicità gentili: dopo il Daily vinto, le stesse monete ancora una volta con un video (scelta del giocatore)
-          if (p.modo == Modo.daily && p.risolta && !senzaPremi && r.monete + r.bonusDaily > 0) _DoppioDaily(gioco: g, premio: r),
+          if (p.modo == Modo.daily && p.risolta && !senzaPremi && r.monete + r.bonusDaily > 0)
+            if (r.conferma == null)
+              _DoppioDaily(gioco: g, monete: r.premioVideoDaily(saldoServer: false), doppio: true)
+            else
+              FutureBuilder<AccreditiPartita>(future: r.conferma, builder: (_, stato) {
+                final n = r.videoConfermato(stato.data);
+                if (n <= 0) return const SizedBox.shrink();
+                return _DoppioDaily(gioco: g, monete: n, doppio: false);
+              }),
           if (e.definizione.trim().isNotEmpty) ...[
           const SizedBox(height: 12),
           Padding(
@@ -324,18 +339,20 @@ class _Fine extends StatelessWidget {
               child: Text(tr('Salva la serie'))),
           ],
           const SizedBox(height: 8),
-          Text.rich(
+          ValueListenableBuilder<int>(
+            valueListenable: g.progressi.saldo,
+            builder: (_, monete, __) => Text.rich(
             TextSpan(children: [
               TextSpan(text: tr('Abilità enigmi {livelloOnesto} ', {'livelloOnesto': g.progressi.livelloOnesto})),
               if (r.deltaElo != 0)
                 TextSpan(
                     text: '(${r.deltaElo > 0 ? '+' : ''}${r.deltaElo})',
                     style: TextStyle(color: r.deltaElo > 0 ? const Color(0xFF7BE0A0) : const Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),
-              TextSpan(text: tr(' · {grado} · {monete} monete', {'grado': g.progressi.grado, 'monete': g.progressi.monete})),
+              TextSpan(text: tr(' · {grado} · {monete} monete', {'grado': g.progressi.grado, 'monete': monete})),
             ]),
             textAlign: TextAlign.center,
             style: const TextStyle(color: kSmorto, fontSize: 13),
-          ),
+          )),
           if (r.provaSbloccata)
             Padding(
               padding: const EdgeInsets.only(top: 6),
@@ -380,7 +397,10 @@ class _QuadroEsito extends StatelessWidget {
     final dati = [
       _Dato(tr('Tentativi'), '${p.tentativi.length}'),
       _Dato(tr('Indizi usati'), '${p.indiziUsati}/${p.indiziTotali}'),
-      if ((esperienza ?? 0) > 0) _Dato(tr('Punti esperienza'), '+$esperienza'),
+      if ((esperienza ?? 0) > 0)
+        _Dato(tr('Punti esperienza'), '+$esperienza')
+      else if (!p.risolta && esperienza != null)
+        _Dato(tr('Punteggio'), '0'),
     ];
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -442,7 +462,12 @@ class _QuadroEsito extends StatelessWidget {
                 fontSize: 14.5, fontWeight: traguardo == null ? null : FontWeight.w600,
                 shadows: const [Shadow(color: kInchiostro, blurRadius: 6)]))),
           if (p.risolta) ...[
-            _StelleVittoria(stelle: stelle, anima: anima),
+            Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12, children: [
+                _StelleVittoria(stelle: stelle, anima: anima),
+                if (esperienza != null)
+                  Text(tr('{n} punti', {'n': p.punti}), style: serif(17, color: kOroTitolo, spacing: 0)),
+              ]),
             if (regola != null)
               Text(regola!, textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: kSmorto)),
@@ -573,8 +598,9 @@ String messaggioVideoDaily(int previsti, int? accreditati) {
 
 class _DoppioDaily extends StatefulWidget {
   final Gioco gioco;
-  final Ricompensa premio;
-  const _DoppioDaily({required this.gioco, required this.premio});
+  final int monete;
+  final bool doppio;
+  const _DoppioDaily({required this.gioco, required this.monete, required this.doppio});
   static const chiave = 'pub-doppio-daily';
   @override
   State<_DoppioDaily> createState() => _DoppioDailyState();
@@ -585,13 +611,8 @@ class _DoppioDailyState extends State<_DoppioDaily> {
   @override
   Widget build(BuildContext context) {
     final g = widget.gioco;
-    final monete = widget.premio.premioVideoDaily(
-      saldoServer: g.account.economiaAttiva && g.account.registrato,
-    );
-    // A saldo server il premio della partita può avere raggiunto il tetto.
-    // Il video ha un limite proprio: mostra il suo importo esplicito.
-    final doppio = widget.premio.conferma == null &&
-        monete == widget.premio.monete + widget.premio.bonusDaily;
+    final monete = widget.monete;
+    final doppio = widget.doppio;
     final oggi = Progressi.giorno(DateTime.now());
     if (kIsWeb || !g.pubblicita.regole.value.premioDoppioDaily || g.prefs.getString(_DoppioDaily.chiave) == oggi || !g.videoDisponibile) {
       return const SizedBox.shrink();

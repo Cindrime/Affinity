@@ -8,7 +8,10 @@ const intero = (v) => { const n = Math.floor(+v); return Number.isFinite(n) ? n 
 
 // Cosa varrebbe il saldo migrato: legge soltanto, non scrive nulla. Il salvataggio del giocatore non si tocca mai.
 export async function anteprimaMigrazione(rd, uid) {
-  const d = await rd.get("d:" + uid), n = d && d.dati && d.dati.nativa;
+  return saldiIniziali(rd, uid, (await rd.get("d:" + uid))?.dati?.nativa);
+}
+
+async function saldiIniziali(rd, uid, n) {
   const duello = await rd.get("de:" + uid);
   // gli account admin (prove di Andrei) portano tutto; gli altri al massimo MIGRAZIONE_MAX
   const admin = !!(await rd.get("u:" + uid))?.admin;
@@ -22,14 +25,47 @@ export async function anteprimaMigrazione(rd, uid) {
 }
 
 export async function leggi(rd, uid) { return (await rd.get("eco:" + uid)) || null; }
+export function leggiMovimento(rd, uid, n) { return rd.get("mv:" + uid + ":" + pad(n)); }
+
+// Conserviamo solo gli ID presenti al momento della migrazione. Il salvataggio
+// corrente può già includere una vittoria offline in attesa di accredito.
+// Pagine ordinate, indicizzate dall'ultimo ID. Una lettura per cercare un
+// enigma, senza ricopiare l'elenco nel saldo a ogni movimento.
+const prefissoSoluzioni = uid => "mig:" + uid + ":risolti:";
+async function importaSoluzioni(txn, uid, elenco) {
+  if (!Array.isArray(elenco)) return false;
+  const ids = [...new Set(elenco.filter(id => typeof id === "string" && /^[\w.:-]{1,80}$/.test(id)))].sort();
+  for (let i = 0; i < ids.length; i += 1024) {
+    const pagina = ids.slice(i, i + 1024);
+    await txn.put(prefissoSoluzioni(uid) + pagina.at(-1), pagina);
+  }
+  return ids.length > 0;
+}
+
+export async function giaRisoltoTxn(txn, uid, enigma) {
+  if (await txn.get("lk:xp:" + uid + ":" + enigma)) return true;
+  const eco = await leggi(txn, uid);
+  if (!eco) {
+    // La partita può essere il primo movimento. La migrazione avviene
+    // solo dopo gli eventuali controlli remoti, nella stessa transazione.
+    const elenco = (await txn.get("d:" + uid))?.dati?.nativa?.risolti;
+    return Array.isArray(elenco) && elenco.includes(enigma);
+  }
+  if (!eco.migrazione?.conSoluzioni) return false;
+  const prefix = prefissoSoluzioni(uid);
+  const pagine = await txn.list({prefix, start: prefix + enigma, limit: 1});
+  return pagine.values().next().value?.includes(enigma) ?? false;
+}
 
 // Crea il saldo del server la prima volta (una sola volta per giocatore, chiave unica mig:<id>).
 export async function assicuraTxn(txn, uid, ora) {
   const esiste = await txn.get("eco:" + uid);
   if (esiste) return esiste;
-  const a = await anteprimaMigrazione(txn, uid);
+  const nativa = (await txn.get("d:" + uid))?.dati?.nativa;
+  const a = await saldiIniziali(txn, uid, nativa);
   const eco = { v: 1, monete: a.monete, xp: a.xp, rating: a.rating, duelliClass: 0, seq: 0, creato: new Date(ora).toISOString(),
     migrazione: { quando: new Date(ora).toISOString(), moneteDa: a.monete, puntiDa: a.xp, ratingDa: a.ratingVerificato ? "duelli-server" : "iniziale", ratingVerificato: a.ratingVerificato } };
+  if (await importaSoluzioni(txn, uid, nativa?.risolti)) eco.migrazione.conSoluzioni = true;
   eco.seq = 1;
   await txn.put("mv:" + uid + ":" + pad(1), { n: 1, t: eco.creato, tipo: "migrazione", chiave: "mig:" + uid, monete: a.monete, xp: a.xp, rating: a.rating, saldoDopo: a.monete, xpDopo: a.xp, nota: "migrazione dai dati esistenti: il salvataggio originale resta intatto" });
   await txn.put("lk:mig:" + uid, 1);
@@ -46,7 +82,7 @@ export async function muoviTxn(txn, uid, mov, ora) {
   const chiave = String(mov.chiave || "");
   if (!chiave) throw new Error("chiave mancante");
   const gia = await txn.get("lk:" + chiave);
-  if (gia) return { ok: true, duplicato: true, voce: await txn.get("mv:" + uid + ":" + pad(gia)), eco: await txn.get("eco:" + uid) };
+  if (gia) return { ok: true, duplicato: true, voce: await leggiMovimento(txn, uid, gia), eco: await txn.get("eco:" + uid) };
   const eco = await assicuraTxn(txn, uid, ora);
   const monete = intero(mov.monete), xp = Math.max(0, intero(mov.xp));
   if (eco.monete + monete < 0) return { ok: false, errore: "Monete insufficienti.", codice: "saldo", saldo: eco.monete, serve: -monete };

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../servizi/effetti.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
+import '../servizi/modi.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
 import 'partita.dart';
@@ -35,6 +36,7 @@ class _SchermataProvaState extends State<SchermataProva> {
   late final List<bool?> _esiti = widget.esitiProva ?? _esitiSalvati();
   late final String _da = g.progressi.grado, _a = g.progressi.prossimoGrado ?? g.progressi.grado;
   bool _chiusa = false, _inGioco = false;
+  PremioModo? _premio;
   final _percorso = ScrollController();
 
   @override
@@ -92,6 +94,7 @@ class _SchermataProvaState extends State<SchermataProva> {
 
   Future<void> _giocaEnigma(int i) async {
     final e = _enigmi[i];
+    final sessione = (g.account.token, g.account.codice);
     await _salvaCorso();
     if (!mounted || ModalRoute.isCurrentOf(context) == false) return;
     // conta solo una partita arrivata alla fine (trovata, rivelata o saltata):
@@ -103,7 +106,7 @@ class _SchermataProvaState extends State<SchermataProva> {
       builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, unoSolo: true,
           titolo: tr('PROVA {numero}/3', {'numero': i + 1}), onFine: (p) => risolta = p.risolta),
     ));
-    if (!mounted || risolta == null) return;
+    if (!mounted || risolta == null || sessione != (g.account.token, g.account.codice)) return;
     setState(() => _esiti[i] = risolta);
     // Sul telefono piccolo l'ultimo enigma parte spesso dal fondo della
     // pagina. Al rientro la promozione deve essere già visibile.
@@ -118,21 +121,26 @@ class _SchermataProvaState extends State<SchermataProva> {
   Future<void> _chiudi() async {
     if (_chiusa) return;
     _chiusa = true;
-    final pr = g.progressi;
+    final gioco = g, pr = gioco.progressi;
+    final sessione = (gioco.account.token, gioco.account.codice);
     pr.provaInCorso = null;
     if (_superata) {
       pr.gradoIndice++;
       pr.provaRitento = null;
-      await pr.aggiungiMonete(SchermataProva.premio, 'prova');
+      _premio = const PremioModo(SchermataProva.premio, null);
+      _premio = await PremioModo.riscuoti(gioco, 'prova', SchermataProva.premio);
+      if (sessione != (gioco.account.token, gioco.account.codice)) return;
       if (mounted && ModalRoute.of(context)?.isCurrent == true) {
         Effetti.suono('grado');
         Effetti.vibra(3);
       }
     } else {
-      pr.provaRitento = Progressi.giorno(DateTime.now().add(const Duration(days: 1)));
+      final oggi = DateTime.now();
+      pr.provaRitento = Progressi.giorno(DateTime(oggi.year, oggi.month, oggi.day + 1));
       await pr.salva();
     }
-    g.feedback.aggiungi({'tipo': 'prova_grado', 'grado': _a, 'superata': _superata, 'elo': pr.livelloOnesto});
+    if (sessione != (gioco.account.token, gioco.account.codice)) return;
+    gioco.feedback.aggiungi({'tipo': 'prova_grado', 'grado': _a, 'superata': _superata, 'elo': pr.livelloOnesto});
     if (mounted) setState(() {});
   }
 
@@ -207,7 +215,10 @@ class _SchermataProvaState extends State<SchermataProva> {
                 child: Column(children: [
                   Text(tr('Ora sei {a}!', {'a': _a}), style: serif(24)),
                   const SizedBox(height: 6),
-                  const Monete(SchermataProva.premio, dimensione: 22),
+                  if (_premio?.confermato case final int n when n > 0)
+                    Monete(n, dimensione: 22)
+                  else if (_premio != null)
+                    Text(_premio!.testo(), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
                 ]),
               )
             else if (_fallita)

@@ -51,8 +51,15 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
       _crea = true;
       _avviso = null;
     });
+    final sessione = (g.account.token, g.account.codice);
+    bool corrente() {
+      if (!mounted) return false;
+      if (sessione == (g.account.token, g.account.codice)) return true;
+      setState(() => _crea = false);
+      return false;
+    }
     final e = await Creazioni.enigmaSu(g, tema, _fatte);
-    if (!mounted) return;
+    if (!corrente()) return;
     if (e == null) {
       _crea = false;
       setState(() => _avviso = g.aehtra.ultimoStato == 503 || g.aehtra.ultimoStato == 0
@@ -62,26 +69,26 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
     }
     _fatte.add(e.parola);
     await _m.ricordaTemaInfinito(tema);
-    if (!mounted) return;
+    if (!corrente()) return;
     bool? risolta;
     final ancora = await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) => SchermataPartita(
           gioco: g, enigma: e, modo: Modo.aehtra, etichettaUscita: tr('Enigma infinito'),
           titolo: tr('INFINITO · {tema}', {'tema': tema.toUpperCase()}), onFine: (p) => risolta = p.risolta),
     ));
-    if (!mounted) return;
+    if (!corrente()) return;
+    final monete = risolta == true
+        ? await _m.premiaInfinito(saldoServer: g.account.registrato && g.account.economiaAttiva)
+        : 0;
+    if (!corrente()) return;
     setState(() {
       _crea = false;
       if (risolta != null) _giocati++;
       if (risolta == true) _trovati++;
     });
-    if (risolta == true) {
-      final monete = await _m.premiaInfinito();
-      if (monete > 0 && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Infinito: +{monete} monete', {'monete': monete}))));
-      }
+    if (monete > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Infinito: +{monete} monete', {'monete': monete}))));
     }
-    if (!mounted) return;
     if (ancora == true) _gioca();
   }
 

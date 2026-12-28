@@ -75,11 +75,14 @@ class _SchermataRaccoltaState extends State<SchermataRaccolta> {
 Future<void> controllaCostellazioni(BuildContext context, Gioco g) async {
   final per = tavoleAttive(g)..remove('Varie');
   final m = Modi(g.progressi), ris = g.progressi.risolti;
+  final sessione = (g.account.token, g.account.codice);
   for (final t in per.keys) {
+    if (!context.mounted || sessione != (g.account.token, g.account.codice)) return;
     if (per[t]!.length < 3 || !per[t]!.every((e) => ris.contains(e.id))) continue;
     if (!await m.segnaCostellazione(t)) continue;
-    await g.progressi.guadagna('costellazione', premioCostellazione, rif: t);
-    if (!context.mounted) return;
+    if (sessione != (g.account.token, g.account.codice)) return;
+    final premio = await PremioModo.riscuoti(g, 'costellazione', premioCostellazione, rif: t);
+    if (!context.mounted || sessione != (g.account.token, g.account.codice)) return;
     await showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
@@ -97,7 +100,7 @@ Future<void> controllaCostellazioni(BuildContext context, Gioco g) async {
           style: serif(21),
           textAlign: TextAlign.center,
         ),
-        content: Text(tr('Hai acceso tutte le {t} stelle.\n+{premioCostellazione} monete e il titolo «{t2}» per il profilo.', {'t': per[t]!.length, 'premioCostellazione': premioCostellazione, 't2': Modi.titoloCostellazione(t)}),
+        content: Text(premio.avviso((n) => tr('Hai acceso tutte le {t} stelle.\n+{premioCostellazione} monete e il titolo «{t2}» per il profilo.', {'t': per[t]!.length, 'premioCostellazione': n, 't2': Modi.titoloCostellazione(t)})),
             textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
         actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Splendido')))],
       ),
