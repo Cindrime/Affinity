@@ -300,6 +300,7 @@ const modelli3D = <Modello3D>[
   Modello3D(
       '0688', 'Svela', 'Mongolfiera', 'assets/grafica/svela/mongolfiera.webp'),
   Modello3D('0689', 'Svela', 'Ombrello', 'assets/grafica/svela/ombrello.webp'),
+  Modello3D('0690', 'Svela', 'Pinguino', 'assets/grafica/svela/pinguino.webp'),
   Modello3D('0691', 'Svela', 'Vulcano', 'assets/grafica/svela/vulcano.webp'),
   Modello3D('0030', 'Ruota', 'Ruota astrale',
       'assets/grafica/arte/ruota_astrale.webp'),
