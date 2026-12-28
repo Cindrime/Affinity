@@ -1,8 +1,10 @@
 // Catture della scheda Celestial sui widget Flutter reali. Uso in app_store/celestial/README.md.
-import 'dart:math' as math;
 import 'package:affinity/schermate/home.dart';
 import 'package:affinity/servizi/parere.dart';
-import 'package:affinity/widget/collezione_3d.dart';
+import 'package:affinity/widget/scultura_3d.dart';
+import 'package:affinity/widget/scrigno_premio_3d.dart';
+import 'package:affinity/servizi/catalogo_3d.dart';
+import 'package:affinity/servizi/grafica_nuova.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -187,7 +189,17 @@ void cattura(String lingua) {
     }
 
     if (video) {
+      await tester.runAsync(GraficaNuova.carica);
+      expect(GraficaNuova.c('assets/grafica/ricompense/scrigno_aperto.png'),
+          isTrue);
       await filma(tester, key, g, lingua, mostra);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 6));
+      cartella.deleteSync(recursive: true);
+      return;
+    }
+    if (Platform.environment['ALLUSIVE_DUELLO'] == '1') {
+      await sfideStore(tester, g, mostra, foto, soloDuello: true);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 6));
       cartella.deleteSync(recursive: true);
@@ -240,14 +252,6 @@ void cattura(String lingua) {
     await foto('02');
     await sfideStore(tester, g, mostra, foto);
     await mondiStore(tester, g, lingua, mostra, foto);
-    await mostra(const Scaffold(body: Center(child: AccessoCollezione3D())));
-    await tester.tap(find.byType(AccessoCollezione3D));
-    await tester.pump();
-    await advance();
-    await advance();
-    await advance();
-    expect(find.byType(GridView), findsWidgets);
-    await foto('11');
     await mostra(SchermataParty(gioco: g));
     for (var i = 0; i < 2; i++) {
       await tester.tap(find.text(Lingua.traduci('Aggiungi giocatore')));

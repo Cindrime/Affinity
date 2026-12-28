@@ -5,6 +5,12 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 
+## App Store · Duello e forziere · 28/12/2026
+
+[Consegna aggiornata](../apps/gioco/app_store/stellare/README.md) per il gioco a `e209411c`. La sesta schermata è il duello 1 contro 1 in corso con un avversario di prova. Restano identiche le altre nove per lingua. Dopo la soluzione in Classica il giocatore apre il forziere del giorno a 11,33 secondi. Il filmato prosegue con Avventura e Home. Esclusa la Galleria 3D. Il confronto Bacheca giocatore e amministratore resta solo nell’anteprima di revisione.
+
+Le schermate provengono dai widget Flutter. Il filmato usa i fotogrammi del visore WebGL del gioco per la superficie del modello, perché la WebView non viene registrata dal test su Linux. Durante il collaudo il cambio di superficie lasciava vuoti i fotogrammi 346 e 392. Corretta la cattura e aggiunto il controllo dei fotogrammi da 342 a 430 al montaggio. Verificati 66 file, 600 fotogrammi e audio per video, 89 fotogrammi della sequenza premio per ciascuna delle sei lingue, apertura del video e salto al forziere in Chromium su schermi simulati. Nessun caricamento su App Store Connect. Rimane il confronto con la build iPhone.
+
 ## Galleria riservata e duello localizzato · 28/12/2026
 
 Su richiesta del proprietario, solo un account amministratore con sessione attiva vede **Bacheca → Galleria 3D**, anche quando l’Osservatorio è disattivato. L’interruttore generale resta `funzioni.collezione_3d`. I giocatori possono ancora ruotare l’oggetto aperto dal gioco e vedere il proprio Osservatorio. I dettagli singoli non danno accesso al catalogo. I 160 GLB restano nella distribuzione. La limitazione riguarda l’interfaccia. Corretto anche il titolo del duello nelle sei lingue, che in precedenza rimaneva in italiano.

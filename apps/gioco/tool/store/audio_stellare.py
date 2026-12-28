@@ -9,6 +9,23 @@ out = app/'app_store/stellare/anteprime'
 locali = {'it':'it','fr':'fr-FR','en':'en-US','de':'de-DE','es':'es-ES','pt':'pt-BR'}
 
 
+def verifica_scrigno(file):
+    # Dal dialogo visibile al taglio su Avventura. Un cambio di superficie
+    # non deve lasciare nemmeno un singolo fotogramma privo di oggetto.
+    inizio, fine = 342, 431
+    area = 80 * 72
+    grigi = subprocess.check_output([
+        'ffmpeg', '-nostdin', '-v', 'error', '-threads', '2',
+        '-ss', str(inizio / 30), '-i', file, '-frames:v', str(fine - inizio),
+        '-filter_threads', '1', '-vf', 'crop=200:180:342:800,scale=80:72,format=gray',
+        '-f', 'rawvideo', '-'])
+    assert len(grigi) == area * (fine - inizio)
+    vuoti = [inizio + i for i in range(fine - inizio)
+             if sum(v > 130 for v in grigi[i*area:(i+1)*area]) < 45]
+    if vuoti:
+        raise ValueError(f'{file.name} · forziere o premio assente ai frame {vuoti}')
+
+
 def monta(lingua):
     cartella = app/'build/celestial'/lingua/'video'
     sorgente = cartella/'gioco.mp4'
@@ -19,7 +36,7 @@ def monta(lingua):
     for riga in (cartella/'eventi.txt').read_text().splitlines():
         n, effetto = riga.split()
         assert 0 <= int(n) < 600 and effetto in {
-            'tocco','tocco_2','scia_2','scia_4','indizio','trovata','costellazione','raro','firma'}
+            'tocco','tocco_2','scia_2','scia_4','indizio','trovata','costellazione','moneta','raro','firma'}
         eventi.append((int(n), effetto))
     cmd = ['ffmpeg','-nostdin','-v','error','-y','-i',sorgente]
     tracce = []
@@ -51,6 +68,7 @@ def monta(lingua):
     assert all(abs(float(s['duration'])-20)<.04 for s in dati)
     subprocess.run(['ffmpeg','-nostdin','-v','error','-xerror','-threads','2','-i',
                     destinazione,'-f','null','-'],check=True)
+    verifica_scrigno(destinazione)
     print(destinazione.name,video['bit_rate'],audio['bit_rate'],flush=True)
 
 

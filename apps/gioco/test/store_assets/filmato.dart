@@ -66,11 +66,59 @@ Future<void> filma(WidgetTester t, GlobalKey key, Gioco g, String lingua,
   final eventi = <String>[];
   void suono(String s) => eventi.add('$frame $s');
 
+  // Flutter Test su Linux non dispone della WebView. Il visore locale
+  // ripreso da scrigno.cjs occupa solo la superficie della scultura.
+  // Il volo, le luci del premio, il dialogo e il saldo restano quelli del gioco.
+  final scrigno = find.byType(ScrignoPremio3D);
+  final scena = find.descendant(of: scrigno, matching: find.byType(Scultura3D));
+  String modello = '';
+  int primoFrame = 0;
+  Future<void> visore() async {
+    final widget = t.widget<Scultura3D>(scena);
+    final id = modelloPerImmagine(widget.percorso)!.id;
+    if (id != modello) {
+      primoFrame = frame;
+      modello = id;
+      debugPrint('$lingua · $frame · GLB $id');
+    }
+    final indice = (frame - (id == '0261' ? 351 : primoFrame)).clamp(0, 35);
+    final png = File('build/celestial/glb/$id/$indice.png');
+    final posa = await t.runAsync(() async {
+      final codec = await ui.instantiateImageCodec(png.readAsBytesSync());
+      try {
+        return (await codec.getNextFrame()).image;
+      } finally {
+        codec.dispose();
+      }
+    });
+    // A 180 ms dall'ingresso il gioco sostituisce la miniatura con la
+    // superficie del visore. Attendi il cambio senza avanzare il tempo:
+    // altrimenti il render precedente sparisce tra la posa e la cattura.
+    await t.pump();
+    final immagini =
+        find.descendant(of: scena, matching: find.byType(RawImage));
+    for (var tentativo = 0; tentativo < 3; tentativo++) {
+      final superficie = t.renderObject<RenderImage>(immagini);
+      superficie.image = posa!.clone();
+      await t.pump();
+      if (identical(superficie, t.renderObject<RenderImage>(immagini)) &&
+          superficie.image?.isCloneOf(posa) == true) {
+        posa.dispose();
+        return;
+      }
+    }
+    posa!.dispose();
+    fail('Superficie dello scrigno non stabile al fotogramma $frame');
+  }
+
   Future<void> fino(int fine) async {
     while (frame < fine) {
       final micros =
           (((frame + 1) * 1000000) ~/ 30) - ((frame * 1000000) ~/ 30);
       await t.pump(Duration(microseconds: micros));
+      if (frame >= 340 && frame < 431 && scena.evaluate().isNotEmpty) {
+        await visore();
+      }
       final boundary =
           key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       await t.runAsync(() async {
@@ -137,30 +185,28 @@ Future<void> filma(WidgetTester t, GlobalKey key, Gioco g, String lingua,
     await fino(340);
     expect(g.progressi.risolti, contains(luna.id));
     expect(find.byType(BottomSheet), findsWidgets);
+    final apri = find.text(tr('Apri il forziere del giorno'));
+    await t.ensureVisible(apri);
+    await t.pump();
+    await t.tap(apri);
+    suono('moneta');
+    await fino(351);
+    expect(scrigno, findsOneWidget);
+    expect(g.progressi.forziereGiorno, Progressi.giorno(DateTime.now()));
+    expect(t.widget<Scultura3D>(scena).stile, Stile3D.scrigno);
+    t.widget<Scultura3D>(scena).onPronto!(true);
+    await t.pump();
+    await fino(368);
+    suono('raro');
+    await fino(431);
+    expect(t.widget<Scultura3D>(scena).stile, Stile3D.premio);
+    expect(modello, isIn(['0252', '0254', '0262']));
     final mondo = mondiAvventura(g).first;
     for (var i = 0; i < 5; i++) {
       g.progressi.avventura[mondo.tappe[i]] = i == 2 ? 2 : 3;
     }
     await mostra(SchermataAvventura(gioco: g));
     suono('scia_4');
-    await fino(417);
-    await mostra(const Scaffold(body: Center(child: AccessoCollezione3D())));
-    await t.tap(find.byType(AccessoCollezione3D));
-    await t.pump();
-    await t.pump(const Duration(seconds: 1));
-    await t.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 500)));
-    await t.pump();
-    await t.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 250)));
-    suono('raro');
-    await fino(438);
-    final drag = await t.startGesture(const Offset(206, 655));
-    for (var i = 0; i < 36; i++) {
-      await drag.moveBy(Offset(0, -(1 - math.cos(2 * math.pi * i / 36)) * 9));
-      await fino(frame + 1);
-    }
-    await drag.up();
     await fino(507);
     await mostra(SchermataHome(gioco: g));
     suono('firma');

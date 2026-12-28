@@ -8,4 +8,4 @@ for l in "$@"; do
   case $l in it|en|es|fr|pt|de) ;; *) echo "Lingua non supportata"; exit 1 ;; esac
   printf "import '../catture.dart' as store;\nvoid main() => store.cattura('%s');\n" "$l" > "$tmp/$l.dart"
 done
-flutter test --no-pub -j "${PARALLELI:-2}" -r expanded "$tmp"/*.dart
+flutter --no-version-check test --no-pub -j "${PARALLELI:-2}" -r expanded "$tmp"/*.dart
