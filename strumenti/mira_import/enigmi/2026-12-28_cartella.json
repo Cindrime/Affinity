@@ -1,0 +1,5605 @@
+[
+ {
+  "parola": "monologo",
+  "indizi": [
+   "In tre pagine il mio nome compare una volta sola.",
+   "Ogni tanto alzo gli occhi dal foglio.",
+   "Provo davanti allo specchio.",
+   "Sul palco ci sono anche gli altri.",
+   "Per dieci minuti tutte le battute sono mie."
+  ],
+  "forme": [
+   "monologo",
+   "monologhi"
+  ],
+  "difficolta": "hard",
+  "categoria": "arte",
+  "temi": [
+   "arte"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "Il copione indica chi parla all’inizio del monologo.",
+   "Chi recita prova a ricordare le parole senza leggere.",
+   "Lo specchio aiuta a provare i gesti.",
+   "Altri personaggi possono ascoltare in scena.",
+   "Il monologo affida il discorso a un solo personaggio."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "monologo",
+     "monologhi"
+    ],
+    "indizi": [
+     "In tre pagine il mio nome compare una volta sola.",
+     "Ogni tanto alzo gli occhi dal foglio.",
+     "Provo davanti allo specchio.",
+     "Sul palco ci sono anche gli altri.",
+     "Per dieci minuti tutte le battute sono mie."
+    ],
+    "spiegazioni": [
+     "Il copione indica chi parla all’inizio del monologo.",
+     "Chi recita prova a ricordare le parole senza leggere.",
+     "Lo specchio aiuta a provare i gesti.",
+     "Altri personaggi possono ascoltare in scena.",
+     "Il monologo affida il discorso a un solo personaggio."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "monologue",
+     "monologues",
+     "monolog"
+    ],
+    "indizi": [
+     "My name appears just once in three pages.",
+     "Every so often I look up from the page.",
+     "I rehearse in front of a mirror.",
+     "The others are on stage too.",
+     "For ten minutes every line is mine."
+    ],
+    "spiegazioni": [
+     "The script names the speaker at the start of the monologue.",
+     "The actor tries to recall the words from memory.",
+     "A mirror helps the actor practise gestures.",
+     "Other characters can listen on stage.",
+     "One character delivers the entire monologue."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "termosifone",
+  "indizi": [
+   "Passo tutta l’estate in silenzio.",
+   "A novembre ricomincio a ticchettare.",
+   "Il gatto dorme accanto a me sotto la finestra.",
+   "Giri una manopola per regolare il flusso d’acqua.",
+   "Le mie costole di ghisa scaldano la stanza."
+  ],
+  "forme": [
+   "termosifone",
+   "termosifoni",
+   "radiatore",
+   "radiatori",
+   "calorifero",
+   "caloriferi"
+  ],
+  "difficolta": "hard",
+  "categoria": "oggetti",
+  "temi": [
+   "oggetti"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "In estate il riscaldamento resta spento.",
+   "Il metallo può ticchettare quando si dilata.",
+   "Il gatto cerca il calore del termosifone.",
+   "La valvola regola il flusso di acqua calda.",
+   "Gli elementi di ghisa cedono calore alla stanza."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "termosifone",
+     "termosifoni",
+     "radiatore",
+     "radiatori",
+     "calorifero",
+     "caloriferi"
+    ],
+    "indizi": [
+     "Passo tutta l’estate in silenzio.",
+     "A novembre ricomincio a ticchettare.",
+     "Il gatto dorme accanto a me sotto la finestra.",
+     "Giri una manopola per regolare il flusso d’acqua.",
+     "Le mie costole di ghisa scaldano la stanza."
+    ],
+    "spiegazioni": [
+     "In estate il riscaldamento resta spento.",
+     "Il metallo può ticchettare quando si dilata.",
+     "Il gatto cerca il calore del termosifone.",
+     "La valvola regola il flusso di acqua calda.",
+     "Gli elementi di ghisa cedono calore alla stanza."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "radiator",
+     "radiators"
+    ],
+    "indizi": [
+     "I spend the summer in silence.",
+     "In November I start ticking again.",
+     "The cat sleeps beside me under the window.",
+     "You turn a dial to control the flow of water.",
+     "My cast-iron ribs warm the room."
+    ],
+    "spiegazioni": [
+     "The heating stays off in summer.",
+     "Metal can tick as it expands.",
+     "The cat seeks the warmth of the radiator.",
+     "The valve regulates the flow of hot water.",
+     "The iron sections release heat into the room."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "Lussemburgo",
+  "indizi": [
+   "La capitale porta il mio nome.",
+   "Nessuna delle mie frontiere tocca il mare.",
+   "Tre diverse lingue trovano posto nei miei uffici pubblici.",
+   "Tra i miei vicini ci sono Belgio e Germania.",
+   "Sono l’unico granducato sovrano al mondo."
+  ],
+  "forme": [
+   "Lussemburgo"
+  ],
+  "difficolta": "hard",
+  "categoria": "luoghi",
+  "temi": [
+   "luoghi"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "La capitale del Lussemburgo si chiama Lussemburgo.",
+   "Il paese non ha sbocchi sul mare.",
+   "La pubblica amministrazione usa il lussemburghese, il tedesco e il francese.",
+   "Il terzo vicino è la Francia.",
+   "Il capo dello Stato è un granduca."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "Lussemburgo"
+    ],
+    "indizi": [
+     "La capitale porta il mio nome.",
+     "Nessuna delle mie frontiere tocca il mare.",
+     "Tre diverse lingue trovano posto nei miei uffici pubblici.",
+     "Tra i miei vicini ci sono Belgio e Germania.",
+     "Sono l’unico granducato sovrano al mondo."
+    ],
+    "spiegazioni": [
+     "La capitale del Lussemburgo si chiama Lussemburgo.",
+     "Il paese non ha sbocchi sul mare.",
+     "La pubblica amministrazione usa il lussemburghese, il tedesco e il francese.",
+     "Il terzo vicino è la Francia.",
+     "Il capo dello Stato è un granduca."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "Luxembourg"
+    ],
+    "indizi": [
+     "My capital shares my name.",
+     "None of my borders reach the sea.",
+     "My public offices use three languages.",
+     "My neighbours include Belgium and Germany.",
+     "I am the world’s only sovereign grand duchy."
+    ],
+    "spiegazioni": [
+     "Luxembourg City shares its name with the country.",
+     "Luxembourg is landlocked.",
+     "The administration uses Luxembourgish, German and French.",
+     "The third neighbour is France.",
+     "A grand duke is the head of state."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "sciame",
+  "indizi": [
+   "Una nuvola si posa sul melo.",
+   "Il ramo si piega sotto il peso.",
+   "Da vicino si sente un ronzio continuo.",
+   "Al centro del grappolo riposa una regina.",
+   "Quando le esploratrici trovano una casa, migliaia di api ripartono insieme."
+  ],
+  "forme": [
+   "sciame",
+   "sciami"
+  ],
+  "difficolta": "hard",
+  "categoria": "animali",
+  "temi": [
+   "animali"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "Da lontano uno sciame in volo somiglia a una nuvola.",
+   "Migliaia di api riunite possono appesantire un ramo.",
+   "Il ronzio viene dalle ali delle api.",
+   "Durante una sosta le operaie si raccolgono attorno alla regina.",
+   "Le esploratrici cercano un nuovo nido per lo sciame."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sciame",
+     "sciami"
+    ],
+    "indizi": [
+     "Una nuvola si posa sul melo.",
+     "Il ramo si piega sotto il peso.",
+     "Da vicino si sente un ronzio continuo.",
+     "Al centro del grappolo riposa una regina.",
+     "Quando le esploratrici trovano una casa, migliaia di api ripartono insieme."
+    ],
+    "spiegazioni": [
+     "Da lontano uno sciame in volo somiglia a una nuvola.",
+     "Migliaia di api riunite possono appesantire un ramo.",
+     "Il ronzio viene dalle ali delle api.",
+     "Durante una sosta le operaie si raccolgono attorno alla regina.",
+     "Le esploratrici cercano un nuovo nido per lo sciame."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "swarm",
+     "swarms"
+    ],
+    "indizi": [
+     "A cloud settles on the apple tree.",
+     "A branch bends under the weight.",
+     "Up close you can hear a steady hum.",
+     "A queen rests in the middle of the cluster.",
+     "Once the scouts find a home, thousands of bees take off together."
+    ],
+    "spiegazioni": [
+     "From a distance a flying swarm looks like a cloud.",
+     "Thousands of bees can weigh down a branch.",
+     "The hum comes from the beating of wings.",
+     "During a stop the workers gather around the queen.",
+     "Scout bees search for a new nesting site for the swarm."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "retrocessione",
+  "indizi": [
+   "A maggio un solo punto può bastare per evitarmi.",
+   "Chi sta in fondo alla classifica mi teme.",
+   "Oggi persino un pareggio salverebbe la squadra.",
+   "Al novantesimo gli avversari segnano il gol della vittoria.",
+   "A settembre il club giocherà nella divisione inferiore."
+  ],
+  "forme": [
+   "retrocessione",
+   "retrocessioni"
+  ],
+  "difficolta": "hard",
+  "categoria": "sport",
+  "temi": [
+   "sport"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "Un punto può decidere la sorte di un club a fine stagione.",
+   "Le ultime squadre in classifica rischiano la retrocessione.",
+   "Nel calcio il pareggio vale un punto.",
+   "La sconfitta lascia il club senza il punto necessario.",
+   "La retrocessione comporta il passaggio a una divisione inferiore."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "retrocessione",
+     "retrocessioni"
+    ],
+    "indizi": [
+     "A maggio un solo punto può bastare per evitarmi.",
+     "Chi sta in fondo alla classifica mi teme.",
+     "Oggi persino un pareggio salverebbe la squadra.",
+     "Al novantesimo gli avversari segnano il gol della vittoria.",
+     "A settembre il club giocherà nella divisione inferiore."
+    ],
+    "spiegazioni": [
+     "Un punto può decidere la sorte di un club a fine stagione.",
+     "Le ultime squadre in classifica rischiano la retrocessione.",
+     "Nel calcio il pareggio vale un punto.",
+     "La sconfitta lascia il club senza il punto necessario.",
+     "La retrocessione comporta il passaggio a una divisione inferiore."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "relegation",
+     "relegations"
+    ],
+    "indizi": [
+     "In May a single point can be enough to avoid me.",
+     "Teams at the foot of the table dread me.",
+     "Today even a draw would keep the team safe.",
+     "In the ninetieth minute the other team scores the winner.",
+     "Come September the club will play one division lower."
+    ],
+    "spiegazioni": [
+     "A single point can decide a club’s fate at the end of the season.",
+     "Teams near the bottom of the table face relegation.",
+     "A draw in football earns one point.",
+     "Defeat leaves the club one point short of safety.",
+     "Relegation sends a club down to a lower division."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "tibia",
+  "indizi": [
+   "A ogni passo mi affidi buona parte del tuo peso.",
+   "Al mio fianco corre un osso molto più sottile.",
+   "Sul davanti basta passare un dito per sentire una cresta sotto la pelle.",
+   "La mia estremità inferiore sporge sul lato interno della caviglia.",
+   "Il femore poggia sul mio piatto e il perone mi corre accanto."
+  ],
+  "forme": [
+   "tibia",
+   "tibie"
+  ],
+  "difficolta": "hard",
+  "categoria": "corpo",
+  "temi": [
+   "corpo"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "La tibia sostiene gran parte del peso trasmesso alla gamba.",
+   "Il perone è più sottile della tibia.",
+   "Il margine anteriore della tibia è facile da palpare.",
+   "Il malleolo mediale fa parte della tibia.",
+   "Il piatto tibiale si articola con il femore all’altezza del ginocchio."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tibia",
+     "tibie"
+    ],
+    "indizi": [
+     "A ogni passo mi affidi buona parte del tuo peso.",
+     "Al mio fianco corre un osso molto più sottile.",
+     "Sul davanti basta passare un dito per sentire una cresta sotto la pelle.",
+     "La mia estremità inferiore sporge sul lato interno della caviglia.",
+     "Il femore poggia sul mio piatto e il perone mi corre accanto."
+    ],
+    "spiegazioni": [
+     "La tibia sostiene gran parte del peso trasmesso alla gamba.",
+     "Il perone è più sottile della tibia.",
+     "Il margine anteriore della tibia è facile da palpare.",
+     "Il malleolo mediale fa parte della tibia.",
+     "Il piatto tibiale si articola con il femore all’altezza del ginocchio."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "tibia",
+     "tibias",
+     "shinbone",
+     "shinbones"
+    ],
+    "indizi": [
+     "With every step you trust me with much of your weight.",
+     "The bone beside me is much slimmer than I am.",
+     "Run a finger down the front of your leg and you can feel my ridge.",
+     "My lower end forms the bump on the inside of your ankle.",
+     "The thigh bone rests on my plateau and the fibula runs alongside me."
+    ],
+    "spiegazioni": [
+     "The tibia bears much of the weight transmitted through the lower leg.",
+     "The neighbouring fibula is thinner than the tibia.",
+     "The front edge of the tibia lies just beneath the skin.",
+     "The medial malleolus is part of the tibia.",
+     "The tibial plateau meets the thigh bone at the knee."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "pizzeria",
+  "indizi": [
+   "Il telefono squilla e qualcuno si infarina un orecchio.",
+   "Sul banco riposano decine di palline.",
+   "Una pala entra nel fuoco e ne esce vuota.",
+   "Alla cassa si impilano scatole quadrate.",
+   "Qui la margherita esce dal forno con tre foglie di basilico."
+  ],
+  "forme": [
+   "pizzeria",
+   "pizzerie"
+  ],
+  "difficolta": "hard",
+  "categoria": "cucina",
+  "temi": [
+   "cucina"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "In pizzeria si risponde spesso al telefono con le mani infarinate.",
+   "L’impasto lievita in porzioni tonde.",
+   "La pala deposita la pizza nel forno.",
+   "I cartoni da asporto sono spesso quadrati.",
+   "La margherita è una pizza classica con pomodoro, mozzarella e basilico."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pizzeria",
+     "pizzerie"
+    ],
+    "indizi": [
+     "Il telefono squilla e qualcuno si infarina un orecchio.",
+     "Sul banco riposano decine di palline.",
+     "Una pala entra nel fuoco e ne esce vuota.",
+     "Alla cassa si impilano scatole quadrate.",
+     "Qui la margherita esce dal forno con tre foglie di basilico."
+    ],
+    "spiegazioni": [
+     "In pizzeria si risponde spesso al telefono con le mani infarinate.",
+     "L’impasto lievita in porzioni tonde.",
+     "La pala deposita la pizza nel forno.",
+     "I cartoni da asporto sono spesso quadrati.",
+     "La margherita è una pizza classica con pomodoro, mozzarella e basilico."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "pizzería",
+     "pizzerías"
+    ],
+    "indizi": [
+     "Suena el teléfono y alguien acaba con harina en la oreja.",
+     "En la mesa reposan decenas de bolas.",
+     "Una pala entra en el fuego y sale vacía.",
+     "Junto a la puerta se apilan cajas cuadradas.",
+     "Aquí la margarita sale del horno con tres hojas de albahaca."
+    ],
+    "spiegazioni": [
+     "En la pizzería a veces se atiende el teléfono con las manos enharinadas.",
+     "La masa fermenta en porciones redondas.",
+     "La pala deposita la pizza en el horno.",
+     "Las cajas para llevar suelen ser cuadradas.",
+     "La margarita es una pizza clásica con tomate, mozzarella y albahaca."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "biografia",
+  "indizi": [
+   "Sulla copertina ci sono due nomi.",
+   "Quello più grande appartiene a chi non ha scritto una riga.",
+   "Il primo capitolo richiede un certificato di nascita.",
+   "A metà libro parlano le lettere di un amore segreto.",
+   "Chi scrive racconta la vita di un’altra persona dalla culla alla tomba."
+  ],
+  "forme": [
+   "biografia",
+   "biografie"
+  ],
+  "difficolta": "hard",
+  "categoria": "lingua",
+  "temi": [
+   "lingua"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "In copertina compaiono il soggetto e chi scrive.",
+   "Il protagonista di una biografia può essere più famoso dell’autore.",
+   "Un documento permette di verificare le origini del protagonista.",
+   "La corrispondenza privata può documentare una relazione.",
+   "In una biografia l’autore ricostruisce la vita di un’altra persona."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "biografia",
+     "biografie"
+    ],
+    "indizi": [
+     "Sulla copertina ci sono due nomi.",
+     "Quello più grande appartiene a chi non ha scritto una riga.",
+     "Il primo capitolo richiede un certificato di nascita.",
+     "A metà libro parlano le lettere di un amore segreto.",
+     "Chi scrive racconta la vita di un’altra persona dalla culla alla tomba."
+    ],
+    "spiegazioni": [
+     "In copertina compaiono il soggetto e chi scrive.",
+     "Il protagonista di una biografia può essere più famoso dell’autore.",
+     "Un documento permette di verificare le origini del protagonista.",
+     "La corrispondenza privata può documentare una relazione.",
+     "In una biografia l’autore ricostruisce la vita di un’altra persona."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "biografía",
+     "biografías"
+    ],
+    "indizi": [
+     "En la portada hay dos nombres.",
+     "El más grande pertenece a quien no escribió ni una línea.",
+     "Para el primer capítulo hizo falta una partida de nacimiento.",
+     "A mitad del libro hablan las cartas de un amor secreto.",
+     "Quien escribe cuenta la vida de otra persona desde la cuna hasta la tumba."
+    ],
+    "spiegazioni": [
+     "En la portada figuran el protagonista y quien escribe.",
+     "El protagonista de una biografía puede ser más famoso que el autor.",
+     "Un documento permite verificar los orígenes del protagonista.",
+     "La correspondencia privada puede documentar una relación.",
+     "En una biografía, alguien reconstruye la vida de otra persona."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "barricata",
+  "indizi": [
+   "Il divano è sceso in strada.",
+   "Ora poggia su due cassonetti rovesciati.",
+   "Tra un mobile e l’altro resta un varco per una bici.",
+   "Un ultimo bancale chiude il varco tra i marciapiedi.",
+   "Dietro quel muro improvvisato i manifestanti aspettano la polizia."
+  ],
+  "forme": [
+   "barricata",
+   "barricate"
+  ],
+  "difficolta": "hard",
+  "categoria": "viaggio",
+  "temi": [
+   "viaggio"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "Un vecchio divano può diventare un ostacolo.",
+   "I cassonetti servono da base per accumulare altri oggetti.",
+   "La strada è quasi del tutto ostruita.",
+   "Il bancale completa la chiusura della carreggiata.",
+   "Una barricata è un ostacolo di fortuna eretto per impedire il passaggio."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "barricata",
+     "barricate"
+    ],
+    "indizi": [
+     "Il divano è sceso in strada.",
+     "Ora poggia su due cassonetti rovesciati.",
+     "Tra un mobile e l’altro resta un varco per una bici.",
+     "Un ultimo bancale chiude il varco tra i marciapiedi.",
+     "Dietro quel muro improvvisato i manifestanti aspettano la polizia."
+    ],
+    "spiegazioni": [
+     "Un vecchio divano può diventare un ostacolo.",
+     "I cassonetti servono da base per accumulare altri oggetti.",
+     "La strada è quasi del tutto ostruita.",
+     "Il bancale completa la chiusura della carreggiata.",
+     "Una barricata è un ostacolo di fortuna eretto per impedire il passaggio."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "barricada",
+     "barricadas"
+    ],
+    "indizi": [
+     "El sofá ha bajado a la calle.",
+     "Ahora descansa sobre dos contenedores volcados.",
+     "Entre los muebles aún cabe una bicicleta.",
+     "Un último palé cierra el paso de acera a acera.",
+     "Tras ese muro improvisado los manifestantes esperan a la policía."
+    ],
+    "spiegazioni": [
+     "Un sofá viejo puede convertirse en un obstáculo.",
+     "Los contenedores sirven de base para apilar más objetos.",
+     "La calle está casi por completo bloqueada.",
+     "El palé termina de cerrar la calzada.",
+     "Una barricada es un obstáculo improvisado para impedir el paso."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "fantasia",
+  "indizi": [
+   "Al coniglio manca un orecchio.",
+   "Venti centimetri più in là ne vedo uno identico con entrambe le orecchie.",
+   "Anche la carota ricompare alla stessa distanza.",
+   "La sarta scuce il taschino e lo sposta di un dito.",
+   "Adesso i conigli sul taschino combaciano con quelli della camicia."
+  ],
+  "forme": [
+   "fantasia",
+   "fantasie",
+   "motivo",
+   "stampa"
+  ],
+  "difficolta": "hard",
+  "categoria": "abbigliamento",
+  "temi": [
+   "abbigliamento"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "Il bordo di una tasca può interrompere un disegno.",
+   "La stessa figura si ripete a intervalli regolari.",
+   "La carota fa parte dello stesso motivo decorativo.",
+   "La sarta corregge la posizione della tasca per allineare i disegni.",
+   "Una fantasia può proseguire da un pezzo di stoffa all’altro se i motivi combaciano."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "fantasia",
+     "fantasie",
+     "motivo",
+     "stampa"
+    ],
+    "indizi": [
+     "Al coniglio manca un orecchio.",
+     "Venti centimetri più in là ne vedo uno identico con entrambe le orecchie.",
+     "Anche la carota ricompare alla stessa distanza.",
+     "La sarta scuce il taschino e lo sposta di un dito.",
+     "Adesso i conigli sul taschino combaciano con quelli della camicia."
+    ],
+    "spiegazioni": [
+     "Il bordo di una tasca può interrompere un disegno.",
+     "La stessa figura si ripete a intervalli regolari.",
+     "La carota fa parte dello stesso motivo decorativo.",
+     "La sarta corregge la posizione della tasca per allineare i disegni.",
+     "Una fantasia può proseguire da un pezzo di stoffa all’altro se i motivi combaciano."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "estampado",
+     "estampados",
+     "estampación"
+    ],
+    "indizi": [
+     "Al conejo le falta una oreja.",
+     "Veinte centímetros más allá veo otro idéntico con las dos orejas.",
+     "La zanahoria también reaparece a la misma distancia.",
+     "La modista descose el bolsillo y lo desplaza un dedo.",
+     "Ahora los conejos del bolsillo encajan con los de la camisa."
+    ],
+    "spiegazioni": [
+     "El borde de un bolsillo puede interrumpir un dibujo.",
+     "La misma figura se repite a intervalos regulares.",
+     "La zanahoria forma parte del mismo motivo decorativo.",
+     "La modista ajusta el bolsillo para alinear los dibujos.",
+     "El estampado puede continuar de una pieza de tela a otra si los motivos coinciden."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "vincitore",
+  "indizi": [
+   "Tutti mi cercano in una fotografia.",
+   "Nello scatto interessa soprattutto il mio petto.",
+   "La punta della scarpa del mio vicino è più avanti.",
+   "I giudici fanno passare una linea verticale davanti ai nostri busti.",
+   "Per un millimetro salgo sul podio più in alto di tutti."
+  ],
+  "forme": [
+   "vincitore",
+   "vincitori",
+   "vincitrice",
+   "vincitrici"
+  ],
+  "difficolta": "hard",
+  "categoria": "persone",
+  "temi": [
+   "persone"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "La foto del traguardo risolve un arrivo incerto.",
+   "Nelle corse a piedi conta la posizione del busto.",
+   "Il piede può superare la linea senza determinare il risultato.",
+   "I giudici confrontano il passaggio dei busti sul traguardo.",
+   "Il vincitore occupa il posto più alto del podio."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "vincitore",
+     "vincitori",
+     "vincitrice",
+     "vincitrici"
+    ],
+    "indizi": [
+     "Tutti mi cercano in una fotografia.",
+     "Nello scatto interessa soprattutto il mio petto.",
+     "La punta della scarpa del mio vicino è più avanti.",
+     "I giudici fanno passare una linea verticale davanti ai nostri busti.",
+     "Per un millimetro salgo sul podio più in alto di tutti."
+    ],
+    "spiegazioni": [
+     "La foto del traguardo risolve un arrivo incerto.",
+     "Nelle corse a piedi conta la posizione del busto.",
+     "Il piede può superare la linea senza determinare il risultato.",
+     "I giudici confrontano il passaggio dei busti sul traguardo.",
+     "Il vincitore occupa il posto più alto del podio."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "ganador",
+     "ganadores",
+     "ganadora",
+     "vencedor"
+    ],
+    "indizi": [
+     "Todos me buscan en una foto.",
+     "Lo que más interesa de la imagen es mi pecho.",
+     "La punta de la zapatilla de mi rival va por delante.",
+     "Los jueces trazan una línea vertical frente a nuestros torsos.",
+     "Por un milímetro subo a lo más alto del podio."
+    ],
+    "spiegazioni": [
+     "La foto de la llegada permite resolver un final reñido.",
+     "En las carreras a pie cuenta la posición del torso.",
+     "El pie puede cruzar la línea sin decidir el resultado.",
+     "Los jueces comparan el paso de los torsos por la meta.",
+     "El ganador ocupa el puesto más alto del podio."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "antologia",
+  "indizi": [
+   "Infila un segnalibro dove finisce la tempesta.",
+   "Alla pagina seguente il mare è calmo.",
+   "In fondo alla pagina cambia anche la firma.",
+   "Tra una poesia e l’altra passano tre secoli.",
+   "Per questo volume una curatrice ha scelto trenta poeti e un solo tema, il mare."
+  ],
+  "forme": [
+   "antologia",
+   "antologie",
+   "raccolta"
+  ],
+  "difficolta": "hard",
+  "categoria": "arte",
+  "temi": [
+   "arte"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "Il segnalibro indica la fine di un testo.",
+   "Un altro testo riprende lo stesso tema da una prospettiva nuova.",
+   "Le opere possono avere autori differenti.",
+   "Una raccolta può accostare testi di epoche lontane.",
+   "Un’antologia tematica riunisce opere scelte in base a un argomento comune."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "antologia",
+     "antologie",
+     "raccolta"
+    ],
+    "indizi": [
+     "Infila un segnalibro dove finisce la tempesta.",
+     "Alla pagina seguente il mare è calmo.",
+     "In fondo alla pagina cambia anche la firma.",
+     "Tra una poesia e l’altra passano tre secoli.",
+     "Per questo volume una curatrice ha scelto trenta poeti e un solo tema, il mare."
+    ],
+    "spiegazioni": [
+     "Il segnalibro indica la fine di un testo.",
+     "Un altro testo riprende lo stesso tema da una prospettiva nuova.",
+     "Le opere possono avere autori differenti.",
+     "Una raccolta può accostare testi di epoche lontane.",
+     "Un’antologia tematica riunisce opere scelte in base a un argomento comune."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "antología",
+     "antologías",
+     "recopilación"
+    ],
+    "indizi": [
+     "Pon un marcapáginas donde acaba la tormenta.",
+     "En la página siguiente el mar está en calma.",
+     "También ha cambiado la firma al pie de la página.",
+     "Entre un poema y otro transcurren tres siglos.",
+     "Para este volumen una editora ha elegido treinta poetas y un solo tema, el mar."
+    ],
+    "spiegazioni": [
+     "El marcapáginas señala el final de un texto.",
+     "Otro texto aborda el mismo tema desde una perspectiva nueva.",
+     "Las obras pueden ser de autores distintos.",
+     "Una colección puede reunir textos de épocas lejanas.",
+     "Una antología temática reúne obras seleccionadas por tratar un mismo asunto."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "gesso",
+  "indizi": [
+   "Più lavoro, meno spazio occupo.",
+   "Mi aspetta un piccolo ripiano sotto una parete scura.",
+   "Scivolo fra due dita lasciando una scia.",
+   "Se premono troppo mi spezzo.",
+   "La spugna cancella la lezione, ma sulle dita resta la polvere."
+  ],
+  "forme": [
+   "gesso",
+   "gessi",
+   "gessetto",
+   "gessetti"
+  ],
+  "difficolta": "hard",
+  "categoria": "oggetti",
+  "temi": [
+   "oggetti"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "Il gesso si consuma con l’uso.",
+   "Spesso si appoggia sul bordo della lavagna.",
+   "Le dita lo guidano mentre lascia un segno.",
+   "Un bastoncino di gesso è fragile.",
+   "La scritta si cancella, mentre le dita restano impolverate."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "gesso",
+     "gessi",
+     "gessetto",
+     "gessetti"
+    ],
+    "indizi": [
+     "Più lavoro, meno spazio occupo.",
+     "Mi aspetta un piccolo ripiano sotto una parete scura.",
+     "Scivolo fra due dita lasciando una scia.",
+     "Se premono troppo mi spezzo.",
+     "La spugna cancella la lezione, ma sulle dita resta la polvere."
+    ],
+    "spiegazioni": [
+     "Il gesso si consuma con l’uso.",
+     "Spesso si appoggia sul bordo della lavagna.",
+     "Le dita lo guidano mentre lascia un segno.",
+     "Un bastoncino di gesso è fragile.",
+     "La scritta si cancella, mentre le dita restano impolverate."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "craie",
+     "craies"
+    ],
+    "indizi": [
+     "Plus je travaille, moins je prends de place.",
+     "Une petite tablette m’attend au bas d’une surface sombre.",
+     "Je glisse entre deux doigts en laissant une trace.",
+     "Si on appuie trop fort, je casse.",
+     "L’éponge efface la leçon, mais la poussière reste sur les doigts."
+    ],
+    "spiegazioni": [
+     "La craie s’use à mesure que l’on écrit.",
+     "On la pose souvent au bas du tableau.",
+     "Les doigts guident le bâtonnet qui laisse une trace.",
+     "Un bâton de craie se brise facilement.",
+     "La poussière reste sur les doigts après que la leçon a été effacée."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "rivincita",
+  "indizi": [
+   "Ritrovo gli stessi volti, ma il conto riparte da zero.",
+   "Ieri ho lasciato il tavolo a testa bassa.",
+   "Oggi rimetto i pezzi nelle posizioni iniziali.",
+   "Anche se vinco, il risultato di ieri resta.",
+   "Ho chiesto un’altra partita proprio a chi mi ha battuto."
+  ],
+  "forme": [
+   "rivincita",
+   "rivincite"
+  ],
+  "difficolta": "hard",
+  "categoria": "giochi",
+  "temi": [
+   "giochi"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "Una rivincita ricomincia senza il punteggio precedente.",
+   "Chi ha perso cerca una nuova occasione.",
+   "In una nuova partita a scacchi si risistemano i pezzi.",
+   "La vittoria successiva non annulla la sconfitta.",
+   "La rivincita coinvolge gli stessi avversari."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "rivincita",
+     "rivincite"
+    ],
+    "indizi": [
+     "Ritrovo gli stessi volti, ma il conto riparte da zero.",
+     "Ieri ho lasciato il tavolo a testa bassa.",
+     "Oggi rimetto i pezzi nelle posizioni iniziali.",
+     "Anche se vinco, il risultato di ieri resta.",
+     "Ho chiesto un’altra partita proprio a chi mi ha battuto."
+    ],
+    "spiegazioni": [
+     "Una rivincita ricomincia senza il punteggio precedente.",
+     "Chi ha perso cerca una nuova occasione.",
+     "In una nuova partita a scacchi si risistemano i pezzi.",
+     "La vittoria successiva non annulla la sconfitta.",
+     "La rivincita coinvolge gli stessi avversari."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "revanche",
+     "revanches"
+    ],
+    "indizi": [
+     "Je retrouve les mêmes visages, mais le compteur repart à zéro.",
+     "Hier, j’ai quitté la table la tête basse.",
+     "Aujourd’hui, je remets les pièces à leur place de départ.",
+     "Même si je gagne, le résultat d’hier demeure.",
+     "Je demande une nouvelle partie à la personne qui m’a battu."
+    ],
+    "spiegazioni": [
+     "La revanche commence avec un nouveau score.",
+     "La personne qui a perdu souhaite rejouer.",
+     "Aux échecs, les pièces retrouvent leur position initiale.",
+     "Une victoire ne supprime pas la défaite précédente.",
+     "Une revanche se joue entre les mêmes adversaires."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "disgelo",
+  "indizi": [
+   "Il tetto si mette a piangere senza una nuvola.",
+   "Sotto la grondaia ricompare una piccola pozza.",
+   "Ogni goccia accorcia le punte trasparenti.",
+   "Una notte molto fredda può fermare tutto.",
+   "Sul lago si toglie il cartello che invitava a pattinare."
+  ],
+  "forme": [
+   "disgelo",
+   "disgeli"
+  ],
+  "difficolta": "hard",
+  "categoria": "meteo",
+  "temi": [
+   "meteo"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "Durante il disgelo la neve sui tetti si scioglie anche senza pioggia.",
+   "L’acqua scende dalla grondaia e si raccoglie a terra.",
+   "I ghiaccioli si accorciano sciogliendosi.",
+   "Il freddo può interrompere la fusione.",
+   "Il ghiaccio del lago si assottiglia e diventa pericoloso."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "disgelo",
+     "disgeli"
+    ],
+    "indizi": [
+     "Il tetto si mette a piangere senza una nuvola.",
+     "Sotto la grondaia ricompare una piccola pozza.",
+     "Ogni goccia accorcia le punte trasparenti.",
+     "Una notte molto fredda può fermare tutto.",
+     "Sul lago si toglie il cartello che invitava a pattinare."
+    ],
+    "spiegazioni": [
+     "Durante il disgelo la neve sui tetti si scioglie anche senza pioggia.",
+     "L’acqua scende dalla grondaia e si raccoglie a terra.",
+     "I ghiaccioli si accorciano sciogliendosi.",
+     "Il freddo può interrompere la fusione.",
+     "Il ghiaccio del lago si assottiglia e diventa pericoloso."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "dégel",
+     "dégels"
+    ],
+    "indizi": [
+     "Le toit se met à pleurer sans un nuage.",
+     "Une petite flaque réapparaît sous la gouttière.",
+     "Chaque goutte raccourcit les pointes transparentes.",
+     "Une nuit très froide peut tout arrêter.",
+     "Au bord du lac, on retire le panneau qui invitait à patiner."
+    ],
+    "spiegazioni": [
+     "Pendant le dégel, la neige fond sur les toits même sans pluie.",
+     "L’eau descend de la gouttière et s’accumule au sol.",
+     "Les stalactites de glace raccourcissent en fondant.",
+     "Le froid peut interrompre la fonte.",
+     "La glace du lac devient trop mince pour patiner sans danger."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "doppiaggio",
+  "indizi": [
+   "Il volto non cambia, ma la voce sì.",
+   "In cabina qualcuno guarda la stessa scena dieci volte.",
+   "Una frase deve entrare nello spazio di un respiro.",
+   "Basta un piccolo ritardo e la bocca si chiude troppo presto.",
+   "Al cinema il protagonista parla una lingua che sul set ignorava."
+  ],
+  "forme": [
+   "doppiaggio",
+   "doppiaggi"
+  ],
+  "difficolta": "hard",
+  "categoria": "arte",
+  "temi": [
+   "arte"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "Il doppiaggio sostituisce la voce senza cambiare il volto.",
+   "In sala di registrazione si ripete la scena per sincronizzare le battute.",
+   "La nuova frase deve rispettare il tempo della battuta originale.",
+   "Una voce fuori tempo non coincide con i movimenti delle labbra.",
+   "Un altro interprete può dare al personaggio una voce in una lingua diversa."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "doppiaggio",
+     "doppiaggi"
+    ],
+    "indizi": [
+     "Il volto non cambia, ma la voce sì.",
+     "In cabina qualcuno guarda la stessa scena dieci volte.",
+     "Una frase deve entrare nello spazio di un respiro.",
+     "Basta un piccolo ritardo e la bocca si chiude troppo presto.",
+     "Al cinema il protagonista parla una lingua che sul set ignorava."
+    ],
+    "spiegazioni": [
+     "Il doppiaggio sostituisce la voce senza cambiare il volto.",
+     "In sala di registrazione si ripete la scena per sincronizzare le battute.",
+     "La nuova frase deve rispettare il tempo della battuta originale.",
+     "Una voce fuori tempo non coincide con i movimenti delle labbra.",
+     "Un altro interprete può dare al personaggio una voce in una lingua diversa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "doublage",
+     "doublages"
+    ],
+    "indizi": [
+     "Le visage ne change pas, mais la voix change.",
+     "En cabine, quelqu’un regarde dix fois la même scène.",
+     "Une phrase doit tenir dans le temps d’un souffle.",
+     "Un léger retard suffit pour que la bouche se ferme trop tôt.",
+     "Au cinéma, le héros parle une langue que son interprète ignorait sur le plateau."
+    ],
+    "spiegazioni": [
+     "Le doublage remplace la voix sans modifier le visage.",
+     "En studio, on repasse la scène pour synchroniser les répliques.",
+     "La nouvelle phrase doit respecter la durée de la réplique originale.",
+     "Un décalage se remarque dans le mouvement des lèvres.",
+     "Une autre personne prête sa voix au personnage dans une langue différente."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "organista",
+  "indizi": [
+   "A volte il pubblico mi ascolta senza vedermi.",
+   "Dalla tribuna seguo l’ingresso degli sposi.",
+   "Le mani passano da una tastiera all’altra.",
+   "Neppure i piedi possono riposare quando suono i bassi.",
+   "Un gesto delle dita e sopra le panche cantano le canne."
+  ],
+  "forme": [
+   "organista",
+   "organisti",
+   "organiste"
+  ],
+  "difficolta": "hard",
+  "categoria": "mestieri",
+  "temi": [
+   "mestieri"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "L’organista può suonare alle spalle del pubblico.",
+   "In molte chiese la tribuna ospita lo strumento.",
+   "Lo strumento può avere più tastiere sovrapposte.",
+   "La pedaliera permette di eseguire le note basse con i piedi.",
+   "I tasti comandano il passaggio dell’aria nelle canne."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "organista",
+     "organisti",
+     "organiste"
+    ],
+    "indizi": [
+     "A volte il pubblico mi ascolta senza vedermi.",
+     "Dalla tribuna seguo l’ingresso degli sposi.",
+     "Le mani passano da una tastiera all’altra.",
+     "Neppure i piedi possono riposare quando suono i bassi.",
+     "Un gesto delle dita e sopra le panche cantano le canne."
+    ],
+    "spiegazioni": [
+     "L’organista può suonare alle spalle del pubblico.",
+     "In molte chiese la tribuna ospita lo strumento.",
+     "Lo strumento può avere più tastiere sovrapposte.",
+     "La pedaliera permette di eseguire le note basse con i piedi.",
+     "I tasti comandano il passaggio dell’aria nelle canne."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "organiste",
+     "organistes"
+    ],
+    "indizi": [
+     "Le public m’écoute parfois sans me voir.",
+     "Depuis la tribune, je suis l’entrée des mariés.",
+     "Mes mains passent d’un clavier à l’autre.",
+     "Même mes pieds travaillent quand je joue les basses.",
+     "Un mouvement des doigts et les tuyaux chantent au-dessus des bancs."
+    ],
+    "spiegazioni": [
+     "L’organiste peut jouer derrière le public.",
+     "Dans bien des églises, l’instrument se trouve à la tribune.",
+     "L’instrument peut comporter plusieurs claviers superposés.",
+     "Le pédalier permet de jouer les basses avec les pieds.",
+     "Les touches commandent le passage de l’air dans les tuyaux."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "metafora",
+  "indizi": [
+   "Una strada si riempie d’acqua senza bagnare le scarpe.",
+   "Succede sulla prima pagina di un giornale.",
+   "Il cronista vede migliaia di persone avanzare insieme.",
+   "Tra la folla e l’acqua manca perfino la parola «come».",
+   "Il titolo annuncia un fiume di manifestanti."
+  ],
+  "forme": [
+   "metafora",
+   "metafore"
+  ],
+  "difficolta": "hard",
+  "categoria": "lingua",
+  "temi": [
+   "lingua"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "La metafora del fiume evoca acqua senza descrivere una vera inondazione.",
+   "I titoli usano immagini per raccontare una scena in poche parole.",
+   "La folla in movimento ricorda una corrente.",
+   "La metafora trasferisce il significato senza introdurre un paragone esplicito.",
+   "Il fiume indica direttamente il corteo che scorre lungo la strada."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "metafora",
+     "metafore"
+    ],
+    "indizi": [
+     "Una strada si riempie d’acqua senza bagnare le scarpe.",
+     "Succede sulla prima pagina di un giornale.",
+     "Il cronista vede migliaia di persone avanzare insieme.",
+     "Tra la folla e l’acqua manca perfino la parola «come».",
+     "Il titolo annuncia un fiume di manifestanti."
+    ],
+    "spiegazioni": [
+     "La metafora del fiume evoca acqua senza descrivere una vera inondazione.",
+     "I titoli usano immagini per raccontare una scena in poche parole.",
+     "La folla in movimento ricorda una corrente.",
+     "La metafora trasferisce il significato senza introdurre un paragone esplicito.",
+     "Il fiume indica direttamente il corteo che scorre lungo la strada."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "métaphore",
+     "métaphores"
+    ],
+    "indizi": [
+     "Une rue se remplit d’eau sans que les chaussures se mouillent.",
+     "Cela se passe à la une d’un journal.",
+     "Le journaliste voit des milliers de personnes avancer ensemble.",
+     "Entre la foule et l’eau, même le mot «comme» manque.",
+     "Le titre annonce un fleuve de manifestants."
+    ],
+    "spiegazioni": [
+     "La métaphore du fleuve évoque l’eau sans décrire une véritable inondation.",
+     "Un titre peut évoquer une scène en quelques mots grâce à une image.",
+     "La foule en mouvement rappelle un courant.",
+     "La métaphore rapproche deux réalités sans outil de comparaison explicite.",
+     "Le fleuve désigne directement le cortège qui traverse la rue."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "zattera",
+  "indizi": [
+   "Per partire abbiamo dovuto stringerci.",
+   "Prima eravamo sparsi lungo la riva.",
+   "Ora le corde ci tengono fianco a fianco.",
+   "Tra noi passa l’acqua, ma i piedi restano sopra.",
+   "Il naufrago sale sul nostro dorso di tronchi."
+  ],
+  "forme": [
+   "zattera",
+   "zattere"
+  ],
+  "difficolta": "hard",
+  "categoria": "viaggio",
+  "temi": [
+   "viaggio"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "I pezzi di legno vengono accostati per costruire la zattera.",
+   "Si possono raccogliere i tronchi sulla riva.",
+   "Le legature tengono unita la struttura.",
+   "L’acqua può filtrare tra i tronchi galleggianti.",
+   "Una zattera di fortuna può aiutare un naufrago a prendere il largo."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "zattera",
+     "zattere"
+    ],
+    "indizi": [
+     "Per partire abbiamo dovuto stringerci.",
+     "Prima eravamo sparsi lungo la riva.",
+     "Ora le corde ci tengono fianco a fianco.",
+     "Tra noi passa l’acqua, ma i piedi restano sopra.",
+     "Il naufrago sale sul nostro dorso di tronchi."
+    ],
+    "spiegazioni": [
+     "I pezzi di legno vengono accostati per costruire la zattera.",
+     "Si possono raccogliere i tronchi sulla riva.",
+     "Le legature tengono unita la struttura.",
+     "L’acqua può filtrare tra i tronchi galleggianti.",
+     "Una zattera di fortuna può aiutare un naufrago a prendere il largo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "raft",
+     "rafts"
+    ],
+    "indizi": [
+     "We had to stick together to leave.",
+     "We used to lie scattered along the shore.",
+     "Now ropes keep us side by side.",
+     "Water slips between us while feet stay on top.",
+     "A castaway climbs onto our backs of timber."
+    ],
+    "spiegazioni": [
+     "Logs are brought together to build a raft.",
+     "Loose timber can wash up on shore.",
+     "Ropes hold the structure together.",
+     "Water can flow through the gaps between floating logs.",
+     "A castaway can use a makeshift raft to leave the shore."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "duetto",
+  "indizi": [
+   "Mi basta un abbandono per cambiare nome.",
+   "Sul foglio ci sono due strade parallele.",
+   "A volte una sale mentre l’altra scende.",
+   "Al ritornello le due voci si incontrano.",
+   "Se uno dei cantanti tace per tutto il brano, resta un assolo."
+  ],
+  "forme": [
+   "duetto",
+   "duetti",
+   "duo"
+  ],
+  "difficolta": "hard",
+  "categoria": "musica",
+  "temi": [
+   "musica"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "Un duetto richiede due interpreti.",
+   "Le due parti possono occupare pentagrammi distinti.",
+   "Le melodie possono muoversi in direzioni opposte.",
+   "I cantanti possono cantare insieme nel ritornello.",
+   "Con una sola voce per tutta la parte cantata si ha un assolo."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "duetto",
+     "duetti",
+     "duo"
+    ],
+    "indizi": [
+     "Mi basta un abbandono per cambiare nome.",
+     "Sul foglio ci sono due strade parallele.",
+     "A volte una sale mentre l’altra scende.",
+     "Al ritornello le due voci si incontrano.",
+     "Se uno dei cantanti tace per tutto il brano, resta un assolo."
+    ],
+    "spiegazioni": [
+     "Un duetto richiede due interpreti.",
+     "Le due parti possono occupare pentagrammi distinti.",
+     "Le melodie possono muoversi in direzioni opposte.",
+     "I cantanti possono cantare insieme nel ritornello.",
+     "Con una sola voce per tutta la parte cantata si ha un assolo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "duet",
+     "duets",
+     "duo"
+    ],
+    "indizi": [
+     "One departure can change my name.",
+     "Two paths run side by side on the page.",
+     "Sometimes one rises while the other falls.",
+     "The two voices meet in the chorus.",
+     "If one singer stays silent throughout, it becomes a solo."
+    ],
+    "spiegazioni": [
+     "A duet requires two performers.",
+     "Each part can have its own staff.",
+     "The melodies may move in opposite directions.",
+     "Both singers can join in the chorus.",
+     "With only one person singing throughout, the vocal performance is a solo."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "tacco",
+  "indizi": [
+   "Mi senti arrivare prima di vedermi.",
+   "Sul marmo batto il tempo di una passeggiata.",
+   "Sulla moquette la mia voce si spegne.",
+   "Se sono sottile, una grata può trattenermi.",
+   "Più cresco, più il tallone si allontana da terra."
+  ],
+  "forme": [
+   "tacco",
+   "tacchi"
+  ],
+  "difficolta": "hard",
+  "categoria": "abbigliamento",
+  "temi": [
+   "abbigliamento"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "Il tacco può produrre un rumore riconoscibile.",
+   "Il marmo fa risuonare ogni passo.",
+   "Un pavimento morbido attutisce il colpo.",
+   "Un tacco a spillo può incastrarsi tra le sbarre.",
+   "Il tacco sostiene la parte posteriore del piede a una certa altezza."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tacco",
+     "tacchi"
+    ],
+    "indizi": [
+     "Mi senti arrivare prima di vedermi.",
+     "Sul marmo batto il tempo di una passeggiata.",
+     "Sulla moquette la mia voce si spegne.",
+     "Se sono sottile, una grata può trattenermi.",
+     "Più cresco, più il tallone si allontana da terra."
+    ],
+    "spiegazioni": [
+     "Il tacco può produrre un rumore riconoscibile.",
+     "Il marmo fa risuonare ogni passo.",
+     "Un pavimento morbido attutisce il colpo.",
+     "Un tacco a spillo può incastrarsi tra le sbarre.",
+     "Il tacco sostiene la parte posteriore del piede a una certa altezza."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "heel",
+     "heels"
+    ],
+    "indizi": [
+     "You hear me coming before you see me.",
+     "On marble I tap out the rhythm of a walk.",
+     "Carpet muffles my voice.",
+     "A narrow one can get caught in a grate.",
+     "The taller I grow, the more your shoe tilts forward."
+    ],
+    "spiegazioni": [
+     "A shoe heel can make a distinctive sound.",
+     "Each step rings out on hard stone.",
+     "Soft flooring absorbs the impact.",
+     "A stiletto heel can slip between metal bars.",
+     "Raising the back of a shoe relative to the toe increases its slope."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "baule",
+  "indizi": [
+   "Da anni custodisco una partenza rimandata.",
+   "Due maniglie aspettano ai lati.",
+   "Sulla pelle porto i nomi di porti lontani.",
+   "Per aprirmi bisogna sollevare il coperchio con entrambe le mani.",
+   "In soffitta la nonna ritrova il corredo sotto le vecchie etichette da viaggio."
+  ],
+  "forme": [
+   "baule",
+   "bauli"
+  ],
+  "difficolta": "hard",
+  "categoria": "oggetti",
+  "temi": [
+   "oggetti"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 2 lingue",
+  "spiegazioni": [
+   "Un baule può restare pieno anche dopo un viaggio annullato.",
+   "Le maniglie laterali aiutano a trasportarlo.",
+   "I vecchi bagagli in pelle conservano le etichette degli scali.",
+   "Il coperchio di un grande baule può essere pesante.",
+   "I bauli da viaggio venivano riutilizzati per conservare la biancheria di casa."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "baule",
+     "bauli"
+    ],
+    "indizi": [
+     "Da anni custodisco una partenza rimandata.",
+     "Due maniglie aspettano ai lati.",
+     "Sulla pelle porto i nomi di porti lontani.",
+     "Per aprirmi bisogna sollevare il coperchio con entrambe le mani.",
+     "In soffitta la nonna ritrova il corredo sotto le vecchie etichette da viaggio."
+    ],
+    "spiegazioni": [
+     "Un baule può restare pieno anche dopo un viaggio annullato.",
+     "Le maniglie laterali aiutano a trasportarlo.",
+     "I vecchi bagagli in pelle conservano le etichette degli scali.",
+     "Il coperchio di un grande baule può essere pesante.",
+     "I bauli da viaggio venivano riutilizzati per conservare la biancheria di casa."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "trunk",
+     "trunks"
+    ],
+    "indizi": [
+     "For years I have kept a postponed departure safe.",
+     "A handle waits on either side.",
+     "My skin bears the names of distant ports.",
+     "It takes both hands to lift my lid.",
+     "In the attic, Grandma finds wedding linen beneath old luggage labels."
+    ],
+    "spiegazioni": [
+     "A trunk can stay packed after a trip falls through.",
+     "Side handles help people carry the load.",
+     "Old leather luggage can bear labels from ports of call.",
+     "The lid of a large trunk can be heavy.",
+     "Travelling trunks were often reused to store household linen."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "profumo",
+  "indizi": [
+   "Posso entrare in una stanza prima di chi mi porta.",
+   "Prima di uscire, mi metti sul polso.",
+   "A occhi chiusi, qualcuno indovina il nome di chi arriva.",
+   "Col tempo perdo forza, ma resisto sulla sciarpa.",
+   "Della persona è rimasta soltanto una scia di gelsomino."
+  ],
+  "forme": [
+   "profumo",
+   "profumi",
+   "fragranza"
+  ],
+  "difficolta": "hard",
+  "categoria": "oggetti",
+  "temi": [
+   "oggetti"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "spiegazioni": [
+   "Si può sentire il profumo di una persona prima di vederla entrare.",
+   "Il polso è un punto dove si applica il profumo.",
+   "Una fragranza abituale può far pensare a una persona precisa.",
+   "Le sostanze aromatiche evaporano gradualmente e alcune persistono sui tessuti.",
+   "Il gelsomino è una nota floreale usata in profumeria."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "profumo",
+     "profumi",
+     "fragranza"
+    ],
+    "indizi": [
+     "Posso entrare in una stanza prima di chi mi porta.",
+     "Prima di uscire, mi metti sul polso.",
+     "A occhi chiusi, qualcuno indovina il nome di chi arriva.",
+     "Col tempo perdo forza, ma resisto sulla sciarpa.",
+     "Della persona è rimasta soltanto una scia di gelsomino."
+    ],
+    "spiegazioni": [
+     "Si può sentire il profumo di una persona prima di vederla entrare.",
+     "Il polso è un punto dove si applica il profumo.",
+     "Una fragranza abituale può far pensare a una persona precisa.",
+     "Le sostanze aromatiche evaporano gradualmente e alcune persistono sui tessuti.",
+     "Il gelsomino è una nota floreale usata in profumeria."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "perfume",
+     "perfumes",
+     "fragrance"
+    ],
+    "indizi": [
+     "I can enter a room before the person wearing me.",
+     "You dab me on your wrist before you go out.",
+     "Even with their eyes closed, a friend can tell who just walked in.",
+     "I fade with time, but I linger on your scarf.",
+     "You’re gone. All that’s left is a trail of jasmine."
+    ],
+    "spiegazioni": [
+     "You can smell someone’s perfume before you see them come through the door.",
+     "The wrist is a common place to apply perfume.",
+     "A familiar fragrance can give away the identity of the person wearing it.",
+     "The ingredients in perfume evaporate at different rates, and some linger on fabric.",
+     "Jasmine is a floral note often used in perfume."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "perfume",
+     "perfumes"
+    ],
+    "indizi": [
+     "Puedo entrar en una habitación antes que quien me lleva.",
+     "Antes de salir, te pones un poco en la muñeca.",
+     "Con los ojos cerrados, alguien adivina quién acaba de llegar.",
+     "Con el tiempo pierdo intensidad, pero en la bufanda aguanto.",
+     "De quien pasó por aquí solo queda una estela de jazmín."
+    ],
+    "spiegazioni": [
+     "El perfume de una persona puede llegar hasta nosotros antes de que la veamos entrar.",
+     "La muñeca es uno de los lugares donde se aplica el perfume.",
+     "Una fragancia familiar puede delatar a quien la usa a diario.",
+     "Las sustancias aromáticas se evaporan poco a poco y algunas permanecen en los tejidos.",
+     "El jazmín es una nota floral habitual en perfumería."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "perfume",
+     "perfumes"
+    ],
+    "indizi": [
+     "Posso entrar na sala antes de quem me usa.",
+     "Antes de sair, você me passa no pulso.",
+     "Até de olhos fechados, dá para adivinhar quem está chegando.",
+     "Com o tempo, perco força, mas ainda fico no cachecol.",
+     "A pessoa já foi embora e só ficou um rastro de jasmim."
+    ],
+    "spiegazioni": [
+     "Às vezes, sentimos o perfume de alguém antes de ver a pessoa entrar.",
+     "O pulso é um dos lugares onde se costuma aplicar perfume.",
+     "Uma fragrância familiar pode nos lembrar de uma pessoa específica.",
+     "As substâncias aromáticas evaporam aos poucos e algumas permanecem no tecido por mais tempo.",
+     "O jasmim é uma nota floral comum em perfumes."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "parfum",
+     "parfums"
+    ],
+    "indizi": [
+     "Je peux entrer dans une pièce avant la personne qui me porte.",
+     "Avant de sortir, tu en mets un peu sur ton poignet.",
+     "Les yeux fermés, quelqu’un devine qui vient d’arriver.",
+     "Avec le temps, je perds de ma force, mais je reste sur l’écharpe.",
+     "De la personne qui vient de passer, il ne reste qu’un sillage de jasmin."
+    ],
+    "spiegazioni": [
+     "On peut sentir le parfum de quelqu’un avant même de le voir entrer.",
+     "Le poignet est un endroit où l’on applique souvent du parfum.",
+     "Une fragrance familière peut trahir la présence de la personne qui la porte habituellement.",
+     "Les substances odorantes s’évaporent peu à peu et certaines persistent sur les tissus.",
+     "Le jasmin est une note florale courante en parfumerie."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Parfüm",
+     "Parfüms",
+     "Parfum",
+     "Parfums"
+    ],
+    "indizi": [
+     "Ich kann einen Raum vor der Person betreten, die mich trägt.",
+     "Bevor du ausgehst, tupfst du mich aufs Handgelenk.",
+     "Selbst mit geschlossenen Augen kann man erraten, wer gerade kommt.",
+     "Mit der Zeit werde ich schwächer, doch im Schal halte ich mich lange.",
+     "Der Besuch ist längst fort. Nur eine Spur von Jasmin liegt noch in der Luft."
+    ],
+    "spiegazioni": [
+     "Manchmal riecht man das Parfüm eines Menschen schon, bevor man ihn hereinkommen sieht.",
+     "Das Handgelenk ist eine beliebte Stelle zum Auftragen von Parfüm.",
+     "Ein vertrauter Duft kann an einen bestimmten Menschen erinnern.",
+     "Duftstoffe verdunsten nach und nach. Manche haften besonders lange an Textilien.",
+     "Jasmin ist eine beliebte Blütennote in Parfüms."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "pedaggio",
+  "indizi": [
+   "Per evitarmi c’è chi fa trenta chilometri in più.",
+   "All’ingresso prendi un biglietto, ma il posto è già tuo.",
+   "Viaggiate in quattro e mi pagate una volta sola.",
+   "Su questo tratto conto i chilometri, mai i minuti.",
+   "La carta sfiora il lettore e la sbarra sale."
+  ],
+  "forme": [
+   "pedaggio",
+   "pedaggi"
+  ],
+  "difficolta": "hard",
+  "categoria": "viaggio",
+  "temi": [
+   "viaggio"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "spiegazioni": [
+   "Si può allungare il viaggio per scegliere una strada gratuita.",
+   "Su alcune autostrade si ritira un biglietto restando seduti nella propria auto.",
+   "Il pedaggio si calcola per veicolo, indipendentemente da quanti passeggeri ci siano a bordo.",
+   "Sulle tratte a tariffa chilometrica conta il percorso fra ingresso e uscita.",
+   "Al casello il pagamento con carta fa alzare la sbarra."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pedaggio",
+     "pedaggi"
+    ],
+    "indizi": [
+     "Per evitarmi c’è chi fa trenta chilometri in più.",
+     "All’ingresso prendi un biglietto, ma il posto è già tuo.",
+     "Viaggiate in quattro e mi pagate una volta sola.",
+     "Su questo tratto conto i chilometri, mai i minuti.",
+     "La carta sfiora il lettore e la sbarra sale."
+    ],
+    "spiegazioni": [
+     "Si può allungare il viaggio per scegliere una strada gratuita.",
+     "Su alcune autostrade si ritira un biglietto restando seduti nella propria auto.",
+     "Il pedaggio si calcola per veicolo, indipendentemente da quanti passeggeri ci siano a bordo.",
+     "Sulle tratte a tariffa chilometrica conta il percorso fra ingresso e uscita.",
+     "Al casello il pagamento con carta fa alzare la sbarra."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "toll",
+     "tolls"
+    ],
+    "indizi": [
+     "Some people drive an extra thirty kilometres to avoid me.",
+     "You take a ticket on the way in, but you’ve already got a seat.",
+     "Four of you travel together and you only pay me once.",
+     "On this stretch, I count kilometres and ignore the clock.",
+     "One tap of your card and the barrier lifts."
+    ],
+    "spiegazioni": [
+     "Drivers sometimes take a longer route to avoid paying a toll.",
+     "On some motorways, drivers take an entry ticket while seated in their own car.",
+     "The toll is charged per vehicle, so all four people in the car travel for a single fee.",
+     "On roads with distance-based tolls, the price depends on how far you travel between entry and exit.",
+     "At the toll booth, the barrier lifts once the card payment goes through."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "peaje",
+     "peajes"
+    ],
+    "indizi": [
+     "Hay quien recorre treinta kilómetros de más para evitarme.",
+     "A la entrada recoges un billete, pero ya tienes asiento.",
+     "Cuatro personas en el coche y un solo pago.",
+     "En este tramo cuento los kilómetros, nunca los minutos.",
+     "Acercas la tarjeta al lector y se levanta la barrera."
+    ],
+    "spiegazioni": [
+     "A veces hay que dar un rodeo para ir por una carretera gratuita.",
+     "En algunas autopistas recoges un billete sin levantarte del asiento del coche.",
+     "El peaje se cobra por vehículo, sin importar cuántas personas viajen en él.",
+     "Cuando la tarifa es por kilómetro, cuenta la distancia entre la entrada y la salida.",
+     "Al pagar el peaje con tarjeta, se levanta la barrera."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "pedágio",
+     "pedágios"
+    ],
+    "indizi": [
+     "Para me evitar, tem gente que roda trinta quilômetros a mais.",
+     "Na entrada, você pega um bilhete, mas já tem onde se sentar.",
+     "Quatro pessoas viajam juntas e pagam uma vez só.",
+     "Neste trecho, o que conta são os quilômetros, não os minutos.",
+     "É só aproximar o cartão do leitor e a cancela sobe."
+    ],
+    "spiegazioni": [
+     "Alguns motoristas fazem um caminho mais longo para passar por uma estrada sem pedágio.",
+     "Em certas rodovias, o motorista retira um bilhete de entrada sem sair do carro.",
+     "O pedágio é cobrado por veículo, independentemente do número de passageiros.",
+     "Nos trechos com tarifa por quilômetro, o valor depende da distância entre a entrada e a saída.",
+     "Na praça de pedágio, a cancela sobe assim que o pagamento por aproximação é aprovado."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "péage",
+     "péages"
+    ],
+    "indizi": [
+     "Pour m’éviter, certains font trente kilomètres de plus.",
+     "À l’entrée, tu prends un ticket, mais tu as déjà ta place.",
+     "Vous êtes quatre et vous ne me payez qu’une fois.",
+     "Sur ce tronçon, je compte les kilomètres, jamais les minutes.",
+     "Tu approches ta carte du lecteur et la barrière se lève."
+    ],
+    "spiegazioni": [
+     "On peut faire un détour pour emprunter une route gratuite.",
+     "Sur certaines autoroutes, on prend un ticket sans quitter son siège dans la voiture.",
+     "Le péage se paie par véhicule, quel que soit le nombre de passagers.",
+     "Quand le tarif est au kilomètre, c’est la distance entre l’entrée et la sortie qui compte.",
+     "Au péage, le paiement par carte déclenche la levée de la barrière."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Maut",
+     "Mauten"
+    ],
+    "indizi": [
+     "Um mich zu umgehen, fahren manche dreißig Kilometer mehr.",
+     "Bei der Einfahrt ziehst du ein Ticket, obwohl du schon sitzt.",
+     "Ihr fahrt zu viert und zahlt nur einmal.",
+     "Auf dieser Strecke zählen die Kilometer, nicht die Minuten.",
+     "Kaum hältst du die Karte ans Lesegerät, hebt sich die Schranke."
+    ],
+    "spiegazioni": [
+     "Manche nehmen einen Umweg in Kauf, um eine gebührenfreie Straße zu nutzen.",
+     "Auf manchen Autobahnen zieht man bei der Einfahrt ein Ticket, ohne aus dem Auto zu steigen.",
+     "Die Maut wird pro Fahrzeug berechnet, unabhängig von der Zahl der Mitfahrenden.",
+     "Bei kilometerabhängigen Tarifen zählt die Strecke zwischen Einfahrt und Ausfahrt.",
+     "An der Mautstelle öffnet sich die Schranke, sobald die Kartenzahlung bestätigt ist."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "vertigine",
+  "indizi": [
+   "Il quadro gira, ma il chiodo tiene.",
+   "La porta e il letto girano nella stessa direzione.",
+   "Mi aggrappo al materasso senza essermi alzato.",
+   "A volte basta girare la testa sul cuscino.",
+   "Chiedo a chi mi sta accanto di fermare la stanza."
+  ],
+  "forme": [
+   "vertigine",
+   "vertigini"
+  ],
+  "difficolta": "hard",
+  "categoria": "corpo",
+  "temi": [
+   "corpo"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "spiegazioni": [
+   "La vertigine può dare l’impressione che gli oggetti ruotino.",
+   "Il movimento apparente può coinvolgere tutto il campo visivo.",
+   "La sensazione di perdere l’equilibrio può comparire anche da sdraiati.",
+   "Un cambio di posizione della testa può scatenare alcune forme di vertigine.",
+   "Per chi è accanto al letto la stanza è ferma, ma chi ha le vertigini la sente girare."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "vertigine",
+     "vertigini"
+    ],
+    "indizi": [
+     "Il quadro gira, ma il chiodo tiene.",
+     "La porta e il letto girano nella stessa direzione.",
+     "Mi aggrappo al materasso senza essermi alzato.",
+     "A volte basta girare la testa sul cuscino.",
+     "Chiedo a chi mi sta accanto di fermare la stanza."
+    ],
+    "spiegazioni": [
+     "La vertigine può dare l’impressione che gli oggetti ruotino.",
+     "Il movimento apparente può coinvolgere tutto il campo visivo.",
+     "La sensazione di perdere l’equilibrio può comparire anche da sdraiati.",
+     "Un cambio di posizione della testa può scatenare alcune forme di vertigine.",
+     "Per chi è accanto al letto la stanza è ferma, ma chi ha le vertigini la sente girare."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "vertigo"
+    ],
+    "indizi": [
+     "The picture starts to spin, but the nail holds firm.",
+     "The door and the bed swing round with it.",
+     "Still lying down, I cling to the mattress.",
+     "Sometimes all it takes is a turn of my head on the pillow.",
+     "I ask the person beside me to make the room stop spinning."
+    ],
+    "spiegazioni": [
+     "Vertigo can make a stationary object appear to spin.",
+     "The apparent movement can extend across your whole field of vision.",
+     "Vertigo can make you feel off balance even when you’re lying down.",
+     "A change in head position can trigger some forms of vertigo.",
+     "The room looks perfectly still to the person beside the bed, yet it seems to spin for the person experiencing vertigo."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "vértigo",
+     "vértigos"
+    ],
+    "indizi": [
+     "El cuadro gira, pero el clavo sigue en su sitio.",
+     "La puerta y la cama también giran en la misma dirección.",
+     "Me agarro al colchón sin haberme levantado.",
+     "A veces basta con girar la cabeza sobre la almohada.",
+     "Le pido a quien está a mi lado que pare la habitación."
+    ],
+    "spiegazioni": [
+     "El vértigo puede dar la impresión de que los objetos giran.",
+     "El movimiento aparente puede abarcar todo el campo visual.",
+     "La sensación de perder el equilibrio puede aparecer incluso al estar tumbado.",
+     "Un cambio de posición de la cabeza puede desencadenar ciertos tipos de vértigo.",
+     "Quien está junto a la cama ve la habitación quieta, pero quien sufre vértigo siente que gira."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "vertigem",
+     "vertigens"
+    ],
+    "indizi": [
+     "O quadro gira, mas o prego continua firme.",
+     "A porta e a cama também começam a girar.",
+     "Nem saí da cama e já estou me agarrando ao colchão.",
+     "Às vezes, basta virar a cabeça no travesseiro.",
+     "Peço a quem está ao meu lado que faça o quarto parar."
+    ],
+    "spiegazioni": [
+     "A vertigem pode dar a impressão de que os objetos estão girando.",
+     "O movimento aparente pode envolver tudo o que a pessoa vê.",
+     "É possível sentir que se está perdendo o equilíbrio mesmo sem sair da cama.",
+     "Uma mudança na posição da cabeça pode desencadear alguns tipos de vertigem.",
+     "Para quem está ao lado da cama, o quarto está parado. Para quem sente vertigem, tudo gira."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "vertige",
+     "vertiges"
+    ],
+    "indizi": [
+     "Le tableau tourne, mais le clou tient bon.",
+     "La porte et le lit tournent aussi dans le même sens.",
+     "Je m’agrippe au matelas sans même avoir quitté mon lit.",
+     "Parfois, il suffit de tourner la tête sur l’oreiller.",
+     "Je demande à la personne à mes côtés d’empêcher la chambre de tourner."
+    ],
+    "spiegazioni": [
+     "Le vertige peut donner l’impression que les objets tournent.",
+     "Le mouvement apparent peut s’étendre à tout le champ visuel.",
+     "On peut avoir l’impression de perdre l’équilibre même en position allongée.",
+     "Un changement de position de la tête peut déclencher certaines formes de vertige.",
+     "Seule la personne qui a le vertige voit la chambre tourner, pas celle qui veille à son chevet."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schwindel"
+    ],
+    "indizi": [
+     "Das Bild dreht sich, aber der Nagel hält.",
+     "Jetzt drehen sich auch die Tür und das Bett mit.",
+     "Ich klammere mich an die Matratze, obwohl ich noch gar nicht aufgestanden bin.",
+     "Manchmal genügt es, den Kopf auf dem Kissen zu drehen.",
+     "Ich bitte die Person neben mir, das Zimmer anzuhalten."
+    ],
+    "spiegazioni": [
+     "Bei Schwindel kann der Eindruck entstehen, dass sich Gegenstände drehen.",
+     "Die scheinbare Bewegung kann das gesamte Blickfeld erfassen.",
+     "Auch im Liegen kann man das Gefühl haben, das Gleichgewicht zu verlieren.",
+     "Bei manchen Formen von Schwindel kann eine Änderung der Kopfhaltung die Beschwerden auslösen.",
+     "Wer neben dem Bett steht, sieht das Zimmer stillstehen. Für die betroffene Person dreht sich alles."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "grammatica",
+  "indizi": [
+   "Basta aggiungere un gatto e qualcosa deve cambiare.",
+   "Sotto il disegno finito resta qualcosa da correggere.",
+   "Ogni parola della didascalia è scritta bene.",
+   "Il bambino ha già messo al plurale il nome.",
+   "Anche il verbo deve dormire al plurale."
+  ],
+  "forme": [
+   "grammatica",
+   "grammatiche"
+  ],
+  "difficolta": "hard",
+  "categoria": "lingua",
+  "temi": [
+   "lingua"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "spiegazioni": [
+   "Passare da uno a due gatti cambia il numero del soggetto.",
+   "La frase sotto il disegno deve descrivere la nuova scena.",
+   "Una frase può essere scorretta anche se tutte le parole sono scritte bene.",
+   "Il nome passa da «gatto» a «gatti».",
+   "La grammatica richiede che anche il verbo concordi con il soggetto. «Dorme» diventa «dormono»."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "grammatica",
+     "grammatiche"
+    ],
+    "indizi": [
+     "Basta aggiungere un gatto e qualcosa deve cambiare.",
+     "Sotto il disegno finito resta qualcosa da correggere.",
+     "Ogni parola della didascalia è scritta bene.",
+     "Il bambino ha già messo al plurale il nome.",
+     "Anche il verbo deve dormire al plurale."
+    ],
+    "spiegazioni": [
+     "Passare da uno a due gatti cambia il numero del soggetto.",
+     "La frase sotto il disegno deve descrivere la nuova scena.",
+     "Una frase può essere scorretta anche se tutte le parole sono scritte bene.",
+     "Il nome passa da «gatto» a «gatti».",
+     "La grammatica richiede che anche il verbo concordi con il soggetto. «Dorme» diventa «dormono»."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "grammar",
+     "grammars"
+    ],
+    "indizi": [
+     "Add one more cat and something has to change.",
+     "The drawing is finished. The problem is just below it.",
+     "Every word in the caption is spelt correctly.",
+     "The child has already made the noun plural.",
+     "Now the verb has to sleep in the plural too."
+    ],
+    "spiegazioni": [
+     "Adding a second cat changes the subject of the caption from singular to plural.",
+     "The sentence beneath the drawing needs to describe the new scene.",
+     "A sentence can break a rule of grammar even when every word is spelt correctly.",
+     "The child has changed ‘cat’ to ‘cats’.",
+     "English grammar requires the verb to agree with its subject. In the caption, ‘The cat sleeps’ becomes ‘The cats sleep’."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "gramática",
+     "gramáticas"
+    ],
+    "indizi": [
+     "Basta con añadir un gato para que algo tenga que cambiar.",
+     "Bajo el dibujo terminado queda algo que corregir.",
+     "Todas las palabras del texto que acompaña al dibujo están bien escritas.",
+     "El niño ya ha puesto el sustantivo en plural.",
+     "Al verbo también le toca dormir en plural."
+    ],
+    "spiegazioni": [
+     "Al pasar de un gato a dos, cambia el número del sujeto.",
+     "La frase que hay debajo del dibujo debe describir la nueva escena.",
+     "Una frase puede ser incorrecta aunque todas sus palabras estén bien escritas.",
+     "El sustantivo pasa de «gato» a «gatos».",
+     "La gramática exige que el verbo concuerde con el sujeto. «Duerme» pasa a ser «duermen»."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "gramática",
+     "gramáticas"
+    ],
+    "indizi": [
+     "Basta acrescentar mais um gato e algo precisa mudar.",
+     "O desenho está pronto. O problema está logo abaixo.",
+     "Na legenda, todas as palavras estão escritas corretamente.",
+     "A criança já colocou o substantivo no plural.",
+     "Agora até o verbo precisa dormir no plural."
+    ],
+    "spiegazioni": [
+     "Com a chegada do segundo gato, o sujeito da frase passa para o plural.",
+     "A frase embaixo do desenho precisa descrever a nova cena.",
+     "Mesmo sem erros de ortografia, uma frase pode ter um erro de concordância.",
+     "O substantivo passa de “gato” para “gatos”.",
+     "A gramática exige que o verbo concorde com o sujeito. “O gato dorme” vira “Os gatos dormem”."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "grammaire",
+     "grammaires"
+    ],
+    "indizi": [
+     "Un chat de plus, et voilà quelque chose à corriger.",
+     "Sous le dessin terminé, il reste une chose à corriger.",
+     "Tous les mots de la légende sont bien orthographiés.",
+     "L’enfant a déjà mis le nom au pluriel.",
+     "Au tour du verbe de dormir au pluriel."
+    ],
+    "spiegazioni": [
+     "Quand on passe d’un chat à deux, le sujet devient pluriel.",
+     "La phrase sous le dessin doit décrire la nouvelle scène.",
+     "Une phrase peut être incorrecte même si tous les mots sont bien orthographiés.",
+     "Le nom passe de « chat » à « chats ».",
+     "La grammaire impose d’accorder le verbe avec le sujet. « Dort » devient « dorment »."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Grammatik",
+     "Grammatiken"
+    ],
+    "indizi": [
+     "Eine Katze mehr und schon muss sich etwas ändern.",
+     "Die Zeichnung ist fertig. Das Problem steht direkt darunter.",
+     "In der Bildunterschrift ist jedes Wort richtig geschrieben.",
+     "Das Kind hat das Nomen schon in die Mehrzahl gesetzt.",
+     "Jetzt muss auch das Verb im Plural schlafen."
+    ],
+    "spiegazioni": [
+     "Mit der zweiten Katze wechselt das Subjekt vom Singular in den Plural.",
+     "Der Satz unter dem Bild muss nun zur neuen Szene passen.",
+     "Auch ohne Rechtschreibfehler kann ein Satz einen Fehler bei der Übereinstimmung von Subjekt und Verb enthalten.",
+     "Aus „Katze“ wird „Katzen“.",
+     "Die Grammatik verlangt, dass das Verb zum Subjekt passt. Aus „Die Katze schläft“ wird „Die Katzen schlafen“."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "anticorpo",
+  "indizi": [
+   "Non serve vedere il volto per riconoscere il bersaglio.",
+   "Mi basta un dettaglio della superficie.",
+   "In una goccia di sangue viaggiamo in tanti.",
+   "Se il dettaglio cambia, la presa può indebolirsi.",
+   "Nei manuali somiglio a una ipsilon a braccia aperte."
+  ],
+  "forme": [
+   "anticorpo",
+   "anticorpi",
+   "immunoglobulina",
+   "immunoglobuline"
+  ],
+  "difficolta": "hard",
+  "categoria": "corpo",
+  "temi": [
+   "corpo"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "spiegazioni": [
+   "Un anticorpo può riconoscere una piccola parte di una molecola.",
+   "La porzione di antigene riconosciuta si chiama epitopo.",
+   "Nel plasma circolano molti anticorpi diversi.",
+   "Una variazione dell’epitopo può ridurre la forza del legame.",
+   "La forma a Y rappresenta una singola unità di anticorpo, con due estremità che legano l’antigene."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "anticorpo",
+     "anticorpi",
+     "immunoglobulina",
+     "immunoglobuline"
+    ],
+    "indizi": [
+     "Non serve vedere il volto per riconoscere il bersaglio.",
+     "Mi basta un dettaglio della superficie.",
+     "In una goccia di sangue viaggiamo in tanti.",
+     "Se il dettaglio cambia, la presa può indebolirsi.",
+     "Nei manuali somiglio a una ipsilon a braccia aperte."
+    ],
+    "spiegazioni": [
+     "Un anticorpo può riconoscere una piccola parte di una molecola.",
+     "La porzione di antigene riconosciuta si chiama epitopo.",
+     "Nel plasma circolano molti anticorpi diversi.",
+     "Una variazione dell’epitopo può ridurre la forza del legame.",
+     "La forma a Y rappresenta una singola unità di anticorpo, con due estremità che legano l’antigene."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "antibody",
+     "antibodies",
+     "immunoglobulin",
+     "immunoglobulins"
+    ],
+    "indizi": [
+     "I can recognise my target without seeing a face.",
+     "One tiny detail on the surface is enough for me.",
+     "A single drop of blood carries countless others like me.",
+     "If that detail changes, my grip can weaken.",
+     "In textbooks, I’m often drawn with my arms spread wide in the shape of a Y."
+    ],
+    "spiegazioni": [
+     "An antibody can recognise a small part of a molecule.",
+     "The part of an antigen that an antibody recognises is called an epitope.",
+     "Many different antibodies circulate in blood plasma.",
+     "A change in the epitope can weaken the bond between the antibody and the antigen.",
+     "The Y represents a single antibody unit with an antigen-binding site at the tip of each arm."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "anticuerpo",
+     "anticuerpos",
+     "inmunoglobulina",
+     "inmunoglobulinas"
+    ],
+    "indizi": [
+     "Puedo reconocer a mi objetivo sin verle la cara.",
+     "Me basta un detalle de la superficie.",
+     "En una gota de sangre viajamos en gran número.",
+     "Si ese detalle cambia, puede que me cueste más sujetarme.",
+     "En los libros de texto suelen dibujarme con dos brazos abiertos en forma de Y."
+    ],
+    "spiegazioni": [
+     "Un anticuerpo puede reconocer una pequeña parte de una molécula.",
+     "La parte del antígeno que reconoce el anticuerpo se llama epítopo.",
+     "En el plasma circulan muchos anticuerpos distintos.",
+     "Un cambio en el epítopo puede debilitar la unión.",
+     "La Y representa una unidad de anticuerpo. Los extremos de los dos brazos se unen al antígeno."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "anticorpo",
+     "anticorpos",
+     "imunoglobulina",
+     "imunoglobulinas"
+    ],
+    "indizi": [
+     "Não preciso ver o rosto para reconhecer o alvo.",
+     "Basta um detalhe na superfície.",
+     "Uma só gota de sangue pode carregar milhares de nós.",
+     "Se esse detalhe mudar, posso me prender com menos força.",
+     "Nos livros, costumam me desenhar com dois braços abertos em forma de Y."
+    ],
+    "spiegazioni": [
+     "Um anticorpo pode reconhecer uma pequena parte de uma molécula.",
+     "O trecho do antígeno que o anticorpo reconhece se chama epítopo.",
+     "Muitos anticorpos diferentes circulam no plasma sanguíneo.",
+     "Uma mudança no epítopo pode enfraquecer a ligação com o anticorpo.",
+     "O desenho em Y representa uma unidade de anticorpo com duas extremidades que se ligam ao antígeno."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "anticorps",
+     "immunoglobuline",
+     "immunoglobulines"
+    ],
+    "indizi": [
+     "Pas besoin de voir un visage pour reconnaître ma cible.",
+     "Un détail à la surface me suffit.",
+     "Dans une goutte de sang, nous voyageons en grand nombre.",
+     "Si ce détail change, ma prise peut se relâcher.",
+     "Dans les manuels, on me dessine souvent avec deux bras écartés en forme de Y."
+    ],
+    "spiegazioni": [
+     "Un anticorps peut reconnaître une toute petite partie d’une molécule.",
+     "La portion de l’antigène reconnue par l’anticorps s’appelle un épitope.",
+     "De nombreux anticorps différents circulent dans le plasma.",
+     "Une modification de l’épitope peut affaiblir la liaison.",
+     "Le Y représente une unité d’anticorps. Les extrémités des deux bras se lient à l’antigène."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Antikörper",
+     "Antikörpern",
+     "Antikörpers",
+     "Immunglobulin",
+     "Immunglobuline"
+    ],
+    "indizi": [
+     "Um mein Ziel zu erkennen, muss ich kein Gesicht sehen.",
+     "Mir genügt ein winziges Detail an der Oberfläche.",
+     "In einem einzigen Blutstropfen sind viele von uns unterwegs.",
+     "Verändert sich das Detail, kann mein Griff schwächer werden.",
+     "Im Lehrbuch breite ich oft beide Arme aus wie ein Y."
+    ],
+    "spiegazioni": [
+     "Ein Antikörper kann einen kleinen Teil eines Moleküls erkennen.",
+     "Den Bereich eines Antigens, den der Antikörper erkennt, nennt man Epitop.",
+     "Im Blutplasma zirkulieren viele verschiedene Antikörper.",
+     "Eine Veränderung des Epitops kann die Bindung an den Antikörper schwächen.",
+     "Das Y stellt eine einzelne Antikörpereinheit dar. An den beiden Armspitzen kann das Antigen binden."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "ago",
+  "indizi": [
+   "Faccio un buco per chiuderne un altro.",
+   "Mi cercano quando il gomito spunta dalla manica.",
+   "A ogni passaggio avvicino due lembi.",
+   "Se sbaglio strada, qualcuno si succhia un dito.",
+   "Chi mi segue resta nella stoffa. Io torno nella scatola."
+  ],
+  "forme": [
+   "ago",
+   "aghi"
+  ],
+  "difficolta": "hard",
+  "categoria": "oggetti",
+  "temi": [
+   "oggetti"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "spiegazioni": [
+   "L’ago perfora il tessuto per ricucire uno strappo.",
+   "La manica si è aperta all’altezza del gomito.",
+   "Il filo trascinato dall’ago tiene insieme i bordi.",
+   "Se la punta scivola, può pungere il dito che regge la stoffa.",
+   "Nella cucitura rimane il filo, mentre l’ago si ripone."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ago",
+     "aghi"
+    ],
+    "indizi": [
+     "Faccio un buco per chiuderne un altro.",
+     "Mi cercano quando il gomito spunta dalla manica.",
+     "A ogni passaggio avvicino due lembi.",
+     "Se sbaglio strada, qualcuno si succhia un dito.",
+     "Chi mi segue resta nella stoffa. Io torno nella scatola."
+    ],
+    "spiegazioni": [
+     "L’ago perfora il tessuto per ricucire uno strappo.",
+     "La manica si è aperta all’altezza del gomito.",
+     "Il filo trascinato dall’ago tiene insieme i bordi.",
+     "Se la punta scivola, può pungere il dito che regge la stoffa.",
+     "Nella cucitura rimane il filo, mentre l’ago si ripone."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "needle",
+     "needles"
+    ],
+    "indizi": [
+     "I make one hole to close another.",
+     "They look for me when an elbow pokes through a sleeve.",
+     "Each pass draws two edges closer.",
+     "One wrong turn and someone sucks a finger.",
+     "What follows me stays in the fabric. I go back in the box."
+    ],
+    "spiegazioni": [
+     "A needle pierces the cloth to mend a tear.",
+     "The sleeve has worn through at the elbow.",
+     "The thread drawn through by the needle pulls the edges together.",
+     "A slipping needle can prick the finger holding the cloth.",
+     "The thread stays in the seam while the needle goes back in the sewing box."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "aguja",
+     "agujas"
+    ],
+    "indizi": [
+     "Abro un agujero para cerrar otro.",
+     "Me buscan cuando asoma un codo por la manga.",
+     "Con cada pasada acerco dos bordes.",
+     "Si me desvío, alguien se chupa un dedo.",
+     "Lo que me sigue se queda en la tela. Yo vuelvo a la caja."
+    ],
+    "spiegazioni": [
+     "La aguja perfora la tela para coser un desgarro.",
+     "La manga se ha roto a la altura del codo.",
+     "El hilo que arrastra la aguja une los bordes.",
+     "La punta puede pinchar el dedo que sujeta la tela.",
+     "El hilo queda en la costura y la aguja vuelve al costurero."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "agulha",
+     "agulhas"
+    ],
+    "indizi": [
+     "Faço um furo para fechar outro.",
+     "Procuram por mim quando um cotovelo aparece na manga rasgada.",
+     "A cada passagem aproximo duas bordas.",
+     "Se me desvio, alguém chupa o dedo.",
+     "O que me segue fica no tecido. Eu volto para a caixa."
+    ],
+    "spiegazioni": [
+     "A agulha perfura o tecido para costurar um rasgo.",
+     "A manga se abriu na altura do cotovelo.",
+     "A linha que passa com a agulha une as bordas.",
+     "A ponta pode furar o dedo que segura o tecido.",
+     "A linha fica na costura e a agulha volta para a caixa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "aiguille",
+     "aiguilles"
+    ],
+    "indizi": [
+     "Je fais un trou pour en fermer un autre.",
+     "On me cherche quand un coude passe à travers une manche.",
+     "À chaque passage, je rapproche deux bords.",
+     "Si je dévie, quelqu’un se suce le doigt.",
+     "Ce qui me suit reste dans le tissu. Je retourne dans la boîte."
+    ],
+    "spiegazioni": [
+     "L’aiguille perce le tissu pour réparer une déchirure.",
+     "La manche est trouée au niveau du coude.",
+     "Le fil entraîné par l’aiguille rapproche les bords.",
+     "La pointe peut piquer le doigt qui tient le tissu.",
+     "Le fil reste dans la couture et on range l’aiguille."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Nadel",
+     "Nadeln"
+    ],
+    "indizi": [
+     "Ich mache ein Loch, um ein anderes zu schließen.",
+     "Man sucht mich, wenn ein Ellbogen durch den Ärmel schaut.",
+     "Mit jedem Durchgang ziehe ich zwei Ränder näher zusammen.",
+     "Einmal daneben und schon steckt ein Finger im Mund.",
+     "Was mir folgt, bleibt im Stoff. Ich komme zurück in die Schachtel."
+    ],
+    "spiegazioni": [
+     "Die Nadel durchsticht den Stoff, um einen Riss zu schließen.",
+     "Der Ärmel hat am Ellbogen ein Loch.",
+     "Der Faden zieht die Stoffränder zusammen.",
+     "Die Spitze kann in den Finger stechen, der den Stoff hält.",
+     "Der Faden bleibt in der Naht, die Nadel kommt zurück ins Nähkästchen."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "tavolozza",
+  "indizi": [
+   "Qui il tramonto si prepara a mezzogiorno.",
+   "Davanti al cavalletto un pollice mi tiene in equilibrio.",
+   "Un po’ di giallo incontra il rosso e nasce l’arancio.",
+   "Se si mescola tutto, il cielo rischia di diventare marrone.",
+   "A sera mi raschiano via le macchie. Il tramonto resta sulla tela."
+  ],
+  "forme": [
+   "tavolozza",
+   "tavolozze"
+  ],
+  "difficolta": "expert",
+  "categoria": "arte",
+  "temi": [
+   "arte"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "spiegazioni": [
+   "Il pittore può preparare i colori della sera a qualunque ora.",
+   "Molte tavolozze hanno un foro per il pollice.",
+   "Con pigmenti gialli e rossi si possono ottenere toni arancioni.",
+   "Mescolando troppi pigmenti, le tinte possono perdere vivacità e virare al bruno.",
+   "Si pulisce il piano di lavoro, ma il dipinto conserva i colori."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tavolozza",
+     "tavolozze"
+    ],
+    "indizi": [
+     "Qui il tramonto si prepara a mezzogiorno.",
+     "Davanti al cavalletto un pollice mi tiene in equilibrio.",
+     "Un po’ di giallo incontra il rosso e nasce l’arancio.",
+     "Se si mescola tutto, il cielo rischia di diventare marrone.",
+     "A sera mi raschiano via le macchie. Il tramonto resta sulla tela."
+    ],
+    "spiegazioni": [
+     "Il pittore può preparare i colori della sera a qualunque ora.",
+     "Molte tavolozze hanno un foro per il pollice.",
+     "Con pigmenti gialli e rossi si possono ottenere toni arancioni.",
+     "Mescolando troppi pigmenti, le tinte possono perdere vivacità e virare al bruno.",
+     "Si pulisce il piano di lavoro, ma il dipinto conserva i colori."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "palette",
+     "palettes"
+    ],
+    "indizi": [
+     "Here the sunset takes shape at noon.",
+     "At the easel, a thumb keeps me steady.",
+     "A little yellow meets red and orange appears.",
+     "Mix everything together and the sky may turn brown.",
+     "At dusk they scrape me clean. The sunset stays on the canvas."
+    ],
+    "spiegazioni": [
+     "A painter can prepare the colours of dusk at any hour.",
+     "Many palettes have a thumb hole for a steady grip.",
+     "Red and yellow pigments can produce orange hues.",
+     "Mixing too many pigments can dull the colours and produce brown tones.",
+     "The artist cleans the palette while the paint stays on the canvas."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "paleta",
+     "paletas"
+    ],
+    "indizi": [
+     "Aquí la puesta de sol empieza al mediodía.",
+     "Frente al caballete, un pulgar me mantiene en equilibrio.",
+     "Un poco de amarillo se une al rojo y nace el naranja.",
+     "Si se mezcla todo, el cielo puede volverse marrón.",
+     "Al anochecer me raspan para limpiarme. El ocaso queda en el lienzo."
+    ],
+    "spiegazioni": [
+     "Se pueden preparar los colores del ocaso a cualquier hora.",
+     "Muchas paletas tienen un orificio para el pulgar.",
+     "Al mezclar pigmentos rojos y amarillos se pueden obtener tonos anaranjados.",
+     "Demasiados pigmentos juntos pueden dar un tono apagado y marrón.",
+     "Al limpiar la paleta se retira la pintura sobrante, pero el cuadro conserva sus colores."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "paleta",
+     "paletas"
+    ],
+    "indizi": [
+     "Aqui o pôr do sol começa ao meio-dia.",
+     "Diante do cavalete, um polegar me dá equilíbrio.",
+     "Um pouco de amarelo encontra o vermelho e surge o laranja.",
+     "Se misturarem tudo, o céu pode ficar marrom.",
+     "Ao anoitecer, raspam as manchas da minha superfície. O pôr do sol fica na tela."
+    ],
+    "spiegazioni": [
+     "O pintor pode preparar as cores do entardecer a qualquer hora.",
+     "Muitas paletas têm um orifício para o polegar.",
+     "Pigmentos vermelhos e amarelos podem formar tons de laranja.",
+     "A mistura de muitos pigmentos pode resultar em tons de marrom.",
+     "O pintor limpa a paleta e as cores permanecem na tela."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "palette",
+     "palettes"
+    ],
+    "indizi": [
+     "Ici, le coucher de soleil se prépare à midi.",
+     "Devant le chevalet, un pouce me tient en équilibre.",
+     "Un peu de jaune rejoint le rouge et l’orange apparaît.",
+     "À trop mélanger, le ciel risque de virer au brun.",
+     "Le soir, on me racle. Le soleil couchant reste sur la toile."
+    ],
+    "spiegazioni": [
+     "On peut préparer les couleurs du soir à toute heure.",
+     "De nombreuses palettes ont un trou pour le pouce.",
+     "Le mélange de pigments rouges et jaunes peut donner de l’orange.",
+     "Le mélange de nombreux pigments peut ternir les couleurs et donner du brun.",
+     "Le peintre nettoie sa palette mais les couleurs restent sur la toile."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Palette",
+     "Paletten"
+    ],
+    "indizi": [
+     "Hier entsteht der Sonnenuntergang schon am Mittag.",
+     "Vor der Staffelei hält mich ein Daumen im Gleichgewicht.",
+     "Ein wenig Gelb trifft auf Rot und schon entsteht Orange.",
+     "Mischt man alles zusammen, kann der Himmel braun werden.",
+     "Abends kratzt man mich sauber. Der Sonnenuntergang bleibt auf der Leinwand."
+    ],
+    "spiegazioni": [
+     "Die Farben des Abends lassen sich zu jeder Tageszeit vorbereiten.",
+     "Viele Paletten haben ein Loch für den Daumen.",
+     "Rote und gelbe Pigmente können zusammen Orange ergeben.",
+     "Mischt man zu viele Pigmente, können matte Brauntöne entstehen.",
+     "Die Palette wird gereinigt, während das Bild seine Farben behält."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "pozzanghera",
+  "indizi": [
+   "Per qualche ora il palazzo ha il tetto sotto i piedi.",
+   "Mi trovi nella buca che ieri evitavi in bicicletta.",
+   "Basta una scarpa per far tremare tutte le finestre.",
+   "Il sole mi porta via un pezzo alla volta.",
+   "Un bambino salta al centro e il palazzo finisce sui pantaloni."
+  ],
+  "forme": [
+   "pozzanghera",
+   "pozzanghere"
+  ],
+  "difficolta": "expert",
+  "categoria": "meteo",
+  "temi": [
+   "meteo"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "spiegazioni": [
+   "La superficie dell’acqua riflette il palazzo capovolto.",
+   "La pioggia si raccoglie in un avvallamento della strada.",
+   "Un passo increspa l’acqua e deforma le finestre riflesse.",
+   "Il calore del sole accelera l’evaporazione.",
+   "Il salto spezza il riflesso e gli schizzi bagnano i pantaloni."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pozzanghera",
+     "pozzanghere"
+    ],
+    "indizi": [
+     "Per qualche ora il palazzo ha il tetto sotto i piedi.",
+     "Mi trovi nella buca che ieri evitavi in bicicletta.",
+     "Basta una scarpa per far tremare tutte le finestre.",
+     "Il sole mi porta via un pezzo alla volta.",
+     "Un bambino salta al centro e il palazzo finisce sui pantaloni."
+    ],
+    "spiegazioni": [
+     "La superficie dell’acqua riflette il palazzo capovolto.",
+     "La pioggia si raccoglie in un avvallamento della strada.",
+     "Un passo increspa l’acqua e deforma le finestre riflesse.",
+     "Il calore del sole accelera l’evaporazione.",
+     "Il salto spezza il riflesso e gli schizzi bagnano i pantaloni."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "puddle",
+     "puddles"
+    ],
+    "indizi": [
+     "For a few hours the roof of a building lies underfoot.",
+     "I'm in the dip you swerved around on your bike yesterday.",
+     "One shoe can make every window shake.",
+     "The sun takes me away a little at a time.",
+     "A child jumps in the middle and the building lands on a pair of trousers."
+    ],
+    "spiegazioni": [
+     "The water reflects the building upside down.",
+     "Rainwater collects in a dip in the road.",
+     "A footstep sends ripples through the reflected windows.",
+     "Sunlight warms the water and speeds up evaporation.",
+     "The jump breaks up the reflection and splashes water onto the trousers."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "charco",
+     "charcos"
+    ],
+    "indizi": [
+     "Durante unas horas, el tejado del edificio queda bajo tus pies.",
+     "Ocupo el bache que ayer esquivaste en bicicleta.",
+     "Un zapato basta para hacer temblar todas las ventanas.",
+     "El sol me va borrando poco a poco.",
+     "Un niño salta en el centro y el edificio acaba en sus pantalones."
+    ],
+    "spiegazioni": [
+     "El agua refleja el edificio al revés.",
+     "La lluvia se acumula en un bache de la calle.",
+     "Una pisada provoca ondas que deforman las ventanas reflejadas.",
+     "El calor del sol acelera la evaporación.",
+     "El salto rompe el reflejo y salpica los pantalones."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "poça",
+     "poças"
+    ],
+    "indizi": [
+     "Por algumas horas, o telhado do prédio fica debaixo dos seus pés.",
+     "Ocupo o buraco do qual você desviou de bicicleta ontem.",
+     "Um sapato basta para fazer todas as janelas tremerem.",
+     "O sol me leva aos poucos.",
+     "Uma criança pula no meio e o prédio vai parar na calça."
+    ],
+    "spiegazioni": [
+     "A água reflete a imagem invertida do prédio.",
+     "A chuva se acumula em um buraco na rua.",
+     "Uma pisada cria ondas que deformam a imagem das janelas.",
+     "O calor do sol acelera a evaporação.",
+     "O pulo desfaz o reflexo e os respingos molham a calça."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "flaque",
+     "flaques"
+    ],
+    "indizi": [
+     "Pendant quelques heures, le toit de l’immeuble se retrouve sous tes pieds.",
+     "J’occupe le creux que tu as évité à vélo hier.",
+     "Une chaussure suffit à faire trembler toutes les fenêtres.",
+     "Le soleil m’efface peu à peu.",
+     "Un enfant saute au milieu et l’immeuble finit sur son pantalon."
+    ],
+    "spiegazioni": [
+     "L’eau reflète l’immeuble à l’envers.",
+     "La pluie s’accumule dans un creux de la chaussée.",
+     "Un pas crée des rides qui déforment le reflet des fenêtres.",
+     "La chaleur du soleil accélère l’évaporation.",
+     "Le saut brise le reflet et les éclaboussures mouillent le pantalon."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Pfütze",
+     "Pfützen"
+    ],
+    "indizi": [
+     "Für ein paar Stunden liegt das Hausdach unter deinen Füßen.",
+     "Ich fülle das Schlagloch, dem du gestern auf dem Rad ausgewichen bist.",
+     "Ein Schuh genügt und alle Fenster zittern.",
+     "Die Sonne lässt mich nach und nach verschwinden.",
+     "Ein Kind springt mitten hinein und das Haus landet auf der Hose."
+    ],
+    "spiegazioni": [
+     "Im Wasser steht das Spiegelbild des Hauses auf dem Kopf.",
+     "In einem Schlagloch sammelt sich Regenwasser.",
+     "Ein Schritt erzeugt Wellen, die das Spiegelbild der Fenster verzerren.",
+     "Die Sonnenwärme beschleunigt die Verdunstung.",
+     "Der Sprung lässt das Spiegelbild verschwinden und das Wasser spritzt auf die Hose."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "trofeo",
+  "indizi": [
+   "Quando si afferra qualcosa di freddo, si nota il suo peso e la superficie lucida che riflette la luce.",
+   "Sorge su un piedistallo di marmo, circondato da riflettori in una sala sontuosa.",
+   "Il suo interno vuoto risuona quando si batte, una forma che contiene aria.",
+   "Solo chi si classifica al primo posto lo riceve; un perdente non può rivendicarlo.",
+   "Una targa di metallo fissata alla sua base riporta l'anno e il nome del primo classificato."
+  ],
+  "forme": [
+   "trofeo",
+   "trofei",
+   "coppa"
+  ],
+  "difficolta": "normal",
+  "categoria": "sport",
+  "temi": [
+   "sport"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "trofeo",
+     "trofei",
+     "coppa"
+    ],
+    "indizi": [
+     "Quando si afferra qualcosa di freddo, si nota il suo peso e la superficie lucida che riflette la luce.",
+     "Sorge su un piedistallo di marmo, circondato da riflettori in una sala sontuosa.",
+     "Il suo interno vuoto risuona quando si batte, una forma che contiene aria.",
+     "Solo chi si classifica al primo posto lo riceve; un perdente non può rivendicarlo.",
+     "Una targa di metallo fissata alla sua base riporta l'anno e il nome del primo classificato."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "trophy",
+     "trophies",
+     "cup"
+    ],
+    "indizi": [
+     "Fingers grasp something cold, then it's placed with care on a table.",
+     "Sits atop a marble pedestal, surrounded by spotlights in a grand hall.",
+     "Its hollow interior echoes when tapped, a shape that holds air.",
+     "Cannot be claimed by a loser; only the top-ranked person receives it.",
+     "A metal plate attached to its base lists the year and the name of the highest-ranked."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "trofeo",
+     "trofeos",
+     "copa"
+    ],
+    "indizi": [
+     "Los dedos agarran algo frío, luego se coloca con cuidado sobre una mesa.",
+     "Se encuentra sobre un pedestal de mármol, rodeado de focos en un gran salón.",
+     "Su interior hueco resuena al golpearlo, una forma que contiene aire.",
+     "No puede ser reclamado por un perdedor; solo la persona en primer lugar lo recibe.",
+     "Una placa de metal fijada a su base muestra el año y el nombre del más alto clasificado."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "troféu",
+     "troféus",
+     "taça"
+    ],
+    "indizi": [
+     "Segurar algo frio com as mãos, depois colocar com cuidado sobre uma mesa.",
+     "Fica no topo de um pedestal de mármore, cercado por holofotes em um salão grandioso.",
+     "O interior oco ecoa quando tocado, uma forma que contém ar.",
+     "Não pode ser reclamado por um perdedor; apenas a pessoa mais bem classificada o recebe.",
+     "Uma placa de metal fixada na base lista o ano e o nome do mais bem classificado."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "trophée",
+     "trophées",
+     "coupe"
+    ],
+    "indizi": [
+     "Les doigts saisissent quelque chose de froid, puis il est posé avec soin sur une table.",
+     "Se trouve sur un piédestal en marbre, entouré de projecteurs dans un grand hall.",
+     "Son intérieur creux résonne lorsqu'on le tapote, une forme qui contient de l'air.",
+     "Ne peut être réclamé par un perdant ; seule la personne en première place le reçoit.",
+     "Une plaque de métal fixée à sa base indique l'année et le nom du plus haut classé."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Trophäe",
+     "Trophäen",
+     "Pokal"
+    ],
+    "indizi": [
+     "Die Finger greifen etwas Kaltes, dann wird es vorsichtig auf einen Tisch gestellt.",
+     "Steht auf einem Marmorpodest, umgeben von Scheinwerfern in einem großen Saal.",
+     "Ihr hohles Inneres hallt, wenn man darauf klopft, eine Form, die Luft enthält.",
+     "Kann nicht von einem Verlierer beansprucht werden; nur die Person an erster Stelle erhält sie.",
+     "Eine Metalltafel an ihrer Basis zeigt das Jahr und den Namen des Bestplatzierten."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "gelsomino",
+  "indizi": [
+   "Il silenzio della sera si spezza con un profumo dolce prima di vedere qualcosa.",
+   "Vecchie mura di giardini e pergolati di legno sostengono i suoi rami rampicanti.",
+   "Si aprono al tramonto, rilasciando un profumo intenso nell'aria fresca.",
+   "Il rampicante non può salire da solo; ha bisogno di qualcosa a cui aggrapparsi.",
+   "Una piccola stella si apre nel buio, con cinque petali appuntiti."
+  ],
+  "forme": [
+   "gelsomino",
+   "gelsomini"
+  ],
+  "difficolta": "normal",
+  "categoria": "natura",
+  "temi": [
+   "natura"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "gelsomino",
+     "gelsomini"
+    ],
+    "indizi": [
+     "Il silenzio della sera si spezza con un profumo dolce prima di vedere qualcosa.",
+     "Vecchie mura di giardini e pergolati di legno sostengono i suoi rami rampicanti.",
+     "Si aprono al tramonto, rilasciando un profumo intenso nell'aria fresca.",
+     "Il rampicante non può salire da solo; ha bisogno di qualcosa a cui aggrapparsi.",
+     "Una piccola stella si apre nel buio, con cinque petali appuntiti."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "jasmine",
+     "jasmines"
+    ],
+    "indizi": [
+     "The evening hush breaks with a sweet perfume before you see anything.",
+     "Old garden walls and wooden trellises hold its climbing branches.",
+     "They open after sunset, releasing a thick scent into the cool air.",
+     "The vine cannot climb alone; it needs something to hold onto.",
+     "Each bloom has five pointed petals arranged like a star."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "jazmín",
+     "jazmines"
+    ],
+    "indizi": [
+     "El silencio del atardecer se rompe con un perfume dulce antes de ver algo.",
+     "Viejos muros de jardín y pérgolas de madera sostienen sus ramas trepadoras.",
+     "Se abren al anochecer, liberando un perfume intenso en el aire fresco.",
+     "La trepadora no puede subir sola; necesita algo a lo que agarrarse.",
+     "Una pequeña estrella se abre en la oscuridad, con cinco pétalos puntiagudos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "jasmim",
+     "jasmins"
+    ],
+    "indizi": [
+     "O silêncio da noite se quebra com um perfume doce antes de se ver qualquer coisa.",
+     "Muros antigos de jardim e treliças de madeira sustentam seus ramos trepadores.",
+     "Elas se abrem após o pôr do sol, liberando um aroma denso no ar fresco.",
+     "A trepadeira não consegue subir sozinha; precisa de algo para se agarrar.",
+     "Cada flor tem cinco pétalas pontudas dispostas como uma estrela."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "jasmin",
+     "jasmins"
+    ],
+    "indizi": [
+     "Le silence du crépuscule se brise avec un parfum sucré avant de voir quoi que ce soit.",
+     "Les vieux murs de jardin et les pergolas de bois soutiennent ses branches grimpantes.",
+     "Ils s'ouvrent au coucher du soleil, diffusant un parfum intense dans l'air frais.",
+     "La liane ne peut pas grimper seule ; un support est nécessaire.",
+     "Les pétales pointus s'ouvrent en étoile dans l'obscurité, cinq par fleur."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Jasmin",
+     "Jasmine",
+     "Jasminblüte"
+    ],
+    "indizi": [
+     "Ein süßer Duft durchbricht die Abendstille, bevor man etwas sieht.",
+     "Alte Gartenmauern und hölzerne Pergolen tragen seine kletternden Äste.",
+     "Sie öffnen sich nach Sonnenuntergang und erfüllen die kühle Luft mit einem intensiven Duft.",
+     "Die Kletterpflanze kann nicht allein klettern; sie braucht etwas, woran sie sich halten kann.",
+     "Ein kleiner weißer Stern öffnet sich in der Dunkelheit, mit fünf spitzen Blütenblättern."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "gabbiano",
+  "indizi": [
+   "Il molo sembra sbagliato la mattina in cui non c'è.",
+   "Ali bianche cavalcano il vento sopra gru di porto e barche da pesca.",
+   "Si blocca in volo, poi fa cadere un mitile su una roccia per romperlo.",
+   "Non può tuffarsi in profondità sotto le onde per cacciare.",
+   "Una piuma solitaria sulla passerella conferma la sua presenza."
+  ],
+  "forme": [
+   "gabbiano",
+   "gabbiani"
+  ],
+  "difficolta": "normal",
+  "categoria": "animali",
+  "temi": [
+   "animali"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "gabbiano",
+     "gabbiani"
+    ],
+    "indizi": [
+     "Il molo sembra sbagliato la mattina in cui non c'è.",
+     "Ali bianche cavalcano il vento sopra gru di porto e barche da pesca.",
+     "Si blocca in volo, poi fa cadere un mitile su una roccia per romperlo.",
+     "Non può tuffarsi in profondità sotto le onde per cacciare.",
+     "Una piuma solitaria sulla passerella conferma la sua presenza."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "seagull",
+     "gull",
+     "gulls",
+     "seagulls"
+    ],
+    "indizi": [
+     "The dock feels wrong the morning it's missing.",
+     "White wings ride the wind above harbor cranes and fishing boats.",
+     "It hovers, then drops a mussel onto stone to crack it open.",
+     "It cannot plunge deep beneath the waves to hunt.",
+     "A lone feather on the boardwalk confirms it was here."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "gaviota",
+     "gaviotas"
+    ],
+    "indizi": [
+     "El muelle parece incompleto la mañana en que falta.",
+     "Alas blancas cabalgan el viento sobre grúas del puerto y barcas de pesca.",
+     "Deja caer un mejillón contra una piedra para romperlo.",
+     "No puede sumergirse en profundidad bajo las olas para cazar.",
+     "Una pluma solitaria en el paseo confirma que estuvo aquí."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "gaivota",
+     "gaivotas"
+    ],
+    "indizi": [
+     "O cais parece errado na manhã em que falta.",
+     "Asas brancas cavalgam o vento sobre guindastes do porto e barcos de pesca.",
+     "Fica suspensa no ar e deixa cair um mexilhão contra uma pedra para quebrá-lo.",
+     "Não pode mergulhar fundo sob as ondas para caçar.",
+     "Uma pluma solitária na areia confirma que esteve aqui."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "mouette",
+     "mouettes",
+     "goéland",
+     "goélands"
+    ],
+    "indizi": [
+     "Le ponton semble vide le matin où elle manque.",
+     "Des ailes blanches planent au-dessus des grues portuaires et des bateaux de pêche.",
+     "Elle plane, puis lâche une moule sur une pierre pour la casser.",
+     "Impossible de plonger profondément sous les vagues pour chasser.",
+     "Une plume isolée sur la promenade confirme sa présence."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Möwe",
+     "Möwen",
+     "Seemöwe",
+     "Seemöwen"
+    ],
+    "indizi": [
+     "Der Kai wirkt falsch am Morgen, an dem sie fehlt.",
+     "Weiße Flügel reiten den Wind über Hafenkräne und Fischerboote.",
+     "Sie hält sich in der Luft und lässt eine Muschel auf einen Stein fallen, um sie zu brechen.",
+     "Sie kann nicht tief unter die Wellen tauchen, um zu jagen.",
+     "Eine einzelne Feder auf dem Steg bestätigt ihre Anwesenheit."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "acustica",
+  "indizi": [
+   "Prima del concerto, qualcuno batte le mani in una sala vuota.",
+   "Il cronometro misura quanto tarda a spegnersi quel colpo.",
+   "Un tendaggio può cambiare il risultato senza spostare il palco.",
+   "Non descrive colori né quantità di luce.",
+   "Questa scienza calcola il ritorno di un grido in una cattedrale."
+  ],
+  "forme": [
+   "acustica"
+  ],
+  "difficolta": "hard",
+  "categoria": "scienza",
+  "temi": [
+   "scienza"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "acustica"
+    ],
+    "indizi": [
+     "Prima del concerto, qualcuno batte le mani in una sala vuota.",
+     "Il cronometro misura quanto tarda a spegnersi quel colpo.",
+     "Un tendaggio può cambiare il risultato senza spostare il palco.",
+     "Non descrive colori né quantità di luce.",
+     "Questa scienza calcola il ritorno di un grido in una cattedrale."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "acoustics"
+    ],
+    "indizi": [
+     "Before the concert, someone claps in an empty hall.",
+     "A timer measures how long that clap takes to die.",
+     "A curtain can change the result without moving the stage.",
+     "The discipline describes no colors and no light.",
+     "This science computes the return of a shout in a cathedral."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "acústica"
+    ],
+    "indizi": [
+     "Antes del concierto, alguien aplaude en un salón vacío.",
+     "Un cronómetro mide cuánto tarda en apagarse ese aplauso.",
+     "Un telón puede cambiar el resultado sin mover el escenario.",
+     "La disciplina no describe colores ni luz.",
+     "Esta ciencia calcula el retorno de un grito en una catedral."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "acústica"
+    ],
+    "indizi": [
+     "Antes do concerto, alguém bate palmas numa sala vazia.",
+     "Um temporizador mede quanto tempo leva para se apagar essa batida.",
+     "Uma cortina pode mudar o resultado sem mover o palco.",
+     "A disciplina não descreve cores nem luz.",
+     "Esta ciência calcula o retorno de um grito em uma catedral."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "acoustique"
+    ],
+    "indizi": [
+     "Avant le concert, quelqu'un frappe des mains dans une salle vide.",
+     "Un chronomètre mesure combien de temps met ce claquement à s'éteindre.",
+     "Un rideau peut changer le résultat sans déplacer la scène.",
+     "La discipline ne décrit aucune couleur ni lumière.",
+     "Cette science calcule le retour d'un cri dans une cathédrale."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Akustik"
+    ],
+    "indizi": [
+     "Vor dem Konzert klatscht jemand in einem leeren Saal.",
+     "Eine Stoppuhr misst, wie lange das Klatschen nachklingt.",
+     "Ein Vorhang kann das Ergebnis ändern, ohne die Bühne zu verschieben.",
+     "Die Disziplin beschreibt keine Farben und kein Licht.",
+     "Diese Wissenschaft berechnet die Rückkehr eines Rufs in einer Kathedrale."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "nascondere",
+  "indizi": [
+   "I passi degli invitati si avvicinano alla cucina.",
+   "Sposti il regalo dietro le pentole del fornello.",
+   "Basta un lembo di carta fuori posto per fallire.",
+   "Il contrario è mostrare ciò che tieni lontano dagli sguardi.",
+   "Lo fai perché qualcuno cerchi o perché nessuno trovi."
+  ],
+  "forme": [
+   "nascondere",
+   "celare",
+   "occultare"
+  ],
+  "difficolta": "normal",
+  "categoria": "azioni",
+  "temi": [
+   "azioni"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "nascondere",
+     "celare",
+     "occultare"
+    ],
+    "indizi": [
+     "I passi degli invitati si avvicinano alla cucina.",
+     "Sposti il regalo dietro le pentole del fornello.",
+     "Basta un lembo di carta fuori posto per fallire.",
+     "Il contrario è mostrare ciò che tieni lontano dagli sguardi.",
+     "Lo fai perché qualcuno cerchi o perché nessuno trovi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "hide",
+     "conceal"
+    ],
+    "indizi": [
+     "The footsteps of the guests come closer to the kitchen.",
+     "You move the present behind the pots on the stove.",
+     "A stray corner of paper is enough for failure.",
+     "The opposite is showing what you keep far from eyes.",
+     "You do it so someone searches or so nobody finds."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "esconder",
+     "ocultar"
+    ],
+    "indizi": [
+     "Los pasos de los invitados se acercan a la cocina.",
+     "Mueves el regalo detrás de las ollas del fogón.",
+     "Basta un borde de papel fuera de sitio para fracasar.",
+     "Lo contrario es mostrar lo que tienes lejos de las miradas.",
+     "Lo haces para que alguien busque o para que nadie encuentre."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "esconder",
+     "ocultar"
+    ],
+    "indizi": [
+     "Os passos dos convidados se aproximam da cozinha.",
+     "Você muda o presente para trás das panelas do fogão.",
+     "Basta uma ponta de papel fora do lugar para falhar.",
+     "O contrário é mostrar o que você tem longe dos olhares.",
+     "Você faz isso para que alguém procure ou para que ninguém encontre."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cacher",
+     "dissimuler"
+    ],
+    "indizi": [
+     "Les pas des invités s'approchent de la cuisine.",
+     "Tu déplaces le cadeau derrière les casseroles du fourneau.",
+     "Un coin de papier mal placé suffit pour échouer.",
+     "L'inverse consiste à montrer ce que tu tiens loin des regards.",
+     "Tu le fais pour que quelqu'un cherche ou que personne ne trouve."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "verstecken",
+     "verbergen"
+    ],
+    "indizi": [
+     "Die Schritte der Gäste kommen der Küche näher.",
+     "Du schiebst das Geschenk hinter die Töpfe am Herd.",
+     "Ein Papierrand an der falschen Stelle reicht zum Scheitern.",
+     "Das Gegenteil ist zu zeigen, was du von Blicken fernhältst.",
+     "Du tust es, damit jemand sucht oder niemand es findet."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "restaurato",
+  "indizi": [
+   "Il cartellino mostra ancora la data originale.",
+   "Rimosso dalla parete del museo per mesi.",
+   "Piccoli tamponi hanno asportato la vernice ingiallita.",
+   "Gli addetti conservano le tracce del tempo.",
+   "Di nuovo in sala, il dipinto è come nuovo dopo le cure."
+  ],
+  "forme": [
+   "restaurato",
+   "restaurata",
+   "restaurate",
+   "restaurati"
+  ],
+  "difficolta": "hard",
+  "categoria": "arte",
+  "temi": [
+   "arte"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "restaurato",
+     "restaurata",
+     "restaurate",
+     "restaurati"
+    ],
+    "indizi": [
+     "Il cartellino mostra ancora la data originale.",
+     "Rimosso dalla parete del museo per mesi.",
+     "Piccoli tamponi hanno asportato la vernice ingiallita.",
+     "Gli addetti conservano le tracce del tempo.",
+     "Di nuovo in sala, il dipinto è come nuovo dopo le cure."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "restored"
+    ],
+    "indizi": [
+     "The label still shows the original date.",
+     "Removed from the museum wall for months.",
+     "Small sponges wiped away yellowed varnish.",
+     "Workers keep the traces of time.",
+     "Back in the hall, the painting looks like new after care."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "restaurado",
+     "restaurada",
+     "restauradas",
+     "restaurados"
+    ],
+    "indizi": [
+     "La etiqueta aún muestra la fecha original.",
+     "Retirado de la pared del museo por meses.",
+     "Pequeños hisopos eliminaron el barniz amarillento.",
+     "Los trabajadores conservan las huellas del tiempo.",
+     "De vuelta en la sala, la pintura está como nueva tras los cuidados."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "restaurado",
+     "restaurada",
+     "restauradas",
+     "restaurados"
+    ],
+    "indizi": [
+     "A etiqueta ainda mostra a data original.",
+     "Removido da parede do museu por meses.",
+     "Pequenos cotonetes removeram o verniz amarelado.",
+     "Os profissionais conservam as marcas do tempo.",
+     "De volta à sala, a pintura está como nova após os cuidados."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "restauré",
+     "restaurée",
+     "restaurées",
+     "restaurés"
+    ],
+    "indizi": [
+     "L'étiquette montre encore la date originale.",
+     "Retiré du mur du musée pendant des mois.",
+     "De petits tampons ont enlevé le vernis jauni.",
+     "Les intervenants conservent les traces du temps.",
+     "De retour en salle, le tableau est comme neuf après les soins."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "restauriert",
+     "wiederhergestellt",
+     "restaurierte",
+     "restauriertes"
+    ],
+    "indizi": [
+     "Das Etikett zeigt noch das ursprüngliche Datum.",
+     "Monatelang von der Museumswand entfernt.",
+     "Kleine Wattebäusche entfernten gelblichen Lack.",
+     "Die Arbeiter bewahren die Spuren der Zeit.",
+     "Zurück im Saal ist das Gemälde nach der Pflege wie neu."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "salmone",
+  "indizi": [
+   "Un errante lascia l'oceano verso un torrente.",
+   "Dopo anni in acque salate, la risalita inizia.",
+   "Un olfatto acuto guida fino al torrente natio.",
+   "Una diga blocca il ritorno e chiude il viaggio.",
+   "Le uova si depositano tra i ciottoli dove il viaggio inizia."
+  ],
+  "forme": [
+   "salmone",
+   "salmoni"
+  ],
+  "difficolta": "normal",
+  "categoria": "animali",
+  "temi": [
+   "animali"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "salmone",
+     "salmoni"
+    ],
+    "indizi": [
+     "Un errante lascia l'oceano verso un torrente.",
+     "Dopo anni in acque salate, la risalita inizia.",
+     "Un olfatto acuto guida fino al torrente natio.",
+     "Una diga blocca il ritorno e chiude il viaggio.",
+     "Le uova si depositano tra i ciottoli dove il viaggio inizia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "salmon",
+     "salmons"
+    ],
+    "indizi": [
+     "A traveler leaves the ocean toward a narrow stream.",
+     "After years in salty waters, the climb begins upstream.",
+     "A keen nose leads the way to the birth stream.",
+     "A dam blocks the return, ending the journey.",
+     "Eggs settle among the gravel where the journey starts."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "salmón",
+     "salmones"
+    ],
+    "indizi": [
+     "Un viajero deja el océano hacia un arroyo estrecho.",
+     "Años en aguas saladas preceden la subida río arriba.",
+     "Un olfato agudo guía hasta el arroyo natal.",
+     "Una presa bloquea el regreso y termina el viaje.",
+     "Los huevos se depositan entre guijarros donde comienza el viaje."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "salmão",
+     "salmões"
+    ],
+    "indizi": [
+     "Um viajante deixa o oceano rumo a um riacho.",
+     "Anos em águas salgadas precedem a subida rio acima.",
+     "Um olfato agudo guia até o riacho natal.",
+     "Uma barragem bloqueia o retorno e encerra a viagem.",
+     "Os ovos se depositam entre cascalho onde a jornada começa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "saumon",
+     "saumons"
+    ],
+    "indizi": [
+     "Un voyageur quitte l'océan vers un ruisseau.",
+     "Après des années en eaux salées, la remontée commence.",
+     "Un odorat aigu guide jusqu'au ruisseau natal.",
+     "Un barrage bloque le retour et met fin au voyage.",
+     "Les œufs se déposent entre les galets où le voyage commence."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Lachs",
+     "Lachse",
+     "Lachsen",
+     "Lachses"
+    ],
+    "indizi": [
+     "Ein Reisender verlässt den Ozean Richtung Bach.",
+     "Nach Jahren im Salzwasser beginnt der Aufstieg flussaufwärts.",
+     "Ein feiner Geruchssinn führt zum heimischen Bach.",
+     "Ein Damm blockiert die Rückkehr und beendet die Reise.",
+     "Die Eier liegen zwischen Kieseln, wo die Reise beginnt."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "dubbio",
+  "indizi": [
+   "Sulla soglia, la mano cerca di nuovo le chiavi.",
+   "Un ricordo dice sì, un altro lo contraddice.",
+   "Non cambio la serratura eppure ti faccio risalire.",
+   "Una prova può sciogliermi, un forse mi tiene in vita.",
+   "Basta un secondo per farmi tornare."
+  ],
+  "forme": [
+   "dubbio",
+   "dubbi",
+   "incertezza"
+  ],
+  "difficolta": "hard",
+  "categoria": "emozioni",
+  "temi": [
+   "emozioni"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "dubbio",
+     "dubbi",
+     "incertezza"
+    ],
+    "indizi": [
+     "Sulla soglia, la mano cerca di nuovo le chiavi.",
+     "Un ricordo dice sì, un altro lo contraddice.",
+     "Non cambio la serratura eppure ti faccio risalire.",
+     "Una prova può sciogliermi, un forse mi tiene in vita.",
+     "Basta un secondo per farmi tornare."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "doubt",
+     "doubts",
+     "uncertainty"
+    ],
+    "indizi": [
+     "At the threshold, a hand reaches again for the keys.",
+     "One memory says yes, another contradicts it.",
+     "The lock stays unchanged, yet it sends you back up.",
+     "Proof can dissolve it, a maybe keeps it alive.",
+     "A single second can make you return."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "duda",
+     "dudas",
+     "incertidumbre"
+    ],
+    "indizi": [
+     "En el umbral, la mano busca de nuevo las llaves.",
+     "Un recuerdo dice sí, otro lo contradice.",
+     "No cambio la cerradura y aun así te hago subir.",
+     "Una prueba puede disolverme, un quizá me mantiene viva.",
+     "Basta un segundo para que vuelva."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "dúvida",
+     "dúvidas",
+     "incerteza"
+    ],
+    "indizi": [
+     "No limiar, a mão procura de novo as chaves.",
+     "Uma lembrança diz sim, outra contradiz.",
+     "Não troco a fechadura e mesmo assim te faço subir.",
+     "Uma prova pode me dissolver, um talvez me mantém viva.",
+     "Basta um segundo para eu voltar."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "doute",
+     "doutes",
+     "incertitude"
+    ],
+    "indizi": [
+     "Au seuil, la main cherche de nouveau les clés.",
+     "Un souvenir dit oui, un autre le contredit.",
+     "La serrure ne change pas et pourtant je te fais remonter.",
+     "Une preuve peut me dissoudre, un peut-être me maintient en vie.",
+     "Une seule seconde suffit pour me faire revenir."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Zweifel",
+     "Zweifeln",
+     "Ungewissheit"
+    ],
+    "indizi": [
+     "An der Schwelle sucht die Hand noch einmal nach den Schlüsseln.",
+     "Eine Erinnerung sagt ja, eine andere widerspricht.",
+     "Das Schloss bleibt gleich und dennoch bringe ich dich zurück.",
+     "Ein Beweis kann mich auflösen, ein Vielleicht hält mich am Leben.",
+     "Eine einzige Sekunde reicht, um mich zurückzubringen."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "centrale",
+  "indizi": [
+   "Un posto ha un vicino per lato, ma non basta.",
+   "Al cinema restano nove posti liberi nella stessa fila.",
+   "Ne conti quattro a destra e quattro a sinistra.",
+   "Un solo aggiunto a un'estremità termina l'esclusiva.",
+   "Cerchi l'aggettivo che descrive il posto numero cinque."
+  ],
+  "forme": [
+   "centrale",
+   "centrali"
+  ],
+  "difficolta": "expert",
+  "categoria": "qualità",
+  "temi": [
+   "qualità"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "centrale",
+     "centrali"
+    ],
+    "indizi": [
+     "Un posto ha un vicino per lato, ma non basta.",
+     "Al cinema restano nove posti liberi nella stessa fila.",
+     "Ne conti quattro a destra e quattro a sinistra.",
+     "Un solo aggiunto a un'estremità termina l'esclusiva.",
+     "Cerchi l'aggettivo che descrive il posto numero cinque."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "central",
+     "middle"
+    ],
+    "indizi": [
+     "A spot has a neighbor on each side, but that's not enough.",
+     "At the cinema, nine free seats remain in the same row.",
+     "You count four to the right and four to the left.",
+     "A single addition to an end ends the exclusivity.",
+     "You're looking for the adjective describing seat number five."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "central",
+     "centrales"
+    ],
+    "indizi": [
+     "Un lugar tiene un vecino a cada lado, pero no basta.",
+     "En el cine quedan nueve asientos libres en la misma fila.",
+     "Cuentas cuatro a la derecha y cuatro a la izquierda.",
+     "Una sola adición a un extremo termina la exclusividad.",
+     "Buscas el adjetivo que describe el puesto número cinco."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "central",
+     "centrais"
+    ],
+    "indizi": [
+     "Um lugar tem um vizinho de cada lado, mas não basta.",
+     "No cinema ficam nove assentos livres na mesma fila.",
+     "Você conta quatro à direita e quatro à esquerda.",
+     "Uma única adição a uma extremidade termina a exclusividade.",
+     "Você procura o adjetivo que descreve o lugar número cinco."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "central",
+     "centrale",
+     "centrales",
+     "centraux"
+    ],
+    "indizi": [
+     "Une place a un voisin de chaque côté, mais ce n'est pas suffisant.",
+     "Au cinéma, neuf sièges libres restent dans la même rangée.",
+     "Vous comptez quatre à droite et quatre à gauche.",
+     "Un seul ajout à une extrémité met fin à l'exclusivité.",
+     "Vous cherchez l'adjectif décrivant la place numéro cinq."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "mittlerer",
+     "mittlere",
+     "mittig",
+     "zentral",
+     "mittleres"
+    ],
+    "indizi": [
+     "Ein Platz hat links und rechts einen Nachbarn, aber das reicht nicht.",
+     "Im Kino bleiben neun freie Sitze in derselben Reihe.",
+     "Du zählst vier rechts und vier links.",
+     "Eine einzige Ergänzung an einem Ende beendet die Exklusivität.",
+     "Du suchst das Adjektiv, das den Platz Nummer fünf beschreibt."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "asteroide",
+  "indizi": [
+   "Una foto mostra un puntino di troppo; il giorno dopo è altrove.",
+   "Ogni notte il puntino appare in una nuova posizione nel cielo.",
+   "Il puntino riflette la luce di una stella senza produrne alcuna.",
+   "La gravità di un pianeta può deviare il suo percorso.",
+   "Molti compagni orbitano tra Marte e Giove."
+  ],
+  "forme": [
+   "asteroide",
+   "asteroidi"
+  ],
+  "difficolta": "hard",
+  "categoria": "spazio",
+  "temi": [
+   "spazio"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "asteroide",
+     "asteroidi"
+    ],
+    "indizi": [
+     "Una foto mostra un puntino di troppo; il giorno dopo è altrove.",
+     "Ogni notte il puntino appare in una nuova posizione nel cielo.",
+     "Il puntino riflette la luce di una stella senza produrne alcuna.",
+     "La gravità di un pianeta può deviare il suo percorso.",
+     "Molti compagni orbitano tra Marte e Giove."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "asteroid",
+     "asteroids"
+    ],
+    "indizi": [
+     "A photograph shows an extra dot that by the next day has moved.",
+     "Each night the dot appears in a new spot among the stars.",
+     "The dot reflects sunlight without producing any.",
+     "A planet's gravity can deflect its path.",
+     "Many companions orbit between Mars and Jupiter."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "asteroide",
+     "asteroides"
+    ],
+    "indizi": [
+     "Una foto muestra un punto de más; al día siguiente está en otro lugar.",
+     "Cada noche el punto aparece en una nueva posición en el cielo.",
+     "El punto refleja la luz del astro central sin producirla.",
+     "La gravedad de un planeta puede desviar su trayectoria.",
+     "Muchos compañeros orbitan entre Marte y Júpiter."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "asteroide",
+     "asteroides"
+    ],
+    "indizi": [
+     "Uma foto mostra um ponto a mais; no dia seguinte está em outro lugar.",
+     "Cada noite o ponto aparece em uma nova posição no céu.",
+     "O ponto reflete a luz do astro central do sistema solar sem produzi-la.",
+     "A gravidade de um planeta pode desviar sua trajetória.",
+     "Muitos companheiros orbitam entre Marte e Júpiter."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "astéroïde",
+     "astéroïdes"
+    ],
+    "indizi": [
+     "Une photo révèle un point de trop qui le lendemain est ailleurs.",
+     "Chaque nuit le point apparaît dans une nouvelle position dans le ciel.",
+     "Le point renvoie la lumière du soleil sans en produire.",
+     "La gravité d'une planète peut dévier sa trajectoire.",
+     "De nombreux compagnons orbitent entre Mars et Jupiter."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Asteroid",
+     "Asteroiden"
+    ],
+    "indizi": [
+     "Ein Foto zeigt einen zusätzlichen Punkt, der am nächsten Tag anderswo ist.",
+     "Jede Nacht erscheint der Punkt an einer neuen Position im Himmel.",
+     "Der Punkt reflektiert das Sonnenlicht, ohne eigenes zu erzeugen.",
+     "Die Gravitation eines Planeten kann seine Bahn ablenken.",
+     "Viele Gefährten kreisen zwischen Mars und Jupiter."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "gabbiano",
+  "indizi": [
+   "Alza gli occhi quando torna il peschereccio.",
+   "Il tuo pranzo sul molo attira un visitatore alato.",
+   "Il vento consente di restare quasi fermi in aria.",
+   "Basta voltarti per un istante.",
+   "Il tuo panino riparte con piume grigie e grida."
+  ],
+  "forme": [
+   "gabbiano",
+   "gabbiani"
+  ],
+  "difficolta": "normal",
+  "categoria": "animali",
+  "temi": [
+   "animali"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "gabbiano",
+     "gabbiani"
+    ],
+    "indizi": [
+     "Alza gli occhi quando torna il peschereccio.",
+     "Il tuo pranzo sul molo attira un visitatore alato.",
+     "Il vento consente di restare quasi fermi in aria.",
+     "Basta voltarti per un istante.",
+     "Il tuo panino riparte con piume grigie e grida."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "seagull",
+     "gull",
+     "gulls",
+     "seagulls"
+    ],
+    "indizi": [
+     "Look up as the fishing boat returns.",
+     "Lunch on the pier attracts a hovering guest.",
+     "Wind allows hovering with minimal effort.",
+     "Turn your back for an instant.",
+     "Your sandwich departs with grey feathers and cries."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "gaviota",
+     "gaviotas"
+    ],
+    "indizi": [
+     "Mira hacia arriba cuando vuelve el pesquero.",
+     "Tu almuerzo en el muelle atrae a un visitante alado.",
+     "El viento permite quedarse casi quieto en el aire.",
+     "Basta que te des vuelta un instante.",
+     "Tu sándwich se va con plumas grises y gritos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "gaivota",
+     "gaivotas"
+    ],
+    "indizi": [
+     "Olhe para cima quando o pesqueiro volta.",
+     "Seu almoço no cais atrai um visitante alado.",
+     "O vento permite voar quase parado no ar.",
+     "Basta você virar as costas por um instante.",
+     "Seu sanduíche parte com penas cinzentas e gritos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "mouette",
+     "goéland",
+     "goélands",
+     "mouettes"
+    ],
+    "indizi": [
+     "Lève les yeux quand le bateau revient.",
+     "Ton déjeuner sur le quai attire un visiteur ailé.",
+     "Le vent permet de rester presque immobile dans l'air.",
+     "Il suffit de tourner le dos un instant.",
+     "Ton sandwich s'en va avec des plumes grises et des cris."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Möwe",
+     "Möwen"
+    ],
+    "indizi": [
+     "Schau nach oben, wenn das Fischerboot zurückkommt.",
+     "Dein Mittagessen am Pier zieht einen geflügelten Besucher an.",
+     "Der Wind ermöglicht fast unbewegliches Schweben.",
+     "Dreh dich nur einen Moment weg.",
+     "Dein Sandwich geht mit grauen Federn und Schreien davon."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "elfo",
+  "indizi": [
+   "Un viandante appare giovane nonostante più vite umane siano passate.",
+   "Appare in antiche saghe e racconti dove gli umani incontrano altri esseri.",
+   "Porta archi, suona musica o intesse stoffe in molte storie.",
+   "Non invecchia come gli umani; resta giovane per secoli.",
+   "Spesso rappresentato più piccolo degli umani, a volte con le orecchie a punta."
+  ],
+  "forme": [
+   "elfo",
+   "elfi"
+  ],
+  "difficolta": "normal",
+  "categoria": "miti",
+  "temi": [
+   "miti"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "elfo",
+     "elfi"
+    ],
+    "indizi": [
+     "Un viandante appare giovane nonostante più vite umane siano passate.",
+     "Appare in antiche saghe e racconti dove gli umani incontrano altri esseri.",
+     "Porta archi, suona musica o intesse stoffe in molte storie.",
+     "Non invecchia come gli umani; resta giovane per secoli.",
+     "Spesso rappresentato più piccolo degli umani, a volte con le orecchie a punta."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "elf",
+     "elves"
+    ],
+    "indizi": [
+     "A wanderer appears youthful though several human lifetimes have passed.",
+     "Appears in old sagas and stories where humans meet other beings.",
+     "Carries bows, plays music, or weaves cloth in many stories.",
+     "Does not age like humans; stays young through centuries.",
+     "Often depicted as smaller than people, sometimes with pointed ears."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "elfo",
+     "elfos"
+    ],
+    "indizi": [
+     "Un caminante parece joven aunque han pasado varias vidas humanas.",
+     "Aparece en antiguas sagas y cuentos donde los humanos se encuentran con otros seres.",
+     "Lleva arcos, toca música o teje telas en muchas historias.",
+     "No envejece como los humanos; permanece joven durante siglos.",
+     "A menudo se representa más pequeño que los humanos, a veces con orejas puntiagudas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "elfo",
+     "elfos"
+    ],
+    "indizi": [
+     "Um viajante parece jovem embora várias vidas humanas tenham passado.",
+     "Aparece em antigas sagas e histórias onde humanos encontram outros seres.",
+     "Carrega arcos, toca música ou tece tecidos em muitas histórias.",
+     "Não envelhece como humanos; permanece jovem por séculos.",
+     "Frequentemente representado menor que os humanos, às vezes com orelhas pontudas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "elfe",
+     "elfes"
+    ],
+    "indizi": [
+     "Un voyageur paraît jeune bien que plusieurs vies humaines se soient écoulées.",
+     "Apparaît dans des sagas et histoires anciennes où les humains rencontrent d'autres êtres.",
+     "Porte des arcs, joue de la musique ou tisse des tissus dans de nombreuses histoires.",
+     "Ne vieillit pas comme les humains; reste jeune pendant des siècles.",
+     "Souvent représenté plus petit que les humains, parfois avec des oreilles pointues."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Elf",
+     "Elfen",
+     "Elb",
+     "Elben"
+    ],
+    "indizi": [
+     "Ein Wanderer erscheint jung, obwohl mehrere Menschenleben vergangen sind.",
+     "Taucht in alten Sagen und Geschichten auf, in denen Menschen andere Wesen treffen.",
+     "Trägt Bögen, spielt Musik oder webt Gewebe in vielen Geschichten.",
+     "Altert nicht wie Menschen; bleibt jahrhundertelang jung.",
+     "Oft kleiner als Menschen dargestellt, manchmal mit spitzen Ohren."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "trombettista",
+  "indizi": [
+   "Ho una parte davanti e il direttore di fronte.",
+   "Cambio nota con le labbra e con tre dita.",
+   "Per prendere fiato approfitto anche di una pausa brevissima.",
+   "Se metto la sordina nella campana cambia la voce del mio ottone.",
+   "Quando il direttore taglia, la mia nota si interrompe immediatamente."
+  ],
+  "forme": [
+   "trombettista",
+   "trombettisti",
+   "trombettiste"
+  ],
+  "difficolta": "hard",
+  "categoria": "mestieri",
+  "temi": [
+   "mestieri"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 5 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "trombettista",
+     "trombettisti",
+     "trombettiste"
+    ],
+    "indizi": [
+     "Ho una parte davanti e il direttore di fronte.",
+     "Cambio nota con le labbra e con tre dita.",
+     "Per prendere fiato approfitto anche di una pausa brevissima.",
+     "Se metto la sordina nella campana cambia la voce del mio ottone.",
+     "Quando il direttore taglia, la mia nota si interrompe immediatamente."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "trumpeter",
+     "trumpeters"
+    ],
+    "indizi": [
+     "I have a score before me and the conductor facing me.",
+     "I change notes with my lips and three fingers.",
+     "To take breath I also take advantage of a very brief pause.",
+     "If I put the mute in the bell, my brass voice changes.",
+     "When the conductor cuts, my note stops immediately."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "trompetista",
+     "trompetistas"
+    ],
+    "indizi": [
+     "Tengo una partitura delante y el director al frente.",
+     "Cambio nota con los labios y tres dedos.",
+     "Para respirar aprovecho también una pausa muy breve.",
+     "Si pongo la sordina en la campana cambia mi sonido de viento metal.",
+     "Cuando el director corta, mi nota se detiene de inmediato."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "trompettiste",
+     "trompettistes"
+    ],
+    "indizi": [
+     "J'ai une partition devant moi et le chef d'orchestre en face.",
+     "Je change les notes avec mes lèvres et trois doigts.",
+     "Pour respirer j'utilise aussi une pause très courte.",
+     "Si je mets la sourdine dans le pavillon, ma voix de cuivre change.",
+     "Quand le chef coupe, ma note s'arrête immédiatement."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Trompeter",
+     "Trompeterin",
+     "Trompeterinnen",
+     "Trompetern",
+     "Trompeters"
+    ],
+    "indizi": [
+     "Ich habe eine Partitur vor mir und den Dirigenten gegenüber.",
+     "Ich ändere die Noten mit meinen Lippen und drei Fingern.",
+     "Um zu atmen nutze ich auch eine sehr kurze Pause.",
+     "Mit einem Dämpfer im Schallbecher verändert sich die Klangfarbe des Instruments.",
+     "Wenn der Dirigent abwinkt, verstummt mein Ton sofort."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "livello",
+  "indizi": [
+   "Un corridoio riparte dopo ogni errore.",
+   "Il giocatore lo attraversa per raggiungere un obiettivo.",
+   "Contiene nemici, ostacoli e oggetti da raccogliere.",
+   "Per procedere, è necessario completarlo.",
+   "Completarlo sblocca la sezione successiva."
+  ],
+  "forme": [
+   "livello",
+   "livelli",
+   "stage"
+  ],
+  "difficolta": "easy",
+  "categoria": "giochi",
+  "temi": [
+   "giochi"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "livello",
+     "livelli",
+     "stage"
+    ],
+    "indizi": [
+     "Un corridoio riparte dopo ogni errore.",
+     "Il giocatore lo attraversa per raggiungere un obiettivo.",
+     "Contiene nemici, ostacoli e oggetti da raccogliere.",
+     "Per procedere, è necessario completarlo.",
+     "Completarlo sblocca la sezione successiva."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "level",
+     "levels",
+     "stage"
+    ],
+    "indizi": [
+     "One corridor restarts after each mistake.",
+     "The player traverses it to reach a goal.",
+     "Contains enemies, obstacles, and collectibles.",
+     "Cannot be bypassed without completing its task.",
+     "Clearing it unlocks the next section."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "nivel",
+     "niveles",
+     "fase"
+    ],
+    "indizi": [
+     "Un pasillo reinicia tras cada error.",
+     "El jugador lo atraviesa para alcanzar un objetivo.",
+     "Contiene enemigos, obstáculos y objetos por recoger.",
+     "No se puede saltar sin completar su tarea.",
+     "Al completarlo se desbloquea la siguiente sección."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "nível",
+     "níveis",
+     "fase"
+    ],
+    "indizi": [
+     "Um corredor reinicia após cada erro.",
+     "O jogador o atravessa para alcançar um objetivo.",
+     "Contém inimigos, obstáculos e itens para coletar.",
+     "Não pode ser ignorado sem completar sua tarefa.",
+     "Concluir desbloqueia a próxima seção."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "niveau",
+     "niveaux",
+     "stage"
+    ],
+    "indizi": [
+     "Un couloir recommence après chaque erreur.",
+     "Le joueur le traverse pour atteindre un objectif.",
+     "Contient des ennemis, des obstacles et des objets à collecter.",
+     "Impossible de l'éviter sans compléter sa tâche.",
+     "Le terminer débloque la section suivante."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Level",
+     "Levels",
+     "Stufe"
+    ],
+    "indizi": [
+     "Ein Korridor startet nach jedem Fehler neu.",
+     "Der Spieler durchquert es, um ein Ziel zu erreichen.",
+     "Enthält Feinde, Hindernisse und sammelbare Objekte.",
+     "Kann ohne Erledigung seiner Aufgabe nicht übersprungen werden.",
+     "Das Abschließen schaltet den nächsten Abschnitt frei."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "paziente",
+  "indizi": [
+   "Uno si siede in attesa, manica arrotolata.",
+   "Un numero lampeggia sullo schermo sopra le sedie.",
+   "Risponde a domande su sintomi e storia clinica.",
+   "Non può prescrivere nulla per sé stesso.",
+   "Il numero si accende e appare il proprio nome."
+  ],
+  "forme": [
+   "paziente",
+   "pazienti"
+  ],
+  "difficolta": "normal",
+  "categoria": "persone",
+  "temi": [
+   "persone"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 5 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "paziente",
+     "pazienti"
+    ],
+    "indizi": [
+     "Uno si siede in attesa, manica arrotolata.",
+     "Un numero lampeggia sullo schermo sopra le sedie.",
+     "Risponde a domande su sintomi e storia clinica.",
+     "Non può prescrivere nulla per sé stesso.",
+     "Il numero si accende e appare il proprio nome."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "patient",
+     "patients"
+    ],
+    "indizi": [
+     "Someone waits in a chair, sleeve rolled up.",
+     "A number flashes on a screen above the chairs.",
+     "Answers questions about symptoms and history.",
+     "Cannot prescribe anything for themselves.",
+     "The number finally lights up and their name appears."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "paciente",
+     "pacientes"
+    ],
+    "indizi": [
+     "Alguém senta esperando, manga enrolada.",
+     "Um número pisca numa tela acima das cadeiras.",
+     "Responde a perguntas sobre sintomas e histórico.",
+     "Não pode prescrever nada para si mesmo.",
+     "O número acende e aparece o próprio nome."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "patient",
+     "patients",
+     "patiente",
+     "patientes"
+    ],
+    "indizi": [
+     "Quelqu'un attend assis, manche retroussée.",
+     "Un numéro clignote sur un écran au-dessus des chaises.",
+     "Répond à des questions sur les symptômes et l'historique.",
+     "Ne peut pas se prescrire quoi que ce soit.",
+     "Le numéro s'allume et son nom apparaît."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Patient",
+     "Patienten",
+     "Patientin",
+     "Patientinnen"
+    ],
+    "indizi": [
+     "Jemand sitzt wartend, Ärmel hochgekrempelt.",
+     "Eine Zahl blinkt auf einem Bildschirm über den Stühlen.",
+     "Beantwortet Fragen zu Symptomen und Vorgeschichte.",
+     "Kann nichts für sich selbst verschreiben.",
+     "Die Zahl leuchtet auf und der eigene Name erscheint."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "autenticazione",
+  "indizi": [
+   "Un volto appare davanti allo schermo, dimostrando chi è, non cosa vuole.",
+   "Accade quando un dispositivo chiede chi sta cercando di entrare.",
+   "Verifica se la persona corrisponde alla dichiarazione fatta su di sé.",
+   "Non può concedere il permesso di agire una volta confermata l'identità.",
+   "Un cancello si apre solo dopo che la prova della persona è valida."
+  ],
+  "forme": [
+   "autenticazione",
+   "autenticazioni",
+   "identificazione"
+  ],
+  "difficolta": "normal",
+  "categoria": "tecnologia",
+  "temi": [
+   "tecnologia"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "autenticazione",
+     "autenticazioni",
+     "identificazione"
+    ],
+    "indizi": [
+     "Un volto appare davanti allo schermo, dimostrando chi è, non cosa vuole.",
+     "Accade quando un dispositivo chiede chi sta cercando di entrare.",
+     "Verifica se la persona corrisponde alla dichiarazione fatta su di sé.",
+     "Non può concedere il permesso di agire una volta confermata l'identità.",
+     "Un cancello si apre solo dopo che la prova della persona è valida."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "authentication",
+     "identification"
+    ],
+    "indizi": [
+     "A face appears before a screen, proving who it is, not what it wants.",
+     "It occurs when a device asks who is trying to enter.",
+     "It checks whether the person matches the claim made about them.",
+     "It cannot grant permission to act once identity is confirmed.",
+     "A gate opens only after the person's proof stands."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "autenticación",
+     "autentificación",
+     "identificación"
+    ],
+    "indizi": [
+     "Un rostro aparece frente a una pantalla, demostrando quién es, no qué quiere.",
+     "Ocurre cuando un dispositivo pregunta quién intenta entrar.",
+     "Comprueba si la persona coincide con la afirmación hecha sobre sí misma.",
+     "No puede conceder permiso para actuar una vez confirmada la identidad.",
+     "Una puerta se abre solo cuando la prueba de la persona es válida."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "autenticação",
+     "identificação"
+    ],
+    "indizi": [
+     "Um rosto aparece diante de uma tela, demonstrando quem é, não o que quer.",
+     "Acontece quando um dispositivo pergunta quem está tentando entrar.",
+     "Verifica se a pessoa corresponde à declaração feita sobre si.",
+     "Não pode conceder permissão para agir uma vez confirmada a identidade.",
+     "Um portão se abre apenas quando a prova da pessoa é válida."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "authentification",
+     "identification"
+    ],
+    "indizi": [
+     "Un visage apparaît devant un écran, démontrant qui il est, pas ce qu'il veut.",
+     "Se produit lorsqu'un appareil demande qui essaie d'entrer.",
+     "Compare les informations avec l'identité pour confirmer si l'individu est bien celui qui se présente.",
+     "Ne peut pas accorder la permission d'agir une fois l'identité confirmée.",
+     "Une porte s'ouvre seulement lorsque la preuve de la personne est valide."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Authentifizierung",
+     "Authentisierung",
+     "Anmeldung"
+    ],
+    "indizi": [
+     "Ein Gesicht erscheint vor einem Bildschirm und zeigt, wer es ist, nicht, was es will.",
+     "Findet statt, wenn ein Gerät fragt, wer einzutreten versucht.",
+     "Prüft, ob die Person mit der über sie gemachten Aussage übereinstimmt.",
+     "Kann nach Bestätigung der Identität keine Erlaubnis zum Handeln erteilen.",
+     "Ein Tor öffnet sich nur, wenn der Beweis der Person gültig ist."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "abisso",
+  "indizi": [
+   "La luce svanisce quando scendi.",
+   "Le fosse oceaniche sprofondano dove la luce manca.",
+   "La pressione aumenta su tutto ciò che affonda.",
+   "Nessuna pianta può sopravvivere lì.",
+   "Tra i punti più bassi della crosta terrestre."
+  ],
+  "forme": [
+   "abisso",
+   "abissi"
+  ],
+  "difficolta": "normal",
+  "categoria": "mare",
+  "temi": [
+   "mare"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "abisso",
+     "abissi"
+    ],
+    "indizi": [
+     "La luce svanisce quando scendi.",
+     "Le fosse oceaniche sprofondano dove la luce manca.",
+     "La pressione aumenta su tutto ciò che affonda.",
+     "Nessuna pianta può sopravvivere lì.",
+     "Tra i punti più bassi della crosta terrestre."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "abyss",
+     "abysses"
+    ],
+    "indizi": [
+     "Sunlight disappears as you descend.",
+     "Oceanic trenches plunge where sunlight fails.",
+     "Pressure builds on everything that sinks.",
+     "No plant can survive there.",
+     "Among the lowest points on Earth's crust."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "abismo",
+     "abismos"
+    ],
+    "indizi": [
+     "La luz desaparece mientras bajas.",
+     "Las fosas oceánicas caen donde la luz falta.",
+     "La presión crece sobre todo lo que se hunde.",
+     "Ninguna planta puede sobrevivir allí.",
+     "Entre los puntos más bajos de la corteza terrestre."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "abismo",
+     "abismos"
+    ],
+    "indizi": [
+     "A luz desaparece enquanto você desce.",
+     "As fossas oceânicas afundam onde a luz falta.",
+     "A pressão cresce sobre tudo que afunda.",
+     "Nenhuma planta pode sobreviver lá.",
+     "Entre os pontos mais baixos da crosta terrestre."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "abysse",
+     "abysses",
+     "abîme",
+     "abîmes"
+    ],
+    "indizi": [
+     "La lumière disparaît quand on descend.",
+     "Les fosses océaniques plongent là où la lumière manque.",
+     "La pression augmente sur tout ce qui coule.",
+     "Aucune plante ne peut survivre là-bas.",
+     "Parmi les points les plus bas de la croûte terrestre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Tiefsee",
+     "Abgrund"
+    ],
+    "indizi": [
+     "Das Licht verschwindet, wenn man hinabsteigt.",
+     "Die Ozeangräben fallen dorthin ab, wo das Licht fehlt.",
+     "Der Druck wächst auf alles, was sinkt.",
+     "Keine Pflanze kann dort überleben.",
+     "Einer der am niedrigsten gelegenen Orte der Erdkruste."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "feltro",
+  "indizi": [
+   "Le gambe di una sedia premono il silenzio in un groviglio.",
+   "L'umidità e la pressione fondono fibre sciolte in un pezzo.",
+   "Nessun ago o filo cuce queste fibre insieme.",
+   "Non si sfilaccia mai sul bordo.",
+   "Una pressa silenziosa trasforma il caos in un tappeto solido."
+  ],
+  "forme": [
+   "feltro",
+   "feltri"
+  ],
+  "difficolta": "hard",
+  "categoria": "abbigliamento",
+  "temi": [
+   "abbigliamento"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "feltro",
+     "feltri"
+    ],
+    "indizi": [
+     "Le gambe di una sedia premono il silenzio in un groviglio.",
+     "L'umidità e la pressione fondono fibre sciolte in un pezzo.",
+     "Nessun ago o filo cuce queste fibre insieme.",
+     "Non si sfilaccia mai sul bordo.",
+     "Una pressa silenziosa trasforma il caos in un tappeto solido."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "felt",
+     "felts"
+    ],
+    "indizi": [
+     "A chair's legs press silence into a tangled mass.",
+     "Moisture and pressure fuse loose strands into one piece.",
+     "No needle or thread stitches these fibers together.",
+     "It never frays at the edge.",
+     "A quiet press turns chaos into a solid mat."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "fieltro",
+     "fieltros"
+    ],
+    "indizi": [
+     "Las patas de una silla presionan el silencio en un ovillo.",
+     "La humedad y la presión fusionan hilos sueltos en una pieza.",
+     "Ni aguja ni hilo cosen estas fibras juntas.",
+     "Nunca se deshilacha en el borde.",
+     "Una prensa silenciosa convierte el caos en una estera sólida."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "feltro",
+     "feltros"
+    ],
+    "indizi": [
+     "As pernas de uma cadeira pressionam o silêncio em um emaranhado.",
+     "A umidade e a pressão fundem fios soltos em uma peça.",
+     "Nem agulha nem linha costuram essas fibras juntas.",
+     "Nunca se desfaz na borda.",
+     "Uma prensa silenciosa transforma o caos em um tapete sólido."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "feutre",
+     "feutres"
+    ],
+    "indizi": [
+     "Les pieds d'une chaise pressent le silence en un enchevêtrement.",
+     "L'humidité et la pression fusionnent des brins lâches en une pièce.",
+     "Ni aiguille ni fil ne cousent ces fibres ensemble.",
+     "Le bord ne se défait jamais.",
+     "Une presse silencieuse transforme le chaos en un tapis solide."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Filz",
+     "Filze"
+    ],
+    "indizi": [
+     "Feuchtigkeit und Druck verschmelzen lose Fasern zu einem Stück.",
+     "Eine dicke Schicht aus Wollflocken wird unter Hitze und Druck zu einem stabilen Material verdichtet.",
+     "Weder Nadel noch Faden näht diese Fasern zusammen.",
+     "Er franst nie am Rand aus.",
+     "Eine stille Presse verwandelt Chaos in eine feste Matte."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "disparità",
+  "indizi": [
+   "Due numeri siedono affiancati sulla scrivania.",
+   "Un manager apre due buste paga sigillate nello stesso momento.",
+   "Stesso orario lavorato produce importi diversi sulla busta.",
+   "Un aumento uguale per entrambi lascia intatta la distanza.",
+   "Le percentuali rivelano lo spazio tra le due cifre."
+  ],
+  "forme": [
+   "disparità",
+   "disuguaglianza",
+   "divario"
+  ],
+  "difficolta": "hard",
+  "categoria": "società",
+  "temi": [
+   "società"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "disparità",
+     "disuguaglianza",
+     "divario"
+    ],
+    "indizi": [
+     "Due numeri siedono affiancati sulla scrivania.",
+     "Un manager apre due buste paga sigillate nello stesso momento.",
+     "Stesso orario lavorato produce importi diversi sulla busta.",
+     "Un aumento uguale per entrambi lascia intatta la distanza.",
+     "Le percentuali rivelano lo spazio tra le due cifre."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "disparity",
+     "inequality",
+     "gap"
+    ],
+    "indizi": [
+     "Two numbers sit side by side on the desk.",
+     "A manager opens two sealed pay envelopes at the same time.",
+     "Equal hours worked yield different amounts on the payslip.",
+     "An equal raise for both leaves the distance untouched.",
+     "Percentages reveal the space between the two figures."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "disparidad",
+     "desigualdad",
+     "brecha"
+    ],
+    "indizi": [
+     "Dos números están uno junto al otro sobre el escritorio.",
+     "Un gerente abre dos sobres de pago sellados al mismo tiempo.",
+     "Mismo horario trabajado produce montos diferentes en la nómina.",
+     "Un aumento igual para ambos deja la distancia intacta.",
+     "Los porcentajes revelan el espacio entre las dos cifras."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "disparidade",
+     "desigualdade"
+    ],
+    "indizi": [
+     "Dois números estão lado a lado na mesa.",
+     "Um gerente abre dois envelopes de pagamento selados ao mesmo tempo.",
+     "Mesmo horário trabalhado produz valores diferentes no contracheque.",
+     "Um aumento igual para os dois deixa a distância intacta.",
+     "As porcentagens revelam o espaço entre as duas cifras."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "disparité",
+     "inégalité",
+     "écart"
+    ],
+    "indizi": [
+     "Deux nombres se tiennent côte à côte sur le bureau.",
+     "Un manager ouvre deux enveloppes de paie scellées au même moment.",
+     "Même horaire travaillé produit des montants différents sur le bulletin.",
+     "Une augmentation égale pour les deux laisse la distance intacte.",
+     "Les pourcentages révèlent l'espace entre les deux chiffres."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Ungleichheit",
+     "Ungleichheiten",
+     "Disparität"
+    ],
+    "indizi": [
+     "Zwei Zahlen sitzen nebeneinander auf dem Schreibtisch.",
+     "Ein Manager öffnet zwei versiegelte Gehaltsumschläge zur selben Zeit.",
+     "Gleiche Arbeitsstunden ergeben unterschiedliche Beträge auf dem Gehaltsschein.",
+     "Eine gleich hohe Erhöhung für beide lässt den Abstand unverändert.",
+     "Die Prozente enthüllen den Abstand zwischen den beiden Zahlen."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "pozzanghera",
+  "indizi": [
+   "Un regno fragile si forma nella depressione, frantumandosi sotto ogni scarpa.",
+   "Dopo il pianto del cielo, una conca contiene uno specchio silenzioso.",
+   "Onde si formano quando una pietra cade, poi la calma ritorna.",
+   "La luce del sole lo fa svanire, lasciando solo terra asciutta.",
+   "Uno specchio fugace di nuvole svanisce quando il sole sale."
+  ],
+  "forme": [
+   "pozzanghera",
+   "pozzanghere"
+  ],
+  "difficolta": "normal",
+  "categoria": "meteo",
+  "temi": [
+   "meteo"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pozzanghera",
+     "pozzanghere"
+    ],
+    "indizi": [
+     "Un regno fragile si forma nella depressione, frantumandosi sotto ogni scarpa.",
+     "Dopo il pianto del cielo, una conca contiene uno specchio silenzioso.",
+     "Onde si formano quando una pietra cade, poi la calma ritorna.",
+     "La luce del sole lo fa svanire, lasciando solo terra asciutta.",
+     "Uno specchio fugace di nuvole svanisce quando il sole sale."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "puddle",
+     "puddles"
+    ],
+    "indizi": [
+     "A fragile kingdom forms in the dip, shattering under each passing shoe.",
+     "After the sky weeps, a shallow basin holds a silent mirror.",
+     "Ripples spread when a stone drops in, then stillness returns.",
+     "Sunlight quickly makes it vanish, leaving only dry earth behind.",
+     "A fleeting mirror of clouds disappears when the sun climbs high."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "charco",
+     "charcos"
+    ],
+    "indizi": [
+     "Un reino frágil se forma en el hueco, rompiéndose bajo zapatos.",
+     "Tras el llanto del cielo, una cuenca contiene un espejo silencioso.",
+     "Ondas se propagan cuando una piedra cae, luego vuelve la calma.",
+     "La luz del sol lo hace desaparecer, dejando solo tierra seca.",
+     "Un espejo fugaz de nubes desaparece cuando el sol se eleva."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "poça",
+     "poças"
+    ],
+    "indizi": [
+     "Um reino frágil se forma na depressão, quebrando sob cada sapato.",
+     "Depois que o céu chora, uma bacia contém um espelho silencioso.",
+     "Ondas se espalham quando uma pedra cai, depois a calmaria retorna.",
+     "A luz do sol o faz desaparecer, deixando apenas terra seca.",
+     "Um espelho fugaz de nuvens desaparece quando o sol sobe alto."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "flaque",
+     "flaques"
+    ],
+    "indizi": [
+     "Un royaume fragile se forme dans le creux, se brisant sous chaque pas.",
+     "Après les larmes du ciel, une cuvette contient un miroir silencieux.",
+     "Des ondes se propagent quand une pierre tombe, puis le calme revient.",
+     "La lumière du soleil le fait disparaître, laissant la terre sèche.",
+     "Un miroir fugace de nuages disparaît quand le soleil s'élève."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Pfütze",
+     "Pfützen"
+    ],
+    "indizi": [
+     "Ein zerbrechliches Königreich entsteht in der Senke und bricht bei jedem vorbeigehenden Schuh zusammen.",
+     "Nachdem der Himmel weint, hält eine flache Mulde einen stillen Spiegel.",
+     "Wellen breiten sich aus, wenn ein Stein hineinfällt, dann kehrt die Stille zurück.",
+     "Sonnenschein lässt sie schnell verschwinden und hinterlässt nur trockene Erde.",
+     "Ein flüchtiger Spiegel der Wolken verschwindet, wenn die Sonne hoch steigt."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "Cologne",
+  "indizi": [
+   "A passenger steps off a train beside two tall towers.",
+   "A wide river flows past the cathedral and the historic district.",
+   "The towers rise above the roofs of centuries-old houses.",
+   "Both spires belong to a single structure, not two separate towers.",
+   "The twin spires belong to a church beside a river."
+  ],
+  "forme": [
+   "Cologne"
+  ],
+  "difficolta": "hard",
+  "categoria": "luoghi",
+  "temi": [
+   "luoghi"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 4 lingue",
+  "lingue": {
+   "en": {
+    "accettate": [
+     "Cologne"
+    ],
+    "indizi": [
+     "A passenger steps off a train beside two tall towers.",
+     "A wide river flows past the cathedral and the historic district.",
+     "The towers rise above the roofs of centuries-old houses.",
+     "Both spires belong to a single structure, not two separate towers.",
+     "The twin spires belong to a church beside a river."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "Colônia"
+    ],
+    "indizi": [
+     "Um passageiro desce do trem perto de duas torres.",
+     "Um rio largo corre ao lado da catedral e do bairro antigo.",
+     "As torres se elevam sobre os telhados de casas centenárias.",
+     "As duas torres formam uma única estrutura, não duas torres separadas.",
+     "Os pináculos gêmeos se erguem em uma igreja à beira do rio."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "Cologne"
+    ],
+    "indizi": [
+     "Un passager descend du train près de deux tours.",
+     "Un large fleuve s'écoule près de la cathédrale et de son quartier historique.",
+     "Les tours s'élèvent au-dessus des toits de maisons centenaires.",
+     "Les deux flèches sont une structure unique, pas deux tours.",
+     "Les flèches jumelles s'élèvent près d'un fleuve."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Köln"
+    ],
+    "indizi": [
+     "Ein Fahrgast steigt neben zwei Türmen aus dem Zug aus.",
+     "Ein breiter Fluss fließt am Dom und an der Altstadt vorbei.",
+     "Die Türme ragen über die Dächer alter Häuser.",
+     "Die zwei Türme bilden eine Struktur, nicht zwei getrennte Türme.",
+     "Die Zwillingstürme gehören zu einer Kirche am Fluss."
+    ]
+   }
+  },
+  "origine": "admin-import",
+  "lingua": "en",
+  "parolaIt": "colonia"
+ },
+ {
+  "parola": "prefazione",
+  "indizi": [
+   "Spesso finita per ultima, ma trovata per prima.",
+   "Si trova prima del contenuto principale, spiegandone l'origine.",
+   "Presenta i motivi dietro ciò che segue.",
+   "Si ferma dove inizia l'argomento principale.",
+   "Le pagine che presentano un libro prima che cominci."
+  ],
+  "forme": [
+   "prefazione",
+   "prefazioni",
+   "introduzione"
+  ],
+  "difficolta": "normal",
+  "categoria": "lingua",
+  "temi": [
+   "lingua"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "prefazione",
+     "prefazioni",
+     "introduzione"
+    ],
+    "indizi": [
+     "Spesso finita per ultima, ma trovata per prima.",
+     "Si trova prima del contenuto principale, spiegandone l'origine.",
+     "Presenta i motivi dietro ciò che segue.",
+     "Si ferma dove inizia l'argomento principale.",
+     "Le pagine che presentano un libro prima che cominci."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "preface",
+     "prefaces",
+     "foreword",
+     "introduction"
+    ],
+    "indizi": [
+     "Often finished last, yet found first.",
+     "Sits before the main content, explaining its origins.",
+     "Introduces the reasons behind what follows.",
+     "Stops where the main argument begins.",
+     "The pages that present a book before it begins."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "prefacio",
+     "prefacios",
+     "prólogo"
+    ],
+    "indizi": [
+     "A menudo terminado al final, pero encontrado primero.",
+     "Se encuentra antes del contenido principal, explicando su origen.",
+     "Presenta los motivos detrás de lo que sigue.",
+     "Se detiene donde comienza el argumento principal.",
+     "Las páginas que presentan un libro antes de que empiece."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "prefácio",
+     "prefácios",
+     "introdução"
+    ],
+    "indizi": [
+     "Frequentemente terminado por último, mas encontrado primeiro.",
+     "Encontra-se antes do conteúdo principal, explicando sua origem.",
+     "Apresenta os motivos por trás do que segue.",
+     "O argumento principal começa onde o texto termina.",
+     "As páginas que apresentam um livro antes que ele comece."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "préface",
+     "préfaces",
+     "avant-propos"
+    ],
+    "indizi": [
+     "Souvent terminé en dernier, mais trouvé en premier.",
+     "Se trouve avant le contenu principal, expliquant son origine.",
+     "Présente les raisons derrière ce qui suit.",
+     "S'arrête où commence l'argument principal.",
+     "Les pages qui présentent un livre avant qu'il commence."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Vorwort",
+     "Vorworte",
+     "Vorwörter",
+     "Geleitwort"
+    ],
+    "indizi": [
+     "Oft zuletzt geschrieben, aber zuerst gefunden.",
+     "Befindet sich vor dem Hauptinhalt und erklärt dessen Ursprung.",
+     "Stellt die Gründe hinter dem Folgenden vor.",
+     "Endet dort, wo das Hauptargument beginnt.",
+     "Die Seiten, die ein Buch vorstellen, bevor es beginnt."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "quartetto",
+  "indizi": [
+   "L'ultimo accordo richiede tutte le parti per suonare insieme.",
+   "Ognuno suona una linea distinta da una singola partitura.",
+   "Gli archi si muovono in modo coordinato per mantenere l'armonia.",
+   "Nessun membro può eseguire il brano da solo, senza gli altri.",
+   "Due violini, una viola e un violoncello formano un cerchio."
+  ],
+  "forme": [
+   "quartetto",
+   "quartetti"
+  ],
+  "difficolta": "normal",
+  "categoria": "musica",
+  "temi": [
+   "musica"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "quartetto",
+     "quartetti"
+    ],
+    "indizi": [
+     "L'ultimo accordo richiede tutte le parti per suonare insieme.",
+     "Ognuno suona una linea distinta da una singola partitura.",
+     "Gli archi si muovono in modo coordinato per mantenere l'armonia.",
+     "Nessun membro può eseguire il brano da solo, senza gli altri.",
+     "Due violini, una viola e un violoncello formano un cerchio."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "quartet",
+     "quartets"
+    ],
+    "indizi": [
+     "The final chord demands all parts to sound together.",
+     "Each plays a distinct line from a single written score.",
+     "Bow strokes synchronize to maintain harmony.",
+     "No member can perform the piece alone, without the others.",
+     "Two violins, a viola, and a cello form a circle."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cuarteto",
+     "cuartetos"
+    ],
+    "indizi": [
+     "El último acorde requiere todas las partes para sonar juntas.",
+     "Cada uno toca una línea distinta de una partitura única.",
+     "Los arcos se mueven en sincronía para mantener la armonía.",
+     "Ningún miembro puede interpretar la obra solo, sin los demás.",
+     "Dos violines, una viola y un violonchelo forman un círculo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "quarteto",
+     "quartetos"
+    ],
+    "indizi": [
+     "O último acorde exige todas as partes para soar juntas.",
+     "Cada um toca uma linha distinta de uma partitura única.",
+     "Os arcos se sincronizam para manter a harmonia.",
+     "Nenhum membro pode executar a obra sozinho, sem os outros.",
+     "Dois violinos, uma viola e um violoncelo formam um círculo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "quatuor",
+     "quatuors"
+    ],
+    "indizi": [
+     "Sans l'apport de chaque voix, l'accord final reste incomplet.",
+     "Chacun joue une ligne distincte d'une partition unique.",
+     "Les archets se synchronisent pour maintenir l'harmonie.",
+     "Aucun membre ne peut jouer le morceau seul, sans les autres.",
+     "Deux violons, une alto et un violoncelle forment un cercle."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Quartett",
+     "Quartette",
+     "Quartetts"
+    ],
+    "indizi": [
+     "Der letzte Akkord erfordert alle Teile, um zusammen zu klingen.",
+     "Jeder spielt eine eigene Linie aus einer einzigen Partitur.",
+     "Die Bogenstriche koordinieren sich, um die Harmonie zu erhalten.",
+     "Kein Mitglied kann das Stück allein aufführen, ohne die anderen.",
+     "Zwei Violinen, eine Bratsche und ein Violoncello bilden einen Kreis."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "mausoleo",
+  "indizi": [
+   "La gente passa ogni giorno, ma un abitante non si muove mai.",
+   "Le sue pareti sovrastano i piccoli monumenti vicini.",
+   "Camere di pietra custodiscono resti sotto un tetto alto.",
+   "Non si può spostare una volta posata la sua base.",
+   "Le sue forme si innalzano imponenti nel paesaggio, spesso visibili da lontano."
+  ],
+  "forme": [
+   "mausoleo",
+   "mausolei"
+  ],
+  "difficolta": "hard",
+  "categoria": "luoghi",
+  "temi": [
+   "luoghi"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "mausoleo",
+     "mausolei"
+    ],
+    "indizi": [
+     "La gente passa ogni giorno, ma un abitante non si muove mai.",
+     "Le sue pareti sovrastano i piccoli monumenti vicini.",
+     "Camere di pietra custodiscono resti sotto un tetto alto.",
+     "Non si può spostare una volta posata la sua base.",
+     "Le sue forme si innalzano imponenti nel paesaggio, spesso visibili da lontano."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "mausoleum",
+     "mausolea",
+     "mausoleums"
+    ],
+    "indizi": [
+     "Crowds pass daily, yet one resident never leaves.",
+     "Its walls tower over modest markers nearby.",
+     "Stone chambers hold remains beneath a high roof.",
+     "It cannot be moved after its foundation.",
+     "A grand dome rises above the surrounding landscape."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "mausoleo",
+     "mausoleos"
+    ],
+    "indizi": [
+     "La multitud pasa a diario, pero un único habitante nunca sale.",
+     "Sus muros superan los modestos marcadores cercanos.",
+     "Cámaras de piedra guardan restos bajo un techo alto.",
+     "No puede moverse después de su fundación.",
+     "Los arquitectos lo erigen para honrar a alguien importante con una estructura imponente."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "mausoléu",
+     "mausoléus"
+    ],
+    "indizi": [
+     "A multidão passa diariamente, mas um único morador nunca sai.",
+     "Suas paredes superam marcadores modestos próximos.",
+     "Câmaras de pedra guardam restos sob um teto alto.",
+     "Não pode ser movido após sua fundação.",
+     "Um arquiteto projeta a estrutura para durar séculos, garantindo que as fundações permaneçam inalteradas pelo tempo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "mausolée",
+     "mausolées"
+    ],
+    "indizi": [
+     "La foule passe chaque jour, mais un seul habitant ne sort jamais.",
+     "Ses murs surpassent les modestes marqueurs à proximité.",
+     "Des chambres de pierre gardent des restes sous un toit haut.",
+     "Après sa fondation, ne peut pas être déplacé.",
+     "Des architectes sculptent des façades ornées de colonnes et de frises pour honorer les défunts."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Mausoleum",
+     "Mausoleen",
+     "Mausoleums"
+    ],
+    "indizi": [
+     "Die Menge geht täglich vorbei, doch ein einziger Bewohner verlässt es nie.",
+     "Seine Mauern überragen die bescheidenen Markierungen in der Nähe.",
+     "Steinkammern bewahren Reste unter einem hohen Dach.",
+     "Es kann nach der Gründung nicht versetzt werden.",
+     "Ein Bauwerk erhebt sich dauerhaft an einem Ort und bleibt dort für immer verankert."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "visitare",
+  "indizi": [
+   "Lascia il comfort per stare dove le foto non arrivano.",
+   "Attraversa la soglia di un luogo solo immaginato.",
+   "Entra per studiare ogni dettaglio da vicino.",
+   "La visione remota non conta.",
+   "Lo schermo lascia il posto alla vista vera."
+  ],
+  "forme": [
+   "visitare",
+   "visita"
+  ],
+  "difficolta": "normal",
+  "categoria": "azioni",
+  "temi": [
+   "azioni"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "visitare",
+     "visita"
+    ],
+    "indizi": [
+     "Lascia il comfort per stare dove le foto non arrivano.",
+     "Attraversa la soglia di un luogo solo immaginato.",
+     "Entra per studiare ogni dettaglio da vicino.",
+     "La visione remota non conta.",
+     "Lo schermo lascia il posto alla vista vera."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "visit",
+     "visiting"
+    ],
+    "indizi": [
+     "Leave comfort to stand where photos never reach.",
+     "Cross the threshold of a place you've only imagined.",
+     "Enter to study each detail closely.",
+     "Remote viewing doesn't count.",
+     "The screen gives way to the real view."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "visitar",
+     "visita"
+    ],
+    "indizi": [
+     "Deja la comodidad para estar donde las fotos no llegan.",
+     "Cruza el umbral de un lugar solo imaginado.",
+     "Entra para estudiar cada detalle de cerca.",
+     "La visión remota no cuenta.",
+     "La pantalla deja paso a la vista real."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "visitar",
+     "visita"
+    ],
+    "indizi": [
+     "Deixe o conforto para estar onde as fotos não chegam.",
+     "Atravesse a soleira de um lugar apenas imaginado.",
+     "Entre para estudar cada detalhe de perto.",
+     "A visão remota não conta.",
+     "A tela dá lugar à vista real."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "visiter",
+     "visite"
+    ],
+    "indizi": [
+     "Laisse le confort pour être là où les photos n'arrivent pas.",
+     "Franchis le seuil d'un lieu seulement imaginé.",
+     "Entre pour étudier chaque détail de près.",
+     "La vision à distance ne compte pas.",
+     "L'écran cède la place à la vraie vue."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "besuchen",
+     "Besuch",
+     "besichtigen"
+    ],
+    "indizi": [
+     "Verlasse den Komfort, um dort zu stehen, wo Fotos nicht hinkommen.",
+     "Überschreite die Schwelle eines Ortes, den du dir nur vorgestellt hast.",
+     "Betrete, um jedes Detail genau zu studieren.",
+     "Der Blick aus der Ferne zählt nicht.",
+     "Der Bildschirm weicht der echten Aussicht."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "profumo",
+  "indizi": [
+   "Qualcuno esce dall'ascensore e lascia una traccia invisibile.",
+   "La traccia resta su un polso o su un colletto, segnando la via d'uscita.",
+   "Evapora lentamente dalla pelle, senza mai diventare solida.",
+   "Poche gocce possono riempire una stanza, ma non si vedono né si tengono.",
+   "Il passeggero scompare; solo l'aria lo ricorda."
+  ],
+  "forme": [
+   "profumo",
+   "fragranza",
+   "profumi"
+  ],
+  "difficolta": "hard",
+  "categoria": "oggetti",
+  "temi": [
+   "oggetti"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "profumo",
+     "fragranza",
+     "profumi"
+    ],
+    "indizi": [
+     "Qualcuno esce dall'ascensore e lascia una traccia invisibile.",
+     "La traccia resta su un polso o su un colletto, segnando la via d'uscita.",
+     "Evapora lentamente dalla pelle, senza mai diventare solida.",
+     "Poche gocce possono riempire una stanza, ma non si vedono né si tengono.",
+     "Il passeggero scompare; solo l'aria lo ricorda."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "perfume",
+     "fragrance",
+     "perfumes"
+    ],
+    "indizi": [
+     "Someone steps out of an elevator and leaves an invisible trail behind.",
+     "The trail lingers on a wrist or a collar, marking the exit route.",
+     "It evaporates slowly from the skin, never becoming solid.",
+     "A few drops can fill a room, yet it cannot be seen or held.",
+     "The passenger disappears; only the air remembers."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "perfume",
+     "perfumes"
+    ],
+    "indizi": [
+     "Alguien sale del ascensor y deja un rastro invisible.",
+     "El rastro permanece en la muñeca o en el cuello, marcando la salida.",
+     "Se evapora lentamente de la piel, nunca volviéndose sólido.",
+     "Unas gotas pueden llenar una habitación, pero no se ven ni se retienen.",
+     "El pasajero desaparece; solo el aire lo recuerda."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "perfume",
+     "perfumes"
+    ],
+    "indizi": [
+     "Alguém sai do elevador e deixa um rastro invisível.",
+     "O rastro fica no pulso ou na gola, marcando a saída.",
+     "Evapora lentamente da pele, nunca ficando sólido.",
+     "Algumas gotas podem encher uma sala, mas não se veem nem se seguram.",
+     "O passageiro desaparece; só o ar se lembra."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "parfum",
+     "parfums"
+    ],
+    "indizi": [
+     "Quelqu'un sort de l'ascenseur et laisse une trace invisible.",
+     "La trace reste au poignet ou au col, marquant la sortie.",
+     "S'évapore lentement de la peau, jamais solide.",
+     "Quelques gouttes peuvent remplir une pièce, mais on ne les voit ni ne les tient.",
+     "Le passager disparaît ; seul l'air s'en souvient."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Parfüm",
+     "Parfum",
+     "Parfums",
+     "Parfüms"
+    ],
+    "indizi": [
+     "Jemand steigt aus dem Aufzug und hinterlässt eine unsichtbare Spur.",
+     "Die Spur bleibt am Handgelenk oder am Kragen und markiert den Ausgang.",
+     "Sie verdunstet langsam von der Haut und wird nie fest.",
+     "Ein paar Tropfen können einen ganzen Raum füllen, aber man kann sie weder sehen noch halten.",
+     "Der Fahrgast verschwindet; nur die Luft erinnert sich daran."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "grammatica",
+  "indizi": [
+   "Te ne accorgi quando una frase suona sbagliata.",
+   "La penna rossa del prof la marca sui temi.",
+   "Determina come le parole cambiano forma nelle frasi.",
+   "Le regole di questo sistema determinano l'ordine delle parole in una frase.",
+   "Chi impara una lingua nuova la studia per prima."
+  ],
+  "forme": [
+   "grammatica",
+   "grammatiche"
+  ],
+  "difficolta": "normal",
+  "categoria": "lingua",
+  "temi": [
+   "lingua"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "grammatica",
+     "grammatiche"
+    ],
+    "indizi": [
+     "Te ne accorgi quando una frase suona sbagliata.",
+     "La penna rossa del prof la marca sui temi.",
+     "Determina come le parole cambiano forma nelle frasi.",
+     "Le regole di questo sistema determinano l'ordine delle parole in una frase.",
+     "Chi impara una lingua nuova la studia per prima."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "grammar",
+     "grammars"
+    ],
+    "indizi": [
+     "You notice it most when a sentence sounds wrong.",
+     "A teacher's red pen marks it on essays.",
+     "It dictates how words change form in sentences.",
+     "Its rules set the order of words in a sentence.",
+     "Learners of new languages study it first to avoid mistakes."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "gramática",
+     "gramáticas"
+    ],
+    "indizi": [
+     "Te das cuenta cuando una frase suena mal.",
+     "El bolígrafo rojo del profesor la marca en los ensayos.",
+     "Determina cómo cambian las palabras en las oraciones.",
+     "Define las reglas para construir oraciones correctas.",
+     "Quien aprende un idioma nuevo la estudia primero."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "gramática",
+     "gramáticas"
+    ],
+    "indizi": [
+     "Você nota quando uma frase soa errada.",
+     "A caneta vermelha do professor marca os erros nas redações.",
+     "Determina como as palavras mudam de forma nas frases.",
+     "Define as regras que estruturam frases e palavras em uma língua.",
+     "Quem aprende uma nova língua a estuda primeiro."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "grammaire",
+     "grammaires"
+    ],
+    "indizi": [
+     "On s'en rend compte quand une phrase sonne mal.",
+     "Le stylo rouge du prof la marque sur les dissertations.",
+     "Détermine comment les mots s'assemblent et se modifient dans une phrase.",
+     "Ses règles déterminent l'ordre des mots dans une phrase.",
+     "On l'étudie d'abord pour éviter les erreurs."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Grammatik",
+     "Grammatiken"
+    ],
+    "indizi": [
+     "Man bemerkt sie, wenn ein Satz falsch klingt.",
+     "Der rote Stift des Lehrers markiert sie in Aufsätzen.",
+     "Sie bestimmt, wie sich Wörter in Sätzen ändern.",
+     "Sie regelt die Struktur von Sätzen und bestimmt die Reihenfolge der Wörter.",
+     "Wer eine neue Sprache lernt, lernt sie zuerst."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ }
+]

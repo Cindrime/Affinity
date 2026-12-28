@@ -47,9 +47,9 @@ test("import enigmi: stessa parola con indizi diversi entra, copie e quasi copie
   assert.equal(pod.salvati, 0);
 });
 
-test("il file degli enigmi del 28/12 entra tutto in «Da approvare»", async () => {
+for (const file of ["2026-12-28_trenta.json", "2026-12-28_cartella.json"]) test("entra tutto in «Da approvare»: " + file, async () => {
   const { readFileSync } = await import("node:fs"), { valuta } = await import("../eco/semaforo.js");
-  const dati = JSON.parse(readFileSync(new URL("../strumenti/mira_import/enigmi/2026-12-28_trenta.json", import.meta.url)));
+  const dati = JSON.parse(readFileSync(new URL("../strumenti/mira_import/enigmi/" + file, import.meta.url)));
   assert.ok(dati.every((e) => valuta(e).colore !== "rosso"));
   const a = crea(), admin = await a.giocatore("capo", { admin: true });
   const r = (await a.chiama("/api/gestione/importa-json", { token: admin.token, corpo: { tipo: "enigmi", dati } })).j;
