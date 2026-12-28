@@ -5,6 +5,21 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 
+## Otto interventi per l’aggiornamento · 28/12/2026
+
+Ramo `codex/allusive-collezione-3d`, base `1b2f85bd`. Integrazione in Flutter, plugin iOS locale e unione dei progressi in Eco. Affinità invariate.
+
+1. In Classica anche la vittoria su un enigma già incontrato allunga la serie. La resa la interrompe. Il premio di serie è separato dalla prima soluzione, con una riscossione per soglia e giorno e un tetto di 100 monete. Il saldo online richiede conferma. La sincronizzazione preserva record e soglie già impegnate.
+2. Condivisioni localizzate in sei lingue, con percorso Daily senza soluzione e marchio Allusive.
+3. Nessuna richiesta di voto alla prima uscita senza tentativi. I comandi facoltativi accessibili rimangono nel ripasso del Daily anche dopo la rivelazione immediata.
+4. Aggiornamento simulato da salvataggi precedenti con due riaperture, ospite e account, progressi, acquisti e preferenze.
+5. Voce di Mira regolabile separatamente, inizializzata rispettando il silenzio scelto in precedenza. Durante il parlato la musica scende al 24% e risale gradualmente.
+6. Esiti speciali per primo colpo, ultimo secondo, record, rimonte confermate in duello e 2 contro 2 e conclusione del mondo in Avventura.
+7. La riga esistente richiama il prossimo record, la soglia utile o le stelle mancanti al forziere secondo i progressi effettivi.
+8. Gestione delle interruzioni iOS e del secondo piano. Scollegando le cuffie la ripresa richiede un gesto esplicito.
+
+**Collaudo locale.** Superati 224 test Flutter e 83 in una seconda esecuzione parzialmente sovrapposta, più 28 test Node. A 120 minuti simulati nessun ticker residuo. Analisi Dart senza errori o avvisi, 20 note di deprecazione. Controllate le variabili delle 19 nuove chiavi nelle cinque traduzioni. Eventi iOS simulati. Restano le prove su dispositivo di aggiornamento dalla versione distribuita, StoreKit, chiamate, cuffie, consumi e temperatura. Nessuna build iOS o pubblicazione.
+
 ## Ritmo individuale, Mira e continuità fra dispositivi · 28/12/2026
 
 Ramo `allusive-collezione-3d`, base [8309915c](https://github.com/Cindrime/Affinity/commit/8309915c0de601448ace8cd1f66663d42859c8bd). Per l'integrazione servono sia l'app Flutter con le sue risorse sia il worker con i moduli Eco. Tre [interruttori](INTERRUTTORI.md) accesi per impostazione predefinita nel codice. Nessun intervento in produzione.

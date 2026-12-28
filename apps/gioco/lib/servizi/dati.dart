@@ -225,6 +225,18 @@ class Progressi {
   Future<int?> riscuotiVideoDaily(int n, {required bool saldoServer}) =>
       _guadagna('video-daily', n, attendiConferma: saldoServer);
 
+  /// Il listino e il tetto della serie sono già stati applicati in Modi.
+  /// Quando il saldo è online solo il server può aumentarlo. L'invio entra
+  /// subito nella coda della sessione corrente, anche se la risposta tarda.
+  Future<int?> riscuotiSerieClassica(int n, String rif, {required bool saldoServer}) async {
+    if (!saldoServer) monete += n;
+    final ricevuta = movimentoMonete?.call('classica-serie', n, rif);
+    await salva();
+    if (!saldoServer) return n;
+    if (ricevuta == null) return null;
+    return ricevuta.timeout(const Duration(milliseconds: 700), onTimeout: () => null);
+  }
+
   Future<int?> _guadagna(String voce, int n, {String? rif, bool attendiConferma = false}) async {
     // premi fissi cambiati dal pannello (regola «listino»): lo stesso numero che dà il server
     n = Listino.premio(voce, n);
@@ -279,6 +291,7 @@ class Progressi {
     unisci('avventura', avventura);
     unisci('recordMini', recordMini);
     unisci('giorniDaily', giorniDaily);
+    _unisciClassica(seconda['modi']);
     // Una partita arretrata può allungare la serie dello stesso giorno
     // senza avanzare la data. Il giorno successivo può invece ricominciare da 1.
     final data = seconda['ultimaDaily'];
@@ -302,6 +315,41 @@ class Progressi {
     for (final e in ricordi.entries) {
       stelle[e.key] = stelle[e.key]?.unisci(e.value) ?? e.value;
     }
+  }
+
+  /// Due dispositivi possono aver migliorato il record o raggiunto soglie
+  /// diverse. Mantieni la serie corrente della copia scelta. I bonus qui
+  /// sono solo riferimenti già impegnati: unirli non assegna monete.
+  void _unisciClassica(Object? altriModi) {
+    if (altriModi is! Map || altriModi['classica'] is! Map) return;
+    final altra = altriModi['classica'] as Map;
+    final corrente = modi['classica'];
+    final c = corrente is Map ? Map<String, dynamic>.from(corrente) : <String, dynamic>{};
+    final record = altra['record'];
+    if (record is int && record > 0 && (c['record'] is! int || record > (c['record'] as int))) {
+      c['record'] = record;
+    }
+    final data = altra['giornoBonus'];
+    final giorno = c['giornoBonus'] is String ? c['giornoBonus'] as String : '';
+    if (data is String && RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(data) &&
+        data.compareTo(giorno) >= 0 && altra['bonus'] is Map) {
+      final soglie = <String, int>{};
+      for (final m in [if (giorno == data) c['bonus'], altra['bonus']]) {
+        if (m is! Map) continue;
+        for (final e in m.entries) {
+          final id = e.key, n = e.value;
+          if (id is String && RegExp(r'^[1-9]\d{0,8}$').hasMatch(id) &&
+              n is int && n > (soglie[id] ?? 0) && n <= 100) {
+            soglie[id] = n;
+          }
+        }
+      }
+      if (soglie.isNotEmpty) {
+        c['giornoBonus'] = data;
+        c['bonus'] = soglie;
+      }
+    }
+    if (c.isNotEmpty) modi['classica'] = c;
   }
 
   /// Carica i progressi da un JSON (dal telefono o dall'account).

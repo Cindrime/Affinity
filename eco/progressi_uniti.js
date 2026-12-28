@@ -6,8 +6,35 @@ const elenco = x => Array.isArray(x) ? x : [];
 const valido = x => typeof x === 'string' && x.length && x.length <= 256;
 const intero = n => Number.isSafeInteger(n) && n >= 0;
 
+// Conserva il massimo storico e le soglie già impegnate, senza
+// rimettere in gioco una serie terminata o emettere un movimento.
+function unisciClassica(n, altra) {
+  if (!mappa(altra)) return;
+  const modi = mappa(n.modi) ? n.modi : {};
+  const c = mappa(modi.classica) ? {...modi.classica} : {};
+  if (intero(altra.record) && altra.record > 0 && (!intero(c.record) || altra.record > c.record)) {
+    c.record = altra.record;
+  }
+  const data = altra.giornoBonus, giorno = typeof c.giornoBonus === 'string' ? c.giornoBonus : '';
+  if (typeof data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data) && data >= giorno && mappa(altra.bonus)) {
+    const soglie = {};
+    for (const m of [giorno === data && c.bonus, altra.bonus]) {
+      if (!mappa(m)) continue;
+      for (const [id, v] of Object.entries(m)) {
+        if (/^[1-9]\d{0,8}$/.test(id) && intero(v) && v > (soglie[id] || 0) && v <= 100) soglie[id] = v;
+      }
+    }
+    if (Object.keys(soglie).length) {
+      c.giornoBonus = data;
+      c.bonus = soglie;
+    }
+  }
+  if (Object.keys(c).length) n.modi = {...modi, classica:c};
+}
+
 export function unisciTraguardi(n, vecchia) {
   if (!mappa(n) || !mappa(vecchia)) return;
+  unisciClassica(n, vecchia.modi?.classica);
   for (const k of ['punti','record','partite','vittorie','perfetti','risoltiConPoco','tentativi','indizi']) {
     if (intero(vecchia[k]) && (!intero(n[k]) || vecchia[k] > n[k])) n[k] = vecchia[k];
   }

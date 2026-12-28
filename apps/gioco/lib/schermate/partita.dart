@@ -16,6 +16,7 @@ import '../widget/scia_record.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/aehtra_gioco.dart';
 import '../servizi/dati.dart';
+import '../servizi/modi.dart';
 import '../servizi/effetti.dart';
 import '../servizi/qualita_vfx.dart';
 import '../tema.dart';
@@ -81,6 +82,7 @@ class SchermataPartita extends StatefulWidget implements PaginaLargaPc {
   final void Function(Partita p)? onFine;
   /// Modalità con stelle proprie (Avventura): il riepilogo mostra queste, non quelle della partita.
   final int Function(Partita p)? stelleDi;
+  final ({bool completato, int stelle, int mancanti, bool apreBoss}) Function()? mondo;
   final String? regolaStelle;
   final int Function(int indizi)? stelleConIndizi;
   final String? chiaveBozzaDuello;
@@ -103,7 +105,7 @@ class SchermataPartita extends StatefulWidget implements PaginaLargaPc {
       required this.modo,
       this.titolo, this.etichettaUscita, this.etichettaContinua, this.avventura = false, this.classica = false, this.unoSolo = false, this.fineRound,
       this.onFine,
-      this.stelleDi,
+      this.stelleDi, this.mondo,
       this.regolaStelle, this.stelleConIndizi, this.chiaveBozzaDuello,
       this.limite, this.secondiStanza, this.inviiStanza,
       this.onMossa,
@@ -729,14 +731,34 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     _orologio?.cancel();
     _timerCommento?.cancel();
     _codaCommenti.clear();
-    final sbloccata = widget.percorsoSolo && _p.risolta &&
-        await widget.gioco.risoltoInSolo(_p.enigma, _p.tentativi.last.parola, tentativi: _p.tentativi);
-    if (widget.pistaAllenamento != null && !widget.percorsoSolo && _p.risolta) {
-      await widget.gioco.archiviaRivincitaSolo(_p.enigma.id);
+    // La rotta può chiudersi mentre viene salvato il risultato.
+    final pagina = widget;
+    final gioco = pagina.gioco;
+    final sessione = (gioco.account.token, gioco.account.codice);
+    final sbloccata = pagina.percorsoSolo && _p.risolta &&
+        await gioco.risoltoInSolo(_p.enigma, _p.tentativi.last.parola, tentativi: _p.tentativi);
+    if (pagina.pistaAllenamento != null && !pagina.percorsoSolo && _p.risolta) {
+      await gioco.archiviaRivincitaSolo(_p.enigma.id);
     }
-    final r = widget.pistaAllenamento != null || widget.allenamentoOffline ? const Ricompensa() :
-        await widget.gioco.fine(_p, avventura: widget.avventura, libera: widget.libera);
-    widget.onFine?.call(_p);
+    final r = pagina.pistaAllenamento != null || pagina.allenamentoOffline ? const Ricompensa() :
+        await gioco.fine(_p, avventura: pagina.avventura, libera: pagina.libera);
+    // Il catalogo può riproporre una parola già risolta. Conta l'esito di
+    // questa partita, non il fatto che l'ID sia nuovo. Indietro non passa
+    // da _concludi e non interrompe la serie.
+    Future<void>? attesaEsito;
+    ({int vittorie, int recordPrima, int bonus})? serie;
+    if (pagina.libera && pagina.classica && pagina.modo == Modo.classic &&
+        !pagina.allenamentoOffline && pagina.pistaAllenamento == null &&
+        sessione == (gioco.account.token, gioco.account.codice)) {
+      final modi = Modi(gioco.progressi);
+      final recordPrima = modi.recordClassica;
+      // La ricevuta del bonus può arrivare durante la consueta animazione.
+      if (mostraFine) attesaEsito = Future<void>.delayed(const Duration(milliseconds: 900));
+      final (vittorie, bonus) = await modi.registraClassica(_p.risolta,
+          saldoServer: gioco.account.registrato && gioco.account.economiaAttiva);
+      serie = (vittorie: vittorie, recordPrima: recordPrima, bonus: bonus);
+    }
+    pagina.onFine?.call(_p);
     if (mounted && !_p.risolta) Effetti.suono('persa');
     if (!mounted) return;
     if (!mostraFine || widget.duelloConcluso != null) {
@@ -758,7 +780,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
       setState(() => _premioSblocco = r);
       return;
     }
-    await Future<void>.delayed(const Duration(milliseconds: 900));
+    await (attesaEsito ?? Future<void>.delayed(const Duration(milliseconds: 900)));
     if (!mounted) return;
     // coach: il commento finale si lega alla partita e la fine partita lo mostra al posto di quello fisso
     if (_profiloCoach case final prima?) {
@@ -772,6 +794,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
         senzaDomande: widget.limite != null || widget.onFine != null || widget.onMossa != null || widget.duelloConcluso != null,
         senzaPremi: widget.pistaAllenamento != null || widget.allenamentoOffline,
         stelle: widget.stelleDi?.call(_p), regolaStelle: widget.regolaStelle,
+        serie: serie, mondo: widget.mondo?.call(),
         salvaRivincita: !widget.allenamentoOffline && widget.pistaAllenamento == null &&
             widget.modo == Modo.classic && widget.onFine == null);
     if (!mounted) return;
@@ -1058,11 +1081,21 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   }
 
   bool _uscendo = false;
-  bool get _daVotare => widget.fineRound == null && !_uscendo && !_p.finita && !widget.gioco.progressi.votiEnigmi.containsKey(widget.enigma.id);
+  bool _votoProposto = false;
+  bool get _daVotare =>
+      !_votoProposto && !_uscendo && !_p.finita && _p.tentativi.isNotEmpty &&
+      widget.fineRound == null && widget.limite == null && widget.duelloConcluso == null &&
+      !widget.gioco.progressi.votiEnigmi.containsKey(widget.enigma.id);
 
-  /// Uscita con Indietro (o lo scorrimento indietro): prima chiede 👍/👎 sull'enigma, se non l'ha già votato.
+  /// Il primo tentativo valido sblocca un solo invito per partita. Anche
+  /// chi sceglie «Resta» può poi tornare indietro senza la stessa domanda.
+  Future<bool> _votoUscita({String? esci}) {
+    setState(() => _votoProposto = true);
+    return chiediVotoUscita(context, widget.gioco, widget.enigma, esci: esci);
+  }
+
   Future<void> _esci() async {
-    if (_daVotare && !await chiediVotoUscita(context, widget.gioco, widget.enigma)) return;
+    if (_daVotare && !await _votoUscita()) return;
     await _chiudi();
   }
 
@@ -1079,7 +1112,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   Future<void> _salta() async {
     if (_p.finita) return;
     final ok = _daVotare
-        ? await chiediVotoUscita(context, widget.gioco, widget.enigma, esci: tr('Salta'))
+        ? await _votoUscita(esci: tr('Salta'))
         : await _conferma(tr('Saltare l\'enigma?'), tr('Passi al prossimo senza scoprire la parola.'), tr('Salta'));
     if (ok && mounted && !_p.finita && !_uscendo) {
       _p.arrenditi();
