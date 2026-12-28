@@ -1,0 +1,3127 @@
+[
+ {
+  "parola": "ghiacciaio",
+  "indizi": [
+   "Si muove senza sosta verso valle, ma a occhio nudo sembra immobile.",
+   "Nasce dove le nevicate superano il caldo estivo sulle alte catene montuose o ai poli.",
+   "Il suo peso enorme schiaccia la neve in blocchi compatti che levigano la roccia sottostante.",
+   "Non è acqua ferma come un lago né può formarsi in pianure tropicali calde.",
+   "Quando incontra il mare alle latitudini fredde, si spezza liberando enormi blocchi galleggianti."
+  ],
+  "forme": [
+   "ghiacciaio",
+   "ghiacciai"
+  ],
+  "difficolta": "normal",
+  "categoria": "natura",
+  "temi": [
+   "natura"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ghiacciaio",
+     "ghiacciai"
+    ],
+    "indizi": [
+     "Si muove senza sosta verso valle, ma a occhio nudo sembra immobile.",
+     "Nasce dove le nevicate superano il caldo estivo sulle alte catene montuose o ai poli.",
+     "Il suo peso enorme schiaccia la neve in blocchi compatti che levigano la roccia sottostante.",
+     "Non è acqua ferma come un lago né può formarsi in pianure tropicali calde.",
+     "Quando incontra il mare alle latitudini fredde, si spezza liberando enormi blocchi galleggianti."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "glacier",
+     "glaciers"
+    ],
+    "indizi": [
+     "It flows relentlessly downhill, yet looks completely frozen in time to the naked eye.",
+     "It forms where winter snowfall outlasts summer heat across high peaks and polar caps.",
+     "Its immense weight crushes loose flakes into dense sheets that carve deep valleys into rock.",
+     "It is neither a stagnant lake nor something that can survive on warm tropical plains.",
+     "Where it meets cold seas, its front cracks off and calves massive floating blocks."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "glaciar",
+     "glaciares"
+    ],
+    "indizi": [
+     "Avanza sin pausa hacia el valle, aunque a simple vista parece completamente inmóvil.",
+     "Nace allí donde la nieve acumulada supera el calor del verano en altas cumbres o polos.",
+     "Su peso aplasta los copos en bloques densos que erosionan y pulen la roca bajo él.",
+     "No es un lago estancado ni puede formarse en llanuras tropicales cálidas.",
+     "Cuando alcanza el mar en latitudes frías, se fragmenta soltando enormes masas flotantes."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "geleira",
+     "glaciar",
+     "geleiras"
+    ],
+    "indizi": [
+     "Desce sem parar pelo vale, mas a olho nu parece totalmente imóvel.",
+     "Forma-se onde a neve acumulada resiste ao verão nas altas montanhas ou nos polos.",
+     "Seu peso esmaga os flocos em camadas compactas que escavam e polim a rocha.",
+     "Não é um lago parado nem pode existir em planícies tropicais quentes.",
+     "Ao encontrar mares gelados, parte-se liberando gigantescos blocos flutuantes."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "glacier",
+     "glaciers"
+    ],
+    "indizi": [
+     "Il avance sans relâche vers la vallée, mais semble figé à l'œil nu.",
+     "Il naît là où la neige hivernale résiste à la chaleur estivale sur les sommets ou aux pôles.",
+     "Son poids colossal compacte la neige en blocs denses qui rabotent la roche dessous.",
+     "Ce n'est pas un lac immobile et il ne peut pas se former dans les plaines tropicales.",
+     "Lorsqu'il atteint des mers froides, son front se brise en d'énormes blocs flottants."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Gletscher",
+     "Gletschern",
+     "Gletschers"
+    ],
+    "indizi": [
+     "Er fließt unaufhaltsam talwärts, wirkt für das bloße Auge jedoch völlig erstarrt.",
+     "Er entsteht dort, wo im Hochgebirge oder an den Polen mehr Schnee fällt als schmilzt.",
+     "Sein gewaltiges Gewicht presst den Schnee zusammen und schleift tiefe Täler in den Fels.",
+     "Er ist kein stehender See und kann sich nicht in warmen tropischen Ebenen bilden.",
+     "Trifft er auf kalte Meere, brechen gewaltige schwimmende Brocken von seiner Front ab."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "camaleonte",
+  "indizi": [
+   "Resta immobile come un ramo morto, poi colpisce in una frazione di secondo.",
+   "Vive tra il fogliame fitto di foreste calde e savane, aggrappato con zampe a pinza.",
+   "Modifica le cellule pigmentate della pelle per comunicare, regolare il calore e confondersi.",
+   "Non è un anfibio né un uccello e non rincorre mai le sue prede.",
+   "Muove ciascun occhio per conto suo prima di lanciare una lingua lunga quanto il corpo."
+  ],
+  "forme": [
+   "camaleonte",
+   "camaleonti"
+  ],
+  "difficolta": "easy",
+  "categoria": "animali",
+  "temi": [
+   "animali"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "camaleonte",
+     "camaleonti"
+    ],
+    "indizi": [
+     "Resta immobile come un ramo morto, poi colpisce in una frazione di secondo.",
+     "Vive tra il fogliame fitto di foreste calde e savane, aggrappato con zampe a pinza.",
+     "Modifica le cellule pigmentate della pelle per comunicare, regolare il calore e confondersi.",
+     "Non è un anfibio né un uccello e non rincorre mai le sue prede.",
+     "Muove ciascun occhio per conto suo prima di lanciare una lingua lunga quanto il corpo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "chameleon",
+     "chameleons"
+    ],
+    "indizi": [
+     "It sits as still as a dead twig, then strikes within a fraction of a second.",
+     "It climbs through dense foliage in warm forests and savannas using pincer-like feet.",
+     "It shifts specialized skin cells to signal moods, regulate heat, and blend in.",
+     "It is neither an amphibian nor a bird, and it lacks the speed to chase prey down.",
+     "Its two eyes swivel independently before firing a sticky tongue as long as its body."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "camaleón",
+     "camaleon",
+     "camaleones"
+    ],
+    "indizi": [
+     "Permanece quieto como una rama seca y ataca en una fracción de segundo.",
+     "Se mueve por el follaje de selvas cálidas y sabanas sujetándose con patas en pinza.",
+     "Altera células de su piel para comunicarse, regular temperatura y pasar desapercibido.",
+     "No es un anfibio ni un ave, y no persigue a sus presas corriendo.",
+     "Gira cada ojo de forma independiente antes de disparar una lengua larguísima y pegajosa."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "camaleão",
+     "camaleao",
+     "camaleões"
+    ],
+    "indizi": [
+     "Fica imóvel como um galho seco e ataca em uma fração de segundo.",
+     "Escala a folhagem densa de florestas quentes e savanas com patas em forma de pinça.",
+     "Altera células da pele para sinalizar humor, regular calor e se disfarçar.",
+     "Não é um anfíbio nem uma ave e não corre atrás das presas.",
+     "Move cada olho em uma direção diferente antes de lançar uma língua pegajosa imensa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "caméléon",
+     "cameleon",
+     "caméléons"
+    ],
+    "indizi": [
+     "Il reste figé comme une brindille morte avant de frapper en une fraction de seconde.",
+     "Il grimpe dans le feuillage des forêts chaudes avec des pattes en forme de pince.",
+     "Il modifie des cellules de sa peau pour communiquer, réguler sa chaleur et passer inaperçu.",
+     "Ce n'est ni un amphibien ni un oiseau, et il ne poursuit jamais sa proie en courant.",
+     "Ses deux yeux pivotent séparément avant de projeter une langue collante démesurée."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Chamäleon",
+     "Chamaeleon",
+     "Chamäleons"
+    ],
+    "indizi": [
+     "Es verharrt reglos wie ein dürrer Zweig und schlägt in Sekundenbruchteilen zu.",
+     "Es klettert mit Greifzangen-Füßen durch dichtes Blattwerk warmer Wälder und Savannen.",
+     "Es verändert Hautzellen, um Stimmungen zu zeigen, Wärme zu regeln und sich zu tarnen.",
+     "Es ist weder Amphibie noch Vogel und jagt seine Beute nicht durch Rennen.",
+     "Seine Augen drehen sich unabhängig voneinander, bevor die lange Zunge hervorschnellt."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "bussola",
+  "indizi": [
+   "Ti guida dove non ci sono strade né segnali, obbedendo a una forza che non vedi.",
+   "È chiusa in una cassa rotonda con un quadrante marcato e un vetro trasparente sopra.",
+   "Un ago bilanciato ruota liberamente sul suo perno fino ad allinearsi al campo planetario.",
+   "Non misura le distanze percorse e non usa batterie né segnali satellitari.",
+   "La punta colorata si volta sempre verso il nord magnetico."
+  ],
+  "forme": [
+   "bussola",
+   "bussole"
+  ],
+  "difficolta": "easy",
+  "categoria": "oggetti",
+  "temi": [
+   "oggetti"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "bussola",
+     "bussole"
+    ],
+    "indizi": [
+     "Ti guida dove non ci sono strade né segnali, obbedendo a una forza che non vedi.",
+     "È chiusa in una cassa rotonda con un quadrante marcato e un vetro trasparente sopra.",
+     "Un ago bilanciato ruota liberamente sul suo perno fino ad allinearsi al campo planetario.",
+     "Non misura le distanze percorse e non usa batterie né segnali satellitari.",
+     "La punta colorata si volta sempre verso il nord magnetico."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "compass",
+     "compasses"
+    ],
+    "indizi": [
+     "It guides you where no roads or signs exist, obeying an invisible planetary pull.",
+     "It sits inside a round casing with a marked dial beneath a clear protective glass.",
+     "A balanced pointer swings freely on a pivot until it aligns with Earth's field.",
+     "It cannot measure how far you have walked, nor does it need batteries or satellites.",
+     "Its colored tip always turns back toward the magnetic north pole."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "brújula",
+     "brujula",
+     "brújulas"
+    ],
+    "indizi": [
+     "Te orienta donde no hay caminos ni carteles, obedeciendo a una fuerza invisible.",
+     "Vive en una caja circular con una esfera graduada bajo un cristal protector.",
+     "Una aguja equilibrada gira sobre su eje hasta alinearse con el campo del planeta.",
+     "No mide la distancia recorrida ni funciona con pilas o satélites.",
+     "Su punta marcada señala constantemente hacia el norte magnético."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "bússola",
+     "bussola",
+     "bússolas"
+    ],
+    "indizi": [
+     "Guia você onde não há estradas nem placas, obedecendo a uma força invisível.",
+     "Fica protegida em uma caixa redonda com mostrador graduado sob um vidro.",
+     "Um ponteiro equilibrado gira livremente até alinhar-se ao campo do planeta.",
+     "Não mede distâncias percorridas nem depende de pilhas ou satélites.",
+     "Sua ponta destacada aponta sempre para o norte magnético."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "boussole",
+     "boussoles"
+    ],
+    "indizi": [
+     "Elle guide là où aucune route n'existe, en obéissant à une force invisible.",
+     "Elle tient dans un boîtier rond doté d'un cadran gradué sous une vitre transparente.",
+     "Une aiguille équilibrée pivote librement jusqu'à s'aligner sur le champ terrestre.",
+     "Elle ne mesure pas les distances et ne nécessite ni piles ni satellites.",
+     "Sa pointe colorée s'oriente sans cesse vers le nord magnétique."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kompass",
+     "Kompasse"
+    ],
+    "indizi": [
+     "Er weist den Weg ohne Straßen oder Schilder und folgt einer unsichtbaren Kraft.",
+     "Er steckt in einem runden Gehäuse mit Skala unter einer klaren Schutzscheibe.",
+     "Eine gelagerte Nadel dreht sich frei, bis sie am Magnetfeld der Erde ausgerichtet ist.",
+     "Er misst keine Entfernungen und braucht weder Batterien noch Satelliten.",
+     "Seine markierte Spitze zeigt zuverlässig nach Norden."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "miele",
+  "indizi": [
+   "Nasce dall'incontro tra il lavoro di insetti e il cuore zuccherino dei fiori.",
+   "Cola lentamente da un cucchiaio in fili dorati e densi in barattoli di vetro.",
+   "Enzimi naturali e pochissima acqua impediscono ai batteri di farlo marcire.",
+   "Non è uno zucchero raffinato in cristalli bianchi né un frutto fresco.",
+   "Viene sigillato con la cera dentro celle esagonali e può durare secoli."
+  ],
+  "forme": [
+   "miele"
+  ],
+  "difficolta": "easy",
+  "categoria": "cucina",
+  "temi": [
+   "cucina"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "miele"
+    ],
+    "indizi": [
+     "Nasce dall'incontro tra il lavoro di insetti e il cuore zuccherino dei fiori.",
+     "Cola lentamente da un cucchiaio in fili dorati e densi in barattoli di vetro.",
+     "Enzimi naturali e pochissima acqua impediscono ai batteri di farlo marcire.",
+     "Non è uno zucchero raffinato in cristalli bianchi né un frutto fresco.",
+     "Viene sigillato con la cera dentro celle esagonali e può durare secoli."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "honey"
+    ],
+    "indizi": [
+     "It is born from the partnership between busy insects and the sweet core of blossoms.",
+     "It ribbons slowly off a spoon in thick golden strands inside glass jars.",
+     "Natural enzymes and very low moisture stop bacteria from ever spoiling it.",
+     "It is neither refined white crystal sugar nor a freshly picked fruit.",
+     "Sealed with wax inside hexagonal cells, it can stay edible for centuries."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "miel"
+    ],
+    "indizi": [
+     "Nace de la alianza entre insectos trabajadores y el corazón dulce de las flores.",
+     "Cae despacio de la cuchara en hilos dorados y espesos dentro de frascos de vidrio.",
+     "Sus enzimas y su bajísima humedad impiden que las bacterias lo estropeen.",
+     "No es azúcar refinado en cristales blancos ni una fruta recién cosechada.",
+     "Se sella con cera dentro de celdas hexagonales y no caduca durante siglos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "mel"
+    ],
+    "indizi": [
+     "Nasce da parceria entre insetos operários e o centro doce das flores.",
+     "Escorre devagar da colher em fios dourados e densos dentro de potes de vidro.",
+     "Enzimas naturais e pouquíssima água impedem que bactérias o estraguem.",
+     "Não é açúcar refinado branco nem uma fruta fresca colhida no pé.",
+     "É vedado com cera em células hexagonais e pode durar séculos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "miel"
+    ],
+    "indizi": [
+     "Il naît de la rencontre entre des insectes infatigables et le cœur sucré des fleurs.",
+     "Il coule lentement d'une cuillère en filets dorés et épais dans un bocal en verre.",
+     "Des enzymes naturelles et très peu d'eau empêchent les bactéries de le gâter.",
+     "Ce n'est ni du sucre blanc raffiné ni un fruit fraîchement cueilli.",
+     "Scellé à la cire dans des alvéoles hexagonales, il se conserve pendant des siècles."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Honig"
+    ],
+    "indizi": [
+     "Er entsteht im Zusammenspiel fleißiger Insekten mit dem süßen Inneren von Blüten.",
+     "Er zieht sich langsam in dicken goldenen Fäden vom Löffel in ein Glas.",
+     "Natürliche Enzyme und kaum Wasser verhindern, dass Bakterien ihn verderben.",
+     "Er ist weder raffinierter weißer Kristallzucker noch eine frische Frucht.",
+     "Mit Wachs in sechseckigen Zellen versiegelt, bleibt er jahrhundertelang haltbar."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "faro",
+  "indizi": [
+   "Lavora soprattutto quando tutti dormono e il cielo si riempie di nebbia o tempesta.",
+   "Si alza solitario su promontori rocciosi o scogli battuti dalle onde.",
+   "Una lente rotante concentra il fascio luminoso per scandire intervalli precisi.",
+   "Non è una nave ancorata né un semplice lampione stradale.",
+   "Il suo lampo segnala ai marinai dove finisce la sicurezza e cominciano gli scogli."
+  ],
+  "forme": [
+   "faro",
+   "fari"
+  ],
+  "difficolta": "easy",
+  "categoria": "luoghi",
+  "temi": [
+   "luoghi"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "faro",
+     "fari"
+    ],
+    "indizi": [
+     "Lavora soprattutto quando tutti dormono e il cielo si riempie di nebbia o tempesta.",
+     "Si alza solitario su promontori rocciosi o scogli battuti dalle onde.",
+     "Una lente rotante concentra il fascio luminoso per scandire intervalli precisi.",
+     "Non è una nave ancorata né un semplice lampione stradale.",
+     "Il suo lampo segnala ai marinai dove finisce la sicurezza e cominciano gli scogli."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "lighthouse",
+     "lighthouses"
+    ],
+    "indizi": [
+     "It works hardest when everyone sleeps and fog or storms swallow the horizon.",
+     "It rises alone on rocky headlands or wave-battered reefs above the shore.",
+     "A rotating lens focuses its beam into repeating flashes across the dark water.",
+     "It is neither an anchored ship nor an ordinary street lamp.",
+     "Its sweeping glare warns sailors where safe water ends and jagged rocks begin."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "faro",
+     "faros"
+    ],
+    "indizi": [
+     "Trabaja sobre todo de noche, cuando la niebla o la tormenta borran el horizonte.",
+     "Se yergue solitario sobre acantilados rocosos o islotes golpeados por las olas.",
+     "Una lente giratoria concentra su haz en destellos rítmicos sobre el agua.",
+     "No es un barco anclado ni el alumbrado de una calle.",
+     "Su ráfaga advierte a los marineros dónde acaba la ruta segura y empiezan las rocas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "farol",
+     "faróis",
+     "farois"
+    ],
+    "indizi": [
+     "Trabalha mais forte à noite, quando a névoa ou a tempestade encobrem o horizonte.",
+     "Ergue-se solitário sobre promontórios rochosos ou ilhotas batidas pelas ondas.",
+     "Uma lente giratória concentra seu feixe em clarões cadenciados sobre o mar.",
+     "Não é um navio ancorado nem um poste comum de rua.",
+     "Seu clarão alerta os navegantes onde termina a passagem segura e começam as pedras."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "phare",
+     "phares"
+    ],
+    "indizi": [
+     "Il veille surtout la nuit, quand le brouillard ou la tempête avalent l'horizon.",
+     "Il se dresse seul sur un cap rocheux ou un récif battu par les vagues.",
+     "Une lentille tournante concentre son faisceau en éclats réguliers sur les flots.",
+     "Ce n'est ni un navire ancré ni un simple lampadaire urbain.",
+     "Son balayage prévient les marins là où s'arrête l'eau sûre et commencent les écueils."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Leuchtturm",
+     "Leuchttürme"
+    ],
+    "indizi": [
+     "Er arbeitet vor allem nachts, wenn Nebel oder Sturm den Horizont verschlucken.",
+     "Er steht einsam auf felsigen Klippen oder von Wellen umtosten Riffen.",
+     "Eine drehende Linse bündelt sein Signal zu rhythmischen Blitzen über dem Wasser.",
+     "Er ist weder ein ankerndes Schiff noch eine gewöhnliche Straßenlaterne.",
+     "Sein Lichtkegel warnt Seeleute genau dort, wo gefährliche Felsen beginnen."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "fabbro",
+  "indizi": [
+   "Rende morbido ciò che sembra invincibile usando il calore prima della forza.",
+   "Lavora in un'officina buia illuminata da braci ardenti, odore di carbone e scintille.",
+   "Riscalda barre fino all'incandescenza e le modella battendole su un blocco d'acciaio.",
+   "Non cuoce ceramiche né intaglia il legno con lo scalpello.",
+   "L'acqua fredda sibila quando tempra il ferro appena battuto sull'incudine."
+  ],
+  "forme": [
+   "fabbro",
+   "fabbri"
+  ],
+  "difficolta": "normal",
+  "categoria": "mestieri",
+  "temi": [
+   "mestieri"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "fabbro",
+     "fabbri"
+    ],
+    "indizi": [
+     "Rende morbido ciò che sembra invincibile usando il calore prima della forza.",
+     "Lavora in un'officina buia illuminata da braci ardenti, odore di carbone e scintille.",
+     "Riscalda barre fino all'incandescenza e le modella battendole su un blocco d'acciaio.",
+     "Non cuoce ceramiche né intaglia il legno con lo scalpello.",
+     "L'acqua fredda sibila quando tempra il ferro appena battuto sull'incudine."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "blacksmith",
+     "smith",
+     "blacksmiths"
+    ],
+    "indizi": [
+     "They soften what seems unbreakable by using extreme heat before raw muscle.",
+     "They work in a dim shop lit by glowing coals, soot, and flying sparks.",
+     "They heat metal bars until orange and hammer them into shape on a heavy block.",
+     "They neither fire clay pots nor carve timber with wood chisels.",
+     "Cold water hisses fiercely when they quench newly shaped iron from the anvil."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "herrero",
+     "herrera",
+     "herreros"
+    ],
+    "indizi": [
+     "Ablanda lo que parece irrompible aplicando fuego intenso antes que pura fuerza.",
+     "Trabaja en un taller oscuro iluminado por brasas, olor a carbón y chispas.",
+     "Calienta barras al rojo vivo y las moldea a golpes sobre un bloque macizo.",
+     "No hornea cerámica ni talla madera con formones.",
+     "El agua fría sisea al templar el hierro recién golpeado sobre el yunque."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "ferreiro",
+     "ferreira",
+     "ferreiros"
+    ],
+    "indizi": [
+     "Amolece o que parece inquebrável usando calor extremo antes da força bruta.",
+     "Trabalha em uma oficina escura iluminada por brasas vivas, fuligem e faíscas.",
+     "Aquece barras ao rubro e as molda a marteladas sobre um bloco pesado.",
+     "Não queima argila nem entalha madeira com formão.",
+     "A água fria chia quando ele mergulha o ferro recém-batido na bigorna."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "forgeron",
+     "forgeronne",
+     "forgerons"
+    ],
+    "indizi": [
+     "Il assouplit ce qui paraît incassable en usant de la chaleur avant la force brute.",
+     "Il travaille dans un atelier sombre éclairé par la braise, la suie et les étincelles.",
+     "Il chauffe des barres à blanc et les façonne au marteau sur un bloc massif.",
+     "Il ne cuit pas de poteries et ne sculpte pas le bois au ciseau.",
+     "L'eau froide siffle lorsqu'il trempe le fer tout juste battu sur l'enclume."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schmied",
+     "Schmiedin",
+     "Schmiede"
+    ],
+    "indizi": [
+     "Er macht scheinbar Unzerstörbares weich, indem er Hitze vor bloßer Kraft einsetzt.",
+     "Er arbeitet in einer dunklen Werkstatt voller Glut, Ruß und stiebender Funken.",
+     "Er erhitzt Metallstangen bis zum Glühen und formt sie mit wuchtigen Hammerschlägen.",
+     "Er brennt keinen Ton und schnitzt kein Holz mit dem Stechbeitel.",
+     "Kaltes Wasser zischt laut, wenn das heiße Eisen vom Amboss abgeschreckt wird."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "eclissi",
+  "indizi": [
+   "Trasforma un pieno pomeriggio in un crepuscolo improvviso e silenzioso.",
+   "Coinvolge tre corpi celesti disposti lungo la stessa linea retta nello spazio.",
+   "Un disco scuro scivola davanti alla nostra stella proiettando un'ombra circolare sulla Terra.",
+   "Non è una tempesta di nuvole né il normale arrivo della notte.",
+   "Gli uccelli tacciono di colpo quando resta visibile solo un anello di luce intorno al nero."
+  ],
+  "forme": [
+   "eclissi",
+   "eclisse",
+   "eclissi solare",
+   "eclissi di sole"
+  ],
+  "difficolta": "normal",
+  "categoria": "scienza",
+  "temi": [
+   "scienza"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "eclissi",
+     "eclisse",
+     "eclissi solare",
+     "eclissi di sole"
+    ],
+    "indizi": [
+     "Trasforma un pieno pomeriggio in un crepuscolo improvviso e silenzioso.",
+     "Coinvolge tre corpi celesti disposti lungo la stessa linea retta nello spazio.",
+     "Un disco scuro scivola davanti alla nostra stella proiettando un'ombra circolare sulla Terra.",
+     "Non è una tempesta di nuvole né il normale arrivo della notte.",
+     "Gli uccelli tacciono di colpo quando resta visibile solo un anello di luce intorno al nero."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "eclipse",
+     "eclipses",
+     "solar eclipse"
+    ],
+    "indizi": [
+     "It turns a bright afternoon into a sudden, eerie twilight in minutes.",
+     "It requires three celestial bodies lining up on a single straight axis in space.",
+     "One round body slips in front of another, casting a moving shadow across Earth.",
+     "It is neither a passing storm cloud nor the ordinary arrival of nightfall.",
+     "Birds fall silent when only a glowing halo remains around the darkened disk."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "eclipse",
+     "eclipses",
+     "eclipse solar",
+     "eclipse de sol"
+    ],
+    "indizi": [
+     "Convierte una tarde luminosa en un crepúsculo repentino y silencioso.",
+     "Reúne tres cuerpos celestes alineados sobre una misma línea recta en el espacio.",
+     "Un disco oscuro pasa delante de otro y proyecta una sombra móvil sobre la Tierra.",
+     "No es una tormenta pasajera ni la caída habitual de la noche.",
+     "Los pájaros callan de golpe cuando solo queda un anillo brillante alrededor del disco negro."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "eclipse",
+     "eclipses",
+     "eclipse solar"
+    ],
+    "indizi": [
+     "Transforma uma tarde clara em um crepúsculo súbito e silencioso.",
+     "Exige três corpos celestes alinhados em uma mesma linha reta no espaço.",
+     "Um disco escuro desliza diante de outro, lançando uma sombra móvel sobre a Terra.",
+     "Não é uma nuvem de tempestade nem a chegada comum da noite.",
+     "As aves silenciam quando resta apenas um anel luminoso ao redor da escuridão."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "éclipse",
+     "éclipses",
+     "éclipse solaire",
+     "éclipse de soleil"
+    ],
+    "indizi": [
+     "Elle change un bel après-midi en un crépuscule soudain et silencieux.",
+     "Elle exige trois astres alignés sur une même droite dans l'espace.",
+     "Un disque sombre glisse devant un autre et projette son ombre mouvante sur Terre.",
+     "Ce n'est ni un nuage d'orage ni la tombée normale de la nuit.",
+     "Les oiseaux se taisent d'un coup quand seul un anneau lumineux borde le cercle noir."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Sonnenfinsternis",
+     "Finsternis",
+     "Eklipse",
+     "Sonnenfinsternisse"
+    ],
+    "indizi": [
+     "Sie verwandelt einen hellen Nachmittag binnen Minuten in gespenstische Dämmerung.",
+     "Drei Himmelskörper müssen sich dafür exakt auf einer geraden Linie aufreihen.",
+     "Ein Körper schiebt sich vor den anderen und wirft einen wandernden Schatten auf die Erde.",
+     "Es handelt sich weder um eine dunkle Gewitterwolke noch um die normale Nacht.",
+     "Vögel verstummen schlagartig, wenn nur noch ein leuchtender Ring die schwarze Scheibe säumt."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "nostalgia",
+  "indizi": [
+   "Ti fa sorridere e stringere il petto nello stesso istante.",
+   "Bussa all'improvviso davanti a una vecchia foto, a un profumo o a una strada d'infanzia.",
+   "Ricolora i ricordi di ieri togliendo gli spigoli e lasciando solo il calore.",
+   "Non è semplice paura del futuro né rabbia per un torto subito.",
+   "È il desiderio silenzioso di tornare in un luogo o in un tempo che non esiste più."
+  ],
+  "forme": [
+   "nostalgia",
+   "malinconia"
+  ],
+  "difficolta": "normal",
+  "categoria": "emozioni",
+  "temi": [
+   "emozioni"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "nostalgia",
+     "malinconia"
+    ],
+    "indizi": [
+     "Ti fa sorridere e stringere il petto nello stesso istante.",
+     "Bussa all'improvviso davanti a una vecchia foto, a un profumo o a una strada d'infanzia.",
+     "Ricolora i ricordi di ieri togliendo gli spigoli e lasciando solo il calore.",
+     "Non è semplice paura del futuro né rabbia per un torto subito.",
+     "È il desiderio silenzioso di tornare in un luogo o in un tempo che non esiste più."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "nostalgia",
+     "homesickness"
+    ],
+    "indizi": [
+     "It makes you smile and aches inside your chest at the very same moment.",
+     "It strikes suddenly over a faded photograph, an old scent, or a childhood street.",
+     "It softens past memories, sanding away the rough edges until only warmth remains.",
+     "It is neither fear of tomorrow nor anger over a recent wrong.",
+     "It is a quiet longing to revisit a time or place that can never return."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "nostalgia",
+     "añoranza",
+     "melancolía"
+    ],
+    "indizi": [
+     "Te arranca una sonrisa y te aprieta el pecho exactamente al mismo tiempo.",
+     "Llega de golpe ante una foto antigua, un olor viejo o una calle de la infancia.",
+     "Suaviza los recuerdos pasados borrando las aristas y dejando solo calidez.",
+     "No es miedo al futuro ni enfado por una ofensa reciente.",
+     "Es el deseo callado de volver a un lugar o tiempo que ya no existe."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "nostalgia",
+     "saudade",
+     "melancolia"
+    ],
+    "indizi": [
+     "Faz você sorrir e aperta o peito exatamente no mesmo instante.",
+     "Surge de repente diante de uma foto antiga, um cheiro ou uma rua da infância.",
+     "Suaviza as lembranças passadas, tirando os atritos e guardando apenas o calor.",
+     "Não é medo do amanhã nem raiva por uma injustiça recente.",
+     "É a vontade silenciosa de revisitar um tempo ou lugar que nunca mais voltará."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "nostalgie",
+     "mélancolie"
+    ],
+    "indizi": [
+     "Elle fait sourire et serre la poitrine exactement au même instant.",
+     "Elle surgit devant une vieille photo, un parfum oublié ou une rue d'enfance.",
+     "Elle adoucit les souvenirs en effaçant les aspérités pour n'en garder que la chaleur.",
+     "Ce n'est ni la peur de demain ni la colère face à un tort récent.",
+     "C'est le désir silencieux de revenir dans un lieu ou une époque disparus."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Nostalgie",
+     "Wehmut",
+     "Heimweh"
+    ],
+    "indizi": [
+     "Sie lässt dich lächeln und schnürt dir im selben Augenblick die Brust zu.",
+     "Sie trifft dich plötzlich beim Anblick alter Fotos, Düfte oder Kindheitsstraßen.",
+     "Sie weichzeichnet Erinnerungen, bis alle rauen Kanten verschwinden und nur Wärme bleibt.",
+     "Sie ist weder Zukunftsangst noch Wut über ein erlittenes Unrecht.",
+     "Sie ist die leise Sehnsucht nach einer Zeit oder einem Ort, der nicht zurückkehrt."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "vulcano",
+  "indizi": [
+   "Può dormire immobile per secoli e poi cancellare un paesaggio in poche ore.",
+   "Sorge lungo le fratture della crosta terrestre dove la pressione spinge dal basso.",
+   "Espelle cenere, gas e roccia fusa incandescente attraverso una spaccatura sommitale.",
+   "Non è una semplice collina scavata dal vento o dai fiumi.",
+   "La sua bocca circolare fuma sul fianco di una montagna a forma di cono."
+  ],
+  "forme": [
+   "vulcano",
+   "vulcani"
+  ],
+  "difficolta": "easy",
+  "categoria": "natura",
+  "temi": [
+   "natura"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "vulcano",
+     "vulcani"
+    ],
+    "indizi": [
+     "Può dormire immobile per secoli e poi cancellare un paesaggio in poche ore.",
+     "Sorge lungo le fratture della crosta terrestre dove la pressione spinge dal basso.",
+     "Espelle cenere, gas e roccia fusa incandescente attraverso una spaccatura sommitale.",
+     "Non è una semplice collina scavata dal vento o dai fiumi.",
+     "La sua bocca circolare fuma sul fianco di una montagna a forma di cono."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "volcano",
+     "volcanoes",
+     "volcanos"
+    ],
+    "indizi": [
+     "It can sleep quietly for centuries and erase an entire landscape in hours.",
+     "It rises along cracks in Earth's crust where pressure builds deep underground.",
+     "It vents ash, toxic gases, and glowing molten rock upward from deep chambers.",
+     "It is not an ordinary ridge carved by wind or rushing rivers.",
+     "Its steaming crater sits atop a dark cone-shaped mountain."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "volcán",
+     "volcan",
+     "volcanes"
+    ],
+    "indizi": [
+     "Puede dormir en calma siglos enteros y borrar un paisaje en pocas horas.",
+     "Se alza sobre fracturas de la corteza terrestre donde la presión empuja desde abajo.",
+     "Expulsa ceniza, gases y roca fundida ardiente desde cámaras profundas.",
+     "No es una simple colina moldeada por el viento o por los ríos.",
+     "Su cráter humeante corona una montaña oscura con forma de cono."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "vulcão",
+     "vulcao",
+     "vulcões"
+    ],
+    "indizi": [
+     "Pode dormir em paz por séculos e apagar uma paisagem inteira em poucas horas.",
+     "Surge sobre fraturas da crosta terrestre onde a pressão sobe do subsolo.",
+     "Lança cinzas, gases e rocha derretida incandescente das profundezas.",
+     "Não é uma montanha comum esculpida pelo vento ou pelos rios.",
+     "Sua cratera fumegante coroa um pico escuro em forma de cone."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "volcan",
+     "volcans"
+    ],
+    "indizi": [
+     "Il peut dormir des siècles puis effacer un paysage entier en quelques heures.",
+     "Il surgit le long de failles terrestres où la pression monte des profondeurs.",
+     "Il rejette cendres, gaz et roche en fusion incandescente depuis ses entrailles.",
+     "Ce n'est pas une simple colline creusée par le vent ou les rivières.",
+     "Son cratère fumant s'ouvre au sommet d'une montagne sombre en forme de cône."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Vulkan",
+     "Vulkane"
+    ],
+    "indizi": [
+     "Er kann jahrhundertelang schlafen und eine ganze Landschaft in Stunden auslöschen.",
+     "Er wächst an Rissen der Erdkruste, wo gewaltiger Druck aus der Tiefe steigt.",
+     "Er schleudert Asche, Gase und glühend geschmolzenes Gestein nach oben.",
+     "Er ist kein gewöhnlicher Berg, den Wind oder Flüsse geformt haben.",
+     "Sein rauchender Krater sitzt auf dem Gipfel eines dunklen Kegels."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "polpo",
+  "indizi": [
+   "È un maestro della fuga: gli basta una fessura grande come una moneta.",
+   "Si nasconde tra anfratti rocciosi sui fondali marini di tutto il mondo.",
+   "Pompa sangue azzurro con tre cuori e assaggia ciò che tocca attraverso centinaia di ventose.",
+   "Non possiede uno scheletro osseo né spine dure dentro il corpo molle.",
+   "Apre barattoli a vite e fugge gettando nuvole di inchiostro nero con otto braccia."
+  ],
+  "forme": [
+   "polpo",
+   "polipo",
+   "piovra",
+   "polpi"
+  ],
+  "difficolta": "normal",
+  "categoria": "animali",
+  "temi": [
+   "animali"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "polpo",
+     "polipo",
+     "piovra",
+     "polpi"
+    ],
+    "indizi": [
+     "È un maestro della fuga: gli basta una fessura grande come una moneta.",
+     "Si nasconde tra anfratti rocciosi sui fondali marini di tutto il mondo.",
+     "Pompa sangue azzurro con tre cuori e assaggia ciò che tocca attraverso centinaia di ventose.",
+     "Non possiede uno scheletro osseo né spine dure dentro il corpo molle.",
+     "Apre barattoli a vite e fugge gettando nuvole di inchiostro nero con otto braccia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "octopus",
+     "octopuses",
+     "octopi"
+    ],
+    "indizi": [
+     "It is an escape artist able to slip through a gap the size of a coin.",
+     "It hides inside rocky crevices along ocean floors across the globe.",
+     "Three hearts pump its blue blood while suction cups taste everything it touches.",
+     "It has no backbone or rigid skeleton anywhere inside its soft body.",
+     "It unscrews jars and flees behind clouds of black ink using eight flexible arms."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "pulpo",
+     "pulpos"
+    ],
+    "indizi": [
+     "Es un escapista capaz de colarse por una grieta del tamaño de una moneda.",
+     "Se oculta entre rocas en los fondos marinos de casi todo el planeta.",
+     "Tres corazones bombean su sangre azul mientras sus ventosas saborean lo que toca.",
+     "No tiene columna vertebral ni esqueleto rígido dentro de su cuerpo blando.",
+     "Abre frascos de rosca y huye tras una nube de tinta negra con ocho brazos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "polvo",
+     "polvos"
+    ],
+    "indizi": [
+     "É um mestre da fuga capaz de passar por uma fresta do tamanho de uma moeda.",
+     "Esconde-se em fendas rochosas no fundo do mar em quase todo o globo.",
+     "Três corações bombeiam sangue azul enquanto suas ventosas provam tudo o que toca.",
+     "Não tem espinha dorsal nem esqueleto rígido dentro do corpo mole.",
+     "Abre potes rosqueáveis e foge em nuvens de tinta preta usando oito braços."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "pieuvre",
+     "poulpe",
+     "pieuvres",
+     "poulpes"
+    ],
+    "indizi": [
+     "C'est un roi de l'évasion : une fente grande comme une pièce lui suffit.",
+     "Elle se cache dans les recoins rocheux des fonds marins du monde entier.",
+     "Trois cœurs pompent son sang bleu et ses ventouses goûtent ce qu'elle effleure.",
+     "Elle n'a ni colonne vertébrale ni squelette rigide dans son corps mou.",
+     "Elle dévisse des bocaux et fuit derrière un nuage d'encre noire grâce à huit bras."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Oktopus",
+     "Krake",
+     "Tintenfisch",
+     "Oktopusse"
+    ],
+    "indizi": [
+     "Er ist ein Entfesselungskünstler, dem ein Spalt von der Größe einer Münze genügt.",
+     "Er versteckt sich in felsigen Höhlen am Meeresboden rund um den Globus.",
+     "Drei Herzen pumpen blaues Blut, während Saugnäpfe alles ertasten und schmecken.",
+     "Er besitzt keinerlei Knochen oder festes Skelett in seinem weichen Körper.",
+     "Er schraubt Gläser auf und flieht mit acht Armen hinter einer schwarzen Tintenwolke."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "clessidra",
+  "indizi": [
+   "Mostra il tempo che scappa solo se accetti di girare tutto sottosopra.",
+   "Due ampolle di vetro trasparente poggiano su una cornice da scrivania o da cucina.",
+   "La gravità trascina minuscoli granelli secchi attraverso un collo strettissimo.",
+   "Non fa ticchettio, non suona l'allarme e non segna l'ora del giorno.",
+   "Quando la metà superiore si svuota completamente, la misura ricomincia da capo."
+  ],
+  "forme": [
+   "clessidra",
+   "clessidre"
+  ],
+  "difficolta": "normal",
+  "categoria": "oggetti",
+  "temi": [
+   "oggetti"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "clessidra",
+     "clessidre"
+    ],
+    "indizi": [
+     "Mostra il tempo che scappa solo se accetti di girare tutto sottosopra.",
+     "Due ampolle di vetro trasparente poggiano su una cornice da scrivania o da cucina.",
+     "La gravità trascina minuscoli granelli secchi attraverso un collo strettissimo.",
+     "Non fa ticchettio, non suona l'allarme e non segna l'ora del giorno.",
+     "Quando la metà superiore si svuota completamente, la misura ricomincia da capo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "hourglass",
+     "sandglass",
+     "hourglasses"
+    ],
+    "indizi": [
+     "It shows time slipping away only if you agree to turn it upside down again.",
+     "Two transparent glass bulbs sit stacked inside a small desk or kitchen frame.",
+     "Gravity pulls dry grains steadily through a waist so narrow only a few pass at once.",
+     "It never ticks, rings an alarm, or tells you what time of day it is.",
+     "The moment the top chamber runs empty, you flip it to reset the countdown."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "reloj de arena",
+     "relojes de arena"
+    ],
+    "indizi": [
+     "Muestra cómo escapa el tiempo solo si aceptas darle la vuelta una y otra vez.",
+     "Dos bulbos de vidrio transparente descansan unidos en un marco de mesa.",
+     "La gravedad arrastra granos secos por un cuello estrechísimo a ritmo constante.",
+     "No hace tictac, no suena una alarma ni indica qué hora del día es.",
+     "Cuando la cámara superior queda vacía, hay que girarlo para reiniciar la cuenta."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "ampulheta",
+     "ampulhetas"
+    ],
+    "indizi": [
+     "Mostra o tempo escorrendo apenas se você aceitar virar tudo de cabeça para baixo.",
+     "Dois bulbos de vidro transparente ficam unidos em uma pequena moldura.",
+     "A gravidade puxa grãos secos por um pescoço estreito em ritmo constante.",
+     "Não faz tique-taque, não toca alarme nem diz que horas são.",
+     "Assim que a parte de cima esvazia, basta virá-la para recomeçar a contagem."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "sablier",
+     "sabliers"
+    ],
+    "indizi": [
+     "Il montre le temps qui file uniquement si vous acceptez de le retourner.",
+     "Deux ampoules de verre transparent s'empilent dans une monture posée sur la table.",
+     "La gravité attire de fins grains secs à travers un col très étroit.",
+     "Il ne fait aucun tic-tac, ne sonne pas et n'indique jamais l'heure du jour.",
+     "Dès que le haut est vide, on l'inverse pour relancer le décompte."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Sanduhr",
+     "Sanduhren"
+    ],
+    "indizi": [
+     "Sie zeigt verrinnende Zeit nur dann, wenn du sie immer wieder umdrehst.",
+     "Zwei klare Glaskolben ruhen übereinander in einem kleinen Gestell auf dem Tisch.",
+     "Die Schwerkraft zieht trockene Körner gleichmäßig durch einen engen Hals.",
+     "Sie tickt nicht, klingelt nicht und verrät nie die aktuelle Tageszeit.",
+     "Sobald die obere Kammer leer ist, dreht man sie für die nächste Runde um."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "zafferano",
+  "indizi": [
+   "A parità di peso può costare più dell'argento, eppure un pizzico è leggero come una piuma.",
+   "Si raccoglie all'alba in campi violacei prima che il sole schiuda i petali.",
+   "Pochi fili secchi sciolti in acqua calda tingono di giallo acceso risotti e zuppe.",
+   "Non è una radice macinata come la curcuma né una bacca piccante.",
+   "Servono decine di migliaia di fiori per ottenerne appena mezzo chilo di stimmi."
+  ],
+  "forme": [
+   "zafferano"
+  ],
+  "difficolta": "hard",
+  "categoria": "cucina",
+  "temi": [
+   "cucina"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "zafferano"
+    ],
+    "indizi": [
+     "A parità di peso può costare più dell'argento, eppure un pizzico è leggero come una piuma.",
+     "Si raccoglie all'alba in campi violacei prima che il sole schiuda i petali.",
+     "Pochi fili secchi sciolti in acqua calda tingono di giallo acceso risotti e zuppe.",
+     "Non è una radice macinata come la curcuma né una bacca piccante.",
+     "Servono decine di migliaia di fiori per ottenerne appena mezzo chilo di stimmi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "saffron"
+    ],
+    "indizi": [
+     "By weight it rivals precious metals, yet a pinch feels lighter than a feather.",
+     "Harvesters pick purple blossoms at dawn before the morning sun opens them wide.",
+     "A few crimson threads steeped in warm water dye broths and rice a bright gold.",
+     "It is neither a ground yellow root like turmeric nor a spicy peppercorn.",
+     "Tens of thousands of flowers yield barely a single pound of its delicate stigmas."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "azafrán",
+     "azafran"
+    ],
+    "indizi": [
+     "Por peso rivaliza con metales preciosos, aunque una pizca parezca una pluma.",
+     "Se recoge al amanecer en campos morados antes de que el sol abra la flor.",
+     "Unos pocos hilos rojos disueltos en agua tiñen guisos y arroces de dorado vivo.",
+     "No es una raíz molida como la cúrcuma ni un grano picante.",
+     "Hacen falta decenas de miles de flores para juntar apenas medio kilo de estigmas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "açafrão",
+     "acafrao"
+    ],
+    "indizi": [
+     "Por peso rivaliza com metais preciosos, embora uma pitada pese quase nada.",
+     "Colhem-se flores roxas ao amanhecer antes que o sol abra as pétalas.",
+     "Alguns fios vermelhos em água morna tingem caldos e arroz de dourado intenso.",
+     "Não é uma raiz moída nem uma pimenta picante.",
+     "Dezenas de milhares de flores rendem apenas meio quilo desses estigmas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "safran"
+    ],
+    "indizi": [
+     "Au poids il rivalise avec les métaux précieux, bien qu'une pincée ne pèse rien.",
+     "On cueille ses fleurs violettes à l'aube avant que le soleil ne les ouvre.",
+     "Quelques filaments rouges infusés colorent bouillons et riz d'un or éclatant.",
+     "Ce n'est ni une racine jaune moulue ni une baie poivrée.",
+     "Des dizaines de milliers de fleurs donnent à peine un demi-kilo de stigmates."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Safran"
+    ],
+    "indizi": [
+     "Nach Gewicht misst er sich mit Edelmetallen, obwohl eine Prise federleicht ist.",
+     "Seine violetten Blüten werden im Morgengrauen geerntet, bevor die Sonne sie öffnet.",
+     "Wenige rote Fäden in warmem Wasser färben Reis und Brühen kräftig golden.",
+     "Er ist weder eine gemahlene gelbe Wurzel noch ein scharfes Pfefferkorn.",
+     "Zehntausende Blüten liefern kaum ein Pfund dieser zarten Stempelfäden."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "deserto",
+  "indizi": [
+   "Di giorno cuoce sotto un sole spietato, di notte può scendere vicino allo zero.",
+   "Si distende in orizzonti sconfinati dove il vento sposta creste sinuose.",
+   "Riceve così poca pioggia all'anno da costringere le piante a immagazzinare acqua.",
+   "Non è sempre coperto di sabbia: ne esistono anche di pietra e di ghiaccio.",
+   "Un miraggio tremolante appare spesso davanti a chi attraversa le sue dune."
+  ],
+  "forme": [
+   "deserto",
+   "deserti"
+  ],
+  "difficolta": "easy",
+  "categoria": "luoghi",
+  "temi": [
+   "luoghi"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "deserto",
+     "deserti"
+    ],
+    "indizi": [
+     "Di giorno cuoce sotto un sole spietato, di notte può scendere vicino allo zero.",
+     "Si distende in orizzonti sconfinati dove il vento sposta creste sinuose.",
+     "Riceve così poca pioggia all'anno da costringere le piante a immagazzinare acqua.",
+     "Non è sempre coperto di sabbia: ne esistono anche di pietra e di ghiaccio.",
+     "Un miraggio tremolante appare spesso davanti a chi attraversa le sue dune."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "desert",
+     "deserts"
+    ],
+    "indizi": [
+     "By day it bakes under relentless sun, yet by night temperatures can plunge near freezing.",
+     "Endless horizons stretch out where wind sculpts shifting ridges and bare rock.",
+     "So little rain falls here each year that plants must store water just to endure.",
+     "It is not always sandy; vast expanses of stone and polar ice qualify too.",
+     "Shimmering mirages often fool travelers crossing its sun-bleached dunes."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "desierto",
+     "desiertos"
+    ],
+    "indizi": [
+     "De día arde bajo un sol implacable y de noche puede rozar la helada.",
+     "Se abre en horizontes infinitos donde el viento moldea crestas cambiantes.",
+     "Recibe tan poca lluvia al año que las plantas guardan agua para resistir.",
+     "No siempre es arena: existen vastas extensiones de piedra y de hielo.",
+     "Un espejismo brillante suele engañar a quien cruza sus dunas secas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "deserto",
+     "desertos"
+    ],
+    "indizi": [
+     "De dia ferve sob sol implacável e à noite pode quase congelar.",
+     "Estende-se em horizontes sem fim onde o vento esculpe cristas móveis.",
+     "Recebe tão pouca chuva por ano que as plantas acumulam água para viver.",
+     "Nem sempre é feito de areia: há versões cobertas de pedra ou de gelo.",
+     "Miragens trêmulas costumam surgir diante de quem atravessa suas dunas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "désert",
+     "desert",
+     "déserts"
+    ],
+    "indizi": [
+     "Le jour il brûle sous un soleil implacable, la nuit le froid peut mordre.",
+     "Des horizons infinis s'étendent là où le vent déplace des crêtes mouvantes.",
+     "Il tombe si peu de pluie chaque année que les plantes stockent l'eau.",
+     "Il n'est pas toujours sableux : on en trouve aussi de pierre et de glace.",
+     "Un mirage scintillant trompe souvent les voyageurs parmi les dunes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Wüste",
+     "Wüsten"
+    ],
+    "indizi": [
+     "Tagsüber glüht sie unter gnadenloser Sonne, nachts sinkt die Kälte oft drastisch.",
+     "Endlose Horizonte dehnen sich dort, wo der Wind wandernde Kämme formt.",
+     "So wenig Regen fällt pro Jahr, dass Pflanzen Wasser speichern müssen.",
+     "Sie besteht nicht immer aus Sand; auch Fels und Polareis zählen dazu.",
+     "Flirrende Fata Morganas täuschen Reisende zwischen den Dünen."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "cartografo",
+  "indizi": [
+   "Deve mentire leggermente sulle proporzioni per raccontare il mondo su un piano.",
+   "Lavora tra rilievi satellitari, linee di quota, scale numeriche e vecchi atlanti.",
+   "Trasforma confini, montagne e correnti in simboli precisi leggibili da chiunque.",
+   "Non disegna ritratti né progetta edifici da costruire.",
+   "È la persona che decide come piegare la sfera terrestre in una mappa."
+  ],
+  "forme": [
+   "cartografo",
+   "cartografa",
+   "cartografi"
+  ],
+  "difficolta": "hard",
+  "categoria": "mestieri",
+  "temi": [
+   "mestieri"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cartografo",
+     "cartografa",
+     "cartografi"
+    ],
+    "indizi": [
+     "Deve mentire leggermente sulle proporzioni per raccontare il mondo su un piano.",
+     "Lavora tra rilievi satellitari, linee di quota, scale numeriche e vecchi atlanti.",
+     "Trasforma confini, montagne e correnti in simboli precisi leggibili da chiunque.",
+     "Non disegna ritratti né progetta edifici da costruire.",
+     "È la persona che decide come piegare la sfera terrestre in una mappa."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cartographer",
+     "mapmaker",
+     "cartographers"
+    ],
+    "indizi": [
+     "They must slightly distort true proportions just to fit a curved world onto a flat sheet.",
+     "They work with elevation lines, satellite scans, grid coordinates, and legend symbols.",
+     "They translate coastlines, borders, and peaks into clear visuals anyone can navigate.",
+     "They neither paint portraits nor draft structural blueprints for buildings.",
+     "They are the specialist who decides which projection flattens the globe into an atlas."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cartógrafo",
+     "cartografa",
+     "cartógrafa",
+     "cartógrafos"
+    ],
+    "indizi": [
+     "Debe deformar un poco las proporciones reales para aplanar un mundo curvo.",
+     "Trabaja con curvas de nivel, escalas, coordenadas y datos de satélite.",
+     "Traduce costas, fronteras y relieves en símbolos precisos para orientarse.",
+     "No pinta retratos ni diseña planos de construcción para edificios.",
+     "Es quien elige la proyección exacta para convertir la esfera en un mapa."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cartógrafo",
+     "cartógrafa",
+     "cartografo",
+     "cartógrafos"
+    ],
+    "indizi": [
+     "Precisa distorcer um pouco as proporções para achatar um planeta redondo.",
+     "Trabalha com curvas de nível, escalas, coordenadas e imagens de satélite.",
+     "Transforma costas, fronteiras e relevos em símbolos claros para navegação.",
+     "Não pinta retratos nem projeta estruturas de edifícios.",
+     "É quem escolhe como projetar a esfera terrestre em um mapa plano."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cartographe",
+     "cartographes"
+    ],
+    "indizi": [
+     "Il doit légèrement fausser les proportions pour aplatir un globe rond.",
+     "Il travaille avec des courbes de niveau, des échelles et des relevés satellites.",
+     "Il traduit côtes, frontières et reliefs en symboles lisibles par tous.",
+     "Il ne peint pas de portraits et ne dessine pas de plans d'immeubles.",
+     "C'est lui qui choisit la projection pour coucher la Terre dans un atlas."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kartograf",
+     "Kartograph",
+     "Kartografin",
+     "Kartenmacher"
+    ],
+    "indizi": [
+     "Er muss echte Proportionen leicht verzerren, um eine runde Welt flach darzustellen.",
+     "Er arbeitet mit Höhenlinien, Maßstäben, Koordinaten und Satellitendaten.",
+     "Er übersetzt Küsten, Grenzen und Gebirge in präzise, lesbare Symbole.",
+     "Er malt keine Porträts und entwirft keine Baupläne für Häuser.",
+     "Er bestimmt die Projektion, die den Globus auf einen Atlasbogen bannt."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "gravità",
+  "indizi": [
+   "È la più debole tra le forze fondamentali, ma governa l'intero universo su vasta scala.",
+   "Non ha colore, non emette suoni e attraversa senza sforzo il vuoto dello spazio.",
+   "Attira reciprocamente ogni corpo dotato di massa, curvando lo spazio-tempo.",
+   "Non respinge mai la materia come fanno i poli uguali di due calamite.",
+   "È ciò che tiene la Luna in orbita e fa tornare a terra una mela lanciata in alto."
+  ],
+  "forme": [
+   "gravità",
+   "gravita"
+  ],
+  "difficolta": "normal",
+  "categoria": "scienza",
+  "temi": [
+   "scienza"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "gravità",
+     "gravita"
+    ],
+    "indizi": [
+     "È la più debole tra le forze fondamentali, ma governa l'intero universo su vasta scala.",
+     "Non ha colore, non emette suoni e attraversa senza sforzo il vuoto dello spazio.",
+     "Attira reciprocamente ogni corpo dotato di massa, curvando lo spazio-tempo.",
+     "Non respinge mai la materia come fanno i poli uguali di due calamite.",
+     "È ciò che tiene la Luna in orbita e fa tornare a terra una mela lanciata in alto."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "gravity"
+    ],
+    "indizi": [
+     "It is the weakest of nature's basic forces, yet rules the grand scale of the cosmos.",
+     "Invisible and silent, it reaches effortlessly across the empty vacuum of space.",
+     "Every object with mass pulls on every other, bending the fabric of space-time.",
+     "Unlike matching magnet poles, it can only attract and never push apart.",
+     "It keeps the Moon locked in orbit and pulls a tossed apple back down."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "gravedad"
+    ],
+    "indizi": [
+     "Es la más débil de las fuerzas básicas, pero gobierna el universo a gran escala.",
+     "Invisible y silenciosa, actúa sin esfuerzo a través del vacío espacial.",
+     "Todo cuerpo con masa atrae a los demás curvando el espacio-tiempo.",
+     "Al revés que los polos iguales de un imán, solo atrae y nunca repele.",
+     "Mantiene la Luna en órbita y devuelve al suelo una manzana lanzada."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "gravidade"
+    ],
+    "indizi": [
+     "É a mais fraca das forças fundamentais, mas rege o cosmos em grande escala.",
+     "Invisível e silenciosa, atravessa sem esforço o vácuo do espaço.",
+     "Todo corpo com massa atrai outros corpos, curvando o espaço-tempo.",
+     "Ao contrário de polos iguais de um ímã, só atrai e nunca repele.",
+     "Mantém a Lua em órbita e puxa de volta ao chão uma maçã jogada ao alto."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "gravité",
+     "gravitation",
+     "pesanteur"
+    ],
+    "indizi": [
+     "C'est la plus faible des forces fondamentales, mais elle régit le cosmos entier.",
+     "Invisible et silencieuse, elle agit à travers le vide glacial de l'espace.",
+     "Chaque masse attire les autres en courbant la trame de l'espace-temps.",
+     "Contrairement à deux pôles d'aimant identiques, elle attire sans jamais repousser.",
+     "Elle retient la Lune en orbite et ramène au sol une pomme lancée en l'air."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schwerkraft",
+     "Gravitation"
+    ],
+    "indizi": [
+     "Sie ist die schwächste Grundkraft, beherrscht aber den Kosmos im großen Maßstab.",
+     "Unsichtbar und lautlos wirkt sie mühelos durch das leere All.",
+     "Jede Masse zieht jede andere an und krümmt dabei die Raumzeit.",
+     "Anders als gleiche Magnetpole zieht sie nur an und stößt niemals ab.",
+     "Sie hält den Mond auf seiner Bahn und zieht den Apfel zu Boden."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "invidia",
+  "indizi": [
+   "Cresce in silenzio quando il successo di chi ti sta vicino ti sembra un torto.",
+   "Si accende più spesso tra pari che davanti a persone lontanissime da te.",
+   "Riesce a trasformare una buona notizia altrui in un peso amaro nello stomaco.",
+   "Non è ammirazione generosa né semplice desiderio di migliorare te stesso.",
+   "Non vuole soltanto ciò che ha l'altro: spesso vorrebbe che l'altro non lo avesse."
+  ],
+  "forme": [
+   "invidia",
+   "gelosia"
+  ],
+  "difficolta": "normal",
+  "categoria": "emozioni",
+  "temi": [
+   "emozioni"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "invidia",
+     "gelosia"
+    ],
+    "indizi": [
+     "Cresce in silenzio quando il successo di chi ti sta vicino ti sembra un torto.",
+     "Si accende più spesso tra pari che davanti a persone lontanissime da te.",
+     "Riesce a trasformare una buona notizia altrui in un peso amaro nello stomaco.",
+     "Non è ammirazione generosa né semplice desiderio di migliorare te stesso.",
+     "Non vuole soltanto ciò che ha l'altro: spesso vorrebbe che l'altro non lo avesse."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "envy",
+     "jealousy"
+    ],
+    "indizi": [
+     "It grows quietly whenever someone close to you wins a prize you wished for.",
+     "It sparks far more easily among peers than toward distant strangers.",
+     "It turns another person's good news into a bitter sting in your own chest.",
+     "It is neither generous admiration nor pure motivation to improve yourself.",
+     "It doesn't only want what they have—it often resents them for having it."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "envidia",
+     "celos"
+    ],
+    "indizi": [
+     "Crece en silencio cuando el éxito ajeno se siente como una ofensa personal.",
+     "Prende con más fuerza entre iguales que frente a completos desconocidos.",
+     "Convierte la buena noticia de otro en un sabor amargo en la garganta.",
+     "No es admiración sincera ni sanas ganas de superarte a ti mismo.",
+     "No solo desea lo que tiene el otro: a menudo quiere que deje de tenerlo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "inveja",
+     "ciúme"
+    ],
+    "indizi": [
+     "Cresce em silêncio quando o sucesso de alguém próximo parece uma injustiça.",
+     "Acende com mais facilidade entre pares do que diante de desconhecidos distantes.",
+     "Transforma a boa notícia de outra pessoa em um gosto amargo no peito.",
+     "Não é admiração generosa nem vontade saudável de se superar.",
+     "Não quer apenas o que o outro tem; muitas vezes quer que ele perca."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "envie",
+     "jalousie"
+    ],
+    "indizi": [
+     "Elle grandit en silence quand la réussite d'un proche semble être une injustice.",
+     "Elle s'allume plus vite entre égaux qu'envers de lointains inconnus.",
+     "Elle change la bonne nouvelle d'autrui en une pointe amère au creux du ventre.",
+     "Ce n'est ni de l'admiration généreuse ni l'élan sain de se dépasser.",
+     "Elle ne désire pas seulement ce que l'autre a : elle lui reproche de l'avoir."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Neid",
+     "Missgunst"
+    ],
+    "indizi": [
+     "Er wächst im Stillen, wenn der Erfolg eines Nahestehenden wie ein Unrecht wirkt.",
+     "Er entzündet sich leichter unter Gleichgestellten als gegenüber fernen Fremden.",
+     "Er verwandelt die gute Nachricht eines anderen in einen bitteren Stich.",
+     "Er ist weder aufrichtige Bewunderung noch gesunder Ehrgeiz zur Besserung.",
+     "Er will oft nicht nur dasselbe besitzen, er gönnt es dem anderen einfach nicht."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "aurora boreale",
+  "indizi": [
+   "Sembra un tendaggio vivo di seta luminosa appeso nel gelo della notte.",
+   "Appare soprattutto alle latitudini più fredde, quando il cielo è limpido e buio.",
+   "Si accende silenziosamente sopra la neve artica in onde danzanti.",
+   "Non è un arco creato dalla pioggia né il riflesso di fuochi artificiali.",
+   "Particelle solari si scontrano con i gas dell'alta atmosfera liberando bagliori verdi e viola."
+  ],
+  "forme": [
+   "aurora boreale",
+   "aurora",
+   "aurora polare"
+  ],
+  "difficolta": "hard",
+  "categoria": "natura",
+  "temi": [
+   "natura"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "aurora boreale",
+     "aurora",
+     "aurora polare"
+    ],
+    "indizi": [
+     "Sembra un tendaggio vivo di seta luminosa appeso nel gelo della notte.",
+     "Appare soprattutto alle latitudini più fredde, quando il cielo è limpido e buio.",
+     "Si accende silenziosamente sopra la neve artica in onde danzanti.",
+     "Non è un arco creato dalla pioggia né il riflesso di fuochi artificiali.",
+     "Particelle solari si scontrano con i gas dell'alta atmosfera liberando bagliori verdi e viola."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "aurora borealis",
+     "northern lights",
+     "aurora"
+    ],
+    "indizi": [
+     "It looks like shimmering silk curtains rippling silently across the freezing night.",
+     "It crowns skies near the polar circles on clear, pitch-dark evenings.",
+     "It paints the sky above snowfields in silent, dancing waves.",
+     "It is neither a rainbow bent by rain nor the reflection of fireworks.",
+     "Charged solar particles strike high-altitude gases, releasing green and violet glow."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "aurora boreal",
+     "aurora",
+     "aurora polar"
+    ],
+    "indizi": [
+     "Parece un telón vivo de seda luminosa ondulando en la noche helada.",
+     "Se ve sobre todo en las latitudes más frías, con el cielo despejado y oscuro.",
+     "Ondas danzantes de luz pintan el cielo ártico sobre la nieve.",
+     "No es un arco formado por la lluvia ni reflejo de fuegos artificiales.",
+     "Partículas solares chocan con gases altos liberando destellos verdes y violetas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "aurora boreal",
+     "aurora",
+     "aurora polar"
+    ],
+    "indizi": [
+     "Parece uma cortina viva de seda luminosa tremulando na noite congelante.",
+     "Surge sobretudo nas latitudes mais frias, sob céu limpo e completamente escuro.",
+     "Ondas dançantes de luz colorem o céu ártico acima da neve.",
+     "Não é um arco-íris de chuva nem reflexo de fogos de artifício.",
+     "Partículas solares colidem com gases altos gerando brilhos verdes e violetas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "aurore boréale",
+     "aurore",
+     "aurore polaire"
+    ],
+    "indizi": [
+     "Elle ressemble à des rideaux de soie lumineuse ondulant dans la nuit glacée.",
+     "On la voit surtout aux latitudes les plus froides, par nuit claire et noire.",
+     "Des vagues de lumière silencieuses dansent au-dessus des plaines arctiques.",
+     "Ce n'est ni un arc-en-ciel de pluie ni un reflet de feu d'artifice.",
+     "Des particules solaires percutent les gaz d'altitude en émettant du vert et du violet."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Polarlicht",
+     "Nordlicht",
+     "Aurora"
+    ],
+    "indizi": [
+     "Es wirkt wie wogende Vorhänge aus leuchtender Seide in der eisigen Nacht.",
+     "Es zeigt sich nahe den Polarkreisen bei klarem, tiefschwarzem Himmel.",
+     "Lautlose Lichtwellen tanzen über den verschneiten Weiten der Arktis.",
+     "Es ist weder ein Regenbogen noch der Widerschein von Feuerwerk.",
+     "Sonnenteilchen prallen auf hohe Luftschichten und entzünden grüne und violette Schleier."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "gufo",
+  "indizi": [
+   "Si lancia all'attacco nel buio assoluto senza produrre nemmeno il rumore del vento.",
+   "Sorveglia boschi e campi appollaiato in silenzio su rami alti dopo il tramonto.",
+   "Piume seghettate spezzano il flusso d'aria mentre l'udito asimmetrico isola ogni fruscio.",
+   "Non riesce a ruotare i grandi occhi fissi dentro le orbite come facciamo noi.",
+   "Gira la testa quasi all'indietro e lancia un richiamo profondo nel cuore della notte."
+  ],
+  "forme": [
+   "gufo",
+   "civetta",
+   "barbagianni",
+   "gufi"
+  ],
+  "difficolta": "easy",
+  "categoria": "animali",
+  "temi": [
+   "animali"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "gufo",
+     "civetta",
+     "barbagianni",
+     "gufi"
+    ],
+    "indizi": [
+     "Si lancia all'attacco nel buio assoluto senza produrre nemmeno il rumore del vento.",
+     "Sorveglia boschi e campi appollaiato in silenzio su rami alti dopo il tramonto.",
+     "Piume seghettate spezzano il flusso d'aria mentre l'udito asimmetrico isola ogni fruscio.",
+     "Non riesce a ruotare i grandi occhi fissi dentro le orbite come facciamo noi.",
+     "Gira la testa quasi all'indietro e lancia un richiamo profondo nel cuore della notte."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "owl",
+     "owls"
+    ],
+    "indizi": [
+     "It drops through pitch darkness without making even a whisper of rushing air.",
+     "It watches woods and fields from high perches once the sun sinks low.",
+     "Serrated feathers silence its wings while off-set ears pinpoint rustling prey.",
+     "Its large front-facing eyes cannot swivel inside their sockets like ours do.",
+     "It twists its neck far over its shoulder and hoots into the night."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "búho",
+     "buho",
+     "lechuza",
+     "búhos"
+    ],
+    "indizi": [
+     "Se lanza en picado en la oscuridad sin producir ni un susurro de viento.",
+     "Vigila bosques y campos desde ramas altas en cuanto cae la noche.",
+     "Plumas dentadas silencian su vuelo mientras sus oídos ubican cada roce.",
+     "No puede mover sus grandes ojos fijos dentro de las cuencas como nosotros.",
+     "Gira la cabeza casi hacia atrás y ulula en mitad de la noche."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "coruja",
+     "mocho",
+     "corujas"
+    ],
+    "indizi": [
+     "Mergulha na escuridão total sem produzir sequer um sussurro no ar.",
+     "Vigia matas e campos em poleiros altos assim que o sol se põe.",
+     "Penas serrilhadas calam suas asas enquanto os ouvidos localizam qualquer som.",
+     "Não consegue girar os olhos grandes e fixos dentro das órbitas.",
+     "Vira a cabeça quase para trás e pia fundo no silêncio noturno."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "hibou",
+     "chouette",
+     "hiboux"
+    ],
+    "indizi": [
+     "Il fond sur sa proie dans le noir sans émettre le moindre bruit d'air.",
+     "Il guette les bois et les champs perché haut dès la tombée du jour.",
+     "Des plumes dentelées étouffent son vol tandis que son ouïe repère chaque frôlement.",
+     "Ses grands yeux fixes ne peuvent pas pivoter dans leurs orbites comme les nôtres.",
+     "Il tourne la tête presque en arrière et hulule au cœur de la nuit."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Eule",
+     "Uhu",
+     "Eulen"
+    ],
+    "indizi": [
+     "Sie stürzt durch tiefste Dunkelheit, ohne das leiseste Windgeräusch zu erzeugen.",
+     "Nach Sonnenuntergang wacht sie lautlos auf hohen Ästen über Wald und Feld.",
+     "Gezackte Federn dämpfen ihren Flügelschlag, asymmetrische Ohren orten jedes Rascheln.",
+     "Ihre großen starren Augen kann sie nicht in den Höhlen bewegen.",
+     "Sie dreht den Kopf fast nach hinten und ruft tief durch die Nacht."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "ombrello",
+  "indizi": [
+   "Resta legato come un bastone sottile finché il cielo non cambia umore.",
+   "Lo tieni alto sopra la testa mentre i marciapiedi diventano scuri e lucidi.",
+   "Stecche articolate spingono in fuori una cupola impermeabile contro le gocce.",
+   "Non protegge dal vento forte senza piegarsi né riscalda le mani fredde.",
+   "Uno scatto sul manico apre il tessuto e ti crea un piccolo tetto portatile."
+  ],
+  "forme": [
+   "ombrello",
+   "ombrelli"
+  ],
+  "difficolta": "easy",
+  "categoria": "oggetti",
+  "temi": [
+   "oggetti"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ombrello",
+     "ombrelli"
+    ],
+    "indizi": [
+     "Resta legato come un bastone sottile finché il cielo non cambia umore.",
+     "Lo tieni alto sopra la testa mentre i marciapiedi diventano scuri e lucidi.",
+     "Stecche articolate spingono in fuori una cupola impermeabile contro le gocce.",
+     "Non protegge dal vento forte senza piegarsi né riscalda le mani fredde.",
+     "Uno scatto sul manico apre il tessuto e ti crea un piccolo tetto portatile."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "umbrella",
+     "umbrellas"
+    ],
+    "indizi": [
+     "It stays folded like a slender cane until the sky turns dark and moody.",
+     "You hoist it overhead while city sidewalks turn slick and mirror-bright.",
+     "Jointed ribs push a waterproof canopy outward to deflect falling drops.",
+     "It cannot stand up to fierce gusts without flipping inside out.",
+     "One button near the curved handle snaps open a portable roof above you."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "paraguas"
+    ],
+    "indizi": [
+     "Permanece cerrado como un bastón fino hasta que el cielo se oscurece.",
+     "Lo levantas sobre la cabeza mientras las aceras brillan mojadas.",
+     "Varillas articuladas tensan una cúpula impermeable contra las gotas.",
+     "No aguanta rachas fuertes de viento sin volverse del revés.",
+     "Un botón en el mango abre de golpe un pequeño techo portátil."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "guarda-chuva",
+     "sombrinha",
+     "guarda-chuvas"
+    ],
+    "indizi": [
+     "Fica enrolado como uma bengala fina até o céu mudar de humor.",
+     "Você o ergue sobre a cabeça enquanto as calçadas ficam molhadas e brilhantes.",
+     "Varetas articuladas esticam uma cúpula impermeável contra os pingos.",
+     "Não resiste a ventos fortes sem virar do avesso.",
+     "Um botão no cabo abre de imediato um pequeno teto portátil."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "parapluie",
+     "parapluies"
+    ],
+    "indizi": [
+     "Il reste roulé comme une fine canne tant que le ciel demeure sec.",
+     "On le lève au-dessus de sa tête quand les trottoirs deviennent luisants.",
+     "Des baleines articulées tendent une toile étanche contre les gouttes.",
+     "Il ne résiste pas aux bourrasques sans se retourner brutalement.",
+     "Un poussoir sur la poignée déplie d'un coup un petit toit portatif."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Regenschirm",
+     "Schirm",
+     "Regenschirme"
+    ],
+    "indizi": [
+     "Er bleibt schlank zusammengerollt, solange der Himmel freundlich bleibt.",
+     "Man hält ihn über den Kopf, sobald die Gehwege nass und spiegelnd werden.",
+     "Gelenkstreben spannen ein wasserdichtes Dach gegen herabfallende Tropfen.",
+     "Starken Windböen hält er nicht stand, ohne sich nach außen zu stülpen.",
+     "Ein Knopf am Griff lässt das tragbare Dach sofort aufschnappen."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "cannella",
+  "indizi": [
+   "Profuma d'inverno e di dolci caldi, ma nasce raschiando rami tropicali.",
+   "Appare nei barattoli come bastoncini marroni arrotolati o polvere fine.",
+   "La corteccia interna si secca arricciandosi stretta in tubetti fragili e aromatici.",
+   "Non è un frutto essiccato né un seme tostato come il caffè.",
+   "Una spolverata basta a dare calore alle mele al forno e al cappuccino."
+  ],
+  "forme": [
+   "cannella"
+  ],
+  "difficolta": "normal",
+  "categoria": "cucina",
+  "temi": [
+   "cucina"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cannella"
+    ],
+    "indizi": [
+     "Profuma d'inverno e di dolci caldi, ma nasce raschiando rami tropicali.",
+     "Appare nei barattoli come bastoncini marroni arrotolati o polvere fine.",
+     "La corteccia interna si secca arricciandosi stretta in tubetti fragili e aromatici.",
+     "Non è un frutto essiccato né un seme tostato come il caffè.",
+     "Una spolverata basta a dare calore alle mele al forno e al cappuccino."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cinnamon"
+    ],
+    "indizi": [
+     "It smells like cozy winter kitchens, yet begins on stripped tropical tree shoots.",
+     "It sits in spice racks either as fine brown powder or tightly rolled quills.",
+     "Inner bark curls inward as it dries into brittle, fragrant hollow tubes.",
+     "It is neither a dried berry nor a roasted bean like coffee.",
+     "A quick dusting transforms baked apples and warm drinks with sweet spice."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "canela"
+    ],
+    "indizi": [
+     "Huele a cocina de invierno, pero nace pelando ramas de árboles tropicales.",
+     "Se vende en frascos como polvo marrón o en ramitas secas enrolladas.",
+     "La corteza interior se riza al secarse formando tubos finos y frágiles.",
+     "No es un fruto seco ni un grano tostado como el café.",
+     "Un toque suyo perfuma al instante manzanas asadas y bebidas calientes."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "canela"
+    ],
+    "indizi": [
+     "Cheira a doce de inverno, mas nasce raspando galhos de árvores tropicais.",
+     "Aparece no armário como pó marrom ou em cascas finas enroladas.",
+     "A casca interna se curva ao secar formando tubos quebradiços e aromáticos.",
+     "Não é uma fruta seca nem um grão torrado como o café.",
+     "Uma pitada perfuma maçãs assadas e bebidas quentes na hora."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cannelle"
+    ],
+    "indizi": [
+     "Elle évoque les desserts d'hiver mais provient d'arbustes tropicaux écorcés.",
+     "On la range en poudre brune ou en petits bâtons secs enroulés.",
+     "Son écorce interne s'enroule en séchant en tubes fragiles et parfumés.",
+     "Ce n'est ni un fruit sec ni une graine torréfiée comme le café.",
+     "Une pincée réchauffe aussitôt les pommes au four et les boissons chaudes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Zimt"
+    ],
+    "indizi": [
+     "Er duftet nach Wintergebäck, stammt aber von geschälten Tropenbäumen.",
+     "Im Gewürzregal liegt er als feines braunes Pulver oder gerollte Stangen.",
+     "Die innere Rinde rollt sich beim Trocknen zu dünnen, brüchigen Röhrchen.",
+     "Er ist weder eine getrocknete Beere noch eine geröstete Bohne wie Kaffee.",
+     "Eine Prise veredelt Bratäpfel und warme Getränke mit süßer Würze."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "biblioteca",
+  "indizi": [
+   "Racchiude milioni di voci e discussioni senza che nessuno alzi mai la voce.",
+   "Odora di carta antica, legno e colla tra lunghe file ordinate di scaffali.",
+   "Classifica volumi per codici così che chiunque possa prenderli in prestito e riportarli.",
+   "Non è una libreria dove si comprano romanzi da tenere per sempre.",
+   "Un timbro con la scadenza ti ricorda quando restituire il volume."
+  ],
+  "forme": [
+   "biblioteca",
+   "biblioteche"
+  ],
+  "difficolta": "easy",
+  "categoria": "luoghi",
+  "temi": [
+   "luoghi"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "biblioteca",
+     "biblioteche"
+    ],
+    "indizi": [
+     "Racchiude milioni di voci e discussioni senza che nessuno alzi mai la voce.",
+     "Odora di carta antica, legno e colla tra lunghe file ordinate di scaffali.",
+     "Classifica volumi per codici così che chiunque possa prenderli in prestito e riportarli.",
+     "Non è una libreria dove si comprano romanzi da tenere per sempre.",
+     "Un timbro con la scadenza ti ricorda quando restituire il volume."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "library",
+     "libraries"
+    ],
+    "indizi": [
+     "It holds millions of voices and arguments while keeping the room hushed.",
+     "It smells of aged paper, binding glue, and wood between tall orderly aisles.",
+     "Catalog codes organize volumes so visitors can borrow and return them freely.",
+     "It is not a bookstore where you pay cash to own novels forever.",
+     "A due-date card or stamp reminds you when to bring each book back."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "biblioteca",
+     "bibliotecas"
+    ],
+    "indizi": [
+     "Guarda millones de voces y debates manteniendo toda la sala en silencio.",
+     "Huele a papel viejo, cola y madera entre largas filas de estanterías.",
+     "Códigos de catálogo ordenan los volúmenes para prestarlos y devolverlos.",
+     "No es una librería donde compras novelas para quedártelas siempre.",
+     "Una fecha límite recuerda cuándo tienes que regresar el ejemplar."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "biblioteca",
+     "bibliotecas"
+    ],
+    "indizi": [
+     "Reúne milhões de vozes e histórias mantendo a sala inteira em silêncio.",
+     "Cheira a papel antigo, cola e madeira entre longas fileiras de estantes.",
+     "Códigos de catálogo organizam os volumes para empréstimo e devolução.",
+     "Não é uma livraria onde você paga para levar o livro para sempre.",
+     "Um prazo de devolução avisa o dia de trazer o exemplar de volta."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "bibliothèque",
+     "bibliotheque",
+     "bibliothèques"
+    ],
+    "indizi": [
+     "Elle abrite des millions de voix et de débats dans un calme presque total.",
+     "Elle sent le vieux papier, la colle et le bois le long d'allées bien rangées.",
+     "Des cotes classent chaque ouvrage pour permettre le prêt et le retour.",
+     "Ce n'est pas une librairie où l'on achète des livres pour les garder.",
+     "Une date de retour rappelle quand rapporter le volume emprunté."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Bibliothek",
+     "Bücherei",
+     "Bibliotheken"
+    ],
+    "indizi": [
+     "Sie beherbergt Millionen Stimmen und Debatten in wohltuender Stille.",
+     "Sie duftet nach altem Papier, Leim und Holz zwischen hohen Regalreihen.",
+     "Systematische Nummern ordnen Bände zum kostenlosen Ausleihen und Zurückgeben.",
+     "Sie ist keine Buchhandlung, in der man Romane für immer kauft.",
+     "Ein Rückgabedatum erinnert daran, wann das Buch wieder ins Regal muss."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "sommelier",
+  "indizi": [
+   "Racconta clima, suolo e annata di un luogo solo annusando e assaggiando.",
+   "Si muove tra tavoli eleganti e cantine fresche con un calice trasparente.",
+   "Abbina acidità, tannini e profumi di una bottiglia ai sapori di ogni piatto.",
+   "Non è lo chef ai fornelli né il contadino che guida il trattore tra i filari.",
+   "Fa roteare leggermente il liquido rosso o bianco prima di consigliarne il servizio."
+  ],
+  "forme": [
+   "sommelier"
+  ],
+  "difficolta": "hard",
+  "categoria": "mestieri",
+  "temi": [
+   "mestieri"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sommelier"
+    ],
+    "indizi": [
+     "Racconta clima, suolo e annata di un luogo solo annusando e assaggiando.",
+     "Si muove tra tavoli eleganti e cantine fresche con un calice trasparente.",
+     "Abbina acidità, tannini e profumi di una bottiglia ai sapori di ogni piatto.",
+     "Non è lo chef ai fornelli né il contadino che guida il trattore tra i filari.",
+     "Fa roteare leggermente il liquido rosso o bianco prima di consigliarne il servizio."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "sommelier",
+     "wine steward"
+    ],
+    "indizi": [
+     "They read soil, weather, and harvest year simply by sniffing and tasting.",
+     "They move between dining tables and cool cellars holding a stemmed glass.",
+     "They match acidity, tannins, and aroma notes to complement every course.",
+     "They are neither the chef cooking the meal nor the grower pruning vines.",
+     "They gently swirl red or white liquid before recommending the right bottle."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sumiller",
+     "sommelier",
+     "sumilleres"
+    ],
+    "indizi": [
+     "Descifra suelo, clima y añada de un lugar solo con olfato y paladar.",
+     "Recorre comedores elegantes y bodegas frescas con una copa de cristal.",
+     "Equilibra acidez, taninos y aromas de cada botella con los platos.",
+     "No es el cocinero en los fogones ni el agricultor que poda la vid.",
+     "Hace girar suavemente el líquido antes de sugerir la temperatura de servicio."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "sommelier",
+     "escanção"
+    ],
+    "indizi": [
+     "Lê solo, clima e safra de uma região apenas pelo aroma e pelo paladar.",
+     "Circula entre mesas elegantes e adegas frescas com uma taça de cristal.",
+     "Harmoniza acidez, taninos e notas aromáticas da garrafa com cada prato.",
+     "Não é o chef na cozinha nem o agricultor que colhe as uvas.",
+     "Gira levemente o líquido na taça antes de recomendar o serviço."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "sommelier",
+     "sommelière"
+    ],
+    "indizi": [
+     "Il devine sol, climat et millésime simplement en humant et en goûtant.",
+     "Il circule entre tables soignées et caves fraîches avec un verre à pied.",
+     "Il accorde acidité, tanins et arômes d'une bouteille aux saveurs des plats.",
+     "Ce n'est ni le chef aux fourneaux ni le vigneron qui taille les ceps.",
+     "Il fait tourner le liquide dans le verre avant d'en conseiller le service."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Sommelier",
+     "Sommelière",
+     "Sommeliers"
+    ],
+    "indizi": [
+     "Er liest Boden, Wetter und Jahrgang allein durch Riechen und Verkosten.",
+     "Er bewegt sich zwischen gedeckten Tischen und kühlen Kellern mit einem Stielglas.",
+     "Er stimmt Säure, Tannine und Aromen jeder Flasche auf die Speisen ab.",
+     "Er ist weder der Koch am Herd noch der Winzer im Weinberg.",
+     "Er schwenkt die Flüssigkeit sachte, bevor er den passenden Tropfen empfiehlt."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "prisma",
+  "indizi": [
+   "Non aggiunge nessun colore nuovo, ma smaschera ciò che già si nascondeva nel bianco.",
+   "È un triangolo solido di vetro lucido posato su un tavolo di laboratorio.",
+   "Ogni lunghezza d'onda si piega con un angolo diverso attraversando le sue facce.",
+   "Non è uno specchio piatto né una lente curva per ingrandire.",
+   "Un raggio stretto entra limpido e ne esce aperto in uno spettro arcobaleno."
+  ],
+  "forme": [
+   "prisma",
+   "prismi"
+  ],
+  "difficolta": "hard",
+  "categoria": "scienza",
+  "temi": [
+   "scienza"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "prisma",
+     "prismi"
+    ],
+    "indizi": [
+     "Non aggiunge nessun colore nuovo, ma smaschera ciò che già si nascondeva nel bianco.",
+     "È un triangolo solido di vetro lucido posato su un tavolo di laboratorio.",
+     "Ogni lunghezza d'onda si piega con un angolo diverso attraversando le sue facce.",
+     "Non è uno specchio piatto né una lente curva per ingrandire.",
+     "Un raggio stretto entra limpido e ne esce aperto in uno spettro arcobaleno."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "prism",
+     "prisms"
+    ],
+    "indizi": [
+     "It creates no new color, yet exposes everything already hiding inside white light.",
+     "It sits on lab benches as a solid triangular wedge of clear optical glass.",
+     "Different wavelengths bend at slightly different angles passing through its faces.",
+     "It is neither a flat mirror nor a curved magnifying lens.",
+     "One tight beam enters clear and fans out into a full rainbow spectrum."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "prisma",
+     "prismas"
+    ],
+    "indizi": [
+     "No crea colores nuevos, pero delata los que ya se ocultaban en la luz blanca.",
+     "Es una cuña sólida y triangular de vidrio transparente sobre la mesa.",
+     "Cada longitud de onda se desvía con un ángulo distinto al cruzar sus caras.",
+     "No es un espejo plano ni una lente curva de aumento.",
+     "Un haz estrecho entra limpio y sale abierto en un espectro arcoíris."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "prisma",
+     "prismas"
+    ],
+    "indizi": [
+     "Não cria nenhuma cor nova, mas revela as que já moram na luz branca.",
+     "É uma cunha triangular sólida de vidro transparente sobre a bancada.",
+     "Cada comprimento de onda se desvia em um ângulo distinto ao atravessar suas faces.",
+     "Não é um espelho plano nem uma lente curva de aumento.",
+     "Um feixe estreito entra limpo e sai aberto em um arco-íris."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "prisme",
+     "prismes"
+    ],
+    "indizi": [
+     "Il n'ajoute aucune couleur, mais dévoile celles cachées dans la lumière blanche.",
+     "C'est un bloc triangulaire en verre limpide posé sur une table de laboratoire.",
+     "Chaque longueur d'onde dévie selon un angle propre en traversant ses faces.",
+     "Ce n'est ni un miroir plat ni une loupe bombée.",
+     "Un rayon étroit entre clair et ressort déployé en spectre arc-en-ciel."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Prisma",
+     "Prismen"
+    ],
+    "indizi": [
+     "Es erschafft keine neuen Farben, sondern entlarvt die im weißen Licht verborgenen.",
+     "Es liegt als dreieckiger Keil aus klarem Glas auf dem Labortisch.",
+     "Jede Wellenlänge wird beim Durchgang durch seine Flächen anders stark gebrochen.",
+     "Es ist weder ein flacher Spiegel noch eine gewölbte Lupe.",
+     "Ein enger Strahl tritt klar ein und fächert sich als Regenbogenspektrum auf."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "vergogna",
+  "indizi": [
+   "Ti fa sentire troppo esposto anche in una stanza piena di sconosciuti.",
+   "Ti scalda le guance di colpo dopo una gaffe o un errore sotto gli sguardi altrui.",
+   "Sposta il focus da ciò che hai fatto a un giudizio duro su ciò che sei.",
+   "Non è semplice timidezza silenziosa né rabbia contro chi ti osserva.",
+   "Suscita l'impulso immediato di abbassare lo sguardo e sparire nel pavimento."
+  ],
+  "forme": [
+   "vergogna",
+   "imbarazzo"
+  ],
+  "difficolta": "normal",
+  "categoria": "emozioni",
+  "temi": [
+   "emozioni"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "vergogna",
+     "imbarazzo"
+    ],
+    "indizi": [
+     "Ti fa sentire troppo esposto anche in una stanza piena di sconosciuti.",
+     "Ti scalda le guance di colpo dopo una gaffe o un errore sotto gli sguardi altrui.",
+     "Sposta il focus da ciò che hai fatto a un giudizio duro su ciò che sei.",
+     "Non è semplice timidezza silenziosa né rabbia contro chi ti osserva.",
+     "Suscita l'impulso immediato di abbassare lo sguardo e sparire nel pavimento."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "shame",
+     "embarrassment"
+    ],
+    "indizi": [
+     "It makes you feel painfully exposed even among a crowd of strangers.",
+     "Heat rushes up your cheeks after a slip or mistake under watching eyes.",
+     "It shifts the blame from what you did to a harsh verdict on who you are.",
+     "It is neither quiet shyness nor anger directed at the people looking.",
+     "It triggers the urge to drop your gaze and vanish through the floor."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "vergüenza",
+     "verguenza"
+    ],
+    "indizi": [
+     "Te hace sentir demasiado expuesto incluso entre completos desconocidos.",
+     "Sube el calor a las mejillas tras un fallo delante de otras miradas.",
+     "Pasa de juzgar lo que hiciste a condenar duramente lo que eres.",
+     "No es simple timidez callada ni rabia contra quien te observa.",
+     "Despierta el impulso de bajar la vista y de que te trague la tierra."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "vergonha"
+    ],
+    "indizi": [
+     "Faz você se sentir exposto demais mesmo em meio a desconhecidos.",
+     "Esquenta o rosto de repente após uma gafe sob olhares alheios.",
+     "Muda o foco do erro cometido para um julgamento duro sobre quem você é.",
+     "Não é apenas timidez quieta nem raiva contra quem olha.",
+     "Provoca a vontade imediata de baixar os olhos e sumir no chão."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "honte"
+    ],
+    "indizi": [
+     "Elle vous expose douloureusement même au milieu d'inconnus.",
+     "Le feu monte aux joues après une maladresse sous le regard d'autrui.",
+     "Elle glisse de l'acte commis vers un jugement sévère sur ce que l'on est.",
+     "Ce n'est ni de la simple timidité ni de la colère contre les témoins.",
+     "Elle donne envie de baisser les yeux et de disparaître sous terre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Scham",
+     "Schamgefühl"
+    ],
+    "indizi": [
+     "Durch sie fühlst du dich selbst unter lauter Fremden schmerzhaft bloßgestellt.",
+     "Hitze schießt dir in die Wangen nach einem Fehltritt vor fremden Augen.",
+     "Sie lenkt den Vorwurf von der Tat auf ein hartes Urteil über dich selbst.",
+     "Sie ist weder bloße Schüchternheit noch Wut auf die Zuschauer.",
+     "Sie weckt den Drang, den Blick zu senken und im Boden zu versinken."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "marea",
+  "indizi": [
+   "Fa crescere e ritirare gli oceani seguendo un orologio che non sta sulla Terra.",
+   "Trasforma spiagge ampie in distese sommerse e poi scopre scogli nascosti.",
+   "La gravità lunare e solare solleva l'acqua formando due rigonfiamenti sul pianeta.",
+   "Non è un'onda generata dal vento né la scossa improvvisa di un terremoto.",
+   "Sale e scende regolarmente ogni giorno lungo tutte le coste oceaniche."
+  ],
+  "forme": [
+   "marea",
+   "maree"
+  ],
+  "difficolta": "normal",
+  "categoria": "natura",
+  "temi": [
+   "natura"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "marea",
+     "maree"
+    ],
+    "indizi": [
+     "Fa crescere e ritirare gli oceani seguendo un orologio che non sta sulla Terra.",
+     "Trasforma spiagge ampie in distese sommerse e poi scopre scogli nascosti.",
+     "La gravità lunare e solare solleva l'acqua formando due rigonfiamenti sul pianeta.",
+     "Non è un'onda generata dal vento né la scossa improvvisa di un terremoto.",
+     "Sale e scende regolarmente ogni giorno lungo tutte le coste oceaniche."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "tide",
+     "tides"
+    ],
+    "indizi": [
+     "It makes whole oceans swell and retreat to a clock suspended off our planet.",
+     "It turns wide sandy beaches into shallow seas before uncovering hidden rocks.",
+     "Pull from the Moon and Sun lifts water into opposing bulges across Earth.",
+     "It is neither a wave whipped by wind nor a sudden seismic surge.",
+     "It rises and falls on a predictable schedule along coastlines every day."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "marea",
+     "mareas"
+    ],
+    "indizi": [
+     "Hace subir y bajar los océanos al ritmo de un reloj fuera de la Tierra.",
+     "Convierte playas anchas en aguas someras y luego descubre rocas ocultas.",
+     "La atracción lunar y solar eleva el agua en dos abultamientos opuestos.",
+     "No es una ola movida por el viento ni la sacudida de un terremoto.",
+     "Sube y baja a diario siguiendo un horario previsible en cada costa."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "maré",
+     "mare",
+     "marés"
+    ],
+    "indizi": [
+     "Faz oceanos inteiros subirem e recuarem no ritmo de um relógio celeste.",
+     "Transforma praias largas em águas rasas antes de revelar pedras escondidas.",
+     "A atração da Lua e do Sol ergue a água em dois bojos opostos.",
+     "Não é uma onda causada pelo vento nem um abalo sísmico.",
+     "Avança e recua todo dia em horários previsíveis ao longo da costa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "marée",
+     "maree",
+     "marées"
+    ],
+    "indizi": [
+     "Elle fait gonfler et reculer les océans selon une horloge hors de la Terre.",
+     "Elle change les larges plages en mers peu profondes puis découvre les rochers.",
+     "L'attraction lunaire et solaire soulève l'eau en deux bourrelets opposés.",
+     "Ce n'est ni une vague due au vent ni une secousse sismique.",
+     "Elle monte et descend chaque jour à rythme régulier sur les côtes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Gezeiten",
+     "Gezeit",
+     "Tide",
+     "Ebbe und Flut"
+    ],
+    "indizi": [
+     "Sie lassen Ozeane nach einer Uhr steigen und fallen, die nicht auf der Erde hängt.",
+     "Sie verwandeln breite Strände in flache See und legen verborgene Felsen frei.",
+     "Die Anziehung von Mond und Sonne hebt das Wasser zu zwei gegenüberliegenden Bergen.",
+     "Sie sind weder Windwellen noch die plötzliche Woge nach einem Seebeben.",
+     "Sie wechseln täglich berechenbar an jeder Küste zwischen Hoch und Tief."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "castoro",
+  "indizi": [
+   "Riesce a riprogettare un intero corso d'acqua senza alcun attrezzo metallico.",
+   "Vive lungo fiumi di foresta dove tronchi rosicchiati finiscono in pila nell'acqua.",
+   "Incisivi arancioni robusti abbattono alberi che intreccia con fango e rami.",
+   "Non è una lontra carnivora né un pesce che risale la corrente.",
+   "Sbatte la coda larga e piatta sull'acqua per dare l'allarme vicino alla sua diga."
+  ],
+  "forme": [
+   "castoro",
+   "castori"
+  ],
+  "difficolta": "normal",
+  "categoria": "animali",
+  "temi": [
+   "animali"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "castoro",
+     "castori"
+    ],
+    "indizi": [
+     "Riesce a riprogettare un intero corso d'acqua senza alcun attrezzo metallico.",
+     "Vive lungo fiumi di foresta dove tronchi rosicchiati finiscono in pila nell'acqua.",
+     "Incisivi arancioni robusti abbattono alberi che intreccia con fango e rami.",
+     "Non è una lontra carnivora né un pesce che risale la corrente.",
+     "Sbatte la coda larga e piatta sull'acqua per dare l'allarme vicino alla sua diga."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "beaver",
+     "beavers"
+    ],
+    "indizi": [
+     "It redesigns an entire forest stream without ever touching a metal tool.",
+     "It settles along wooded rivers where chewed tree stumps line the banks.",
+     "Orange self-sharpening teeth fell saplings woven with mud into sturdy walls.",
+     "It is neither a fish-eating otter nor a migrating salmon.",
+     "It slaps a broad flat tail against the pond to warn kin near its dam."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "castor",
+     "castores"
+    ],
+    "indizi": [
+     "Rediseña un arroyo entero del bosque sin usar herramientas metálicas.",
+     "Habita ríos arbolados rodeados de troncos roídos en la orilla.",
+     "Sus incisivos anaranjados talan árboles que trenza con barro y ramas.",
+     "No es una nutria carnívora ni un pez que remonta el río.",
+     "Golpea el agua con su cola plana para dar la alarma cerca del dique que ha construido."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "castor",
+     "castores"
+    ],
+    "indizi": [
+     "Reprojeta um riacho inteiro da floresta sem nenhuma ferramenta de metal.",
+     "Vive em rios arborizados cercados por troncos roídos na margem.",
+     "Dentes alaranjados derrubam árvores que ele trança com lama e galhos.",
+     "Não é uma lontra carnívora nem um peixe de rio.",
+     "Bate a cauda larga e chata na água como alerta perto da barragem."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "castor",
+     "castors"
+    ],
+    "indizi": [
+     "Il réaménage tout un ruisseau forestier sans aucun outil métallique.",
+     "Il vit le long de rivières boisées bordées de souches rongées.",
+     "Ses incisives orange abattent des troncs qu'il tresse avec de la boue et des branches.",
+     "Ce n'est ni une loutre carnivore ni un poisson migrateur.",
+     "Il claque sa queue plate sur l'eau pour donner l'alerte près de son barrage."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Biber",
+     "Bibern",
+     "Bibers"
+    ],
+    "indizi": [
+     "Er gestaltet ganze Waldbäche um, ganz ohne metallenes Werkzeug.",
+     "Er lebt an bewaldeten Flüssen mit abgenagten Baumstümpfen am Ufer.",
+     "Orange Schneidezähne fällen Stämme, die er mit Schlamm zu Wällen flicht.",
+     "Er ist weder ein fleischfressender Otter noch ein Flussfisch.",
+     "Mit seinem breiten flachen Schwanz klatscht er Warnung nahe seinem Damm."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "specchio",
+  "indizi": [
+   "Copia fedelmente ogni tuo gesto, ma sembra scambiare la destra con la sinistra.",
+   "È appeso sopra il lavandino o in fondo al corridoio, incorniciato sul muro.",
+   "Uno strato metallico lucido dietro una lastra trasparente rimanda indietro la luce.",
+   "Non è una fotografia fissata nel tempo né una finestra verso il giardino.",
+   "Se ti avvicini di notte al buio, non trattiene nessun volto fino a quando accendi la luce."
+  ],
+  "forme": [
+   "specchio",
+   "specchi"
+  ],
+  "difficolta": "easy",
+  "categoria": "oggetti",
+  "temi": [
+   "oggetti"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "specchio",
+     "specchi"
+    ],
+    "indizi": [
+     "Copia fedelmente ogni tuo gesto, ma sembra scambiare la destra con la sinistra.",
+     "È appeso sopra il lavandino o in fondo al corridoio, incorniciato sul muro.",
+     "Uno strato metallico lucido dietro una lastra trasparente rimanda indietro la luce.",
+     "Non è una fotografia fissata nel tempo né una finestra verso il giardino.",
+     "Se ti avvicini di notte al buio, non trattiene nessun volto fino a quando accendi la luce."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "mirror",
+     "mirrors"
+    ],
+    "indizi": [
+     "It copies every gesture faithfully while flipping your front and back depth.",
+     "It hangs framed above bathroom sinks or along dim apartment hallways.",
+     "A polished metal backing behind clear glass bounces light straight back at you.",
+     "It is neither a frozen photograph nor a window looking out at the street.",
+     "In total darkness it holds no face at all until you flip a light switch."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "espejo",
+     "espejos"
+    ],
+    "indizi": [
+     "Copia cada gesto al detalle pero invierte lo que tienes delante y detrás.",
+     "Cuelga enmarcado sobre el lavabo o al final de un pasillo.",
+     "Una capa metálica pulida tras el cristal devuelve la luz en línea recta.",
+     "No es una fotografía fija ni una ventana hacia la calle.",
+     "A oscuras no guarda ningún rostro hasta que enciendes la luz."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "espelho",
+     "espelhos"
+    ],
+    "indizi": [
+     "Imita cada gesto com precisão, mas parece trocar a direita pela esquerda.",
+     "Fica pendurado em moldura sobre a pia ou no fundo do corredor.",
+     "Uma camada metálica polida atrás do vidro rebate a luz de volta.",
+     "Não é uma fotografia parada nem uma janela para fora.",
+     "No escuro total não guarda nenhum rosto até você acender a luz."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "miroir",
+     "glace",
+     "miroirs"
+    ],
+    "indizi": [
+     "Il reproduit chaque geste fidèlement tout en inversant la profondeur.",
+     "Il est accroché au-dessus du lavabo ou encadré dans l'entrée.",
+     "Une fine couche métallique polie derrière le verre renvoie la lumière.",
+     "Ce n'est ni une photo figée ni une fenêtre ouvrant sur la rue.",
+     "Dans le noir complet il ne garde aucun visage avant qu'on allume."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Spiegel",
+     "Spiegeln",
+     "Spiegels"
+    ],
+    "indizi": [
+     "Er ahmt jede Bewegung treu nach, kehrt dabei aber vorn und hinten um.",
+     "Er hängt gerahmt über dem Waschbecken oder im Flur an der Wand.",
+     "Eine polierte Metallschicht hinter klarem Glas wirft Licht direkt zurück.",
+     "Er ist weder ein festgehaltenes Foto noch ein Fenster ins Freie.",
+     "In völliger Dunkelheit zeigt er kein Gesicht, bis du das Licht anschaltest."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "olio d'oliva",
+  "indizi": [
+   "Nasce spremendo frutti così amari da risultare quasi immangiabili appena colti.",
+   "Scintilla verde-oro in bottiglie scure sulle tavole del Mediterraneo.",
+   "Macine o presse separano la parte grassa dall'acqua senza bisogno di raffinazione.",
+   "Non è burro fuso né un succo dolce estratto da arance o uve.",
+   "Un filo a crudo basta a profumare pane abbrustolito e zuppe calde."
+  ],
+  "forme": [
+   "olio d'oliva",
+   "olio",
+   "olio extravergine"
+  ],
+  "difficolta": "normal",
+  "categoria": "cucina",
+  "temi": [
+   "cucina"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "olio d'oliva",
+     "olio",
+     "olio extravergine"
+    ],
+    "indizi": [
+     "Nasce spremendo frutti così amari da risultare quasi immangiabili appena colti.",
+     "Scintilla verde-oro in bottiglie scure sulle tavole del Mediterraneo.",
+     "Macine o presse separano la parte grassa dall'acqua senza bisogno di raffinazione.",
+     "Non è burro fuso né un succo dolce estratto da arance o uve.",
+     "Un filo a crudo basta a profumare pane abbrustolito e zuppe calde."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "olive oil",
+     "extra virgin olive oil"
+    ],
+    "indizi": [
+     "It comes from pressing fruits far too bitter to eat straight off the branch.",
+     "It gleams green-gold inside dark glass bottles on Mediterranean tables.",
+     "Presses separate the rich liquid from water without needing industrial heat.",
+     "It is neither melted butter nor a sweet juice squeezed from citrus.",
+     "A single drizzle finishes toasted bread and warm soups with peppery aroma."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "aceite de oliva",
+     "aceite"
+    ],
+    "indizi": [
+     "Nace al prensar frutos demasiado amargos para comerse recién cogidos.",
+     "Brilla verde dorado en botellas oscuras sobre mesas mediterráneas.",
+     "Las prensas separan la grasa del agua sin calor industrial.",
+     "No es mantequilla derretida ni un zumo dulce de frutas cítricas.",
+     "Un chorrito crudo perfuma al instante el pan tostado y las cremas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "azeite de oliva",
+     "azeite"
+    ],
+    "indizi": [
+     "Nasce da prensagem de frutos amargos demais para comer direto do pé.",
+     "Brilha verde-dourado em garrafas escuras nas mesas mediterrâneas.",
+     "Prensas separam a gordura da água sem exigir calor industrial.",
+     "Não é manteiga derretida nem suco doce de laranja.",
+     "Um fio cru finaliza pão torrado e sopas com aroma marcante."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "huile d'olive",
+     "huile"
+    ],
+    "indizi": [
+     "Elle vient de fruits trop amers pour être mangés crus sur l'arbre.",
+     "Elle brille d'un vert doré dans des bouteilles sombres méditerranéennes.",
+     "Des presses séparent la matière grasse de l'eau sans chaleur industrielle.",
+     "Ce n'est ni du beurre fondu ni un jus sucré d'agrumes.",
+     "Un filet cru parfume aussitôt le pain grillé et les soupes chaudes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Olivenöl",
+     "Olivenoel"
+    ],
+    "indizi": [
+     "Es entsteht aus Früchten, die frisch vom Baum viel zu bitter zum Essen sind.",
+     "Es schimmert grün-golden in dunklen Flaschen auf mediterranen Tischen.",
+     "Pressen trennen das Fett vom Wasser ganz ohne starke Hitze.",
+     "Es ist weder geschmolzene Butter noch süßer Fruchtsaft.",
+     "Ein Schuss roh veredelt geröstetes Brot und warme Suppen."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "porto",
+  "indizi": [
+   "Spegne la furia del mare proprio dove iniziano gru, moli e magazzini.",
+   "Sente il tintinnio dei cavi d'acciaio e il verso dei gabbiani sopra banchine di cemento.",
+   "Dighe artificiali o baie naturali bloccano le onde per permettere l'ormeggio sicuro.",
+   "Non è una spiaggia libera per nuotare né una pista d'atterraggio.",
+   "Qui le navi spengono i motori, scaricano container e gettano le cime alle bitte."
+  ],
+  "forme": [
+   "porto",
+   "porti"
+  ],
+  "difficolta": "normal",
+  "categoria": "luoghi",
+  "temi": [
+   "luoghi"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "porto",
+     "porti"
+    ],
+    "indizi": [
+     "Spegne la furia del mare proprio dove iniziano gru, moli e magazzini.",
+     "Sente il tintinnio dei cavi d'acciaio e il verso dei gabbiani sopra banchine di cemento.",
+     "Dighe artificiali o baie naturali bloccano le onde per permettere l'ormeggio sicuro.",
+     "Non è una spiaggia libera per nuotare né una pista d'atterraggio.",
+     "Qui le navi spengono i motori, scaricano container e gettano le cime alle bitte."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "harbor",
+     "harbour",
+     "port",
+     "harbors",
+     "harbours",
+     "ports"
+    ],
+    "indizi": [
+     "It calms the ocean's fury exactly where cranes, docks, and warehouses begin.",
+     "Steel cables clink and gulls cry above concrete piers and stacked crates.",
+     "Breakwaters or natural bays block rough waves so vessels can moor safely.",
+     "It is neither an open swimming beach nor a paved runway.",
+     "Here ships cut their engines, unload cargo, and tie heavy ropes to bollards."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "puerto",
+     "puertos"
+    ],
+    "indizi": [
+     "Detiene la furia del mar justo donde empiezan grúas, muelles y almacenes.",
+     "Suenan cables tensos y gaviotas sobre espigones de hormigón.",
+     "Diques o bahías frenan las olas para que las naves atraquen seguras.",
+     "No es una playa abierta para bañarse ni una pista aérea.",
+     "Aquí los barcos apagan motores, descargan mercancías y se amarran a los bolardos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "porto",
+     "portos"
+    ],
+    "indizi": [
+     "Acalma a fúria do mar exatamente onde surgem guindastes, cais e armazéns.",
+     "Cabos batem e gaivotas gritam sobre píeres de concreto.",
+     "Molhes ou baías bloqueiam as ondas para atracação segura.",
+     "Não é uma praia livre para banho nem uma pista de pouso.",
+     "Aqui navios desligam motores, descarregam contêineres e amarram cabos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "port",
+     "ports"
+    ],
+    "indizi": [
+     "Il brise la fureur du large là où commencent grues, quais et entrepôts.",
+     "Les câbles claquent et les mouettes crient au-dessus du béton humide.",
+     "Des digues ou des baies coupent les vagues pour permettre l'amarrage sûr.",
+     "Ce n'est ni une plage de baignade ni une piste d'atterrissage.",
+     "Les navires y coupent leurs moteurs et attachent leurs amarres aux bollards."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Hafen",
+     "Häfen"
+    ],
+    "indizi": [
+     "Er zähmt die raue See genau dort, wo Kräne, Kais und Lagerhallen beginnen.",
+     "Stahlseile klirren und Möwen rufen über nassen Betonmolen.",
+     "Wellenbrecher oder Buchten schützen Schiffe vor hohem Seegang beim Festmachen.",
+     "Er ist weder ein offener Badestrand noch eine Rollbahn.",
+     "Hier schalten Schiffe die Maschinen ab und vertäuen sich an Pollern."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ },
+ {
+  "parola": "interprete",
+  "indizi": [
+   "Deve pensare e parlare in due mondi diversi quasi nello stesso istante.",
+   "Siede in una cabina insonorizzata con cuffie e microfono durante i vertici internazionali.",
+   "Ascolta una frase viva in una lingua e la restituisce subito in un'altra senza perdere il tono.",
+   "Non lavora con calma a casa su un romanzo scritto da consegnare fra un mese.",
+   "Permette a due leader che non si capiscono di discutere faccia a faccia."
+  ],
+  "forme": [
+   "interprete",
+   "interpreti"
+  ],
+  "difficolta": "normal",
+  "categoria": "mestieri",
+  "temi": [
+   "mestieri"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "concetto comune, indizi controllati in 6 lingue",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "interprete",
+     "interpreti"
+    ],
+    "indizi": [
+     "Deve pensare e parlare in due mondi diversi quasi nello stesso istante.",
+     "Siede in una cabina insonorizzata con cuffie e microfono durante i vertici internazionali.",
+     "Ascolta una frase viva in una lingua e la restituisce subito in un'altra senza perdere il tono.",
+     "Non lavora con calma a casa su un romanzo scritto da consegnare fra un mese.",
+     "Permette a due leader che non si capiscono di discutere faccia a faccia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "interpreter",
+     "interpreters"
+    ],
+    "indizi": [
+     "They must listen, think, and speak across two languages almost simultaneously.",
+     "They sit inside soundproof glass booths wearing headsets during global summits.",
+     "They turn live spoken words into another tongue immediately without losing nuance.",
+     "They do not edit written books quietly at home with weeks to spare.",
+     "They let two leaders who share no common language debate face to face."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "intérprete",
+     "interprete",
+     "intérpretes"
+    ],
+    "indizi": [
+     "Debe escuchar, pensar y hablar en dos idiomas casi al mismo tiempo.",
+     "Trabaja en cabinas insonorizadas con auriculares durante cumbres internacionales.",
+     "Convierte discursos en vivo a otra lengua al instante sin perder el matiz.",
+     "No edita novelas escritas desde casa con semanas de margen.",
+     "Permite que dos líderes sin idioma común debatan cara a cara."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "intérprete",
+     "interprete",
+     "intérpretes"
+    ],
+    "indizi": [
+     "Precisa ouvir, pensar e falar em dois idiomas quase ao mesmo tempo.",
+     "Fica em cabines acústicas com fones durante conferências internacionais.",
+     "Converte falas ao vivo para outra língua imediatamente mantendo o tom.",
+     "Não revisa livros escritos em casa com semanas de prazo.",
+     "Permite que dois líderes sem língua em comum debatam cara a cara."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "interprète",
+     "interprete",
+     "interprètes"
+    ],
+    "indizi": [
+     "Il doit écouter, penser et parler dans deux langues presque en même temps.",
+     "Il travaille en cabine insonorisée avec un casque lors de sommets mondiaux.",
+     "Il transpose un discours vivant dans une autre langue sans perdre la nuance.",
+     "Il ne traduit pas un roman au calme chez lui pendant des semaines.",
+     "Il permet à deux dirigeants sans langue commune de débattre en direct."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Dolmetscher",
+     "Dolmetscherin",
+     "Dolmetscherinnen"
+    ],
+    "indizi": [
+     "Er muss fast gleichzeitig in zwei Sprachen hören, denken und sprechen.",
+     "Er sitzt bei Gipfeltreffen mit Kopfhörern in einer schalldichten Kabine.",
+     "Er überträgt gesprochene Sätze live und tongetreu in eine andere Sprache.",
+     "Er feilt nicht wochenlang daheim an einem gedruckten Roman.",
+     "Er lässt zwei Staatschefs ohne gemeinsame Sprache direkt miteinander reden."
+    ]
+   }
+  },
+  "origine": "admin-import"
+ }
+]

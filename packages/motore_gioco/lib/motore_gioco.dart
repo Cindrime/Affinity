@@ -12,3 +12,4 @@ export 'src/partita.dart';
 export 'src/percentuali.dart' show Percentuali;
 export 'src/sasd.dart';
 export 'src/testo.dart';
+export 'src/varianti.dart';

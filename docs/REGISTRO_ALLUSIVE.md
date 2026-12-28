@@ -256,3 +256,11 @@ Richiesta di Andrei: «Surrexi» diventa «Mira» ovunque si vede.
 - **Restano.** Indirizzi, chiavi salvate, id degli interruttori e dei prodotti, nomi di file e classi. Le voci storiche di questo registro conservano il nome di allora.
 - **Immagini.** Lettura automatica delle immagini del gioco: nessuna scritta con il vecchio nome. I video non sono stati letti.
 - **Prove.** [Nome della guida](../test/nome_guida.test.mjs), che fallisce se il vecchio nome torna nei testi.
+
+## Stessa parola, indizi diversi · 28 dicembre 2026
+
+Richiesta di Andrei: «I doppioni se hanno indizi diversi vanno bene».
+
+- **Regola.** Due enigmi con la stessa parola sono doppioni solo se, in una lingua comune, almeno tre indizi sono uguali o quasi. Vale per «Importa file JSON» e per l'import automatico ([server](../eco/varianti_enigma.js)), per gli enigmi dei duelli e per il catalogo dell'app ([app](../packages/motore_gioco/lib/src/varianti.dart)). La produzione continua resta a un enigma per parola.
+- **Enigmi nuovi.** 30 enigmi in sei lingue, riletti e corretti, in [un file di import](../strumenti/mira_import/enigmi/2026-12-28_trenta.json). Entrano in «Da approvare», nessuno è approvato da solo.
+- **Prove.** [Import](../test/importa_json_admin.test.mjs) e [motore](../packages/motore_gioco/test/motore_test.dart).

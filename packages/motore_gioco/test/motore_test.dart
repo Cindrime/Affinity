@@ -122,13 +122,24 @@ void main() {
     expect(cat.daily(DateTime(2026, 12, 1)).id, isNot(cat.daily(DateTime(2026, 12, 2)).id));
   });
 
-  test('enigmi di Mira: doppioni scartati', () {
+  test('enigmi di Mira: la stessa parola resta se gli indizi sono diversi, le copie no', () {
+    final base = per('candela');
     final n = cat.aggiungiAehtra([
       Enigma.daJson({'id': 'aehtra-1', 'parola': 'astronave', 'indizi': ['a', 'b', 'c', 'd', 'e'], 'autore': 'aehtra'}),
       Enigma.daJson({'id': 'aehtra-2', 'parola': 'candela', 'indizi': ['a', 'b', 'c', 'd', 'e']}),
+      // copia del catalogo e copia di un altro enigma nuovo: non si mostrano
+      Enigma.daJson({'id': 'aehtra-3', 'parola': 'candela', 'indizi': base.indizi}),
+      Enigma.daJson({'id': 'aehtra-4', 'parola': 'astronave', 'indizi': ['a', 'b', 'c', 'x', 'y']}),
     ]);
-    expect(n, 1);
-    expect(cat.nuovoAehtra({})!.parola, 'astronave');
+    expect(n, 2);
+    expect(cat.aehtra.map((e) => e.id), ['aehtra-1', 'aehtra-2']);
+    expect(cat.nuovoAehtra({'aehtra-2'})!.parola, 'astronave');
+  });
+
+  test('indizi simili: cambiano solo accenti, segni o una parola', () {
+    expect(indizioSimile('La sua fiamma trema nel buio.', 'la sua fiamma trema, nel buio!'), isTrue);
+    expect(indizioSimile('Si scioglie mentre illumina la stanza', 'Si scioglie mentre illumina una stanza'), isTrue);
+    expect(indizioSimile('Si scioglie mentre illumina la stanza', 'La cera cola lungo il bordo'), isFalse);
   });
 
   test('il regista commenta la soluzione', () {

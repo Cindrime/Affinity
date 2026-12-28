@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import 'enigma.dart';
+import 'varianti.dart';
 import 'traduzioni_catalogo_5a.dart';
 
 /// Tutti gli enigmi disponibili: quelli del catalogo (sempre sul telefono)
@@ -38,11 +39,19 @@ class Catalogo {
   }
 
   void _filtraAehtra() {
-    final paroleBase = {for (final e in [...base, ...extra]) e.parola};
-    final viste = <String>{};
-    aehtra
-      ..clear()
-      ..addAll(tuttiAehtra.where((e) => e.disponibileIn(lingua) && !paroleBase.contains(e.parola) && viste.add(e.parola)));
+    // una parola può tornare con indizi diversi: si nascondono solo gli enigmi uguali o quasi
+    final viste = <String, List<Enigma>>{};
+    for (final e in [...base, ...extra]) {
+      (viste[e.parola] ??= []).add(e);
+    }
+    aehtra.clear();
+    for (final e in tuttiAehtra) {
+      if (!e.disponibileIn(lingua)) continue;
+      final altri = viste[e.parola] ??= [];
+      if (altri.any((x) => quasiUguali(x, e))) continue;
+      altri.add(e);
+      aehtra.add(e);
+    }
   }
 
   Catalogo(this.base, {this.ordineDaily = const [], this.solo = const [], this.classica = const [],

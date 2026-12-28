@@ -3,6 +3,9 @@ import {testoGioco} from "./testi_approvati.js";
 import * as Interruttori from "./interruttori.js";
 import { applicaRevisione, enigmi as base, soluzioneClassica, percorsi, internazionale } from './percorsi.js';
 import { copre, lingueDi, parolaComune, parzialiAccesi } from './lingue_enigma.js';
+import { quasiUguali } from './varianti_enigma.js';
+/** Gli enigmi del catalogo dell'app: servono anche a riconoscere i doppioni negli import (worker.js). */
+export const catalogoBase = () => [...base.values()];
 import * as Avventure from './avventure.js';
 // Lato Raccolta (contenuti): espansioni di Mira e coda delle proposte dei giocatori.
 // Regola: niente di questo file scrive negli eventi di addestramento (e:), nelle lezioni (l:) o negli errori di Mira
@@ -573,12 +576,13 @@ export async function rotte(rac, pth, req, token, ora) {
     // Esclusi quelli riservati (Daily, espansioni, tornei), come per la lista dei telefoni.
     case "duello-pool": {
       const riservati = new Set([...((await st.get("dyCoda")) || []), ...(await idsRiservati(st))]);
-      const paroleCatalogo = new Set([...base.values()].map((e) => e.parola));
+      const catalogo = new Map([...base.values()].map((e) => [e.parola, e]));
       const parziali = await parzialiAccesi(st), out = [];
       for (const [, originale] of await st.list({ prefix: "q:" })) {
         const v = testoGioco(originale);
-        // se la parola c'è già nel catalogo dell'app vale quella (già tradotta): niente doppioni
-        if (!enigmaValido(v) || riservati.has(v.id) || !valeOnline(v, parziali) || paroleCatalogo.has(parolaComune(v))) continue;
+        // stessa parola del catalogo: entra se gli indizi sono diversi (28/12/2026), se sono uguali o quasi vale quella del catalogo
+        const gia = catalogo.get(parolaComune(v));
+        if (!enigmaValido(v) || riservati.has(v.id) || !valeOnline(v, parziali) || (gia && quasiUguali(gia, v))) continue;
         out.push({ id: v.id, ...(v.lingua ? { lingua: v.lingua } : {}), ...(v.parolaIt ? { parolaIt: v.parolaIt } : {}), parola: v.parola, forme: Array.isArray(v.forme) ? v.forme : [], indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal",
           portata: v.portata || "internazionale", lingue: v.lingue || {}, ...(v.spiegazioni ? { spiegazioni: v.spiegazioni } : {}) });
       }
