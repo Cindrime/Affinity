@@ -1,3 +1,4 @@
+import '../widget/scultura_3d.dart';
 import '../widget/lustro_premi.dart';
 import 'ripresa_lettura.dart';
 import 'benvenuto.dart' show InvitoAccount;
@@ -96,8 +97,11 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                       'oro' => kOro,
                       _ => kViola,
                     },
-                    child: Image.asset('assets/grafica/coppe/coppa_lega_$metallo.webp',
-                      width: 84, height: 84, excludeFromSemantics: true)),
+                    child: SizedBox.square(dimension: 84, child: Scultura3D(
+                      percorso: 'assets/grafica/coppe/coppa_lega_$metallo.webp',
+                      alternativa: Image.asset('assets/grafica/coppe/coppa_lega_$metallo.webp',
+                        width: 84, height: 84, excludeFromSemantics: true),
+                    ))),
 
                   child: Column(children: [
                     Text(tr('Divisione {divisione}', {'divisione': divisione}), style: serif(28, color: kAvorio), textAlign: TextAlign.center),

@@ -4,7 +4,8 @@ part of '../../schermate/modalita.dart';
 class _ArenaDuello extends StatelessWidget {
   final bool amichevole, classificata;
   final int abilita;
-  const _ArenaDuello({required this.classificata, required this.amichevole, required this.abilita});
+  final String ritratto;
+  const _ArenaDuello({required this.ritratto, required this.classificata, required this.amichevole, required this.abilita});
 
   @override
   Widget build(BuildContext context) => CartiglioArena(
@@ -16,7 +17,7 @@ class _ArenaDuello extends StatelessWidget {
           Text(amichevole ? tr('ARENA AMICHEVOLE') : classificata ? tr('ARENA CLASSIFICATA') : tr('ARENA CLASSICA'),
               textAlign: TextAlign.center, style: TextStyle(color: classificata && !amichevole ? kOroChiaro : kCiano, letterSpacing: 1.6, fontSize: 11, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          const _CieloDuello(),
+          _CieloDuello(ritratto:ritratto),
           const SizedBox(height: 8),
           Text(tr('Stesso enigma · una sola parola vincente'), style: serif(17, color: kTesto), textAlign: TextAlign.center),
           const SizedBox(height: 4),
@@ -35,7 +36,8 @@ class _Duellante extends StatelessWidget {
   final String nome;
   final Color colore;
   final bool rivale;
-  const _Duellante({required this.emblema, required this.nome, required this.colore, this.rivale = false});
+  final Widget? volto;
+  const _Duellante({this.volto, required this.emblema, required this.nome, required this.colore, this.rivale = false});
   @override
   Widget build(BuildContext context) {
     final fermo = movimentoRidotto(context);
@@ -51,7 +53,7 @@ class _Duellante extends StatelessWidget {
           height: 50,
           decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF191439), border: Border.all(color: colore, width: 1),
               boxShadow: [BoxShadow(color: colore.withValues(alpha: .34), blurRadius: 16)]),
-          padding: const EdgeInsets.all(4), child: SigilloStellare(emblema, colore, 40),
+          padding: const EdgeInsets.all(4), child: volto ?? SigilloStellare(emblema, colore, 40),
         )),
         const SizedBox(height: 5),
         FittedBox(fit: BoxFit.scaleDown, child: Text(nome, style: TextStyle(color: colore, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.8))),
@@ -64,7 +66,9 @@ class _Duellante extends StatelessWidget {
 /// riaccende al cambio del timer esistente, senza attivare un nuovo ciclo.
 class _CieloDuello extends StatelessWidget {
   final int? secondi;
-  const _CieloDuello({this.secondi});
+  final String ritratto;
+  final bool ritorno;
+  const _CieloDuello({required this.ritratto, this.secondi, this.ritorno=false});
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<QualitaVfx>(
@@ -84,7 +88,8 @@ class _CieloDuello extends StatelessWidget {
       ]);
     },
     child: Row(children: [
-      Expanded(child: _Duellante(emblema: Emblema.scudo, nome: tr('TU'), colore: kOroChiaro)),
+      Expanded(child: _Duellante(emblema: Emblema.scudo, nome: tr('TU'), colore: kOroChiaro,
+        volto: voltoInScena(ritratto, ritorno ? Reazione3D.rivincita : secondi==null ? Reazione3D.saluto : Reazione3D.pensa,40))),
       Padding(
         padding: const EdgeInsets.only(bottom: 19),
         child: DecoratedBox(
@@ -142,14 +147,16 @@ class _AttesaDuello extends StatelessWidget {
   final String? invitato;
   final bool classificata;
   final VoidCallback? onAnnulla;
-  const _AttesaDuello({required this.secondi, required this.onAnnulla, required this.classificata, this.invitato});
+  final String ritratto;
+  final bool ritorno;
+  const _AttesaDuello({required this.ritratto, this.ritorno=false, required this.secondi, required this.onAnnulla, required this.classificata, this.invitato});
 
   @override
   Widget build(BuildContext context) => CartiglioArena(
     arte: invitato != null ? 'lanterne' : classificata ? 'anfiteatro' : 'arena',
     destra: classificata && invitato == null ? const Color(0xFFFFB45A) : kCiano,
     child: Column(children: [
-      _CieloDuello(secondi: secondi),
+      _CieloDuello(ritratto:ritratto, ritorno:ritorno, secondi: secondi),
       const SizedBox(height: 10),
       Semantics(header: true, liveRegion: true, child: Text(
         invitato == null ? (classificata ? tr('Cerco un avversario del tuo livello…') : tr('Cerchiamo un avversario per te.'))

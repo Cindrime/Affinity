@@ -1,5 +1,7 @@
+import '../widget/scultura_3d.dart';
 import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
 import '../widget/collezione.dart' show kImgEmblema;
+import '../widget/collezione_3d.dart';
 import 'package:flutter/material.dart';
 import '../servizi/effetti.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -7,6 +9,9 @@ import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
 import 'partita.dart';
+import '../widget/trionfo.dart';
+import '../widget/regia_esito.dart';
+import '../servizi/aspetto_remoto.dart';
 import '../servizi/lingua.dart';
 
 /// Idea 18: prova di grado. Tre enigmi un po' sopra il livello onesto, uno dopo l'altro:
@@ -30,6 +35,13 @@ class _SchermataProvaState extends State<SchermataProva> {
   late final List<bool?> _esiti = widget.esitiProva ?? _esitiSalvati();
   late final String _da = g.progressi.grado, _a = g.progressi.prossimoGrado ?? g.progressi.grado;
   bool _chiusa = false, _inGioco = false;
+  final _percorso = ScrollController();
+
+  @override
+  void dispose() {
+    _percorso.dispose();
+    super.dispose();
+  }
 
   /// Gli esiti della prova già iniziata per questo grado (se c'è), altrimenti tre caselle vuote.
   List<bool?> _esitiSalvati() {
@@ -93,6 +105,9 @@ class _SchermataProvaState extends State<SchermataProva> {
     ));
     if (!mounted || risolta == null) return;
     setState(() => _esiti[i] = risolta);
+    // Sul telefono piccolo l'ultimo enigma parte spesso dal fondo della
+    // pagina. Al rientro la promozione deve essere già visibile.
+    if (_superata && _percorso.hasClients) _percorso.jumpTo(0);
     if (_fallita || _superata) {
       await _chiudi();
     } else {
@@ -124,10 +139,11 @@ class _SchermataProvaState extends State<SchermataProva> {
   @override
   Widget build(BuildContext context) {
     final finita = _superata || _fallita;
+    final emblema = kImgEmblema(Progressi.gradi.indexWhere((x) => x.$2 == _a).clamp(0, 99));
     return Scaffold(
       body: Cosmo(scena: 'anfiteatro', 
         child: SafeArea(
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+          child: ListView(controller: _percorso, padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
             TestataScena(arte: 'anfiteatro', child: Row(children: [
               IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
               Expanded(child: Semantics(header: true, child: Text(tr('Prova di grado'), style: serif(24)))),
@@ -136,9 +152,25 @@ class _SchermataProvaState extends State<SchermataProva> {
             Center(child: DidascaliaCeleste(_superata ? tr('Grado raggiunto') : tr('Il prossimo grado'))),
             const SizedBox(height: 4),
             Semantics(header: true, child: Text(_a, textAlign: TextAlign.center, style: serif(36, color: kAvorio))),
-            Center(child: AstrolabioCeleste(
-              lato: (MediaQuery.sizeOf(context).height * .32).clamp(170.0, 290.0),
-              child: FractionallySizedBox(widthFactor: .62, child: Image.asset(kImgEmblema(Progressi.gradi.indexWhere((x) => x.$2 == _a).clamp(0, 99)), fit: BoxFit.contain, excludeFromSemantics: true)))),
+            Center(child: Stack(children: [
+              AstrolabioCeleste(
+                lato: (MediaQuery.sizeOf(context).height * .32).clamp(170.0, 290.0),
+                child: FractionallySizedBox(
+                  widthFactor: .62,
+                  heightFactor: .62,
+                  child: Scultura3D(
+                    percorso: emblema,
+                    stile: _superata ? Stile3D.premio : Stile3D.oggetto,
+                    impulso: _prossimo,
+                    alternativa: Image.asset(emblema, fit: BoxFit.contain, excludeFromSemantics: true),
+                  ),
+                )),
+              if (_superata && AspettoRemoto.funzione('vittorie_astrali'))
+                Positioned.fill(child: RegiaEsito(child: LuceTrionfo(
+                  _a == Progressi.gradi.last.$2 ? Trionfo.infinity : Trionfo.grado,
+                ))),
+              if (_superata) PositionedDirectional(bottom: 0, end: 0, child: PulsanteModello3D(percorso: emblema)),
+            ])),
             const SizedBox(height: 6),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Flexible(child: _Grado(_da, attivo: !_superata)),
@@ -146,12 +178,14 @@ class _SchermataProvaState extends State<SchermataProva> {
               Flexible(child: _Grado(_a, attivo: _superata)),
             ]),
             const SizedBox(height: 12),
-            Text(
-              tr('Tre enigmi scelti un po\' sopra il tuo livello onesto ({livelloOnesto}). Risolvili tutti e tre per diventare {a}. Se uno ti sfugge, riprovi domani.', {'livelloOnesto': g.progressi.livelloOnesto, 'a': _a}),
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFDFE3F6), fontSize: 14, height: 1.4),
-            ),
-            const SizedBox(height: 14),
+            if (!finita) ...[
+              Text(
+                tr('Tre enigmi scelti un po\' sopra il tuo livello onesto ({livelloOnesto}). Risolvili tutti e tre per diventare {a}. Se uno ti sfugge, riprovi domani.', {'livelloOnesto': g.progressi.livelloOnesto, 'a': _a}),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Color(0xFFDFE3F6), fontSize: 14, height: 1.4),
+              ),
+              const SizedBox(height: 14),
+            ],
             if (_enigmi.length >= 3 || finita)
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 for (var i = 0; i < 3; i++) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 3), child: TappaCeleste(

@@ -7,6 +7,7 @@ public class CaloreTelefonoPlugin: NSObject, FlutterPlugin {
   private var canale: FlutterMethodChannel?
   private var canalePush: FlutterMethodChannel?
   private var attesaToken: FlutterResult?
+  private var riserva = false
 
   public static func register(with registrar: FlutterPluginRegistrar) {
     let canale = FlutterMethodChannel(name: "allusive/calore", binaryMessenger: registrar.messenger())
@@ -22,12 +23,23 @@ public class CaloreTelefonoPlugin: NSObject, FlutterPlugin {
       name: ProcessInfo.thermalStateDidChangeNotification, object: nil)
     NotificationCenter.default.addObserver(istanza, selector: #selector(cambiato),
       name: Notification.Name.NSProcessInfoPowerStateDidChange, object: nil)
+    UIDevice.current.isBatteryMonitoringEnabled = true
+    for name in [UIDevice.batteryLevelDidChangeNotification, UIDevice.batteryStateDidChangeNotification] {
+      NotificationCenter.default.addObserver(istanza, selector: #selector(cambiato),
+        name: name, object: nil)
+    }
   }
 
   private func stato() -> [String: Any] {
     let info = ProcessInfo.processInfo
+    // Nessun dato di carica esce dal dispositivo. Isteresi per evitare
+    // continui smontaggi del visore intorno al 15%. −1 = livello ignoto.
+    let telefono = UIDevice.current
+    let livello = telefono.batteryLevel
+    riserva = telefono.batteryState == .unplugged && livello >= 0 &&
+      (riserva ? livello < 0.20 : livello <= 0.15)
     // 0 normale, 1 tiepido, 2 caldo, 3 critico
-    return ["termico": info.thermalState.rawValue, "risparmio": info.isLowPowerModeEnabled]
+    return ["termico": info.thermalState.rawValue, "risparmio": info.isLowPowerModeEnabled, "riserva": riserva]
   }
 
   @objc private func cambiato() {

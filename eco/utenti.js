@@ -1113,8 +1113,91 @@ function mossaEliminazione(t, uid, b, ora) {
 
 const chiaveStorico = (id, uid, mano) => "tr-parole:" + uid + ":" + id + ":" + mano;
 
+// Solo nel dettaglio personale. Il distacco è dalla posizione superiore
+// (dalla seconda per chi è in testa), anche in presenza di gruppi ex aequo.
+function confrontoPunteggio(righe, indice, circuito) {
+  const io = righe[indice];
+  if (!io || !io.posizione) return;
+  const posizione = circuito ? indice + 1 : io.posizione;
+  const pari = !circuito && righe.some((g, i) => i !== indice && g.posizione === posizione);
+  const out = {posizione, pari};
+  const vicino = posizione > 1 ? righe[posizione - 2] : pari ? null : righe[1];
+  if (!vicino) return out;
+  for (const criterio of ["punti", "risolti", "tempo"]) {
+    if (!Number.isFinite(io[criterio]) || !Number.isFinite(vicino[criterio])) return out;
+    const distacco = Math.abs(io[criterio] - vicino[criterio]);
+    if (distacco) return {...out, criterio, distacco};
+  }
+  return circuito ? {...out, criterio: "ordine"} : out;
+}
+
+// Il ticket è unico anche quando la posizione è condivisa. Conta l'ordine
+// solo se più partecipanti idonei si contendono davvero quel ticket.
+function spareggioTicket(veri, uid) {
+  const primo = veri[0];
+  return primo?.punti > 0 && veri[1]?.posizione === primo.posizione &&
+    veri.some(g => g.id === uid && g.posizione === primo.posizione);
+}
+
+function massimoPunteggio(t, uid, ora, punti) {
+  const g = t.giocatori[uid];
+  if (g.uscito) return;
+  let extra = 0, necessari = 0;
+  for (let i = 0; i < t.enigmi.length; i++) {
+    const s = g.enigmi[i];
+    if (s?.finito || s?.tentativi >= 200) continue;
+    const trascorsi = s ? ora - s.inizio : 0;
+    if (trascorsi >= C.SECONDI_ENIGMA * 1000) continue;
+    necessari += Math.max(0, 4000 - trascorsi);
+    extra += C.puntiEnigmaTorneo(true, s?.indizi || 1, Math.max(4, Math.round(trascorsi / 1000)));
+  }
+  // Nessuna promessa se il tempo globale non basta per tutte le mani.
+  if (extra && Date.parse(t.fine) - ora > necessari) return punti + extra;
+}
+
+function proiezionePunteggio(t, uid, ora) {
+  // Fotografia se il torneo finisse adesso, incluso il tempo delle mani aperte.
+  // Non si modifica il torneo e non si restituiscono le righe degli avversari.
+  const righe = C.classificaPunteggio(t.iscritti.map(({id, ordine}) => {
+    const s = statPunteggio(t, id);
+    for (const e of t.giocatori[id].enigmi) if (e && !e.finito) {
+      s.tempo += Math.min(C.SECONDI_ENIGMA, Math.round((ora - e.inizio) / 1000)) - (e.secondi || 0);
+    }
+    return {id, ordine, ...s};
+  }));
+  const indice = righe.findIndex(g => g.id === uid);
+  const out = confrontoPunteggio(righe, indice, t.finaleCircuito);
+  const massimo = massimoPunteggio(t, uid, ora, righe[indice].punti);
+  if (massimo != null) out.massimo = massimo;
+  const veri = classificaSenzaRivali(t, righe);
+  if (t.finaleCircuito) {
+    const posto = veri.filter(g => g.risolti).slice(0, 3).findIndex(g => g.id === uid);
+    if (posto >= 0) out.giorni = [30, 7, 3][posto];
+    if (posto === 0) out.ticket = "mondiale";
+  } else if (t.qualificazione) {
+    if (spareggioTicket(veri, uid)) out.criterio = "ordine";
+    if (veri.find(g => g.punti > 0)?.id === uid) out.ticket = "weekend";
+  } else if (t.visibilita === "pubblico" && t.escrow > 0) {
+    const premi = C.premiEffettivi(t.formato, t.capienza, t.iscritti.length, C.montepremiDa(t.escrow));
+    out.monete = C.distribuisciPremi(veri, premi)[uid] || 0;
+  }
+  return out;
+}
+
 async function vistaPersonale(st, t, uid, ora, conSerie = false) {
   const vista = vistaTorneo(t, uid, ora);
+  if (vista.mio && t.stato === "in_corso" && ora < Date.parse(t.fine)) {
+    vista.mio.proiezione = proiezionePunteggio(t, uid, ora);
+  } else if (vista.mio && t.stato === "concluso" && t.risultato?.classifica) {
+    const nick = t.iscritti.find(g => g.id === uid).nick;
+    const righe = t.risultato.classifica;
+    vista.mio.confronto = confrontoPunteggio(righe, righe.findIndex(g => g.nick === nick), t.finaleCircuito);
+    if (t.qualificazione && vista.mio.confronto?.pari) {
+      const ids = new Map(t.iscritti.map(g => [g.nick, g.id]));
+      const veri = classificaSenzaRivali(t, righe.map(g => ({...g, id: ids.get(g.nick)})));
+      if (spareggioTicket(veri, uid)) vista.mio.confronto.criterio = "ordine";
+    }
+  }
   const mani = vista.mio?.enigmi ?? (vista.tabellone?.sfide.flat() ?? []).map(s => s.mia).filter(Boolean);
   if (conSerie && vista.tabellone) {
     vista.mancheConcluse = [];

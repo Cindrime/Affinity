@@ -23,6 +23,7 @@ import 'verbali_testimone.dart';
 
 part 'testimone_bugiardo.dart';
 part 'tavolo_indagini.dart';
+part 'verdetto_detective.dart';
 
 /// Detective, versione giallo (2/12/2026): Mira scrive un caso con sospettati e capitoli.
 /// In ogni capitolo si trova la parola nascosta, che sblocca gli indizi: per ognuno si decide
@@ -51,6 +52,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
   Gioco get g => widget.gioco;
   Caso? _caso;
   bool _carica = false;
+  bool _ripresa = false, _confermando = false;
   String? _avviso;
   _Fase _fase = _Fase.lettura;
   int _capitolo = 0;
@@ -257,15 +259,21 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
       _scelte.addAll(Map<String,bool>.from(j['scelte'])); _scartati.addAll(List<String>.from(j['scartati']));
       _aiutato.addAll(List<bool>.from(j['aiutato'])); _accusato = j['accusato'];
       _moventi = List<String>.from(j['moventi']);
+      if (_fase == _Fase.movente && (_accusato == null || _moventi.isEmpty)) _fase = _Fase.accusa;
       _spiegazioni = [...c.spiegazioni]..shuffle();
       for (final t in j['tentativi'] as List) { _tentativi.add((t[0] as String,(t[1] as num).toDouble())); }
       _appunti = _Taccuino.leggi(j['taccuino'], c);
+      _ripresa = capitolo > 0 || _scelte.isNotEmpty || _scartati.isNotEmpty;
       _caso = c;
     } catch (_) { _caso = null; }
   }
 
   void _aggiornaCaso(VoidCallback cambia) {
-    setState(cambia);
+    final prima = (_fase, _capitolo, _trovata);
+    setState(() {
+      cambia();
+      if (prima != (_fase, _capitolo, _trovata)) _ripresa = false;
+    });
     if (widget.casoProva != null) return;
     final c = _caso;
     if (c == null || _fase == _Fase.esito) {
@@ -304,6 +312,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
 
   void _inizia(Caso c) {
     Creazioni.segnaGiocato(g, c.id);
+    _ripresa = false;
     _caso = c;
     _appunti = _Taccuino();
     _fase = _Fase.lettura;
@@ -429,19 +438,39 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
       _aiutato.where((x) => !x).length * 4 + _aiutato.where((x) => x).length * 2 + _scelteGiuste * 2 +
       (_colpevoleGiusto ? 20 : 0) + (_moventeGiusto ? 10 : 0);
 
-  void _accusa(String nome) => _aggiornaCaso(() {
-        _accusato = nome;
-        if (_moventi.isEmpty) {
-          _chiudi();
-        } else {
-          _fase = _Fase.movente;
-        }
-      });
+  void _accusa(String nome) {
+    if (_moventi.isEmpty) {
+      _conferma(nome);
+      return;
+    }
+    _aggiornaCaso(() {
+      _accusato = nome;
+      _fase = _Fase.movente;
+    });
+  }
 
-  void _scegliMovente(String m) => _aggiornaCaso(() {
-        _moventeScelto = m;
+  Future<void> _conferma(String ipotesi, [String? movente]) async {
+    if (_confermando || _fase == _Fase.esito) return;
+    final caso = _caso!, fase = _fase;
+    _confermando = true;
+    try {
+      final confermato = await showDialog<bool>(
+        context: context,
+        builder: (_) => _ConfermaIndagine(
+          ipotesi: ipotesi, movente: movente, mistero: caso.mistero,
+          escluso: !caso.mistero && _scartati.contains(ipotesi),
+        ),
+      );
+      if (!mounted || confermato != true || _caso != caso || _fase != fase) return;
+      _aggiornaCaso(() {
+        _accusato = ipotesi;
+        _moventeScelto = movente;
         _chiudi();
       });
+    } finally {
+      _confermando = false;
+    }
+  }
 
   void _chiudi() {
     _fase = _Fase.esito;
@@ -455,9 +484,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
   Future<void> _premia() async {
     if (_premiato) return;
     _premiato = true;
-    await CopertineCasi.segnaConcluso(g, _caso!.id);
-    await g.progressi.aggiungiMonete(_monete, 'detective');
-    g.feedback.aggiungi({
+    // L'utente può uscire o aprire il caso successivo mentre si salva.
+    final gioco = g, caso = _caso!, premio = _monete;
+    final esito = <String, dynamic>{
       'tipo': 'detective',
       'titolo': _caso!.titolo,
       'senza_aiuti': _aiutato.where((x) => !x).length,
@@ -467,8 +496,11 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
       'grande_indizio': _perfetto,
       'colpevole': _colpevoleGiusto,
       'movente': _moventeGiusto,
-    });
-    if (mounted) _aggiornaCaso(() {});
+    };
+    await CopertineCasi.segnaConcluso(gioco, caso.id);
+    await gioco.progressi.aggiungiMonete(premio, 'detective');
+    gioco.feedback.aggiungi(esito);
+    if (mounted && _caso == caso && _fase == _Fase.esito) setState(() {});
   }
 
   @override
@@ -700,6 +732,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
         MediaQuery.textScalerOf(context).scale(16) > 19);
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), children: [
         if (inTesta) ...[_foglioDaRisolvere(), const SizedBox(height: 10)],
+        if (_ripresa) _riepilogo(),
         if (_copertina != null && _capitolo == 0 && !_tastiera) ...[
           Center(child: Container(
             constraints: const BoxConstraints(maxHeight: 300),
@@ -860,7 +893,13 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
     );
   }
 
+  Widget _riepilogo() => _RipresaIndagine(
+        capitoli: _caso!.capitoli.take(_capitolo + (_trovata ? 1 : 0)).toList(),
+        scelte: _scelte, scartati: _scartati, compatto: _tastiera,
+      );
+
   Widget _grandeIndizio() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+        if (_ripresa) _riepilogo(),
         Text(tr('Gli indizi che hai tenuto'), style: serif(19, color: kOroTitolo)),
         const SizedBox(height: 8),
         if (_tenuti.isEmpty)
@@ -903,6 +942,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
       ]);
 
   Widget _misteroVista() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+        if (_ripresa) _riepilogo(),
         Text(_caso!.domanda.isNotEmpty ? _caso!.domanda : tr('Qual è la spiegazione giusta?'), style: serif(19, color: kOroTitolo, spacing: .025)),
         const SizedBox(height: 4),
         Text(tr('Hai una sola scelta.'), style: TextStyle(color: kSmorto)),
@@ -922,6 +962,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
       ]);
 
   Widget _accusaVista() => _caso!.mistero ? _misteroVista() : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+        if (_ripresa) _riepilogo(),
         Text(tr('Chi è il colpevole?'), style: serif(19, color: kOroTitolo, spacing: .025)),
         const SizedBox(height: 4),
         Text(tr('Hai una sola accusa.'), style: TextStyle(color: kSmorto)),
@@ -946,9 +987,18 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
       ]);
 
   Widget _moventeVista() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+        if (_ripresa) _riepilogo(),
         Text(tr('Perché l\'ha fatto?'), style: serif(19, color: kOroTitolo, spacing: .025)),
         const SizedBox(height: 4),
-        Text(tr('Hai accusato {accusato}. Ora scegli il movente.', {'accusato': _accusato}), style: const TextStyle(color: kSmorto)),
+        Text(tr('La tua ipotesi · {testo}', {'testo': _accusato}), style: const TextStyle(color: kSmorto)),
+        TextButton.icon(
+          onPressed: () => _aggiornaCaso(() {
+            _accusato = null;
+            _fase = _Fase.accusa;
+          }),
+          icon: const Icon(Icons.edit_outlined, size: 18),
+          label: Text(tr('Cambia ipotesi')),
+        ),
         const SizedBox(height: 12),
         for (final m in _moventi)
           Padding(
@@ -958,7 +1008,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0x59E1C287))),
               title: Text(m, style: const TextStyle(color: kTesto, height: 1.35)),
               trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
-              onTap: () => _scegliMovente(m),
+              onTap: () => _conferma(_accusato!, m),
             ),
           ),
       ]);
@@ -973,15 +1023,23 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
                 ? (_colpevoleGiusto ? tr('Mistero risolto!') : tr('Non era questa la spiegazione'))
                 : (_colpevoleGiusto ? tr('Caso risolto!') : tr('Il colpevole è sfuggito')), style: serif(24)),
             const SizedBox(height: 8),
+            if (!_colpevoleGiusto)
+              Text(tr('La tua ipotesi · {testo}', {'testo': _accusato}),
+                  textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
             Text(_caso!.mistero ? tr('La spiegazione giusta: {s}', {'s': _caso!.colpevole}) : tr('Il colpevole era {colpevole}.', {'colpevole': _caso!.colpevole}),
                 textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
             if (_caso!.movente.isNotEmpty) ...[
               const SizedBox(height: 4),
+              if (_moventeScelto != null && !_moventeGiusto)
+                Text(tr('La tua ipotesi · {testo}', {'testo': _moventeScelto}),
+                    textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
               Text(tr('Movente: {movente}', {'movente': _caso!.movente}), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, height: 1.35)),
             ],
             if (_moventi.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text(_moventeGiusto ? tr('Hai indovinato anche il movente.') : tr('Il movente che hai scelto non era quello giusto.'),
+              Text(_moventeGiusto
+                  ? (_colpevoleGiusto ? tr('Hai indovinato anche il movente.') : tr('Hai individuato il movente.'))
+                  : tr('Il movente che hai scelto non era quello giusto.'),
                   style: TextStyle(color: _moventeGiusto ? const Color(0xFF8EE6B0) : kSmorto, fontSize: 13)),
             ],
             const SizedBox(height: 10),
@@ -995,24 +1053,15 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
           _EsitoCorvo(caso: _caso!, appunti: _appunti, accusato: _accusato, movente: _moventeScelto),
         Text(tr('Come stavano davvero le cose'), style: serif(17, color: kOroTitolo)),
         const SizedBox(height: 8),
-        for (final (i, s) in _tuttiConScelta)
+        if (!_perfetto && _caso!.indizioFinale.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(bottom: 7),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Icon(s == i.vero ? Icons.check_circle_rounded : Icons.cancel_rounded,
-                    size: 17, color: s == i.vero ? const Color(0xFF8EE6B0) : const Color(0xFFFF9B9B)),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text.rich(TextSpan(style: const TextStyle(color: kTesto, fontSize: 14, height: 1.4), children: [
-                  TextSpan(text: i.vero ? tr('Vero · ') : tr('Pista falsa · '), style: TextStyle(color: i.vero ? kOroChiaro : kSmorto, fontWeight: FontWeight.w700)),
-                  TextSpan(text: i.testo),
-                ])),
-              ),
-            ]),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(_caso!.indizioFinale,
+                style: const TextStyle(color: kTesto, fontSize: 15, height: 1.4, fontStyle: FontStyle.italic)),
           ),
+        for (final (n, capitolo) in _caso!.capitoli.indexed)
+          if (capitolo.indizi.isNotEmpty)
+            _BilancioCapitolo(numero: n, indizi: capitolo.indizi, scelte: _scelte),
         if (_caso!.epilogo.isNotEmpty) ...[
           const SizedBox(height: 14),
           Text(tr('Come è andata davvero'), style: serif(17, color: kOroTitolo)),

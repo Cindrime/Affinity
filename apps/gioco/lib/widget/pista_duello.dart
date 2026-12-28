@@ -1,9 +1,12 @@
+import 'volto_duello.dart';
 import 'package:flutter/material.dart';
 import '../tema.dart';
 import '../servizi/qualita_vfx.dart';
 import '../servizi/aspetto_remoto.dart';
 import 'sigillo_stellare.dart';
 import 'effetto_vittoria.dart';
+import 'trionfo.dart';
+import 'regia_esito.dart';
 import '../servizi/lingua.dart';
 
 bool movimentoArena(BuildContext context) =>
@@ -125,11 +128,12 @@ class PistaDuello extends StatefulWidget {
   final double? altro;
   final String rivale;
   final int? vinteIo, vinteRivale;
+  final String? bustoMio, bustoRivale;
   const PistaDuello(
       {super.key,
       required this.mio,
       required this.altro,
-      required this.rivale, this.vinteIo, this.vinteRivale});
+      required this.rivale, this.bustoMio, this.bustoRivale, this.vinteIo, this.vinteRivale});
 
   @override
   State<PistaDuello> createState() => _PistaDuelloState();
@@ -190,13 +194,13 @@ class _PistaDuelloState extends State<PistaDuello> {
     return Column(children: [
       Stack(alignment: Alignment.center, children: [
         Row(children: [
-          _Stemma(attivo: leader > 0, tinta: kOroChiaro, vittorie: widget.vinteIo),
+          _Stemma(busto:widget.bustoMio, record:widget.mio, attivo: leader > 0, tinta: kOroChiaro, vittorie: widget.vinteIo),
           const SizedBox(width: 6),
           Expanded(child: _Corsia(tr('TU'), widget.mio, kOroChiaro, false)),
           const SizedBox(width: 10),
           Expanded(child: _Corsia(widget.rivale, widget.altro, tintaRivale, true)),
           const SizedBox(width: 6),
-          _Stemma(attivo: leader < 0, tinta: tintaRivale, vittorie: widget.vinteRivale),
+          _Stemma(busto:widget.bustoRivale, record:widget.altro??0, attivo: leader < 0, tinta: tintaRivale, vittorie: widget.vinteRivale),
         ]),
         if (animato && widget.altro != null && (mostraScia || sorpassi == 0))
           Positioned.fill(child: BaglioreArena(
@@ -245,7 +249,9 @@ class _Stemma extends StatelessWidget {
   final bool attivo;
   final Color tinta;
   final int? vittorie;
-  const _Stemma({required this.attivo, required this.tinta, this.vittorie});
+  final String? busto;
+  final double record;
+  const _Stemma({required this.busto, required this.record, required this.attivo, required this.tinta, this.vittorie});
 
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [DecoratedBox(
@@ -254,7 +260,7 @@ class _Stemma extends StatelessWidget {
       boxShadow: [if (attivo) BoxShadow(color: tinta.withAlpha(90), blurRadius: 10)],
       border: Border.all(color: attivo ? tinta : tinta.withValues(alpha: .3),
         width: 1)),
-    child: Padding(padding: const EdgeInsets.all(3), child: SigilloStellare(Emblema.scudo, tinta, 20)),
+    child: Padding(padding: const EdgeInsets.all(3), child: busto==null ? SigilloStellare(Emblema.scudo, tinta, 20) : VoltoCorsia(percorso:busto!,record:record)),
   ), if (vittorie != null) Semantics(label: tr('{vittorie} vittorie nella serie', {'vittorie': vittorie}),
     child: Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(vittorie! > 0 ? Icons.star_rounded : Icons.star_outline_rounded, size: 14,
@@ -343,6 +349,8 @@ class TestataEsito extends StatelessWidget {
   final bool vittoria;
   final bool attesa, pareggio;
   final Widget? dettaglio;
+  final LuceTrionfo? trionfo;
+  final Widget? volto;
   const TestataEsito({
     super.key,
     required this.titolo,
@@ -350,6 +358,7 @@ class TestataEsito extends StatelessWidget {
     this.attesa = false,
     this.pareggio = false,
     this.dettaglio,
+    this.trionfo, this.volto,
   });
 
   @override
@@ -364,7 +373,9 @@ class TestataEsito extends StatelessWidget {
         end: sinistra ? Alignment.centerRight : Alignment.centerLeft,
       )),
     ));
-    return Container(
+    final scena = vittoria && !attesa && !pareggio &&
+        AspettoRemoto.funzione('vittorie_astrali') ? trionfo : null;
+    final testata = Container(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
@@ -379,7 +390,9 @@ class TestataEsito extends StatelessWidget {
       child: Stack(alignment: Alignment.topCenter, children: [
         if (pareggio && !ridotto)
           Positioned.fill(child: BaglioreArena(tinta: tinta, ingresso: true)),
-        if (vittoria && !ridotto)
+        if (scena != null)
+          Positioned.fill(child: scena)
+        else if (vittoria && !ridotto)
           const Positioned.fill(child: ClipRect(child: ExcludeSemantics(
             child: EffettoVittoriaAnimato(colore: kOroChiaro, motivo: 2, centroY: .2, velocita: 1.4),
           ))),
@@ -404,7 +417,7 @@ class TestataEsito extends StatelessWidget {
               ),
               child: attesa ? Icon(Icons.hourglass_top_rounded, color: tinta, size: 38)
                   : pareggio ? Icon(Icons.balance_rounded, color: tinta, size: 38)
-                  : SigilloStellare(vittoria ? Emblema.arena : Emblema.scudo, tinta, 38),
+                  : volto ?? SigilloStellare(vittoria ? Emblema.arena : Emblema.scudo, tinta, 38),
             ),
           ),
           Icon(Icons.auto_awesome, size: 12, color: tinta),
@@ -417,5 +430,6 @@ class TestataEsito extends StatelessWidget {
         ]),
       ]),
     );
+    return scena == null ? testata : RegiaEsito(child: testata);
   }
 }

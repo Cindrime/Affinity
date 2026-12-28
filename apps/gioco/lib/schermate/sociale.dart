@@ -1,3 +1,5 @@
+import 'osservatorio.dart';
+import '../widget/scultura_3d.dart';
 import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
 import 'ripresa_lettura.dart';
@@ -147,7 +149,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                       Center(child: AstrolabioCeleste(lato: 214, pedana: true, child: AvatarCornice(
                             cornice: (d['cornice'] ?? '').toString().isEmpty ? 'nessuna' : d['cornice'].toString(),
                             ritratto: (d['ritratto'] ?? '').toString().isEmpty && d['simulato'] == true ? ritrattoRivale(d['id'].toString()) : (d['ritratto'] ?? '').toString().isEmpty ? 'avatar' : d['ritratto'].toString(),
-                            dimensione: 112,
+                            dimensione: 112, primoPiano: true,
                             vivo: !MediaQuery.disableAnimationsOf(context)))),
                       const SizedBox(height: 8),
                       Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text('@${d['nick']}', style: serif(31, color: kAvorio)))),
@@ -160,7 +162,8 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                         Text(d['bio'].toString(), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
                       ] else
                         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          Image.asset(kImgEmblema(grado), height: 26),
+                          Miniatura3D(percorso: kImgEmblema(grado), lato: 26,
+                            alternativa: Image.asset(kImgEmblema(grado), height: 26)),
                           const SizedBox(width: 6),
                           Flexible(child: Text(Progressi.gradi[grado].$2,
                               style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700))),
@@ -178,6 +181,9 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                       ]) else NumeriCelesti([
                         ('${d['livello']}', tr('livello')), ('${d['elo']}', tr('livello onesto')), ('${d['duello']}', tr('Elo duelli')),
                       ]),
+                      if (osservatorioAttivo && d['amico'] == true)
+                        if (SalaPersonale.visita(d) case final sala?)
+                          Center(child: AccessoOsservatorio.amico(sala)),
                       if (d['amico'] == true) Padding(padding: const EdgeInsets.only(top: 14), child: PulsanteOro(
                         tr('🎁 Regala monete').replaceFirst('🎁', '').trim(), altezza: 48, dimensione: 16, onTap: _invioRegalo ? null : _regala)),
                       const SizedBox(height: 14),

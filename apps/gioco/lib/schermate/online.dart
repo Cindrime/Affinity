@@ -1,3 +1,4 @@
+import '../widget/scultura_3d.dart';
 import '../widget/podio_celeste.dart';
 import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
@@ -410,7 +411,9 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                           else ...[
                             Pannello(
                               child: Column(children: [
-                                Image.asset('assets/grafica/coppe/coppa_torneo.webp', height: 90),
+                                SizedBox.square(dimension: 90, child: Scultura3D(
+                                  percorso: 'assets/grafica/coppe/coppa_torneo.webp',
+                                  alternativa: Image.asset('assets/grafica/coppe/coppa_torneo.webp', height: 90))),
                                 const SizedBox(height: 6),
                                 Text(attivo ? tr('Il torneo è aperto!') : tr('Il torneo apre sabato'), style: serif(21)),
                                 const SizedBox(height: 4),

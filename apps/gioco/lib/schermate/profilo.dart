@@ -1,3 +1,6 @@
+import '../servizi/aspetto_remoto.dart';
+import '../servizi/qualita_vfx.dart';
+import '../widget/traguardi_3d.dart';
 import '../widget/pc_largo.dart';
 import '../servizi/account.dart' show frasiProfilo, impostaStato;
 import 'allenamento_temi.dart' show ProgressiAllenamento;
@@ -10,9 +13,11 @@ import '../widget/icona_ricompensa.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
-import '../widget/movimento.dart' show movimentoRidotto;
+import '../widget/movimento.dart' show movimentoRidotto, SuperficieTattile;
 import '../widget/avatar.dart';
 import '../widget/collezione.dart';
+import '../widget/collezione_3d.dart';
+import '../widget/scultura_3d.dart';
 import '../widget/cosmetici.dart';
 import '../widget/effetto_vittoria.dart';
 import '../servizi/premi.dart';
@@ -214,6 +219,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
     final trovate = pr.risolti.length;
     final sfondo = _sfondoStudio?.immagine ?? _sfondoProfilo.immagine;
     final latoAstro = (MediaQuery.sizeOf(context).width * .58).clamp(180.0, 270.0);
+    final fiammella = _scheda == 1 ? emblemaSerie(pr.recordSerie) : null;
     final statistiche = [
       [tr('Parole trovate'), '$trovate', Icons.auto_awesome],
       [tr('Partite giocate'), '${pr.partite}', Icons.sports_esports_outlined],
@@ -243,7 +249,8 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                     aura: fermo ? null : sceltaCosmetica(pr, 'aure'),
                     dimensione: latoAstro * .56,
                     child: Stack(clipBehavior: Clip.none, children: [
-                      AvatarCornice(cornice: pr.cornice, ritratto: pr.ritratto, dimensione: latoAstro * .56, vivo: !fermo),
+                      AvatarDiProfilo(key: ValueKey(pr.ritratto), cornice: pr.cornice,
+                        ritratto: pr.ritratto, dimensione: latoAstro * .56),
                       // cornice con stemma (negozio del club)
                       if (clubSalvato(g) case final cl? when (cl['acquisti'] as List? ?? const []).contains('cornice_stemma'))
                         Positioned(
@@ -252,6 +259,8 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                             child: Stemma(dati: cl['stemma'] as Map?, dimensione: 40, animato: !fermo && (cl['acquisti'] as List).contains('stemma_animato'))),
                     ]),
                   )),
+                  Positioned(right: latoAstro * .17, top: latoAstro * .13,
+                    child: PulsanteModello3D(percorso: Ritratto.per(pr.ritratto).immagine)),
                   Positioned(right: latoAstro * .17, bottom: latoAstro * .13, child: IconButton(
                     tooltip: tr('Personalizza profilo'),
                     onPressed: () => setState(() => _scheda = 2),
@@ -289,12 +298,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   )),
                 if (pr.titolo.isNotEmpty) Text(pr.titolo, textAlign: TextAlign.center, style: TextStyle(color: coloreTitolo(pr.titolo) ?? kAcqua, fontSize: 14)),
                 const SizedBox(height: 4),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Image.asset(kImgEmblema(pr.gradoIndice), width: 26, height: 26),
-                  const SizedBox(width: 7),
-                  Flexible(child: Text(tr('{grado} · Livello {livello}', {'grado': pr.grado, 'livello': pr.livello}), style: const TextStyle(color: Color(0xFFEAD9C4), fontSize: 15, fontWeight: FontWeight.w600))),
-                ]),
-                const SizedBox(height: 10),
+                GradoProfilo(progressi: pr),
                 Wrap(alignment: WrapAlignment.spaceBetween, spacing: 12, runSpacing: 4, children: [
                   Text('${Lingua.numero(pr.punti)} XP', style: const TextStyle(color: kAcqua, fontWeight: FontWeight.w700, fontSize: 13.5)),
                   if (pr.livello < 99) Text(tr('{puntiAlProssimo} XP al livello {livello}', {'puntiAlProssimo': pr.puntiAlProssimo, 'livello': pr.livello + 1}), style: const TextStyle(color: kAvorio, fontSize: 13.5)),
@@ -361,15 +365,19 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 _sezione(tr('Statistiche')),
                 const SizedBox(height: 12),
                 Row(children: [
-                  Expanded(child: _Capsula(figlio: Monete(pr.monete, dimensione: 16), etichetta: tr('monete'))),
+                  Expanded(child: _Capsula(figlio: Monete(pr.monete, dimensione: 16), etichetta: tr('monete'),
+                      immagine3D: percorsoRicompensa(Bottino.moneta))),
                   const SizedBox(width: 8),
                   Expanded(child: _Capsula(figlio: Text('${pr.perfetti}', style: serif(18, spacing: 0)), etichetta: tr('perfetti'))),
                   const SizedBox(width: 8),
                   Expanded(child: _Capsula(figlio: Row(mainAxisSize: MainAxisSize.min, children: [
                     // grafica nuova: emblema della serie più lunga raggiunta
-                    if (emblemaSerie(pr.recordSerie) case final e?) ...[Image.asset(e, width: 22, height: 22), const SizedBox(width: 4)],
+                    if (fiammella != null) ...[
+                      Miniatura3D(percorso: fiammella, lato: 22, alternativa: Image.asset(fiammella, width: 22, height: 22)),
+                      const SizedBox(width: 4),
+                    ],
                     Text('${pr.recordSerie}', style: serif(18, spacing: 0)),
-                  ]), etichetta: tr('record serie'))),
+                  ]), etichetta: tr('record serie'), immagine3D: fiammella)),
                 ]),
                 const SizedBox(height: 8),
                 Row(children: [
@@ -379,7 +387,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                         const SizedBox(width: 6),
                         Text('${pr.gettoni}', style: serif(18, spacing: 0)),
                       ]),
-                      etichetta: tr('gettoni indizio'))),
+                      etichetta: tr('gettoni indizio'), immagine3D: percorsoRicompensa(Bottino.gettone))),
                   const SizedBox(width: 8),
                   Expanded(child: _Capsula(
                       figlio: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -387,7 +395,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                         const SizedBox(width: 6),
                         Text('${pr.scudi}', style: serif(18, spacing: 0)),
                       ]),
-                      etichetta: tr('scudi serie'))),
+                      etichetta: tr('scudi serie'), immagine3D: percorsoRicompensa(Bottino.scudo))),
                   const SizedBox(width: 8),
                   Expanded(child: _Capsula(
                       figlio: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -528,12 +536,78 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
   }
 }
 
+/// Il gesto è locale al profilo. La cornice, il saldo e i dati pubblici
+/// restano invariati. Nessun comando apparente se il visore non è pronto.
+class AvatarDiProfilo extends StatefulWidget {
+  final String ritratto, cornice;
+  final double dimensione;
+  const AvatarDiProfilo({super.key, required this.ritratto, required this.cornice, required this.dimensione});
+
+  @override
+  State<AvatarDiProfilo> createState() => _AvatarDiProfiloState();
+}
+
+class _AvatarDiProfiloState extends State<AvatarDiProfilo> {
+  static final _condizioni = Listenable.merge([
+    GraficaVfx.qualita, GraficaVfx.riserva, GraficaVfx.protezione, AspettoRemoto.versione,
+  ]);
+  int _impulso = 0;
+  bool _pronto = false;
+
+  @override
+  void didUpdateWidget(AvatarDiProfilo oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.ritratto != widget.ritratto) {
+      _pronto = false;
+      _impulso = 0;
+    }
+  }
+
+  void _abilita(bool pronto) {
+    if (mounted && _pronto != pronto) setState(() => _pronto = pronto);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _condizioni,
+    builder: (context, _) {
+      final volto = Ritratto.per(widget.ritratto);
+      final vivo = !movimentoRidotto(context) && !GraficaVfx.riserva.value && GraficaVfx.protezione.value == null;
+      final attivo = _pronto && vivo && AspettoRemoto.funzione('collezione_3d') &&
+          AspettoRemoto.funzione('gesti_ritratto') && haModello3D(volto.immagine) &&
+          AspettoRemoto.funzione('sculture_3d') && AspettoRemoto.immagine(volto.immagine) == null;
+      return Semantics(
+        label: tr('Ritratto {nome}', {'nome': volto.nome}),
+        button: attivo, image: !attivo,
+        hint: attivo ? tr('Tocca per vedere') : null,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: attivo ? () => setState(() => _impulso++) : null,
+            child: ExcludeSemantics(child: AvatarCornice(
+              cornice: widget.cornice, ritratto: widget.ritratto, dimensione: widget.dimensione,
+              vivo: vivo, primoPiano: true, impulso: _impulso, onPronto: _abilita,
+              reazione: _impulso == 0 ? Reazione3D.saluto :
+                  Reazione3D.values[(_impulso - 1) % Reazione3D.values.length],
+            )),
+          ),
+        ),
+      );
+    },
+  );
+}
+
 class _Capsula extends StatelessWidget {
   final Widget figlio;
   final String etichetta;
-  const _Capsula({required this.figlio, required this.etichetta});
+  final String? immagine3D;
+  const _Capsula({required this.figlio, required this.etichetta, this.immagine3D});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final percorso = immagine3D;
+    final disponibile = percorso != null && haModello3D(percorso);
+    final tessera = Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
@@ -545,11 +619,28 @@ class _Capsula extends StatelessWidget {
           border: Border.all(color: kOro.withValues(alpha: .28)),
         ),
         child: Column(children: [
-          FittedBox(fit: BoxFit.scaleDown, child: figlio),
+          FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+            figlio,
+            if (disponibile) ...[
+              const SizedBox(width: 4),
+              const Icon(Icons.view_in_ar_outlined, size: 14, color: kOroChiaro),
+            ],
+          ])),
           const SizedBox(height: 3),
           ParoleIntere(etichetta, righe: 2, stile: const TextStyle(color: kSmorto, fontSize: 12)),
         ]),
       );
+    if (!disponibile) return tessera;
+    // È selezionabile tutta la tessera, non soltanto il piccolo simbolo 3D.
+    return Semantics(
+      button: true, hint: tr('Guarda in 3D'),
+      child: SuperficieTattile(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => apriCollezione3D(context, percorso: percorso),
+        child: tessera,
+      ),
+    );
+  }
 }
 
 class _CartaTrofeo extends StatelessWidget {
@@ -557,7 +648,10 @@ class _CartaTrofeo extends StatelessWidget {
   final bool vinto;
   const _CartaTrofeo({required this.t, required this.vinto});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final disegno = Image.asset(t.immagine, fit: BoxFit.contain);
+    final apribile = vinto && haModello3D(t.immagine);
+    final carta = Container(
         padding: const EdgeInsets.all(8),
         decoration: tecaPremio(vinto, kOro),
         child: Column(children: [
@@ -568,7 +662,7 @@ class _CartaTrofeo extends StatelessWidget {
                 colorFilter: vinto
                     ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
                     : const ColorFilter.matrix([.33, .33, .33, 0, 0, .33, .33, .33, 0, 0, .33, .33, .33, 0, 0, 0, 0, 0, 1, 0]),
-                child: Image.asset(t.immagine, fit: BoxFit.contain),
+                child: apribile ? Miniatura3D(percorso: t.immagine, alternativa: disegno) : disegno,
               ),
             ),
           ),
@@ -580,6 +674,15 @@ class _CartaTrofeo extends StatelessWidget {
               style: TextStyle(color: vinto ? kOro : const Color(0xFFA39DC6), fontSize: Scala.minima, height: 1.2)),
         ]),
       );
+    if (!apribile) return carta;
+    return Semantics(
+      button: true, hint: tr('Guarda in 3D'),
+      child: SuperficieTattile(
+        onTap: () => apriCollezione3D(context, percorso: t.immagine),
+        borderRadius: BorderRadius.circular(16), child: carta,
+      ),
+    );
+  }
 }
 
 /// Le tre medaglie della panoramica: le ultime conquistate e la prossima da raggiungere.

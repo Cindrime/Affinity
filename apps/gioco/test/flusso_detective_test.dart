@@ -89,7 +89,12 @@ void main() {
     expect(find.text(tr('Il grande indizio')), findsOneWidget);
     await tocca(find.text(tr('Concludi il caso')));
     await tocca(find.text(caso['colpevole']));
+    await tocca(find.text(tr('Cambia ipotesi')));
+    await tocca(find.text(caso['colpevole']));
     await tocca(find.text(caso['movente']));
+    expect(find.text(tr('Caso risolto!')), findsNothing);
+    expect(find.text(tr('Confermi l’accusa?')), findsOneWidget);
+    await tocca(find.text(tr('Conferma')));
     expect(find.text(tr('Caso risolto!')), findsOneWidget);
     expect(find.text(tr('Hai indovinato anche il movente.')), findsOneWidget);
     await t.pumpWidget(const SizedBox());

@@ -168,6 +168,10 @@ async function home() {
 const nomeDi = (st, id) => st.giocatori.find((g) => g.id === id)?.nome ?? "?";
 const avDi = (st, id) => st.giocatori.find((g) => g.id === id)?.avatar;
 // Il fallback serve anche durante un aggiornamento a serata iniziata.
+function risalita(st, id) {
+  const n = st.risalite?.[id];
+  return Number.isInteger(n) && n > 0 ? '<span class="cia" aria-label="Risalita di ' + n + (n === 1 ? ' posto' : ' posti') + '"> ↑' + n + '</span>' : "";
+}
 const ordinati = st => [...st.giocatori].sort((a, b) => b.punti - a.punti)
   .map((g, _, tutti) => ({...g, posto: g.posto ?? 1 + tutti.filter(x => x.punti > g.punti).length}));
 const condiviso = (o, g) => o.some(x => x.id !== g.id && x.posto === g.posto);
@@ -396,7 +400,7 @@ function disegnaTv(st) {
     corpo = `<div class="corpo" style="flex-direction:column"><div class="s" style="font-size:4vw">Classifica</div>
       <div style="display:flex;flex-direction:column;gap:.8vw;margin-top:1vw;max-width:70vw">${ordinati(st).map((g, i) => `<div class="pan carta entra" style="animation-delay:${i * 80}ms">
         <div class="s oro" style="font-size:2.4vw;width:4vw">${medaglia(g.posto - 1)}</div><img class="av" src="${imgAv(g.avatar)}" alt="">
-        <div style="flex:1;font-size:1.9vw;font-weight:700">${esc(g.nome)}</div>
+        <div style="flex:1;font-size:1.9vw;font-weight:700">${esc(g.nome)}${risalita(st,g.id)}</div>
         <div class="cia" style="font-size:1.6vw;margin-right:1.4vw">${g.ultimiPunti ? "+" + g.ultimiPunti : ""}</div>
         <div class="s oro" style="font-size:2.4vw">${g.punti}</div></div>`).join("")}</div>
       <div class="smo" style="margin-top:1vw">${(st.numeroRound ?? st.indice + 1) < st.totale ? "Prossimo round tra poco…" : "Ultimo round finito: il podio!"}</div></div>`;
@@ -429,7 +433,7 @@ function tvRound(st) {
       const v = [...R.vicinanza].sort((a,b) => ultimi.get(b.id) - ultimi.get(a.id));
       const premio = x => ultimi.get(x.id) ? medaglia(v.filter(y => ultimi.get(y.id) > ultimi.get(x.id)).length) : "–";
       return `<div class="corpo" style="flex-direction:column"><div class="tag">La parola era</div><div class="s oro titolone entra">${esc(R.soluzione).toUpperCase()}</div>
-        <div class="pan" style="padding:1.4vw 2vw;margin-top:1vw;font-size:1.9vw;line-height:1.7">${v.map(x => `<div>${premio(x)} <b>${esc(nomeDi(st, x.id))}</b> · ${x.trovata ? '<span class="cia">trovata!</span>' : x.parola ? "«" + esc(x.parola) + "» · " + pct(x.pct) : "nessuna parola"} ${punti(x.id)}</div>`).join("")}</div></div>`;
+        <div class="pan esiti-indovina${v.length > 6 ? " due-colonne" : ""}">${v.map(x => `<div>${premio(x)} <b>${esc(nomeDi(st, x.id))}</b> · ${x.trovata ? '<span class="cia">trovata!</span>' : x.parola ? "«" + esc(x.parola) + "» · " + pct(x.pct) : "nessuna parola"} ${punti(x.id)}</div>`).join("")}</div></div>`;
     }
     const v = [...R.vicinanza].sort((a, b) => (b.trovata - a.trovata) || ((b.pct ?? -1) - (a.pct ?? -1)));
     return `<div class="corpo"><div style="flex:1"><div class="s" style="font-size:3vw">Trova la parola segreta</div>
@@ -593,7 +597,7 @@ function telefono(codice) {
       const o = ordinati(st), g = o.find(x => x.id === me.id);
       const posizione = g ? g.posto + "°" + (condiviso(o,g) ? " a pari merito" : "") : "–";
       corpo = `<div class="tag">${st.fase === "svela" ? "Fine round" : "Classifica"}</div><div class="s grande">${g?.ultimiPunti ? "+" + g.ultimiPunti + " punti" : "Nessun punto stavolta"}</div>
-        <p>Sei <b class="oro">${posizione}</b> con <b class="oro">${g?.punti ?? 0}</b> punti.</p><p class="smo">📺 Guarda la TV…</p>${telSvela(st, me)}`;
+        <p>Sei <b class="oro">${posizione}</b>${risalita(st,me.id)} con <b class="oro">${g?.punti ?? 0}</b> punti.</p><p class="smo">${st.fase === "classifica" && st.prossimoTitolo ? "Tra poco · " + esc(st.prossimoTitolo) : "📺 Guarda la TV…"}</p>${telSvela(st, me)}`;
     } else if (st.fase === "fine") {
       const o = ordinati(st), g = o.find(x => x.id === me.id);
       const miei = (st.titoli || []).filter(t => t.id === me.id);

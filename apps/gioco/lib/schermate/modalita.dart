@@ -1,3 +1,5 @@
+import '../widget/volto_duello.dart';
+import '../widget/scultura_3d.dart' show Reazione3D;
 import '../widget/scena_musica.dart';
 import '../widget/stato_vuoto.dart';
 import '../widget/cartiglio_arena.dart';
@@ -28,6 +30,7 @@ import 'allenamento_temi.dart';
 import '../servizi/modi.dart';
 import 'partita.dart';
 import '../servizi/contenuti_lingua.dart';
+import '../widget/trionfo.dart';
 import '../servizi/lingua.dart';
 
 part '../widget/modalita/record_lampo.dart';
@@ -352,6 +355,16 @@ class _TastoRivincitaState extends State<_TastoRivincita> {
     label: Text(_chiesta ? tr('@{nome} vuole la rivincita', {'nome': widget.rivale}) : tr('Rivincita amichevole'),
       textAlign: TextAlign.center),
   );
+}
+
+/// Conta il sorpasso attestato dal replay completo, non la sola vittoria
+/// (ad esempio per ritiro del rivale quando era ancora avanti).
+bool rimontaConfermata(Map? stato, String nick) {
+  if (stato == null || nick.isEmpty || nick == '-' ||
+      stato['vincitore']?.toString().toLowerCase() != nick.toLowerCase()) return false;
+  final passi = passiDuello(stato);
+  return passi.isNotEmpty && passi.last.io > passi.last.altro &&
+      passi.any((p) => p.sorpasso && p.io > p.altro);
 }
 
 /// Scelta nel riepilogo di fine duello.
@@ -797,6 +810,7 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
         titolo: 'DUELLO · @${(d['avversario'] as Map?)?['nick'] ?? '…'}'.toUpperCase(),
         classica: classica,
         ripresaDuello: ripresa,
+        chiaveBozzaDuello: riprendibile ? "duello:$codice:${d['creato']}" : null,
         salvaDuello: (p) {
           if (riprendibile) g.prefs.setString(chiave,jsonEncode({...base,
             'indizi':p.indiziUsati,'extra':p.extraSvelati,'parole':[
@@ -912,6 +926,14 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
       actionsAlignment: MainAxisAlignment.center,
       content: SizedBox(width: 350, child: Column(mainAxisSize: MainAxisSize.min, children: [
         TestataEsito(
+          volto: esito.isEmpty || esito == '-' ? null
+            : esito.toLowerCase() == g.account.nickOnline.toLowerCase()
+              ? voltoInScena(g.progressi.ritratto, Reazione3D.vittoria, 38)
+              : (stato?['io']?['best'] as num? ?? 0) >= 80
+                ? voltoInScena(g.progressi.ritratto, Reazione3D.sorpresa, 38)
+                : null,
+          trionfo: AspettoRemoto.funzione('replay_sfide') && rimontaConfermata(stato, g.account.nickOnline)
+              ? const LuceTrionfo(Trionfo.rimonta) : null,
           attesa: esito.isEmpty,
           pareggio: esito == '-',
           vittoria: esito.isNotEmpty && esito != '-' && esito.toLowerCase() == g.account.nickOnline.toLowerCase(),
@@ -968,12 +990,12 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
               Expanded(
                 child: ListView(padding: const EdgeInsets.all(16), children: [
                   if (!g.account.registrato && !_ospite) ...[
-                    _ArenaDuello(amichevole: _amichevole, classificata: widget.classificata, abilita: g.account.ratingServer ?? 1000),
+                    _ArenaDuello(ritratto:g.progressi.ritratto, amichevole: _amichevole, classificata: widget.classificata, abilita: g.account.ratingServer ?? 1000),
                     const SizedBox(height: 12),
                     InvitoAccount(g, _amichevole ? tr('Accedi per invitare un amico al duello.') : tr('Accedi per cercare un avversario e giocare un duello online.')),
                   ]
                   else if (_cerca != null) ...[
-                    _AttesaDuello(secondi: _secondi, classificata: widget.classificata, onAnnulla: () {
+                    _AttesaDuello(ritratto:g.progressi.ritratto, ritorno:_d?['rivincitaInAttesa']==true, secondi: _secondi, classificata: widget.classificata, onAnnulla: () {
                       _attesa?.cancel();
                       _orologio?.cancel();
                       ++_ricercaId;
@@ -984,7 +1006,7 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
                       });
                     }),
                   ] else if (_d != null && (_d!['invitato'] ?? '').toString().isNotEmpty) ...[
-                    _AttesaDuello(secondi: _secondi, classificata: widget.classificata && !_amichevole, invitato: _d!['invitato'].toString(),
+                    _AttesaDuello(ritratto:g.progressi.ritratto, ritorno:_d?['rivincitaInAttesa']==true, secondi: _secondi, classificata: widget.classificata && !_amichevole, invitato: _d!['invitato'].toString(),
                         onAnnulla: _occupato ? null : _annullaInvito),
                   ] else if (_d != null) ...[
                     CartiglioArena(
@@ -1005,7 +1027,7 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
                       ]),
                     ),
                   ] else ...[
-                    _ArenaDuello(amichevole: _amichevole, classificata: widget.classificata, abilita: g.account.ratingServer ?? 1000),
+                    _ArenaDuello(ritratto:g.progressi.ritratto, amichevole: _amichevole, classificata: widget.classificata, abilita: g.account.ratingServer ?? 1000),
                     const SizedBox(height: 12),
                     Pannello(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1101,7 +1123,31 @@ class _BarraDuelloState extends State<_BarraDuello> {
   void initState() {
     super.initState();
     _d = widget.iniziale;
+    _ritrattoPubblico();
     _t = CicloMultiplayer(const Duration(seconds: 2), (_) => _leggi(), subito: true);
+  }
+
+  String? _busto, _nickRichiesto;
+
+  // Una sola lettura facoltativa per il rivale. Non blocca l'ingresso
+  // e non si ripete al cambio dei punteggi. Per gli ospiti resta lo scudo.
+  Future<void> _ritrattoPubblico() async {
+    final a = widget.gioco.account;
+    final sessione = a.token;
+    final nick = _d?['avversario']?['nick'];
+    if (nick is! String || nick.isEmpty || !a.registrato || nick == _nickRichiesto ||
+        !AspettoRemoto.funzione('gesti_ritratto') || !AspettoRemoto.funzione('collezione_3d') ||
+        !AspettoRemoto.funzione('sculture_3d') || GraficaVfx.qualita.value == QualitaVfx.eco ||
+        GraficaVfx.riserva.value) return;
+    _nickRichiesto = nick;
+    try {
+      final (profilo, _) = await a.acc('profilo-pubblico', {'nick':nick});
+      if (!mounted || a.token != sessione || _nickRichiesto != nick ||
+          _d?['avversario']?['nick'] != nick || profilo == null ||
+          profilo['nick']?.toString().toLowerCase() != nick.toLowerCase()) return;
+      final busto = bustoDuello(profilo['ritratto']);
+      if (busto != null) setState(() => _busto = busto);
+    } catch (_) { /* Il ritratto non condiziona il duello. */ }
   }
 
   // Solo i campi mostrati nella barra. I dati tecnici e gli altri campi
@@ -1128,7 +1174,9 @@ class _BarraDuelloState extends State<_BarraDuello> {
       final d = Map<String,dynamic>.from(j!['duello'] as Map);
       // stessi dati di prima: niente ridisegno (la barra legge ogni 2 s per tutta la partita)
       if (_erroreRete != null || _visibili(d) != _visibili(_d)) {
-        setState(() { _d = d; _erroreRete = null; });
+        final cambiato = d['avversario']?['nick'] != _d?['avversario']?['nick'];
+        setState(() { _d = d; _erroreRete = null; if (cambiato) _busto=null; });
+        if (cambiato) _ritrattoPubblico();
       }
       if ((d['vincitore'] ?? '').toString().isNotEmpty) {
         _t?.cancel(); widget.onEsito(d);
@@ -1155,7 +1203,8 @@ class _BarraDuelloState extends State<_BarraDuello> {
         InkWell(onTap: a == null ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => SchermataProfiloPubblico(gioco: widget.gioco, nick: a['nick'].toString()))),
           child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48),
-            child: PistaDuello(mio: ((_d?['io'] as Map?)?['best'] as num?)?.toDouble() ?? 0,
+            child: PistaDuello(bustoMio:bustoDuello(widget.gioco.progressi.ritratto),
+          bustoRivale:AspettoRemoto.funzione('gesti_ritratto') ? _busto : null, mio: ((_d?['io'] as Map?)?['best'] as num?)?.toDouble() ?? 0,
           vinteIo: ((_d?['serie'] as Map?)?['io'] as num?)?.toInt(),
           vinteRivale: ((_d?['serie'] as Map?)?['rivale'] as num?)?.toInt(),
           altro: (a?['best'] as num?)?.toDouble(), rivale: a == null ? tr('In attesa…') : '@${a['nick']}'))),

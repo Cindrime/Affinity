@@ -5,6 +5,8 @@ import '../servizi/dati.dart';
 import '../servizi/premi.dart';
 import '../tema.dart';
 import 'ritratto_vivo.dart';
+import 'scultura_3d.dart';
+import '../servizi/catalogo_3d.dart';
 import '../servizi/lingua.dart';
 import '../servizi/studio_remoto.dart';
 import '../servizi/grafica_nuova.dart';
@@ -175,7 +177,15 @@ class AvatarCornice extends StatefulWidget {
   final double dimensione;
   /// Pacchetto Studio 5: i ritratti «Origine» dei personaggi respirano e sbattono le palpebre.
   final bool vivo;
-  const AvatarCornice({super.key, required this.cornice, this.ritratto = 'avatar', this.dimensione = 64, this.vivo = false});
+  /// Solo il volto in primo piano utilizza il visore. Le liste usano il render.
+  final bool primoPiano;
+  /// Solo il busto 3D reagisce. Un nuovo impulso ripete anche lo stesso gesto.
+  final Reazione3D reazione;
+  final int impulso;
+  final ValueChanged<bool>? onPronto;
+  const AvatarCornice({super.key, required this.cornice, this.ritratto = 'avatar',
+      this.dimensione = 64, this.vivo = false, this.primoPiano = false,
+      this.reazione = Reazione3D.saluto, this.impulso = 0, this.onPronto});
   @override
   State<AvatarCornice> createState() => _AvatarCorniceState();
 }
@@ -215,7 +225,14 @@ class _AvatarCorniceState extends State<AvatarCornice> {
     final v = _vivo;
     if (v != null) return RitrattoVivo(id: v, cerchio: lato);
     final asset = Ritratto.per(widget.ritratto).immagine;
-    return Image.asset(asset, fit: BoxFit.cover, cacheWidth: _pixel(asset, lato));
+    final pixel = _pixel(asset, lato);
+    final disegno = Image.asset(asset, fit: BoxFit.cover, cacheWidth: pixel);
+    // Mantiene i ritratti Studio, i contenuti remoti e l'avatar predefinito.
+    if (modelloPerImmagine(asset) == null) return disegno;
+    return widget.primoPiano
+        ? Scultura3D(percorso: asset, stile: Stile3D.ritratto, alternativa: disegno,
+            impulso: widget.impulso, reazione: widget.reazione, onPronto: widget.onPronto)
+        : Miniatura3D(percorso: asset, cacheWidth: pixel, alternativa: disegno);
   }
   // Le cornici ferme non devono registrarsi al ritmo di ogni fotogramma.
   bool _muove(BuildContext context, Cornice c) =>
@@ -464,7 +481,7 @@ class Monete extends StatelessWidget {
           height: dimensione * 1.35,
           // grafica nuova: la moneta dipinta; senza, il conio disegnato di prima
           child: GraficaNuova.c(_monetaNuova)
-              ? Image.asset(_monetaNuova, fit: BoxFit.contain)
+              ? Miniatura3D(percorso: _monetaNuova, cacheWidth: 64, alternativa: Image.asset(_monetaNuova, fit: BoxFit.contain))
               : const CustomPaint(painter: MonetaCosmica()),
         ),
         SizedBox(width: dimensione * .35),

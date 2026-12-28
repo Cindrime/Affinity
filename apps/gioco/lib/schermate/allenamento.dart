@@ -257,6 +257,7 @@ class _AllenamentoState extends State<Allenamento> with ScenaMusica<Allenamento>
         impulso: t?.ordine,
         orbe: OrbAffinita(
           percentuale: t?.percentuale ?? 0,
+          ultimoTentativo: t?.ordine,
           parola: t?.parola,
           dimensione: diametro,
         ),

@@ -1,3 +1,4 @@
+import 'scultura_3d.dart';
 import 'package:flutter/material.dart';
 import '../servizi/grafica_nuova.dart';
 
@@ -25,15 +26,22 @@ class IconaRicompensa extends StatelessWidget {
   final IconData ripiego;
   final Color colore;
   final bool spenta;
-  const IconaRicompensa(this.tipo, {super.key, this.lato = 18, required this.ripiego, required this.colore, this.spenta = false});
+  /// Solo sulla ricompensa principale. Nelle liste basta un render del GLB.
+  final bool protagonista;
+  const IconaRicompensa(this.tipo, {super.key, this.lato = 18, required this.ripiego, required this.colore, this.spenta = false, this.protagonista = false});
 
   @override
   Widget build(BuildContext context) {
     final img = GraficaNuova.se(percorsoRicompensa(tipo));
     if (img == null) return Icon(ripiego, color: colore, size: lato);
     // le immagini dipinte hanno un po' di margine trasparente: un filo più grandi dell'icona
-    final figura = Image.asset(img, width: lato * 1.25, height: lato * 1.25,
-      cacheWidth: (lato * 1.25 * MediaQuery.devicePixelRatioOf(context)).ceil(), fit: BoxFit.contain);
+    final misura = lato * 1.25;
+    final dipinta = Image.asset(img, width: misura, height: misura,
+      cacheWidth: (misura * MediaQuery.devicePixelRatioOf(context)).ceil(), fit: BoxFit.contain);
+    final figura = protagonista && !spenta
+        ? SizedBox.square(dimension: misura, child: Scultura3D(
+            percorso: img, stile: Stile3D.premio, alternativa: dipinta))
+        : Miniatura3D(percorso: img, lato: misura, alternativa: dipinta);
     return spenta ? Opacity(opacity: .35, child: ColorFiltered(colorFilter: _grigio, child: figura)) : figura;
   }
 

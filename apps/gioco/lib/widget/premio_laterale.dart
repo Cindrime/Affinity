@@ -1,3 +1,4 @@
+import 'scultura_3d.dart';
 import 'dart:math' as math;
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -85,7 +86,9 @@ class _BannerState extends State<_Banner> with SingleTickerProviderStateMixin {
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (widget.immagine != null)
-                  Image.asset(widget.immagine!, width: 44, height: 44, errorBuilder: (c, e, s) => Icon(widget.icona, color: kOro, size: 34))
+                  Miniatura3D(percorso: widget.immagine!, lato: 44,
+                    alternativa: Image.asset(widget.immagine!, width: 44, height: 44,
+                      errorBuilder: (c, e, s) => Icon(widget.icona, color: kOro, size: 34)))
                 else
                   Icon(widget.icona, color: kOro, size: 34),
                 const SizedBox(width: 10),

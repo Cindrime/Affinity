@@ -1,0 +1,142 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:affinity/servizi/aspetto_remoto.dart';
+import 'package:affinity/servizi/catalogo_3d.dart';
+import 'package:affinity/servizi/qualita_vfx.dart';
+import 'package:affinity/tema.dart';
+import 'package:affinity/widget/collezione_3d.dart';
+import 'package:affinity/widget/visore_3d.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  tearDown(() {
+    AspettoRemoto.imposta();
+    GraficaVfx.simula();
+  });
+
+  test('Il catalogo abbina 160 illustrazioni a 160 GLB locali e autonomi', () {
+    expect(modelli3D, hasLength(160));
+    expect(modelli3D.map((m) => m.immagine).toSet(), hasLength(160));
+    expect(modelli3D.map((m) => m.famiglia).toSet(), hasLength(10));
+    final disponibili = Directory('assets/modelli3d')
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.glb'))
+        .map((f) => f.path.replaceAll('\\', '/'))
+        .toSet();
+    expect(disponibili, unorderedEquals(modelli3D.map((m) => m.asset)));
+    for (final m in modelli3D) {
+      expect(File(m.immagine).existsSync(), isTrue, reason: m.immagine);
+      expect(modelloPerImmagine(m.immagine), same(m));
+      expect(modelloPerImmagine(m.immagine.substring(7)), same(m));
+      final dati = File(m.asset).readAsBytesSync();
+      final header = ByteData.sublistView(dati);
+      expect(header.getUint32(0, Endian.little), 0x46546c67, reason: m.id);
+      expect(header.getUint32(4, Endian.little), 2);
+      expect(header.getUint32(8, Endian.little), dati.length);
+      expect(dati.length, lessThan(2 * 1024 * 1024), reason: m.id);
+      final doc = jsonDecode(utf8.decode(Uint8List.sublistView(
+          dati, 20, 20 + header.getUint32(12, Endian.little)))) as Map;
+      expect(doc['meshes'], isNotEmpty);
+      if (m.id == '0259') {
+        expect((doc['nodes'] as List).where((n) => n['name'] == 'Fiocco'),
+            hasLength(1));
+        expect((doc['meshes'] as List).length, greaterThan(1));
+      }
+      expect(doc['images'], isNotEmpty);
+      for (final entry in [...doc['buffers'], ...doc['images']]) {
+        expect((entry as Map).containsKey('uri'), isFalse, reason: m.id);
+      }
+    }
+  });
+
+  test('Nomi e materiali del visore esistono in ogni lingua', () {
+    for (final l in ['en', 'es', 'pt', 'fr', 'de']) {
+      final testi =
+          jsonDecode(File('assets/lingue/$l.json').readAsStringSync()) as Map;
+      final chiavi = {
+        'Galleria 3D',
+        'Argilla',
+        'Illustrazione',
+        'Guarda in 3D',
+        '{n} giorni',
+        for (final m in modelli3D) m.famiglia,
+        for (final m in modelli3D)
+          if (m.famiglia != 'Serie') m.nome
+      };
+      for (final k in chiavi) {
+        expect(testi[k], isNotEmpty, reason: '$l · $k');
+      }
+    }
+  });
+
+  testWidgets(
+      'Interruttore spento e percorsi non previsti nascondono gli accessi',
+      (tester) async {
+    final path = modelli3D.first.immagine;
+    expect(haModello3D(path), isTrue);
+    expect(haModello3D('https://example.invalid/$path'), isFalse);
+    AspettoRemoto.imposta(regole: {'funzioni.collezione_3d': false});
+    expect(haModello3D(path), isFalse);
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: Column(children: [
+      const AccessoCollezione3D(),
+      PulsanteModello3D(percorso: path),
+    ]))));
+    expect(find.text('Galleria 3D'), findsNothing);
+    expect(find.byTooltip('Guarda in 3D'), findsNothing);
+  });
+
+  for (final size in [
+    const Size(320, 568),
+    const Size(430, 932),
+    const Size(760, 360)
+  ]) {
+    testWidgets('Galleria, filtro e protezione termica $size', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      GraficaVfx.simula(calore: 2);
+      await tester.pumpWidget(MaterialApp(
+          theme: temaAffinity,
+          home: const Scaffold(body: Center(child: AccessoCollezione3D()))));
+      await tester.tap(find.text('Galleria 3D'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Visore3D), findsNothing);
+      await tester.tap(find.text('Coppe'));
+      await tester.pumpAndSettle();
+      expect(find.text('17'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('scultura-0102')));
+      await tester.pumpAndSettle();
+      expect(
+          find.text('Vista 2D per proteggere il dispositivo'), findsOneWidget);
+      expect(find.byType(Visore3D), findsNothing);
+      await tester.tap(find.byTooltip('Indietro'));
+      await tester.pumpAndSettle();
+      expect(find.text('17'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Eco manuale tiene il dettaglio in 2D anche senza avviso termico',
+      (tester) async {
+    addTearDown(() => GraficaVfx.imposta(QualitaVfx.standard));
+    await GraficaVfx.imposta(QualitaVfx.eco);
+    expect(GraficaVfx.protezione.value, isNull);
+    await tester.pumpWidget(MaterialApp(
+        theme: temaAffinity,
+        home: const Scaffold(body: Center(child: AccessoCollezione3D()))));
+    await tester.tap(find.text('Galleria 3D'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scultura-0102')));
+    await tester.pumpAndSettle();
+    expect(find.text('Vista 2D per proteggere il dispositivo'), findsOneWidget);
+    expect(find.byType(Visore3D), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+}

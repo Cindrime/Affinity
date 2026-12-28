@@ -28,13 +28,15 @@ per i contenuti. Dopo ogni modifica: `node --import ./test/registra.mjs --test t
 |---|---|---|
 | `tipo` | uno dei 13 tipi qui sotto | (obbligatorio) |
 | `titolo`, `testo` | cosa dice la TV quando presenta il round (accetta `{primo}`, `{ultimo}`, `{secondo}`, `{casuale}`, `{capo}`) | |
-| `presentaSecondi` | quanto resta la presentazione (0 = niente presentazione) | 8 |
-| `svelaSecondi`, `classificaSecondi` | durata dello svelamento e della classifica dopo il round | 14, 10 |
+| `presentaSecondi` | quanto resta la presentazione (0 = niente presentazione) | 4–15 s in base al testo |
+| `svelaSecondi`, `classificaSecondi` | durata dello svelamento e della classifica dopo il round | 5–24 s e 4–12 s |
 | `classifica` | `false` = niente classifica dopo questo round | true |
 | `moltiplicatore` | punti del round × questo numero (es. 2 nel gran finale) | 1 |
 | `minGiocatori` | il round si salta se ci sono meno giocatori | 0 |
 | `opzione` | id di una voce di `opzioni`: se il capo la spegne il round si salta | |
 | `aspetto` | nome di stile per la grafica del round (per ora: il tipo) | tipo |
+
+Con «Ritmo Party TV» attivo alla creazione della stanza, le pause dipendono dalla quantità di testo, dai partecipanti e dai cambi in classifica. I tempi indicati esplicitamente nel formato hanno sempre la precedenza. Le stanze precedenti, i round d’asta e le stanze create con il ritmo adattivo disattivato usano ancora 8, 14 e 10 secondi. Il tempo per rispondere o votare resta invariato.
 
 Il capo o la TV può premere «Avanti» per saltare le attese, salvo i turni attivi dell’asta.
 

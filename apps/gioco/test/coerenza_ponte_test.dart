@@ -30,6 +30,14 @@ void main() {
     await t.tap(fine);
     await t.pump();
     await t.pump(const Duration(seconds: 3));
+    expect(find.textContaining('Ponte 1 di 5'), findsOneWidget);
+    expect(find.text('Tu'), findsOneWidget);
+    expect(find.text(prova), findsWidgets);
+    expect(find.byType(Tastiera), findsNothing);
+    final avanti = find.text('Avanti');
+    await t.tap(avanti);
+    await t.tap(avanti);
+    await t.pump();
     expect(find.textContaining('Ponte 2 di 5'), findsOneWidget);
     expect(find.byType(Tastiera), findsOneWidget);
     await t.pumpWidget(const SizedBox());

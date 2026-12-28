@@ -10,6 +10,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_svg: ^2.2.0
+  webview_flutter: ^4.14.1
+  web: ^1.1.1
   shared_preferences: ^2.2.0
   path_provider: ^2.1.0
   package_info_plus: ^8.1.4
@@ -54,6 +56,7 @@ dependencies:
   # scelta del file JSON da importare nel pannello admin · MIT
   file_picker: ^8.1.7
 dev_dependencies:
+  webview_flutter_platform_interface: ^2.15.1
   integration_test:
     sdk: flutter
   flutter_test:
@@ -68,6 +71,8 @@ flutter:
     - assets/caratteri/DMSans-OFL.txt
     - assets/caratteri/CormorantGaramond-OFL.txt
     - assets/dati/
+    - assets/modelli3d/
+    - assets/modelli3d/miniature/
     - assets/lingue/
     - assets/grafica/
     - assets/grafica/sigilli/

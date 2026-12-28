@@ -1,3 +1,4 @@
+import '../widget/traguardi_3d.dart';
 import '../widget/stato_vuoto.dart';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -85,7 +86,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                 child: Text("${tr('Parola della settimana')} · $parola", style: serif(16, color: kOroChiaro)),
               ),
             ),
-            Text(tr('Serie attuale: {serieDaily} {testo}', {'serieDaily': pr.serieDaily, 'testo': trN(pr.serieDaily, 'giorno', 'giorni')}), style: serif(compatto ? 17 : 21, color: kOroChiaro)),
+            SerieArchivio(serie: pr.serieDaily, record: pr.recordSerie, compatto: compatto),
             if (!compatto && giorni != null && giorni.isNotEmpty) Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: ExcludeSemantics(child: Row(children: [

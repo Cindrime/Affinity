@@ -80,6 +80,11 @@ void main() {
       await t.tap(scelte.first);
       await t.pump();
       await t.pump(const Duration(milliseconds: 1400));
+      // Il risultato resta leggibile anche dopo la vecchia scadenza.
+      expect(find.byKey(const ValueKey(0)), findsOneWidget, reason: l);
+      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget, reason: l);
+      await t.tap(find.text(tr('Avanti')));
+      await t.pump();
       expect(find.byKey(const ValueKey(1)), findsOneWidget, reason: l);
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 2));
