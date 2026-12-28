@@ -2,7 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:aehtra_core/aehtra_core.dart';
+import 'package:affinity/servizi/account.dart';
 import 'package:affinity/servizi/aspetto_remoto.dart';
+import 'package:affinity/servizi/dati.dart';
 import 'package:affinity/servizi/catalogo_3d.dart';
 import 'package:affinity/servizi/qualita_vfx.dart';
 import 'package:affinity/tema.dart';
@@ -10,6 +13,15 @@ import 'package:affinity/widget/collezione_3d.dart';
 import 'package:affinity/widget/visore_3d.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<Account> _amministratore() async {
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  return Account(prefs, Server(base: 'https://test.invalid'), Progressi(prefs))
+    ..token = 'sessione-di-prova'
+    ..admin = true;
+}
 
 void main() {
   tearDown(() {
@@ -84,11 +96,50 @@ void main() {
     await tester.pumpWidget(MaterialApp(
         home: Scaffold(
             body: Column(children: [
-      const AccessoCollezione3D(),
+      AccessoCollezione3D(account: await _amministratore()),
       PulsanteModello3D(percorso: path),
     ]))));
     expect(find.text('Galleria 3D'), findsNothing);
     expect(find.byTooltip('Guarda in 3D'), findsNothing);
+  });
+
+  testWidgets('Un singolo modello non permette di sfogliare il catalogo',
+      (tester) async {
+    GraficaVfx.simula(calore: 2);
+    final oggetto = modelli3D.first;
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: PulsanteModello3D(percorso: oggetto.immagine))));
+    await apriCollezione3D(tester.element(find.byType(PulsanteModello3D)),
+        percorso: 'assets/grafica/assente.webp');
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Guarda in 3D'), findsOneWidget);
+    await tester.tap(find.byTooltip('Guarda in 3D'));
+    await tester.pumpAndSettle();
+    expect(find.text(oggetto.nome), findsOneWidget);
+    expect(find.byTooltip('Modello successivo'), findsNothing);
+    expect(find.byTooltip('Modello precedente'), findsNothing);
+    expect(find.text('Galleria 3D'), findsNothing);
+    await tester.tap(find.byTooltip('Indietro'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Guarda in 3D'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Un vecchio pulsante non apre il catalogo dopo il cambio di ruolo',
+      (tester) async {
+    final account = await _amministratore();
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: AccessoCollezione3D(account: account))));
+    account.admin = false;
+    await tester.tap(find.text('Galleria 3D'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.byType(AccessoCollezione3D), findsOneWidget);
+    account.admin = true;
+    account.token = null;
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: AccessoCollezione3D(account: account))));
+    expect(find.text('Galleria 3D'), findsNothing);
   });
 
   for (final size in [
@@ -104,7 +155,10 @@ void main() {
       GraficaVfx.simula(calore: 2);
       await tester.pumpWidget(MaterialApp(
           theme: temaAffinity,
-          home: const Scaffold(body: Center(child: AccessoCollezione3D()))));
+          home: Scaffold(
+              body: Center(
+                  child:
+                      AccessoCollezione3D(account: await _amministratore())))));
       await tester.tap(find.text('Galleria 3D'));
       await tester.pumpAndSettle();
       expect(find.byType(Visore3D), findsNothing);
@@ -130,7 +184,10 @@ void main() {
     expect(GraficaVfx.protezione.value, isNull);
     await tester.pumpWidget(MaterialApp(
         theme: temaAffinity,
-        home: const Scaffold(body: Center(child: AccessoCollezione3D()))));
+        home: Scaffold(
+            body: Center(
+                child:
+                    AccessoCollezione3D(account: await _amministratore())))));
     await tester.tap(find.text('Galleria 3D'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('scultura-0102')));
@@ -145,7 +202,10 @@ void main() {
     GraficaVfx.simula(calore: 2);
     await tester.pumpWidget(MaterialApp(
         theme: temaAffinity,
-        home: const Scaffold(body: Center(child: AccessoCollezione3D()))));
+        home: Scaffold(
+            body: Center(
+                child:
+                    AccessoCollezione3D(account: await _amministratore())))));
     await tester.tap(find.text('Galleria 3D'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Coppe'));

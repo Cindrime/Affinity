@@ -812,7 +812,7 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
         gioco: g,
         enigma: e,
         modo: Modo.classic,
-        titolo: 'DUELLO · @${(d['avversario'] as Map?)?['nick'] ?? '…'}'.toUpperCase(),
+        titolo: tr('DUELLO · @{nick}', {'nick': (d['avversario'] as Map?)?['nick'] ?? '…'}).toUpperCase(),
         classica: classica,
         ripresaDuello: ripresa,
         chiaveBozzaDuello: riprendibile ? "duello:$codice:${d['creato']}" : null,
