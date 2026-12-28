@@ -3,7 +3,7 @@ import '../widget/podio_celeste.dart';
 import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
 import 'benvenuto.dart' show InvitoAccount;
-import 'dart:async';
+import 'tempo_locale.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -515,21 +515,21 @@ class _BarraLoki extends StatefulWidget {
 }
 
 class _BarraLokiState extends State<_BarraLoki> {
-  late final Timer _t;
+  late final TempoLocale _t;
   int _passati = 0;
 
   @override
   void initState() {
     super.initState();
-    _t = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _passati++);
-      if (_passati >= widget.secondi) _t.cancel();
+    // Anche la vittoria dipende dal tempo reale (Partita.durata).
+    _t = TempoLocale(widget.secondi, (restano) {
+      if (mounted) setState(() => _passati = widget.secondi - restano);
     });
   }
 
   @override
   void dispose() {
-    _t.cancel();
+    _t.dispose();
     super.dispose();
   }
 

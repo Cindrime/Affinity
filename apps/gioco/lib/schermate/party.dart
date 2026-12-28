@@ -15,6 +15,7 @@ import '../tema.dart';
 import '../widget/avatar.dart';
 import '../widget/tastiera.dart';
 import 'party_dati.dart';
+import 'tempo_locale.dart';
 import '../servizi/lingua.dart';
 import '../servizi/listino.dart';
 import '../servizi/posizione_lingua.dart';
@@ -603,32 +604,27 @@ class _Tempo extends StatefulWidget {
 
 class _TempoState extends State<_Tempo> {
   late int _resta = widget.secondi;
-  Timer? _t;
+  late final TempoLocale _t;
   @override
   void initState() {
     super.initState();
-    _t = Timer.periodic(const Duration(seconds: 1), (t) {
+    _t = TempoLocale(widget.secondi, (restano) {
       if (!mounted) return;
-      _resta--;
-      // Il testo della miccia segreta non cambia mai.
-      if (!widget.nascosto) setState(() {});
-      if (_resta <= 3 && _resta > 0 &&
-          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
-          ModalRoute.isCurrentOf(context) == true) {
-        Effetti.vibra(1);
-        // Il conto alla rovescia della bomba è segreto.
-        if (!widget.nascosto) Effetti.suono('party_tick');
-      }
-      if (_resta <= 0) {
-        t.cancel();
+      if (!widget.nascosto) setState(() => _resta = restano);
+      if (restano == 0) {
         widget.onScaduto();
+        return;
       }
-    });
+      if (restano <= 3 && ModalRoute.isCurrentOf(context) == true) {
+        Effetti.vibra(1);
+        Effetti.suono('party_tick');
+      }
+    }, segreto: widget.nascosto);
   }
 
   @override
   void dispose() {
-    _t?.cancel();
+    _t.dispose();
     super.dispose();
   }
 

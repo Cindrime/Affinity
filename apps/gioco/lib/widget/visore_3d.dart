@@ -105,6 +105,7 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
   bool _pronto = false;
   bool _chiuso = false;
   bool _sospeso = false;
+  bool _inPagina = true;
   bool _attesaFrame = false;
   Completer<void>? _ripresa;
 
@@ -262,8 +263,21 @@ class _ScenaState extends State<_Scena> with WidgetsBindingObserver {
       !(kIsWeb && stato == AppLifecycleState.inactive);
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    final pausa = _inPausa(state);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Anche il visore interattivo può restare montato dietro un dialogo
+    // o in una scheda nascosta. In pausa non trasferiamo altri blocchi.
+    _inPagina = TickerMode.valuesOf(context).enabled &&
+        (ModalRoute.isCurrentOf(context) ?? true);
+    _aggiornaPausa(WidgetsBinding.instance.lifecycleState);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) =>
+      _aggiornaPausa(state);
+
+  void _aggiornaPausa(AppLifecycleState? state) {
+    final pausa = !_inPagina || _inPausa(state);
     if (_sospeso == pausa || _chiuso) return;
     _sospeso = pausa;
     if (!pausa && !_pronto && !_attesaFrame) {

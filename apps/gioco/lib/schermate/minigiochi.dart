@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
+import '../servizi/listino.dart';
 import '../servizi/rotazione_mini.dart';
 import '../servizi/effetti.dart';
 import '../tema.dart';
@@ -54,15 +55,22 @@ double? legameLibero(Gioco g, String a, String b) {
 String _pct(double p) => formattaPct(p);
 
 /// Salva il record del minigioco; restituisce true se è nuovo.
-Future<bool> _salvaRecord(Gioco g, String gioco, int punti) async {
-  final r = g.progressi.recordMini[gioco] ?? 0;
-  if (punti > r) g.progressi.recordMini[gioco] = punti;
-  await g.progressi.guadagna('minigioco', moneteMinigioco(gioco, punti));
-  return punti > r;
+Future<bool> salvaRecordMini(Progressi p, String gioco, int punti) async {
+  final nuovo = punti > (p.recordMini[gioco] ?? 0);
+  if (nuovo) p.recordMini[gioco] = punti;
+  final premio = moneteMinigioco(gioco, punti);
+  if (premio > 0) {
+    await p.guadagna('minigioco', premio);
+  } else if (nuovo) {
+    // Con premio a zero guadagna non scrive i progressi.
+    await p.salva();
+  }
+  return nuovo;
 }
 
 /// Monete di una partita a un minigioco: un decimo dei punti (al massimo 60), doppie se è il minigioco del giorno.
-int moneteMinigioco(String gioco, int punti) => math.min(60, punti ~/ 10) * MinigiocoDelGiorno.moltiplicatore(gioco);
+int moneteMinigioco(String gioco, int punti) =>
+    Listino.premio('minigioco', math.min(60, punti ~/ 10) * MinigiocoDelGiorno.moltiplicatore(gioco));
 
 Widget _catalogoVuoto(Gioco gioco, String titolo, String arte) => Scaffold(
   body: Cosmo(scena: 'lanterne', child: SafeArea(child: ListView(children: [
@@ -239,7 +247,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
   bool get _delGiorno => _sfida != null;
 
   /// Almeno 3 parole del gioco legate oltre la soglia: la catena ha davvero dove andare.
-  bool _buonaPartenza(List<(String, String)> p, String w) => p.where((x) => x.$1 != w && _sim(g, w, x.$1) >= _soglia).length >= 3;
+  bool _buonaPartenza(List<(String, String)> p, String w) => p.where((x) => x.$1 != w && _sim(g, w, x.$1) >= _soglia).take(3).length == 3;
 
   void _nuova({bool giornaliera = true}) {
     _valutando = false;
@@ -268,8 +276,13 @@ class _SchermataCatenaState extends State<SchermataCatena> {
       setState(() => _resta--);
       if (_resta <= 0) {
         t.cancel();
-        final r = await _salvaRecord(g, 'catena', _punti);
-        if (_sfida case final partita?) await Modi(g.progressi).salvaCatena(partita, _punti);
+        // Il giocatore può uscire mentre si salva il record.
+        final gioco = g, partita = _sfida;
+        final sessione = (gioco.account.token, gioco.account.codice);
+        final r = await salvaRecordMini(gioco.progressi, 'catena', _punti);
+        if (partita != null && sessione == (gioco.account.token, gioco.account.codice)) {
+          await Modi(gioco.progressi).salvaCatena(partita, _punti);
+        }
         if (mounted) setState(() {
           _fine = true;
           _record = r;
@@ -558,7 +571,7 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
     annuncia(context, '${giusto ? tr('Giusto! «{p}» era l\'intruso.', {'p': _intruso}) : tr('No: l\'intruso era «{p}».', {'p': _intruso})} '
         '${tr('Le altre erano di «{tema}»', {'tema': nomeCategoria(_tema)})}');
     // Si accredita all'ultima risposta anche se si esce leggendo il risultato.
-    if (_manche == 9) _premio = _salvaRecord(g, 'intruso', _punti);
+    if (_manche == 9) _premio = salvaRecordMini(g.progressi, 'intruso', _punti);
   }
 
   Future<void> _avanti() async {
@@ -788,7 +801,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
       if (_bonusPonte) _punti += 10;
     });
     if (_mira != null) annuncia(context, _messaggioPonte);
-    if (_manche == 4) _premio = _salvaRecord(g, 'ponte', _punti);
+    if (_manche == 4) _premio = salvaRecordMini(g.progressi, 'ponte', _punti);
   }
 
   Future<void> _avanti() async {
@@ -1004,6 +1017,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
   // Stessa tolleranza per punti, colori, icone e annuncio accessibile.
   bool _corretta(int i) => (_vic[_parole5[i]]! - _vic[_giusto[i]]!).abs() < 2;
 
+  Future<bool>? _premio;
   Future<void> _controlla() async {
     if (_controllato || _fine) return;
     final giusti = List.generate(5, _corretta).where((ok) => ok).length;
@@ -1011,6 +1025,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
       _controllato = true;
       _punti += giusti * (20 + 2 * _manche) + (giusti == 5 ? 50 : 0);
     });
+    if (_manche == 4) _premio = salvaRecordMini(g.progressi, 'ordina', _punti);
     Effetti.suono(giusti >= 4 ? 'trovata' : giusti >= 2 ? 'vicino' : 'freddo');
     annuncia(context, '${trN(giusti, '{n} posizione giusta su 5.', '{n} posizioni giuste su 5.')} ${tr('Ordine giusto: {giusto}', {'giusto': _giusto.join(', ')})}');
   }
@@ -1018,7 +1033,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
   Future<void> _avanti() async {
     if (!_controllato || _fine || _manche >= 5) return;
     if (++_manche >= 5) {
-      final r = await _salvaRecord(g, 'ordina', _punti);
+      final r = await _premio!;
       if (mounted) setState(() {
           _fine = true;
           _record = r;
@@ -1141,6 +1156,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
 Future<void> apriForziere(BuildContext context, Gioco g) async {
   final p = g.progressi, oggi = Progressi.giorno(DateTime.now());
   if (p.forziereGiorno == oggi) return;
+  final sessione = (g.account.token, g.account.codice);
   final rnd = math.Random();
   final premi = <(String, void Function())>[
     (tr('40 monete'), () => p.monete += 40),
@@ -1154,14 +1170,17 @@ Future<void> apriForziere(BuildContext context, Gioco g) async {
   if (g.account.economiaAttiva && g.account.registrato) {
     // economia sul server: il premio lo estrae il server, una volta al giorno
     final (j, errore) = await g.account.acc('forziere-apri');
+    if (p.forziereGiorno == oggi) return;
+    final stessoProfilo = sessione == (g.account.token, g.account.codice);
     if (j == null) {
-      // build 685: qui si usciva in silenzio e il tasto sembrava non fare nulla
-      if (context.mounted) {
+      // Anche una sessione appena scaduta deve spiegare l'errore.
+      if ((stessoProfilo || !g.account.registrato) && context.mounted && ModalRoute.isCurrentOf(context) != false) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
             content: Text(errore ?? tr('Il forziere non si apre adesso: riprova tra poco.')), backgroundColor: const Color(0xFF141832)));
       }
       return;
     }
+    if (!stessoProfilo) return;
     k = (j['indice'] as num? ?? 0).toInt().clamp(0, premi.length - 1);
     p.gettoni += (j['gettoni'] as num? ?? 0).toInt();
     p.scudi = (p.scudi + (j['scudi'] as num? ?? 0).toInt()).clamp(0, Progressi.maxScudi);
@@ -1176,7 +1195,8 @@ Future<void> apriForziere(BuildContext context, Gioco g) async {
   }
   p.forziereGiorno = oggi;
   await p.salva();
-  if (!context.mounted) return;
+  if (!context.mounted || ModalRoute.of(context)?.isCurrent == false ||
+      sessione != (g.account.token, g.account.codice)) return;
   Effetti.suono('moneta');
   await showDialog<void>(
     context: context,
