@@ -1,16 +1,14 @@
 import '../widget/movimento.dart' show movimentoRidotto;
 import '../widget/scena_musica.dart';
 import '../widget/lustro_premi.dart';
-import 'stanze.dart' show CodiceInvito;
+import 'stanze.dart' show CicloMultiplayer, CodiceInvito;
 import '../widget/scheletro.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import 'negozio.dart' show Intestazione;
-import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../widget/icona_ricompensa.dart';
-import '../servizi/ritmo.dart';
 import '../servizi/dati.dart';
 import '../servizi/pubblicita.dart';
 import '../tema.dart';
@@ -114,6 +112,19 @@ class _QuoteTorneo extends StatelessWidget {
   }
 }
 
+// Il saldo confermato va al giocatore che ha inviato il comando anche
+// se ha già chiuso la pagina. Non leggere lo State dopo la sua chiusura.
+Future<(Map<String, dynamic>?, String?)> _azioneConSaldo(
+    Gioco gioco, String rotta, Map<String, dynamic> dati) async {
+  final account = gioco.account;
+  final token = account.token;
+  final esito = await account.acc(rotta, dati);
+  if (token != account.token) return (null, tr('Sessione scaduta: accedi di nuovo.'));
+  final j = esito.$1;
+  if (j != null) account.applicaSaldo(j['saldo']);
+  return esito;
+}
+
 /// Tornei personalizzati: tutti i dati e i movimenti di monete arrivano dal server.
 class TorneiOnline extends StatefulWidget {
   final Gioco gioco;
@@ -132,18 +143,17 @@ class _TorneiOnlineState extends State<TorneiOnline> {
   late String _visibilita = widget.soloParty ? 'party' : 'pubblico';
   int _posti = 8;
   final _codice = TextEditingController();
-  Timer? _poll;
+  CicloMultiplayer? _poll;
 
   @override
   void initState() {
     super.initState();
     if (!widget.gioco.account.registrato) return;
-    _carica();
-    // niente richieste al server quando l'app è in secondo piano
-    // 15/12/2026: e nemmeno quando sopra c'è un'altra pagina (la diretta di un duello legge già per conto suo)
-    _poll = Timer.periodic(const Duration(seconds: 12), (_) {
-      if (Ritmo.inPrimoPiano && mounted && ModalRoute.of(context)?.isCurrent != false) _carica();
+    _poll = CicloMultiplayer(const Duration(seconds: 12), (_) {
+      if (mounted && !_occupato && ModalRoute.isCurrentOf(context) != false &&
+          TickerMode.valuesOf(context).enabled) _carica(periodica: true);
     });
+    _carica();
   }
 
   @override
@@ -158,13 +168,38 @@ class _TorneiOnlineState extends State<TorneiOnline> {
   }
 
   String? _erroreTornei;
-  bool _leggendo = false;
-  Future<void> _carica() async {
-    if (_leggendo || !widget.gioco.account.registrato) return;
+  bool _leggendo = false, _rileggi = false;
+  Future<void> _carica({bool periodica = false}) async {
+    if (!mounted) return;
+    if (!widget.gioco.account.registrato) {
+      _poll?.cancel();
+      setState(() { _dati = null; _erroreTornei = null; });
+      return;
+    }
+    if (_leggendo) {
+      // Un'iscrizione o un cambio fascia invalida la lettura già in corso.
+      if (!periodica) _rileggi = true;
+      return;
+    }
+    final account = widget.gioco.account;
+    final token = account.token;
     _leggendo = true;
-    final (j, e) = await widget.gioco.account.acc('tornei');
+    final esito = await _poll?.leggi(() => account.acc('tornei'));
     _leggendo = false;
     if (!mounted) return;
+    if (token != account.token) {
+      _rileggi = false;
+      setState(() { _dati = null; _erroreTornei = null; });
+      if (!account.registrato) _poll?.cancel();
+      return;
+    }
+    if (_rileggi) {
+      _rileggi = false;
+      return _carica();
+    }
+    if (esito == null) return;
+    final (j, e) = esito;
+    _poll?.risposta(j != null && e == null);
     if (e != null || j == null) {
       setState(() => _erroreTornei = e ?? tr('Tornei non disponibili.'));
       return;
@@ -241,9 +276,9 @@ class _TorneiOnlineState extends State<TorneiOnline> {
       ),
     );
     if (conferma != true || !mounted) return;
-    final (j, e) = await widget.gioco.account.acc('torneo-crea', {'preventivo': preventivo['nonce']});
-    if (j != null) widget.gioco.account.applicaSaldo(j['saldo']);
+    final esito = await _azioneConSaldo(widget.gioco, 'torneo-crea', {'preventivo': preventivo['nonce']});
     if (!mounted) return;
+    final (j, e) = esito;
     final codice = (j?['torneo'] as Map?)?['codice'];
     _avvisa(e ?? (j == null ? tr('Torneo non creato.') : codice != null ? tr('Party creato. Codice per gli amici: {codice}', {'codice': codice}) : tr('Torneo creato. Attendi gli iscritti.')));
     _carica();
@@ -297,9 +332,9 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     ));
     if (conferma != true || !mounted || _occupato) return;
     setState(() => _occupato = true);
-    final (j, e) = await widget.gioco.account.acc('qualificazione-iscriviti', {'fascia':fascia['fascia'],'quota':quota});
-    if (j != null) widget.gioco.account.applicaSaldo(j['saldo']);
+    final esito = await _azioneConSaldo(widget.gioco, 'qualificazione-iscriviti', {'fascia':fascia['fascia'],'quota':quota});
     if (!mounted) return;
+    final (j, e) = esito;
     setState(() => _occupato = false);
     _avvisa(e ?? tr('Qualificazione confermata.'));
     await _carica();
@@ -362,9 +397,9 @@ class _TorneiOnlineState extends State<TorneiOnline> {
       ),
     );
     if (si != true || !mounted) return;
-    final (j, e) = await widget.gioco.account.acc('torneo-unisciti', {'id': preventivo['id'], 'preventivo': preventivo['nonce']});
-    if (j != null) widget.gioco.account.applicaSaldo(j['saldo']);
+    final esito = await _azioneConSaldo(widget.gioco, 'torneo-unisciti', {'id': preventivo['id'], 'preventivo': preventivo['nonce']});
     if (!mounted) return;
+    final (j, e) = esito;
     _avvisa(e ?? (j == null ? tr('Iscrizione non riuscita.') : tr('Iscrizione confermata.')));
     // col codice dell'amico si va subito nel suo torneo: può partire appena è pieno e nell'elenco sta più in basso
     if (codice != null && e == null && j != null) {
@@ -385,9 +420,9 @@ class _TorneiOnlineState extends State<TorneiOnline> {
   Future<void> _annulla(Map<String, dynamic> t) async {
     if (_occupato) return;
     setState(() => _occupato = true);
-    final (j, e) = await widget.gioco.account.acc('torneo-annulla', {'id': t['id']});
-    if (j != null) widget.gioco.account.applicaSaldo(j['saldo']);
+    final esito = await _azioneConSaldo(widget.gioco, 'torneo-annulla', {'id': t['id']});
     if (!mounted) return;
+    final (j, e) = esito;
     setState(() => _occupato = false);
     _avvisa(e ?? (j == null ? tr('Errore del server.') : tr('Torneo annullato: il costo di creazione è tornato.')));
     _carica();
@@ -683,12 +718,32 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
   Map<String, dynamic>? _t;
   String? _errore, _esito;
   bool _occupato = false;
-  Timer? _timer;
+  late final CicloMultiplayer _timer;
+  late final String? _tokenIniziale;
+  bool _scaduta = false;
+
+  // Un invio in sospeso appartiene alla sessione che ha aperto il torneo.
+  // Non trasferirlo al profilo successivo, neppure con «Recupera invio».
+  bool _sessioneValida() {
+    if (!mounted || _scaduta) return false;
+    if (_tokenIniziale == widget.gioco.account.token) return true;
+    _timer.cancel();
+    _parola.clear();
+    setState(() {
+      _scaduta = true;
+      _t = null;
+      _inSospeso = null;
+      _occupato = false;
+    });
+    return false;
+  }
+
   final _parola = TextEditingController();
 
   @override
   void initState() {
     super.initState();
+    _tokenIniziale = widget.gioco.account.token;
     final salvato = widget.gioco.prefs.getString(_chiaveInvio);
     if (salvato != null) {
       try {
@@ -700,25 +755,28 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
         }
       } on FormatException { widget.gioco.prefs.remove(_chiaveInvio); }
     }
+    _timer = CicloMultiplayer(const Duration(seconds: 4), (_) {
+      if (mounted && ModalRoute.isCurrentOf(context) == true && TickerMode.valuesOf(context).enabled) _aggiorna();
+    });
     _aggiorna();
-    _timer = Timer.periodic(const Duration(seconds: 4), (_) { if (Ritmo.inPrimoPiano && ModalRoute.isCurrentOf(context) == true) _aggiorna(); });
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _timer.cancel();
     _parola.dispose();
     super.dispose();
   }
 
   Future<void> _aggiorna() async {
-    if (_letturaTorneo || _occupato) return;
-    _letturaTorneo = true;
+    if (_occupato || !_timer.attivo || !_sessioneValida()) return;
     if (_t == null && _errore != null) setState(() => _errore = null);
     final versione = _versioneRichiesta;
-    final (j, e) = await widget.gioco.account.acc('torneo-stato', {'id': widget.id});
-    _letturaTorneo = false;
-    if (!mounted || _occupato || versione != _versioneRichiesta) return;
+    final account = widget.gioco.account;
+    final id = widget.id;
+    final esito = await _timer.leggi(() => account.acc('torneo-stato', {'id': id}));
+    if (esito == null || !_sessioneValida() || _occupato || versione != _versioneRichiesta) return;
+    final (j, e) = esito;
     setState(() {
       final dati = j?['torneo'];
       if (dati is Map && dati['stato'] is String) {
@@ -728,15 +786,19 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
         _errore = e ?? tr('Errore del server.');
       }
     });
-    if (_t?['stato'] == 'concluso' || _t?['stato'] == 'annullato') {
-      _timer?.cancel();
+    _timer.risposta(_errore == null);
+    await _verificaChiusura();
+  }
+
+  Future<void> _verificaChiusura() async {
+    if (_timer.attivo && (_t?['stato'] == 'concluso' || _t?['stato'] == 'annullato')) {
+      _timer.cancel();
       await widget.gioco.account.aggiorna();
     }
   }
 
   String get _chiaveInvio => 'torneo-invio:${widget.gioco.account.nick}:${widget.id}';
   Map<String,dynamic>? _inSospeso;
-  bool _letturaTorneo = false;
   int _versioneRichiesta = 0;
 
   /// Errori di battitura (dicembre 2026): una parola che non esiste diventa la parola vera più vicina,
@@ -748,7 +810,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
   }
 
   Future<void> _mossa(String azione, {int? indice, String? parola}) async {
-    if (_occupato) return;
+    if (_occupato || !_sessioneValida()) return;
     final dati = _inSospeso ?? {
       'id': widget.id, 'azione': azione,
       'invio': List.generate(4, (_) => Random.secure().nextInt(1<<24).toRadixString(16).padLeft(6,'0')).join(),
@@ -760,12 +822,17 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
     setState(() { _occupato = true; _inSospeso = dati; });
     final gioco = widget.gioco;
     final chiave = _chiaveInvio;
-    await gioco.prefs.setString(chiave, jsonEncode(dati));
+    final token = _tokenIniziale;
+    final bozza = jsonEncode(dati);
+    await gioco.prefs.setString(chiave, bozza);
+    if (!_sessioneValida()) return;
     final (j, e) = await gioco.account.acc('torneo-mossa', dati);
     final torneo = j?['torneo'];
     final confermata = torneo is Map && torneo['stato'] is String;
-    if (confermata) await gioco.prefs.remove(chiave);
-    if (!mounted) return;
+    if (confermata && gioco.account.token == token && gioco.prefs.getString(chiave) == bozza) {
+      await gioco.prefs.remove(chiave);
+    }
+    if (!_sessioneValida()) return;
     setState(() {
       _occupato = false;
       if (!confermata) {
@@ -773,12 +840,17 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
         return;
       }
       _inSospeso = null;
+      _errore = null;
       _t = Map<String, dynamic>.from(torneo);
       if (dati['azione'] == 'prova') _parola.clear();
       final percentuale = j?['percentuale'] as num?;
       _esito = e ?? (j?['giusta'] == true ? tr('Esatto! 100,00%') : percentuale != null
           ? '${Lingua.cita(dati['parola'])} · ${formattaPct(percentuale.toDouble())}' : null);
     });
+    if (confermata) {
+      _timer.risposta(true);
+      await _verificaChiusura();
+    }
   }
 
   Future<void> _esci() async {
@@ -797,11 +869,11 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
         ],
       ),
     );
-    if (si != true || !mounted || _occupato) return;
+    if (si != true || !_sessioneValida() || _occupato) return;
     setState(() => _occupato = true);
-    final (j, errore) = await widget.gioco.account.acc('torneo-esci', {'id': widget.id});
-    if (j != null) widget.gioco.account.applicaSaldo(j['saldo']);
-    if (!mounted) return;
+    final esito = await _azioneConSaldo(widget.gioco, 'torneo-esci', {'id': widget.id});
+    if (!_sessioneValida()) return;
+    final (j, errore) = esito;
     setState(() => _occupato = false);
     if (j?['ok'] == true) {
       Navigator.of(context).pop();
@@ -1089,6 +1161,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
           const SizedBox(height: 10),
           PulsanteOro(tr('Recupera invio'), onTap: _occupato ? null : () => _mossa('')),
           TextButton(onPressed: _occupato ? null : () async {
+            if (!_sessioneValida()) return;
             await widget.gioco.prefs.remove(_chiaveInvio);
             if (mounted) { setState(() { _inSospeso = null; _esito = null; }); await _aggiorna(); }
           }, child: Text(tr('Torna allo stato del server'))),
@@ -1386,7 +1459,9 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
           titolo: t?['mondiale'] == true ? tr('Torneo mondiale') : t?['finaleCircuito'] == true ? tr('Finale del circuito') : tr('Torneo'),
           azioni: [if (t != null && t['iscritto'] == true && (t['stato'] == 'iscrizioni' || t['stato'] == 'in_corso'))
             TextButton(onPressed: _occupato ? null : _esci, child: Text(tr('Esci')))]),
-        Expanded(child: t == null
+        Expanded(child: _scaduta
+          ? Center(child: Text(tr('Sessione scaduta: accedi di nuovo.'), style: const TextStyle(color: kTesto)))
+          : t == null
           ? Center(child: _errore != null
               ? SingleChildScrollView(child: ErroreCaricamento(_errore!, riprova: _aggiorna))
               : Text(tr('Caricamento…'), style: const TextStyle(color: kTesto)))
@@ -1419,13 +1494,15 @@ class _SchermataSpettatoreTorneo extends StatefulWidget {
 class _SchermataSpettatoreTorneoState extends State<_SchermataSpettatoreTorneo> {
   Map<String, dynamic>? _dati;
   String? _errore;
-  Timer? _poll;
+  CicloMultiplayer? _poll;
 
   @override
   void initState() {
     super.initState();
+    _poll = CicloMultiplayer(const Duration(seconds: 3), (_) {
+      if (mounted && ModalRoute.isCurrentOf(context) == true && TickerMode.valuesOf(context).enabled) _carica();
+    });
     _carica();
-    _poll = Timer.periodic(const Duration(seconds: 3), (_) { if (mounted && Ritmo.inPrimoPiano && ModalRoute.isCurrentOf(context) == true) _carica(); });
   }
 
   @override
@@ -1434,17 +1511,19 @@ class _SchermataSpettatoreTorneoState extends State<_SchermataSpettatoreTorneo> 
     super.dispose();
   }
 
-  bool _inLettura = false;
   Future<void> _carica() async {
-    if (_inLettura) return;
-    _inLettura = true;
-    final (j, e) = await widget.gioco.account.acc('torneo-spettatore', {'partita': widget.partitaId});
-    _inLettura = false;
-    if (!mounted) return;
+    final account = widget.gioco.account;
+    final token = account.token;
+    final id = widget.partitaId;
+    final esito = await _poll?.leggi(() => account.acc('torneo-spettatore', {'partita': id}));
+    if (esito == null || !mounted || token != account.token) return;
+    final (j, e) = esito;
     if (e != null || j == null || j['finita'] is! bool || j['eventi'] is! List) {
+      _poll?.risposta(false);
       setState(() => _errore = e ?? tr('Errore del server.'));
       return;
     }
+    _poll?.risposta(true);
     if (j['finita'] == true) _poll?.cancel();
     setState(() {
       _dati = j;

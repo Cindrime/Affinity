@@ -26,7 +26,10 @@ class ParticelleFesta extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<QualitaVfx>(
         valueListenable: GraficaVfx.qualita,
         builder: (context, q, _) {
-          final ferma = q == QualitaVfx.eco || (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+          final ferma = q == QualitaVfx.eco ||
+              (MediaQuery.maybeAccessibleNavigationOf(context) ?? false) ||
+              (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+              ModalRoute.isCurrentOf(context) == false;
           return RitmoVisibile(child: IgnorePointer(child: RepaintBoundary(child: _Particelle(tipo: tipo, colore: colore, accento: accento, qualita: q, ferma: ferma))));
         },
       );

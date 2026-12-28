@@ -10,7 +10,7 @@ import '../widget/carta_daily.dart';
 import '../widget/scritta_stile.dart';
 import 'sblocco_classificata.dart';
 import 'tornei_online.dart' show SchermataTorneoOnline;
-import '../servizi/ritmo.dart';
+import '../servizi/settimana.dart';
 import '../servizi/qualita_vfx.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../servizi/effetti.dart';
@@ -305,8 +305,9 @@ class _SchermataHomeState extends State<SchermataHome> {
     super.dispose();
   }
 
-  /// Inviti a un duello dal vivo: si controllano ogni 8 secondi mentre la Home è aperta.
-  Timer? _inviti;
+  /// Il ciclo sospende il timer in background. La frequenza dipende
+  /// dalle regole di rete e dalla protezione termica del dispositivo.
+  CicloMultiplayer? _inviti;
 
   Future<void> _controllaInviti() async {
     if (_percorsoInScena != null || g.percorsoBloccato || !g.account.registrato || !mounted || ModalRoute.of(context)?.isCurrent != true) return;
@@ -334,24 +335,15 @@ class _SchermataHomeState extends State<SchermataHome> {
 
   /// Idea 18: il lunedì (o alla prima apertura della settimana) il riassunto della settimana passata.
   Future<void> _riepilogo() async {
-    final oggi = DateTime.now();
-    final lunedi = DateTime(oggi.year, oggi.month, oggi.day).subtract(Duration(days: oggi.weekday - 1));
+    final lunedi = lunediLocale(DateTime.now());
     final chiave = Progressi.giorno(lunedi);
     if (g.prefs.getString('affinity-riepilogo') == chiave) return;
-    final inizio = lunedi.subtract(const Duration(days: 7));
-    final sett = [
-      for (final x in g.progressi.storico)
-        if (DateTime.tryParse('${x['q']}') case final d? when !d.isBefore(inizio) && d.isBefore(lunedi)) x
-    ];
+    final (:partite, :vinte, :veloce, :indizi, :giorni) = settimanaPrecedente(g.progressi.storico, lunedi);
     await g.prefs.setString('affinity-riepilogo', chiave);
-    if (sett.length < 3 || !mounted) return;
-    final vinte = sett.where((x) => x['r'] == true).toList();
-    final veloce = vinte.isEmpty ? null : (vinte..sort((a, b) => (a['s'] as num).compareTo(b['s'] as num))).first;
-    final indizi = vinte.isEmpty ? 0.0 : vinte.map((x) => (x['i'] as num).toDouble()).reduce((a, b) => a + b) / vinte.length;
-    final giorni = {for (final x in sett) '${x['q']}'.substring(0, 10)}.length;
-    final frase = vinte.length >= sett.length * .7
+    if (partite < 3 || !mounted) return;
+    final frase = vinte >= partite * .7
         ? tr('Settimana da campione. Questa la metto nel diario.')
-        : vinte.length >= sett.length * .4
+        : vinte >= partite * .4
             ? tr('Buon ritmo. Questa settimana proviamo a salire.')
             : tr('Le parole difficili ti stanno allenando. Si vede.');
     await Posta.aggiungi(
@@ -361,10 +353,10 @@ class _SchermataHomeState extends State<SchermataHome> {
           tipo: 'settimana',
           titolo: tr('La tua settimana'),
           testo: [
-            tr('🎮 {sett} partite in {giorni} giorni', {'sett': sett.length, 'giorni': giorni}),
-            tr('🏆 {vinte} parole trovate ({length}%)', {'vinte': vinte.length, 'length': (100 * vinte.length / sett.length).round()}),
-            if (vinte.isNotEmpty) tr('💡 {replaceAll} indizi in media', {'replaceAll': Lingua.decimale(indizi, 1)}),
-            if (veloce != null) tr('⚡ La più veloce: «{p}» in {s} s', {'p': veloce['p'], 's': veloce['s']}),
+            tr('🎮 {sett} partite in {giorni} giorni', {'sett': partite, 'giorni': giorni}),
+            tr('🏆 {vinte} parole trovate ({length}%)', {'vinte': vinte, 'length': (100 * vinte / partite).round()}),
+            if (indizi != null) tr('💡 {replaceAll} indizi in media', {'replaceAll': Lingua.decimale(indizi, 1)}),
+            if (veloce != null) tr('⚡ La più veloce: «{p}» in {s} s', {'p': veloce.parola, 's': veloce.secondi}),
             tr('Mira: «{frase}»', {'frase': frase}),
           ].join('\n'),
         ));
@@ -375,8 +367,9 @@ class _SchermataHomeState extends State<SchermataHome> {
 
   Future<void> _aggiornaTorneo() async {
     if (!g.account.registrato || g.percorsoBloccato) return;
+    final sessione = (g.account.token, g.account.codice);
     final (j, _) = await g.account.acc('tornei');
-    if (!mounted || j == null) return;
+    if (!mounted || j == null || sessione != (g.account.token, g.account.codice)) return;
     final t = (j['tornei'] as List? ?? const []).whereType<Map>()
       .where((t) => t['stato'] == 'in_corso' && t['iscritto'] == true &&
         (t['formato'] == 'eliminazione'
@@ -503,12 +496,11 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) {
       unawaited(_aggiornaTorneo());
       final dallUltima = Stopwatch()..start();
-      _inviti = Timer.periodic(const Duration(seconds: 15), (_) {
-        if (!Ritmo.inPrimoPiano) return; // niente richieste al server in secondo piano
+      _inviti = CicloMultiplayer(const Duration(seconds: 15), (_) {
+        if (!mounted) return;
         // 15/12/2026 (telefono bollente): una richiesta ogni 30 secondi invece di 15 (regola
         // rete.secondi_inviti), il doppio col telefono tiepido/caldo o in Risparmio energetico. La radio
         // del telefono resta accesa una decina di secondi dopo ogni richiesta: con 15 s non si spegneva mai.
-        // La Home resta sotto anche durante le partite, quindi questo timer gira sempre.
         var ogni = AspettoRemoto.regola<int>('rete.secondi_inviti', 30).clamp(15, 600);
         if (GraficaVfx.protezione.value != null) ogni *= 2;
         if (dallUltima.elapsed.inSeconds + 1 < ogni) return;

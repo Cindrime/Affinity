@@ -600,6 +600,7 @@ class _DoppioDailyState extends State<_DoppioDaily> {
       padding: const EdgeInsets.only(top: 10),
       child: OutlinedButton.icon(
         onPressed: _occupato ? null : () async {
+          if (_occupato) return;
           setState(() => _occupato = true);
           final sessione = g.account.token;
           var ok = false;
@@ -652,6 +653,7 @@ class _ForzierePartitaState extends State<_ForzierePartita> {
       padding: const EdgeInsets.only(top: 10),
       child: OutlinedButton.icon(
         onPressed: _occupato ? null : () async {
+          if (_occupato) return;
           setState(() => _occupato = true);
           try {
             await apriForziere(context, widget.gioco);

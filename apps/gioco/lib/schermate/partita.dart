@@ -295,6 +295,16 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     }
     _musica = Effetti.iniziaPartita(migliore: _p.migliore, secondi: _restano?.value);
     Effetti.avviaMusica();
+    // Il server può aver chiuso il turno mentre si apriva la pagina.
+    // Un ValueNotifier non ripete l'ultimo evento ai nuovi ascoltatori.
+    if (widget.duelloConcluso?.value == true || widget.fineRound?.value == true ||
+        widget.secondiStanza?.value == 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _esitoRemoto();
+        if (widget.secondiStanza?.value == 0) _sincronizzaStanza();
+      });
+    }
     // coach personali (13/12/2026): quello che il coach sa del giocatore va preso PRIMA della partita
     for (final t in _p.tentativi) {
       _giaViste[t.parola.toLowerCase()] = t;
@@ -400,7 +410,8 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
 
   Future<void> _sussurro() async {
     final g = widget.gioco, pr = g.progressi, e = widget.enigma;
-    if (_chiedendo || _p.finita) return;
+    if (_chiedendo || _p.finita || _uscendo || widget.secondiStanza?.value == 0) return;
+    final sessione = (g.account.token, g.account.codice);
     if (pr.monete < 30) {
       _avvisaInput(tr('Servono 30 monete per un indizio di Mira'));
       return;
@@ -414,6 +425,18 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
         massimo: 60,
         attesa: const Duration(seconds: 10),
         temperatura: .7);
+    // La richiesta può durare dieci secondi. Nessun addebito per un
+    // indizio arrivato fuori tempo o destinato al profilo precedente.
+    if (!mounted || _uscendo || _p.finita || ModalRoute.of(context)?.isActive == false) return;
+    if (widget.secondiStanza?.value == 0 || sessione != (g.account.token, g.account.codice)) {
+      setState(() => _chiedendo = false);
+      return;
+    }
+    if (pr.monete < 30) {
+      setState(() => _chiedendo = false);
+      _avvisaInput(tr('Servono 30 monete per un indizio di Mira'));
+      return;
+    }
     if (t != null) t = testoDellaGuida(t);
     if (t != null && !AehtraGioco.nonSvela(t, e.parola, e.forme)) t = null;
     if (t == null && tentati.isNotEmpty) {
@@ -584,8 +607,9 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     // errori di battitura: al server va la parola che il giocatore voleva scrivere (dicembre 2026)
     final r = g.sasd.riconosci(widget.enigma, parola);
     final daMandare = r.parola ?? parola;
+    final enigma = widget.enigma;
     final (j, errore) = await g.account.acc('affinita-tentativo', {
-      'enigma':widget.enigma.id,'parola':daMandare,
+      'enigma':enigma.id,'parola':daMandare,
       if (_sessioneAffinita != null) 'sessione':_sessioneAffinita,
     });
     if (j?['privata'] == true) {
@@ -596,15 +620,15 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     }
     if (j?['privata'] == false) {
       _taraturaStorica = true;
-      return g.valutaEnigma(widget.enigma, parola);
+      return g.valutaEnigma(enigma, parola);
     }
     // Il server non risponde (rete, limite, errore): la partita continua con il motore del telefono, che ha
     // le percentuali degli enigmi del catalogo, fino alla fine (così le percentuali restano coerenti fra loro).
     // Prima ogni tentativo diceva «Percentuali non disponibili» e nessuna parola valeva (2 contro 2, build 639).
-    Diagnostica.errore('affinita-tentativo ${widget.enigma.id}: ${errore ?? 'risposta senza esito'}', null);
+    Diagnostica.errore('affinita-tentativo ${enigma.id}: ${errore ?? 'risposta senza esito'}', null);
     _taraturaStorica = true;
     _sessioneAffinita = null;
-    return g.valutaEnigma(widget.enigma, parola);
+    return g.valutaEnigma(enigma, parola);
   }
 
   bool _valutando = false;
@@ -726,6 +750,15 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   Future<void> _concludi({bool mostraFine = true}) async {
     if (_conclusioneAvviata) return;
     _conclusioneAvviata = true;
+    // Alla scadenza può esserci ancora una conferma (Rivela, Salta…).
+    // Lasciarla sotto al riepilogo intercetterebbe il ritorno alla mappa.
+    final partita = ModalRoute.of(context);
+    void chiudiFinestre() {
+      if (partita != null && partita.isActive && !partita.isCurrent) {
+        Navigator.of(context).popUntil((r) => r == partita || r is! PopupRoute);
+      }
+    }
+    chiudiFinestre();
     if (_pausaBozza != null) _ricordaBozza();
     _musica.concludi(vittoria: _p.risolta);
     _orologio?.cancel();
@@ -788,6 +821,9 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
           specialista: Personaggio.specialista(widget.gioco.temaDi(widget.enigma), prima.risolti));
       if (!mounted) return;
     }
+    // Anche la cronologia può essere aperta durante l'animazione finale.
+    chiudiFinestre();
+    if (partita?.isCurrent != true) return;
     final prossimo = await mostraFineGioco(context, _p, widget.gioco, r, libera: widget.libera, uscita: widget.etichettaUscita, restano: _restano?.value,
         continua: widget.percorsoSolo && !_p.risolta ? tr('Riprova') : widget.etichettaContinua,
         commento: widget.classica ? VociClassica.finale(_p) : null, percorsoSolo: widget.percorsoSolo, unoSolo: widget.unoSolo,
@@ -887,7 +923,8 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   }
 
   Future<void> _segnalaTentativo(String parola, double? percentuale) async {
-    if (!widget.gioco.account.registrato) {
+    final account = widget.gioco.account, sessione = account.token;
+    if (!account.registrato) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Accedi per inviare una segnalazione.'))));
       return;
     }
@@ -897,7 +934,11 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     if (!mounted || !confermato || !_segnalate.add(parola)) return;
     try {
       final versione = await VersioneApp.installata;
-      final (_, errore) = await widget.gioco.account.acc('segnala-problema', {
+      if (!mounted || account.token != sessione) {
+        _segnalate.remove(parola);
+        return;
+      }
+      final (_, errore) = await account.acc('segnala-problema', {
         'testo': tr('Valutazione Allusive. Enigma {id}. Tentativo: «{parola}». Esito: {valutazione}.', {'id': widget.enigma.id, 'parola': parola, 'valutazione': valutazione}),
         'dove': tr('Affinità in partita'),
         'versione': versione?.completa ?? '',
@@ -1106,7 +1147,9 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     _orologio?.cancel();
     setState(() {});
     await WidgetsBinding.instance.endOfFrame;
-    if (mounted) Navigator.of(context).pop(risultato);
+    if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.of(context).pop(risultato);
+    }
   }
 
   Future<void> _salta() async {

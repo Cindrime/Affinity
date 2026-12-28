@@ -28,13 +28,6 @@ class _StemmaState extends State<Stemma> {
   late final CicloRitmo _a = CicloRitmo(3);
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final fermo = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (widget.animato && !fermo && !_a.isAnimating) _a.repeat();
-  }
-
-  @override
   void dispose() {
     _a.dispose();
     super.dispose();
@@ -55,8 +48,12 @@ class _StemmaState extends State<Stemma> {
             child: Center(child: Icon(simboliStemma[s], color: c2, size: dim * .42)),
           ),
         );
-    if (!widget.animato) return corpo(0);
-    return AnimatedBuilder(animation: TickerMode.of(context) ? _a : kAlwaysDismissedAnimation, builder: (_, __) => corpo(_a.value));
+    if (!widget.animato ||
+        !TickerMode.valuesOf(context).enabled ||
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false) ||
+        ModalRoute.isCurrentOf(context) == false) return corpo(0);
+    return AnimatedBuilder(animation: _a, builder: (_, __) => corpo(_a.value));
   }
 }
 
