@@ -29,3 +29,29 @@ test("import: solo admin, file vuoto rifiutato", async () => {
   assert.equal((await a.chiama("/api/gestione/importa-json", { token: g.token, corpo: { tipo: "enigmi", dati: [enigma("x")] } })).status, 403);
   assert.equal((await a.chiama("/api/gestione/importa-json", { token: admin.token, corpo: { tipo: "enigmi", dati: [] } })).status, 400);
 });
+
+test("import enigmi: stessa parola con indizi diversi entra, copie e quasi copie no", async () => {
+  const a = crea(), admin = await a.giocatore("capo", { admin: true });
+  const uno = ["Lavora quando tutti dormono", "Sta da solo sugli scogli", "Una lente gira senza sosta", "Non è un lampione", "Avvisa i marinai degli scogli"];
+  const due = ["Un fascio taglia la nebbia", "Il guardiano saliva molte scale", "Le navi lo cercano di notte", "Ha una torre bianca e rossa", "Si accende vicino al porto"];
+  const importa = async (dati) => (await a.chiama("/api/gestione/importa-json", { token: admin.token, corpo: { tipo: "enigmi", dati } })).j;
+  // «faro» è già nel catalogo dell'app, con altri indizi
+  const r = await importa([{ parola: "faro", indizi: uno }, { parola: "faro", indizi: due }, { parola: "faro", indizi: uno.map((t) => t + ".") }]);
+  assert.equal(r.salvati, 2); assert.equal(r.scartati.length, 1); assert.match(r.scartati[0].motivo, /doppione/);
+  const quasi = await importa([{ parola: "faro", indizi: [...due.slice(0, 3), "Un altro indizio nuovo", "Ancora uno diverso"] }]);
+  assert.equal(quasi.salvati, 0);
+  const inCoda = (await a.chiama("/api/gestione/enigmi?filtro=nuovi", { token: admin.token })).j.enigmi.filter((x) => x.parola === "faro");
+  assert.equal(inCoda.length, 2); assert.ok(inCoda.every((x) => x.stato !== "ok"));
+  // la produzione continua resta a un enigma per parola
+  const pod = await (await a.R.fetch(new Request("https://x/api/enigmi-add", { method: "POST", body: JSON.stringify([{ parola: "faro", indizi: ["a", "b", "c", "d", "e"] }]) }))).json();
+  assert.equal(pod.salvati, 0);
+});
+
+test("il file degli enigmi del 28/12 entra tutto in «Da approvare»", async () => {
+  const { readFileSync } = await import("node:fs"), { valuta } = await import("../eco/semaforo.js");
+  const dati = JSON.parse(readFileSync(new URL("../strumenti/mira_import/enigmi/2026-12-28_trenta.json", import.meta.url)));
+  assert.ok(dati.every((e) => valuta(e).colore !== "rosso"));
+  const a = crea(), admin = await a.giocatore("capo", { admin: true });
+  const r = (await a.chiama("/api/gestione/importa-json", { token: admin.token, corpo: { tipo: "enigmi", dati } })).j;
+  assert.deepEqual([r.salvati, r.scartati], [dati.length, []]);
+});

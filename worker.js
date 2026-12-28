@@ -93,6 +93,7 @@ import { copertineAdmin, immagineCasoAdmin } from "./eco/copertine_casi.js";
 import { runpodFetch, elencoPodCompleto, senzaGpu, usaChiamata } from "./eco/runpod.js";
 import * as Eta from "./eco/eta.js";
 import { LINGUE as LINGUE_ENIGMA, baseDi, parolaComune } from "./eco/lingue_enigma.js";
+import { quasiUguali } from "./eco/varianti_enigma.js";
 import RISPOSTE from "./eco/risposte.js"; // risposte del catalogo base: solo per i controlli del server, non sono servite al pubblico
 // I segreti stanno su Cloudflare (Settings → Variabili e segreti), non nel codice:
 // AFFINITY_TOKEN (admin, pod) e RUNPOD_API_KEY (accendi/spegni pod).
@@ -1799,6 +1800,11 @@ export class Raccolta extends DurableObject {
         let arr; try { arr = await req.json(); } catch (e) { return new Response("json", { status: 400 }); }
         if (!Array.isArray(arr)) arr = [arr];
         let n = (await st.get("qN")) || 0, salvati = 0; const ora = new Date().toISOString(); const scartati = [];
+        // Import dal pannello e automatico (28/12/2026): la stessa parola entra se gli indizi sono diversi, si scartano solo gli
+        // enigmi uguali o quasi (eco/varianti_enigma.js). La produzione continua del pod resta a un enigma per parola.
+        const perParola = new URL(req.url).searchParams.get("varianti") === "1" ? new Map() : null;
+        const ricorda = (v) => { const p = parolaComune(v); if (!perParola.has(p)) perParola.set(p, []); perParola.get(p).push(v); };
+        if (perParola) { for (const v of EcoR.catalogoBase()) ricorda(v); for (const [, v] of await st.list({ prefix: "q:" })) ricorda(v); }
         for (const x of arr.slice(0, 200)) {
           if (!x || typeof x.parola !== "string" || !Array.isArray(x.indizi) || x.indizi.length < 3) { scartati.push({ parola: String((x && x.parola) || "(senza parola)").slice(0, 60), motivo: "non valido: servono la parola e almeno 3 indizi" }); continue; }
           // gli enigmi v2 di Mira (6 lingue, 7/12/2026) entrano anche se la parola c'era già in una versione vecchia:
@@ -1810,9 +1816,14 @@ export class Raccolta extends DurableObject {
           if (!LINGUE_ENIGMA.includes(x.lingua) || x.lingua === "it") delete x.lingua;
           const pk = parolaComune(x).slice(0, 60);
           const dk = (ricerca ? "qdr:" : v2 ? "qd2:" : "qd:") + pk;
-          if (await st.get(dk)) { scartati.push({ parola: x.parola, motivo: "doppione: già in coda o già presente" }); continue; }
-          if (v2 && await st.get("qd:" + pk)) x.versioneNuova = true;
-          if (ricerca && (await st.get("qd:" + pk) || await st.get("qd2:" + pk))) x.versioneNuova = true;
+          if (perParola) {
+            const altri = perParola.get(parolaComune(x)) || [];
+            if (altri.some((v) => quasiUguali(v, x))) { scartati.push({ parola: x.parola, motivo: "doppione: c'è già un enigma con questa parola e indizi uguali o quasi" }); continue; }
+            if (altri.length) x.versioneNuova = true;
+            ricorda(x);
+          } else if (await st.get(dk)) { scartati.push({ parola: x.parola, motivo: "doppione: già in coda o già presente" }); continue; }
+          if (!perParola && v2 && await st.get("qd:" + pk)) x.versioneNuova = true;
+          if (!perParola && ricerca && (await st.get("qd:" + pk) || await st.get("qd2:" + pk))) x.versioneNuova = true;
           await st.put(dk, 1);
           // dal 1/12/2026 Aethra sceglie da sola in quale espansione va ogni enigma (o ne crea una nuova)
           let perEsp = x.perEspansione ? String(x.perEspansione) : null;
@@ -9167,7 +9178,7 @@ async function creaConRicerca(env, rac, token, cosa, corpo, ai = Cervello.aiCerv
 // Import da file JSON nel pannello admin: stesse rotte e stessi controlli dell'import dei 35 enigmi e dei casi.
 // Tutto entra «da approvare»: lo stato scritto nel file viene ignorato.
 // Legge l'elenco strumenti/mira_import/indice.json dai file del sito e importa i file non ancora importati
-// (enigmi: elenco come per «Importa JSON»; il server salta da solo le parole già in coda o approvate).
+// (enigmi: elenco come per «Importa JSON»; il server salta da solo gli enigmi uguali o quasi a uno che c'è già).
 export async function importaMira(env) {
   if (!env.ASSETS) return [];
   const r = await env.ASSETS.fetch(new Request("https://x/strumenti/mira_import/indice.json"));
@@ -9249,7 +9260,7 @@ async function importaJsonAdmin(rac, tipo, dati) {
     const puliti = arr.map((x) => { if (!x || typeof x !== "object") return x; const { stato, statoProposta, ok, ...r } = x; return { ...r, origine: r.origine || "admin-import" }; });
     let salvati = 0; const scartati = [];
     for (let i = 0; i < puliti.length; i += 200) {
-      const r = await post("/api/enigmi-add", puliti.slice(i, i + 200));
+      const r = await post("/api/enigmi-add?varianti=1", puliti.slice(i, i + 200));
       if (!r) return { errore: "Il server non ha risposto: riprova.", tipo, salvati, scartati };
       salvati += r.salvati || 0; scartati.push(...(r.scartati || []).map((e) => ({ nome: e.parola, motivo: e.motivo })));
     }
