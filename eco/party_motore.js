@@ -8,6 +8,7 @@
 // Il server chiama:  nuovaStanza → entra → azione(...) → scaduto(...) quando finisce il tempo,
 // e manda a ognuno vista(stanza, chi): la TV vede il tabellone, il telefono solo ciò che gli serve.
 
+import { estraiTesto, opzioniMomento, ruoloSegreto, segnaMomento } from "./party_varieta.js";
 import { assegna, mostraCarte, traditore } from "./party_missioni.js";
 import { creaAttivita } from "./party_attivita.js";
 import { asta, latoAssente } from "./party_asta.js";
@@ -95,6 +96,13 @@ const stat = (g, k, v = 1) => { g.stat[k] = (g.stat[k] || 0) + v; };
 const statMax = (g, k, v, extra) => { if (!(k in g.stat) || v > g.stat[k]) { g.stat[k] = v; if (extra) Object.assign(g.stat, extra); } };
 
 // ---------------------------------------------------------------- flusso della serata
+// Il reset conserva soltanto la memoria della stanza tra una partita e la successiva.
+export function rivincita(s) {
+  if (s.squadreAsta) s.rivinciteAsta = (s.rivinciteAsta || 0) + 1;
+  s.giocatori = s.giocatori.filter((x) => !x.uscito).map((x) => ({ ...x, punti: 0, ultimiPunti: 0, stat: {} }));
+  Object.assign(s, { fase: "attesa", indice: -1, scadenza: null, round: null, storia: [], saltaMomenti: false, squadreAsta: null, missioni: null, traditore: null, iniziata: null, finita: null });
+}
+
 export function avvia(s, { formati, ora, rnd, servizi }) {
   if (s.fase !== "attesa") return { errore: "La serata è già cominciata." };
   if (presenti(s).length < MIN_GIOCATORI) return { errore: "Servono almeno " + MIN_GIOCATORI + " giocatori." };
@@ -149,6 +157,8 @@ async function prossimoRound(s, ctx) {
 
 async function iniziaTipo(s, ctx) {
   const d = defRound(s, ctx.formati);
+  // Una disconnessione può avvenire durante la presentazione.
+  if (!ruoloGiocabile(s,d)) return prossimoRound(s, ctx);
   try {
     await TIPI[d.tipo].inizia(s, d, ctx);
   } catch (e) {
@@ -316,7 +326,7 @@ export const TIPI = {
     async inizia(s, d, { ora, rnd, formati }) {
       const temi = (d.temi?.length ? d.temi : formati.temi) || [];
       if (!temi.length) throw Error("Nessun tema.");
-      s.round.dati = { tema: riempi(scegli(temi, rnd), valoriTesto(s, rnd)), parole: {}, vicinanze: null };
+      s.round.dati = { tema: riempi(estraiTesto(s, temi, rnd), valoriTesto(s, rnd)), parole: {}, vicinanze: null };
       s.fase = "gioco"; s.scadenza = ora + num(d.secondi, 40, 10, 300) * 1000;
     },
     async azione(s, d, g, a) {
@@ -367,7 +377,8 @@ export const TIPI = {
       const e = await servizi.enigma({ usati: s.usati, lingua: s.lingua, difficolta: d.difficolta ?? "facile", rnd });
       if (!e) throw Error("Nessun enigma disponibile.");
       s.usati.push(e.id);
-      const imp = scegli(online(s).length ? online(s) : presenti(s), rnd);
+      const imp = ruoloSegreto(s, online(s).length ? online(s) : presenti(s), "impostore", rnd);
+      if (!imp) throw Error("Nessun telefono collegato.");
       s.round.dati = { parola: e.parola, forme: e.forme || [e.parola], impostore: imp.id, associazioni: {}, voti: {}, ultima: null };
       s.fase = "gioco"; s.scadenza = ora + num(d.secondi, 45, 10, 300) * 1000;
     },
@@ -464,8 +475,8 @@ export const TIPI = {
     async inizia(s, d, { ora, rnd, servizi, formati }) {
       const spunti = d.spunti?.length ? d.spunti : formati.spunti || [];
       if (!spunti.length) throw Error("Nessuno spunto.");
-      let spunto = scegli(spunti, rnd);
-      if (spunto.includes("{parola}")) { const e = await servizi.enigma({ usati: s.usati, lingua: s.lingua, difficolta: "facile", rnd }); if (e) spunto = spunto.replaceAll("{parola}", e.parola); }
+      let spunto = estraiTesto(s, spunti, rnd);
+      if (spunto.includes("{parola}")) { const e = await servizi.enigma({ usati: s.usati, lingua: s.lingua, difficolta: "facile", rnd }); if (e) { spunto = spunto.replaceAll("{parola}", e.parola); if (s.varietaAttiva) s.usati.push(e.id); } }
       s.round.dati = { spunto: riempi(spunto, valoriTesto(s, rnd)), risposte: {}, voti: {}, ordine: [] };
       s.fase = "gioco"; s.scadenza = ora + num(d.secondi, 60, 10, 300) * 1000;
     },
@@ -525,8 +536,9 @@ export const TIPI = {
       const cls = classifica(s);
       const scelto = d.sceglie === "primo" ? cls[0] : d.sceglie === "ultimo" ? cls[cls.length - 1] : d.sceglie === "capo" ? s.giocatori.find((g) => g.capo)
         : d.sceglie === "casuale" ? scegli(presenti(s), rnd) : null;
-      const opzioni = mescola(lista, rnd).slice(0, num(d.opzioni, 3, 1, 6)).map((t) => riempi(t, val));
-      s.round.dati = { sceglie: scelto?.id ?? null, opzioni, scelta: scelto ? null : 0 };
+      const carte = opzioniMomento(s, mescola(lista, rnd), scelto ? num(d.opzioni, 3, 1, 6) : 1);
+      const opzioni = carte.map((t) => riempi(t, val));
+      s.round.dati = { sceglie: scelto?.id ?? null, opzioni, scelta: scelto ? null : 0, carte };
       if (!scelto) { s.round.dati.opzioni = opzioni.slice(0, 1); s.fase = "gioco"; s.scadenza = ora + num(d.secondi, 20, 3, 300) * 1000; return; }
       s.fase = "scelta"; s.scadenza = ora + num(d.secondi, 25, 5, 300) * 1000;
     },
@@ -537,7 +549,7 @@ export const TIPI = {
       if (!(i >= 0 && i < r.opzioni.length)) return { errore: "Scelta non valida." };
       r.scelta = i; return { ok: true, fatto: true };
     },
-    async fineFase(s) { s.round.dati.scelta ??= 0; return true; },
+    async fineFase(s) { s.round.dati.scelta ??= 0; segnaMomento(s); return true; },
     vista(s) {
       const r = s.round.dati;
       return { sceglie: r.sceglie, opzioni: r.opzioni, scelta: r.scelta };
@@ -568,8 +580,15 @@ export function titoli(s, formati) {
   return out;
 }
 
+function ruoloGiocabile(s,d) {
+  if (!s.varietaAttiva || s.fase === "attesa" && !s.iniziata) return true;
+  if (d.tipo === "impostore") return online(s).length >= 3;
+  if (d.tipo === "traditore") return online(s).length >= 3 && !!s.traditore;
+  return true;
+}
+
 function inScaletta(s, d, n) {
-  return TIPI[d.tipo] && (!d.opzione || s.opzioni[d.opzione] !== false)
+  return TIPI[d.tipo] && ruoloGiocabile(s,d) && (!d.opzione || s.opzioni[d.opzione] !== false)
     && n >= (d.minGiocatori || TIPI[d.tipo].minGiocatori || 0);
 }
 

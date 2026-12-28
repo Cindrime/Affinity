@@ -5407,7 +5407,8 @@ export class Utenti extends DurableObject {
         }
         if (inCorso && sa.finito) await st.transaction(async tx=>{
           for (const g of sa.giocatori) if (!g.bot && !Ospiti.eOspite(g.id)) await conta(tx,g.id,"party:"+sa.codice+":"+sa.inizio,{
-            party:1,partyVinte:sa.vince===(sa.modo==="2v2"?g.squadra:g.nick) && !(sa.motivo==="ritiro" && (g.assente || g.uscito))
+            party:1,partyVinte:!g.uscito && (sa.vincitori ? sa.vincitori.includes(g.id) :
+              sa.vince===(sa.modo==="2v2"?g.squadra:g.nick)) && !(sa.motivo==="ritiro" && g.assente)
           });
         });
         await st.put(k, sa);
@@ -6040,23 +6041,32 @@ export class Utenti extends DurableObject {
         const vA = sa.giocatori.find((g) => g.squadra === "A"), vB = sa.giocatori.find((g) => g.squadra === "B");
         const pa = vA ? vA.punti : 0, pb = vB ? vB.punti : 0;
         sa.vince = pa === pb ? "-" : pa > pb ? "A" : "B";
-        for (const g of sa.giocatori) if (g.squadra === sa.vince) { await this.premioStanza(g, 40, "Vittoria nel 2 contro 2: +40 monete!"); await this.attivita(g.id, "ha vinto un 2 contro 2"); }
+        for (const g of sa.giocatori) if (!g.uscito && g.squadra === sa.vince) { await this.premioStanza(g, 40, "Vittoria nel 2 contro 2: +40 monete!"); await this.attivita(g.id, "ha vinto un 2 contro 2"); }
       } else {
         // Conserva il pari merito della Battaglia e lo spareggio specifico di Bluff.
         const bluff = sa.variante === "bluff";
         const meglio = bluff ? VariantiStanza.ordineBluff
           : (a, b) => b.punti - a.punti || (b.somma || 0) - (a.somma || 0);
-        const ord = sa.giocatori.filter(g => !bluff || !fuori(g)).sort(meglio);
+        // Il ritiro esplicito è definitivo. Un timeout di rete resta recuperabile.
+        const ord = sa.giocatori.filter(g => bluff ? !fuori(g) : !g.uscito).sort(meglio);
+        if (!bluff) {
+          // Il telefono non può ricostruire lo spareggio dai valori arrotondati.
+          sa.posti = Object.fromEntries(ord.map(g => [g.id, 1 + ord.filter(y => meglio(y, g) < 0).length]));
+          sa.vincitori = ord.filter(g => g.punti > 0 && sa.posti[g.id] === 1).map(g => g.id);
+          if (!sa.vincitori.length) { sa.vince = "-"; return; }
+        }
         if (bluff && (!ord.some(g => g.risolte) || meglio(ord[0], ord[1]) === 0)) {
           sa.vince = "-";
           return;
         }
-        sa.vince = ord[0].nick;
+        sa.vince = sa.vincitori?.length > 1 ? "-" : ord[0].nick;
         for (const g of ord) {
           const posto = ord.filter((y) => meglio(y, g) < 0).length;
           if (posto < 3) await this.premioStanza(g, [60, 40, 20][posto], (posto + 1) + "° posto nella battaglia: +" + [60, 40, 20][posto] + " monete!");
         }
-        await this.attivita(ord[0].id, "ha vinto una battaglia da " + sa.giocatori.length);
+        for (const id of sa.vincitori || [ord[0].id]) {
+          await this.attivita(id, "ha vinto una battaglia da " + sa.giocatori.length);
+        }
       }
     } else { sa.round++; sa.inizio = Date.now() + 6000; }
   }
@@ -6070,6 +6080,7 @@ export class Utenti extends DurableObject {
       giocatori: sa.giocatori.map(g => {
         const x = sa.variante === "bluff" && g.id !== mio ? null : m[g.id];
         return { nick: g.nick, squadra: g.squadra, punti: g.punti, io: g.id === mio,
+          ...(sa.posti ? { posto: sa.posti[g.id] ?? null } : {}),
           best: x?.best || 0, risolta: !!x?.risolta, uscito: !!(g.uscito || g.assente) };
       }),
       esiti: sa.esiti, finito: sa.finito, vince: sa.vince || "", motivo: sa.motivo || "",

@@ -20,6 +20,7 @@ import '../widget/tastiera.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../servizi/lingua.dart';
 import 'verbali_testimone.dart';
+import 'ordine_detective.dart';
 
 part 'testimone_bugiardo.dart';
 part 'tavolo_indagini.dart';
@@ -51,6 +52,8 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
   static const _rame = Color(0xFFFFCB98);
   Gioco get g => widget.gioco;
   Caso? _caso;
+  late OrdineDetective _ordine;
+  List<Sospettato> get _persone => [for (final n in _ordine.persone) _caso!.sospettati[n]];
   bool _carica = false;
   bool _ripresa = false, _confermando = false;
   String? _avviso;
@@ -77,7 +80,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => _TavoloIndagini(
         capitoli: c.capitoli.take(letti).toList(),
-        persone: c.sospettati,
+        persone: _persone,
+        ordinePersone: _ordine.persone,
+        ordineProve: _ordine.prove.take(letti).toList(),
         scartati: _scartati,
         scelte: _scelte,
         appunti: _appunti,
@@ -260,7 +265,8 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
       _aiutato.addAll(List<bool>.from(j['aiutato'])); _accusato = j['accusato'];
       _moventi = List<String>.from(j['moventi']);
       if (_fase == _Fase.movente && (_accusato == null || _moventi.isEmpty)) _fase = _Fase.accusa;
-      _spiegazioni = [...c.spiegazioni]..shuffle();
+      _ordine = OrdineDetective.riprendi(c, j['ordine']);
+      _spiegazioni = [for (final i in _ordine.spiegazioni) c.spiegazioni[i]];
       for (final t in j['tentativi'] as List) { _tentativi.add((t[0] as String,(t[1] as num).toDouble())); }
       _appunti = _Taccuino.leggi(j['taccuino'], c);
       _ripresa = capitolo > 0 || _scelte.isNotEmpty || _scartati.isNotEmpty;
@@ -282,6 +288,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
     SegnalibroStorie.tocca(g, 'detective');
     SegnalibroStorie.scrivi(g, 'indagine', {'caso': c.toJson(), 'capitolo': _capitolo, 'fase': _fase.name,
       'trovata': _trovata, 'iniziale': _iniziale, 'indizio': _indizio, 'scelte': _scelte,
+      'ordine': _ordine.dati,
       'taccuino': _appunti.dati, 'scartati': _scartati.toList(), 'aiutato': _aiutato, 'accusato': _accusato, 'moventi': _moventi,
       'tentativi': [for (final t in _tentativi) [t.$1,t.$2]]});
   }
@@ -324,7 +331,8 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
     _moventeScelto = null;
     _premiato = false;
     _moventi = c.movente.isEmpty || c.moventiFalsi.isEmpty ? const [] : ([c.movente, ...c.moventiFalsi]..shuffle());
-    _spiegazioni = [...c.spiegazioni]..shuffle();
+    _ordine = OrdineDetective.nuovo(c);
+    _spiegazioni = [for (final i in _ordine.spiegazioni) c.spiegazioni[i]];
     _resetParola();
     _copertina = CopertineCasi.subito(c.id, 'copertina');
     _sfondo = CopertineCasi.subito(c.id, 'sfondo');
@@ -422,7 +430,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
   Iterable<(IndizioGiallo, bool?)> get _tuttiConScelta sync* {
     for (var c = 0; c < _caso!.capitoli.length; c++) {
       final ind = _caso!.capitoli[c].indizi;
-      for (var i = 0; i < ind.length; i++) {
+      for (final i in _ordine.prove[c]) {
         yield (ind[i], _scelte['$c-$i']);
       }
     }
@@ -691,7 +699,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
         ]),
         const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final s in _caso!.sospettati)
+          for (final s in _persone)
             Semantics(button: tocco, selected: tocco ? !_scartati.contains(s.nome) : null,
               child: GestureDetector(
               onTap: tocco ? () => _aggiornaCaso(() => _scartati.contains(s.nome) ? _scartati.remove(s.nome) : _scartati.add(s.nome)) : null,
@@ -843,7 +851,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
           ]),
           Text(tr('Tieni gli indizi che portano alla verità, scarta le piste false.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
           const SizedBox(height: 8),
-          for (var i = 0; i < _c.indizi.length; i++) _cartaIndizio(i),
+          for (final i in _ordine.prove[_capitolo]) _cartaIndizio(i),
         ],
         if (_mostraTavolo)
           TextButton.icon(onPressed: _tavolo, icon: const Icon(Icons.hub_outlined, color: _rame),
@@ -869,6 +877,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
           )),
         );
     return Container(
+      key: ValueKey('indizio-$k'),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -895,7 +904,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
 
   Widget _riepilogo() => _RipresaIndagine(
         capitoli: _caso!.capitoli.take(_capitolo + (_trovata ? 1 : 0)).toList(),
-        scelte: _scelte, scartati: _scartati, compatto: _tastiera,
+        ordine: _ordine.prove, scelte: _scelte, scartati: _scartati, compatto: _tastiera,
       );
 
   Widget _grandeIndizio() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
@@ -967,7 +976,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
         const SizedBox(height: 4),
         Text(tr('Hai una sola accusa.'), style: TextStyle(color: kSmorto)),
         const SizedBox(height: 12),
-        for (final s in _caso!.sospettati)
+        for (final s in _persone)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Opacity(
@@ -988,7 +997,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
 
   Widget _moventeVista() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
         if (_ripresa) _riepilogo(),
-        Text(tr('Perché l\'ha fatto?'), style: serif(19, color: kOroTitolo, spacing: .025)),
+        Text(tr('Quale movente ti sembra più plausibile?'), style: serif(19, color: kOroTitolo, spacing: .025)),
         const SizedBox(height: 4),
         Text(tr('La tua ipotesi · {testo}', {'testo': _accusato}), style: const TextStyle(color: kSmorto)),
         TextButton.icon(
@@ -1061,7 +1070,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
           ),
         for (final (n, capitolo) in _caso!.capitoli.indexed)
           if (capitolo.indizi.isNotEmpty)
-            _BilancioCapitolo(numero: n, indizi: capitolo.indizi, scelte: _scelte),
+            _BilancioCapitolo(numero: n, ordine: _ordine.prove[n], indizi: capitolo.indizi, scelte: _scelte),
         if (_caso!.epilogo.isNotEmpty) ...[
           const SizedBox(height: 14),
           Text(tr('Come è andata davvero'), style: serif(17, color: kOroTitolo)),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 
 import '../servizi/dati.dart';
+import '../servizi/listino.dart';
 import '../servizi/modi.dart';
 import '../tema.dart';
 import 'minigiochi.dart' show giocaPersonale;
@@ -154,7 +155,11 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
                 icona: _personaleFatto ? Icons.check_circle : Icons.today_rounded,
                 coloreIcona: _personaleFatto ? const Color(0xFF8EE6B0) : null,
                 titolo: tr('Il tuo enigma di oggi'),
-                testo: _personaleFatto ? tr('Risolto. Domani ne arriva un altro.') : tr('Scelto per te: +40 monete se lo risolvi.'),
+                testo: _personaleFatto ? tr('Risolto. Domani ne arriva un altro.') : switch (Listino.personale) {
+                  0 => tr('Gioca'),
+                  1 => "${tr('Gioca')} · +${trN(1, '{n} moneta', '{n} monete')}",
+                  final n => tr('Scelto per te: +40 monete se lo risolvi.').replaceFirst('40', Lingua.numero(n)),
+                },
                 onTap: _personaleFatto ? null : _personale),
               const SizedBox(height: 14),
               Row(children: [

@@ -4,6 +4,7 @@ import '../widget/nascita_orbe.dart';
 import '../widget/movimento.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
+import '../servizi/listino.dart';
 import '../servizi/effetti.dart';
 import '../tema.dart';
 import '../widget/tastiera.dart';
@@ -311,7 +312,11 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
                         : _passo == 4
                             ? tr('Avanti')
                             : SchermataTutorial.daMostrare(g)
-                                ? tr('Inizia a giocare (+20 monete)')
+                                ? switch (Listino.benvenuto) {
+                                    0 => tr('Gioca'),
+                                    1 => "${tr('Gioca')} (+${trN(1, '{n} moneta', '{n} monete')})",
+                                    final n => tr('Inizia a giocare (+20 monete)').replaceFirst('20', Lingua.numero(n)),
+                                  }
                                 : tr('Torna al gioco'),
                     onTap: () => _passo >= 5 ? _fine() : setState(() => _passo++),
                   ),

@@ -16,6 +16,8 @@ import '../widget/icona_ricompensa.dart';
 import '../widget/collezione_3d.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
+import '../servizi/ritmo_avventura.dart';
+import '../servizi/rotazione_mini.dart';
 import '../servizi/effetti.dart';
 import '../servizi/modi.dart';
 import '../servizi/svela_dati.dart';
@@ -58,6 +60,7 @@ List<Mondo> mondiAvventura(Gioco g) {
     ..sort((a, b) => per[b]!.length.compareTo(per[a]!.length));
   final ordine = {...tracciati.keys.where(temi.contains), ...temi};
   final stelle = g.progressi.avventura;
+  final segnalibro = SegnalibroStorie.leggi(g, 'mondo');
   final mondi = <Mondo>[];
   for (final tema in ordine.take(8)) {
     final disponibili = per[tema]!;
@@ -69,7 +72,21 @@ List<Mondo> mondiAvventura(Gioco g) {
       final d = Progressi.valoreDifficolta(g.difficoltaDi(a)).compareTo(Progressi.valoreDifficolta(g.difficoltaDi(b)));
       return d != 0 ? d : a.id.compareTo(b.id);
     });
-    final tappe = tracciati[tema] ?? candidati.take(10).map((e) => e.id).toList();
+    List<String> creaPercorso() {
+      final proposte = tappeNuove(disponibili.values,
+          (e) => Progressi.valoreDifficolta(g.difficoltaDi(e)));
+      // Salvataggi anteriori ai tracciati. Non spostiamo un livello già
+      // giocato dietro una tappa da sbloccare, né perdiamo il segnalibro.
+      final vinte = candidati.where((e) => (stelle[e.id] ?? 0) > 0).length;
+      final ripresa = segnalibro['tema'] == tema ? segnalibro['enigma'] : null;
+      if (proposte.take(vinte).any((id) => (stelle[id] ?? 0) == 0) ||
+          (ripresa is String && candidati.take(10).any((e) => e.id == ripresa) &&
+              (proposte.indexOf(ripresa) < 0 || proposte.indexOf(ripresa) > vinte))) {
+        return candidati.take(10).map((e) => e.id).toList();
+      }
+      return proposte;
+    }
+    final tappe = tracciati[tema] ?? creaPercorso();
     // Una riserva distinta per ciascuna tappa temporaneamente assente.
     // Nessun testo obsoleto o di un'altra lingua viene salvato o riproposto.
     final riserve = candidati.where((e) => !tappe.contains(e.id)).iterator;
@@ -184,6 +201,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
     }
   }
   void _segna(Mondo m, int k) {
+    // Anche la prima sessione può interrompersi prima della prima stella.
+    if (_ricordaPercorso()) widget.gioco.progressi.salva();
     SegnalibroStorie.tocca(widget.gioco, 'mondi');
     SegnalibroStorie.scrivi(widget.gioco, 'mondo', {'tema': m.tema, 'livello': k, 'totale': m.livelli.length, 'enigma': m.tappe[k]});
   }
@@ -875,12 +894,19 @@ class _SchermataSvelaState extends State<SchermataSvela> {
   @override
   void initState() {
     super.initState();
-    _parole = immaginiSvela.keys.where((w) => g.sasd.conosce(rispostaSvela(w, Lingua.codice.value))).toList()..shuffle(_rnd);
-    _parole = _parole.take(5).toList();
+    final lingua = Lingua.codice.value;
+    final disponibili = immaginiSvela.keys
+        .where((w) => g.sasd.conosce(rispostaSvela(w, lingua))).toList();
+    _parole = disponibili.length < 2 ? disponibili :
+        RotazioneMini.di(g, g.account.codice, lingua)
+            .ordine(SerieMini.svela, disponibili, _rnd).take(5).toList();
     _nuova();
   }
 
   void _nuova() {
+    if (_parole.length > 1) {
+      RotazioneMini.di(g, g.account.codice, Lingua.codice.value).mostra(SerieMini.svela, _immagine);
+    }
     _aperte = {};
     _apri(3);
     _tentativi = 0;

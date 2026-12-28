@@ -61,6 +61,7 @@ export const INTERRUTTORI = [
   carta("tavolo_indagini", "Tavolo delle indagini", "Collegamenti e deduzioni nelle storie Detective."),
   carta("musica_dinamica", "Musica dinamica", "Adatta il sottofondo al ritmo della partita."),
   carta("replay_sfide", "Replay delle sfide", "Mostra i progressi a fine duello e i contributi di squadra."),
+  carta("varieta_party", "Varietà nelle rivincite Party", "Nelle nuove stanze distribuisce i ruoli segreti e ricorda i testi recenti fino alla chiusura della stanza."),
   carta("ritmo_party", "Ritmo Party TV", "Nelle nuove serate adatta le pause ai testi e ai sorpassi. I tempi per giocare e votare restano invariati."),
   carta("momenti_party", "Momenti della serata", "Racconta i momenti più divertenti prima del podio."),
   carta("osservatorio_club", "Osservatorio del club", "Mostra le scoperte accumulate insieme dal club."),

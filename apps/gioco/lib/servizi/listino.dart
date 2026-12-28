@@ -14,6 +14,9 @@ class Listino {
   /// Prezzo di una spesa del negozio (`aiuto-gettoni3`, `aiuto-gettoni10`, `aiuto-scudo`, `esploratore`).
   static int prezzo(String voce, int base) => _da('prezzi', voce, base);
 
+  static int get benvenuto => premio('tutorial', 20);
+  static int get personale => premio('enigma-personale', 40);
+
   /// Monete di un premio fisso (`costellazione`, `avventura-forziere`, `missione`…).
   static int premio(String voce, int base) => _da('premi', voce, base);
 }

@@ -5,6 +5,20 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 
+## Longevità delle modalità esistenti · 28/12/2026
+
+Ramo `codex/allusive-collezione-3d`, base `cb005ce1`. I [risultati e i comandi riproducibili](LONGEVITA.md) distinguono le simulazioni dai dati di gioco reali.
+
+1. **Party TV**. Con `funzioni.varieta_party` le nuove stanze conservano lo storico recente di temi, spunti, carte e ruoli fra rivincite. Ripetizioni nella stessa posizione in 1.552 coppie su 3.000 prima e zero nel campione con rotazione.
+2. **Avventura**. Distribuzione delle tappe più accessibili lungo i nuovi percorsi, con conservazione di quelli salvati e del segnalibro. Il catalogo di Verdure contiene una sola tappa facile.
+3. **Detective**. Ordine casuale alla prima apertura, stabile alla ripresa. Nei cinque episodi del Corvo il primo sospettato era sempre colpevole. Ora lo è in 249 aperture su 1.000. Distinte le prove dalle ipotesi sul movente.
+4. **Minigiochi**. Rotazione per profilo e lingua in Intruso, Svela e Catena libera, controllo delle sequenze iniziali di Ordina e meno confronti ridondanti in Ponte. Motore delle affinità invariato.
+5. **Economia**. Il riepilogo distingue stima, zero confermato e accredito effettivo. Allineati gli importi al listino e ordinati gli invii dei movimenti per sessione. Sei scenari da 180 giorni, senza variazioni di prezzi o tetti.
+6. **Multiplayer**. Posti ufficiali e vittorie condivise in Battaglia. Un ritiro volontario prima del termine esclude dal premio. Obiettivo dell'ultimo round sul 2–0 nel 2 contro 2. Simulate 4.000 partite.
+7. **Sessioni prolungate**. Prova di 120 partite tramite tastiera Flutter con verifiche dopo 30, 60 e 120 minuti virtuali. Nessun callback di animazione rimasto alla chiusura. La temperatura richiede una misura su dispositivo.
+
+**Verifica locale.** Superati 231 test Flutter su 53 file e 166 test Node. Controllate 22 chiavi e variabili nelle sei lingue. Analisi Dart senza errori o avvisi, con 12 segnalazioni informative di deprecazione. Compilazione Flutter Web in copia temporanea, archivio diviso e ricontrollato, avvio e ingresso ospite fino alla prima parola in Chromium a 320×568 e 430×932. Servizio di cache del browser disabilitato dal banco di prova, endpoint remoti e autenticazione esterna esclusi. La prova non copre il rilascio, il riscaldamento reale o la produzione. Le modifiche a Party e all'arbitraggio richiedono anche l'aggiornamento del worker. Nessuna build iOS.
+
 ## Sette interventi sulle modalità esistenti · 28/12/2026
 
 Ramo `codex/allusive-collezione-3d`, a partire da `252ad419`. Interventi nell’app Flutter, nel servizio delle partite e nella Party TV. Restano invariati catalogo, motore delle affinità, punteggi e accrediti ufficiali.

@@ -4,11 +4,13 @@ part of 'detective.dart';
 /// il verdetto. Vale anche per i salvataggi precedenti al taccuino.
 class _RipresaIndagine extends StatelessWidget {
   final List<CapitoloCaso> capitoli;
+  final List<List<int>> ordine;
   final Map<String, bool> scelte;
   final Set<String> scartati;
   final bool compatto;
   const _RipresaIndagine({
     required this.capitoli,
+    required this.ordine,
     required this.scelte,
     required this.scartati,
     required this.compatto,
@@ -18,8 +20,8 @@ class _RipresaIndagine extends StatelessWidget {
   Widget build(BuildContext context) {
     final tenuti = [
       for (final (c, cap) in capitoli.indexed)
-        for (final (i, indizio) in cap.indizi.indexed)
-          if (scelte['$c-$i'] == true) indizio.testo,
+        for (final i in ordine[c])
+          if (scelte['$c-$i'] == true) cap.indizi[i].testo,
     ];
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -133,9 +135,10 @@ class _ConfermaIndagine extends StatelessWidget {
 class _BilancioCapitolo extends StatelessWidget {
   final int numero;
   final List<IndizioGiallo> indizi;
+  final List<int> ordine;
   final Map<String, bool> scelte;
   const _BilancioCapitolo(
-      {required this.numero, required this.indizi, required this.scelte});
+      {required this.numero, required this.ordine, required this.indizi, required this.scelte});
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -146,8 +149,8 @@ class _BilancioCapitolo extends StatelessWidget {
                   color: kOroChiaro,
                   fontSize: 13,
                   fontWeight: FontWeight.w600)),
-          for (final (i, prova) in indizi.indexed)
-            _riscontro(prova, scelte['$numero-$i']),
+          for (final i in ordine)
+            _riscontro(indizi[i], scelte['$numero-$i']),
         ]),
       );
 

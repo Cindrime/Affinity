@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
+import '../servizi/rotazione_mini.dart';
 import '../servizi/effetti.dart';
 import '../tema.dart';
 import '../widget/tastiera.dart';
@@ -31,6 +32,9 @@ List<(String, String)> _parole(Gioco g) => [
             (g.sasd.percentuali?.contiene(e.parola) ?? g.sasd.conosce(e.parola)))
           (e.parola, temaDelCatalogo(g, e) ?? 'Varie'),
     ];
+
+RotazioneMini _rotazione(Gioco g) =>
+    RotazioneMini.di(g, g.account.codice, Lingua.codice.value);
 
 /// Somiglianza 0..100 come la vede il giocatore (stessa scala delle percentuali del gioco).
 double _sim(Gioco g, String a, String b) => g.sasd.valuta(g.perParola(a), b).percentuale ?? 0;
@@ -248,8 +252,9 @@ class _SchermataCatenaState extends State<SchermataCatena> {
         _disponibile = false;
         return;
       }
-      final libere = [for (final x in p) x.$1]..shuffle(_rnd);
+      final libere = _rotazione(g).ordine(SerieMini.catena, p.map((x) => x.$1), _rnd);
       prima = libere.firstWhere((w) => _buonaPartenza(p, w), orElse: () => libere.first);
+      _rotazione(g).mostra(SerieMini.catena, prima);
     }
     _catena = [(prima, 100)];
     _resta = _secondi;
@@ -501,7 +506,8 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
   void _prossima() {
     final temi = _perTema.keys.toList();
     // il tema giusto e l'intruso: si sceglie l'intruso più lontano dal gruppo tra alcuni candidati
-    _tema = temi[_rnd.nextInt(temi.length)];
+    _tema = _rotazione(g).ordine(SerieMini.intruso, temi, _rnd).first;
+    _rotazione(g).mostra(SerieMini.intruso, _tema);
     // il gruppo: tra 6 parole del tema le 4 più legate tra loro, così nessuna sembra a sua volta l'intrusa
     // (giro da giocatore nuovo 18/12/2026: «stazione» con camion, tram, autobus e l'intrusa «zebra»)
     final pescate = ([..._perTema[_tema]!]..shuffle(_rnd)).take(6).toList();
@@ -689,30 +695,8 @@ class _SchermataPonteState extends State<SchermataPonte> {
     _prossima();
   }
 
-  /// Vicinanza che conta come «legame» per il ponte (stessa scala delle percentuali del gioco).
-  static const _legame = 25.0;
-  final _righe = <String, Map<String, double>>{};
   final _usate = <String>{};
-  Map<String, double> _riga(List<(String, String)> p, String a) => _righe[a] ??= {for (final w in p) w.$1: _sim(g, a, w.$1)};
-
-  /// Due parole lontane tra loro ma con almeno un ponte vero tra le parole del gioco
-  /// (QA 7/12: coppie a caso come pettine/biscotto o forchetta/aeroporto non avevano nessun ponte sopra il 2–3%).
-  (String, String)? _coppiaConPonte(List<(String, String)> p) {
-    final ordine = [for (final x in p) x.$1]..shuffle(_rnd);
-    for (final a in ordine.take(30)) {
-      if (_usate.contains(a)) continue;
-      final ra = _riga(p, a);
-      final ponti = [for (final w in ordine) if (w != a && ra[w]! >= _legame) w];
-      if (ponti.isEmpty) continue;
-      for (final b in ordine) {
-        if (b == a || _usate.contains(b) || ra[b]! >= _legame) continue;
-        final rb = _riga(p, b);
-        if (rb[a]! >= _legame) continue;
-        if (ponti.any((w) => w != b && rb[w]! >= _legame)) return (a, b);
-      }
-    }
-    return null;
-  }
+  final _ponti = MemoriaPonte();
 
   void _prossima() {
     final p = _parole(g);
@@ -720,14 +704,16 @@ class _SchermataPonteState extends State<SchermataPonte> {
       _disponibile = false;
       return;
     }
-    final c = _coppiaConPonte(p);
+    final ordine = _rotazione(g).ordine(SerieMini.ponte, p.map((x) => x.$1), _rnd);
+    _ponti.prepara(ordine, g.sasd);
+    double valore(String a, String b) => _sim(g, a, b);
+    final c = coppiaConPonte(ordine, _usate, (a, b) => _ponti.collegati(a, b, valore));
     if (c != null) {
       _a = c.$1;
       _b = c.$2;
     } else {
       // Una lingua con poche parole può non offrire alcuna coppia valida.
       // Evita di cercarla all'infinito senza modificare la soglia del gioco.
-      final ordine = [for (final x in p) x.$1]..shuffle(_rnd);
       _disponibile = false;
       for (final a in ordine) {
         final b = ordine.where((w) => w != a && _sim(g, a, w) <= 40).firstOrNull;
@@ -740,6 +726,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
       if (!_disponibile) return;
     }
     _usate..add(_a)..add(_b);
+    _rotazione(g)..mostra(SerieMini.ponte, _a)..mostra(SerieMini.ponte, _b);
     _tentativi = 0;
     _migliore = 0;
     _msg = _aehtra = null;
@@ -976,10 +963,12 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
       _disponibile = false;
       return;
     }
-    for (var tent = 0; tent < 30; tent++) {
-      _centro = p[_rnd.nextInt(p.length)].$1;
+    final centri = _rotazione(g).ordine(SerieMini.ordina, p.map((x) => x.$1), _rnd);
+    final limite = math.min(30, centri.length);
+    for (var tent = 0; tent < limite; tent++) {
+      _centro = centri[tent];
       // 5 parole a distanze ben diverse: una vicina, alcune medie, una lontana
-      final candidati = [for (final x in p) x.$1].where((w) => w != _centro).toList()..shuffle(_rnd);
+      final candidati = centri.where((w) => w != _centro).toList()..shuffle(_rnd);
       _vic = {for (final w in candidati) w: _sim(g, _centro, w)};
       candidati.sort((a, b) => _vic[b]!.compareTo(_vic[a]!));
       final scelte = <String>[];
@@ -987,7 +976,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
         if (scelte.every((x) => (_vic[x]! - _vic[w]!).abs() >= _distanza)) scelte.add(w);
         if (scelte.length == 5) break;
       }
-      if (tent == 29 && scelte.length < 5) {
+      if (tent == limite - 1 && scelte.length < 5) {
         for (final w in candidati) {
           if (!scelte.any((x) => _vic[x] == _vic[w])) scelte.add(w);
           if (scelte.length == 5) break;
@@ -998,9 +987,14 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
         }
         scelte.sort((a,b) => _vic[b]!.compareTo(_vic[a]!));
       }
-      if (scelte.length == 5 || tent == 29) {
+      if (scelte.length == 5 || tent == limite - 1) {
         _giusto = scelte;
         _parole5 = [...scelte]..shuffle(_rnd);
+        // Evita una manche già risolta, anche con la tolleranza del controllo.
+        if (List.generate(5, _corretta).every((ok) => ok)) {
+          _parole5 = _parole5.reversed.toList();
+        }
+        _rotazione(g).mostra(SerieMini.ordina, _centro);
         break;
       }
     }
