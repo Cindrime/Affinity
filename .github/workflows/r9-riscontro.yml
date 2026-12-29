@@ -1,0 +1,54 @@
+name: Riscontro Apple e rimozione credenziali temporanee R9
+on:
+  push:
+    branches: [codex/r8-ios-local]
+    paths: [.github/workflows/r9-riscontro.yml]
+permissions:
+  contents: read
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6f73be214e6a6d613d0c9b38460460c19a13d1c1
+          persist-credentials: false
+          sparse-checkout: strumenti
+      - run: pip install -q pyjwt cryptography
+      - name: Rimuovi soltanto chiave e busta monouso
+        working-directory: strumenti
+        env:
+          CM: ${{ secrets.CODEMAGIC_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          from r8_ci import cm,cleanup,require
+          code,b=cm("GET","/builds/6b34003eb2e748edcbf50874")
+          require(code==200,"status HTTP "+str(code))
+          build=b.get("build",b)
+          require(build.get("branch")=="codex/r8-ios-local","branch")
+          cleanup(build["appId"])
+          PY
+      - name: Solo lettura sul job esistente e su Apple
+        if: always()
+        working-directory: strumenti
+        env:
+          CM: ${{ secrets.CODEMAGIC_API_TOKEN }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 -u - <<'PY'
+          from r8_ci import inspect,cm,require,time
+          for i in range(30):
+              _,_,app=inspect()
+              code,b=cm("GET","/builds/6b34003eb2e748edcbf50874")
+              require(code==200,"status")
+              build=b.get("build",b)
+              require(build["appId"]==app,"app")
+              print("R8CHECK status",build["status"])
+              for j,a in enumerate(build["buildActions"]):
+                  if j>=23:print("R8CHECK step",j,a.get("status"))
+              if build["status"] in ("finished","failed","canceled","cancelled","timeout","warning"):break
+              time.sleep(60)
+          PY
