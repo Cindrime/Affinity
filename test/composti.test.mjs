@@ -11,6 +11,7 @@ const root = new URL("../", import.meta.url);
 const assets = { fetch: async (req) => { try { return new Response(await readFile(new URL(new URL(req.url).pathname.slice(1), root))); } catch { return new Response(null, { status: 404 }); } } };
 const aspetto = (regole = {}) => ({ idFromName: () => "aspetto", get: () => ({ fetch: async () => Response.json({ regole }) }) });
 const acceso = { ASSETS: assets, ASPETTO: aspetto() };
+const senzaStime = { ASSETS: { fetch: assets.fetch }, ASPETTO: aspetto({ "funzioni.affinita_stime": { valore: false } }) };
 const spento = { ASSETS: assets, ASPETTO: aspetto({ "funzioni.parole_composte": { valore: false } }) };
 const esempi = { it: "libero professionista", en: "driver's license", es: "luna de miel", pt: "lua de mel", fr: "lune de miel", de: "schwarzer tee" };
 
@@ -74,9 +75,13 @@ test("composti: le soluzioni si accettano comunque scritte, in 6 lingue", () => 
 
 test("composti: partita vera in italiano", async () => {
   const e = [...enigmi.values()].find((x) => x.parola === "candela");
-  const { punteggio, esatta } = await valutaIpotesi(acceso, e, "lampada da tavolo");
+  // Senza un voto suo vale il più alto dei pezzi; con la tabella delle stime ha il suo, uguale comunque lo si scriva.
+  const { punteggio, esatta } = await valutaIpotesi(senzaStime, e, "lampada da tavolo");
   assert.equal(esatta, false);
-  assert.equal(punteggio, Math.max((await valutaIpotesi(acceso, e, "lampada")).punteggio, (await valutaIpotesi(acceso, e, "tavolo")).punteggio));
+  assert.equal(punteggio, Math.max((await valutaIpotesi(senzaStime, e, "lampada")).punteggio, (await valutaIpotesi(senzaStime, e, "tavolo")).punteggio));
+  const suo = (await valutaIpotesi(acceso, e, "lampada da tavolo")).punteggio;
+  assert.ok(suo > 0 && suo < 100);
+  assert.equal((await valutaIpotesi(acceso, e, "lampadadatavolo")).punteggio, suo);
   assert.equal((await valutaIpotesi(acceso, e, "gatto tavolo")).punteggio, null);
 });
 
