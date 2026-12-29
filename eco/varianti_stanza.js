@@ -4,6 +4,7 @@ import { enigmi, internazionale, inLingua, formeIn, rispostaEsatta } from "./per
 import { percentualeTorneo, taraturaPrivata } from "./affinita.js";
 import { percentualeLingua } from "./motore_lingue.js";
 import { percentualeConMira, parolaNuovaMira } from "./affinita_mira.js";
+import { compostoNoto, percentualeTesto } from "./composti.js";
 import { offensivo } from "./filtro_nick_5a.js";
 import temi from "../apps/gioco/assets/dati/temi.json" with { type: "json" };
 
@@ -46,7 +47,8 @@ export async function verificaCreazione(env, modo, variante, ids) {
 const conclusa = x => !!(x?.risolta || x?.arreso);
 const assente = g => g.uscito || g.assente;
 const compagno = (sa, io) => sa.giocatori.find(g => g.id !== io.id && g.squadra === io.squadra);
-const singola = p => p.length <= 40 && /^\p{L}+(?:['-]\p{L}+)*$/u.test(p);
+// una parola del gioco, anche composta: «libero professionista» (29/12/2026)
+const singola = p => p.length <= 40 && /^\p{L}+(?:['’ -]\p{L}+)*$/u.test(p);
 const giusta = (e, parola, lingua) => rispostaEsatta(formeIn(e, lingua), parola, lingua);
 
 function inBluff(sa, ora) {
@@ -100,22 +102,24 @@ function bluff(sa, io, x, b, ora, e) {
 async function percentuale(env, e, lingua, parola) {
   const versione = inLingua(e, lingua);
   const l = versione === e ? "it" : lingua;
-  const tentativo = await parolaNuovaMira(env, l, e.id, parola) || parola;
-  const base = versione === e
-    ? await percentualeTorneo(env, e.parola, tentativo, { obbligatoria: !!taraturaPrivata(env) })
-    : await percentualeLingua(env, l, versione.parola, tentativo);
-  const p = await percentualeConMira(env, l, e.id, tentativo, base);
+  const p = await percentualeTesto(env, l, e.id, parola, async (una) => {
+    const tentativo = await parolaNuovaMira(env, l, e.id, una) || una;
+    const base = versione === e
+      ? await percentualeTorneo(env, e.parola, tentativo, { obbligatoria: !!taraturaPrivata(env) })
+      : await percentualeLingua(env, l, versione.parola, tentativo);
+    return percentualeConMira(env, l, e.id, tentativo, base);
+  }, (una) => giusta(e, una, lingua));
   return Number.isFinite(p) ? Math.min(99, Math.max(0, p)) : null;
 }
 
 // Solo una parola nota può uscire dalla schermata privata. Un punteggio
 // numerico (anche zero) proviene dal vocabolario della lingua. Il motore può
 // stimare un composto dai suoi pezzi: con i separatori serve invece una
-// corrispondenza intera nel catalogo editoriale, mai testo libero.
+// corrispondenza intera nel catalogo editoriale o nell'elenco dei composti, mai testo libero.
 const cataloghi = new Map();
-function nota(parola, p, lingua) {
+async function nota(env, parola, p, lingua) {
   if (!singola(parola)) return false;
-  if (p !== null && /^\p{L}+$/u.test(parola)) return true;
+  if (p !== null && (/^\p{L}+$/u.test(parola) || await compostoNoto(env, lingua, parola))) return true;
   if (!cataloghi.has(lingua)) {
     const parole = new Set();
     for (const e of enigmi.values()) {
@@ -162,7 +166,7 @@ export async function mossa(utenti, sa, io, b, ora, vietate) {
   try { p = await percentuale(utenti.env, e, io.lingua, parola); }
   catch { return [503, "Il tentativo non è stato registrato. Riprova."]; }
   const altro = compagno(sa, io);
-  const condivisibile = nota(parola, p, io.lingua) && !vietate.test(parola) &&
+  const condivisibile = await nota(utenti.env, parola, p, io.lingua) && !vietate.test(parola) &&
     !giusta(e, parola, altro?.lingua || io.lingua);
   x.best = Math.max(x.best, p ?? 0);
   x.ultimo = { parola, best: p ?? 0, condivisibile };

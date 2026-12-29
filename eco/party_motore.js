@@ -14,6 +14,7 @@ import { creaAttivita } from "./party_attivita.js";
 import { asta, latoAssente } from "./party_asta.js";
 import { momentoRound, finaleParty } from "./party_momenti.js";
 import { disegno } from "./party_disegno.js";
+import { piana } from "./composti.js";
 
 export const MAX_GIOCATORI = 10;
 export const MIN_GIOCATORI = 2;
@@ -403,7 +404,7 @@ export const TIPI = {
         if (g.id !== r.impostore || r.ultima) return { errore: "Tocca all'impostore." };
         const p = normalizza(a.testo);
         if (!p) return { errore: "Scrivi la parola." };
-        r.ultima = { parola: p, giusta: r.forme.some((f) => normalizza(f) === p) };
+        r.ultima = { parola: p, giusta: r.forme.some((f) => normalizza(f) === p || piana(f) === piana(p)) };
         return { ok: true, fatto: true };
       }
       return { errore: "Il round è chiuso." };

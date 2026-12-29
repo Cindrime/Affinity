@@ -102,7 +102,7 @@ export function creaAttivita({ normalizza, pulisci }) {
   const testo = a => typeof a.testo === "string" ? pulisci(a.testo, 60) : "";
   // Confronto letterale per i giochi dal vivo, senza consultare il motore delle affinità.
   const chiave = x => normalizza(x).normalize("NFD").replace(/\p{M}/gu, "")
-    .replace(/^(?:(?:il|lo|la|gli|le|i|un|una|uno)\s+|(?:l|un)')/u, "").replace(/[.!?]+$/, "").trim();
+    .replace(/^(?:(?:il|lo|la|gli|le|i|un|una|uno)\s+|(?:l|un)')/u, "").replace(/[.!?]+$/, "").replace(/[\s'-]/g, "");
   const tribunale = giuria(["Innocente", "Colpevole"]);
 
   function indovinello(mimo) {
