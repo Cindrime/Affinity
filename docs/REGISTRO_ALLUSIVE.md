@@ -382,3 +382,5 @@ Verifica iOS · 29/12/2026. Dopo il job rimasto senza runner, il run [5257646590
 R9 Bekko + Harrier (0,499 / 0,685 / 0,745) precede R11 (0,499 / 0,678 / 0,740) sul secondo esame e sulla prova cieca. R12 incompleto al congelamento. Identità app e cache `r9-ed-8079056ea689-v1`. R8 rimane nei nomi tecnici del bridge e del formato. Sul Mac il pacchetto cifrato viene verificato, aperto in una directory temporanea e confrontato con il manifest dei 14 file. La firma richiede parità del core con PyTorch su IT e pt-BR entro 0,01 e l'upload verifica gli hash del bundle e il destinatario interno unico. Nessun peso negli artefatti CI. Resta da misurare su iPhone il limite di 3 secondi in Solo a freddo e a caldo. Per le parole fuori dalla tabella token rimane il ripiego. La cache globale Solo richiede il backend abilitato separatamente. Nessun rilascio in produzione.
 
 Controllo del primo passaggio Codemagic R9 fallito prima della firma. Il monitor riporta solo metadati e classi di errore consentite.
+
+Diagnosi CM tramite confronto del log privato con una lista chiusa di errori. Nessuna pubblicazione di URL o contenuto del log.

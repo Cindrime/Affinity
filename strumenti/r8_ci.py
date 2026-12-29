@@ -113,7 +113,24 @@ if __name__ == "__main__":
                 for k in ('startedAt','finishedAt','startTime','endTime','duration','exitCode'):
                     if k in a and re.fullmatch('[0-9TZ:.-]+',str(a[k])):
                         print('R8CHECK',k,a[k])
-                for marker in ('HTTPError','URLError','SSLError','ValueError','CalledProcessError','FileNotFoundError','SyntaxError','TimeoutError','KeyError','unbound variable'):
-                    if marker in str(a):
+                import urllib.parse, urllib.request
+                link=a.get('logUrl','')
+                parts=urllib.parse.urlsplit(link)
+                host=parts.hostname or ''
+                print("R8CHECK host",host if host in ("api.codemagic.io","codemagic.io","storage.googleapis.com") else "other")
+                trace=""
+                if host in ('api.codemagic.io','codemagic.io','storage.googleapis.com') and parts.scheme=='https':
+                    class NoForward(urllib.request.HTTPRedirectHandler):
+                        def redirect_request(self,*args):return None
+                    hdr={'x-auth-token':os.environ['CM']} if host=='api.codemagic.io' else {}
+                    try:
+                        req=urllib.request.Request(link,headers=hdr)
+                        with urllib.request.build_opener(NoForward).open(req,timeout=15) as r:
+                            trace=r.read(2000000).decode(errors="replace")
+                            print("R8CHECK length",len(trace))
+                    except urllib.error.HTTPError as e:
+                        print("R8CHECK log HTTP",e.code)
+                for marker in ("Ricezione privata","invalid","error reading","command not found","No such file","line 4","line 5","line 6","line 7","line 8","line 9","exit code 1","RECEIVE","CM_COMMIT","CM_BRANCH","R9_EXPECTED_COMMIT","bad decrypt","bad key","unable to load","decrypt error","zstd","not found","Error decrypting","HTTP Error","Permission denied","error in cms",'HTTPError','URLError','SSLError','ValueError','CalledProcessError','FileNotFoundError','SyntaxError','TimeoutError','KeyError','unbound variable'):
+                    if marker in trace:
                         print('R8CHECK error',marker)
         print('R8CHECK keys',' '.join(k for k in b if re.fullmatch('[A-Za-z_]+',k)))
