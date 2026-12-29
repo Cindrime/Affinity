@@ -27,6 +27,14 @@ export const LINGUE_MIRA = ['it', 'en', 'es', 'pt', 'fr', 'de'];
 // affinità dal server» (pannello › Interruttori): spento = l'app usa solo il file scaricato.
 export const CHIAVE_DAL_SERVER = 'funzioni.affinita_dal_server';
 
+// Stime (29/12/2026, Andrei: un modello per le affinità senza costi d'uso): un modello piccolo, addestrato UNA volta sui voti di
+// Mira, ha calcolato fuori dal server i voti delle parole che Mira non ha mai giudicato e degli enigmi nuovi senza voti.
+// Qui ci sono solo le tabelle pronte: data/affinita/stima/<lingua>/p<n>.json.gz = { soluzione: "\nparola\tcentesimi…" }, con
+// n = parteMira(soluzione). La chiave è la SOLUZIONE nella lingua, non l'enigma: un enigma nuovo con una soluzione già
+// calcolata ha subito i suoi legami. Nessun modello gira sul server. Un voto di Mira vale sempre più di una stima. Interruttore «Affinità stimate»: spento = solo i voti di Mira.
+// Le prepara strumenti/affinita_modello/.
+export const CHIAVE_STIME = 'funzioni.affinita_stime';
+
 const statoRegole = new WeakMap(); // ASPETTO → Map(chiave → { t, v }): si rilegge al massimo ogni minuto
 export function miraAccesa(env, ora = Date.now()) { return regolaAccesa(env, CHIAVE_MIRA, ora); }
 export async function regolaAccesa(env, chiave, ora = Date.now()) {
@@ -103,8 +111,58 @@ export function testaMira(env, lingua) {
     return j?.formato === 1 && j.lingua === lingua && typeof j.versione === 'string' && j.parti === PARTI_MIRA ? j : null;
   });
 }
-/** Stringa dei punteggi di un enigma ("\nparola\tcentesimi…"), o null se Mira non ha punteggi per quell'enigma. */
+/** Voti di Mira e, sotto, le stime delle parole che Mira non ha giudicato (nessuna parola due volte: vince Mira). */
+export function unisciStime(mira, stime) {
+  if (typeof stime !== 'string' || !stime) return mira;
+  if (typeof mira !== 'string' || !mira) return stime;
+  const viste = new Set();
+  for (const r of mira.split('\n')) { const t = r.indexOf('\t'); if (t > 0) viste.add(r.slice(0, t)); }
+  let s = mira;
+  for (const r of stime.split('\n')) { const t = r.indexOf('\t'); if (t > 0 && !viste.has(r.slice(0, t))) s += '\n' + r; }
+  return s;
+}
+const uniti = new WeakMap(); // ASSETS → Map(chiave → stringa unita), solo gli ultimi enigmi giocati
+const MAX_UNITI = 24; // ~60-100 KB l'uno
+/** Stringa dei punteggi di un enigma ("\nparola\tcentesimi…"): voti di Mira più le stime; null se non c'è niente. */
 export async function righeEnigmaMira(env, lingua, id) {
+  const mira = await righeSoloMira(env, lingua, id);
+  if (!LINGUE_MIRA.includes(lingua) || typeof id !== 'string' || !env?.ASSETS || !(await regolaAccesa(env, CHIAVE_STIME))) return mira;
+  const k = lingua + ':' + id;
+  if (!uniti.has(env.ASSETS)) uniti.set(env.ASSETS, new Map());
+  const m = uniti.get(env.ASSETS);
+  if (m.has(k)) { const v = m.get(k); m.delete(k); m.set(k, v); return v; }
+  const sol = await soluzioneDi(env, lingua, id);
+  if (!sol) return mira;
+  const n = parteMira(sol);
+  const p = await inCache(env, 's:' + lingua + ':' + n, async () => (await leggiAsset(env, '/data/affinita/stima/' + lingua + '/p' + n + '.json.gz')) || {});
+  const s = p && Object.prototype.hasOwnProperty.call(p, sol) ? unisciStime(mira, p[sol]) : mira;
+  if (p) { m.set(k, s); if (m.size > MAX_UNITI) m.delete(m.keys().next().value); }
+  return s;
+}
+const soluzioni = new WeakMap(); // ASSETS → Map(id → { t, v: { lingua: soluzione } }), solo in memoria
+const pulita = (x) => String(x ?? '').normalize('NFC').trim().toLowerCase().replaceAll('’', "'");
+/** Soluzione di un enigma in una lingua: dal catalogo del gioco (data/affinita/stima/catalogo.json) o dal server. Null se non si sa. */
+export async function soluzioneDi(env, lingua, id, ora = Date.now()) {
+  const cat = await inCache(env, 'testa:catalogo', async () => (await leggiAsset(env, '/data/affinita/stima/catalogo.json')) || {});
+  if (cat && Object.prototype.hasOwnProperty.call(cat, id)) return cat[id][lingua] || null;
+  if (!/^aehtra-\d{1,9}$/.test(id) || !env.RACCOLTA) return null;
+  if (!soluzioni.has(env.ASSETS)) soluzioni.set(env.ASSETS, new Map());
+  const m = soluzioni.get(env.ASSETS), c = m.get(id);
+  if (c && ora - c.t < 600e3) return c.v[lingua] || null; // una correzione dell'admin si vede entro 10 minuti
+  const v = {};
+  try {
+    const r = await env.RACCOLTA.get(env.RACCOLTA.idFromName('principale')).fetch(new Request('https://x/api/enigmi-uno?id=' + id));
+    if (!r.ok) return null;
+    const e = (await r.json()).enigma;
+    if (e?.stato && e.stato !== 'ok') return null; // enigma non ancora approvato: niente aiuti a chi prova gli id
+    if (e?.parola) v.it = pulita(e.parola);
+    for (const l of LINGUE_MIRA) { const a = e?.lingue?.[l]?.accettate?.[0]; if (l !== 'it' && a) v[l] = pulita(a); }
+  } catch { return c ? c.v[lingua] || null : null; }
+  m.set(id, { t: ora, v }); if (m.size > 500) m.delete(m.keys().next().value);
+  return v[lingua] || null;
+}
+/** Solo i voti dati da Mira ("\nparola\tcentesimi…"), senza stime; null se Mira non ha giudicato quell'enigma. */
+export async function righeSoloMira(env, lingua, id) {
   const t = await testaMira(env, lingua);
   if (!t || typeof id !== 'string') return null;
   const n = parteMira(id);
@@ -155,7 +213,7 @@ export async function percentualeConMira(env, lingua, id, parola, base) {
 /** true se Mira ha punteggi per l'enigma ma non ha giudicato [parola] (va nella coda «da giudicare»). */
 export async function nonGiudicataMira(env, lingua, id, parola) {
   if (!(await punteggiMira(env, lingua))) return false;
-  const righe = await righeEnigmaMira(env, lingua, id);
+  const righe = await righeSoloMira(env, lingua, id);
   return righe != null && valoreMira(righe, parola) === undefined;
 }
 

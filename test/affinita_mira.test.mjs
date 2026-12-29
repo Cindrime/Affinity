@@ -140,3 +140,35 @@ test("Legami dal server: un enigma, tutti i legami (anche quelli che il file del
   }
   assert.ok(piu > 0, "nessun legame in più sul server");
 });
+
+test("Affinità stimate: riempiono solo le parole che Mira non ha giudicato, con interruttore", async () => {
+  const { gzipSync } = await import("node:zlib");
+  const { unisciStime, righeSoloMira, parteMira, nonGiudicataMira, soluzioneDi } = await import("../eco/affinita_mira.js");
+  assert.equal(unisciStime("\npane\t9000", "\npane\t100\nforno\t7000"), "\npane\t9000\nforno\t7000"); // vince Mira, nessun doppione
+  assert.equal(unisciStime(null, "\nforno\t7000"), "\nforno\t7000");
+  assert.equal(unisciStime("\npane\t9000", undefined), "\npane\t9000");
+  const f = await leggi("it"), id = Object.keys(f.soluzioni).find((k) => Object.keys(f.soluzioni[k]).length > 5);
+  const [w, v] = Object.entries(f.soluzioni[id])[0], nuovo = "aehtra-900001", bozza = "aehtra-900002";
+  const tabelle = { zzsole: `\n${w}\t1\nzzstimata\t4200`, zzluna: "\nzznuova\t6500\nlibero professionista\t5100\nliberoprofessionista\t5100" };
+  const pezzo = (n) => gzipSync(JSON.stringify(Object.fromEntries(Object.entries(tabelle).filter(([k]) => parteMira(k) === n))));
+  const finti = () => ({ fetch: async (req) => {
+    const u = new URL(req.url).pathname, m = /affinita\/stima\/it\/p(\d+)\.json\.gz$/.exec(u);
+    return m ? new Response(pezzo(Number(m[1]))) : u.endsWith("/stima/catalogo.json") ? Response.json({ [id]: { it: "zzsole" } }) : assets.fetch(req); } });
+  const regole = (r) => ({ idFromName: () => "aspetto", get: () => ({ fetch: async () => Response.json({ regole: r }) }) });
+  // il server conosce la soluzione degli enigmi aggiunti dopo: approvato sì, bozza no
+  const RACCOLTA = { idFromName: () => "principale", get: () => ({ fetch: async (r) => Response.json({ enigma: { parola: "Zzluna", stato: r.url.endsWith(nuovo) ? "ok" : "attesa", lingue: { en: { accettate: ["zzmoon"] } } } }) }) };
+  const acceso = { ASSETS: finti(), ASPETTO: regole({}), RACCOLTA }, spento = { ASSETS: finti(), RACCOLTA, ASPETTO: regole({ "funzioni.affinita_stime": { valore: false } }) };
+  assert.equal(await percentualeConMira(acceso, "it", id, w, 3), v / 100);
+  assert.equal(await percentualeConMira(acceso, "it", id, "zzstimata", 3), 42);
+  assert.equal(await percentualeConMira(spento, "it", id, "zzstimata", 3), 0);
+  assert.equal(await percentualeConMira(acceso, "it", nuovo, "zznuova", 3), 65);
+  assert.equal(await percentualeConMira(acceso, "it", nuovo, "libero professionista", 3), 51); // parole composte: con lo spazio e attaccate
+  assert.equal(await percentualeConMira(acceso, "it", nuovo, "liberoprofessionista", 3), 51);
+  assert.equal(await percentualeConMira(spento, "it", nuovo, "zznuova", 3), 3);
+  assert.equal(await soluzioneDi(acceso, "en", nuovo), "zzmoon");
+  assert.equal(await percentualeConMira(acceso, "it", bozza, "zznuova", 3), 3);
+  assert.equal(await nonGiudicataMira(acceso, "it", id, "zzstimata"), true); // una stima non è un voto: resta da giudicare
+  assert.equal(await righeSoloMira(acceso, "it", nuovo), null);
+  const j = await (await chiedi(acceso, "/api/affinita/mira/it/enigma/" + nuovo)).json();
+  assert.match(j.righe, /^\nzznuova\t6500\n/); // l'app già installata legge le stime senza una build
+});
