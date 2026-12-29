@@ -23,15 +23,19 @@ int main(int argc,char**argv) {
     double total=0;
     for(int i=0;i<2;i++){
       int dim=i==0?384:768;
-      float vectors[2][768];
+      float vectors[2][768],paired[2][768];
+      int tokens[2][32],counts[2];
       for(int side=0;side<2;side++){
-        int k=i+2*side, bytes=sqlite3_column_bytes(q,k), tokens[32];
+        int k=i+2*side, bytes=sqlite3_column_bytes(q,k);
         if(bytes<4 || bytes>128 || bytes%4!=0)return 7;
-        std::memcpy(tokens,sqlite3_column_blob(q,k),bytes);
-        if(r8_vector(models[i],tokens,bytes/4,vectors[side],dim)!=dim)return 8;
+        counts[side]=bytes/4;
+        std::memcpy(tokens[side],sqlite3_column_blob(q,k),bytes);
+        if(r8_vector(models[i],tokens[side],bytes/4,vectors[side],dim)!=dim)return 8;
       }
+      if(r8_pair(models[i],tokens[0],counts[0],tokens[1],counts[1],paired[0],paired[1],dim)!=dim)return 9;
+      float batch=r8_head(models[i],p.l,paired[0],paired[1],dim,sqlite3_column_int(q,4));
       float x=r8_head(models[i],p.l,vectors[0],vectors[1],dim,sqlite3_column_int(q,4));
-      if(!std::isfinite(x)||x<0||x>100)return 5;
+      if(!std::isfinite(batch)||std::abs(batch-x)>.01||!std::isfinite(x)||x<0||x>100)return 5;
       total+=x/2;
     }
     sqlite3_finalize(q);

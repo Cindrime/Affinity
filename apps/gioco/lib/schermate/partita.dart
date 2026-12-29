@@ -602,12 +602,13 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
       !(widget.gioco.affinitaPrivataAttiva && widget.gioco.account.registrato &&
         widget.gioco.linguaMotore == 'it');
 
-  Future<Affinita> _valutaTentativo(String parola) async {
+  final _rapportiR8 = <String>[];
+  Future<Affinita> _valutaTentativo(String parola, MisuraSoloR8? misura) async {
     final base = await _valutaBase(parola);
-    if (!mounted || !_soloR8 || _sessioneAffinita != null ||
+    if (!mounted || misura == null || _sessioneAffinita != null ||
         (widget.gioco.affinitaPrivataAttiva && widget.gioco.account.registrato &&
           widget.gioco.linguaMotore == 'it')) return base;
-    return R8Locale.solo(widget.gioco, widget.enigma, base);
+    return R8Locale.solo(widget.gioco, widget.enigma, base, misura);
   }
 
   Future<Affinita> _valutaBase(String parola) async {
@@ -655,13 +656,14 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     final inviato = _input.value;
     final t = inviato.testo.trim();
     if (t.isEmpty || _valutando || _p.finita) return;
+    final misura = _soloR8 ? MisuraSoloR8() : null;
     _valutando = true;
     _timerRisposta = Timer(const Duration(milliseconds: 220), () {
       if (mounted && !_p.finita) _attesaRisposta.value = true;
     });
     final Affinita a;
     try {
-      a = await _valutaTentativo(t);
+      a = await _valutaTentativo(t, misura);
     } finally {
       _timerRisposta?.cancel();
       _valutando = false;
@@ -677,6 +679,13 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
         _p.tentativi.reduce((a,b) => b.percentuale > a.percentuale ? b : a);
     final recordPrima = precedente?.percentuale;
     final e = _p.prova(t, valutazione: a);
+    if (misura != null) {
+      final riga = misura.rapporto(e.tipo == TipoEsito.valido && e.tentativo != null);
+      setState(() {
+        _rapportiR8.add(riga);
+        if (_rapportiR8.length > 8) _rapportiR8.removeAt(0);
+      });
+    }
     if (e.tipo == TipoEsito.valido || e.tipo == TipoEsito.risolto) _codaCommenti.clear();
     if (e.tipo == TipoEsito.sconosciuta) widget.gioco.segnaSconosciuta(t);
     if (e.tentativo case final tentativo?) {
@@ -1398,6 +1407,10 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                                 child: Text(_titolo, style: serif(17, color: kOro), maxLines: 1))
                             : Text(_titolo, style: serif(13.5, color: kOro, spacing: .02), maxLines: 2, overflow: TextOverflow.ellipsis)),
                         const SizedBox(width: 8),
+                        if (_rapportiR8.isNotEmpty)
+                          IconButton(key: const Key('r8-solo'), tooltip: 'Tempi R8 Solo',
+                            icon: const Icon(Icons.speed, color: kOroChiaro),
+                            onPressed: () => R8Locale.mostraSolo(context, _rapportiR8)),
                         if (_restano case final restano?)
                           RepaintBoundary(child: ValueListenableBuilder<int>(
                             valueListenable: restano,

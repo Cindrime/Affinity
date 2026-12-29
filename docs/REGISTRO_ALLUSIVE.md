@@ -370,3 +370,6 @@ R8 · Controllo di compilazione iOS su Actions limitato al ramo dedicato, nessun
 
 Verificata configurazione di firma esistente in Codemagic. Il controllo automatico di App Store Connect ha trovato due gruppi interni automatici, un solo tester in Andrei e nessun destinatario aggiuntivo nel secondo gruppo. Il nuovo percorso richiede il pacchetto privato, la verifica delle impronte nell’archivio e la conferma del gruppo prima dell’export interno. La preparazione del file cifrato sul pod è stata bloccata, nessun trasferimento al Mac o upload.
 Con la chiave CI corrente Apple autorizza la lettura delle build dal gruppo (HTTP 200). Verificata la build preesistente in beta nel gruppo Andrei. Il controllo finale cerca il numero e la versione esatti.
+
+## 29/12/2026 · Tempo dei tentativi Solo
+Il job iOS 162660605569 del run 52570378168 è stato annullato da GitHub senza runner assegnato. Nessun passo avviato. Il tentativo ordinario ora riporta la fonte usata dopo Partita.prova, con tempo dal tasto Invia e limite di tre secondi. Le due parole condividono la lettura dei pesi e mantengono separati attenzione e posizioni. Nuova prova dalla tastiera in integration_test/r8_solo_test.dart su due tentativi in sequenza. Rimane da verificare sul dispositivo. Nessun trasferimento di pesi o invio.

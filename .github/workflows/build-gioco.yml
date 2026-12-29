@@ -90,6 +90,8 @@ jobs:
           ruby ios_extra/aggiungi_widget.rb
           echo "CON_WIDGET=1" >> "$GITHUB_ENV"
       - run: flutter pub get
+      - name: Analisi della prova Solo e del canale iOS
+        run: dart analyze --no-fatal-warnings integration_test/r8_solo_test.dart lib/servizi/r8_locale.dart
       - name: Icona e schermata di avvio
         run: |
           dart run flutter_launcher_icons

@@ -95,6 +95,7 @@ struct Statement {
     }
     if(rc!=SQLITE_DONE)return fail(@"cache");
   }
+  NSString *phase=(!_models[0] && !_models[1]) ? @"cold" : @"warm";
   NSNumber *before=footprint();
   double start=NSProcessInfo.processInfo.systemUptime;
   double sum=0;
@@ -105,25 +106,36 @@ struct Statement {
     int k=j+1;
     int n=j==0?384:768;
     float vectors[2][768];
+    int ids[2][32], counts[2]={0,0};
+    NSString *tags[2];
     for(int side=0;side<2;side++){
       sqlite3_stmt *q=side ? b.p : a.p;
       NSString *word=side ? w : s;
       NSString *tag=[NSString stringWithFormat:@"%@/%d/%@/%@",versionR8,j,l,word];
+      tags[side]=tag;
       NSData *v=[args[@"fresh"] boolValue] ? nil : [_vectors objectForKey:tag];
       if(v && v.length==n*sizeof(float)){
         [v getBytes:vectors[side] length:v.length];
       }else{
-        int ids[32];
+
         int size=sqlite3_column_bytes(q,k);
-        if(size<=0 || size>sizeof(ids) || size%4!=0)return fail(@"tokens");
+        if(size<=0 || size>sizeof(ids[side]) || size%4!=0)return fail(@"tokens");
         const void *blob=sqlite3_column_blob(q,k);
         if(!blob)return fail(@"tokens");
-        memcpy(ids,blob,size);
-        if(r8_vector(_models[j],ids,size/4,vectors[side],n)!=n)return fail(@"encoder");
-        encoded++;
-        NSData *data=[NSData dataWithBytes:vectors[side] length:n*sizeof(float)];
-        [_vectors setObject:data forKey:tag cost:data.length];
+        memcpy(ids[side],blob,size);
+        counts[side]=size/4;
       }
+    }
+    bool pair=counts[0] && counts[1];
+    if(pair && r8_pair(_models[j],ids[0],counts[0],ids[1],counts[1],vectors[0],vectors[1],n)!=n)
+      return fail(@"encoder");
+    for(int side=0;side<2;side++){
+      if(!counts[side])continue;
+      if(!pair && r8_vector(_models[j],ids[side],counts[side],vectors[side],n)!=n)
+        return fail(@"encoder");
+      encoded++;
+      NSData *data=[NSData dataWithBytes:vectors[side] length:n*sizeof(float)];
+      [_vectors setObject:data forKey:tags[side] cost:data.length];
     }
     float x=r8_head(_models[j],l.UTF8String,vectors[0],vectors[1],n,sqlite3_column_int(b.p,0));
     if(!std::isfinite(x)||x<0||x>100)return fail(@"inference");
@@ -133,7 +145,7 @@ struct Statement {
   Statement save;
   if(!save.open(_cache,"INSERT INTO scores VALUES(?,?,?,?,?)",key) ||
      sqlite3_bind_int(save.p,5,cents)!=SQLITE_OK || sqlite3_step(save.p)!=SQLITE_DONE)return fail(@"save");
-  return @{@"source":(encoded ? @"native-ed" : @"head-ed"),@"encoded":@(encoded),@"version":versionR8,@"cents":@(cents),
+  return @{@"source":(encoded ? @"native-ed" : @"head-ed"),@"encoded":@(encoded),@"phase":phase,@"version":versionR8,@"cents":@(cents),
            @"ms":@(lround((NSProcessInfo.processInfo.systemUptime-start)*1000)),
            @"before":before,@"after":footprint()};
 }

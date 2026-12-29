@@ -7,7 +7,26 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'aspetto_remoto.dart';
 import 'dati.dart';
 
+/// Rilevazione in memoria della partita. Nessuna parola o identità nel rapporto.
+class MisuraSoloR8 {
+  final tempo = Stopwatch()..start();
+  String fonte = 'base';
+  String fase = '–';
+  int? motoreMs;
+  int codifiche = 0;
+  Duration get residuo => R8Locale.limite - tempo.elapsed;
+  bool get entro => residuo >= Duration.zero;
+  String rapporto(bool valido) {
+    tempo.stop();
+    final ok = valido && entro && fonte == 'native-ed' &&
+        ((fase == 'cold' && codifiche == 4) || (fase == 'warm' && codifiche > 0));
+    return "${ok ? 'OK' : 'NO'} · $fonte · $fase · $codifiche codifiche"
+        " · ${tempo.elapsedMilliseconds}/3000 ms · motore ${motoreMs ?? '–'} ms";
+  }
+}
+
 class R8Locale {
+  static const limite = Duration(seconds: 3);
   static const versione = 'r8-ed-0c5aabc982f7-v1';
   static const _canale = MethodChannel('allusive/r8');
   static bool get interno => const bool.fromEnvironment('ALLUSIVE_R8_INTERNO') &&
@@ -16,11 +35,12 @@ class R8Locale {
       AspettoRemoto.funzione('affinita_mira') && AspettoRemoto.funzione('affinita_stime');
 
   static Future<Map<String, dynamic>> _calcola(
-      String lingua, String soluzione, String parola, {bool prova = false}) async {
+      String lingua, String soluzione, String parola, {required Duration residuo, bool prova = false}) async {
+    if (residuo <= Duration.zero) throw TimeoutException("Solo");
     final r = await _canale.invokeMapMethod<String, dynamic>('score', {
       'locale': lingua == 'pt' ? 'pt-BR' : lingua,
       'solution': soluzione, 'guess': parola, 'fresh': prova,
-    }).timeout(Duration(seconds: prova ? 60 : 3));
+    }).timeout(residuo);
     final v = r?['cents'];
     if (r == null || r['version'] != versione || v is! int || v < 0 || v >= 10000 ||
         !((r['source'] == 'native-ed' && (!prova || r['encoded'] == 4)) ||
@@ -38,7 +58,7 @@ class R8Locale {
   }
 
   // Opt-in separato, esclusivamente sul backend di staging autenticato.
-  static Future<int?> _archivio(Gioco g, Enigma e, String l, String w, [int? cents]) async {
+  static Future<(int,String)?> _archivio(Gioco g, Enigma e, String l, String w, [int? cents]) async {
     if (g.cacheSoloDisponibile != versione || !g.account.registrato ||
         !AspettoRemoto.funzione('affinita_dal_server')) return null;
     final sessione = g.account.token;
@@ -50,34 +70,70 @@ class R8Locale {
       final n = r?['centesimi'];
       if (sessione == g.account.token && r?['versione'] == versione &&
           const {'tabella','proposta-solo'}.contains(r?['fonte']) &&
-          n is int && n >= 0 && n < 10000) return n;
+          n is int && n >= 0 && n < 10000) return (n, r!['fonte'] as String);
     } catch (_) {
       // Offline. Al prossimo incontro si può replicare la copia SQLite.
     }
     return null;
   }
 
-  static Future<Affinita> solo(Gioco g, Enigma e, Affinita base) async {
+  static Future<Affinita> solo(Gioco g, Enigma e, Affinita base, MisuraSoloR8 misura) async {
     final l = g.linguaMotore;
-    if (!attivo || e.lingua != l || base.esatta || base.percentuale == null ||
-        base.correttaDa != null || !_libera(g.sasd, e, base.parola)) return base;
-    try {
-      final sessione = g.account.token;
-      var cents = await _archivio(g, e, l, base.parola);
-      if (cents == null) {
-        final r = await _calcola(l, e.parola, base.parola);
-        cents = r['cents'] as int;
-        if (sessione == g.account.token && attivo && _libera(g.sasd, e, base.parola)) {
-          unawaited(_archivio(g, e, l, base.parola, cents).then<void>((_) {}));
-        }
-      }
-      if (sessione != g.account.token) return base;
-      if (!attivo || g.linguaMotore != l) return base;
-      if (!_libera(g.sasd, e, base.parola)) return g.sasd.valuta(e, base.parola);
-      return Affinita(cents / 100, base.parola);
-    } catch (_) {
+    Affinita ripiego(String motivo) {
+      misura.fonte = motivo;
       return base;
     }
+    if (!attivo || e.lingua != l || base.esatta || base.percentuale == null ||
+        base.correttaDa != null || !_libera(g.sasd, e, base.parola)) {
+      return ripiego(g.sasd.mira?.giudicata(e.id, base.parola) == true ? 'tabella' : 'base');
+    }
+    try {
+      final sessione = g.account.token;
+      if (!misura.entro) return ripiego('timeout-base');
+      final hit = await _archivio(g, e, l, base.parola).timeout(misura.residuo);
+      final int cents;
+      if (hit == null) {
+        final r = await _calcola(l, e.parola, base.parola, residuo: misura.residuo);
+        cents = r['cents'] as int;
+        misura.fonte = r['source'] as String;
+        misura.motoreMs = r['ms'] as int?;
+        misura.codifiche = r['encoded'] as int? ?? 0;
+        misura.fase = r['phase'] as String? ?? '–';
+      } else {
+        cents = hit.$1;
+        misura.fonte = hit.$2;
+      }
+      if (sessione != g.account.token || !attivo || g.linguaMotore != l) return ripiego('cambio');
+      if (!_libera(g.sasd, e, base.parola)) {
+        misura.fonte = 'base-aggiornata';
+        return g.sasd.valuta(e, base.parola);
+      }
+      if (!misura.entro) return ripiego('timeout');
+      if (hit == null) {
+        unawaited(_archivio(g, e, l, base.parola, cents).then<void>((_) {}));
+      }
+      return Affinita(cents / 100, base.parola);
+    } on TimeoutException {
+      return ripiego('timeout');
+    } on PlatformException catch (ex) {
+      return ripiego('fallback-${ex.code}');
+    } catch (_) {
+      return ripiego('fallback');
+    }
+  }
+
+  static Future<void> mostraSolo(BuildContext context, List<String> righe) async {
+    final p = await PackageInfo.fromPlatform();
+    if (!context.mounted) return;
+    final testo = 'Solo · ${p.version} (${p.buildNumber}) · $versione\n${righe.join("\n")}';
+    await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Ultimi tentativi Solo'),
+      content: SingleChildScrollView(child: SelectableText(testo, key: const Key('r8-report'))),
+      actions: [
+        TextButton(onPressed: () => Clipboard.setData(ClipboardData(text: testo)), child: const Text('Copia')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Chiudi')),
+      ],
+    ));
   }
 
   static Future<String> prova(Gioco g) async {
@@ -96,8 +152,8 @@ class R8Locale {
         final w = parole[i];
         if (!_libera(m, e, w)) continue;
         try {
-          final r = await _calcola('it', e.parola, w, prova: true);
-          if (!_libera(m, e, w) || r['ms'] is! int) throw StateError('Prova non valida');
+          final r = await _calcola('it', e.parola, w, residuo: limite - timer.elapsed, prova: true);
+          if (!_libera(m, e, w) || timer.elapsed > limite || r['ms'] is! int) throw StateError('Prova non valida');
           return '$info\nOK · ${r["source"]} · coppia nuova ${i+1} · ${r["cents"]/100}%'
               '\nMotore ${r["ms"]} ms · totale ${timer.elapsedMilliseconds} ms'
               '\nApp prima/dopo ${r["before"]}/${r["after"]} MiB';
