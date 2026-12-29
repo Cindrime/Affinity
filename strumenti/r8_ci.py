@@ -78,7 +78,7 @@ def cleanup(app):
 if __name__ == "__main__":
     require(os.environ["RAMO"]=="codex/r8-ios-local", "branch")
     mode=os.environ["FASE"]
-    _,_,app=inspect()
+    _apple,_,app=inspect()
     if mode=="prepara": prepare(app)
     if mode=="pulizia": cleanup(app)
 
@@ -112,3 +112,13 @@ if __name__ == "__main__":
         for i,a in enumerate(b.get("buildActions",[])):
             if a.get("status") not in (None,"skipped","pending"):
                 print("R8CHECK step",i,a["status"],a.get("name","")[:40])
+            if a.get("status")=="failed":
+                from datetime import datetime
+                print("R8CHECK seconds",round((datetime.fromisoformat(a["finishedAt"])-datetime.fromisoformat(a["startedAt"])).total_seconds(),2))
+                print("R8CHECK log",bool(a.get('logUrl')))
+        code,d=asc('GET',f'/v1/apps/{_apple}/buildUploads?limit=10&sort=-uploadedDate')
+        print("R8CHECK upload HTTP",code)
+        if code==200:
+            for row in d['data'][:3]:
+                attrs=row['attributes']
+                print('R8CHECK upload',attrs.get('cfBundleVersion'),attrs.get('state'),attrs.get('uploadedDate'))
