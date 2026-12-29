@@ -18,7 +18,6 @@ permissions:
 jobs:
   ios:
     if: github.ref == 'refs/heads/codex/r8-ios-local'
-    needs: verifica
     runs-on: ${{ inputs.mac || 'macos-15-intel' }}
     defaults: { run: { working-directory: apps/gioco } }
     steps:
