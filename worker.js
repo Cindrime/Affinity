@@ -93,6 +93,7 @@ import { copertineAdmin, immagineCasoAdmin } from "./eco/copertine_casi.js";
 import { runpodFetch, elencoPodCompleto, senzaGpu, usaChiamata } from "./eco/runpod.js";
 import * as Eta from "./eco/eta.js";
 import { LINGUE as LINGUE_ENIGMA, baseDi, parolaComune } from "./eco/lingue_enigma.js";
+import { applicaCorrezioni } from "./eco/correzioni_enigmi.js";
 import { quasiUguali } from "./eco/varianti_enigma.js";
 import RISPOSTE from "./eco/risposte.js"; // risposte del catalogo base: solo per i controlli del server, non sono servite al pubblico
 // I segreti stanno su Cloudflare (Settings → Variabili e segreti), non nel codice:
@@ -1773,6 +1774,8 @@ export class Raccolta extends DurableObject {
       const r = await TraduzioniEnigmi.aggiungi(st, b);
       return Response.json(r, { status: r.status || 200 });
     }
+    // correzioni automatiche di enigmi già salvati (eco/correzioni_enigmi.js): la chiama solo importaMira, da fuori non si raggiunge
+    if (pth === "/api/enigmi-correggi" && req.method === "POST") return Response.json(await applicaCorrezioni(this.ctx.storage, await req.json().catch(() => [])));
     if (pth === "/api/import-json-attivo") return Response.json({ attivo: ((await this.ctx.storage.get("cfg:import-json:v1")) || {}).attivo !== false });
     // File di Mira già importati da soli (strumenti/mira_import, 14/12/2026): uno per nome, così non si rimandano.
     if (pth === "/api/mira-import-stato") {
@@ -1856,7 +1859,9 @@ export class Raccolta extends DurableObject {
       // per le versioni vecchie dell'app: tutto ciò che non è approvato va tolto dal telefono
       const nonOk = [];
       if (!tutti) { const tuttiQ = await st.list({ prefix: "q:" }); for (const [, v] of tuttiQ) if (v.stato !== "ok" || ris.has(v.id)) nonOk.push(v.id); }
-      return Response.json({ n: ult, totale: (await st.get("qN")) || 0, enigmi: out, scartati: nonOk });
+      // ?correzioni=1: solo i numeri delle correzioni automatiche già passate (per la verifica dopo un deploy)
+      const correzioni = qs.get("correzioni") === "1" ? Object.fromEntries([...await st.list({ prefix: "mimp:correzioni/" })].map(([k, v]) => [k.slice(16), v])) : null;
+      return Response.json({ n: ult, totale: (await st.get("qN")) || 0, enigmi: out, scartati: nonOk, ...(correzioni ? { correzioni } : {}) });
     }
     // ---- categorie e sottocategorie degli enigmi (1/12/2026): le sceglie Aehtra, le sottocategorie nuove le approva l'admin
     if (pth === "/api/enigmi-categoria" && req.method === "POST") {
@@ -9225,6 +9230,28 @@ export async function importaMira(env) {
     const riassunto = { quando: new Date().toISOString(), ricevuti: dati.length, enigmi, lingue, fallite };
     await rac.fetch(new Request("https://x/api/mira-import-stato?nome=" + encodeURIComponent(chiave), { method: "POST", body: JSON.stringify(riassunto) }));
     await rac.fetch(new Request("https://x/api/aehtra/log-azione", { method: "POST", body: JSON.stringify({ chi: "Mira", azione: "traduzioni " + nome + ": " + lingue + " lingue aggiunte a " + enigmi + " enigmi, " + fallite + " non riuscite" }) })).catch(() => {});
+    esiti.push({ nome: chiave, ...riassunto });
+  }
+  // Correzioni di enigmi già importati (29/12/2026, eco/correzioni_enigmi.js): una volta per file.
+  for (const nome of (indice.correzioni || []).slice(0, 20)) {
+    if (!/^[\w.-]+\.json$/.test(nome)) continue;
+    const chiave = "correzioni/" + nome;
+    const stato = await (await rac.fetch(new Request("https://x/api/mira-import-stato?nome=" + encodeURIComponent(chiave)))).json();
+    if (stato.fatto) continue;
+    const f = await env.ASSETS.fetch(new Request("https://x/strumenti/mira_import/correzioni/" + nome));
+    if (!f.ok) continue;
+    const dati = await f.json().catch(() => null);
+    if (!Array.isArray(dati)) continue;
+    const somma = { corretti: 0, uguale: 0, saltati: 0 }; let rotto = false;
+    for (let i = 0; i < dati.length; i += 200) {
+      const r = await rac.fetch(new Request("https://x/api/enigmi-correggi", { method: "POST", body: JSON.stringify(dati.slice(i, i + 200)) }));
+      if (!r.ok) { rotto = true; break; }
+      const j = await r.json(); somma.corretti += j.corretti; somma.uguale += j.uguale; somma.saltati += j.saltati.length;
+    }
+    if (rotto) continue; // si riprova al giro dopo: rifare una correzione non cambia niente
+    const riassunto = { quando: new Date().toISOString(), ricevuti: dati.length, ...somma };
+    await rac.fetch(new Request("https://x/api/mira-import-stato?nome=" + encodeURIComponent(chiave), { method: "POST", body: JSON.stringify(riassunto) }));
+    await rac.fetch(new Request("https://x/api/aehtra/log-azione", { method: "POST", body: JSON.stringify({ chi: "Mira", azione: "correzioni " + nome + ": " + somma.corretti + " enigmi corretti, " + somma.saltati + " saltati" }) })).catch(() => {});
     esiti.push({ nome: chiave, ...riassunto });
   }
   // Testi rivisti di casi Detective già nel gioco (16/12/2026): strumenti/mira_import/casi_testo/<file>.json =
