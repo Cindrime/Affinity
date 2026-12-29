@@ -9,7 +9,7 @@ Testi: FineWeb e FineWeb-2 (ODC-BY). Composti e nomi: Wikidata (CC0), da wikidat
 3. per ogni parola che il gioco non ha cerca la piu' vicina fra le parole comuni del gioco.
 Scrive data/parole/<lingua>/p<n>.txt.gz, una riga per parola (formato in eco/tutte_parole.js).
 """
-import collections, gzip, hashlib, json, os, re, subprocess, sys, time, unicodedata, urllib.request
+import collections, gzip, hashlib, json, os, pickle, re, subprocess, sys, time, unicodedata, urllib.request
 import numpy as np
 
 L, W, GB = sys.argv[1], sys.argv[2], float(sys.argv[3])
@@ -52,34 +52,48 @@ def documenti():
             else: continue
             yield from (x.as_py() for x in tab.column("text"))
 
-conta, doc = collections.Counter(), collections.Counter()
-corpus = W + "/testo.txt"; scritti = 0; n = 0
-with open(corpus, "w", encoding="utf8") as f:
-    for t in documenti():
-        t = unicodedata.normalize("NFC", t).lower().replace("’", "'")
-        tok = []
-        for w in PAROLA.findall(t):
-            tok += [x for x in w.split("'") if len(x) > 1] if L != "en" else [w.split("'")[0]] if len(w.split("'")[0]) > 1 else []
-        if len(tok) < 20: continue
-        conta.update(tok); doc.update(set(tok))
-        r = " ".join(tok) + "\n"; f.write(r); scritti += len(r.encode()); n += 1
-        if n % 100000 == 0:
-            log(n, "documenti", round(scritti / 1e9, 2), "GB", len(conta), "forme")
-            minimo = 1
-            while len(conta) > 12_000_000:  # le parole viste una volta sola sono rumore
-                for w in [w for w, c in conta.items() if c <= minimo]: del conta[w]; doc.pop(w, None)
-                minimo += 1
-        if scritti > GB * 1e9: break
-log("testo pronto", n, "documenti,", sum(conta.values()), "parole,", len(conta), "forme diverse")
+ft, CONTI = W + "/fastText/fasttext", W + "/conti.pkl"
+ADDESTRA = float(os.environ.get("ADDESTRA_GB", "4"))  # il conteggio usa tutto il testo, i vettori ne bastano una parte
+def leggi_e_addestra():
+    conta, doc = collections.Counter(), collections.Counter()
+    corpus = W + "/testo.txt"; scritti = 0; n = 0
+    with open(corpus, "w", encoding="utf8") as f:
+        for t in documenti():
+            t = unicodedata.normalize("NFC", t).lower().replace("’", "'")
+            tok = []
+            for w in PAROLA.findall(t):
+                tok += [x for x in w.split("'") if len(x) > 1] if L != "en" else [w.split("'")[0]] if len(w.split("'")[0]) > 1 else []
+            if len(tok) < 20: continue
+            conta.update(tok); doc.update(set(tok))
+            r = " ".join(tok) + "\n"; g = len(r.encode()); scritti += g; n += 1
+            if scritti <= ADDESTRA * 1e9: f.write(r)
+            if n % 100000 == 0:
+                log(n, "documenti", round(scritti / 1e9, 2), "GB", len(conta), "forme")
+                minimo = 1
+                while len(conta) > 12_000_000:  # le parole viste una volta sola sono rumore
+                    for w in [w for w, c in conta.items() if c <= minimo]: del conta[w]; doc.pop(w, None)
+                    minimo += 1
+            if scritti > GB * 1e9: break
+    usate = sum(conta.values()); log("testo pronto", n, "documenti,", usate, "parole,", len(conta), "forme diverse")
 
-# ---------------------------------------------------------------- vettori
-if not os.path.exists(W + "/fastText/fasttext"):
+    # ---------------------------------------------------------------- vettori
+    if not os.path.exists(W + "/fastText/fasttext"):
+        subprocess.run(["git", "clone", "-q", "--depth", "1", "https://github.com/facebookresearch/fastText", W + "/fastText"], check=True)
+        subprocess.run(["make", "-s", "-C", W + "/fastText"], check=True)
+    subprocess.run([ft, "skipgram", "-input", corpus, "-output", W + "/m", "-dim", "128", "-minCount", "5", "-epoch", os.environ.get("EPOCHE", "1"),
+                    "-minn", "3", "-maxn", "6", "-ws", "6", "-neg", "8", "-t", "1e-4", "-bucket", "2000000", "-thread", str(os.cpu_count()), "-verbose", "1"], check=True)
+    os.remove(corpus); log("vettori addestrati")
+    # solo le parole che servono dopo
+    buone = {w: (c, doc[w]) for w, c in conta.items() if c >= 3}
+    with open(CONTI, "wb") as f: pickle.dump((buone, n, usate), f)
+
+if not (os.path.exists(CONTI) and os.path.exists(W + "/m.bin")): leggi_e_addestra()
+if os.environ.get("SOLO_VETTORI"): sys.exit(0)
+if not os.path.exists(ft):
     subprocess.run(["git", "clone", "-q", "--depth", "1", "https://github.com/facebookresearch/fastText", W + "/fastText"], check=True)
     subprocess.run(["make", "-s", "-C", W + "/fastText"], check=True)
-ft = W + "/fastText/fasttext"
-subprocess.run([ft, "skipgram", "-input", corpus, "-output", W + "/m", "-dim", "128", "-minCount", "5", "-epoch", os.environ.get("EPOCHE", "1"),
-                "-minn", "3", "-maxn", "6", "-ws", "6", "-neg", "8", "-t", "1e-4", "-bucket", "2000000", "-thread", str(os.cpu_count()), "-verbose", "1"], check=True)
-os.remove(corpus); log("vettori addestrati")
+with open(CONTI, "rb") as f: buone, n, usate = pickle.load(f)
+conta = collections.Counter({w: c for w, (c, _) in buone.items()}); doc = {w: d for w, (_, d) in buone.items()}; del buone
 
 def vettori(parole):
     r = subprocess.run([ft, "print-word-vectors", W + "/m.bin"], input="\n".join(parole) + "\n", capture_output=True, text=True, check=True).stdout.splitlines()
@@ -96,7 +110,7 @@ V = vettori(bers); medio = V.mean(0); V = norma(V - medio); log("bersagli", len(
 
 nuove = {}
 for w, c in conta.items():
-    if c < 5 or doc[w] < 3 or not BUONA.match(w) or re.search(r"(.)\1\1", w): continue
+    if c < 3 or doc[w] < 3 or not BUONA.match(w) or re.search(r"(.)\1\1", w): continue
     k = piana(w)
     if k in gia or len(k) < 3: continue
     if k not in nuove or conta[nuove[k]] < c: nuove[k] = w
@@ -107,8 +121,9 @@ def simili(parole, medie=None):
     for i in range(0, len(parole), 60000):
         b = parole[i:i + 60000]
         m = norma((vettori(b) if medie is None else medie[i:i + 60000]) - medio)
-        s = m @ V.T; j = s.argmax(1)
-        for q in range(len(b)): out.append((bers[j[q]], float(s[q, j[q]])))
+        for x in range(0, len(b), 4000):  # a pezzi: 60.000 x 40.000 insieme sono 10 GB e la macchina muore
+            s = m[x:x + 4000] @ V.T; j = s.argmax(1)
+            out += [(bers[a], float(s[q, a])) for q, a in enumerate(j)]
         if i % 300000 == 0: log("  vicine", i)
     return out
 SOGLIA = 0.42
@@ -167,7 +182,7 @@ for k in sorted(righe): parti[parte(k)].append(righe[k])
 for i, x in enumerate(parti):
     with open(f"{out}/p{i}.txt.gz", "wb") as f: f.write(gzip.compress(("\n" + "\n".join(x) + "\n").encode(), 9, mtime=0))
 tot = {"formato": 1, "lingua": L, "parti": PARTI, "vocabolario": len(gia), "parole": len(righe) - comp, "composte": comp, "senzaLegame": senza, "sospette": len(sospette),
-       "testo": {"documenti": n, "parole": sum(conta.values())}}
+       "testo": {"documenti": n, "parole": usate}}
 json.dump(tot, open(out + "/testa.json", "w"), ensure_ascii=False)
 log(tot)
 import random; random.seed(1)

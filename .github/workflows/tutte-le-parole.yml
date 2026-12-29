@@ -27,6 +27,17 @@ jobs:
       - run: pip install --quiet numpy pyarrow fsspec aiohttp
       - run: mkdir -p /mnt/lavoro 2>/dev/null || sudo mkdir -p /mnt/lavoro; sudo chown $USER /mnt/lavoro; df -h /mnt / ; nproc; free -g
       - run: python3 strumenti/parole/wikidata.py ${{ matrix.lingua }} /mnt/lavoro/wikidata.txt
+      - run: SOLO_VETTORI=1 python3 strumenti/parole/calcola.py ${{ matrix.lingua }} /mnt/lavoro $(sed -n 's/^gb=//p' strumenti/parole/avvia)
+      # la parte lunga si salva: se quella dopo fallisce non si rifà
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vettori-${{ matrix.lingua }}
+          path: |
+            /mnt/lavoro/m.bin
+            /mnt/lavoro/conti.pkl
+            /mnt/lavoro/wikidata.txt
+          retention-days: 3
+          compression-level: 1
       - run: python3 strumenti/parole/calcola.py ${{ matrix.lingua }} /mnt/lavoro $(sed -n 's/^gb=//p' strumenti/parole/avvia)
       - run: |
           git config user.name allusive-bot; git config user.email actions@users.noreply.github.com
