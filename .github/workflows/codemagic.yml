@@ -64,4 +64,4 @@ jobs:
           AEHTRA_DEPLOY_KEY: '${{ secrets.AEHTRA_DEPLOY_KEY }}'
           SOLO_CONTROLLO: '${{ inputs.solo_controllo }}'
           RAMO: '${{ github.ref_name }}'
-        run: python3 strumenti/codemagic_build.py
+        run: python3 strumenti/r8_ci.py
