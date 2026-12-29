@@ -1,3 +1,4 @@
+import '../servizi/r8_locale.dart';
 import '../widget/filo_di_luce.dart';
 import '../widget/movimento.dart';
 import 'dart:convert';
@@ -170,6 +171,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 Expanded(child: ListView(
                   keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: const EdgeInsets.fromLTRB(14, 0, 14, 24), children: [
+              if (R8Locale.interno) ProvaR8(widget.gioco),
               _lingua(),
               const SizedBox(height: 14),
               _titoloPreferenza(tr('Account'), Icons.person_outline_rounded),

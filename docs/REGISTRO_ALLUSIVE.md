@@ -359,3 +359,7 @@ Richiesta di Andrei: «Voglio tutte le parole del mondo nel server. Nessuna escl
 - **Senza rete.** L'app aspetta al massimo un secondo e mezzo, poi vale ciò che sa il telefono.
 - **Interruttore.** «Tutte le parole» (`funzioni.tutte_le_parole`), acceso.
 - **Prove.** [Server](../test/tutte_parole.test.mjs), [motore](../packages/motore_gioco/test/tutte_le_parole_test.dart), [partita dalla tastiera](../apps/gioco/test/tutte_le_parole_app_test.dart), [server vero](../strumenti/verifica_server/parole_vivo.mjs).
+
+## 29/12/2026 · Affinità R8 su iPhone, ramo locale di prova
+
+Richiesta aggiornata di Andrei. Ritirata la strada del servizio esterno. Il ramo codex/r8-ios-local aggiunge il calcolo dei due modelli originali al percorso Solo iOS interno e una prova in Impostazioni. Cache SQLite locale, proposta condivisa transazionale opzionale nel Worker Utenti solo per Solo. I voti approvati prevalgono. Nessun uso delle proposte nelle competizioni. Confronti Linux, limiti e procedura in docs/MODELLO_AFFINITA.md. Verificati il nucleo numerico, i tre file confezionati, il riavvio simulato del Worker e i controlli sulla cache. R9 ha un manifesto distinto, non è stato eseguito. Nessuna build iOS, prova fisica, pubblicazione o modifica della produzione. Prima del TestFlight interno servono il trasferimento privato sul Mac di firma e la prova completa con iPhone.

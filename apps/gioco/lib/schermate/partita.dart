@@ -1,3 +1,4 @@
+import '../servizi/r8_locale.dart';
 import '../widget/scena_musica.dart';
 import '../widget/pc_largo.dart';
 import '../servizi/disponibilita_aethra.dart';
@@ -594,7 +595,22 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   String? _sessioneAffinita;
   bool _taraturaStorica = false;
 
+  late final bool _soloR8 = R8Locale.attivo && widget.percorsoSolo && widget.classica &&
+      widget.modo == Modo.classic && !widget.allenamentoOffline && !widget.avventura &&
+      widget.pistaAllenamento == null && widget.onMossa == null && widget.onFine == null &&
+      widget.fineRound == null && widget.duelloConcluso == null && widget.chiaveBozzaDuello == null &&
+      !(widget.gioco.affinitaPrivataAttiva && widget.gioco.account.registrato &&
+        widget.gioco.linguaMotore == 'it');
+
   Future<Affinita> _valutaTentativo(String parola) async {
+    final base = await _valutaBase(parola);
+    if (!mounted || !_soloR8 || _sessioneAffinita != null ||
+        (widget.gioco.affinitaPrivataAttiva && widget.gioco.account.registrato &&
+          widget.gioco.linguaMotore == 'it')) return base;
+    return R8Locale.solo(widget.gioco, widget.enigma, base);
+  }
+
+  Future<Affinita> _valutaBase(String parola) async {
     final g = widget.gioco;
     if (widget.allenamentoOffline || widget.pistaAllenamento != null) {
       if (g.sasd.daCercare(parola, widget.enigma)) await g.cercaParola(parola, widget.enigma);

@@ -964,11 +964,16 @@ class Gioco {
   final SharedPreferences prefs;
   final Regista regista = Regista();
   bool affinitaPrivataAttiva = false;
+  String? cacheSoloDisponibile;
 
   Future<void> aggiornaAffinitaPrivata() async {
     try {
       final r = await server.get('/api/affinita/disponibilita', attesa: const Duration(seconds: 5));
-      if (r.statusCode == 200) affinitaPrivataAttiva = (jsonDecode(r.body) as Map)['privata'] == true;
+      if (r.statusCode == 200) {
+        final stato = jsonDecode(r.body) as Map;
+        affinitaPrivataAttiva = stato['privata'] == true;
+        cacheSoloDisponibile = stato['cacheSolo'] is String ? stato['cacheSolo'] as String : null;
+      }
     } catch (_) {}
   }
 

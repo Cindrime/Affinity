@@ -1,0 +1,14 @@
+name: allusive_r8
+version: 0.1.0
+description: Motore R8 per il percorso Solo interno.
+publish_to: none
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: AllusiveR8Plugin

@@ -5,6 +5,8 @@ version: 1.26.4+400
 environment:
   sdk: ">=3.0.0 <4.0.0"
 dependencies:
+  allusive_r8:
+    path: r8
   flutter:
     sdk: flutter
   flutter_localizations:

@@ -18,6 +18,10 @@ on:
         description: 'iPhone: build firmata e invio a TestFlight'
         type: boolean
         default: true
+      r8_interno:
+        description: 'Solo TestFlight interno con R8 privato già presente sul Mac di firma'
+        type: boolean
+        default: false
       android:
         description: 'Android: file .aab firmato (e invio al test chiuso se c''è il service account)'
         type: boolean
@@ -50,6 +54,19 @@ jobs:
     defaults: { run: { working-directory: apps/gioco } }
     steps:
       - uses: actions/checkout@v4
+      - name: Impedisci una build senza modello sul ramo R8
+        if: ${{ github.ref == 'refs/heads/codex/r8-ios-local' && !inputs.r8_interno }}
+        run: exit 1
+      - name: Verifica pacchetto privato R8 e parità prima della firma
+        if: ${{ inputs.r8_interno }}
+        run: |
+          set -eu
+          test "$GITHUB_REF" = refs/heads/codex/r8-ios-local
+          test "${{ inputs.android }}" = false
+          test "${{ inputs.scheda }}" = false
+          sh r8/prepare.sh "$RUNNER_TEMP/allusive-private/mobile"
+          xcrun clang++ -std=c++17 -O3 r8/ios/Classes/R8.cpp r8/fixture.cpp -framework Accelerate -lsqlite3 -o "$RUNNER_TEMP/r8-fixture"
+          "$RUNNER_TEMP/r8-fixture" r8/ios/R8.bundle
       - name: Chiave per scaricare aehtra_core
         working-directory: .
         env: { CHIAVE: '${{ secrets.AEHTRA_DEPLOY_KEY }}' }
@@ -212,6 +229,7 @@ jobs:
           [ -n "$ADMOB_IOS_VIDEO" ] && [ -z "$SENZA_PUBBLICITA" ] && defs="--dart-define=ADMOB_IOS_VIDEO=$ADMOB_IOS_VIDEO"
           [ -n "$ADMOB_IOS_INTERSTIZIALE" ] && defs="$defs --dart-define=ADMOB_IOS_INTERSTIZIALE=$ADMOB_IOS_INTERSTIZIALE"
           [ "${{ inputs.tracciamento }}" = "true" ] && defs="$defs --dart-define=ATT_ATTIVO=true"
+          if [ "${{ inputs.r8_interno }}" = true ]; then defs="$defs --dart-define=ALLUSIVE_R8_INTERNO=true"; fi
           flutter build ios --release --config-only --no-codesign --build-number="$AFFINITY_BUILD" $defs
           ruby ios_extra/firma_manuale.rb "$TEAM" "$PROFILO_APP" "$PROFILO_WIDGET"
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
@@ -235,6 +253,10 @@ jobs:
           ISS: '${{ secrets.ASC_ISSUER_ID }}'
         run: |
           sed "s/SQUADRA_APPLE/$TEAM/; s|PROFILO_APP|$PROFILO_APP|; s|PROFILO_WIDGET|$PROFILO_WIDGET|" ios_extra/ExportOptions-store.plist > "$RUNNER_TEMP/ExportOptions.plist"
+          if [ "${{ inputs.r8_interno }}" = true ]; then
+            python3 r8/check.py "$RUNNER_TEMP/Allusive.xcarchive/Products/Applications/Runner.app/R8.bundle"
+            /usr/libexec/PlistBuddy -c "Add :testFlightInternalTestingOnly bool true" "$RUNNER_TEMP/ExportOptions.plist"
+          fi
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Allusive.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
             -authenticationKeyPath ~/private_keys/AuthKey_$KID.p8 \
@@ -246,7 +268,7 @@ jobs:
         run: rm -rf ~/private_keys "$RUNNER_TEMP/firma"
 
   scheda:
-    if: ${{ inputs.scheda }}
+    if: ${{ inputs.scheda && !inputs.r8_interno }}
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: apps/gioco/app_store } }
     steps:
@@ -271,7 +293,7 @@ jobs:
           rm -f "$RUNNER_TEMP/chiave.p8" "$RUNNER_TEMP/api.json"
 
   android:
-    if: ${{ inputs.android }}
+    if: ${{ inputs.android && !inputs.r8_interno }}
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: apps/gioco } }
     steps:
