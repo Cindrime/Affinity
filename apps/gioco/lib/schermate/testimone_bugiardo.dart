@@ -101,7 +101,7 @@ class _TestimoneState extends State<_Testimone> {
     if (risposta.isEmpty) return;
     setState(() {
       _testo = '';
-      if (!_caso.accetta(risposta)) {
+      if (!_caso.accetta(risposta) && !_caso.accetta(senzaParticella(risposta, Lingua.codice.value))) {
         _tentativi++;
         final invito = _tentativi < 2
             ? tr('Riprova')

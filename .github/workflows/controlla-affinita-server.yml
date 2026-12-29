@@ -13,3 +13,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash strumenti/affinita_mira/controlla_server.sh
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: node strumenti/verifica_server/particelle_vivo.mjs https://cindrime.eu
