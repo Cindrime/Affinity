@@ -1,75 +1,63 @@
-// Parole sconosciute (idea refusi 5, dicembre 2026): i telefoni segnalano le parole che il gioco non conosce;
-// quando tanti giocatori diversi scrivono la stessa, arriva all'admin, che la fa valere come una parola che il gioco conosce già
-// (una forma, un sinonimo, un nome regionale) oppure la ignora. Niente di questo va negli eventi di addestramento di Aethra.
-const pulisci = (t) => String(t == null ? "" : t).toLowerCase().normalize("NFC").trim().replace(/\s+/g, " ");
-const valida = (p) => /^[a-zàèéìòùáíóúçâêîôûãõñäöüßëïœæ' ]{2,40}$/.test(p) && !/^[' ]|[' ]$/.test(p);
-export const SOGLIA_GIOCATORI = 3; // da quanti giocatori diversi una parola arriva all'admin
-const MAX_PER_INVIO = 10, MAX_GIORNO = 60, MAX_DISPOSITIVI = 40;
+// Tutte le parole (29/12/2026, Andrei: «voglio tutte le parole del mondo nel server»).
+// Oltre al vocabolario del telefono e ai composti, il server conosce le parole di data/parole/<lingua>/ (calcolate da
+// strumenti/parole su testi con licenza libera e Wikidata). Per ognuna c'è la parola del gioco che le somiglia di più:
+// il voto è il suo. Si legge solo il pezzo che serve. Per aggiungere parole non serve una build.
+// Riga: chiave (senza accenti, spazi e segni) \t parola simile ('' = nessuna) \t grafia ('' = la chiave) \t '~' forse un refuso
+// Interruttore «Tutte le parole» (funzioni.tutte_le_parole).
+import { erroreRotta } from "./errore_rotta.js";
+import { regolaAccesa } from "./affinita_mira.js";
+import { LINGUE_COMPOSTI, piana, pulisciComposto } from "./composti.js";
 
-async function impronta(dispositivo) {
-  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ps:" + String(dispositivo).slice(0, 80)));
-  return [...new Uint8Array(h)].slice(0, 8).map((x) => x.toString(16).padStart(2, "0")).join("");
+export const CHIAVE_PAROLE = "funzioni.tutte_le_parole";
+const MAX_PEZZI = 12;
+const memoria = new WeakMap(); // ASSETS → Map(percorso → Promise), i pezzi usati di recente
+
+function leggi(env, percorso, come) {
+  if (!memoria.has(env.ASSETS)) memoria.set(env.ASSETS, new Map());
+  const m = memoria.get(env.ASSETS);
+  let p = m.get(percorso);
+  if (p) { m.delete(percorso); m.set(percorso, p); return p; }
+  p = (async () => {
+    const r = await env.ASSETS.fetch(new Request("https://affinity.invalid/data/parole/" + percorso));
+    if (r.status === 404) return null;
+    if (!r.ok) throw Error("Parole non disponibili");
+    const b = new Uint8Array(await r.arrayBuffer());
+    const corpo = b[0] === 31 && b[1] === 139 ? new Response(new Response(b).body.pipeThrough(new DecompressionStream("gzip"))) : new Response(b);
+    return corpo[come]();
+  })().catch(() => { m.delete(percorso); return null; });
+  m.set(percorso, p);
+  if (m.size > MAX_PEZZI) m.delete(m.keys().next().value);
+  return p;
 }
-export async function segnala(st, b, ora) {
-  const disp = String(b.dispositivo || b.utente || "").slice(0, 80);
-  if (disp.length < 6) return { errore: "dispositivo", status: 400 };
-  const parole = [...new Set((Array.isArray(b.parole) ? b.parole : []).map(pulisci).filter(valida))].slice(0, MAX_PER_INVIO);
-  if (!parole.length) return { ok: true, salvate: 0 };
-  const chi = await impronta(disp), giorno = new Date(ora).toISOString().slice(0, 10);
-  return st.transaction(async (txn) => {
-    const gk = "psg:" + giorno + ":" + chi, fatte = (await txn.get(gk)) || 0;
-    if (fatte >= MAX_GIORNO) return { ok: true, salvate: 0, limite: true };
-    const ammesse = parole.slice(0, MAX_GIORNO - fatte);
-    for (const p of ammesse) {
-      const k = "ps:" + p, v = (await txn.get(k)) || { parola: p, n: 0, giocatori: [], primo: new Date(ora).toISOString(), stato: "nuova" };
-      v.n++; v.ultimo = new Date(ora).toISOString();
-      if (!v.giocatori.includes(chi)) v.giocatori = [...v.giocatori, chi].slice(-MAX_DISPOSITIVI);
-      await txn.put(k, v);
-    }
-    await txn.put(gk, fatte + ammesse.length);
-    return { ok: true, salvate: ammesse.length };
-  });
+
+export async function parteDi(chiave, parti) {
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(chiave)));
+  return (((h[0] << 24) | (h[1] << 16) | (h[2] << 8) | h[3]) >>> 0) % parti;
 }
-export async function elenco(st, min = SOGLIA_GIOCATORI, stato = "nuova") {
-  const out = [];
-  for (const [, v] of await st.list({ prefix: "ps:" })) {
-    if (stato !== "tutte" && v.stato !== stato) continue;
-    if (v.giocatori.length < min) continue;
-    out.push({ parola: v.parola, giocatori: v.giocatori.length, volte: v.n, primo: v.primo, ultimo: v.ultimo, stato: v.stato, ...(v.equivale ? { equivale: v.equivale } : {}) });
-  }
-  out.sort((a, b) => b.giocatori - a.giocatori || b.volte - a.volte);
-  let inAttesa = 0;
-  for (const [, v] of await st.list({ prefix: "ps:" })) if (v.stato === "nuova" && v.giocatori.length < min) inAttesa++;
-  return { parole: out.slice(0, 300), sotto: inAttesa, soglia: min };
+
+/** { voce, somiglia, sospetta } se il server conosce la parola e il telefono no; sennò null. */
+export async function cercaParola(env, lingua, testo) {
+  const k = piana(testo);
+  if (!env?.ASSETS || !LINGUE_COMPOSTI.includes(lingua) || k.length < 3 || k.length > 40 || !/^\p{L}+$/u.test(k)) return null;
+  if (!(await regolaAccesa(env, CHIAVE_PAROLE))) return null;
+  const testa = await leggi(env, lingua + "/testa.json", "json");
+  if (testa?.formato !== 1) return null;
+  const righe = await leggi(env, `${lingua}/p${await parteDi(k, testa.parti)}.txt.gz`, "text");
+  const i = righe?.indexOf("\n" + k + "\t") ?? -1;
+  if (i < 0) return null;
+  const [, somiglia = "", voce = "", segno = ""] = righe.slice(i + 1, righe.indexOf("\n", i + 1)).split("\t");
+  // «gattonero» scritto con uno spazio qualsiasi non è una parola: lo spazio vale solo se la voce lo ha
+  if (/[\s'-]/.test(pulisciComposto(testo)) && !/[\s'-]/.test(voce)) return null;
+  return { voce: voce || k, somiglia, sospetta: segno === "~" };
 }
-// azione: "equivale" (serve «a», una parola che il gioco conosce) | "ignora" | "riapri"
-export async function decidi(st, b, chi, ora) {
-  const p = pulisci(b.parola);
-  const a = pulisci(b.a);
-  const azione = String(b.azione || "");
-  if (!["equivale", "ignora", "riapri"].includes(azione)) return { errore: "Azione non valida.", status: 400 };
-  if (azione === "equivale" && (!valida(a) || a === p)) return { errore: "Scrivi la parola che il gioco conosce già e a cui deve valere uguale.", status: 400 };
-  return st.transaction(async (txn) => {
-    const v = await txn.get("ps:" + p);
-    if (!v) return { errore: "Parola non trovata.", status: 404 };
-    const ex = (await txn.get("psx")) || { versione: 0, equivalenze: {} };
-    if (azione === "equivale") { v.stato = "approvata"; v.equivale = a; ex.equivalenze[p] = a; }
-    else { if (azione === "ignora") v.stato = "ignorata"; else v.stato = "nuova"; delete v.equivale; delete ex.equivalenze[p]; }
-    v.decisione = { t: new Date(ora).toISOString(), chi: String(chi || "admin").slice(0, 30), azione };
-    ex.versione++;
-    await txn.put("ps:" + p, v); await txn.put("psx", ex);
-    return { ok: true, parola: p, stato: v.stato, versione: ex.versione };
-  });
-}
-// Parole di serie (dicembre 2026): l'app le tratta come una parola già nel vocabolario di quella lingua, e vale solo se la parola
-// non c'è già (l'app controlla). «rucola» mancava in italiano: vale come «insalata». Le decisioni dell'admin vincono sempre.
-// Le lingue sono mescolate perché la chiave è la parola: ogni voce vale solo dove il bersaglio esiste nel vocabolario.
-export const PAROLE_DI_SERIE = {
-  rucola: "insalata", ruchetta: "insalata", rughetta: "insalata", // it (de ha già «rucola»)
-  rauke: "rucola", // de
-  rucula: "rúcula", "rúgula": "rúcula", rugula: "rúcula", "arúgula": "rúcula", // es, pt-BR
-};
-export async function extra(st) {
-  const x = (await st.get("psx")) || { versione: 0, equivalenze: {} };
-  return { ...x, equivalenze: { ...PAROLE_DI_SERIE, ...x.equivalenze } };
+
+/** GET /api/parola/<lingua>/<parola> */
+export async function parolaHttp(req, env, percorso) {
+  if (req.method !== "GET") return new Response(null, { status: 405, headers: { allow: "GET" } });
+  const m = /^\/api\/parola\/([a-z]{2})\/([^/]{1,200})$/.exec(percorso);
+  let t = null;
+  try { t = m && decodeURIComponent(m[2]); } catch { /* indirizzo scritto male */ }
+  if (!t || t.length > 64 || !LINGUE_COMPOSTI.includes(m[1])) return erroreRotta(404);
+  const p = await cercaParola(env, m[1], t);
+  return Response.json(p ? { nota: true, ...p } : { nota: false }, { headers: { "cache-control": "public, max-age=600" } });
 }

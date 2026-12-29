@@ -40,7 +40,10 @@ class Riconosciuta {
   /// La parola scritta davvero, se è stata corretta.
   final String? correttaDa;
   final List<String> suggerimenti;
-  const Riconosciuta(this.parola, {this.esatta = false, this.equivalenza = false, this.correttaDa, this.suggerimenti = const []});
+
+  /// Parola che il gioco non aveva e che il server conosce: la parola del gioco che le somiglia di più ('' = nessuna).
+  final String? somiglia;
+  const Riconosciuta(this.parola, {this.somiglia, this.esatta = false, this.equivalenza = false, this.correttaDa, this.suggerimenti = const []});
 }
 
 /// SASD (Sistema di Affinità Semantica Dinamica), versione leggera per il telefono.
@@ -117,7 +120,7 @@ class Sasd {
   String? forma(String parola) {
     final s = normalizza(parola);
     if (_indicePercentuale(s) != null || _equivalenze.containsKey(senzaAccenti(s))) return s;
-    return mira?.chiaveNuova(s) ?? _composta(s) ?? _verbale(s, lingua) ?? _verbale(senzaParticella(s, lingua), lingua);
+    return mira?.chiaveNuova(s) ?? _composta(s) ?? _dalServer[piana(s)]?.$1 ?? _verbale(s, lingua) ?? _verbale(senzaParticella(s, lingua), lingua);
   }
 
   /// «give up» così com'è, se il gioco conosce «give».
@@ -139,6 +142,29 @@ class Sasd {
   }
 
   static final _segni = RegExp(r"[\s']");
+
+  // ---- tutte le parole (29/12/2026, Andrei: «voglio tutte le parole del mondo nel server»)
+  /// Parole che il telefono non ha e che il server conosce (GET /api/parola/<lingua>/<parola>, eco/parole.js):
+  /// forma piana → (grafia, parola del gioco che le somiglia di più; '' = nessun legame, vale 0%).
+  final Map<String, (String, String)> _dalServer = {};
+
+  /// Aggiunge una parola conosciuta dal server. Con [sospetta] (forse un errore di battitura) vince la correzione, se è sicura.
+  void aggiungiDalServer(String parola, String somiglia, {bool sospetta = false}) {
+    final k = piana(parola), eq = normalizza(somiglia);
+    if (k.isEmpty || _indice.containsKey(k) || (eq.isNotEmpty && _indicePercentuale(eq) == null)) return;
+    if (sospetta && correzioneSicura(parola) != null) return;
+    if (_dalServer.length > 2000) _dalServer.remove(_dalServer.keys.first);
+    _dalServer[k] = (normalizza(parola), eq);
+  }
+
+  /// La parola del gioco con cui confrontare [parola], se questa viene dal server.
+  String? somiglia(String parola) => _indicePercentuale(normalizza(parola)) != null ? null : _dalServer[piana(parola)]?.$2;
+
+  /// Vero se il telefono da solo non conosce [t] (o la cambierebbe in un'altra parola): conviene chiedere al server.
+  bool daCercare(String t, [Enigma? e]) {
+    final n = piana(t).length;
+    return n >= 3 && n <= 40 && forma(t) == null && !(e != null && riconosci(e, t).esatta);
+  }
 
   /// Parole che il gioco non aveva e che l'admin ha fatto valere come una parola conosciuta (da /api/parole-extra).
   final Map<String, String> _equivalenze = {};
@@ -463,8 +489,10 @@ class Sasd {
     // composto dell'elenco, comunque scritto; oppure parola del vocabolario scritta staccata («porta foglio»)
     final composta = _composta(scritta);
     if (composta != null) return Riconosciuta(composta, correttaDa: normalizza(composta) == scritta ? null : scritta);
+    final server = _dalServer[chiave];
+    if (server != null) return Riconosciuta(server.$1, somiglia: server.$2, correttaDa: server.$1 == scritta ? null : scritta);
     // «to whispr»: il refuso si cerca nella parola senza particella
-    if (daSolo?.parola != null) return Riconosciuta(daSolo!.parola, esatta: daSolo.esatta, correttaDa: scritta, equivalenza: daSolo.equivalenza);
+    if (daSolo?.parola != null) return Riconosciuta(daSolo!.parola, esatta: daSolo.esatta, correttaDa: scritta, equivalenza: daSolo.equivalenza, somiglia: daSolo.somiglia);
     final verbale = _verbale(scritta, e.lingua);
     if (verbale != null) return Riconosciuta(verbale);
     final t = chiave;
@@ -560,6 +588,14 @@ class Sasd {
     // la parola mostrata: quella scritta se vale per l'admin (equivalenza), sennò quella corretta
     final mostrata = r.equivalenza ? scritta : t;
     if (r.esatta) return Affinita(100, mostrata, esatta: true, correttaDa: r.correttaDa);
+    final somiglia = r.somiglia;
+    if (somiglia != null) {
+      if (m0?.giudicata(e.id, t) == true) return Affinita(m0!.applica(e.id, t, null), t, correttaDa: r.correttaDa);
+      if (somiglia.isEmpty) return Affinita(0, t, correttaDa: r.correttaDa);
+      // la parola del gioco più simile è la soluzione: molto vicino, mai 100 (come eco/parole.js)
+      final a = valuta(e, somiglia);
+      return Affinita(a.esatta ? pezzoSoluzione : a.percentuale, t, correttaDa: r.correttaDa, motivo: a.motivo, legame: a.legame, datiMancanti: a.datiMancanti);
+    }
     final indice = _indicePercentuale(t);
     if (indice == null) {
       if (_composti.containsKey(piana(t))) return _valutaComposta(e, t, r.correttaDa);

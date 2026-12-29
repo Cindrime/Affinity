@@ -309,6 +309,14 @@ class _SchermataCatenaState extends State<SchermataCatena> {
   Future<void> _invia(String w) async {
     if (_fine || _valutando || _resta <= 0) return;
     _respinta = null;
+    if (g.sasd.daCercare(w)) {
+      _valutando = true;
+      final partita = _catena;
+      await g.cercaParola(w);
+      if (!identical(_catena, partita)) return;
+      _valutando = false;
+      if (!mounted || _fine || _resta <= 0) return;
+    }
     final p = g.sasd.forma(w) ?? normalizza(w);
     if (!g.sasd.conosce(p)) return setState(() => _msg = tr('Non conosco «{p}»', {'p': p}));
     if (_catena.any((x) => x.$1 == p)) return setState(() => _msg = tr('«{p}» è già nella catena', {'p': p}));
@@ -757,8 +765,16 @@ class _SchermataPonteState extends State<SchermataPonte> {
     _chiusa = false;
   }
 
-  void _invia(String w) {
-    if (_chiusa) return;
+  bool _cerca = false;
+  Future<void> _invia(String w) async {
+    if (_chiusa || _cerca) return;
+    if (g.sasd.daCercare(w)) {
+      final coppia = (_a, _b);
+      _cerca = true;
+      await g.cercaParola(w);
+      _cerca = false;
+      if (!mounted || _chiusa || coppia != (_a, _b)) return;
+    }
     final p = g.sasd.forma(w) ?? normalizza(w);
     if (!g.sasd.conosce(p)) return setState(() => _msg = tr('Non conosco «{p}»', {'p': p}));
     if (p == _a || p == _b) return setState(() => _msg = tr('Non vale usare le due parole!'));

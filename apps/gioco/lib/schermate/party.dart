@@ -1016,6 +1016,12 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
   bool _valutando = false;
   Future<void> _risposta(String w) async {
     if (_passa || _valutando) return;
+    if (widget.gioco.sasd.daCercare(w)) {
+      _valutando = true;
+      await widget.gioco.cercaParola(w);
+      _valutando = false;
+      if (!mounted || _passa) return;
+    }
     final p = widget.gioco.sasd.forma(w) ?? normalizza(w);
     if (!widget.gioco.sasd.conosce(p)) {
       setState(() => _errore = tr('Non conosco «{p}»: prova un’altra parola', {'p': p}));

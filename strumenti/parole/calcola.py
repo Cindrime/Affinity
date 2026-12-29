@@ -7,15 +7,14 @@ Testi: FineWeb e FineWeb-2 (ODC-BY). Composti e nomi: Wikidata (CC0), da wikidat
 1. legge il testo, conta le parole e in quanti documenti stanno;
 2. addestra vettori con le sotto-parole (fastText, MIT) sullo stesso testo;
 3. per ogni parola che il gioco non ha cerca la piu' vicina fra le parole comuni del gioco.
-Scrive data/parole/<lingua>/p<n>.txt.gz: righe "chiave<TAB>equivalente" (equivalente vuoto = parola vera, nessun legame)
-oppure "chiave<TAB>=voce composta<TAB>equivalente". Chiave = parola senza accenti, spazi e segni.
+Scrive data/parole/<lingua>/p<n>.txt.gz, una riga per parola (formato in eco/parole.js).
 """
 import collections, gzip, hashlib, json, os, re, subprocess, sys, time, unicodedata, urllib.request
 import numpy as np
 
 L, W, GB = sys.argv[1], sys.argv[2], float(sys.argv[3])
 RADICE = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
-PARTI = 256
+PARTI = 128
 os.makedirs(W, exist_ok=True)
 T0 = time.time()
 def log(*a): print(f"[{int(time.time()-T0)}s]", *a, flush=True)
@@ -112,7 +111,29 @@ def simili(parole, medie=None):
     return out
 SOGLIA = 0.42
 chiavi = sorted(nuove); r = simili([nuove[k] for k in chiavi])
-righe = {k: (k + "\t" + (e if s >= SOGLIA else "")) for k, (e, s) in zip(chiavi, r)}
+def riga(k, e, voce, segno=""): return "\t".join([k, e, "" if voce == k else voce, segno]).rstrip("\t") if e or voce != k or segno else k + "\t"
+
+# errori di battitura: a una lettera da una parola del gioco centinaia di volte piu' usata. Restano, ma segnati «~».
+def tolte(w): return {w[:i] + w[i + 1:] for i in range(len(w))}
+freq = {}
+for v in voc:
+    p = piana(v)
+    if BUONA.match(v) and len(p) > 3: freq[p] = max(freq.get(p, 0), conta[v])
+vicine = collections.defaultdict(list)
+for p, c in freq.items():
+    if c >= 1000:
+        for x in tolte(p): vicine[x].append(p)
+def refuso(k, c):
+    for q in {k} | tolte(k):
+        if q != k and freq.get(q, 0) > 300 * c: return True
+        for p in vicine.get(q, ()):
+            if freq[p] <= 300 * c or abs(len(p) - len(k)) > 1: continue
+            if len(p) != len(k): return True
+            d = [i for i in range(len(k)) if k[i] != p[i]]
+            if len(d) == 1 or (len(d) == 2 and d[1] == d[0] + 1 and k[d[0]] == p[d[1]] and k[d[1]] == p[d[0]]): return True
+    return False
+sospette = {k for k in chiavi if len(k) > 3 and refuso(k, conta[nuove[k]])}; log("forse refusi", len(sospette))
+righe = {k: riga(k, e if s >= SOGLIA else "", nuove[k], "~" if k in sospette else "") for k, (e, s) in zip(chiavi, r)}
 senza = sum(1 for _, s in r if s < SOGLIA)
 
 # ---------------------------------------------------------------- composti e nomi (Wikidata)
@@ -136,15 +157,14 @@ if os.path.exists(p):
     M = np.stack([m[[ind[x] for x in z]].mean(0) for z in pezzi]) + medio if ks else np.zeros((0, 128), np.float32)
     for k, (e, s) in zip(ks, simili(ks, M)):
         e = e if s >= SOGLIA else ""
-        if re.search(r"[ '-]", voci[k]): righe[k] = f"{k}\t={voci[k]}\t{e}"; comp += 1
-        else: righe[k] = f"{k}\t{e}"
+        righe[k] = riga(k, e, voci[k]); comp += bool(re.search(r"[ '-]", voci[k]))
 
 out = f"{RADICE}/data/parole/{L}"; os.makedirs(out, exist_ok=True)
 parti = [[] for _ in range(PARTI)]
 for k in sorted(righe): parti[parte(k)].append(righe[k])
 for i, x in enumerate(parti):
     with open(f"{out}/p{i}.txt.gz", "wb") as f: f.write(gzip.compress(("\n" + "\n".join(x) + "\n").encode(), 9, mtime=0))
-tot = {"formato": 1, "lingua": L, "parti": PARTI, "vocabolario": len(gia), "parole": len(righe) - comp, "composte": comp, "senzaLegame": senza,
+tot = {"formato": 1, "lingua": L, "parti": PARTI, "vocabolario": len(gia), "parole": len(righe) - comp, "composte": comp, "senzaLegame": senza, "sospette": len(sospette),
        "testo": {"documenti": n, "parole": sum(conta.values())}}
 json.dump(tot, open(out + "/testa.json", "w"), ensure_ascii=False)
 log(tot)

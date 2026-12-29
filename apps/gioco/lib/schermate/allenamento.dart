@@ -155,8 +155,16 @@ class _AllenamentoState extends State<Allenamento> with ScenaMusica<Allenamento>
     widget.onFine?.call(esito, partita.tentativi.length, aiuti);
   }
 
-  void invia() {
-    if (_finita || parola.trim().isEmpty) return;
+  bool _cerca = false;
+  Future<void> invia() async {
+    if (_finita || _cerca || parola.trim().isEmpty) return;
+    final g = widget.gioco;
+    if (g.sasd.daCercare(parola.trim(), widget.enigma)) {
+      _cerca = true;
+      await g.cercaParola(parola.trim(), widget.enigma);
+      _cerca = false;
+      if (!mounted || _finita || parola.trim().isEmpty) return;
+    }
     final esito = partita.prova(parola.trim(), valutazione: valutaAllenamento(widget.gioco.sasd, widget.enigma, parola.trim()));
     if (esito.tipo == TipoEsito.risolto) {
       Effetti.vibraSoluzione();
