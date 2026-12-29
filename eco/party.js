@@ -13,6 +13,7 @@ import { enigmi, inLingua, rispostaEsatta } from "./percorsi.js";
 import { valutaIpotesi } from "./utenti.js";
 import { percentualeTorneo } from "./affinita.js";
 import { percentualeConMira, regolaAccesa } from "./affinita_mira.js";
+import { percentualeTesto } from "./composti.js";
 
 export const CHIAVE_PARTY = "funzioni.party_tv";
 const CHIAVE_ASTA = "funzioni.party_asta";
@@ -24,7 +25,7 @@ const J = (x, status = 200) => Response.json(x, { status, headers: { "cache-cont
 const casuale = (n = 16) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 // ---------------------------------------------------------------- servizi del motore (parole e affinità di Allusive)
-const ENIGMI_PARTY = () => [...enigmi.values()].filter((e) => typeof e.parola === "string" && !/\s/.test(e.parola) && Array.isArray(e.indizi) && e.indizi.length >= 3);
+const ENIGMI_PARTY = () => [...enigmi.values()].filter((e) => typeof e.parola === "string" && Array.isArray(e.indizi) && e.indizi.length >= 3);
 export function servizi(env) {
   return {
     async enigma({ usati = [], lingua = "it", difficolta, rnd = Math.random }) {
@@ -45,12 +46,14 @@ export function servizi(env) {
         if (lingua === "it") { const v = await valutaIpotesi(env, e, parola); return { pct: v.punteggio, esatta: !!v.esatta }; }
         const v = inLingua(e, lingua);
         if (rispostaEsatta([v.parola, ...(v.forme || [])], parola, lingua)) return { pct: 100, esatta: true };
-        return { pct: await percentualeConMira(env, lingua, id, parola, null), esatta: false };
+        const esatta = (p) => rispostaEsatta([v.parola, ...(v.forme || [])], p, lingua);
+        return { pct: await percentualeTesto(env, lingua, id, parola, (p) => percentualeConMira(env, lingua, id, p, null), esatta), esatta: false };
       } catch (err) { console.log("PARTY_VALUTA", String(err)); return null; }
     },
     async vicinanza({ a, b, lingua = "it" }) {
       if (lingua !== "it") return null;
-      try { return await percentualeTorneo(env, a, b); } catch { return null; }
+      // anche fra due composti: vale il legame più forte fra le loro parole
+      try { return await percentualeTesto(env, lingua, null, a, (x) => percentualeTesto(env, lingua, null, b, (y) => x === y ? 100 : percentualeTorneo(env, x, y))); } catch { return null; }
     },
   };
 }

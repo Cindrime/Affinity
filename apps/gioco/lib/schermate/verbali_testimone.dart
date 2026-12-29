@@ -1,5 +1,5 @@
 import 'package:motore_gioco/motore_gioco.dart'
-    show senzaAccenti, normalizza, riempiSegnaposto;
+    show normalizza, piana, riempiSegnaposto;
 
 part 'traduzioni_testimone.dart';
 
@@ -21,9 +21,8 @@ class Verbale {
   int get lettere => normalizza(parola).replaceAll(' ', '').length;
 
   bool accetta(String ipotesi) {
-    final risposta = senzaAccenti(normalizza(ipotesi));
-    return [parola, ...varianti]
-        .any((p) => senzaAccenti(normalizza(p)) == risposta);
+    final risposta = piana(ipotesi);
+    return [parola, ...varianti].any((p) => piana(p) == risposta);
   }
 
   const Verbale({

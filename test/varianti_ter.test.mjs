@@ -9,7 +9,9 @@ for(const [lingua,parola] of Object.entries(casi)) test('Varianti '+lingua,()=>{
   assert.ok(prova(parola,parola.normalize('NFD')));
   assert.equal(prova(parola,parola.normalize('NFD').replace(/\p{M}/gu,'')),lingua!=='it');
   assert.ok(prova("a'b","a’b"));
-  assert.equal(prova('a-b','a b'),false);
-  assert.equal(prova('a-b','ab'),false);
+  // 29/12/2026: spazi e trattini delle parole composte non contano più («self-service» = «self service» = «selfservice»)
+  assert.equal(prova('a-b','a b'),true);
+  assert.equal(prova('a-b','ab'),true);
+  assert.equal(prova('a-b','a c'),false);
   if(lingua==='de')assert.ok(prova('Straße','Strasse'));
 });

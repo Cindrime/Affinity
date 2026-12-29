@@ -9,12 +9,22 @@ String riempiSegnaposto(String testo, Map<String, Object?> valori) =>
 /// Numero con decimali nel formato della lingua del giocatore (l'app ci mette il suo: 21.21 in inglese).
 String Function(double valore, int cifre) decimaleMotore = (v, c) => v.toStringAsFixed(c).replaceAll('.', ',');
 
+final _spazi = RegExp(r'[\s\-‐‑–]+');
+final _separatori = RegExp(r"[\s'\-‐‑–]+");
+
+/// Senza accenti, spazi, trattini e apostrofi: «buco nero» = «buconero», «città» = «citta».
+String piana(String s) => senzaAccenti(normalizza(s)).replaceAll(_separatori, '');
+
+/// Le parole che formano un composto («luna di miele» → luna, miele), senza quelle di una o due lettere.
+List<String> pezziComposto(String s) => [for (final p in normalizza(s).split(_separatori)) if (p.length >= 3) p];
+
 /// Pulizia del testo scritto dal giocatore.
 String normalizza(String s) => s
     .toLowerCase()
     .replaceAll('’', "'")
     .replaceAll('`', "'")
-    .replaceAll(RegExp(r'\s+'), ' ')
+    // il trattino vale uno spazio: «self-service» = «self service» (29/12/2026)
+    .replaceAll(_spazi, ' ')
     .replaceAll(RegExp(r"[^a-zàèéìòùáíóúçâêîôûãõñäöüßëïœæ' ]"), '')
     .trim();
 

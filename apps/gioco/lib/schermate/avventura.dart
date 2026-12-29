@@ -50,9 +50,8 @@ List<Mondo> mondiAvventura(Gioco g) {
   for (final e in g.catalogo.liberi) {
     if (g.catalogoFermi.contains(e.id)) continue;
     final t = temaDelCatalogo(g, e);
-    // «Patata» e «pomme de terre» sono la stessa tappa. La tastiera
-    // della partita, a differenza dei minigiochi, accetta gli spazi.
-    if (t == null || t == 'Varie' || e.parolaItaliana.contains(' ')) continue;
+    // «Patata» e «pomme de terre» sono la stessa tappa: si scrivono tutte e due.
+    if (t == null || t == 'Varie') continue;
     (per[t] ??= {})[e.id] = e;
   }
   final tracciati = Modi(g.progressi).tracciati;
@@ -130,7 +129,7 @@ Enigma bossDi(Gioco g, Mondo m) {
   final dentro = {for (final e in m.livelli) e.id};
   final fuori = g.catalogo.liberi.where((e) =>
       !g.catalogoFermi.contains(e.id) && temaDelCatalogo(g, e) == m.tema &&
-      !dentro.contains(e.id) && !e.parolaItaliana.contains(' ')).toList();
+      !dentro.contains(e.id)).toList();
   final pool = fuori.isNotEmpty ? fuori : m.livelli;
   return pool.reduce((a, b) {
     final d = Progressi.valoreDifficolta(g.difficoltaDi(a)).compareTo(Progressi.valoreDifficolta(g.difficoltaDi(b)));

@@ -48,6 +48,8 @@ const formeClassiche = new Set([...percorsi.solo, ...percorsi.classica].flatMap(
   return [e.parola, ...e.forme].map(normalizza);
 }));
 const testoRisposta = x => typeof x === 'string' ? x.trim().toLowerCase().normalize('NFC').replace(/[’`]/g, "'").replace(/\s+/g,' ') : '';
+const conSeparatori = /[\s'‐‑–-]/;
+const unita = x => x.replace(/[\s'‐‑–-]/g, '');
 const senzaSegni = x => testoRisposta(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
 // Nelle altre lingue (lingua diversa da 'it') vale anche senza accenti/umlaut: «Bruecke» no, ma «brucke» = «brücke».
 // In italiano resta esatta (papa ≠ papà).
@@ -55,6 +57,13 @@ export function rispostaEsatta(forme, tentativo, lingua = 'it') {
   const t = testoRisposta(tentativo);
   if (t === '') return false;
   if (forme.some(x => testoRisposta(x) === t)) return true;
+  // Spazi, trattini e apostrofi non contano in nessuna lingua («buconero» = «buco nero», 29/12/2026): la stessa regola
+  // dell'app. Gli accenti in italiano contano ancora per le parole sole (papa ≠ papà), non per quelle composte.
+  const p = unita(t);
+  if (p === '') return false;
+  if (forme.some(x => unita(testoRisposta(x)) === p)) return true;
+  const q = senzaSegni(p);
+  if (forme.some(x => conSeparatori.test(testoRisposta(x)) && senzaSegni(unita(testoRisposta(x))) === q)) return true;
   if (lingua === 'it') return false;
   const s = senzaSegni(tentativo);
   return forme.some(x => senzaSegni(x) === s);

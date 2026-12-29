@@ -2,7 +2,7 @@
 // quando tanti giocatori diversi scrivono la stessa, arriva all'admin, che la fa valere come una parola che il gioco conosce già
 // (una forma, un sinonimo, un nome regionale) oppure la ignora. Niente di questo va negli eventi di addestramento di Aethra.
 const pulisci = (t) => String(t == null ? "" : t).toLowerCase().normalize("NFC").trim().replace(/\s+/g, " ");
-const valida = (p) => /^[a-zàèéìíòóùú' ]{2,30}$/.test(p) && !/^[' ]|[' ]$/.test(p);
+const valida = (p) => /^[a-zàèéìòùáíóúçâêîôûãõñäöüßëïœæ' ]{2,40}$/.test(p) && !/^[' ]|[' ]$/.test(p);
 export const SOGLIA_GIOCATORI = 3; // da quanti giocatori diversi una parola arriva all'admin
 const MAX_PER_INVIO = 10, MAX_GIORNO = 60, MAX_DISPOSITIVI = 40;
 

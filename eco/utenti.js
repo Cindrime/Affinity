@@ -25,6 +25,7 @@ const chiediLingue = (...l) => "&lingue=" + [...new Set(l.map(linguaValida))].jo
 import { percentualeTorneo, taraturaPrivata } from "./affinita.js";
 import { percentualeLingua } from "./motore_lingue.js";
 import { percentualeConMira, parolaNuovaMira, nonGiudicataMira, regolaAccesa } from "./affinita_mira.js";
+import { percentualeTesto } from "./composti.js";
 import {QUOTA_QUALIFICAZIONE, POSTI_QUALIFICAZIONE, prenotazione,
   ingressoGratis, rimborsaQualificazione, premiaQualificazione} from "./qualificazioni.js";
 import {regolaSerie, riservaSerie, nuovaSerie, chiudiManche} from "./serie_torneo.js";
@@ -60,15 +61,18 @@ const SPENTE = "Le operazioni con monete non sono ancora attive: le stiamo verif
 export async function valutaIpotesi(env, enigma, parola) {
   const esatta = giusta(enigma, parola);
   if (esatta) return {punteggio: 100, esatta};
-  const pn = parola.normalize("NFC").trim().toLowerCase();
   const id = typeof enigma.id === "string" ? enigma.id : null;
-  // parola nuova di Mira non giudicata per questo enigma (es. «rucola»): conta come il suo equivalente
-  const pb = (id && await parolaNuovaMira(env, "it", id, pn)) || pn;
-  const base = await percentualeTorneo(env, enigma.parola, pb, {obbligatoria:true});
-  const punteggio = id ? await percentualeConMira(env, "it", id, pb, base) : base;
-  // parola che il gioco conosce ma che Mira non ha giudicato per questo enigma: va nella coda «da giudicare»
-  const daGiudicare = !!(id && base != null && await nonGiudicataMira(env, "it", id, pb));
-  return {punteggio, esatta, ...(daGiudicare ? {daGiudicare: pb} : {})};
+  let daGiudicare = null;
+  // le parole composte («libero professionista») passano per eco/composti.js, che valuta una parola sola alla volta
+  const punteggio = await percentualeTesto(env, "it", id, parola, async (pn) => {
+    // parola nuova di Mira non giudicata per questo enigma (es. «rucola»): conta come il suo equivalente
+    const pb = (id && await parolaNuovaMira(env, "it", id, pn)) || pn;
+    const base = await percentualeTorneo(env, enigma.parola, pb, {obbligatoria:true});
+    // parola che il gioco conosce ma che Mira non ha giudicato per questo enigma: va nella coda «da giudicare»
+    if (id && base != null && await nonGiudicataMira(env, "it", id, pb)) daGiudicare ??= pb;
+    return id ? await percentualeConMira(env, "it", id, pb, base) : base;
+  }, (p) => giusta(enigma, p));
+  return {punteggio, esatta, ...(daGiudicare ? {daGiudicare} : {})};
 }
 
 // Coda «da giudicare» (14/12/2026): così nessun buco resta silenzioso. Il passaggio automatico di Mira la legge da
@@ -1319,13 +1323,15 @@ export async function torneoMossa(cx, b) {
         bersaglio = e.parola;
         try {
           // nelle altre lingue il caldo/freddo viene dal motore di quella lingua (eco/motore_lingue.js)
-          // parola nuova di Mira non giudicata per questo enigma (es. «rucola»): conta come il suo equivalente
-          const lm = v !== e ? lg : baseDi(e), pn = parola.normalize("NFC").toLowerCase().trim();
-          const pb = await parolaNuovaMira(cx.env, lm, e.id, pn) || pn;
-          percentuale = lm !== "it" ? await percentualeLingua(cx.env, lm, v.parola, pb)
-            : await percentualeTorneo(cx.env, v.parola, pb, {obbligatoria: !!taraturaPrivata(cx.env)});
-          // punteggi di Mira, stessa regola in tutte le lingue (eco/affinita_mira.js)
-          percentuale = await percentualeConMira(cx.env, lm, e.id, pb, percentuale);
+          const lm = v !== e ? lg : baseDi(e);
+          percentuale = await percentualeTesto(cx.env, lm, e.id, parola, async (pn) => {
+            // parola nuova di Mira non giudicata per questo enigma (es. «rucola»): conta come il suo equivalente
+            const pb = await parolaNuovaMira(cx.env, lm, e.id, pn) || pn;
+            const base = lm !== "it" ? await percentualeLingua(cx.env, lm, v.parola, pb)
+              : await percentualeTorneo(cx.env, v.parola, pb, {obbligatoria: !!taraturaPrivata(cx.env)});
+            // punteggi di Mira, stessa regola in tutte le lingue (eco/affinita_mira.js)
+            return percentualeConMira(cx.env, lm, e.id, pb, base);
+          }, (p) => giusta(e, p, lg));
         } catch { return no("Percentuale temporaneamente indisponibile. Riprova.", 503); }
       }
     }
