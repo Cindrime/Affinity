@@ -112,7 +112,11 @@ if __name__ == "__main__":
         for j,step in enumerate(current["buildActions"]):
             if j>=25:print("R8CHECK Mac step",j,step.get("status"))
     if mode=="prepara": prepare(app)
-    if mode=="pulizia": cleanup(app)
+    if mode=="pulizia":
+        cleanup(app)
+        certs=read("certificates?limit=50")
+        print("R8CHECK Distribution",sum(c["attributes"].get("certificateType") in
+            ("DISTRIBUTION","IOS_DISTRIBUTION") for c in certs))
 
     def no_upload():
         code,d=asc('GET',f'/v1/apps/{_apple}/buildUploads?limit=200')
