@@ -69,6 +69,8 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
   Future<void> _invia() async {
     final w = _scritto.trim();
     if (w.isEmpty) return;
+    if (g.sasd.daCercare(w, _e)) await g.cercaParola(w, _e);
+    if (!mounted) return;
     final a = g.sasd.valuta(_e, w);
     if (a.percentuale == null) {
       ScaffoldMessenger.of(context)

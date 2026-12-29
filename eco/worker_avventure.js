@@ -43,6 +43,7 @@ import { paginaCondivisione } from './condivisione.js';
 import { archivioHttp } from './archivio_affinita.js';
 import { miraHttp } from './affinita_mira.js';
 import { compostiHttp } from './composti.js';
+import { parolaHttp } from './tutte_parole.js';
 import principale, { Utenti as Account } from '../worker.js';
 import {salute} from './salute.js';
 import { progresso, registraTappa } from './avventure.js';
@@ -266,6 +267,8 @@ export default {
     if (percorso === '/api/affinita/mira' || percorso.startsWith('/api/affinita/mira/')) return miraHttp(req,env,percorso);
     // motori caldo/freddo delle altre lingue (eco/motore_lingue.js), scaricati dall'app una volta
     if (percorso.startsWith('/api/composti/')) return compostiHttp(req, env, new URL(req.url));
+    // tutte le parole che il telefono non ha (eco/parole.js)
+    if (percorso.startsWith('/api/parola/')) return parolaHttp(req, env, percorso);
     if (percorso.startsWith('/api/motore/') && req.method === 'GET') return fileMotore(env, percorso);
     // copertine e sfondi dei casi Detective, fatti da Mira (eco/copertine_casi.js)
     if (percorso.startsWith('/api/casi/img/') && req.method === 'GET') return immagineCaso(env, percorso);

@@ -597,6 +597,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   Future<Affinita> _valutaTentativo(String parola) async {
     final g = widget.gioco;
     if (widget.allenamentoOffline || widget.pistaAllenamento != null) {
+      if (g.sasd.daCercare(parola, widget.enigma)) await g.cercaParola(parola, widget.enigma);
       return Partita.rispostaConSegni(widget.enigma, parola) ?? g.sasd.valuta(widget.enigma, parola);
     }
     // La taratura privata del server conosce solo le parole italiane: nelle altre lingue decide il motore della lingua.
@@ -605,6 +606,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
           g.catalogo.extra.any((e) => e.id == widget.enigma.id)) ||
         _taraturaStorica) return g.valutaEnigma(widget.enigma, parola);
     // errori di battitura: al server va la parola che il giocatore voleva scrivere (dicembre 2026)
+    if (g.sasd.daCercare(parola, widget.enigma)) await g.cercaParola(parola, widget.enigma);
     final r = g.sasd.riconosci(widget.enigma, parola);
     final daMandare = r.parola ?? parola;
     final enigma = widget.enigma;

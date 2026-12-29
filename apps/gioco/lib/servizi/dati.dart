@@ -1164,9 +1164,40 @@ class Gioco {
 
   // per lingua: le parole del catalogo cambiano con la lingua del gioco
   final _perParola = <String, Map<String, Enigma>>{};
-  Enigma perParola(String parola) => _perParola.putIfAbsent(catalogo.lingua,
+  Enigma perParola(String scritta) {
+    // una parola che conosce solo il server si confronta con la parola del gioco che le somiglia di più
+    final s = sasd.somiglia(scritta), parola = s == null || s.isEmpty ? scritta : s;
+    return _perParola.putIfAbsent(catalogo.lingua,
           () => {for (final e in [...catalogo.base, ...catalogo.extra]) e.parola: e})[parola] ??
       Enigma(id: 'parola-$parola', parola: parola, indizi: const [], lingua: catalogo.lingua);
+  }
+
+  // ── Tutte le parole (29/12/2026, eco/tutte_parole.js): le parole che il telefono non ha si chiedono al server, una volta
+  // sola. Senza rete, o se il server tarda, vale quello che sa il telefono. Interruttore «Tutte le parole».
+  final _cercate = <String, Future<void>>{};
+  static bool cercaNelleProve = false; // solo per le prove, che hanno un server finto
+
+  /// Da aspettare solo se `sasd.daCercare(parola)`: chiede al server se la parola esiste e a quale somiglia.
+  Future<void> cercaParola(String parola, [Enigma? e]) async {
+    if (!kIsWeb && !cercaNelleProve && Platform.environment.containsKey('FLUTTER_TEST')) return;
+    final m = sasd, l = linguaMotore;
+    if (!m.daCercare(parola, e) || !AspettoRemoto.funzione('tutte_le_parole')) return;
+    final t = normalizza(parola), k = '$l/$t';
+    if (_cercate.length > 2000) _cercate.clear();
+    // chi aspetta aspetta poco; la risposta che arriva tardi vale dalla volta dopo
+    await _cercate.putIfAbsent(k, () async {
+      try {
+        final r = await server.get('/api/parola/$l/${Uri.encodeComponent(t)}', attesa: const Duration(seconds: 8));
+        if (r.statusCode != 200) throw StateError('${r.statusCode}');
+        final j = jsonDecode(utf8.decode(r.bodyBytes));
+        if (j is Map && j['nota'] == true) {
+          m.aggiungiDalServer('${j['voce']}', '${j['somiglia'] ?? ''}', sospetta: j['sospetta'] == true);
+        }
+      } catch (_) {
+        unawaited(Future.microtask(() => _cercate.remove(k)));
+      }
+    }).timeout(const Duration(milliseconds: 1500), onTimeout: () {});
+  }
 
   Future<Affinita> valutaEnigma(Enigma e, String t) async {
     // legami dal server (tutti, anche i deboli): si chiedono all'inizio della partita (preparaLegamiDalServer) e qui
@@ -1177,6 +1208,7 @@ class Gioco {
     final letterale = Partita.rispostaConSegni(e, t);
     if (letterale != null) return letterale;
     unawaited(preparaLegamiDalServer(e));
+    if (sasd.daCercare(t, e)) await cercaParola(t, e);
     final locale = sasd.valuta(e, t);
     if (sasd.percentuali == null || !locale.datiMancanti || !await caricaPercentuali(e.parola)) return locale;
     return sasd.valuta(e, t);

@@ -102,8 +102,9 @@ class _RoundStanzaState extends State<RoundStanza> {
     });
   }
 
-  void _prova() {
-    if (!mounted || !_scrive || _invio) return;
+  bool _cerca = false;
+  Future<void> _prova() async {
+    if (!mounted || !_scrive || _invio || _cerca) return;
     final testo = _testo.trim();
     if (testo.isEmpty) return;
     if (!_intesa) {
@@ -111,6 +112,12 @@ class _RoundStanzaState extends State<RoundStanza> {
       // anticipare alcuna correzione o percentuale al giocatore.
       _manda({'azione': 'finale', 'parola': testo});
       return;
+    }
+    if (widget.gioco.sasd.daCercare(testo, widget.enigma)) {
+      _cerca = true;
+      await widget.gioco.cercaParola(testo, widget.enigma);
+      _cerca = false;
+      if (!mounted || !_scrive || _invio) return;
     }
     final r = widget.gioco.sasd.riconosci(widget.enigma, testo);
     final parola = r.parola ?? testo;

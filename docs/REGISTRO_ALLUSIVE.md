@@ -349,3 +349,13 @@ Richiesta di Andrei: «permettere gli spazi, in un futuro si potrebbero integrar
 - **Modalità.** Partita, Daily, tornei, stanze, duelli, Party, Catena, Ponte, Al contrario, Testimone, club e dettatura. Le soluzioni composte ora escono anche in Avventura, stanze e Party. Restano di una parola sola le tessere dei minigiochi e il bersaglio di Al contrario.
 - **Interruttore.** «Parole composte» (`funzioni.parole_composte`), acceso.
 - **Prove.** [Server](../test/composti.test.mjs), [motore in sei lingue](../packages/motore_gioco/test/composti_test.dart), [partita dalla tastiera](../apps/gioco/test/composti_app_test.dart), ogni soluzione in ogni scrittura su [server](../test/particelle.test.mjs) e [motore](../packages/motore_gioco/test/particelle_test.dart).
+
+## Tutte le parole · 29 dicembre 2026
+
+Richiesta di Andrei: «Voglio tutte le parole del mondo nel server. Nessuna esclusa».
+
+- **Regola.** Una parola che il telefono non ha si cerca nel [server](../eco/tutte_parole.js) (`GET /api/parola/<lingua>/<parola>`). Se esiste vale come la parola del gioco che le somiglia di più: 80 se quella è la soluzione, mai 100, e 0 se non somiglia a niente. Un voto suo nelle tabelle dell'enigma vince. Un probabile errore di battitura resta una correzione.
+- **Dati.** [data/parole](../data/parole), 128 pezzi per lingua. Li calcola [strumenti/parole](../strumenti/parole) su GitHub Actions («Tutte le parole»): testi FineWeb (ODC-BY), nomi da Wikidata (CC0). Per rifarli si cambia `strumenti/parole/avvia`. Non serve una build.
+- **Senza rete.** L'app aspetta al massimo un secondo e mezzo, poi vale ciò che sa il telefono.
+- **Interruttore.** «Tutte le parole» (`funzioni.tutte_le_parole`), acceso.
+- **Prove.** [Server](../test/tutte_parole.test.mjs), [motore](../packages/motore_gioco/test/tutte_le_parole_test.dart), [partita dalla tastiera](../apps/gioco/test/tutte_le_parole_app_test.dart), [server vero](../strumenti/verifica_server/parole_vivo.mjs).

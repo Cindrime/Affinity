@@ -1,0 +1,38 @@
+name: Tutte le parole
+# Allarga le parole riconosciute dal server (strumenti/parole). Parte cambiando strumenti/parole/avvia.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['strumenti/parole/avvia']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  lingua:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        lingua: [it, en, es, pt, fr, de]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            strumenti/parole
+            data/composti
+            data/motore
+            data/parole
+            apps/gioco/assets/dati
+      - run: pip install --quiet numpy pyarrow fsspec aiohttp
+      - run: mkdir -p /mnt/lavoro 2>/dev/null || sudo mkdir -p /mnt/lavoro; sudo chown $USER /mnt/lavoro; df -h /mnt / ; nproc; free -g
+      - run: python3 strumenti/parole/wikidata.py ${{ matrix.lingua }} /mnt/lavoro/wikidata.txt
+      - run: python3 strumenti/parole/calcola.py ${{ matrix.lingua }} /mnt/lavoro $(sed -n 's/^gb=//p' strumenti/parole/avvia)
+      - run: |
+          git config user.name allusive-bot; git config user.email actions@users.noreply.github.com
+          git add --sparse data/parole/${{ matrix.lingua }}
+          git commit -qm "Parole ${{ matrix.lingua }} [skip ci] [no release]" || exit 0
+          for k in 1 2 3 4 5 6 7 8; do
+            git push origin HEAD:${{ github.ref_name }} && exit 0
+            sleep $((RANDOM % 20 + 5)); git pull -q --rebase origin ${{ github.ref_name }}
+          done; exit 1

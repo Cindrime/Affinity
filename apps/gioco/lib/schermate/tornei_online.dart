@@ -808,8 +808,15 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
     return s.forma(parola) ?? s.correzioneSicura(parola) ?? parola;
   }
 
+  bool _cerca = false;
   Future<void> _mossa(String azione, {int? indice, String? parola}) async {
-    if (_occupato || !_sessioneValida()) return;
+    if (_occupato || _cerca || !_sessioneValida()) return;
+    if (parola != null && widget.gioco.sasd.daCercare(parola)) {
+      _cerca = true;
+      await widget.gioco.cercaParola(parola);
+      _cerca = false;
+      if (!mounted || _occupato || !_sessioneValida()) return;
+    }
     final dati = _inSospeso ?? {
       'id': widget.id, 'azione': azione,
       'invio': List.generate(4, (_) => Random.secure().nextInt(1<<24).toRadixString(16).padLeft(6,'0')).join(),

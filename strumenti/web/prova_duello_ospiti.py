@@ -6,6 +6,7 @@ Il gioco deve parlare con strumenti/web/server_locale.mjs (codice vero del serve
 che con /prova/duelli dice la soluzione del duello in corso.
 """
 import argparse
+import unicodedata
 import base64
 import io
 import json
@@ -159,7 +160,8 @@ with sync_playwright() as pw:
         B.wait_for_timeout(5000)
         scatta(A, "A_4_vede_avversario")
         scatta(B, "B_4_primo_tentativo")
-        B.keyboard.type(d["parola"])
+        # «caffè»: la tastiera di Playwright non preme i tasti con l'accento; il gioco accetta la parola senza
+        B.keyboard.type("".join(c for c in unicodedata.normalize("NFD", d["parola"]) if not unicodedata.combining(c)))
         B.keyboard.press("Enter")
         B.wait_for_timeout(2500)
         scatta(B, "B_5a_parola_trovata")

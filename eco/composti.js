@@ -6,6 +6,7 @@
 // Interruttore «Parole composte» (funzioni.parole_composte): spento = si riconoscono solo le soluzioni composte.
 import { erroreRotta } from "./errore_rotta.js";
 import { senzaParticella, verboConParticella } from "./particelle.js";
+import { cercaParola } from "./tutte_parole.js";
 import { punteggiMira, regolaAccesa, righeEnigmaMira, valoreMira } from "./affinita_mira.js";
 
 export const CHIAVE_COMPOSTI = "funzioni.parole_composte";
@@ -55,6 +56,17 @@ async function risolvi(env, lingua, id, testo) {
  * parola sola; [esatta](parola) dice se è la soluzione. null = parola sconosciuta.
  */
 export async function percentualeTesto(env, lingua, id, testo, valuta, esatta = () => false) {
+  const x = await percentualeNota(env, lingua, id, testo, valuta, esatta);
+  if (x != null) return x;
+  // una delle parole che il gioco non ha e che il server conosce (eco/parole.js): vale come la parola più simile
+  const p = await cercaParola(env, lingua, testo);
+  if (!p) return x;
+  const suo = id ? valoreMira(await righeEnigmaMira(env, lingua, id), p.voce) : undefined;
+  if (suo !== undefined) return valuta(p.voce);
+  if (!p.somiglia) return 0;
+  return esatta(p.somiglia) ? PEZZO_SOLUZIONE : valuta(p.somiglia);
+}
+async function percentualeNota(env, lingua, id, testo, valuta, esatta) {
   const v = String(testo).normalize("NFC").trim().toLowerCase();
   if (!(await regolaAccesa(env, CHIAVE_COMPOSTI))) return valuta(v);
   const r = await risolvi(env, lingua, id, v);
@@ -78,6 +90,7 @@ export async function percentualeTesto(env, lingua, id, testo, valuta, esatta = 
 
 /** La parola è una voce dell'elenco (con l'interruttore acceso)? */
 export async function compostoNoto(env, lingua, testo) {
+  if (await cercaParola(env, lingua, testo)) return true;
   if (!(await regolaAccesa(env, CHIAVE_COMPOSTI))) return false;
   // con l'articolo o la particella basta la parola sola: chi chiama sa già che ha un voto
   const v = pulisciComposto(testo), solo = senzaParticella(v, lingua);

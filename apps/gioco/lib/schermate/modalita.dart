@@ -164,8 +164,15 @@ class _SchermataContrarioState extends State<SchermataContrario> {
   bool get _finita => _vinto || _giri.length >= massimo;
 
   Future<void> _invia() async {
-    final scritta = normalizza(_scritto.trim()), w = g.sasd.forma(scritta) ?? scritta;
     if (_finita || _pensa) return;
+    final scritta = normalizza(_scritto.trim());
+    if (g.sasd.daCercare(scritta)) {
+      _pensa = true;
+      await g.cercaParola(scritta);
+      _pensa = false;
+      if (!mounted || _finita) return;
+    }
+    final w = g.sasd.forma(scritta) ?? scritta;
     String radice(String x) => x.length <= 4 ? x : x.substring(0, x.length - 2);
     String? err;
     // un composto («libero professionista») è un indizio solo; due parole qualsiasi no
