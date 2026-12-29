@@ -65,8 +65,10 @@ with open(corpus, "w", encoding="utf8") as f:
         r = " ".join(tok) + "\n"; f.write(r); scritti += len(r.encode()); n += 1
         if n % 100000 == 0:
             log(n, "documenti", round(scritti / 1e9, 2), "GB", len(conta), "forme")
-            if len(conta) > 25_000_000:  # le parole viste una volta sola sono rumore
-                for w in [w for w, c in conta.items() if c == 1]: del conta[w]; doc.pop(w, None)
+            minimo = 1
+            while len(conta) > 12_000_000:  # le parole viste una volta sola sono rumore
+                for w in [w for w, c in conta.items() if c <= minimo]: del conta[w]; doc.pop(w, None)
+                minimo += 1
         if scritti > GB * 1e9: break
 log("testo pronto", n, "documenti,", sum(conta.values()), "parole,", len(conta), "forme diverse")
 
@@ -75,7 +77,7 @@ if not os.path.exists(W + "/fastText/fasttext"):
     subprocess.run(["git", "clone", "-q", "--depth", "1", "https://github.com/facebookresearch/fastText", W + "/fastText"], check=True)
     subprocess.run(["make", "-s", "-C", W + "/fastText"], check=True)
 ft = W + "/fastText/fasttext"
-subprocess.run([ft, "skipgram", "-input", corpus, "-output", W + "/m", "-dim", "128", "-minCount", "5", "-epoch", os.environ.get("EPOCHE", "2"),
+subprocess.run([ft, "skipgram", "-input", corpus, "-output", W + "/m", "-dim", "128", "-minCount", "5", "-epoch", os.environ.get("EPOCHE", "1"),
                 "-minn", "3", "-maxn", "6", "-ws", "6", "-neg", "8", "-t", "1e-4", "-bucket", "2000000", "-thread", str(os.cpu_count()), "-verbose", "1"], check=True)
 os.remove(corpus); log("vettori addestrati")
 
@@ -102,12 +104,12 @@ log("parole nuove", len(nuove))
 
 def simili(parole, medie=None):
     out = []
-    for i in range(0, len(parole), 20000):
-        b = parole[i:i + 20000]
-        m = norma((vettori(b) if medie is None else medie[i:i + 20000]) - medio)
+    for i in range(0, len(parole), 60000):
+        b = parole[i:i + 60000]
+        m = norma((vettori(b) if medie is None else medie[i:i + 60000]) - medio)
         s = m @ V.T; j = s.argmax(1)
         for q in range(len(b)): out.append((bers[j[q]], float(s[q, j[q]])))
-        if i % 200000 == 0: log("  vicine", i)
+        if i % 300000 == 0: log("  vicine", i)
     return out
 SOGLIA = 0.42
 chiavi = sorted(nuove); r = simili([nuove[k] for k in chiavi])
