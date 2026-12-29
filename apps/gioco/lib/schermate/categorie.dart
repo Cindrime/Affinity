@@ -49,24 +49,28 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
   /// Medaglie (dicembre 2026): finire tutti gli enigmi di una sottocategoria, o di tutta la
   /// categoria, dà una medaglia e 30 monete, una volta sola.
   Future<void> _medaglie(String categoria) async {
-    final m = Modi(g.progressi);
+    final m = Modi(g.progressi), gioco = g;
+    final sessione = (gioco.account.token, gioco.account.codice);
+    bool attiva() => mounted && sessione == (gioco.account.token, gioco.account.codice);
     for (final s in [null, ...?g.categorie.tassonomia[categoria]]) {
+      if (!attiva()) return;
       final (tot, liberi) = g.quantiIn(categoria, s);
       if (tot == 0 || liberi > 0) continue;
       final chiave = s == null ? categoria : '$categoria|$s';
       if (!await m.segnaMedaglia(chiave)) continue;
-      await g.progressi.guadagna('categoria-medaglia', premioMedaglia, rif: chiave);
+      if (sessione != (gioco.account.token, gioco.account.codice)) return;
+      final premio = await PremioModo.riscuoti(gioco, 'categoria-medaglia', premioMedaglia, rif: chiave);
+      if (!attiva() || ModalRoute.isCurrentOf(context) == false) return;
       Effetti.suono('trovata');
-      if (!mounted) return;
       await showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
           backgroundColor: const Color(0xFF141832),
           icon: const IconaRicompensa(Bottino.medaglia, ripiego: Icons.military_tech_rounded, colore: kOro, lato: 52),
           title: Text(tr('Medaglia: {categoria}', {'categoria': nomeCategoria(s ?? categoria)}), style: serif(21), textAlign: TextAlign.center),
-          content: Text(s == null
-              ? tr('Hai risolto tutti i {tot} enigmi della categoria.\n+{premioMedaglia} monete', {'tot': tot, 'premioMedaglia': premioMedaglia})
-              : tr('Hai risolto tutti i {tot} enigmi.\n+{premioMedaglia} monete', {'tot': tot, 'premioMedaglia': premioMedaglia}),
+          content: Text(premio.avviso((n) => s == null
+              ? tr('Hai risolto tutti i {tot} enigmi della categoria.\n+{premioMedaglia} monete', {'tot': tot, 'premioMedaglia': n})
+              : tr('Hai risolto tutti i {tot} enigmi.\n+{premioMedaglia} monete', {'tot': tot, 'premioMedaglia': n})),
               textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
           actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Evviva!')))],
         ),

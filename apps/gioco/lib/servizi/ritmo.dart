@@ -18,7 +18,8 @@ import 'qualita_vfx.dart';
 class Ritmo with WidgetsBindingObserver {
   Ritmo._();
   static final _io = Ritmo._();
-  static final _ascoltatori = <VoidCallback>[];
+  static final _ascoltatori = <({VoidCallback batti, int? limite})>[];
+  static List<({VoidCallback batti, int? limite})>? _copia;
   static final _orologio = Stopwatch()..start();
   static final _daUltimoTocco = Stopwatch()..start();
   static Timer? _timer, _scadenzaVideo;
@@ -37,7 +38,10 @@ class Ritmo with WidgetsBindingObserver {
     _video--;
     _aggiorna();
   }
-  static int _fpsAttivi = 0;
+  static int _periodoUs = 0;
+
+  @visibleForTesting
+  static int get battitiAlSecondo => _timer == null ? 0 : (1000000 / _periodoUs).round();
   static bool _inPrimoPiano = true, _pronto = false, _aRiposo = false;
   static int _fpsBase = 20;
 
@@ -89,14 +93,43 @@ class Ritmo with WidgetsBindingObserver {
         _ => _fpsBase,
       };
 
-  static void aggiungi(VoidCallback f) {
-    _ascoltatori.add(f);
+  static void aggiungi(VoidCallback f, {int? fpsMassimi}) {
+    _ascoltatori.add((batti: f, limite: fpsMassimi));
+    _copia = null;
     _aggiorna();
   }
 
   static void togli(VoidCallback f) {
-    _ascoltatori.remove(f);
+    final i = _ascoltatori.indexWhere((a) => a.batti == f);
+    if (i < 0) return;
+    _ascoltatori.removeAt(i);
+    _copia = null;
     _aggiorna();
+  }
+
+  static void _limita(VoidCallback f, int? limite) {
+    final i = _ascoltatori.indexWhere((a) => a.batti == f);
+    if (i < 0) return;
+    _ascoltatori[i] = (batti: f, limite: limite);
+    _copia = null;
+    _aggiorna();
+  }
+
+  // Saltiamo soltanto i battiti che tutti i cicli avrebbero scartato.
+  // A 20 Hz, con soli cicli da 10 e 5 Hz basta un risveglio ogni 100 ms.
+  // Con passi incompatibili o un ritratto libero resta il ritmo pieno.
+  static int _periodo(int base) {
+    final passo = 1000000 ~/ base;
+    var multiplo = 0;
+    for (final a in _ascoltatori) {
+      final limite = a.limite;
+      if (limite == null || limite <= 0 || limite >= base) return passo;
+      final salti = (CicloRitmo._intervallo(limite) * 1000000 / passo).ceil();
+      multiplo = multiplo.gcd(salti);
+      if (multiplo <= 1) return passo;
+    }
+    // Timer tronca i microsecondi. Evita un risveglio appena prima del limite.
+    return ((passo * multiplo + 999) ~/ 1000) * 1000;
   }
 
   static void _aggiorna() {
@@ -119,8 +152,8 @@ class Ritmo with WidgetsBindingObserver {
     if (!serve && _video > 0 && sveglio.value) {
       _scadenzaVideo = Timer(riposo - senzaTocchi, _dormi);
     }
-    final obiettivo = _lettura ? fps.clamp(1, 10) : fps;
-    if (!serve || _fpsAttivi != obiettivo) {
+    final obiettivo = serve ? _periodo(_lettura ? fps.clamp(1, 10) : fps) : 0;
+    if (!serve || _periodoUs != obiettivo) {
       _timer?.cancel();
       _timer = null;
     }
@@ -131,16 +164,17 @@ class Ritmo with WidgetsBindingObserver {
       _orologio.stop();
     }
     if (serve && _timer == null) {
-      _fpsAttivi = obiettivo;
-      _timer = Timer.periodic(Duration(microseconds: 1000000 ~/ _fpsAttivi), (_) {
+      _periodoUs = obiettivo;
+      _timer = Timer.periodic(Duration(microseconds: _periodoUs), (_) {
         final pausa = senzaTocchi;
         if (pausa >= riposo) return _dormi();
         if (!_lettura && pausa >= const Duration(seconds: 3)) {
           _lettura = true;
           _aggiorna();
         }
-        for (final f in List.of(_ascoltatori)) {
-          f();
+        final presenti = _copia ??= _ascoltatori.toList(growable: false);
+        for (final a in presenti) {
+          a.batti();
         }
       });
     }
@@ -174,10 +208,19 @@ class CicloRitmo extends Animation<double> {
   double _durata;
   bool _avantiIndietro = false, _fermo = false, _registrato = false;
   double _valoreFermo = 0, _ultimoBattito = -1;
-  int? fpsMassimi;
+  int? _fpsMassimi;
+  int? get fpsMassimi => _fpsMassimi;
+  set fpsMassimi(int? valore) {
+    if (_fpsMassimi == valore) return;
+    _fpsMassimi = valore;
+    if (_registrato) Ritmo._limita(_batti, valore);
+  }
+
+  static double _intervallo(int limite) => 1 / limite - .004;
+  List<VoidCallback>? _copia;
   final _miei = <VoidCallback>[];
 
-  CicloRitmo(double secondi, {this.fpsMassimi}) : _durata = secondi;
+  CicloRitmo(double secondi, {int? fpsMassimi}) : _fpsMassimi = fpsMassimi, _durata = secondi;
 
   set duration(Duration? d) {
     if (d != null && d.inMicroseconds > 0) _durata = d.inMicroseconds / 1e6;
@@ -199,6 +242,7 @@ class CicloRitmo extends Animation<double> {
 
   void dispose() {
     _miei.clear();
+    _copia = null;
     _sincronizza();
   }
 
@@ -219,10 +263,11 @@ class CicloRitmo extends Animation<double> {
     if (limite != null && limite > 0) {
       final ora = Ritmo.secondi;
       // piccolo margine perché i battiti del Ritmo non arrivano mai perfettamente puntuali
-      if (_ultimoBattito >= 0 && ora >= _ultimoBattito && ora - _ultimoBattito < 1 / limite - .004) return;
+      if (_ultimoBattito >= 0 && ora >= _ultimoBattito && ora - _ultimoBattito < _intervallo(limite)) return;
       _ultimoBattito = ora;
     }
-    for (final f in List.of(_miei)) {
+    final presenti = _copia ??= _miei.toList(growable: false);
+    for (final f in presenti) {
       f();
     }
   }
@@ -230,7 +275,7 @@ class CicloRitmo extends Animation<double> {
   void _sincronizza() {
     final serve = _miei.isNotEmpty && !_fermo;
     if (serve && !_registrato) {
-      Ritmo.aggiungi(_batti);
+      Ritmo.aggiungi(_batti, fpsMassimi: fpsMassimi);
       _registrato = true;
     } else if (!serve && _registrato) {
       Ritmo.togli(_batti);
@@ -241,12 +286,14 @@ class CicloRitmo extends Animation<double> {
   @override
   void addListener(VoidCallback listener) {
     _miei.add(listener);
+    _copia = null;
     _sincronizza();
   }
 
   @override
   void removeListener(VoidCallback listener) {
     _miei.remove(listener);
+    _copia = null;
     _sincronizza();
   }
 

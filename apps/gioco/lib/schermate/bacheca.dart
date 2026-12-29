@@ -63,15 +63,13 @@ class SchermataBacheca extends StatelessWidget {
               if (osservatorioAttivo)
                 ColoredBox(color: const Color(0xD710112B), child: Row(children:[
                   Expanded(child: AccessoOsservatorio.mio(p)),
-                  const SizedBox(height: 24, child: VerticalDivider(color: kBordoOro, width: 1)),
-                  Expanded(child: TextButton.icon(
-                    onPressed: () => apriCollezione3D(context),
-                    icon: const Icon(Icons.view_in_ar_outlined, color: kOro, size: 19),
-                    label: Text(tr('Galleria 3D'), style: serif(17), textAlign: TextAlign.center),
-                  )),
+                  if (galleriaInternaAttiva(gioco.account)) ...[
+                    const SizedBox(height: 24, child: VerticalDivider(color: kBordoOro, width: 1)),
+                    Expanded(child: AccessoCollezione3D(account: gioco.account, compatto: true)),
+                  ],
                 ]))
-              else
-                const AccessoCollezione3D(),
+              else if (galleriaInternaAttiva(gioco.account))
+                AccessoCollezione3D(account: gioco.account),
               ColoredBox(color: const Color(0xB3090C21), child: TabBar(
                 // testo grande o lingue lunghe: la scritta si stringe invece di finire sotto la vicina
                 labelPadding: const EdgeInsets.symmetric(horizontal: 6),

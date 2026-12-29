@@ -5,6 +5,69 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 
+## Economia e risultati delle partite · 28/12/2026
+
+**Ramo** `allusive-collezione-3d`, base `7be3c8d4`. App Flutter e logica del server in `eco/`. Nessuna modifica alle affinità, ai prezzi, alle soglie o alla formula dei premi. Nessun aggiornamento in produzione. Per applicare tutte le correzioni occorre distribuire anche il server.
+
+**Confronto prima e dopo.** In 600 partite locali (450 vittorie, 150 rese, 180 prime soluzioni), i casi in cui la variazione mostrata differiva di un punto dalla differenza tra le due abilità visibili scendono da 158 a zero. Restano 9.123 XP e 4.351 monete finali partendo da 120. Due chiusure della stessa partita registrano una sola vittoria, un solo esito e una sola variazione. Le rivincite restano distinte. Altri 1.120 esiti verificano sette difficoltà, tentativi alle soglie, indizi, aiuti extra, stelle e punti della manche. Prova del riepilogo a 320 × 568 e 430 × 932 per vittoria con premio parziale, vittoria senza accredito e sconfitta.
+
+**Portafoglio.** In 120 partite con dieci enigmi già risolti prima del passaggio online e 24 reinvii, togliendo i doppi premi si passa da 1.280 a 960 monete e da 4.000 a 3.000 XP. Il server conserva gli ID iniziali alla prima migrazione. Nessun ricalcolo retroattivo per i saldi già migrati. Il conteggio ai tetti usa gli importi entrati. Online una stima non aumenta il saldo. La soglia di livello si calcola sulla ricevuta, anche dopo un riavvio. Il video Daily esclude bonus livello e recuperi. Un rifiuto esplicito per saldo o prezzo blocca lo sblocco. Senza risposta rimane la spesa locale se salvata in coda, da reinviare con la stessa chiave. Non viene revocato automaticamente un bene già usato offline se il server rifiuta la spesa al rientro.
+
+**Altre modalità.** Ricevute e importi parziali anche nei premi secondari, in Infinito, nei minigiochi, al podio Party e dopo i video del negozio. In Party lo storico include i moltiplicatori. La scadenza chiude il turno anche in caso di ritardo del timer. Nei tornei una vecchia conferma dopo il rimborso non iscrive di nuovo. Verificati anche 1 contro 1, Classificata, 2 contro 2 e Battaglia, inclusi reinvii, abbandoni e pareggi dove previsti.
+
+**Simulazione a 180 giorni.** 51.840 partite distribuite tra tre profili (2, 20 o 50 al giorno) e quattro scenari di catalogo e recupero premi. Con 20 partite al giorno, 2.724 vittorie su 3.600 e un acquisto di gettoni a settimana, il profilo arriva a 17.826 monete e livello 51 con 392 enigmi fissi. Con enigmi sempre nuovi e premi recuperabili arriva a 71.802 e al livello 99 il giorno 50. Nel caso estremo di 50 partite al giorno sempre nuove rimangono 103.380 monete accantonate perché il recupero richiede ripassi. Sono ipotesi di collaudo, non dati dei giocatori. Verificare il consumo effettivo delle monete prima di ribilanciare.
+
+**Controlli.** 271 test Node superati in una copia locale con il medesimo albero di dati delle affinità. Superati 268 test Flutter nella verifica estesa e due sessioni di 112 e 80 test mirati, in parte sovrapposti, dopo le correzioni al negozio. Analisi Dart senza errori o avvisi, 20 segnalazioni informative di deprecazione. Dati di prova, acquisti e rete simulati, risorse Flutter locali. Nessuna build iOS.
+
+## Stabilità e consumi prima della consegna · 28/12/2026
+
+Interventi in `apps/gioco` sul ramo `allusive-collezione-3d`, a partire da `6dc57cad`. Nessun cambio al motore delle affinità, ai modelli 3D o ai materiali App Store.
+
+- **Grafica.** L’orologio comune salta i battiti che tutti i cicli avrebbero scartato. Con la base a 20 Hz e soli effetti a 10 e 5 Hz programma 10 risvegli al secondo. Un effetto senza limite riporta il timer alla frequenza piena. Le liste degli ascoltatori si copiano solo quando cambiano. Video del Profilo, stemmi, particelle e visore 3D tengono conto di visibilità, accessibilità e stato dell’app. Anche una chiusura durante l’avvio del video rilascia il lettore. Nello Shop le azioni dell’anteprima sfondo restano raggiungibili con testo al 150% a 320 × 568, 430 × 932 e 844 × 390.
+- **Rete.** Sospesi i cicli di aggiornamento di Home e tornei in background. Le letture di stato di duelli, stanze e tornei non si sovrappongono. Si scarta una risposta superata dalla pausa e si recupera lo stato al rientro. In caso di errori ripetuti i tornei rallentano le richieste. Una mossa in coda non segue il giocatore su un altro account. Una disconnessione temporanea conserva la ripresa della stanza. Un round già risolto resta sul tabellone in 2 contro 2 e Battaglia.
+- **Partita e premi.** Gestiti l’ingresso a tempo già scaduto, il ritorno dai risultati con una conferma aperta, gli indizi arrivati tardi e i doppi tocchi sul forziere. Conservati record con premio a zero e premi di Ordina e Svela anche con Indietro a serie conclusa. I timer locali di Party e LOKI si riallineano al rientro. La miccia nascosta usa una sola scadenza senza vibrazioni che svelino gli ultimi secondi. Il riepilogo settimanale usa i giorni del calendario locale e ignora tempi o indizi mancanti nelle medie e nei record.
+
+**Collaudo locale.** Nove nuovi file di regressione Flutter. Eseguiti in gruppi i 356 file di test dell’app, 355 superati dopo i ricontrolli. Il gruppo di 122 file ha dato 487 successi e un errore sul cambio sessione con il codice in aggiornamento. Il caso è passato nelle successive esecuzioni isolate, anche insieme alle prove di avvio. Il gruppo da 205 ha dato 622 successi e un errore per l’assenza di `grafica_build` nella copia parziale del repository. Ripristinata la disponibilità locale dello sfondo già tracciato, il test di avvio è passato. Restano i limiti di `foto_test.dart` descritti sotto. Superati anche 196 test Node su logica di gioco, premi, Party, interruttori e visore. Verificati i 66 checksum App Store. Analisi Dart sui file toccati senza errori o avvisi, con 19 segnalazioni informative di API deprecate. Dati di prova e risorse Flutter locali, nessuna partita su server di produzione.
+
+**Prova prolungata.** In 120 partite Classica con tempo simulato, dopo ogni chiusura il test ha trovato zero callback di animazione in attesa. Ai minuti 30, 60 e 120 la cache delle immagini è rimasta a 19.071 KiB, con zero immagini attive e zero in attesa. La memoria residente del processo Flutter di test era rispettivamente di 506, 514 e 527 MiB. Questi valori includono il processo di collaudo su Linux. Non misurano il consumo energetico o la temperatura dell’iPhone.
+
+**Catalogo locale.** `maratona_catalogo_test.dart` ha simulato 10.800 partite (sei lingue, tre profili per lingua, 30 giorni da 20 partite). Nessuna nuova discordanza nei controlli automatici di categorie e temi. In «Per te» con i 110 enigmi locali, l’ultimo inedito è arrivato al giorno 7 in ogni lingua. Una ripetizione consecutiva per profilo con un solo enigma ancora da risolvere. Nello scenario ipotetico con testi approvati locali, da 435 a 444 enigmi disponibili, nessuna ripetizione consecutiva e ultimo inedito al giorno 26, al 27 in italiano. La prova non legge il catalogo live. Restano le eccezioni note nel calcolo locale della percentuale per `arc-en-ciel` in francese e `arco-íris` e `guarda-chuva` in portoghese, di competenza di Mira.
+
+**Confronto fotografico.** Mancano le immagini di riferimento di `test/foto_test.dart`. In una copia temporanea di `6dc57cad` è stato possibile ricostruire il primo fotogramma, identico nel confronto con la modifica. Entrambe le revisioni si fermano alla riga 130 del vecchio test, che cerca i tasti di «bicchiere» nella schermata di benvenuto. La sequenza attuale è verificata da `flusso_ospite_daily_test.dart` a 430 × 932. Parte da «Entra come ospite», risolve la guida, controlla lo sblocco dopo Solo e completa il Daily sia da Oggi sia da Modalità. Nessuna immagine di riferimento creata nel progetto, nessun test esistente modificato.
+
+**Verifica su dispositivo ancora necessaria.** Su iPhone 14 Pro Max, ripetere una sessione con duello, forziere 3D e Profilo animato, passare al Centro di controllo e tornare al gioco. Confrontare lo stato termico, il carico della GPU e l’energia a parità di luminosità e rete con la revisione precedente. Nessuna build iOS né pubblicazione.
+
+## App Store · Duello e forziere · 28/12/2026
+
+[Consegna aggiornata](../apps/gioco/app_store/stellare/README.md) per il gioco a `e209411c`. La sesta schermata è il duello 1 contro 1 in corso con un avversario di prova. Restano identiche le altre nove per lingua. Dopo la soluzione in Classica il giocatore apre il forziere del giorno a 11,33 secondi. Il filmato prosegue con Avventura e Home. Esclusa la Galleria 3D. Il confronto Bacheca giocatore e amministratore resta solo nell’anteprima di revisione.
+
+Le schermate provengono dai widget Flutter. Il filmato usa i fotogrammi del visore WebGL del gioco per la superficie del modello, perché la WebView non viene registrata dal test su Linux. Durante il collaudo il cambio di superficie lasciava vuoti i fotogrammi 346 e 392. Corretta la cattura e aggiunto il controllo dei fotogrammi da 342 a 430 al montaggio. Verificati 66 file, 600 fotogrammi e audio per video, 89 fotogrammi della sequenza premio per ciascuna delle sei lingue, apertura del video e salto al forziere in Chromium su schermi simulati. Nessun caricamento su App Store Connect. Rimane il confronto con la build iPhone.
+
+## Galleria riservata e duello localizzato · 28/12/2026
+
+Su richiesta del proprietario, solo un account amministratore con sessione attiva vede **Bacheca → Galleria 3D**, anche quando l’Osservatorio è disattivato. L’interruttore generale resta `funzioni.collezione_3d`. I giocatori possono ancora ruotare l’oggetto aperto dal gioco e vedere il proprio Osservatorio. I dettagli singoli non danno accesso al catalogo. I 160 GLB restano nella distribuzione. La limitazione riguarda l’interfaccia. Corretto anche il titolo del duello nelle sei lingue, che in precedenza rimaneva in italiano.
+
+Superati 81 test Flutter su permessi, Osservatorio, Bacheca, dettagli, ricompense e duelli, oltre a 13 test Node del visore e degli interruttori. Test con account simulati, nessuna modifica in produzione o compilazione iOS.
+
+## App Store · Sei lingue · 28/12/2026
+
+[Materiali e istruzioni per Claude](../apps/gioco/app_store/stellare/README.md) per il gioco a `a1d3c052`. Dieci schermate iPhone e un video di 20 secondi per lingua, da Flutter Test su Linux con dati dimostrativi. Superate le sei catture fotografiche e le sei sequenze da 600 fotogrammi. Verificati dimensioni, decodifica, audio e 66 somme SHA-256. La cartella è separata dai materiali in uso. Prima del caricamento verificare corrispondenza con la build, disponibilità delle funzioni e selezione delle lingue.
+
+## Otto interventi per l’aggiornamento · 28/12/2026
+
+Ramo `allusive-collezione-3d`, base `1b2f85bd`. Integrazione in Flutter, plugin iOS locale e unione dei progressi in Eco. Affinità invariate.
+
+1. In Classica anche la vittoria su un enigma già incontrato allunga la serie. La resa la interrompe. Il premio di serie è separato dalla prima soluzione, con una riscossione per soglia e giorno e un tetto di 100 monete. Il saldo online richiede conferma. La sincronizzazione preserva record e soglie già impegnate.
+2. Condivisioni localizzate in sei lingue, con percorso Daily senza soluzione e marchio Allusive.
+3. Nessuna richiesta di voto alla prima uscita senza tentativi. I comandi facoltativi accessibili rimangono nel ripasso del Daily anche dopo la rivelazione immediata.
+4. Aggiornamento simulato da salvataggi precedenti con due riaperture, ospite e account, progressi, acquisti e preferenze.
+5. Voce di Mira regolabile separatamente, inizializzata rispettando il silenzio scelto in precedenza. Durante il parlato la musica scende al 24% e risale gradualmente.
+6. Esiti speciali per primo colpo, ultimo secondo, record, rimonte confermate in duello e 2 contro 2 e conclusione del mondo in Avventura.
+7. La riga esistente richiama il prossimo record, la soglia utile o le stelle mancanti al forziere secondo i progressi effettivi.
+8. Gestione delle interruzioni iOS e del secondo piano. Scollegando le cuffie la ripresa richiede un gesto esplicito.
+
+**Collaudo locale.** Superati 224 test Flutter e 83 in una seconda esecuzione parzialmente sovrapposta, più 28 test Node. A 120 minuti simulati nessun ticker residuo. Analisi Dart senza errori o avvisi, 20 note di deprecazione. Controllate le variabili delle 19 nuove chiavi nelle cinque traduzioni. Eventi iOS simulati. Restano le prove su dispositivo di aggiornamento dalla versione distribuita, StoreKit, chiamate, cuffie, consumi e temperatura. Nessuna build iOS o pubblicazione.
+
 ## Ritmo individuale, Mira e continuità fra dispositivi · 28/12/2026
 
 Ramo `allusive-collezione-3d`, base [8309915c](https://github.com/Cindrime/Affinity/commit/8309915c0de601448ace8cd1f66663d42859c8bd). Per l'integrazione servono sia l'app Flutter con le sue risorse sia il worker con i moduli Eco. Tre [interruttori](INTERRUTTORI.md) accesi per impostazione predefinita nel codice. Nessun intervento in produzione.
@@ -74,10 +137,19 @@ Lavoro nell'app Flutter sul ramo `allusive-collezione-3d` dopo `5b7d74dd`. Nessu
 
 ## Collezione 3D · 27/12/2026
 
-- **Integrata sul ramo `allusive-collezione-3d`** a partire da `e7b2d4a0`. La Bacheca apre il catalogo con 160 illustrazioni e relative sculture statiche. Collegamenti contestuali in Profilo, Negozio, Avventura, Svela dopo la soluzione, Prova di grado e Ruota. La consultazione non assegna premi e non cambia lo stato degli acquisti. Interruttore `funzioni.collezione_3d`.
 - **Modelli**. 160 sculture rifinite in Blender. Rigenerati da riferimenti isolati i cinque busti 0041, 0044, 0045, 0051 e 0053 e i trofei 0628, 0635, 0646 e 0675. Conservati gli ID e le illustrazioni di gioco. Il retro è una ricostruzione artistica. I GLB pesano insieme 118,92 MB prima del confezionamento e contengono 1.966.590 triangoli complessivi.
+
+- **Integrata sul ramo `allusive-collezione-3d`** a partire da `e7b2d4a0`. Dal 28/12 il catalogo in Bacheca è riservato agli amministratori, con 160 illustrazioni e relative sculture statiche. Collegamenti contestuali in Profilo, Negozio, Avventura, Svela dopo la soluzione, Prova di grado e Ruota. La consultazione non assegna premi e non cambia lo stato degli acquisti. Interruttore `funzioni.collezione_3d`.
 - **Visore**. Rotazione, zoom, confronto con il disegno e vista del rilievo. Si carica un modello alla volta, con ritorno all’illustrazione in caso di errore o protezione del dispositivo. Pagina locale generata da `apps/gioco/tool/visore_3d` con licenza Three.js incorporata. Testi nelle sei lingue.
 - **Verifiche**. Reimportazione in Blender e confronto delle impronte dei 160 file. Nessun bordo aperto o non manifold rilevato. Compilazione web release del gioco, 59 test Flutter mirati e prova degli interruttori superati. Apertura di ogni modello nel visore Flutter Web tramite ingresso di prova senza account. Da controllare su dispositivi fisici il comportamento delle WebView, il consumo e la dimensione installata. Nessuna build iOS o pubblicazione in produzione.
+## Party con Mira · ramo party-mira
+
+Base `20a0bfe3`. Lavoro sul ramo, senza rilascio, build iOS o modifiche alle affinità.
+
+- **TV e telefoni.** Mira in 3D sul tabellone, con posa leggera di riserva, 58 incisioni italiane di Melania per 29 situazioni, labiale animato, sottotitoli e dieci brani dell’album già presente. Regolazioni separate, conto alla rovescia e podio. Il nuovo interruttore `funzioni.party_palco` si applica alle nuove sale.
+- **Motore.** 22 serate riviste e tre maratone adattive da 30, 60 e 90 minuti. 14 tipi di attività, più finali distinti, rotazione degli spunti, attese calibrate e indizi che avanzano anche quando nessuno risponde.
+- **App Flutter.** Hub Party e accesso alla sala TV con codice, ritratto di Mira, partita locale su un telefono, riepilogo, condivisione e rivincita con rotazione dei giocatori. Il timer della Bomba tiene conto delle interruzioni. Il 3D e il parlato sono sul tabellone TV.
+- **Prove.** Test del motore con 864 partite attive, 108 maratone senza risposte e verifiche separate per l’asta. Test Flutter mirati e schermate da widget. In Chromium, prova locale con dieci partecipanti simulati e controllo delle 131 scene delle tre riproduzioni a quattro giocatori. Il lettore supporta link diretti e Solo TV a schermo intero con tastiera. Istruzioni in [party/LEGGIMI.md](../party/LEGGIMI.md). Da provare su iPhone e TV fisici per prestazioni, audio e compatibilità.
 
 ## Enigmi: ogni lingua per conto suo, filtri meno severi, fatti e difficoltà (25/12/2026)
 

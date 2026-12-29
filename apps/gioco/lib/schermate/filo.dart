@@ -30,6 +30,8 @@ class _SchermataFiloState extends State<SchermataFilo> {
   Gioco get g => widget.gioco;
   late Filo? _f = widget.filo ?? _nuovo();
   bool _premiato = false, _giocando = false;
+  PremioModo? _accredito;
+  bool _doppio = false;
 
   Filo? _nuovo() => Filo.crea(
       g.catalogo.liberi, (e) => g.temaDi(e) ?? g.temi[e.parolaItaliana], g.progressi.risolti);
@@ -39,6 +41,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
     final e = f?.prossimo;
     if (_giocando || f == null || e == null) return;
     _giocando = true;
+    final sessione = (g.account.token, g.account.codice);
     try {
       // Un enigma può essere già stato risolto in un altro modo di gioco.
       // Solo l'esito di questa tappa conta. Indietro conserva la parola.
@@ -54,7 +57,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
           onFine: (p) => esito = p.risolta,
         ),
       ));
-      if (!mounted || esito == null) return;
+      if (!mounted || esito == null || sessione != (g.account.token, g.account.codice)) return;
       setState(() => f.registra(esito!));
       if (f.finito) await _premia();
       // Con onFine la gestione dopo partita è delegata al chiamante.
@@ -69,12 +72,21 @@ class _SchermataFiloState extends State<SchermataFilo> {
     if (f == null || _premiato) return;
     _premiato = true;
     if (identical(f, widget.filo)) widget.onFinito?.call();
+    final gioco = g, sessione = (g.account.token, g.account.codice);
     if (f.bonus > 0) {
-      await g.progressi.aggiungiMonete(f.bonus * MinigiocoDelGiorno.moltiplicatore('filo'), 'filo');
-      Effetti.vibra(2);
+      _doppio = MinigiocoDelGiorno.e('filo');
+      final previsto = f.bonus * (_doppio ? 2 : 1);
+      _accredito = PremioModo(previsto, null);
+      final ricevuta = await PremioModo.riscuoti(gioco, 'filo', previsto);
+      if (sessione != (gioco.account.token, gioco.account.codice)) return;
+      if (mounted && _f == f) {
+        _accredito = ricevuta;
+        if ((ricevuta.confermato ?? 0) > 0) Effetti.vibra(2);
+      }
     }
-    await Obiettivi.evento(g.progressi, 'filo');
-    g.feedback.aggiungi({'tipo': 'filo', 'tema': f.tema, 'trovate': f.trovate, 'ipotesi': f.ipotesi, 'dopo': f.ipotesiDopo});
+    await Obiettivi.evento(gioco.progressi, 'filo');
+    if (sessione != (gioco.account.token, gioco.account.codice)) return;
+    gioco.feedback.aggiungi({'tipo': 'filo', 'tema': f.tema, 'trovate': f.trovate, 'ipotesi': f.ipotesi, 'dopo': f.ipotesiDopo});
     if (mounted) setState(() {});
   }
 
@@ -215,9 +227,12 @@ class _SchermataFiloState extends State<SchermataFilo> {
                                 spacing: 5,
                                 runSpacing: 3,
                                 children: [
-                                  Monete(f.bonus * MinigiocoDelGiorno.moltiplicatore('filo'), dimensione: 17),
+                                  if (_accredito?.confermato case final int n when n > 0)
+                                    Monete(n, dimensione: 17)
+                                  else if (_accredito != null)
+                                    Text(_accredito!.testo(), style: const TextStyle(color: kOroChiaro)),
                                   Text(
-                                    (MinigiocoDelGiorno.e('filo')
+                                    (_doppio && _accredito?.confermato == _accredito?.previsto
                                             ? tr('  bonus del filo · ×2 oggi')
                                             : tr('  bonus del filo'))
                                         .trimLeft(),
@@ -232,6 +247,8 @@ class _SchermataFiloState extends State<SchermataFilo> {
                         PulsanteOro(tr('Nuovo filo'), onTap: () => setState(() {
                               _f = _nuovo();
                               _premiato = false;
+                              _accredito = null;
+                              _doppio = false;
                             })),
                       ] else ...[
                         PulsanteOro(f.fatti == 0 ? tr('Inizia il filo') : tr('Parola {fatti} di {enigmi}', {'fatti': f.fatti + 1, 'enigmi': f.enigmi.length}), onTap: _gioca),

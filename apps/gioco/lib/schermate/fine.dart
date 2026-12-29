@@ -3,6 +3,8 @@ import '../widget/mira_fine.dart';
 import '../widget/prologo_solo.dart';
 import '../widget/figure_celesti.dart';
 import '../widget/vittorie_astrali.dart';
+import '../widget/traguardo_vittoria.dart';
+import '../servizi/modi.dart';
 import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
 import '../servizi/frase_giorno.dart' show dataRoma;
 import '../servizi/aspetto_remoto.dart';
@@ -74,7 +76,7 @@ String? _statisticheDifficolta(Map<String, dynamic>? dati) {
 
 /// Fine partita nello stile del gioco web: la parola, la definizione (resta leggibile
 /// finché non si va avanti), stelle e punti. Restituisce true per il prossimo enigma.
-Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompensa r, {bool libera = false, int? restano, String? uscita, String? continua, Commento? commento, bool percorsoSolo = false, bool salvaRivincita = false, bool senzaPremi = false, bool unoSolo = false, bool senzaDomande = false, int? stelle, String? regolaStelle}) async {
+Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompensa r, {SerieVinta? serie, MondoVinto? mondo, bool libera = false, int? restano, String? uscita, String? continua, Commento? commento, bool percorsoSolo = false, bool salvaRivincita = false, bool senzaPremi = false, bool unoSolo = false, bool senzaDomande = false, int? stelle, String? regolaStelle}) async {
   // «Ti piace Allusive?»: una volta sola, dalla quinta partita, in fondo alla fine partita
   // 18/12: nelle partite a tempo con altri (stanze, duelli, tornei) niente domande: la partita va avanti
   // sugli altri telefoni. Si chiede alla prossima partita normale.
@@ -87,6 +89,15 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
       CoachGioco.finaleDi(p)?.passo == null && CoachGioco.scelto(g.prefs) == null &&
       CoachGioco.attivo && AspettoRemoto.funzione('mira_personale')
       ? BattutaMira.values.where((b) => b.name == recente?['mira']).firstOrNull : null;
+  final astrali = !senzaPremi && AspettoRemoto.funzione('vittorie_astrali');
+  final traguardo = p.risolta && !senzaPremi ? traguardoVittoria(
+    astrali: astrali,
+    impresa: astrali ? impresaDi(p, g.progressi.storico, restano: restano) : null,
+    serie: serie, mondo: mondo,
+    sogliaBonus: serie == null ? null : Modi(g.progressi).prossimaSogliaClassica,
+    premio: r.esperienza > 0 || r.totale > 0,
+  ) : null;
+  final suono = traguardo?.accento;
   final esito = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -96,9 +107,8 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
     backgroundColor: Colors.transparent,
     barrierColor: const Color(0xB208091E),
     builder: (c) => RegiaEsito(
-      allArrivo: p.risolta && !senzaPremi && (r.esperienza > 0 || r.totale > 0)
-          ? () => unawaited(Effetti.suono('costellazione')) : null,
-      child: _Fine(mira: mira, restano: restano, invitoParere: invito, unoSolo: unoSolo, p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle)),
+      allArrivo: suono == null ? null : () => unawaited(Effetti.suono(suono)),
+      child: _Fine(mira: mira, traguardo: traguardo, invitoParere: invito, unoSolo: unoSolo, p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle)),
   );
   // fascia d'età (13/12/2026): una volta sola dalla terza partita, se l'admin l'ha accesa; mai insieme
   // all'invito a dare un parere né alla finestra della recensione. Altrimenti manda ciò che è rimasto indietro.
@@ -144,9 +154,9 @@ class _Fine extends StatelessWidget {
   final int? stelle;
   final String? regolaStelle;
   int get _stelle => stelle ?? p.stelle;
-  final int? restano;
+  final TraguardoVittoria? traguardo;
   final BattutaMira? mira;
-  const _Fine({this.mira, this.restano, this.invitoParere = false, this.unoSolo = false, this.stelle, this.regolaStelle, required this.percorsoSolo, required this.salvaRivincita, required this.senzaPremi,required this.p, required this.g, required this.r, this.uscita, this.continua, this.commento});
+  const _Fine({this.mira, this.traguardo, this.invitoParere = false, this.unoSolo = false, this.stelle, this.regolaStelle, required this.percorsoSolo, required this.salvaRivincita, required this.senzaPremi,required this.p, required this.g, required this.r, this.uscita, this.continua, this.commento});
 
   @override
   Widget build(BuildContext context) {
@@ -161,6 +171,13 @@ class _Fine extends StatelessWidget {
         Navigator.pop(context, prossimo);
       }
     }
+    Widget quadro(int xp, bool passaggio) => _QuadroEsito(
+            eclissi: !senzaPremi && p.risolta && p.indiziUsati == 1 && p.extraSvelati == 0 &&
+                AspettoRemoto.funzione('vittorie_astrali'),
+            impresa: traguardo?.gesto, traguardo: traguardo?.riga,
+            p: p, g: g, anima: anima, stelle: _stelle, compatto: compatto,
+            regola: regolaStelle, esperienza: senzaPremi ? null : xp, nuovoLivello: passaggio,
+          );
     final azioni = unoSolo
         ? PulsanteOro(uscita ?? tr('Continua'), onTap: () => chiudi(false), dimensione: 15)
         : Row(children: [
@@ -205,14 +222,13 @@ class _Fine extends StatelessWidget {
         padding: compatto ? const EdgeInsets.fromLTRB(12, 10, 12, 12) : const EdgeInsets.fromLTRB(16, 14, 16, 16),
         raggio: 22,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          _QuadroEsito(
-            eclissi: !senzaPremi && p.risolta && p.indiziUsati == 1 && p.extraSvelati == 0 &&
-                AspettoRemoto.funzione('vittorie_astrali'),
-            impresa: !senzaPremi && AspettoRemoto.funzione('vittorie_astrali')
-                ? impresaDi(p,g.progressi.storico, restano: restano) : null,
-            p: p, g: g, anima: anima, stelle: _stelle, compatto: compatto,
-            regola: regolaStelle, esperienza: senzaPremi ? null : r.esperienza, nuovoLivello: r.nuovoLivello,
-          ),
+          if (r.esitoServer == null)
+            quadro(r.esperienza, r.nuovoLivello)
+          else
+            FutureBuilder(
+              future: r.esitoServer,
+              builder: (_, stato) => quadro(stato.data?.xp ?? 0, stato.data?.livello != null),
+            ),
           const SizedBox(height: 6),
           if (percorsoSolo && p.risolta && AspettoRemoto.funzione('prologo_solo'))
             PrologoSolo.da(g)
@@ -247,7 +263,15 @@ class _Fine extends StatelessWidget {
               }),
           if (p.risolta && !senzaPremi) _ForzierePartita(gioco: g),
           // pubblicità gentili: dopo il Daily vinto, le stesse monete ancora una volta con un video (scelta del giocatore)
-          if (p.modo == Modo.daily && p.risolta && !senzaPremi && r.monete + r.bonusDaily > 0) _DoppioDaily(gioco: g, premio: r),
+          if (p.modo == Modo.daily && p.risolta && !senzaPremi && r.monete + r.bonusDaily > 0)
+            if (r.conferma == null)
+              _DoppioDaily(gioco: g, monete: r.premioVideoDaily(saldoServer: false), doppio: true)
+            else
+              FutureBuilder<AccreditiPartita>(future: r.conferma, builder: (_, stato) {
+                final n = r.videoConfermato(stato.data);
+                if (n <= 0) return const SizedBox.shrink();
+                return _DoppioDaily(gioco: g, monete: n, doppio: false);
+              }),
           if (e.definizione.trim().isNotEmpty) ...[
           const SizedBox(height: 12),
           Padding(
@@ -276,7 +300,10 @@ class _Fine extends StatelessWidget {
             )),
           if (!p.risolta && p.tentativi.isNotEmpty) _Spiegazione(p: p, g: g),
           const SizedBox(height: 10),
-          VotoEnigma(gioco: g, enigma: e),
+          // Il Daily si chiude anche dopo la rivelazione immediata. Mantieni
+          // i due pulsanti facoltativi senza sollecitare un giudizio.
+          if (p.tentativi.isNotEmpty || p.modo == Modo.daily)
+            VotoEnigma(gioco: g, enigma: e, domanda: p.tentativi.isNotEmpty),
           // idea 6: sfida un amico su questo stesso enigma (link con il codice)
           Builder(
             builder: (b) => TextButton.icon(
@@ -312,18 +339,20 @@ class _Fine extends StatelessWidget {
               child: Text(tr('Salva la serie'))),
           ],
           const SizedBox(height: 8),
-          Text.rich(
+          ValueListenableBuilder<int>(
+            valueListenable: g.progressi.saldo,
+            builder: (_, monete, __) => Text.rich(
             TextSpan(children: [
               TextSpan(text: tr('Abilità enigmi {livelloOnesto} ', {'livelloOnesto': g.progressi.livelloOnesto})),
               if (r.deltaElo != 0)
                 TextSpan(
                     text: '(${r.deltaElo > 0 ? '+' : ''}${r.deltaElo})',
                     style: TextStyle(color: r.deltaElo > 0 ? const Color(0xFF7BE0A0) : const Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),
-              TextSpan(text: tr(' · {grado} · {monete} monete', {'grado': g.progressi.grado, 'monete': g.progressi.monete})),
+              TextSpan(text: tr(' · {grado} · {monete} monete', {'grado': g.progressi.grado, 'monete': monete})),
             ]),
             textAlign: TextAlign.center,
             style: const TextStyle(color: kSmorto, fontSize: 13),
-          ),
+          )),
           if (r.provaSbloccata)
             Padding(
               padding: const EdgeInsets.only(top: 6),
@@ -350,8 +379,9 @@ class _QuadroEsito extends StatelessWidget {
   final String? regola;
   final int? esperienza;
   final Impresa? impresa;
+  final String? traguardo;
   final bool eclissi;
-  const _QuadroEsito({this.impresa, required this.eclissi, required this.p, required this.g, required this.anima,
+  const _QuadroEsito({this.impresa, this.traguardo, required this.eclissi, required this.p, required this.g, required this.anima,
     required this.stelle, required this.regola, required this.esperienza, required this.compatto, required this.nuovoLivello});
 
   @override
@@ -367,7 +397,10 @@ class _QuadroEsito extends StatelessWidget {
     final dati = [
       _Dato(tr('Tentativi'), '${p.tentativi.length}'),
       _Dato(tr('Indizi usati'), '${p.indiziUsati}/${p.indiziTotali}'),
-      if ((esperienza ?? 0) > 0) _Dato(tr('Punti esperienza'), '+$esperienza'),
+      if ((esperienza ?? 0) > 0)
+        _Dato(tr('Punti esperienza'), '+$esperienza')
+      else if (!p.risolta && esperienza != null)
+        _Dato(tr('Punteggio'), '0'),
     ];
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -387,7 +420,7 @@ class _QuadroEsito extends StatelessWidget {
             cosmetico('effetti', g.progressi.effetto), centroY: .38)),
         // Sul primo indizio la corona sostituisce il gesto ordinario. Lasciamo
         // la precedenza ai record e alle soluzioni all'ultimo secondo.
-        if (eclissi && impresa != Impresa.ultimoSecondo && impresa != Impresa.record)
+        if (eclissi && (impresa == null || impresa == Impresa.eclissi || impresa == Impresa.rinascita))
           const Positioned.fill(child: LuceTrionfo(Trionfo.eclissi))
         else if (impresa case final tipo?) Positioned.fill(child: GestoVittoria(tipo)),
         Container(
@@ -422,12 +455,19 @@ class _QuadroEsito extends StatelessWidget {
           ]),
           Padding(padding: const EdgeInsets.only(top: 2, bottom: 6), child: Text(
             p.risolta
-                ? trN(p.tentativi.length, 'Hai risolto l’enigma con {n} tentativo.', 'Hai risolto l’enigma con {n} tentativi.')
+                ? traguardo ?? trN(p.tentativi.length, 'Hai risolto l’enigma con {n} tentativo.', 'Hai risolto l’enigma con {n} tentativi.')
                 : tr('La prossima è tua: riprova con un nuovo enigma.'),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFFEDEFFF), fontSize: 14.5, shadows: [Shadow(color: kInchiostro, blurRadius: 6)]))),
+            style: TextStyle(color: traguardo == null ? const Color(0xFFEDEFFF) : kOroChiaro,
+                fontSize: 14.5, fontWeight: traguardo == null ? null : FontWeight.w600,
+                shadows: const [Shadow(color: kInchiostro, blurRadius: 6)]))),
           if (p.risolta) ...[
-            _StelleVittoria(stelle: stelle, anima: anima),
+            Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12, children: [
+                _StelleVittoria(stelle: stelle, anima: anima),
+                if (esperienza != null)
+                  Text(tr('{n} punti', {'n': p.punti}), style: serif(17, color: kOroTitolo, spacing: 0)),
+              ]),
             if (regola != null)
               Text(regola!, textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: kSmorto)),
@@ -558,8 +598,9 @@ String messaggioVideoDaily(int previsti, int? accreditati) {
 
 class _DoppioDaily extends StatefulWidget {
   final Gioco gioco;
-  final Ricompensa premio;
-  const _DoppioDaily({required this.gioco, required this.premio});
+  final int monete;
+  final bool doppio;
+  const _DoppioDaily({required this.gioco, required this.monete, required this.doppio});
   static const chiave = 'pub-doppio-daily';
   @override
   State<_DoppioDaily> createState() => _DoppioDailyState();
@@ -570,13 +611,8 @@ class _DoppioDailyState extends State<_DoppioDaily> {
   @override
   Widget build(BuildContext context) {
     final g = widget.gioco;
-    final monete = widget.premio.premioVideoDaily(
-      saldoServer: g.account.economiaAttiva && g.account.registrato,
-    );
-    // A saldo server il premio della partita può avere raggiunto il tetto.
-    // Il video ha un limite proprio: mostra il suo importo esplicito.
-    final doppio = widget.premio.conferma == null &&
-        monete == widget.premio.monete + widget.premio.bonusDaily;
+    final monete = widget.monete;
+    final doppio = widget.doppio;
     final oggi = Progressi.giorno(DateTime.now());
     if (kIsWeb || !g.pubblicita.regole.value.premioDoppioDaily || g.prefs.getString(_DoppioDaily.chiave) == oggi || !g.videoDisponibile) {
       return const SizedBox.shrink();
@@ -585,6 +621,7 @@ class _DoppioDailyState extends State<_DoppioDaily> {
       padding: const EdgeInsets.only(top: 10),
       child: OutlinedButton.icon(
         onPressed: _occupato ? null : () async {
+          if (_occupato) return;
           setState(() => _occupato = true);
           final sessione = g.account.token;
           var ok = false;
@@ -637,6 +674,7 @@ class _ForzierePartitaState extends State<_ForzierePartita> {
       padding: const EdgeInsets.only(top: 10),
       child: OutlinedButton.icon(
         onPressed: _occupato ? null : () async {
+          if (_occupato) return;
           setState(() => _occupato = true);
           try {
             await apriForziere(context, widget.gioco);
@@ -904,28 +942,15 @@ class _RaccontoState extends State<_Racconto> {
   /// Testo da condividere: la parola segreta viene nascosta per non rovinarla agli altri.
   String get _condiviso {
     if (p.modo == Modo.daily) {
-      final nodi = [
-        for (final t in p.tentativi)
-          if (t.percentuale == 100) '✦'
-          else if (t.percentuale >= 75) '◆'
-          else if (t.percentuale >= 40) '◇'
-          else '·',
-      ];
-      final righe = <String>[
-        for (var i = 0; i < nodi.length; i += 8) nodi.skip(i).take(8).join('─'),
-      ];
-      return [
-        tr('Allusive · Daily {testo}', {'testo': p.risolta ? 'risolto' : tr('non risolto')}),
-        tr('{tentativi} tentativi · {indiziUsati} indizi', {'tentativi': p.tentativi.length, 'indiziUsati': p.indiziUsati}),
-        ...righe,
-        _linkSfida(p, widget.g),
-      ].join('\n');
+      return percorsoDaily(
+        risolta: p.risolta,
+        valori: [for (final t in p.tentativi) t.percentuale.toDouble()],
+        indizi: p.indiziUsati,
+        link: _linkSfida(p, widget.g),
+      );
     }
     final e = p.enigma;
-    var t = _testo;
-    for (final f in {...e.forme, e.parola}..removeWhere((x) => x.length < 3)) {
-      t = t.replaceAll(RegExp(RegExp.escape(f), caseSensitive: false), '★' * f.length);
-    }
+    final t = oscuraSoluzione(_testo, {...e.forme, e.parola});
     final esito = p.risolta ? tr('✦ trovata in {tentativi} tentativi e {indiziUsati} indizi', {'tentativi': p.tentativi.length, 'indiziUsati': p.indiziUsati}) : tr('✦ non trovata');
     return tr('Allusive · {testo} {esito}\n\n{t}', {'testo': p.modo == Modo.daily ? tr('Daily') : tr('una parola'), 'esito': esito, 't': t});
   }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../servizi/account.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../servizi/catalogo_3d.dart';
 import '../servizi/lingua.dart';
@@ -15,24 +16,49 @@ bool haModello3D(String percorso) =>
 String _nome(Modello3D m) =>
     m.famiglia == 'Serie' ? tr('{n} giorni', {'n': m.nome}) : tr(m.nome);
 
-/// La galleria è una mostra delle illustrazioni: non assegna premi,
-/// non sblocca cosmetici e non interroga il server del giocatore.
-Future<void> apriCollezione3D(BuildContext context, {String? percorso}) async {
+/// I collegamenti dei giocatori possono aprire solo l'oggetto indicato.
+/// Una risorsa mancante non deve mai rimandare al catalogo completo.
+Future<void> apriCollezione3D(BuildContext context,
+    {required String percorso}) async {
   if (!_attiva) return;
-  final singolo = percorso == null ? null : modelloPerImmagine(percorso);
-  if (percorso != null && singolo == null) return;
+  final singolo = modelloPerImmagine(percorso);
+  if (singolo == null) return;
   await Navigator.of(context).push<void>(MaterialPageRoute(
-    settings: const RouteSettings(name: '/collezione-3d'),
-    builder: (_) =>
-        singolo == null ? const _Galleria() : _Dettaglio(modello: singolo),
+    settings: const RouteSettings(name: '/modello-3d'),
+    builder: (_) => _Dettaglio(modello: singolo),
   ));
 }
 
+bool galleriaInternaAttiva(Account account) =>
+    _attiva && account.admin && (account.token?.isNotEmpty ?? false);
+
+/// Strumento per controllare i modelli, senza sbloccare premi o cosmetici.
 class AccessoCollezione3D extends StatelessWidget {
-  const AccessoCollezione3D({super.key});
+  const AccessoCollezione3D(
+      {super.key, required this.account, this.compatto = false});
+  final Account account;
+  final bool compatto;
+
+  void _apri(BuildContext context) {
+    // Il ruolo può essere cambiato dopo l'apertura della Bacheca.
+    if (!galleriaInternaAttiva(account)) return;
+    Navigator.of(context).push<void>(MaterialPageRoute(
+      settings: const RouteSettings(name: '/collezione-3d'),
+      builder: (_) => _Galleria(account),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (!_attiva) return const SizedBox.shrink();
+    if (!galleriaInternaAttiva(account)) return const SizedBox.shrink();
+    if (compatto) {
+      return TextButton.icon(
+        onPressed: () => _apri(context),
+        icon: const Icon(Icons.view_in_ar_outlined, color: kOro, size: 19),
+        label: Text(tr('Galleria 3D'),
+            style: serif(17), textAlign: TextAlign.center),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 5, 12, 5),
       child: Material(
@@ -41,7 +67,7 @@ class AccessoCollezione3D extends StatelessWidget {
             side: const BorderSide(color: Color(0x709b8055)),
             borderRadius: BorderRadius.circular(16)),
         child: InkWell(
-          onTap: () => apriCollezione3D(context),
+          onTap: () => _apri(context),
           borderRadius: BorderRadius.circular(16),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -84,7 +110,8 @@ class PulsanteModello3D extends StatelessWidget {
 }
 
 class _Galleria extends StatefulWidget {
-  const _Galleria();
+  const _Galleria(this.account);
+  final Account account;
   @override
   State<_Galleria> createState() => _GalleriaState();
 }
@@ -94,6 +121,11 @@ class _GalleriaState extends State<_Galleria> {
   String? _filtro;
   @override
   Widget build(BuildContext context) {
+    if (!galleriaInternaAttiva(widget.account)) {
+      return Scaffold(
+          body: SafeArea(
+              child: _Testata(titolo: tr('Catalogo non disponibile.'))));
+    }
     final elenco = modelli3D
         .where((m) => _filtro == null || m.famiglia == _filtro)
         .toList();
@@ -153,10 +185,15 @@ class _GalleriaState extends State<_Galleria> {
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     key: ValueKey('scultura-${m.id}'),
-                    onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                            builder: (_) =>
-                                _Dettaglio(modello: m, elenco: elenco))),
+                    onTap: () {
+                      if (!galleriaInternaAttiva(widget.account)) return;
+                      Navigator.of(context).push<void>(MaterialPageRoute(
+                        builder: (_) => _Dettaglio(
+                            modello: m,
+                            elenco: elenco,
+                            account: widget.account),
+                      ));
+                    },
                     child: Padding(
                         padding: const EdgeInsets.fromLTRB(6, 9, 6, 9),
                         child: Column(children: [
@@ -228,7 +265,9 @@ class _Arte extends StatelessWidget {
 }
 
 class _Dettaglio extends StatefulWidget {
-  const _Dettaglio({required this.modello, this.elenco = const []});
+  const _Dettaglio(
+      {required this.modello, this.elenco = const [], this.account});
+  final Account? account;
   final List<Modello3D> elenco;
   final Modello3D modello;
   @override
@@ -239,9 +278,16 @@ class _DettaglioState extends State<_Dettaglio> {
   late Modello3D _modello = widget.modello;
   Timer? _sfoglio;
 
+  bool get _sfogliabile {
+    final account = widget.account;
+    return account != null &&
+        widget.elenco.length > 1 &&
+        galleriaInternaAttiva(account);
+  }
+
   void _cambia(int delta) {
+    if (!_sfogliabile) return;
     final lista = widget.elenco;
-    if (lista.length < 2) return;
     _modello = lista[(lista.indexOf(_modello) + delta) % lista.length];
     // L'illustrazione e il titolo cambiano subito. Non creare una WebView
     // nativa per ciascuna pressione ravvicinata sulle frecce della galleria.
@@ -376,7 +422,7 @@ class _DettaglioState extends State<_Dettaglio> {
               child: Column(children: [
                 _Testata(
                     titolo: _nome(m),
-                    fine: widget.elenco.length < 2
+                    fine: !_sfogliabile
                         ? null
                         : Row(mainAxisSize: MainAxisSize.min, children: [
                             IconButton(
@@ -392,7 +438,11 @@ class _DettaglioState extends State<_Dettaglio> {
                           ])),
                 Expanded(
                     child: ListenableBuilder(
-                  listenable: Listenable.merge([GraficaVfx.protezione, GraficaVfx.qualita, GraficaVfx.riserva]),
+                  listenable: Listenable.merge([
+                    GraficaVfx.protezione,
+                    GraficaVfx.qualita,
+                    GraficaVfx.riserva
+                  ]),
                   builder: (context, _) {
                     final eco = GraficaVfx.protezione.value != null ||
                         GraficaVfx.riserva.value ||

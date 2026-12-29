@@ -18,6 +18,7 @@ class SonoroSblocco {
     _avviato = true;
     unawaited(Effetti.primoPianoSblocco(true));
     if (!Effetti.suoni || (!kIsWeb && Platform.environment.containsKey('FLUTTER_TEST'))) return;
+    Effetti.sessione.addListener(_cambiaUscita);
     final audio = _audio = Effetti.creaLettore();
     try {
       await audio.setSource(AssetSource('suoni/$asset'));
@@ -29,6 +30,8 @@ class SonoroSblocco {
     }
   }
 
+  void _cambiaUscita() => unawaited(_allinea());
+
   void primoPiano(bool attivo) {
     _inPrimoPiano = attivo;
     unawaited(_allinea());
@@ -38,18 +41,19 @@ class SonoroSblocco {
     final audio = _audio;
     if (audio == null || !_pronto) return;
     try {
-      if (!_inPrimoPiano || tempo.isCompleted) {
+      if (!Effetti.sessione.disponibile || !_inPrimoPiano || tempo.isCompleted) {
         await audio.pause();
         return;
       }
       await audio.seek(tempo.duration! * tempo.value);
-      if (audio == _audio && _inPrimoPiano && !tempo.isCompleted) await audio.resume();
+      if (audio == _audio && Effetti.sessione.disponibile && _inPrimoPiano && !tempo.isCompleted) await audio.resume();
     } catch (_) { /* Lo sblocco prosegue in silenzio se il lettore non è pronto. */ }
   }
 
   void termina() {
     if (!_avviato) return;
     _avviato = false;
+    Effetti.sessione.removeListener(_cambiaUscita);
     final audio = _audio;
     _audio = null;
     _pronto = false;

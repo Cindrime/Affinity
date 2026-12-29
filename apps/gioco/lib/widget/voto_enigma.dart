@@ -8,10 +8,11 @@ import '../servizi/lingua.dart';
 class VotoEnigma extends StatefulWidget {
   final Gioco gioco;
   final Enigma enigma;
+  final bool domanda;
 
   /// Chiamato dopo il voto (per chiudere la finestra di uscita).
   final ValueChanged<int>? onVotato;
-  const VotoEnigma({super.key, required this.gioco, required this.enigma, this.onVotato});
+  const VotoEnigma({super.key, required this.gioco, required this.enigma, this.domanda = true, this.onVotato});
   @override
   State<VotoEnigma> createState() => _VotoEnigmaState();
 }
@@ -22,16 +23,18 @@ class _VotoEnigmaState extends State<VotoEnigma> {
   Future<void> _vota(int v) async {
     setState(() => _voto = v);
     await widget.gioco.votaEnigma(widget.enigma, v);
-    widget.onVotato?.call(v);
+    if (mounted) widget.onVotato?.call(v);
   }
 
   @override
   Widget build(BuildContext context) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Flexible(
-          child: Text(_voto == null ? tr('Ti è piaciuto questo enigma?') : tr('Grazie del voto!'),
-              style: const TextStyle(color: kSmorto, fontSize: 14)),
-        ),
-        const SizedBox(width: 10),
+        if (widget.domanda || _voto != null) ...[
+          Flexible(
+            child: Text(_voto == null ? tr('Ti è piaciuto questo enigma?') : tr('Grazie del voto!'),
+                style: const TextStyle(color: kSmorto, fontSize: 14)),
+          ),
+          const SizedBox(width: 10),
+        ],
         _Pollice(icona: Icons.thumb_up_alt_outlined, attivo: _voto == 1, colore: const Color(0xFF66E9AE), onTap: () => _vota(1)),
         const SizedBox(width: 8),
         _Pollice(icona: Icons.thumb_down_alt_outlined, attivo: _voto == -1, colore: const Color(0xFFFF7A7A), onTap: () => _vota(-1)),
@@ -83,7 +86,7 @@ Future<bool> chiediVotoUscita(BuildContext context, Gioco g, Enigma e, {String? 
           Text(tr('Prima di uscire'), textAlign: TextAlign.center, style: serif(21)),
           const SizedBox(height: 12),
           VotoEnigma(gioco: g, enigma: e, onVotato: (_) => Future<void>.delayed(const Duration(milliseconds: 350), () {
-            if (c.mounted) Navigator.pop(c, true);
+            if (c.mounted && ModalRoute.isCurrentOf(c) == true) Navigator.pop(c, true);
           })),
           const SizedBox(height: 14),
           Row(children: [

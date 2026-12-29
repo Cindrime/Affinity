@@ -38,6 +38,18 @@ bool rimontaCoppia(List<Map> esiti, Object? squadra, Object? totale) {
   return inSvantaggio && vantaggio > 0;
 }
 
+/// Suono e titolo derivano dal medesimo esito ufficiale, anche alla ripresa.
+bool rimontaStanza(Map s) {
+  if (s['finito'] != true || s['modo'] != '2v2' || s['variante'] == 'intesa' ||
+      s['motivo'] == 'ritiro' || !AspettoRemoto.funzione('replay_sfide') ||
+      !AspettoRemoto.funzione('vittorie_astrali')) return false;
+  final giocatori = s['giocatori'], esiti = s['esiti'];
+  if (giocatori is! List || esiti is! List) return false;
+  final io = giocatori.whereType<Map>().where((x) => x['io'] == true).firstOrNull;
+  return io != null && io['uscito'] != true && io['squadra'] == s['vince'] &&
+      rimontaCoppia(esiti.whereType<Map>().toList(), io['squadra'], s['totale']);
+}
+
 Color _tintaSquadra(Object? squadra) => squadra == 'A' ? kCiano : const Color(0xFFFFBBAA);
 
 // Il totale di squadra è arrotondato una sola volta, dopo la somma.
@@ -134,7 +146,8 @@ class CicloMultiplayer with WidgetsBindingObserver {
   final void Function(CicloMultiplayer) aggiorna;
   final _tempo = Stopwatch()..start();
   Timer? _timer;
-  bool _chiuso = false;
+  bool _chiuso = false, _inLettura = false;
+  int _pausa = 0;
   int _trascorsi = 0, _errori = 0;
 
   CicloMultiplayer(this.intervallo, this.aggiorna, {bool subito = false}) {
@@ -148,6 +161,26 @@ class CicloMultiplayer with WidgetsBindingObserver {
 
   bool get attivo => !_chiuso;
   int get secondi => math.max(_trascorsi, _tempo.elapsed.inSeconds);
+
+  /// Una sola lettura per volta, anche con una rete più lenta del timer.
+  /// Una risposta partita prima della pausa non può aprire una partita.
+  /// Se nel frattempo siamo già rientrati, rileggiamo lo stato una sola
+  /// volta senza accodare i tick mancati. Non usare per mosse o comandi.
+  Future<T?> leggi<T extends Object>(Future<T> Function() richiesta) async {
+    if (_inLettura || _timer == null) return null;
+    _inLettura = true;
+    try {
+      while (_timer != null) {
+        final inizio = _pausa;
+        final dati = await richiesta();
+        if (_timer == null) return null;
+        if (inizio == _pausa) return dati;
+      }
+      return null;
+    } finally {
+      _inLettura = false;
+    }
+  }
 
   void _avvia() {
     final prima = secondi;
@@ -173,6 +206,7 @@ class CicloMultiplayer with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (_chiuso) return;
     if (state != AppLifecycleState.resumed) {
+      if (_timer != null) _pausa++;
       _timer?.cancel();
       _timer = null;
     } else if (_timer == null) {
@@ -242,7 +276,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
   String? _errore;
   CicloMultiplayer? _t;
   bool _inPartita = false, _conCodice = false;
-  bool _occupato = false, _leggo = false;
+  bool _occupato = false;
   int _roundGiocato = -1;
   Map<String, dynamic>? _finaleDaConfermare;
   bool _invioFinale = false;
@@ -285,13 +319,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
   }
 
   Future<void> _aggiorna() async {
-    if (_leggo || _occupato || !Ritmo.inPrimoPiano || !mounted || _s?['finito'] == true) return;
-    _leggo = true;
-    try {
-      await _chiama('stanza-stato');
-    } finally {
-      _leggo = false;
-    }
+    if (_occupato || !Ritmo.inPrimoPiano || !mounted || _s?['finito'] == true) return;
+    await _chiama('stanza-stato');
   }
 
   Future<void> _esegui(Future<void> Function() azione) async {
@@ -313,9 +342,13 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
 
   Future<void> _chiama(String rotta, [Map<String, dynamic>? extra]) async {
     final richiesta = ++_richiesta;
-    final (j, e) = await g.account.accOnline(rotta, {if (_s != null) 'codice': _s!['codice'], ...?extra});
-    if (!mounted || richiesta <= _applicata || _s?['finito'] == true) return;
-    if (rotta == 'stanza-stato') _t?.risposta(e == null && j?['stanza'] is Map);
+    final lettura = rotta == 'stanza-stato';
+    Future<(Map<String, dynamic>?, String?)> invia() =>
+        g.account.accOnline(rotta, {if (_s != null) 'codice': _s!['codice'], ...?extra});
+    final risposta = lettura ? await _t?.leggi(invia) : await invia();
+    if (risposta == null || !mounted || richiesta <= _applicata || _s?['finito'] == true) return;
+    final (j, e) = risposta;
+    if (lettura) _t?.risposta(e == null && j?['stanza'] is Map);
     if (e != null || j?['stanza'] is! Map) {
       final avviso = e ?? tr('Errore del server.');
       _applicata = richiesta;
@@ -340,7 +373,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
     }
     _tempo.allinea(nuova);
     if (nuova['finito'] == true) {
-      unawaited(Effetti.suono('corona'));
+      unawaited(Effetti.suono(rimontaStanza(nuova) ? 'grado' : 'corona'));
       _t?.cancel();
       unawaited(g.prefs.remove(SchermataStanze.chiaveRipresa(g)));
     }
@@ -453,7 +486,15 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
       return;
     }
     if (e != null || stanza is! Map) {
-      if (e != null && dati['codice'] == SchermataStanze.salvata(g)) {
+      // Cancellare il rientro soltanto per rifiuti definitivi del server.
+      // Un timeout durante la riconnessione lascia disponibile «Riprendi».
+      const irrecuperabili = {
+        'Stanza non trovata o scaduta.',
+        'Non sei in questa stanza.',
+        'La partita in questa stanza è già iniziata.',
+      };
+      if (rotta == 'stanza-entra' && irrecuperabili.contains(e) &&
+          dati['codice'] == SchermataStanze.salvata(g)) {
         unawaited(g.prefs.remove(SchermataStanze.chiaveRipresa(g)));
       }
       setState(() => _errore = e ?? tr('Errore del server.'));
@@ -484,6 +525,12 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
     final round = (s['round'] as num).toInt();
     if (!Ritmo.inPrimoPiano || _inPartita || s['finito'] == true || round < 0 ||
         round <= _roundGiocato || (s['attesa'] as num) > 0 || _tempo.value <= 0) return;
+    // Dopo una riapertura il server può aver già confermato la soluzione.
+    // In tal caso aspettiamo gli altri sul tabellone fino al prossimo round.
+    if ((s['giocatori'] as List).whereType<Map>().any((p) => p['io'] == true && p['risolta'] == true)) {
+      _roundGiocato = round;
+      return;
+    }
     final e = g.catalogo.liberi.where((x) => x.id == s['enigma']).firstOrNull;
     if (e == null) return;
     _inPartita = true;
@@ -513,7 +560,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
         gioco: g,
         enigma: e,
         modo: Modo.classic,
-        titolo: '${s['modo'] == '2v2' ? '2 CONTRO 2' : 'BATTAGLIA'} · ${round + 1}/${s['totale']}',
+        titolo: '${tr(s['modo'] == '2v2' ? '2 contro 2' : 'Battaglia').toUpperCase()} · ${round + 1}/${s['totale']}',
         limite: Duration(seconds: math.max(1, (s['resta'] as num).toInt())),
         chiaveBozzaDuello: 'stanza|$codice|$round',
         secondiStanza: _tempo,
@@ -711,8 +758,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
     if (vittoria && s['motivo'] != 'ritiro' && s['vince'] != null) {
       if (s['modo'] == 'battaglia' && gioc.length >= 3) {
         trionfo = LuceTrionfo(Trionfo.battaglia, avversari: gioc.length - 1);
-      } else if (due && !intesa && AspettoRemoto.funzione('replay_sfide') &&
-          rimontaCoppia(esiti, io['squadra'], s['totale'])) {
+      } else if (rimontaStanza(s)) {
         trionfo = const LuceTrionfo(Trionfo.rimonta);
       }
     }
@@ -786,7 +832,8 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
           trionfo: trionfo,
           vittoria: vittoria,
           pareggio: !condiviso && s['vince'] == '-',
-          titolo: condiviso ? (vittoria ? tr('Sei primo a pari merito!') : tr('Primo posto condiviso'))
+          titolo: trionfo?.scena == Trionfo.rimonta ? tr('Rimonta della squadra {squadra}!', {'squadra': s['vince']})
+              : condiviso ? (vittoria ? tr('Sei primo a pari merito!') : tr('Primo posto condiviso'))
               : s['vince'] == '-' ? tr('Pareggio!') : due
               ? tr('Vince la squadra {vince}!', {'vince': s['vince']})
               : tr('Vince @{vince}!', {'vince': s['vince']}),

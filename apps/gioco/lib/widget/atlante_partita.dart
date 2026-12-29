@@ -1,7 +1,7 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../tema.dart';
 import '../servizi/lingua.dart';
 
@@ -118,7 +118,13 @@ Future<Uint8List> cartolinaPartita(
     p.dispose();
   }
 
-  riga('A F F I N I T Y', 40, 30, kOroChiaro);
+  final logo = await rootBundle.load('assets/grafica/marchio/logo_scritta.png');
+  final codec = await ui.instantiateImageCodec(
+      logo.buffer.asUint8List(logo.offsetInBytes, logo.lengthInBytes), targetHeight: 70);
+  final marchio = (await codec.getNextFrame()).image;
+  codec.dispose();
+  canvas.drawImage(marchio, const Offset(52, 18), Paint());
+  marchio.dispose();
   riga(tr('La mia costellazione'), 100, 54, Colors.white);
   canvas.save();
   canvas.translate(52, 205);

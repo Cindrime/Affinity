@@ -32,7 +32,7 @@ Impostore e Traditore privilegiano chi ha ricoperto meno spesso il ruolo di rece
 
 | campo | cosa fa | predefinito |
 |---|---|---|
-| `tipo` | uno dei 13 tipi qui sotto | (obbligatorio) |
+| `tipo` | uno dei 14 tipi qui sotto | (obbligatorio) |
 | `titolo`, `testo` | cosa dice la TV quando presenta il round (accetta `{primo}`, `{ultimo}`, `{secondo}`, `{casuale}`, `{capo}`) | |
 | `presentaSecondi` | quanto resta la presentazione (0 = niente presentazione) | 4–15 s in base al testo |
 | `svelaSecondi`, `classificaSecondi` | durata dello svelamento e della classifica dopo il round | 5–24 s e 4–12 s |
@@ -91,11 +91,35 @@ Il capo può disattivare le missioni prima di partire. La lista globale `mission
 
 Per includere **traditore** inserire un solo round verso la fine con `opzione` uguale a `missioni` e `minGiocatori` uguale a 3. La carta speciale viene assegnata alla partenza. Ogni voto corretto vale 50 punti. Se il traditore vota e non è il solo più votato, ottiene 100 punti con almeno due voti validi.
 
+## Maratone e tempi
+
+Alle 22 serate del file, `eco/party_scalette.js` aggiunge tre maratone di circa 30, 60 e 90 minuti. Il motore sceglie i round per il gruppo e le opzioni, con un intervallo tra gli atti. Il tempo è una stima. I giocatori possono rispondere prima della scadenza. Le modifiche ai formati si verificano anche con `test/party_scalette.test.mjs`.
+
 ## Regia
 
-La TV attiva l’audio al primo gesto. Il copione in `party/regia.js` usa identificatori stabili per scena e posizione a partire da 1. Per associare la prima registrazione della sigla, salvare `party/voci/inizio-1.mp3` e inserire `inizio-1` nel Set `clip`. Aggiungere le battute in coda per preservare le associazioni. In assenza di clip restano i sottotitoli e, su richiesta, una voce italiana locale se disponibile. I nomi sono mostrati a schermo.
+L’interruttore `funzioni.party_palco` si applica alla creazione della sala. Il tabellone sblocca l’audio al primo gesto. Musica e voce si regolano separatamente. La musica proviene da dieci brani in `musica/` e scende sotto la voce di Mira. I nomi compaiono solo a schermo. L’audio preregistrato in italiano funziona senza richieste a ElevenLabs durante la partita.
 
-Per provare il catalogo e i giochi eseguire `node --import ./test/registra.mjs --test test/party*.test.mjs`.
+Per ciascun evento del copione in `party/regia.js`, `party/palco/gesti.js` associa il testo parlato e due sequenze di pose del viso ai file `party/voci/<evento>1.mp3` e `<evento>2.mp3`. Sono due interpretazioni della stessa frase. Ogni fotogramma a 30 Hz contiene apertura, arrotondamento, sorriso e labiodentali. Se si cambia la registrazione vanno allineati anche il testo e le pose. Il copione testuale offre altre varianti quando la regia lascia spazio al tavolo.
+
+Il modello locale `party/palco/mira.glb` usa Meshopt. In assenza di WebGL 2, con risparmio dati o movimento ridotto resta il ritratto WebP. Il telefono non carica il motore 3D. Il bundle è incluso nel ramo. Per rigenerarlo dai sorgenti con Three 0.180.0 ed esbuild 0.28.1 installati in una cartella separata, impostare DIR sulla cartella che contiene node_modules.
+
+```sh
+NODE_PATH="$DIR/node_modules" "$DIR/node_modules/.bin/esbuild" strumenti/web/mira/interprete.js --bundle --minify --outfile=party/palco/interprete.js
+```
+
+## Verifica e simulazione locale
+
+Dalla radice del progetto, con Node aggiornato, eseguire i comandi seguenti.
+
+```sh
+node --import ./test/registra.mjs --test test/party*.test.mjs test/interruttori.test.mjs
+node strumenti/web/mira/anteprima.mjs /tmp/serata-mira
+python3 -m http.server 8080 --bind 127.0.0.1 --directory /tmp/serata-mira
+```
+
+Aprire `http://127.0.0.1:8080/`. Le tre partite registrano le viste di TV e giocatore prodotte dal motore con quattro ospiti fittizi. Enigmi e valori di affinità sono di prova. Il catalogo è consultabile anche per altri numeri di giocatori. La galleria Flutter è un extra facoltativo della sola anteprima privata, visibile se presente in `flutter/index.html`. Non si creano stanze reali.
+
+Con `?tv=1&serata=spettacolo&scena=28` si entra in Solo TV alla presentazione del processo. Le altre serate disponibili sono `classica` e `asta`. La numerazione delle scene parte da 1. Se il browser lo consente, il pulsante schermo intero in Solo TV ingrandisce solo il tabellone e avvia la riproduzione. Invio o un tocco mettono in pausa e riprendono, le frecce cambiano scena ed Esc torna al lettore.
 
 ## L’asta delle parole
 

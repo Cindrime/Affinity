@@ -1,20 +1,58 @@
+import 'dart:convert';
+
 import 'package:affinity/schermate/modalita.dart';
 import 'package:affinity/schermate/stanze.dart';
 import 'package:affinity/servizi/dati.dart';
+import 'package:affinity/widget/pista_duello.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:motore_gioco/motore_gioco.dart';
 
 /// Dati dimostrativi senza richieste a stanze o profili reali.
-Future<void> sfideStore(
-  WidgetTester tester,
-  Gioco g,
-  Future<void> Function(Widget) mostra,
-  Future<void> Function(String) foto,
-) async {
-  final server = MockClient((_) async => http.Response('{}', 404));
+Future<void> sfideStore(WidgetTester tester, Gioco g,
+    Future<void> Function(Widget) mostra, Future<void> Function(String) foto,
+    {bool soloDuello = false}) async {
+  // Riprendiamo il duello a metà partita. Entrambi i punteggi provengono
+  // dalle ipotesi valutate dal motore locale nella lingua dello scatto.
+  final lingua = g.linguaMotore;
+  final enigma = g.catalogo.perId('gen-0081176623181d6a7881')!.inLingua(lingua);
+  final parole = const {
+    'it': ['luce', 'fuoco', 'fiamma', 'calore', 'torcia'],
+    'en': ['light', 'fire', 'flame', 'heat', 'torch'],
+    'de': ['Licht', 'Feuer', 'Flamme', 'Hitze', 'Fackel'],
+    'fr': ['lumière', 'feu', 'flamme', 'chaleur', 'torche'],
+    'es': ['luz', 'fuego', 'llama', 'calor', 'antorcha'],
+    'pt': ['luz', 'fogo', 'chama', 'calor', 'tocha'],
+  }[lingua]!;
+  final io = Partita(enigma, g.sasd), rivale = Partita(enigma, g.sasd);
+  parole.take(3).forEach(io.prova);
+  parole.skip(3).forEach(rivale.prova);
+  final partita = {
+    'codice': '4219',
+    'creato': DateTime.now().millisecondsSinceEpoch,
+    'enigma': enigma.id,
+  };
+  final server = MockClient((req) async {
+    final dati = switch (req.url.pathSegments.last) {
+      'duello-stato' || 'duello-mossa' => {
+          'duello': {
+            ...partita,
+            'iniziato': true,
+            'vincitore': '',
+            'io': {'nick': 'vega', 'best': io.migliore},
+            'avversario': {'nick': 'lyra', 'best': rivale.migliore},
+          }
+        },
+      'profilo-pubblico' => {'nick': 'lyra', 'ritratto': 'avatar_drago'},
+      _ => null,
+    };
+    if (dati == null) return http.Response('{}', 404);
+    return http.Response(jsonEncode(dati), 200,
+        headers: {'content-type': 'application/json; charset=utf-8'});
+  });
   final gara = (await tester
       .runAsync(() => http.runWithClient(Gioco.carica, () => server)))!;
   gara.catalogo.usaLingua(g.linguaMotore);
@@ -26,14 +64,30 @@ Future<void> sfideStore(
     ..nick = 'vega'
     ..ratingServer = 1342;
   try {
-    await mostra(SchermataDuello(gioco: gara));
+    gara.progressi.ritratto = 'avatar_volpe';
+    await gara.prefs.setString(
+        SchermataDuello.chiaveRipresa(gara),
+        jsonEncode({
+          ...partita,
+          'indizi': 2,
+          'parole': [
+            for (final t in io.tentativi)
+              {'parola': t.parola, 'affinita': t.percentuale},
+          ],
+        }));
+    await mostra(SchermataDuello(gioco: gara, riprendi: true));
+    final pista = tester.widget<PistaDuello>(find.byType(PistaDuello));
+    expect(pista.rivale, '@lyra');
+    expect(pista.mio, inExclusiveRange(0, 100));
+    expect(pista.altro, inExclusiveRange(0, 100));
     await foto('03');
   } finally {
     await tester.pumpWidget(const SizedBox.shrink());
-
+    await gara.prefs.remove(SchermataDuello.chiaveRipresa(gara));
     server.close();
   }
 
+  if (soloDuello) return;
   const nomi = [
     'vega',
     'lyra',

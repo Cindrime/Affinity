@@ -3,6 +3,8 @@ import 'package:affinity/schermate/osservatorio.dart';
 import 'package:affinity/servizi/aspetto_remoto.dart';
 import 'package:affinity/servizi/grafica_nuova.dart';
 import 'package:affinity/servizi/premi.dart';
+import 'package:affinity/servizi/lingua.dart' show tr;
+import 'package:affinity/widget/collezione_3d.dart';
 import 'package:affinity/widget/figure_celesti.dart';
 import 'package:affinity/widget/scultura_3d.dart';
 import 'package:affinity/widget/volto_duello.dart';
@@ -56,6 +58,37 @@ void main() {
     expect(find.byType(Scultura3D), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
+  for (final osservatorio in [true, false]) {
+    for (final admin in [false, true]) {
+      testWidgets(
+          'Bacheca autenticata · admin $admin, osservatorio $osservatorio',
+          (t) async {
+        AspettoRemoto.imposta(regole: {
+          'funzioni.osservatorio_personale': osservatorio,
+          'funzioni.collezione_3d': true,
+        });
+        await apriVista(t, 'it', (g) {
+          g.account.admin = admin;
+          return SchermataBacheca(gioco: g);
+        }, (_) async => http.Response('{}', 200), registrato: true);
+        expect(find.byType(AccessoOsservatorio),
+            osservatorio ? findsOneWidget : findsNothing);
+        expect(find.byType(AccessoCollezione3D),
+            admin ? findsOneWidget : findsNothing);
+        expect(find.text('Galleria 3D'), admin ? findsOneWidget : findsNothing);
+        if (admin) {
+          await t.tap(find.text('Galleria 3D'));
+          await t.pump();
+          await t.pump(const Duration(seconds: 1));
+          expect(find.byKey(const ValueKey('scultura-0102')), findsOneWidget);
+          expect(find.text('160'), findsOneWidget);
+        }
+        expect(t.takeException(), isNull);
+        await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 2));
+      });
+    }
+  }
   for (final lang in ['it', 'de', 'en', 'fr', 'es', 'pt']) {
     testWidgets('Bacheca e osservatorio a 320, testo 130% · $lang', (t) async {
       final g = await apriVista(t, lang, (g) {
@@ -68,6 +101,8 @@ void main() {
         };
         return SchermataBacheca(gioco: g);
       }, (_) async => http.Response('{}', 200));
+      expect(find.text(tr('Galleria 3D')), findsNothing);
+      expect(find.byType(AccessoCollezione3D), findsNothing);
       final sala = SalaPersonale.mia(g.progressi);
       expect(sala.temi, [cielo, viaggi]);
       expect(sala.oggetti.map((x) => x.percorso),
