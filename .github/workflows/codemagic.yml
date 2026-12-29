@@ -15,9 +15,10 @@ on:
         description: 'Solo controlli (certificati e collegamento a Codemagic), senza build'
         type: boolean
         default: false
-  push:
-    branches: [claude/project-thread-vw7bjc]
-    paths: ['.github/workflows/codemagic.yml', 'codemagic.yaml', '.github/codemagic-avvia']
+      fase_r8:
+        type: choice
+        options: [verifica, prepara, archivio, pulizia]
+        default: verifica
 permissions:
   contents: read
   actions: read
@@ -30,6 +31,12 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /strumenti/codemagic_build.py
+            /strumenti/r8_ci.py
       - name: Token Codemagic presente?
         id: token
         env: { CM: '${{ secrets.CODEMAGIC_API_TOKEN }}' }
@@ -62,6 +69,7 @@ jobs:
           ASC_ISSUER_ID: '${{ secrets.ASC_ISSUER_ID }}'
           ASC_KEY_P8: '${{ secrets.ASC_KEY_P8 }}'
           AEHTRA_DEPLOY_KEY: '${{ secrets.AEHTRA_DEPLOY_KEY }}'
+          FASE: '${{ inputs.fase_r8 }}'
           SOLO_CONTROLLO: '${{ inputs.solo_controllo }}'
           RAMO: '${{ github.ref_name }}'
         run: python3 strumenti/r8_ci.py

@@ -29,10 +29,43 @@ def inspect():
     names = {v.get("key") or v.get("name") for v in variabili(ids[0]) if nome_gruppo(v)==GRUPPO}
     require({"APPLE_TEAM_ID","APP_STORE_CONNECT_KEY_IDENTIFIER","APP_STORE_CONNECT_ISSUER_ID","APP_STORE_CONNECT_PRIVATE_KEY","AEHTRA_DEPLOY_KEY","CERTIFICATE_PRIVATE_KEY"} <= names, "CM signing group incomplete")
     print("R8CHECK signing configured")
-    require(len(target)==1 and auto == target, "internal automatic distribution unavailable or ambiguous")
+    require(len(target)==1 and target[0] in auto, "target unavailable")
+    def members(g):
+        return {t["id"] for t in read("betaGroups/"+g["id"]+"/betaTesters?limit=200")}
+    intended = members(target[0])
+    others = set().union(*(members(g) for g in auto if g not in target))
+    print("R8CHECK testers",len(intended),"additional",len(others-intended))
+    require(intended,"empty target")
     return app, target[0]["id"], ids[0]
+
+def once(app):
+    code,body=cm("GET",f"/apps/{app}/variables")
+    require(code==200, "CM variables")
+    rows=body if isinstance(body,list) else body.get("variables",body.get("data",[]))
+    return [v for v in rows if nome_gruppo(v)==GROUP and (v.get("key") or v.get("name"))==KEY]
+
+def prepare(app):
+    import tempfile
+    require(not once(app),"transfer already present")
+    with tempfile.TemporaryDirectory() as d:
+        out = subprocess.run(["openssl","req","-x509","-newkey","rsa:3072","-nodes","-days","1","-subj","/CN=Allusive R8 temporary","-keyout",d+"/tmp.key","-outform","DER"],capture_output=True,check=True)
+        with open(d+"/tmp.key") as f:
+            code,_=cm("POST",f"/apps/{app}/variables",{"key":KEY,"value":f.read(),"group":GROUP,"secure":True})
+        require(code in (200,201),"CM transfer setup HTTP "+str(code))
+        print("R8PUBLIC "+base64.b64encode(out.stdout).decode())
+
+def cleanup(app):
+    for item in once(app):
+        vid=item.get("id") or item.get("_id")
+        require(vid,"transfer variable")
+        code,_=cm("DELETE",f"/apps/{app}/variables/{vid}")
+        require(code in (200,204),"CM transfer cleanup HTTP "+str(code))
+    require(not once(app),"transfer cleanup")
+    print("R8CHECK transfer removed")
 
 if __name__ == "__main__":
     require(os.environ["RAMO"]=="codex/r8-ios-local", "branch")
-    require(os.environ["SOLO_CONTROLLO"]=="true","preflight only")
-    inspect()
+    mode=os.environ["FASE"]
+    _,_,app=inspect()
+    if mode=="prepara": prepare(app)
+    if mode=="pulizia": cleanup(app)
