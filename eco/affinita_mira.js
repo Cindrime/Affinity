@@ -1,3 +1,4 @@
+import {testoGioco} from './testi_approvati.js';
 // Punteggi di affinità dati da Mira, UGUALI IN TUTTE LE 6 LINGUE (13/12/2026, regola di Andrei:
 // «deve essere tutto uniforme in tutte le lingue»).
 //
@@ -151,7 +152,7 @@ export async function soluzioneDi(env, lingua, id, ora = Date.now()) {
   try {
     const r = await env.RACCOLTA.get(env.RACCOLTA.idFromName('principale')).fetch(new Request('https://x/api/enigmi-uno?id=' + id));
     if (!r.ok) return null;
-    const e = (await r.json()).enigma;
+    const e = testoGioco((await r.json()).enigma); // la stessa versione rivista che vedono i giocatori: la prima risposta può essere diversa
     if (e?.stato && e.stato !== 'ok') return null; // enigma non ancora approvato: niente aiuti a chi prova gli id
     if (e?.parola) v.it = pulita(e.parola);
     for (const l of LINGUE_MIRA) { const a = e?.lingue?.[l]?.accettate?.[0]; if (l !== 'it' && a) v[l] = pulita(a); }

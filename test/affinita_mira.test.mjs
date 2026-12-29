@@ -169,6 +169,14 @@ test("Affinità stimate: riempiono solo le parole che Mira non ha giudicato, con
   assert.equal(await percentualeConMira(acceso, "it", nuovo, "liberoprofessionista", 3), 51);
   assert.equal(await percentualeConMira(spento, "it", nuovo, "zznuova", 3), 3);
   assert.equal(await soluzioneDi(acceso, "en", nuovo), "zzmoon");
+  // enigma con i testi rivisti: vale la risposta che vedono i giocatori, non quella vecchia salvata
+  const { improntaTesti, testoGioco } = await import("../eco/testi_approvati.js"), rev = (await import("../eco/testi_approvati.json", { with: { type: "json" } })).default;
+  const [idR, r0] = Object.entries(rev)[0], vecchio = { id: idR, stato: "ok", parola: "zzvecchia", lingue: { en: { accettate: ["zzold"] } } }, prima = r0.originale;
+  r0.originale = improntaTesti(vecchio);
+  try {
+    const R2 = { idFromName: () => "principale", get: () => ({ fetch: async () => Response.json({ enigma: vecchio }) }) };
+    assert.equal(await soluzioneDi({ ASSETS: finti(), ASPETTO: regole({}), RACCOLTA: R2 }, "en", idR), testoGioco(vecchio).lingue.en.accettate[0].toLowerCase());
+  } finally { r0.originale = prima; }
   assert.equal(await percentualeConMira(acceso, "it", bozza, "zznuova", 3), 3);
   assert.equal(await nonGiudicataMira(acceso, "it", id, "zzstimata"), true); // una stima non è un voto: resta da giudicare
   assert.equal(await righeSoloMira(acceso, "it", nuovo), null);
