@@ -80,7 +80,7 @@ if __name__ == "__main__":
     mode=os.environ["FASE"]
     _apple,_,app=inspect()
     if mode=="verifica":
-        code,d=asc("GET",f"/v1/builds?filter[app]={_apple}&filter[version]=2519&include=buildBundles,preReleaseVersion")
+        code,d=asc("GET",f"/v1/builds?filter[app]={_apple}&filter[version]=2520&include=buildBundles,preReleaseVersion")
         print("R8CHECK bundles",code)
         if code==200:
             for row in d.get('included',[]):
@@ -94,7 +94,7 @@ if __name__ == "__main__":
                     print('R8CHECK count',len(sizes))
                     for x in sizes:
                         if x==sizes[0] or x.get('deviceModel') in ('iPhone15,3','iPhone 14 Pro Max'):
-                            print('R8CHECK bytes',x.get('deviceModel'),x.get('osVersion'),x.get('downloadBytes'),x.get('installBytes'))
+                            print('R8CHECK bytes',str(x.get('deviceModel')).replace(",","-"),x.get('osVersion'),x.get('downloadBytes'),x.get('installBytes'))
 
         code,d=asc("GET",f"/v1/apps/{_apple}/buildUploads?limit=200")
         require(code==200 and not d.get("links",{}).get("next"),"upload history incomplete")
@@ -102,7 +102,9 @@ if __name__ == "__main__":
             a=item["attributes"]
             state=a.get("state",{})
             print("R8CHECK Apple upload",a["cfBundleVersion"],state.get("state") if isinstance(state,dict) else state)
-        code,b=cm("GET","/builds/6b34003eb2e748edcbf50874")
+        bid=os.environ.get("BUILD_ID")
+        require(re.fullmatch("[a-f0-9]{24}",bid),"invalid build")
+        code,b=cm("GET","/builds/"+bid)
         require(code==200,"CM status")
         current=b.get("build",b)
         require(current["appId"]==app,"app")
@@ -117,25 +119,19 @@ if __name__ == "__main__":
         require(code==200 and not d.get("links",{}).get("next"),"upload history incomplete")
         nums=[int(row["attributes"]["cfBundleVersion"]) for row in d["data"]]
         print("R8CHECK latest upload", max(nums))
-        require(max(nums)==2518,"verify new upload")
+        require(max(nums)==2519,"verify new upload")
         code,d=asc('GET',f'/v1/builds?filter[app]={_apple}&sort=-uploadedDate&limit=1')
-        require(code==200 and d["data"][0]["attributes"]["version"]=="2518","verify latest build")
+        require(code==200 and d["data"][0]["attributes"]["version"]=="2519","verify latest build")
 
     if mode=="archivio":
         require(os.environ.get("SOLO_CONTROLLO")=="false","read-only")
         rows=once(app)
-        previous=os.environ["BUILD_ID"]
-        require(re.fullmatch("[a-f0-9]{24}",previous),"invalid previous build")
-        code,body=cm("GET",f"/builds/{previous}")
-        require(code==200,"previous status")
-        prior=body.get("build",body)
-        require(prior["appId"]==app and prior["status"]=="failed","no duplicate")
-        if previous=="6b33f8ebc6726c333b663638":
-            no_upload()
-        else:
-            require(not any(a.get("name","").startswith("Invio") and a.get("status") not in (None,"skipped","pending")
-                        for a in prior["buildActions"]),"check upload")
-        require(len(rows)==2,"missing transfer")
+        no_upload()
+        locator=os.environ["LOCATOR"]
+        require(re.fullmatch(r"[a-zA-Z0-9+/]{512}",locator),"invalid envelope")
+        require(len(rows)==1 and (rows[0].get("key") or rows[0].get("name"))==KEY,"key missing")
+        code,_=cm("POST",f"/apps/{app}/variables",{"key":"R8_LOCATOR","value":locator,"group":GROUP,"secure":True})
+        require(code in (200,201),"envelope setup "+str(code))
         code,body=cm("POST","/builds",{"appId":app,"workflowId":"allusive-testflight",
             "branch":os.environ["RAMO"],"environment":{"variables":{
                 "R8_UPLOAD":"internal","R9_EXPECTED_COMMIT":os.environ["GITHUB_SHA"]}}})
@@ -158,4 +154,3 @@ if __name__ == "__main__":
                 from datetime import datetime
                 print("R8CHECK seconds",round((datetime.fromisoformat(a["finishedAt"])-datetime.fromisoformat(a["startedAt"])).total_seconds(),2))
                 print("R8CHECK log",bool(a.get('logUrl')))
-        if bid=="6b33f8ebc6726c333b663638": no_upload()

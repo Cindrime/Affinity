@@ -42,7 +42,10 @@ struct Tensor {
   } else {
    const float* scale=(const float*)data;
    const signed char* q=(const signed char*)(data+4*n)+off;
-   for(size_t z=0;z<v.size();z++) v[z]=scale[(off+z)/m]*q[z];
+   for(size_t j=0;j<v.size();j+=m){
+    float a=scale[(off+j)/m];
+    for(int r=0;r<m;r++)v[j+r]=a*q[j+r];
+   }
   }
   return v;
  }
@@ -101,7 +104,16 @@ struct Weights {
    for(;j<count;j++)scratch[j]=reinterpret_cast<const Half*>(w.data)[j];
    weights=scratch.data();
   }else{
-   scratch=w.read();
+   // Una scala per riga. Riutilizza lo spazio tra strati, senza azzerarlo a ogni parola.
+   const size_t count=size_t(w.n)*w.m;
+   if(scratch.size()<count)scratch.resize(count);
+   const auto scale=reinterpret_cast<const float*>(w.data);
+   const auto q=reinterpret_cast<const signed char*>(w.data+4*w.n);
+   for(int i=0;i<w.n;i++){
+    float a=scale[i];
+    const int base=i*w.m;
+    for(int j=0;j<w.m;j++)scratch[base+j]=a*q[base+j];
+   }
    weights=scratch.data();
   }
   cblas_sgemm(CblasRowMajor,CblasNoTrans,CblasTrans,batch,w.n,w.m,1,x.data(),w.m,weights,w.m,0,y.data(),w.n);

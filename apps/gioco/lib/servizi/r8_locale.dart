@@ -30,7 +30,7 @@ class MisuraSoloR8 {
 
 class R8Locale {
   static const limite = Duration(seconds: 3);
-  static const versione = 'r9-ed-8079056ea689-v1';
+  static const versione = 'r9-ed-8079056ea689-hh8-v1';
   static const _canale = MethodChannel('allusive/r8');
   static bool get interno => const bool.fromEnvironment('ALLUSIVE_R8_INTERNO') &&
       !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
@@ -208,7 +208,7 @@ class _ProvaR8State extends State<ProvaR8> {
       if (!mounted) return;
       setState(() => occupato = false);
       await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-        title: const Text('R9 sul dispositivo'),
+        title: const Text('R9 INT8 sul dispositivo'),
         content: SelectableText(testo),
         actions: [
           TextButton(onPressed: () => Clipboard.setData(ClipboardData(text: testo)), child: const Text('Copia')),
@@ -216,6 +216,6 @@ class _ProvaR8State extends State<ProvaR8> {
         ],
       ));
     },
-    child: Text(occupato ? 'Calcolo sul dispositivo…' : 'Prova R9 offline · IT'),
+    child: Text(occupato ? 'Calcolo sul dispositivo…' : 'Prova R9 INT8 offline · IT'),
   );
 }

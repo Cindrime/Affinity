@@ -6,7 +6,7 @@ from transformers import AutoModel, AutoTokenizer
 
 
 @torch.inference_mode()
-def reference(root, release, work, languages):
+def reference(root, release, work, languages, selective=False):
     words = json.loads((root / 'parole.json').read_bytes())
     pairs = [('it', 'candela', 'fuoco'), ('pt', 'vela', 'fogo')]
     values = torch.zeros(len(pairs))
@@ -19,6 +19,17 @@ def reference(root, release, work, languages):
         rotation = load(directory / 'rotazione.pt')
         encoder = AutoModel.from_pretrained(directory, local_files_only=True, trust_remote_code=False,
                                              use_safetensors=True, dtype=torch.float32).eval()
+        if selective:
+            # Riproduzione indipendente della quantizzazione per riga sugli originali.
+            matrices = list(tensors.values())
+            if key=='d':
+                matrices.extend(encoder.parameters())
+            for matrix in matrices:
+                if matrix.ndim != 2 or matrix.size(0) <= 1:
+                    continue
+                for rows in matrix.split(2048):
+                    scale = (rows.abs().amax(1, keepdim=True)/127).clamp_min(1e-12)
+                    rows.copy_((rows/scale).round().clamp(-127,127)*scale)
         tokenizer = AutoTokenizer.from_pretrained(directory, local_files_only=True, trust_remote_code=False)
         if type(encoder).__name__ != {'e':'ModernBertModel','d':'Qwen3Model'}[key]:
             raise ValueError('encoder')
@@ -59,4 +70,8 @@ def reference(root, release, work, languages):
         del encoder
     if not torch.isfinite(values).all():
         raise ValueError('invalid reference')
-    (work/'reference.txt').write_text(' '.join(map(str,values.tolist())))
+    if selective:
+        base = list(map(float,(work/'reference.txt').read_text().split()))
+        if len(base)!=len(values) or any(abs(x-y)>1.1 or y>=100 for x,y in zip(base,values.tolist())):
+            raise ValueError('Scarto fixture INT8')
+    (work/('int8.txt' if selective else 'reference.txt')).write_text(' '.join(map(str,values.tolist())))

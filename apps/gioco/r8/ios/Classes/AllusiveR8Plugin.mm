@@ -5,7 +5,7 @@
 #include <cmath>
 #include <cstring>
 
-static NSString *const versionR8 = @"r9-ed-8079056ea689-v1";
+static NSString *const versionR8 = @"r9-ed-8079056ea689-hh8-v1";
 static NSNumber *footprint() {
   task_vm_info_data_t info{};
   mach_msg_type_number_t n = TASK_VM_INFO_COUNT;

@@ -18,7 +18,7 @@ void main() {
       final first = (await call(true))!;
       expect(first['source'], 'native-ed');
       expect(first['encoded'], 4);
-      expect(first['version'], 'r9-ed-8079056ea689-v1');
+      expect(first['version'], 'r9-ed-8079056ea689-hh8-v1');
       expect(first['cents'], inInclusiveRange(0, 9999));
       final hit = (await call(false))!;
       expect(hit['source'], 'cache');

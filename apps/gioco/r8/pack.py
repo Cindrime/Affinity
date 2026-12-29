@@ -86,6 +86,7 @@ if 'verify' in sys.argv:
  if release!='r9' or not {'weights','tokens'} <= set(sys.argv): raise SystemExit("Richiesto R9 completo")
  from reference import reference
  reference(root,release,Path.cwd(),N)
+ reference(root,release,Path.cwd(),N,selective=True)
  packed={}
  for name in ('e.r8','d.r8','tokens.db'):
   with (out/name).open('rb') as f: packed[name]=hashlib.file_digest(f,'sha256').hexdigest()

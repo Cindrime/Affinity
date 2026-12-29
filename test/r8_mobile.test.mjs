@@ -6,7 +6,7 @@ import { Utenti } from '../eco/worker_avventure.js';
 import { crea } from './ambiente.mjs';
 import { parteMira, valoreMira } from '../eco/affinita_mira.js';
 const id = 'gen-0081176623181d6a7881';
-const version = 'r9-ed-8079056ea689-v1';
+const version = 'r9-ed-8079056ea689-hh8-v1';
 const read = path => readFileSync(new URL('..'+path,import.meta.url));
 test('Diagnostica IT, dizionario e assenza da entrambe le tabelle',()=>{
   const table = (path,key) => JSON.parse(gunzipSync(read('/data/affinita/'+path+'/it/p'+parteMira(key)+'.json.gz')))[key];
@@ -46,7 +46,7 @@ test('Cache Solo autenticata, concorrente, condivisa tra account Solo, precedenz
   a.env.UTENTI.get = () => ({fetch:req => nuovo.fetch(req)});
   assert.equal((await post({},z.token)).j.centesimi,r[0].j.centesimi);
   assert.equal((await post({parola:'fuoco',centesimi:0})).j.centesimi,8100);
-  for(const b of [{parola:'candela'},{parola:'zzqxzyyz'},{centesimi:-1},{centesimi:10000},{centesimi:1.1},{versione:'r9'}])
+  for(const b of [{parola:'candela'},{parola:'zzqxzyyz'},{centesimi:-1},{centesimi:10000},{centesimi:1.1},{versione:'r9'},{versione:'r9-ed-8079056ea689-v1'}])
     assert.equal((await post(b)).status,400);
   for(const [locale,parola] of [['en','fire'],['es','fuego'],['pt-BR','fogo'],['de','feuer'],['fr','feu']])
     assert.equal((await post({locale,parola,centesimi:42})).j.centesimi,42);
@@ -65,4 +65,10 @@ test('Prima partita Solo IT · due tentativi reali fuori dalle tabelle',()=>{
     assert.equal(valoreMira(mira,w),undefined);
     assert.equal(valoreMira(stima,w),undefined);
   }
+});
+test('Versione selettiva distinta da 2519 e identica su client, bridge e Worker',()=>{
+  assert.match(version,/-hh8-v1$/);
+  for(const file of ['apps/gioco/lib/servizi/r8_locale.dart',
+      'apps/gioco/r8/ios/Classes/AllusiveR8Plugin.mm','eco/r8_locale.js','eco/worker_avventure.js'])
+    assert.ok(read('/'+file).toString().includes(version),file);
 });

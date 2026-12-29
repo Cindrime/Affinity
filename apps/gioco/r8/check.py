@@ -22,12 +22,16 @@ def token_table(path):
             for v in (l.encode(),w.encode(),struct.pack("<i",i),e,d):
                 h.update(struct.pack("<I",len(v)))
                 h.update(v)
-        return h.hexdigest()=="6e13937bf05e8fb346895f0071faa1c526d0a22e863c869682cec42355d47ae2"
+        return h.hexdigest()=="b83ec15f32df61b0438ed5cd076bc89650c45e35b7261532334997f559e81945"
     finally:
         db.close()
 
 def check(root):
     hashes=json.loads(Path('/tmp/allusive-r9-packed.json').read_text())
+    # Impronte dei due pack prodotti indipendentemente sui checkpoint R9 verificati.
+    if (hashes.get("e.r8") != "6be6b2e78ccbb959c224fe960c0420c542be617dee4de672d2e4608ff80e0db1" or
+        hashes.get("d.r8") != "1ce25f07a031617fb28c837e9ca2da9b8f66ea5d75726ee63ffc0d90ab099b2d"):
+        raise SystemExit("Variante selettiva R9 inattesa")
     if set(hashes) != {'d.r8','e.r8','tokens.db'} or not token_table(root/'tokens.db'):
         raise SystemExit("Indice R9 non valido")
     for name, digest in hashes.items():
