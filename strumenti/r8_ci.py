@@ -108,3 +108,12 @@ if __name__ == "__main__":
         for i,a in enumerate(b.get("buildActions",[])):
             if a.get("status") not in (None,"skipped","pending"):
                 print("R8CHECK step",i,a["status"],a.get("name","")[:40])
+            if a.get("status")=="failed":
+                print("R8CHECK fields"," ".join(k for k in a if re.fullmatch('[A-Za-z_]+',k)))
+                for k in ('startedAt','finishedAt','startTime','endTime','duration','exitCode'):
+                    if k in a and re.fullmatch('[0-9TZ:.-]+',str(a[k])):
+                        print('R8CHECK',k,a[k])
+                for marker in ('HTTPError','URLError','SSLError','ValueError','CalledProcessError','FileNotFoundError','SyntaxError','TimeoutError','KeyError','unbound variable'):
+                    if marker in str(a):
+                        print('R8CHECK error',marker)
+        print('R8CHECK keys',' '.join(k for k in b if re.fullmatch('[A-Za-z_]+',k)))
