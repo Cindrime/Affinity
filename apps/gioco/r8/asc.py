@@ -11,7 +11,7 @@ def require(condition, message):
     if not condition:
         sys.exit("R8CHECK " + message)
 
-def read(endpoint, **params):
+def read(endpoint, *, allow_page=False, **params):
     url="https://api.appstoreconnect.apple.com/v1/"+endpoint+"?"+urllib.parse.urlencode(params)
     now=int(time.time())
     token=jwt.encode({"iss":os.environ["APP_STORE_CONNECT_ISSUER_ID"], "iat":now,
@@ -21,7 +21,7 @@ def read(endpoint, **params):
     request=urllib.request.Request(url,headers={"Authorization":"Bearer "+token})
     with urllib.request.urlopen(request,timeout=30) as response:
         body=json.load(response)
-    require(not body.get("links",{}).get("next"),"pagination")
+    require(allow_page or not body.get("links",{}).get("next"),"pagination")
     return body["data"]
 
 def audience(app, allow_same=False):
@@ -53,10 +53,10 @@ def verify(app,gid,number,version):
             require(state not in ("FAILED","INVALID"),"processing")
             if state!="VALID": continue
             require(not row["attributes"]["expired"],"expired")
-            associated=read("builds/"+ident+"/betaGroups",limit=200)
+            associated=read("betaGroups/"+gid+"/builds",limit=200,allow_page=True)
             beta=read("builds/"+ident+"/buildBetaDetail")["attributes"]["internalBuildState"]
             print("R8CHECK internal",beta,flush=True)
-            if beta=="IN_BETA_TESTING" and any(g["id"]==gid for g in associated):
+            if beta=="IN_BETA_TESTING" and any(b["id"]==ident for b in associated):
                 print("R8CHECK Andrei available",version,number)
                 return
         time.sleep(45)
