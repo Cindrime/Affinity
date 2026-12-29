@@ -4,16 +4,20 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <fstream>
 #include <string>
 #include <vector>
 
 int main(int argc,char**argv) {
-  if(argc!=2)return 1;
+  if(argc!=3)return 1;
+  std::ifstream scores(argv[2]);
+  double it,pt;
+  if(!(scores>>it>>pt)||!std::isfinite(it)||!std::isfinite(pt))return 1;
   sqlite3 *db=nullptr;
   if(sqlite3_open_v2((std::string(argv[1])+"/tokens.db").c_str(),&db,SQLITE_OPEN_READONLY,nullptr)!=SQLITE_OK)return 2;
   void *models[]={r8_new(argv[1],0),r8_new(argv[1],1)};
   struct Pair {const char *l,*s,*w;double expected;};
-  for(auto p:std::vector<Pair>{{"it","candela","fuoco",73.40743256},{"pt","vela","fogo",17.805233}}){
+  for(auto p:std::vector<Pair>{{"it","candela","fuoco",it},{"pt","vela","fogo",pt}}){
     sqlite3_stmt *q=nullptr;
     if(sqlite3_prepare_v2(db,"SELECT a.e,a.d,b.e,b.d,b.i FROM words a,words b WHERE a.l=? AND b.l=a.l AND a.w=? AND b.w=?",-1,&q,nullptr)!=SQLITE_OK)return 3;
     sqlite3_bind_text(q,1,p.l,-1,SQLITE_STATIC);

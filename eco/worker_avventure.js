@@ -260,7 +260,7 @@ export default {
       ctx.waitUntil(ricordaLingua(env, req, percorso, env.AFFINITY_TOKEN).catch((e) => console.log('DIARIO_LINGUA_IP', String(e))));
     }
     if (percorso === '/api/affinita/disponibilita') return Response.json({privata:!!taraturaPrivata(env),
-      ...(env.R8_CACHE_INTERNA === 'r8-ed-0c5aabc982f7-v1' ? {cacheSolo:env.R8_CACHE_INTERNA} : {})}, {headers:{'cache-control':'no-store'}});
+      ...(env.R8_CACHE_INTERNA === 'r9-ed-8079056ea689-v1' ? {cacheSolo:env.R8_CACHE_INTERNA} : {})}, {headers:{'cache-control':'no-store'}});
     if (percorso === '/api/affinita/riga') return percentualiHttp(req,env);
     // archivio delle percentuali per l'app, aggiornabile senza build (eco/archivio_affinita.js)
     if (percorso === '/api/affinita/archivio' || percorso.startsWith('/api/affinita/archivio/')) return archivioHttp(req,env,percorso);

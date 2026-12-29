@@ -2,7 +2,7 @@
 set -eu
 umask 077
 cd "$(dirname "$0")"
-src=${1:?Specificare la cartella privata R8}
+src=${1:?Specificare la cartella privata R9}
 python3 check.py "$src"
 test ! -e ios/R8.bundle
 mkdir ios/R8.bundle

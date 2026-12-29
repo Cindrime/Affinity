@@ -35,10 +35,11 @@ def inspect():
     intended = members(target[0])
     others = set().union(*(members(g) for g in auto if g not in target))
     print("R8CHECK testers",len(intended),"additional",len(others-intended))
-    require(intended,"empty target")
+    require(len(intended)==1 and not (others-intended),"unexpected audience")
     code,b=asc("GET",f"/v1/builds?filter[app]={app}&sort=-uploadedDate&limit=1")
     if code==200 and b.get("data"):
         current=b["data"][0]["id"]
+        print("R8CHECK Apple",b["data"][0]["attributes"]["version"],b["data"][0]["attributes"]["processingState"])
         gid=target[0]["id"]
         for label,path in [("detail",f"builds/{current}/buildBetaDetail"),("release",f"builds/{current}/preReleaseVersion"),("membership",f"betaGroups/{gid}/builds?limit=200")]:
             status,data=asc("GET","/v1/"+path)
@@ -53,7 +54,7 @@ def once(app):
     code,body=cm("GET",f"/apps/{app}/variables")
     require(code==200, "CM variables")
     rows=body if isinstance(body,list) else body.get("variables",body.get("data",[]))
-    return [v for v in rows if nome_gruppo(v)==GROUP and (v.get("key") or v.get("name"))==KEY]
+    return [v for v in rows if nome_gruppo(v)==GROUP and (v.get("key") or v.get("name"))in (KEY,"R8_LOCATOR")]
 
 def prepare(app):
     import tempfile
@@ -80,3 +81,30 @@ if __name__ == "__main__":
     _,_,app=inspect()
     if mode=="prepara": prepare(app)
     if mode=="pulizia": cleanup(app)
+
+    if mode=="archivio":
+        require(os.environ.get("SOLO_CONTROLLO")=="false","read-only")
+        locator=os.environ["LOCATOR"]
+        require(re.fullmatch(r"[a-zA-Z0-9+/]{512}",locator),"invalid envelope")
+        rows=once(app)
+        require(len(rows)==1 and (rows[0].get("key") or rows[0].get("name"))==KEY,"key missing")
+        code,_=cm("POST",f"/apps/{app}/variables",{"key":"R8_LOCATOR","value":locator,"group":GROUP,"secure":True})
+        require(code in (200,201),"envelope setup "+str(code))
+        code,body=cm("POST","/builds",{"appId":app,"workflowId":"allusive-testflight",
+            "branch":os.environ["RAMO"],"environment":{"variables":{
+                "R8_UPLOAD":"internal","R9_EXPECTED_COMMIT":os.environ["GITHUB_SHA"]}}})
+        require(code in (200,201),"build HTTP "+str(code))
+        bid=body.get("buildId") or body.get("_id")
+        require(bid and re.fullmatch("[a-f0-9]{24}",bid),"unknown build")
+        print("R8CHECK build",bid)
+    if mode=="stato":
+        bid=os.environ["BUILD_ID"]
+        require(re.fullmatch("[a-f0-9]{24}",bid),"invalid build")
+        code,body=cm("GET",f"/builds/{bid}")
+        require(code==200,"status HTTP "+str(code))
+        b=body.get("build",body)
+        require(b.get("appId")==app,"different application")
+        print("R8CHECK status",b.get("status"))
+        for i,a in enumerate(b.get("buildActions",[])):
+            if a.get("status") not in (None,"skipped","pending"):
+                print("R8CHECK step",i,a["status"],a.get("name","")[:40])

@@ -66,6 +66,6 @@ if __name__=="__main__":
     apps=read("apps",**{"filter[bundleId]":"com.affinityla.affinity"})
     require(len(apps)==1,"bundle")
     app=apps[0]["id"]
-    group=audience(app)
+    group=audience(app, allow_same=True)
     if sys.argv[1]=="status":
         verify(app,group,os.environ["AFFINITY_BUILD"],os.environ["AFFINITY_VERSIONE"])

@@ -4,7 +4,7 @@ import { enigmi, inLingua, rispostaEsatta } from './percorsi.js';
 import { copre } from './lingue_enigma.js';
 import { elencoComposti, piana, CHIAVE_COMPOSTI } from './composti.js';
 
-const versione = 'r8-ed-0c5aabc982f7-v1';
+const versione = 'r9-ed-8079056ea689-v1';
 const dizionari = new WeakMap();
 async function ammessa(env, lingua, parola) {
   if (!dizionari.has(env.ASSETS)) dizionari.set(env.ASSETS, new Map());

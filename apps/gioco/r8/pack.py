@@ -30,7 +30,7 @@ app=Path(__file__).resolve().parents[3]
 if Path.cwd().resolve().is_relative_to(app):
  raise SystemExit("Lavorare fuori dal repository")
 os.umask(0o077)
-out=Path('mobile' if release=='r8' else 'mobile-r9-experimental')
+out=Path('mobile' if release=='r8' else 'mobile-r9')
 out.mkdir()
 parole=json.loads((root/'parole.json').read_bytes())
 def put(f,key,t,q=False):
@@ -81,3 +81,12 @@ if 'tokens' in sys.argv:
    db.executemany('insert into words values(?,?,?,?,?)',[(l,w,ix.get(w,-1),*(np.asarray(x[j][:32],dtype='<i4').tobytes() for x in encoded)) for j,w in enumerate(chunk)])
   db.commit()
   print(l,len(words),flush=True)
+ db.close()
+if 'verify' in sys.argv:
+ if release!='r9' or not {'weights','tokens'} <= set(sys.argv): raise SystemExit("Richiesto R9 completo")
+ from reference import reference
+ reference(root,release,Path.cwd(),N)
+ packed={}
+ for name in ('e.r8','d.r8','tokens.db'):
+  with (out/name).open('rb') as f: packed[name]=hashlib.file_digest(f,'sha256').hexdigest()
+ Path('packed.json').write_text(json.dumps(packed))

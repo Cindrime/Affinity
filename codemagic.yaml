@@ -18,6 +18,7 @@ workflows:
     environment:
       groups:
         - allusive_store
+        - allusive_r8_transfer_5248222
       flutter: stable
       xcode: latest
       cocoapods: default
@@ -25,14 +26,47 @@ workflows:
       cache_paths:
         - $HOME/.pub-cache
     scripts:
-      - name: Modello R8 privato e parità numerica
+      - name: Modello R9 privato e parità numerica
         working_directory: apps/gioco
         script: |
           set -eu
           test "$CM_BRANCH" = codex/r8-ios-local
-          sh r8/prepare.sh "${R8_PRIVATE_DIR:?Pacchetto R8 privato assente}"
+          set +x
+          umask 077
+          test "$CM_COMMIT" = "$R9_EXPECTED_COMMIT"
+          test "$R8_UPLOAD" = internal
+          work=$(mktemp -d)
+          echo "R9_PRIVATE_DIR=$work" >> "$CM_ENV"
+          scripts="$PWD/r8"
+          cd "$work"
+          python3 "$scripts/receive.py" "$(brew --prefix openssl@3)/bin/openssl"
+      - name: Dipendenze R9
+        script: |
+          set -eu
+          cd "$R9_PRIVATE_DIR"
+          unset ALLUSIVE_R8_ONCE R8_LOCATOR
+          if ! command -v python3.12 >/dev/null; then brew install python@3.12; fi
+          python3.12 -m venv env
+          env/bin/pip install -q --only-binary=:all: torch==2.8.0 transformers==5.27.1 numpy==2.6.0 tokenizers==0.23.3 safetensors==0.8.0
+      - name: Verifica originali R9 e calcolo PyTorch
+        working_directory: apps/gioco
+        script: |
+          set -eu
+          umask 077
+          scripts="$PWD/r8"
+          work="$R9_PRIVATE_DIR"
+          cd "$work"
+          R8_ORIGINAL="$work/original" R8_RELEASE=r9 HF_HUB_OFFLINE=1 env/bin/python "$scripts/pack.py" weights tokens verify
+          cp packed.json /tmp/allusive-r9-packed.json
+      - name: Verifica bundle e confronto nativo R9
+        working_directory: apps/gioco
+        script: |
+          set -eu
+          work="$R9_PRIVATE_DIR"
+          trap 'rm -rf "$work"' EXIT
+          sh r8/prepare.sh "$work/mobile-r9"
           xcrun clang++ -std=c++17 -O3 r8/ios/Classes/R8.cpp r8/fixture.cpp -framework Accelerate -lsqlite3 -o /tmp/r8-fixture
-          /tmp/r8-fixture r8/ios/R8.bundle
+          /tmp/r8-fixture r8/ios/R8.bundle "$work/reference.txt"
           python3 -m venv /tmp/r8-asc
           /tmp/r8-asc/bin/pip install -q pyjwt cryptography
       - name: Chiave per scaricare aehtra_core

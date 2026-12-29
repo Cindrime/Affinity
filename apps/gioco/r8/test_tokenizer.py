@@ -17,7 +17,7 @@ check(directory)
 models = Path(os.environ["R8_ORIGINAL"])
 db = sqlite3.connect(directory.joinpath("tokens.db").as_uri()+"?mode=ro&immutable=1", uri=True)
 start = perf_counter_ns()
-encoders = [Tokenizer.from_file(str(models / f"modello_r8_{k}" / "tokenizer.json")) for k in "ed"]
+encoders = [Tokenizer.from_file(str(models / f"modello_r9_{k}" / "tokenizer.json")) for k in "ed"]
 print("Inizializzazione ms", (perf_counter_ns()-start)/1e6)
 for code, name in languages.items():
     times = []

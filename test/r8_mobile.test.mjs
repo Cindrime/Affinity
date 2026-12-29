@@ -6,7 +6,7 @@ import { Utenti } from '../eco/worker_avventure.js';
 import { crea } from './ambiente.mjs';
 import { parteMira, valoreMira } from '../eco/affinita_mira.js';
 const id = 'gen-0081176623181d6a7881';
-const version = 'r8-ed-0c5aabc982f7-v1';
+const version = 'r9-ed-8079056ea689-v1';
 const read = path => readFileSync(new URL('..'+path,import.meta.url));
 test('Diagnostica IT, dizionario e assenza da entrambe le tabelle',()=>{
   const table = (path,key) => JSON.parse(gunzipSync(read('/data/affinita/'+path+'/it/p'+parteMira(key)+'.json.gz')))[key];

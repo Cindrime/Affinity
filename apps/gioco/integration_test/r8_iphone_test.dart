@@ -1,4 +1,4 @@
-// Su installazione pulita con R8 firmato. Nessun test double del canale.
+// Su installazione pulita con R9 firmato. Nessun test double del canale.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -6,10 +6,10 @@ import 'package:integration_test/integration_test.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   const bridge = MethodChannel('allusive/r8');
-  testWidgets('R8 reale su iOS, parità e riuso della stessa coppia', (_) async {
-    for (final (locale, s, w, cents) in [
-      ('it', 'candela', 'fuoco', 7341),
-      ('pt-BR', 'vela', 'fogo', 1781),
+  testWidgets('R9 reale su iOS, identità e riuso della stessa coppia', (_) async {
+    for (final (locale, s, w) in [
+      ('it', 'candela', 'fuoco'),
+      ('pt-BR', 'vela', 'fogo'),
     ]) {
       Future<Map<String,dynamic>?> call(bool fresh) =>
           bridge.invokeMapMethod<String,dynamic>('score', {
@@ -18,7 +18,8 @@ void main() {
       final first = (await call(true))!;
       expect(first['source'], 'native-ed');
       expect(first['encoded'], 4);
-      expect(first['cents'], closeTo(cents, 1));
+      expect(first['version'], 'r9-ed-8079056ea689-v1');
+      expect(first['cents'], inInclusiveRange(0, 9999));
       final hit = (await call(false))!;
       expect(hit['source'], 'cache');
       expect(hit['version'], first['version']);

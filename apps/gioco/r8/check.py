@@ -5,11 +5,8 @@ import sqlite3
 import struct
 from pathlib import Path
 
-hashes = {
-    "e.r8": "1abbaae86232f29043c17dd1cda3e1104f04ff242223cd78de3f5c163039b136",
-    "d.r8": "958c8b6b95726a826a3cd1ff380dad49ac12331db6c91b6615813601f96a6518",
-    "tokens.db": "f4422d4f3b29bab89a2e4fd16fd7ccdd07612ac4226c002761e47c37810cb034",
-}
+import json
+
 def token_table(path):
     # Il file SQLite può differire tra Linux e macOS. Verifica schema e tutte le righe.
     db = sqlite3.connect(path.absolute().as_uri()+"?mode=ro&immutable=1", uri=True)
@@ -30,6 +27,9 @@ def token_table(path):
         db.close()
 
 def check(root):
+    hashes=json.loads(Path('/tmp/allusive-r9-packed.json').read_text())
+    if set(hashes) != {'d.r8','e.r8','tokens.db'} or not token_table(root/'tokens.db'):
+        raise SystemExit("Indice R9 non valido")
     for name, digest in hashes.items():
         p = root / name
         if p.is_symlink() or not p.is_file():
@@ -38,8 +38,8 @@ def check(root):
         with p.open("rb") as f:
             for data in iter(lambda: f.read(1048576), b""):
                 h.update(data)
-        if h.hexdigest() != digest and not (name == "tokens.db" and token_table(p)):
+        if h.hexdigest() != digest:
             raise SystemExit("Impronta errata per " + name)
-    print("R8 verificato, due encoder con teste e indici locali")
+    print("R9 verificato, due encoder con teste e indici locali")
 if __name__ == "__main__":
     check(Path(sys.argv[1]))

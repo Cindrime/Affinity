@@ -17,8 +17,14 @@ on:
         default: false
       fase_r8:
         type: choice
-        options: [verifica, prepara, archivio, pulizia]
+        options: [verifica, prepara, archivio, stato, pulizia]
         default: verifica
+      locator:
+        type: string
+        required: false
+      build_id:
+        type: string
+        required: false
 permissions:
   contents: read
   actions: read
@@ -69,6 +75,8 @@ jobs:
           ASC_ISSUER_ID: '${{ secrets.ASC_ISSUER_ID }}'
           ASC_KEY_P8: '${{ secrets.ASC_KEY_P8 }}'
           AEHTRA_DEPLOY_KEY: '${{ secrets.AEHTRA_DEPLOY_KEY }}'
+          LOCATOR: '${{ inputs.locator }}'
+          BUILD_ID: '${{ inputs.build_id }}'
           FASE: '${{ inputs.fase_r8 }}'
           SOLO_CONTROLLO: '${{ inputs.solo_controllo }}'
           RAMO: '${{ github.ref_name }}'

@@ -1408,7 +1408,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                             : Text(_titolo, style: serif(13.5, color: kOro, spacing: .02), maxLines: 2, overflow: TextOverflow.ellipsis)),
                         const SizedBox(width: 8),
                         if (_rapportiR8.isNotEmpty)
-                          IconButton(key: const Key('r8-solo'), tooltip: 'Tempi R8 Solo',
+                          IconButton(key: const Key('r8-solo'), tooltip: 'Tempi R9 Solo',
                             icon: const Icon(Icons.speed, color: kOroChiaro),
                             onPressed: () => R8Locale.mostraSolo(context, _rapportiR8)),
                         if (_restano case final restano?)

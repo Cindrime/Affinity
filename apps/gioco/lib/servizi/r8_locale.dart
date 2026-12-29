@@ -27,7 +27,7 @@ class MisuraSoloR8 {
 
 class R8Locale {
   static const limite = Duration(seconds: 3);
-  static const versione = 'r8-ed-0c5aabc982f7-v1';
+  static const versione = 'r9-ed-8079056ea689-v1';
   static const _canale = MethodChannel('allusive/r8');
   static bool get interno => const bool.fromEnvironment('ALLUSIVE_R8_INTERNO') &&
       !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
@@ -142,7 +142,7 @@ class R8Locale {
     try {
       final p = await PackageInfo.fromPlatform();
       info = '${p.version} (${p.buildNumber}) · $versione · IT';
-      if (!attivo) throw StateError('R8 disattivato');
+      if (!attivo) throw StateError('R9 disattivato');
       // Coppie escluse da entrambe le tabelle della revisione di prova.
       const e = Enigma(id: 'gen-0081176623181d6a7881', parola: 'candela', indizi: []);
       final m = g.sasdItaliano;
@@ -163,7 +163,7 @@ class R8Locale {
       }
       throw StateError('Nessuna coppia nuova');
     } catch (x) {
-      return '$info\nERRORE · nessun risultato R8 confermato · ${timer.elapsedMilliseconds} ms'
+      return '$info\nERRORE · nessun risultato R9 confermato · ${timer.elapsedMilliseconds} ms'
           '\n${x is PlatformException ? x.code : x}';
     }
   }
@@ -186,7 +186,7 @@ class _ProvaR8State extends State<ProvaR8> {
       if (!mounted) return;
       setState(() => occupato = false);
       await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-        title: const Text('R8 sul dispositivo'),
+        title: const Text('R9 sul dispositivo'),
         content: SelectableText(testo),
         actions: [
           TextButton(onPressed: () => Clipboard.setData(ClipboardData(text: testo)), child: const Text('Copia')),
@@ -194,6 +194,6 @@ class _ProvaR8State extends State<ProvaR8> {
         ],
       ));
     },
-    child: Text(occupato ? 'Calcolo sul dispositivo…' : 'Prova R8 offline · IT'),
+    child: Text(occupato ? 'Calcolo sul dispositivo…' : 'Prova R9 offline · IT'),
   );
 }
