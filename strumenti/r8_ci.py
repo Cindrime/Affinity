@@ -36,6 +36,17 @@ def inspect():
     others = set().union(*(members(g) for g in auto if g not in target))
     print("R8CHECK testers",len(intended),"additional",len(others-intended))
     require(intended,"empty target")
+    code,b=asc("GET",f"/v1/builds?filter[app]={app}&sort=-uploadedDate&limit=1")
+    if code==200 and b.get("data"):
+        current=b["data"][0]["id"]
+        gid=target[0]["id"]
+        for label,path in [("groups",f"builds/{current}/betaGroups"),("detail",f"builds/{current}/buildBetaDetail"),("release",f"builds/{current}/preReleaseVersion"),("membership",f"betaGroups/{gid}/builds?limit=200")]:
+            status,data=asc("GET","/v1/"+path)
+            print("R8CHECK check",label,status)
+            if status==200 and label=="detail":
+                print("R8CHECK internal",data["data"]["attributes"].get("internalBuildState"))
+            if status==200 and label in ("groups","membership"):
+                print("R8CHECK linked",label,any(row["id"]==(gid if label=="groups" else current) for row in data["data"]))
     return app, target[0]["id"], ids[0]
 
 def once(app):

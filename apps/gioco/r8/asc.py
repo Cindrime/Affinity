@@ -1,0 +1,71 @@
+"""Controlli App Store Connect. Non modifica gruppi, utenti o schede."""
+import os
+import sys
+import time
+import json
+import urllib.request
+import urllib.parse
+import jwt
+
+def require(condition, message):
+    if not condition:
+        sys.exit("R8CHECK " + message)
+
+def read(endpoint, **params):
+    url="https://api.appstoreconnect.apple.com/v1/"+endpoint+"?"+urllib.parse.urlencode(params)
+    now=int(time.time())
+    token=jwt.encode({"iss":os.environ["APP_STORE_CONNECT_ISSUER_ID"], "iat":now,
+                      "exp":now+600, "aud":"appstoreconnect-v1"},
+                     os.environ["APP_STORE_CONNECT_PRIVATE_KEY"].strip()+"\n",
+                     algorithm="ES256", headers={"kid":os.environ["APP_STORE_CONNECT_KEY_IDENTIFIER"]})
+    request=urllib.request.Request(url,headers={"Authorization":"Bearer "+token})
+    with urllib.request.urlopen(request,timeout=30) as response:
+        body=json.load(response)
+    require(not body.get("links",{}).get("next"),"pagination")
+    return body["data"]
+
+def audience(app, allow_same=False):
+    groups=read("betaGroups",**{"filter[app]":app,"limit":200})
+    automatic=[g for g in groups if g["attributes"].get("isInternalGroup") and
+               g["attributes"].get("hasAccessToAllBuilds")]
+    targets=[g for g in automatic if g["attributes"]["name"]=="Andrei"]
+    require(len(targets)==1,"internal group")
+    gid=targets[0]["id"]
+    def members(group):
+        return {row["id"] for row in read("betaGroups/"+group+"/betaTesters",limit=200)}
+    expected=members(gid)
+    require(len(expected)==1,"unexpected tester count")
+    for g in automatic:
+        if g["id"]!=gid:
+            require(allow_same and members(g["id"])<=expected,"other automatic groups")
+    return gid
+
+def verify(app,gid,number,version):
+    for attempt in range(60):
+        rows=read("builds",**{"filter[app]":app,"filter[version]":number,"limit":200})
+        for row in rows:
+            ident=row["id"]
+            release=read("builds/"+ident+"/preReleaseVersion")
+            if release["attributes"]["version"]!=version:
+                continue
+            state=row["attributes"]["processingState"]
+            print("R8CHECK Apple",number,state,flush=True)
+            require(state not in ("FAILED","INVALID"),"processing")
+            if state!="VALID": continue
+            require(not row["attributes"]["expired"],"expired")
+            associated=read("builds/"+ident+"/betaGroups",limit=200)
+            beta=read("builds/"+ident+"/buildBetaDetail")["attributes"]["internalBuildState"]
+            print("R8CHECK internal",beta,flush=True)
+            if beta=="IN_BETA_TESTING" and any(g["id"]==gid for g in associated):
+                print("R8CHECK Andrei available",version,number)
+                return
+        time.sleep(45)
+    sys.exit("R8CHECK availability unconfirmed")
+
+if __name__=="__main__":
+    apps=read("apps",**{"filter[bundleId]":"com.affinityla.affinity"})
+    require(len(apps)==1,"bundle")
+    app=apps[0]["id"]
+    group=audience(app)
+    if sys.argv[1]=="status":
+        verify(app,group,os.environ["AFFINITY_BUILD"],os.environ["AFFINITY_VERSIONE"])

@@ -25,6 +25,16 @@ workflows:
       cache_paths:
         - $HOME/.pub-cache
     scripts:
+      - name: Modello R8 privato e parità numerica
+        working_directory: apps/gioco
+        script: |
+          set -eu
+          test "$CM_BRANCH" = codex/r8-ios-local
+          sh r8/prepare.sh "${R8_PRIVATE_DIR:?Pacchetto R8 privato assente}"
+          xcrun clang++ -std=c++17 -O3 r8/ios/Classes/R8.cpp r8/fixture.cpp -framework Accelerate -lsqlite3 -o /tmp/r8-fixture
+          /tmp/r8-fixture r8/ios/R8.bundle
+          python3 -m venv /tmp/r8-asc
+          /tmp/r8-asc/bin/pip install -q pyjwt cryptography
       - name: Chiave per scaricare aehtra_core
         script: |
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
@@ -155,7 +165,7 @@ workflows:
         working_directory: apps/gioco
         script: |
           set -e
-          flutter build ios --release --config-only --no-codesign --build-name="$AFFINITY_VERSIONE" --build-number="$AFFINITY_BUILD"
+          flutter build ios --release --dart-define=ALLUSIVE_R8_INTERNO=true --config-only --no-codesign --build-name="$AFFINITY_VERSIONE" --build-number="$AFFINITY_BUILD"
           ruby ios_extra/firma_manuale.rb "$APPLE_TEAM_ID" "$PROFILO_APP" "$PROFILO_WIDGET"
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$CM_BUILD_DIR/Allusive.xcarchive" archive -quiet
@@ -174,14 +184,20 @@ workflows:
         working_directory: apps/gioco
         script: |
           set -e
+          python3 r8/check.py "$CM_BUILD_DIR/Allusive.xcarchive/Products/Applications/Runner.app/R8.bundle"
+          grep -q AllusiveR8Plugin ios/Runner/GeneratedPluginRegistrant.m
+          test "${R8_UPLOAD:-}" = internal
+          /tmp/r8-asc/bin/python r8/asc.py preflight
           KID=$APP_STORE_CONNECT_KEY_IDENTIFIER
           sed "s/SQUADRA_APPLE/$APPLE_TEAM_ID/; s|PROFILO_APP|$PROFILO_APP|; s|PROFILO_WIDGET|$PROFILO_WIDGET|" ios_extra/ExportOptions-store.plist > /tmp/ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Add :testFlightInternalTestingOnly bool true" /tmp/ExportOptions.plist
           xcodebuild -exportArchive -archivePath "$CM_BUILD_DIR/Allusive.xcarchive" \
             -exportOptionsPlist /tmp/ExportOptions.plist -exportPath "$CM_BUILD_DIR/export" \
             -authenticationKeyPath ~/private_keys/AuthKey_$KID.p8 \
             -authenticationKeyID "$KID" -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
           echo "Allusive $AFFINITY_VERSIONE ($AFFINITY_BUILD) inviata a App Store Connect"
           echo "$AFFINITY_BUILD" > "$CM_BUILD_DIR/numero_build.txt"
+          /tmp/r8-asc/bin/python r8/asc.py status
       - name: Pulizia chiave
         script: rm -rf ~/private_keys
     artifacts:

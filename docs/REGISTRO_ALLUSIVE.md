@@ -367,3 +367,5 @@ Richiesta aggiornata di Andrei. Ritirata la strada del servizio esterno. Il ramo
 Controllo CI R8 sul ramo dedicato. Verifica in sola lettura del gruppo interno Andrei e della configurazione di firma Codemagic prima del trasferimento privato.
 R8 · Aggiunto conteggio dei tester effettivi senza stampare identità e gestione della sola chiave effimera di trasporto nel gruppo CI isolato.
 R8 · Controllo di compilazione iOS su Actions limitato al ramo dedicato, nessun artefatto o invio.
+
+Verificata configurazione di firma esistente in Codemagic. Il controllo automatico di App Store Connect ha trovato due gruppi interni automatici, un solo tester in Andrei e nessun destinatario aggiuntivo nel secondo gruppo. Il nuovo percorso richiede il pacchetto privato, la verifica delle impronte nell’archivio e la conferma del gruppo prima dell’export interno. La preparazione del file cifrato sul pod è stata bloccata, nessun trasferimento al Mac o upload.
