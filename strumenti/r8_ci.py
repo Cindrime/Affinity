@@ -80,6 +80,22 @@ if __name__ == "__main__":
     mode=os.environ["FASE"]
     _apple,_,app=inspect()
     if mode=="verifica":
+        code,d=asc("GET",f"/v1/builds?filter[app]={_apple}&filter[version]=2519&include=buildBundles,preReleaseVersion")
+        print("R8CHECK bundles",code)
+        if code==200:
+            for row in d.get('included',[]):
+                if row["type"]=="preReleaseVersions": print("R8CHECK release",row["attributes"]["version"])
+                if row["type"]!="buildBundles":continue
+                print("R8CHECK bundle",row["attributes"].get("bundleType"))
+                code,b=asc('GET','/v1/buildBundles/'+row["id"]+'/buildBundleFileSizes?limit=200')
+                print("R8CHECK sizes",code)
+                if code==200:
+                    sizes=[r['attributes'] for r in b['data']]
+                    print('R8CHECK count',len(sizes))
+                    for x in sizes:
+                        if x==sizes[0] or x.get('deviceModel') in ('iPhone15,3','iPhone 14 Pro Max'):
+                            print('R8CHECK bytes',x.get('deviceModel'),x.get('osVersion'),x.get('downloadBytes'),x.get('installBytes'))
+
         code,d=asc("GET",f"/v1/apps/{_apple}/buildUploads?limit=200")
         require(code==200 and not d.get("links",{}).get("next"),"upload history incomplete")
         for item in sorted(d['data'],key=lambda r:int(r['attributes']['cfBundleVersion']),reverse=True)[:2]:
