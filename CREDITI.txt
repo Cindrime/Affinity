@@ -40,6 +40,7 @@ Equivalenze tra parole (v0.82, «neural/affinity-sinonimi.json»): derivate dai 
 Frasi di esempio (v0.93, «neural/affinity-tatoeba.*.json»): estratte da Tatoeba (tatoeba.org), frasi italiane dei contributori di Tatoeba, licenza CC BY 2.0 FR. Selezionate (frasi corte, senza nomi propri); la rete le legge per imparare quali parole stanno insieme e l'ordine delle parole nelle frasi.
 
 MultiWordNet (italiano), Università di Trento / FBK — licenza CC BY 3.0 — relazioni "tipo di" in italiano.
+FineWeb e FineWeb-2 (Hugging Face, da Common Crawl) — ODC-BY 1.0 — testi web su cui contiamo le parole di data/parole. Wikidata — CC0 1.0 — nomi di cose, luoghi e persone.
 Princeton WordNet 3.0 — licenza Princeton (libera, uso commerciale consentito) — struttura delle relazioni tra significati.
 
 Frasi per imparare la sintassi (v1.16): UD Italian-MarkIT, Paccosi, Palmero Aprosio, Tonelli (CC BY 4.0, https://github.com/UniversalDependencies/UD_Italian-MarkIT); OpenAssistant oasst1, messaggi in italiano (Apache-2.0, LAION/OpenAssistant). Selezionate e pulite («neural/affinity-tatoeba.14.json» e «.15.json»).
