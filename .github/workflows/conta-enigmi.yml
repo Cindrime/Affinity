@@ -12,5 +12,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -fsS --retry 3 "https://cindrime.eu/api/enigmi?da=0" -o e.json
-          jq -c '{totale, non_approvati: (.scartati|length), ultimi_non_approvati: (.scartati[-40:])}' e.json
+          curl -fsS --retry 3 "https://cindrime.eu/api/enigmi?da=0&correzioni=1" -o e.json
+          jq -c '{totale, non_approvati: (.scartati|length), ultimi_non_approvati: (.scartati[-40:]), correzioni}' e.json
