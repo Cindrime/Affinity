@@ -1,0 +1,19 @@
+# Lavoro temporaneo del ramo claude/project-thread-yaorkr: elenco delle parole composte (dati CC0).
+name: affinita-composti
+on:
+  push:
+    branches: ['claude/project-thread-yaorkr']
+    paths: ['strumenti/affinita_modello/lavoro/composti.py']
+permissions: { contents: write }
+jobs:
+  elenco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: strumenti/affinita_modello, ref: '${{ github.ref_name }}' }
+      - run: |
+          python3 strumenti/affinita_modello/lavoro/composti.py strumenti/affinita_modello/lavoro/composti.json.gz
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add strumenti/affinita_modello/lavoro/composti.json.gz && git commit -qm "Elenco di lavoro delle parole composte [no release]"
+          for i in 1 2 3; do git pull -q --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done
