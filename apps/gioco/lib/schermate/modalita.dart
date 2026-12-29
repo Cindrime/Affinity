@@ -152,11 +152,12 @@ class _SchermataContrarioState extends State<SchermataContrario> {
   bool get _finita => _vinto || _giri.length >= massimo;
 
   Future<void> _invia() async {
-    final w = normalizza(_scritto.trim());
+    final scritta = normalizza(_scritto.trim()), w = g.sasd.forma(scritta) ?? scritta;
     if (_finita || _pensa) return;
     String radice(String x) => x.length <= 4 ? x : x.substring(0, x.length - 2);
     String? err;
-    if (w.isEmpty || w.contains(' ')) {
+    // un composto («libero professionista») è un indizio solo; due parole qualsiasi no
+    if (w.isEmpty || (w.contains(' ') && !g.sasd.conosce(w))) {
       err = tr('Una parola sola per indizio');
     } else if (!g.sasd.conosce(w)) {
       err = tr('Non conosco «{w}»: prova un\'altra parola', {'w': w});

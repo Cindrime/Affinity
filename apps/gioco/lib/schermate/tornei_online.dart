@@ -743,8 +743,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> with Scen
   /// solo se è una sola (stessa regola della partita). Le parole vere restano come sono.
   String _corretta(String parola) {
     final s = widget.gioco.sasd;
-    if (s.conosce(parola)) return parola;
-    return s.correzioneSicura(parola) ?? parola;
+    return s.forma(parola) ?? s.correzioneSicura(parola) ?? parola;
   }
 
   Future<void> _mossa(String azione, {int? indice, String? parola}) async {

@@ -391,15 +391,15 @@ class _SerataState extends State<_Serata> with ScenaMusica<_Serata> {
   Enigma? _corrente;
   Enigma _enigma({double extra = 0}) {
     var e = widget.gioco.enigmaPerTe(spostamento: imp.difficolta + extra);
-    for (var i = 0; i < 10 && (e.parola.contains(' ') || _giaUsate.contains(e.parola)); i++) {
+    for (var i = 0; i < 10 && _giaUsate.contains(e.parola); i++) {
       e = widget.gioco.enigmaPerTe(spostamento: imp.difficolta + extra);
     }
     // A catalogo quasi esaurito può rimanere una sola parola nel gruppo
     // preferito. In quel caso cerca una soluzione non ancora mostrata.
-    if (_giaUsate.contains(e.parola) || e.parola.contains(' ')) {
+    if (_giaUsate.contains(e.parola)) {
       final g = widget.gioco;
       e = g.catalogo.liberi.where((x) => !g.catalogoFermi.contains(x.id) &&
-          !_giaUsate.contains(x.parola) && !x.parola.contains(' ')).firstOrNull ?? e;
+          !_giaUsate.contains(x.parola)).firstOrNull ?? e;
     }
     _giaUsate.add(e.parola);
     return e;
@@ -730,7 +730,7 @@ class _ScriviState extends State<_Scrivi> {
         const SizedBox(height: 8),
         Tastiera(
           onLettera: (l) => setState(() {
-            if (_t.length < 24) _t += l;
+            if (_t.length < 40) _t += l;
           }),
           onCancella: () => setState(() {
             if (_t.isNotEmpty) _t = _t.substring(0, _t.length - 1);
@@ -964,7 +964,7 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
   bool _valutando = false;
   Future<void> _risposta(String w) async {
     if (_passa || _valutando) return;
-    final p = normalizza(w);
+    final p = widget.gioco.sasd.forma(w) ?? normalizza(w);
     if (!widget.gioco.sasd.conosce(p)) {
       setState(() => _errore = tr('Non conosco «{p}»: prova un’altra parola', {'p': p}));
       return;
@@ -1281,7 +1281,7 @@ class _RoundImpostoreState extends State<_RoundImpostore> {
   }
 
   void _associa(String w) {
-    final p = normalizza(w);
+    final p = widget.gioco.sasd.forma(w) ?? normalizza(w);
     if (!widget.gioco.sasd.conosce(p)) {
       setState(() => _errore = tr('Non conosco «{p}»', {'p': p}));
       return;

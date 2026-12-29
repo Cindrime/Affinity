@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'testo.dart';
+
 /// Punteggi di affinità dati da Mira (13/12/2026), UGUALI IN TUTTE LE 6 LINGUE: albero/pino = tree/pine.
 /// Per ogni enigma (id) le parole giudicate e il punteggio in centesimi. L'app li scarica dal server
 /// (GET /api/affinita/mira/<lingua>), stessi file e stessa regola dei tornei (eco/affinita_mira.js).
@@ -15,6 +17,14 @@ class PunteggiMira {
   /// Parole che il vocabolario della lingua non ha (es. «rucola»), ognuna con l'equivalente che il gioco conosce
   /// (rucola → insalata): dove Mira non l'ha giudicata, vale come il suo equivalente.
   final Map<String, String> nuove;
+
+  /// Le parole nuove scritte con spazi o trattini («arc-en-ciel»), per come le scrive il giocatore senza segni.
+  late final Map<String, String> _nuoveComposte = {
+    for (final k in nuove.keys) if (k.contains(' ') || k.contains('-')) piana(k): k,
+  };
+
+  /// La chiave di [nuove] per ciò che ha scritto il giocatore: uguale, oppure con spazi e trattini diversi.
+  String? chiaveNuova(String scritta) => nuove.containsKey(scritta) ? scritta : _nuoveComposte[piana(scritta)];
 
   PunteggiMira._(this.versione, this.lingua, this.scala, this.tetto, this._soluzioni, [this.nuove = const {}]);
 

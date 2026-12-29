@@ -408,14 +408,13 @@ class _SchermataStanzeState extends State<SchermataStanze> with ScenaMusica<Sche
     final quanti = modo == 'battaglia' ? 5 : 3;
     final catalogo = g.catalogo;
     final base = [...catalogo.liberi.where((e) {
-      if (e.parola.contains(' ')) return false;
       if (variante == null) return true;
       // I due compagni possono giocare in lingue diverse: tutti devono
       // avere gli stessi slot, anche dopo un cambio di lingua.
       if (catalogo.aehtra.contains(e) || !e.inTutteLeLingue) return false;
       return Enigma.lingueGioco.every((l) {
         final versione = e.inLingua(l);
-        return versione.indizi.length >= (variante == 'intesa' ? 5 : 3) && !versione.parola.contains(' ');
+        return versione.indizi.length >= (variante == 'intesa' ? 5 : 3);
       });
     })]..shuffle(math.Random());
     if (base.isEmpty || (variante != null && base.length < quanti)) {

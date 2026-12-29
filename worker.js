@@ -1430,8 +1430,8 @@ export class Raccolta extends DurableObject {
       const k = "m:" + p, v = (await st.get(k)) || { c: 0, f: 0, t: {} };
       if (e.risolta) { v.c++; v.f++; trovateSett++; }
       for (const x of (Array.isArray(e.tentativi) ? e.tentativi : []).slice(0, 40)) {
-        const w = String(Array.isArray(x) ? x[0] : x).toLowerCase().trim().slice(0, 30);
-        if (!w || w === p || !/^[a-zàèéìòù' ]{2,30}$/.test(w)) continue;
+        const w = String(Array.isArray(x) ? x[0] : x).toLowerCase().trim().slice(0, 40);
+        if (!w || w === p || !/^[a-zàèéìòù' ]{2,40}$/.test(w)) continue;
         v.t[w] = (v.t[w] || 0) + 1;
         const ku = "m:" + w, u = await st.get(ku);
         if (u) { u.c++; if (!u.s && u.c >= soglia) { u.s = true; u.chi = chi; u.quando = ora; } await st.put(ku, u); }
@@ -6517,7 +6517,7 @@ export class Utenti extends DurableObject {
       posizione: classifica.findIndex((x) => x.nome === c.nome) + 1, missioni, serie: c.serie.ultimo >= oggiRoma(new Date(ora - 86400000)) ? c.serie.n : 0,
       atlante: await atlanteClub(st, c, settimana(new Date(oggi + "T12:00:00Z"))),
       giorni: cs.giorni, stelle: cs.stelle, diario: [...c.diario].reverse(), onori: c.onori, trofei, richieste, indovinelli: c.indovinelli.filter((x) => ora - x.t < 7 * 86400000).map((x) => ({
-        id: x.id, autore: x.nick, indizi: x.indizi, lettere: x.parola.length, risolto: x.risolti.includes(mio), mio: x.autore === mio, risolti: x.risolti.length, tentativi: (x.tent || {})[mio] || 0 })),
+        id: x.id, autore: x.nick, indizi: x.indizi, lettere: x.parola.replace(/[ ']/g, "").length, risolto: x.risolti.includes(mio), mio: x.autore === mio, risolti: x.risolti.length, tentativi: (x.tent || {})[mio] || 0 })),
       donazioni: c.donaz.filter((x) => ora - x.t < 86400000).map((x) => ({ nick: x.nick, ricevuti: x.ricevuti, io: x.id === mio })),
       rivale: rivale ? { nome: rivale.nome, punti: rivale.punti, sigla: rivale.sigla } : null,
       guerra: this.vistaGuerra(g, mio, c), stanza: c.stanza && ora - c.stanza.t < 1800000 ? c.stanza : null,
@@ -6767,7 +6767,8 @@ export class Utenti extends DurableObject {
     }
     if (p === "club-indovinello-crea") {
       const parola = String(b.parola || "").trim().toLowerCase(), indizi = (Array.isArray(b.indizi) ? b.indizi : []).map((x) => String(x).trim().toLowerCase()).filter(Boolean).slice(0, 3);
-      if (!/^[a-zàèéìòù']{3,20}$/.test(parola)) return no("La parola: 3-20 lettere.");
+      // anche composta («buco nero»), 29/12/2026
+      if (!/^[a-zàèéìòù](?:[a-zàèéìòù']| (?! )){1,28}[a-zàèéìòù]$/.test(parola)) return no("La parola: 3-30 lettere.");
       if (indizi.length < 3) return no("Servono 3 indizi.");
       if (indizi.some((i) => i.includes(parola) || parola.includes(i))) return no("Gli indizi non possono contenere la parola.");
       if (c.indovinelli.filter((x) => x.autore === s.id && Date.now() - x.t < 86400000).length >= 2) return no("Al massimo 2 indovinelli al giorno.", 429);
@@ -6780,7 +6781,7 @@ export class Utenti extends DurableObject {
       if (x.autore === s.id || x.risolti.includes(s.id)) return await fine();
       x.tent = x.tent || {}; if ((x.tent[s.id] || 0) >= 5) return no("Hai finito i 5 tentativi.", 429);
       x.tent[s.id] = (x.tent[s.id] || 0) + 1;
-      const giusto = String(b.parola || "").trim().toLowerCase() === x.parola;
+      const giusto = rispostaEsatta([x.parola], String(b.parola || "").slice(0, 60));
       if (giusto) {
         x.risolti.push(s.id);
         await st.put("gc:" + s.id, ((await st.get("gc:" + s.id)) || 0) + 3);

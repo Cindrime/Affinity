@@ -498,6 +498,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     // percentuali aggiornate dal server senza build (non durante i test, che non hanno rete)
     if (!kIsWeb && !Platform.environment.containsKey('FLUTTER_TEST')) unawaited(g.aggiornaArchivioAffinita());
     if (!kIsWeb && !Platform.environment.containsKey('FLUTTER_TEST')) unawaited(g.aggiornaPunteggiMira());
+    unawaited(g.aggiornaComposti());
     g.inviaSconosciute();
     g.scaricaModificheCatalogo();
     if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) {

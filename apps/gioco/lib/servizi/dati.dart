@@ -41,6 +41,7 @@ import '../tema.dart';
 import '../widget/collezione.dart';
 import 'lingua.dart';
 import 'versione_catalogo.dart';
+import 'voce.dart';
 import 'indirizzo_server.dart';
 
 /// Archivio sul telefono.
@@ -774,6 +775,7 @@ class Gioco {
       linguaMotore = 'it';
       statoMotore.value = null;
       if (!kIsWeb && !Platform.environment.containsKey('FLUTTER_TEST')) unawaited(aggiornaPunteggiMira());
+      unawaited(aggiornaComposti());
       return;
     }
     final pronto = _motori[l];
@@ -791,6 +793,7 @@ class Gioco {
     statoMotore.value = null;
     // punteggi di Mira della lingua appena scelta (stesso meccanismo per tutte le lingue)
     if (!kIsWeb && !Platform.environment.containsKey('FLUTTER_TEST')) unawaited(aggiornaPunteggiMira());
+    unawaited(aggiornaComposti());
   }
 
   /// Carica (o scarica e salva) il motore della lingua [l]. Una sola preparazione per lingua alla volta.
@@ -1155,6 +1158,59 @@ class Gioco {
     } catch (_) {}
   }
 
+  // ── Parole composte (29/12/2026): l'elenco della lingua sta sul server (eco/composti.js), così si allarga senza
+  // build. L'app lo tiene sul telefono e chiede solo se è cambiato. Interruttore «Parole composte» → elenco vuoto.
+  bool _sincronizzandoComposti = false;
+
+  /// [prova]: solo per le prove, che hanno un server finto.
+  Future<void> aggiornaComposti({bool prova = false}) async {
+    if (_sincronizzandoComposti || (!prova && !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST'))) return;
+    _sincronizzandoComposti = true;
+    Voce.composta = (t) => sasd.forma(t);
+    final l = linguaMotore;
+    try {
+      final m = _motorePer(l);
+      if (m == null) return;
+      if (!AspettoRemoto.funzione('parole_composte')) {
+        m.impostaComposti(const []);
+        return;
+      }
+      String? versione;
+      bool metti(String testo) {
+        final j = jsonDecode(testo);
+        if (j is! Map || j['formato'] != 1 || j['lingua'] != l || j['voci'] is! List) return false;
+        if (_versioneComposti[l] != j['versione'] || m.composti == 0) m.impostaComposti((j['voci'] as List).whereType<String>());
+        versione = _versioneComposti[l] = '${j['versione']}';
+        return true;
+      }
+      final f = kIsWeb || cartella == null ? null : File('${cartella!.path}/composti-v1/$l.json');
+      try {
+        if (f != null && await f.exists()) metti(await f.readAsString());
+      } catch (_) {}
+      for (final s in [server, Server(base: kServerRiserva)]) {
+        try {
+          final r = await s.get('/api/composti/$l${versione == null ? '' : '?v=$versione'}', attesa: const Duration(seconds: 20));
+          if (r.statusCode == 204) return;
+          if (r.statusCode != 200) continue;
+          final testo = utf8.decode(r.bodyBytes);
+          if (!metti(testo)) continue;
+          if (f != null) {
+            await f.parent.create(recursive: true);
+            await File('${f.path}.tmp').writeAsString(testo, flush: true);
+            await File('${f.path}.tmp').rename(f.path);
+          }
+          return;
+        } catch (_) {}
+      }
+    } finally {
+      _sincronizzandoComposti = false;
+      // lingua cambiata mentre si scaricava: tocca a quella nuova
+      if (linguaMotore != l) unawaited(aggiornaComposti(prova: prova));
+    }
+  }
+
+  final _versioneComposti = <String, String>{};
+
   /// Controlla sul server i punteggi di Mira e aggiorna quelli della lingua in uso. In sottofondo.
   /// Con [seServe] solo se l'ultimo controllo è di più di 6 ore fa (per il timer della Home).
   Future<void> aggiornaPunteggiMira({bool seServe = false}) async {
@@ -1374,7 +1430,7 @@ class Gioco {
   /// Tiene da parte una parola sconosciuta: partono a gruppi verso il server (anonime, con il codice del telefono).
   void segnaSconosciuta(String parola) {
     final p = normalizza(parola);
-    if (p.length < 2 || p.length > 30) return;
+    if (p.length < 2 || p.length > 40) return;
     final l = prefs.getStringList(_kSconosciute) ?? <String>[];
     if (l.contains(p)) return;
     l.add(p);

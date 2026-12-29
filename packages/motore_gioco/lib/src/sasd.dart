@@ -88,8 +88,43 @@ class Sasd {
     }
   }
   int? _indicePercentuale(String parola) => _indice[parola] ?? percentuali?.extra[parola];
-  bool conosce(String parola) => _indicePercentuale(normalizza(parola)) != null || _equivalenze.containsKey(senzaAccenti(normalizza(parola))) ||
-      (mira?.nuove.containsKey(normalizza(parola)) ?? false);
+  bool conosce(String parola) => forma(parola) != null;
+
+  // ---- parole composte (29/12/2026, Andrei: «permettere gli spazi, in futuro molte più parole composte»)
+  /// Composti di questa lingua, dall'elenco del server (GET /api/composti/<lingua>): forma piana → grafia vera.
+  final Map<String, String> _composti = {};
+
+  /// Un pezzo del composto è la soluzione stessa («luna di miele» per «luna»): molto vicino, mai 100. Come eco/composti.js.
+  static const pezzoSoluzione = 80.0;
+
+  /// Mette in uso l'elenco dei composti (vuoto = interruttore «Parole composte» spento).
+  void impostaComposti(Iterable<String> voci) {
+    _composti.clear();
+    for (final v in voci) {
+      final k = piana(v);
+      if (k.isNotEmpty && !_indice.containsKey(k)) _composti[k] = v;
+    }
+    _perLunghezza = null;
+  }
+
+  int get composti => _composti.length;
+
+  /// Come il gioco chiama la parola scritta, se la conosce: «liberoprofessionista» e «libero-professionista» →
+  /// «libero professionista», «porta foglio» → «portafoglio». Null se non la conosce (non corregge i refusi).
+  String? forma(String parola) {
+    final s = normalizza(parola);
+    if (_indicePercentuale(s) != null || _equivalenze.containsKey(senzaAccenti(s))) return s;
+    return mira?.chiaveNuova(s) ?? _composta(s);
+  }
+
+  String? _composta(String scritta) {
+    final c = _composti[piana(scritta)];
+    if (c != null) return c;
+    final unita = scritta.replaceAll(_segni, '');
+    return unita != scritta && _indicePercentuale(unita) != null ? unita : null;
+  }
+
+  static final _segni = RegExp(r"[\s']");
 
   /// Parole che il gioco non aveva e che l'admin ha fatto valere come una parola conosciuta (da /api/parole-extra).
   final Map<String, String> _equivalenze = {};
@@ -245,7 +280,8 @@ class Sasd {
   /// Modalità «al contrario»: dagli indizi (parole) del giocatore, le parole che il SASD pensa siano la risposta,
   /// dalla più probabile. Si cercano tra le parole comuni, escludendo gli indizi stessi e quelle in [escludi].
   List<String> indovina(List<String> indizi, {Set<String> escludi = const {}, int comuni = 20000, int quanti = 3}) {
-    final idx = [for (final w in indizi) _indice[normalizza(w)]].whereType<int>().where((i) => _norme[i] > 0).toList();
+    final idx = [for (final w in indizi) ...(_indice.containsKey(normalizza(w)) ? [normalizza(w)] : pezziComposto(w))]
+        .map((w) => _indice[w]).whereType<int>().where((i) => _norme[i] > 0).toList();
     if (idx.isEmpty) return const [];
     String radice(String x) => x.length <= 4 ? x : x.substring(0, x.length - 2 < 4 ? 4 : x.length - 2);
     final vietate = {for (final w in [...indizi, ...escludi]) radice(normalizza(w))};
@@ -305,6 +341,9 @@ class Sasd {
       final ps = senzaAccenti(p);
       out[ps.length.clamp(2, 40)].add((p, ps, _lettere(ps)));
     }
+    for (final c in _composti.entries) {
+      if (c.key.length > 2 && c.key.length <= 40) out[c.key.length].add((c.value, c.key, _lettere(c.key)));
+    }
     return _perLunghezza = out;
   }
 
@@ -332,6 +371,7 @@ class Sasd {
 
   /// Parole vere vicine a una parola che non esiste, dalla più vicina (a pari distanza la più comune).
   /// Guarda il vocabolario e, se date, anche le [risposte] (soluzioni di più parole o fuori vocabolario).
+  static const _dopoTutte = 1 << 30; // i composti, a pari distanza, vengono dopo le parole del vocabolario
   List<(String, double)> _vicine(String t, double limite, Iterable<String> risposte) {
     final out = <(String, double, int)>[];
     final viste = <String>{};
@@ -343,11 +383,11 @@ class Sasd {
       for (final (p, ps, mp) in _gruppi[len]) {
         if (_bit(mt ^ mp) > maxDiverse) continue;
         final d = distanzaTastiera(t, ps, limite: limite);
-        if (d <= limite && viste.add(p)) out.add((p, d, _indice[p]!));
+        if (d <= limite && viste.add(p)) out.add((p, d, _indice[p] ?? _dopoTutte));
       }
     }
     for (final r in risposte) {
-      final rp = _piana(r);
+      final rp = piana(r);
       if (rp.isEmpty || viste.contains(r)) continue;
       final d = distanzaTastiera(t, rp, limite: limite);
       if (d <= limite && viste.add(r)) out.add((r, d, -1));
@@ -356,16 +396,13 @@ class Sasd {
     return [for (final x in out) (x.$1, x.$2)];
   }
 
-  /// Senza accenti, spazi, trattini e apostrofi: «pavoreal» = «pavo real», «citta» = «città».
-  static String _piana(String s) => senzaAccenti(normalizza(s)).replaceAll(RegExp(r"[\s'-]"), '');
-
   /// Correzione automatica SICURA di una parola che non esiste (idea refusi 2, dicembre 2026):
   /// corregge solo se c'è UNA SOLA parola vera più vicina di tutte le altre, entro [sogliaRefuso].
   /// Restituisce null se non è sicura: allora resta «Non conosco» (con i suggerimenti).
   String? correzioneSicura(String scritta) {
-    final t = senzaAccenti(normalizza(scritta));
+    final t = piana(scritta), divisa = normalizza(scritta).contains(' ');
     if (t.length < 4 || t.length > 40 || _indice.containsKey(t)) return null;
-    final v = _vicine(t, sogliaRefuso(t.length), const []);
+    final v = [for (final x in _vicine(t, sogliaRefuso(t.length), const [])) if (!divisa || x.$1.contains(_segniComposto)) x];
     if (v.isEmpty) return null;
     final distinte = {for (final x in v) if (x.$2 == v.first.$2) senzaAccenti(x.$1)};
     return distinte.length == 1 ? v.first.$1 : null;
@@ -383,10 +420,10 @@ class Sasd {
     final scritta = normalizza(tentativo);
     final esatte = formeEsatte(e);
     if (esatte.contains(scritta)) return Riconosciuta(scritta, esatta: true);
-    final piana = _piana(scritta);
+    final chiave = piana(scritta);
     final iScritta = _indicePercentuale(scritta);
     for (final x in esatte) {
-      if (_piana(x) != piana) continue;
+      if (piana(x) != chiave) continue;
       // in italiano «papa» (parola vera, comune quanto «papà») resta una parola a sé; «citta», «perche»
       // (refusi dei giornali, molto più rari della forma accentata) valgono come la soluzione
       final ix = _indicePercentuale(x);
@@ -398,10 +435,18 @@ class Sasd {
     final equivalente = _equivalenze[senzaAccenti(scritta)];
     // un'equivalenza dell'admin dà la percentuale di una parola conosciuta, mai la soluzione
     if (equivalente != null) return Riconosciuta(esatte.contains(equivalente) ? null : equivalente, equivalenza: true);
-    final t = senzaAccenti(scritta);
+    // composto dell'elenco, comunque scritto; oppure parola del vocabolario scritta staccata («porta foglio»)
+    final composta = _composta(scritta);
+    if (composta != null) return Riconosciuta(composta, correttaDa: normalizza(composta) == scritta ? null : scritta);
+    final t = chiave;
     if (t.length < 4 || t.length > 40) return Riconosciuta(null);
     final soglia = sogliaRefuso(t.length);
-    final vicine = _vicine(t, soglia + .5, esatte.where((x) => !_indice.containsKey(x)));
+    // chi scrive uno spazio vuole un composto (o la soluzione): «il mare» non diventa «limare»
+    final divisa = scritta.contains(' ');
+    final vicine = [
+      for (final x in _vicine(t, soglia + .5, esatte.where((x) => !_indice.containsKey(x))))
+        if (!divisa || x.$1.contains(_segniComposto) || esatte.contains(x.$1)) x,
+    ];
     final migliori = vicine.where((x) => x.$2 <= soglia && x.$2 == (vicine.isEmpty ? 0 : vicine.first.$2)).toList();
     final soluzione = migliori.where((x) => esatte.contains(x.$1)).firstOrNull;
     final distinte = {for (final x in migliori) senzaAccenti(x.$1)};
@@ -415,18 +460,49 @@ class Sasd {
     if (soluzione == null && distinte.length == 1 && migliori.first.$2 <= daSola) return Riconosciuta(migliori.first.$1, correttaDa: scritta);
     // niente di sicuro: suggerimenti, mai la soluzione né parole della sua famiglia
     String radice(String x) => x.length <= 4 ? x : x.substring(0, math.max(4, x.length - 2));
-    final vietate = {for (final x in esatte) radice(_piana(x))};
+    final vietate = {for (final x in esatte) radice(piana(x))};
     final suggerimenti = <String>[];
     for (final (p, _) in vicine) {
-      final pp = _piana(p);
+      final pp = piana(p);
       if (esatte.contains(p) || vietate.any((r) => pp.startsWith(r) || r.startsWith(radice(pp)))) continue;
       // solo parole comuni (le prime 30.000 del vocabolario, che è in ordine di frequenza)
       final ip = _indice[p];
-      if (ip == null || ip > 30000 || suggerimenti.any((s) => _piana(s) == pp)) continue;
+      if (ip == null || ip > 30000 || suggerimenti.any((s) => piana(s) == pp)) continue;
       suggerimenti.add(p);
       if (suggerimenti.length == 3) break;
     }
     return Riconosciuta(null, suggerimenti: suggerimenti);
+  }
+
+  static final _segniComposto = RegExp(r"[\s'-]");
+
+  /// Voto di un composto: il suo nelle tabelle dell'enigma (chiave con lo spazio o attaccata), sennò il più alto fra
+  /// i suoi pezzi. Stessa regola del server (eco/composti.js).
+  Affinita _valutaComposta(Enigma e, String voce, String? correttaDa) {
+    final n = normalizza(voce), m = mira;
+    if (m != null) {
+      for (final k in {n, n.replaceAll(_segni, ''), n.replaceAll(' ', ''), voce}) {
+        if (m.giudicata(e.id, k)) return Affinita(m.applica(e.id, k, null), voce, correttaDa: correttaDa);
+      }
+    }
+    final esatte = formeEsatte(e);
+    Affinita? migliore;
+    var mancanti = false;
+    for (final p in pezziComposto(voce)) {
+      if (!esatte.contains(p) && _indicePercentuale(p) == null) continue;
+      final a = esatte.contains(p) ? Affinita(pezzoSoluzione, p) : valuta(e, p);
+      if (a.esatta) { // forma della soluzione scritta senza accento
+        migliore = Affinita(pezzoSoluzione, p);
+        continue;
+      }
+      if (a.percentuale == null) {
+        mancanti = mancanti || a.datiMancanti;
+      } else if (migliore == null || a.percentuale! > migliore.percentuale!) {
+        migliore = a;
+      }
+    }
+    return Affinita(migliore?.percentuale ?? (mancanti ? null : 0), voce,
+        correttaDa: correttaDa, motivo: migliore?.motivo, legame: migliore?.legame, datiMancanti: migliore == null && mancanti);
   }
 
   /// La correzione si mostra solo se cambia qualcosa di visibile oltre al maiuscolo.
@@ -434,18 +510,19 @@ class Sasd {
 
   Affinita valuta(Enigma e, String tentativo) {
     final scritta = normalizza(tentativo);
-    final originale = tentativo.trim().toLowerCase().replaceAll('’', "'").replaceAll('`', "'").replaceAll(RegExp(r'\s+'), ' ');
+    final originale = tentativo.trim().toLowerCase().replaceAll('’', "'").replaceAll('`', "'").replaceAll(RegExp(r'[\s\-‐‑–]+'), ' ').trim();
     if (scritta.isEmpty || scritta != originale) return Affinita(null, originale);
     // Parole nuove di Mira (non nel vocabolario, es. «rucola»): punteggio di Mira se l'ha giudicata per questo
     // enigma, sennò quello della parola equivalente che il gioco conosce (rucola → insalata). Le equivalenze
     // dell'admin e le forme della soluzione vincono sempre.
-    final m0 = mira, eq = m0?.nuove[scritta];
-    if (m0 != null && eq != null && _indicePercentuale(scritta) == null && !_equivalenze.containsKey(senzaAccenti(scritta)) &&
-        !formeEsatte(e).contains(scritta)) {
-      if (m0.giudicata(e.id, scritta)) return Affinita(m0.applica(e.id, scritta, null), scritta);
-      if (eq != scritta && _indicePercentuale(eq) != null && !formeEsatte(e).contains(eq)) {
+    // Anche con spazi o trattini diversi: «arc en ciel» trova «arc-en-ciel».
+    final m0 = mira, nuova = m0?.chiaveNuova(scritta), eq = nuova == null ? null : m0?.nuove[nuova];
+    if (m0 != null && nuova != null && eq != null && _indicePercentuale(scritta) == null && !_equivalenze.containsKey(senzaAccenti(scritta)) &&
+        !formeEsatte(e).any((x) => x == scritta || (nuova != scritta && piana(x) == piana(scritta)))) {
+      if (m0.giudicata(e.id, nuova)) return Affinita(m0.applica(e.id, nuova, null), nuova);
+      if (eq != nuova && _indicePercentuale(eq) != null && !formeEsatte(e).contains(eq)) {
         final a = valuta(e, eq);
-        return Affinita(a.percentuale, scritta, motivo: a.motivo, legame: a.legame, datiMancanti: a.percentuale == null);
+        return Affinita(a.percentuale, nuova, motivo: a.motivo, legame: a.legame, datiMancanti: a.percentuale == null);
       }
     }
     final r = riconosci(e, tentativo);
@@ -455,7 +532,7 @@ class Sasd {
     final mostrata = r.equivalenza ? scritta : t;
     if (r.esatta) return Affinita(100, mostrata, esatta: true, correttaDa: r.correttaDa);
     final indice = _indicePercentuale(t);
-    if (indice == null) return Affinita(null, scritta);
+    if (indice == null) return _composti.containsKey(piana(t)) ? _valutaComposta(e, t, r.correttaDa) : Affinita(null, scritta);
     // Lingue senza archivio di percentuali (en, es, pt, fr, de: dicembre 2026): si calcola dai vettori,
     // in base a quante parole del vocabolario sono più vicine alla soluzione del tentativo.
     // Punteggi di Mira (stessa regola in tutte le lingue, vedi [PunteggiMira]): una parola giudicata

@@ -418,7 +418,7 @@ class _TestimoneState extends State<_Testimone> {
         Tastiera(
             altezzaTasto: MediaQuery.sizeOf(context).height < 700 ? 34 : null,
             onLettera: (l) => setState(() {
-                  if (_testo.length < 32) _testo += l;
+                  if (_testo.length < 40) _testo += l;
                   _errore = null;
                 }),
             onCancella: () => setState(() {

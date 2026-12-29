@@ -21,6 +21,20 @@ class Voce {
     return _pronta!;
   }
 
+  /// Come il gioco chiama una parola composta, se la conosce (Sasd.forma). La mette dati.dart.
+  static String? Function(String testo)? composta;
+
+  /// Ciò che si è dettato: la parola composta intera («libero professionista»), sennò la prima parola utile.
+  static String? daInviare(String testo) {
+    final parole = testo.toLowerCase().replaceAll(RegExp(r"[^\p{L}'’ -]", unicode: true), ' ').trim().split(RegExp(r'\s+'));
+    // «una luna di miele»: si prova anche senza l'articolo
+    for (var i = 0; i < 2 && parole.length - i > 1; i++) {
+      final c = composta?.call(parole.sublist(i).join(' '));
+      if (c != null && c.contains(RegExp('[ -]'))) return c;
+    }
+    return primaParola(testo);
+  }
+
   /// Prima parola utile del testo dettato («La candela.» → «candela»), senza articoli.
   static String? primaParola(String testo) {
     const articoli = {'il', 'lo', 'la', 'i', 'gli', 'le', 'un', 'uno', 'una', "l'", "un'"};
@@ -100,7 +114,7 @@ class _AscoltoState extends State<_Ascolto> {
   }
 
   Future<void> _parola() async {
-    final w = Voce.primaParola(_testo);
+    final w = Voce.daInviare(_testo);
     await Voce.ferma();
     if (!mounted || _chiuso) return;
     var avanti = true;

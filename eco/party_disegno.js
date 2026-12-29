@@ -5,6 +5,8 @@ import { estraiTesto } from "./party_varieta.js";
 import { protagonista } from "./party_attivita.js";
 
 const MAX_INCHIOSTRO = 12000;
+import { piana } from "./composti.js";
+
 const normalizza = (p) => p.trim().toLowerCase().normalize("NFC").replace(/[’`]/g, "'").replace(/\s+/g, " ");
 
 export const disegno = {
@@ -47,7 +49,7 @@ export const disegno = {
     const parola = normalizza(a.testo);
     if (prove.includes(parola)) return { errore: "L’hai già provata." };
     prove.push(parola);
-    const esatta = parola === normalizza(r.parola);
+    const esatta = parola === normalizza(r.parola) || (/[\s'-]/.test(r.parola + parola) && piana(parola) === piana(r.parola));
     if (esatta) r.indovinato.push(g.id);
     return { ok: true, esatta, fatto: esatta && s.giocatori.every(x =>
       x.uscito || x.online === false || x.id === r.artista || r.indovinato.includes(x.id)
