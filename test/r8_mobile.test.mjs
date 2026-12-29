@@ -51,3 +51,18 @@ test('Cache Solo autenticata, concorrente, condivisa tra account Solo, precedenz
   for(const [locale,parola] of [['en','fire'],['es','fuego'],['pt-BR','fogo'],['de','feuer'],['fr','feu']])
     assert.equal((await post({locale,parola,centesimi:42})).j.centesimi,42);
 });
+test('Prima partita Solo IT · due tentativi reali fuori dalle tabelle',()=>{
+  const catalogo = JSON.parse(read('/apps/gioco/assets/dati/enigmi.json'));
+  const id = catalogo.percorsi.solo[0];
+  const e = catalogo.enigmi.find(x => x.id === id);
+  const sol = JSON.parse(read('/data/affinita/stima/catalogo.json'))[id].it;
+  const leggi = (tipo,k) => JSON.parse(gunzipSync(read('/data/affinita/'+tipo+'/it/p'+parteMira(k)+'.json.gz')))[k];
+  const mira = leggi('mira-srv',id), stima = leggi('stima',sol);
+  assert.ok(mira && stima);
+  const voc = new Set(read('/apps/gioco/assets/dati/vocabolario.txt').toString().split(/\r?\n/));
+  for(const w of ['pianoforte','marciapiede']){
+    assert.ok(voc.has(w) && ![sol,...e.forme].includes(w));
+    assert.equal(valoreMira(mira,w),undefined);
+    assert.equal(valoreMira(stima,w),undefined);
+  }
+});

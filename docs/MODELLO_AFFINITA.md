@@ -48,3 +48,39 @@ Esperimento di quantizzazione per riga INT8 sulle matrici del solo encoder Harri
 ## Candidato R9
 
 Confrontate le 17 impronte originali sul pod autorizzato. Undici coincidono con R8, cambiano due teste, due file safetensors e due rotazioni. R8_RELEASE=r9 abilita il controllo del nuovo manifesto e indirizza il confezionamento a mobile-r9-experimental. La firma R8 rifiuta pesi diversi. Nessuna prova numerica R9 eseguita.
+
+## Prova dalla partita ordinaria
+
+Su installazione pulita interna, con lingua italiana e senza account, chiudere forzatamente l’app e riaprirla in modalità aereo. Entrare nel primo enigma Solo, senza passare dalla diagnostica. Inviare **pianoforte**, aspettare la risposta, poi **marciapiede**. Toccare il tachimetro in alto e copiare il rapporto. La prova automatica usa gli stessi callback della tastiera in SchermataPartita, con il catalogo e il motore di Gioco.carica. Su iPhone eseguire separatamente dalle prove di parità, su dati puliti.
+
+`flutter test integration_test/r8_solo_test.dart --dart-define=ALLUSIVE_R8_INTERNO=true -d "$DEVICE_ID"`
+
+Il cronometro parte da Invia prima della valutazione di base e comprende la lettura eventuale dal server, il ponte nativo e la registrazione in Partita.prova. Il test richiede due risposte native-ed valide entro 3.000 ms. Cold indica i due modelli ancora da aprire e quattro codifiche. Warm indica i modelli già caricati e due codifiche per la nuova ipotesi. Nessuna forzatura della sorgente. Timeout, base, risposta esatta, voto noto, cache di coppia, ripetizione e calcolo delle sole teste non provano questo percorso. La nuova soglia vale anche per il pulsante in Impostazioni. Una risposta tardiva può alimentare SQLite, senza trasformare in successo il tentativo scaduto. Una chiusura forzata non svuota necessariamente la cache di lettura del sistema.
+
+## Copertura dei token nella build
+
+L’indice richiede la presenza di entrambe le stringhe nella lingua selezionata. Tutte le voci non vuote dei sei vocabolari, tutti i composti dei sei elenchi e le 10 soluzioni Solo per lingua sono presenti nella revisione controllata. La copertura reale dipende anche dal riconoscimento iniziale e dalle priorità. Le parole fuori indice aggiunte dopo il confezionamento usano la valutazione esistente, compreso il caso di parola sconosciuta. Il canale nativo segnala dictionary se viene raggiunto. Nessuna inferenza remota.
+
+| Lingua | Voci indicizzate | Vocabolario | Composti |
+|---|---:|---:|---:|
+| IT | 96202 | 80057 | 12023 |
+| EN | 95906 | 80058 | 13937 |
+| ES | 96029 | 80093 | 13624 |
+| PT-BR | 95716 | 80122 | 13243 |
+| FR | 96431 | 80071 | 13932 |
+| DE | 92707 | 80173 | 7161 |
+
+Con R8_ORIGINAL impostato, `python3 r8/test_tokenizer.py "$R8_PRIVATE_DIR"` verifica il motore Rust di tokenizers usando i due grafi originali caricati una sola volta. Su Linux, 5909 voci campionate ogni 97 righe, nessuna differenza negli ID. La mediana per entrambi gli encoder era fra 31 e 39 microsecondi dopo un avvio di 4,83 s, con picco RSS del processo di circa 402 MiB e 45.786.889 byte di file JSON. È fattibile tenere un'istanza per modello e riusarla. Va misurata su iOS prima dell'inclusione. La build attuale usa SQLite. Per nuove parole riconosciute servirebbe un aggiornamento dell'indice o un tokenizer locale, con lo stesso controllo del dizionario e indice di testa assente (-1) per le parole nuove.
+
+## Misure di sviluppo del calcolo in coppia
+
+Il codice nativo effettua un solo passaggio sulle matrici per soluzione e ipotesi quando entrambi i vettori mancano. Le posizioni ripartono da zero e le due sequenze non possono prestarsi attenzione. Le conversioni FP16 riusano un buffer per rete. Su 30 coppie in sei lingue lo scarto assoluto massimo rispetto al riferimento originale è 0,000093 punti. La differenza massima rispetto alle chiamate separate è 0,000002 punti.
+
+Il test Linux del nucleo nativo è distinto dal test iPhone. Tre processi nuovi, dopo aver richiesto al sistema il rilascio delle pagine dei file del modello con POSIX_FADV_DONTNEED. Un thread OpenBLAS. Entrambi i modelli reali, voce di soluzione del primo enigma e gli stessi due tentativi della prova Solo. I tempi includono l'apertura degli indici e dei modelli al primo tentativo e il riuso del vettore di soluzione al secondo. Escludono il rendering, il ponte Flutter e l'archivio server.
+
+| Tentativo | Prova 1 | Prova 2 | Prova 3 | Entro 3 s |
+|---|---:|---:|---:|---:|
+| Pianoforte, primo calcolo | 4969 ms | 4087 ms | 2465 ms | 1/3 |
+| Marciapiede, soluzione già codificata | 1266 ms | 1365 ms | 1146 ms | 3/3 |
+
+Non è dimostrato il rispetto dei tre secondi a freddo. Solo le misure sul dispositivo dell'intera app possono convalidare il requisito.

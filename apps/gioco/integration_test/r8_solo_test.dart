@@ -15,12 +15,13 @@ void main() {
     final gioco = await Gioco.carica();
     expect(gioco.account.registrato, isFalse);
     expect(gioco.linguaMotore, 'it');
-    final enigma = gioco.catalogo.tutti.firstWhere((e) => e.id == 'gen-0081176623181d6a7881');
+    final enigma = gioco.prossimoSolo!;
+    expect(enigma.id, gioco.catalogo.solo.first);
     await tester.pumpWidget(MaterialApp(home: SchermataPartita(
       gioco: gioco, enigma: enigma, modo: Modo.classic, percorsoSolo: true, classica: true,
     )));
     await tester.pump();
-    for (final w in ['pianoforte', 'poltrona']) {
+    for (final w in ['pianoforte', 'marciapiede']) {
       // Gli stessi callback dei tasti e di Invia. Nessuna chiamata diretta al plugin.
       final tastiera = tester.widget<Tastiera>(find.byType(Tastiera));
       for (final lettera in w.split('')) {
