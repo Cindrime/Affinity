@@ -1,0 +1,21 @@
+# Lavoro temporaneo del ramo claude/project-thread-yaorkr: porta nel ramo le tabelle calcolate fuori.
+name: affinita-raccogli
+on:
+  push:
+    branches: ['claude/project-thread-yaorkr']
+    paths: ['strumenti/affinita_modello/lavoro/raccogli.json']
+permissions: { contents: write }
+jobs:
+  raccogli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.ref_name }}', sparse-checkout: strumenti/affinita_modello }
+      - run: |
+          D=strumenti/affinita_modello/lavoro; mkdir -p $D/uscita; B=$(jq -r .base $D/raccogli.json)
+          for f in $(jq -r '.file[]' $D/raccogli.json); do curl -fsSL --retry 5 --retry-all-errors -o $D/uscita/$f "$B/$f"; done
+          (cd $D/uscita && curl -fsSL "$B/SHA" -o SHA && sha256sum -c SHA); ls -la $D/uscita
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -f $D/uscita && git commit -qm "Tabelle di lavoro [no release]"
+          for i in 1 2 3; do git pull -q --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done

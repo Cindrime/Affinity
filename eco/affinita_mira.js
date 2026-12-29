@@ -27,12 +27,10 @@ export const LINGUE_MIRA = ['it', 'en', 'es', 'pt', 'fr', 'de'];
 // affinità dal server» (pannello › Interruttori): spento = l'app usa solo il file scaricato.
 export const CHIAVE_DAL_SERVER = 'funzioni.affinita_dal_server';
 
-// Stime (29/12/2026, Andrei: un modello per le affinità senza costi d'uso): un modello piccolo, addestrato UNA volta sui voti di
-// Mira, ha calcolato fuori dal server i voti delle parole che Mira non ha mai giudicato e degli enigmi nuovi senza voti.
-// Qui ci sono solo le tabelle pronte: data/affinita/stima/<lingua>/p<n>.json.gz = { soluzione: "\nparola\tcentesimi…" }, con
+// Stime (29/12/2026): numeri calcolati una volta sola, fuori dal server, imitando i voti di Mira, per le parole che Mira non ha
+// mai giudicato (anche composte) e per le soluzioni nuove senza voti. Qui ci sono solo le tabelle pronte: data/affinita/stima/<lingua>/p<n>.json.gz = { soluzione: "\nparola\tcentesimi…" }, con
 // n = parteMira(soluzione). La chiave è la SOLUZIONE nella lingua, non l'enigma: un enigma nuovo con una soluzione già
 // calcolata ha subito i suoi legami. Nessun modello gira sul server. Un voto di Mira vale sempre più di una stima. Interruttore «Affinità stimate»: spento = solo i voti di Mira.
-// Le prepara strumenti/affinita_modello/.
 export const CHIAVE_STIME = 'funzioni.affinita_stime';
 
 const statoRegole = new WeakMap(); // ASPETTO → Map(chiave → { t, v }): si rilegge al massimo ogni minuto
