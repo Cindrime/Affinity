@@ -12,16 +12,19 @@ class MisuraSoloR8 {
   final tempo = Stopwatch()..start();
   String fonte = 'base';
   String fase = '–';
-  int? motoreMs;
+  int? motoreMs, sqliteMs, reteMs, frameMs, invioMs;
+  String server = 'non attivo';
+  String proposta = '–';
   int codifiche = 0;
   Duration get residuo => R8Locale.limite - tempo.elapsed;
   bool get entro => residuo >= Duration.zero;
   String rapporto(bool valido) {
-    tempo.stop();
     final ok = valido && entro && fonte == 'native-ed' &&
         ((fase == 'cold' && codifiche == 4) || (fase == 'warm' && codifiche > 0));
     return "${ok ? 'OK' : 'NO'} · $fonte · $fase · $codifiche codifiche"
-        " · ${tempo.elapsedMilliseconds}/3000 ms · motore ${motoreMs ?? '–'} ms";
+        " · ${tempo.elapsedMilliseconds}/3000 ms · primo frame ${frameMs ?? '–'} ms"
+        "\nMotore ${motoreMs ?? '–'} ms · SQLite ${sqliteMs ?? '–'} ms"
+        "\nServer $server ${reteMs ?? '–'} ms · proposta $proposta ${invioMs ?? '–'} ms";
   }
 }
 
@@ -58,7 +61,7 @@ class R8Locale {
   }
 
   // Opt-in separato, esclusivamente sul backend di staging autenticato.
-  static Future<(int,String)?> _archivio(Gioco g, Enigma e, String l, String w, [int? cents]) async {
+  static Future<(int,String)?> _archivio(Gioco g, Enigma e, String l, String w, {int? cents, MisuraSoloR8? misura}) async {
     if (g.cacheSoloDisponibile != versione || !g.account.registrato ||
         !AspettoRemoto.funzione('affinita_dal_server')) return null;
     final sessione = g.account.token;
@@ -68,6 +71,10 @@ class R8Locale {
         'locale': l == 'pt' ? 'pt-BR' : l, if (cents != null) 'centesimi': cents,
       }).timeout(const Duration(milliseconds: 500));
       final n = r?['centesimi'];
+      if (misura != null && sessione == g.account.token && r?['versione'] == versione &&
+          r?['fonte'] == 'proposta-solo' && r?.containsKey('centesimi') == true && n == null) {
+        misura.server = 'assente';
+      }
       if (sessione == g.account.token && r?['versione'] == versione &&
           const {'tabella','proposta-solo'}.contains(r?['fonte']) &&
           n is int && n >= 0 && n < 10000) return (n, r!['fonte'] as String);
@@ -90,13 +97,22 @@ class R8Locale {
     try {
       final sessione = g.account.token;
       if (!misura.entro) return ripiego('timeout-base');
-      final hit = await _archivio(g, e, l, base.parola).timeout(misura.residuo);
+      final online = g.cacheSoloDisponibile == versione && g.account.registrato &&
+          AspettoRemoto.funzione('affinita_dal_server');
+      final rete = Stopwatch()..start();
+      if (online) misura.server = 'non verificato';
+      final hit = await _archivio(g, e, l, base.parola, misura: misura).timeout(misura.residuo);
+      if (online) {
+        misura.reteMs = rete.elapsedMilliseconds;
+        if (hit != null) misura.server = hit.$2;
+      }
       final int cents;
       if (hit == null) {
         final r = await _calcola(l, e.parola, base.parola, residuo: misura.residuo);
         cents = r['cents'] as int;
         misura.fonte = r['source'] as String;
         misura.motoreMs = r['ms'] as int?;
+        misura.sqliteMs = r['sqliteMs'] as int?;
         misura.codifiche = r['encoded'] as int? ?? 0;
         misura.fase = r['phase'] as String? ?? '–';
       } else {
@@ -109,8 +125,14 @@ class R8Locale {
         return g.sasd.valuta(e, base.parola);
       }
       if (!misura.entro) return ripiego('timeout');
-      if (hit == null) {
-        unawaited(_archivio(g, e, l, base.parola, cents).then<void>((_) {}));
+      if (online && hit == null) {
+        final invio = Stopwatch()..start();
+        misura.proposta = 'in corso';
+        unawaited(_archivio(g, e, l, base.parola, cents: cents).then<void>((esito) {
+          misura.invioMs = invio.elapsedMilliseconds;
+          misura.proposta = esito == null ? 'non confermata' :
+              esito.$1 == cents ? 'confermata' : 'diversa';
+        }));
       }
       return Affinita(cents / 100, base.parola);
     } on TimeoutException {

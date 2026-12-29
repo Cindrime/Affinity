@@ -7,12 +7,9 @@ import shutil
 import subprocess
 import sys
 import tarfile
-import urllib.request
+
 from pathlib import Path
 
-class Direct(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self,*args):
-        raise ValueError('redirect')
 
 def extract(stream, root):
     allowed = {'parole.json','modello_r9_d/chat_template.jinja'}
@@ -38,24 +35,32 @@ def extract(stream, root):
 def receive():
     os.umask(0o077)
     key = Path('once.pem')
-    key.write_text(os.environ.pop('ALLUSIVE_R8_ONCE').strip()+'\n')
     openssl = sys.argv[1]
-    packet = base64.b64decode(os.environ.pop('R8_LOCATOR'), validate=True)
-    fields = subprocess.check_output([openssl,'pkeyutl','-decrypt','-inkey',str(key),
-              '-pkeyopt','rsa_padding_mode:oaep','-pkeyopt','rsa_oaep_md:sha256'],input=packet).decode()
-    if not re.fullmatch('[a-z0-9]{14} [a-f0-9]{40} [a-f0-9]{64}', fields):
-        raise ValueError('locator')
-    pod, name, digest = fields.split()
-    url = f'https://{pod}-8000.proxy.runpod.net/{name}.cms'
-    h = hashlib.sha256()
-    with urllib.request.build_opener(Direct).open(url,timeout=120) as response, open('sealed','xb') as f:
-        while block := response.read(1048576):
-            h.update(block)
-            f.write(block)
-            if f.tell()>2100000000:
-                raise ValueError('length')
-    if h.hexdigest()!=digest:
-        raise ValueError('digest')
+    phase = sys.argv[2]
+    if phase == 'key':
+        key.write_text(os.environ.pop('ALLUSIVE_R8_ONCE').strip()+'\n')
+    if phase in ('key','fetch'):
+        packet = base64.b64decode(os.environ.pop('R8_LOCATOR').strip(), validate=True)
+        fields = subprocess.check_output([openssl,'pkeyutl','-decrypt','-inkey',str(key),
+                  '-pkeyopt','rsa_padding_mode:oaep','-pkeyopt','rsa_oaep_md:sha256'],input=packet).decode()
+        if not re.fullmatch('[a-z0-9]{14} [a-f0-9]{40} [a-f0-9]{64}', fields):
+            raise ValueError('locator')
+        if phase=='key':
+            return
+        pod, name, digest = fields.split()
+        url = f'https://{pod}-8000.proxy.runpod.net/{name}.cms'
+        subprocess.run(['/usr/bin/curl','-q','-fs','--proto','=https','--retry','2',
+            '--max-time','900','--max-filesize','2100000000','--output','sealed','--config','-'],
+            input=('url = "'+url+'"\n').encode(),check=True)
+        h = hashlib.sha256()
+        with open('sealed','rb') as f:
+            for block in iter(lambda:f.read(1048576),b''):
+                h.update(block)
+        if h.hexdigest()!=digest:
+            raise ValueError('digest')
+        return
+    if phase!='open':
+        raise ValueError('phase')
     subprocess.run([openssl,'cms','-decrypt','-binary','-inform','DER','-inkey',str(key),
                     '-in','sealed','-out','private.zst'],check=True)
     key.unlink()

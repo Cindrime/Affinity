@@ -26,20 +26,39 @@ workflows:
       cache_paths:
         - $HOME/.pub-cache
     scripts:
-      - name: Modello R9 privato e parità numerica
-        working_directory: apps/gioco
+      - name: Commit esatto e ramo interno
         script: |
           set -eu
           test "$CM_BRANCH" = codex/r8-ios-local
-          set +x
-          umask 077
-          test "$CM_COMMIT" = "$R9_EXPECTED_COMMIT"
+          test "$(git rev-parse HEAD)" = "$R9_EXPECTED_COMMIT"
           test "$R8_UPLOAD" = internal
+          umask 077
           work=$(mktemp -d)
           echo "R9_PRIVATE_DIR=$work" >> "$CM_ENV"
-          scripts="$PWD/r8"
-          cd "$work"
-          python3 "$scripts/receive.py" "$(brew --prefix openssl@3)/bin/openssl"
+      - name: Strumenti di ricezione
+        script: |
+          set -eu
+          if ! command -v zstd >/dev/null; then brew install zstd; fi
+          if ! test -x "$(brew --prefix openssl@3)/bin/openssl"; then brew install openssl@3; fi
+          echo "OPENSSL_R9=$(brew --prefix openssl@3)/bin/openssl" >> "$CM_ENV"
+      - name: Apertura busta monouso
+        script: |
+          set -eu
+          set +x
+          cd "$R9_PRIVATE_DIR"
+          /usr/bin/python3 "$CM_BUILD_DIR/apps/gioco/r8/receive.py" "$OPENSSL_R9" key
+      - name: Ricezione HTTPS e SHA256
+        script: |
+          set -eu
+          set +x
+          cd "$R9_PRIVATE_DIR"
+          /usr/bin/python3 "$CM_BUILD_DIR/apps/gioco/r8/receive.py" "$OPENSSL_R9" fetch
+      - name: Decifratura CMS e controllo archivio
+        script: |
+          set -eu
+          set +x
+          cd "$R9_PRIVATE_DIR"
+          /usr/bin/python3 "$CM_BUILD_DIR/apps/gioco/r8/receive.py" "$OPENSSL_R9" open
       - name: Dipendenze R9
         script: |
           set -eu

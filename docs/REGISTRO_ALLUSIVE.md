@@ -390,3 +390,5 @@ Misura la durata del passaggio fallito e limita la lettura ai domini dei log CI.
 Gestisce le azioni Codemagic senza log disponibile.
 
 Separa ricezione e verifica Mac dopo errore prima della firma e misura in Solo il primo frame, rete e SQLite.
+
+Controlla il job precedente e distingue cache assente da server irraggiungibile.

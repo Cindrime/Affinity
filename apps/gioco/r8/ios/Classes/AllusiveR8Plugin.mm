@@ -142,11 +142,13 @@ struct Statement {
     sum+=x;
   }
   int cents=(int)fmin(9999,round(sum*50));
+  double end=NSProcessInfo.processInfo.systemUptime;
   Statement save;
   if(!save.open(_cache,"INSERT INTO scores VALUES(?,?,?,?,?)",key) ||
      sqlite3_bind_int(save.p,5,cents)!=SQLITE_OK || sqlite3_step(save.p)!=SQLITE_DONE)return fail(@"save");
   return @{@"source":(encoded ? @"native-ed" : @"head-ed"),@"encoded":@(encoded),@"phase":phase,@"version":versionR8,@"cents":@(cents),
-           @"ms":@(lround((NSProcessInfo.processInfo.systemUptime-start)*1000)),
+           @"ms":@(lround((end-start)*1000)),
+           @"sqliteMs":@(lround((NSProcessInfo.processInfo.systemUptime-end)*1000)),
            @"before":before,@"after":footprint()};
 }
 @end

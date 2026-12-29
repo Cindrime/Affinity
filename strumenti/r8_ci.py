@@ -84,12 +84,16 @@ if __name__ == "__main__":
 
     if mode=="archivio":
         require(os.environ.get("SOLO_CONTROLLO")=="false","read-only")
-        locator=os.environ["LOCATOR"]
-        require(re.fullmatch(r"[a-zA-Z0-9+/]{512}",locator),"invalid envelope")
         rows=once(app)
-        require(len(rows)==1 and (rows[0].get("key") or rows[0].get("name"))==KEY,"key missing")
-        code,_=cm("POST",f"/apps/{app}/variables",{"key":"R8_LOCATOR","value":locator,"group":GROUP,"secure":True})
-        require(code in (200,201),"envelope setup "+str(code))
+        previous=os.environ["BUILD_ID"]
+        require(re.fullmatch("[a-f0-9]{24}",previous),"invalid previous build")
+        code,body=cm("GET",f"/builds/{previous}")
+        require(code==200,"previous status")
+        prior=body.get("build",body)
+        require(prior["appId"]==app and prior["status"]=="failed","no duplicate")
+        require(not any(a.get("name","").startswith("Invio") and a.get("status") not in (None,"skipped","pending")
+                        for a in prior["buildActions"]),"check upload")
+        require(len(rows)==2,"missing transfer")
         code,body=cm("POST","/builds",{"appId":app,"workflowId":"allusive-testflight",
             "branch":os.environ["RAMO"],"environment":{"variables":{
                 "R8_UPLOAD":"internal","R9_EXPECTED_COMMIT":os.environ["GITHUB_SHA"]}}})
@@ -108,34 +112,3 @@ if __name__ == "__main__":
         for i,a in enumerate(b.get("buildActions",[])):
             if a.get("status") not in (None,"skipped","pending"):
                 print("R8CHECK step",i,a["status"],a.get("name","")[:40])
-            if a.get("status")=="failed":
-                print("R8CHECK fields"," ".join(k for k in a if re.fullmatch('[A-Za-z_]+',k)))
-                for k in ('startedAt','finishedAt','startTime','endTime','duration','exitCode'):
-                    if k in a and re.fullmatch('[0-9TZ:.-]+',str(a[k])):
-                        print('R8CHECK',k,a[k])
-                import urllib.parse, urllib.request
-                link=a.get('logUrl') or ''
-                if link.startswith('/') and not link.startswith('//'):link='https://api.codemagic.io'+link
-                parts=urllib.parse.urlsplit(link)
-                host=parts.hostname or ''
-                print("R8CHECK host",".".join(host.split(".")[-2:]) if host else "empty")
-                try:
-                    from datetime import datetime
-                    print('R8CHECK seconds',round((datetime.fromisoformat(a["finishedAt"])-datetime.fromisoformat(a["startedAt"])).total_seconds(),2))
-                except Exception: print("R8CHECK time", str(a["startedAt"])[:26],str(a["finishedAt"])[:26])
-                trace=""
-                if (host=='codemagic.io' or host.endswith(('.codemagic.io','.amazonaws.com','.googleapis.com','.googleusercontent.com'))) and parts.scheme=='https':
-                    class NoForward(urllib.request.HTTPRedirectHandler):
-                        def redirect_request(self,*args):return None
-                    hdr={'x-auth-token':os.environ['CM']} if host=='api.codemagic.io' else {}
-                    try:
-                        req=urllib.request.Request(link,headers=hdr)
-                        with urllib.request.build_opener(NoForward).open(req,timeout=15) as r:
-                            trace=r.read(2000000).decode(errors="replace")
-                            print("R8CHECK length",len(trace))
-                    except urllib.error.HTTPError as e:
-                        print("R8CHECK log HTTP",e.code)
-                for marker in ("Ricezione privata","invalid","error reading","command not found","No such file","line 4","line 5","line 6","line 7","line 8","line 9","exit code 1","RECEIVE","CM_COMMIT","CM_BRANCH","R9_EXPECTED_COMMIT","bad decrypt","bad key","unable to load","decrypt error","zstd","not found","Error decrypting","HTTP Error","Permission denied","error in cms",'HTTPError','URLError','SSLError','ValueError','CalledProcessError','FileNotFoundError','SyntaxError','TimeoutError','KeyError','unbound variable'):
-                    if marker in trace:
-                        print('R8CHECK error',marker)
-        print('R8CHECK keys',' '.join(k for k in b if re.fullmatch('[A-Za-z_]+',k)))

@@ -602,7 +602,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
       !(widget.gioco.affinitaPrivataAttiva && widget.gioco.account.registrato &&
         widget.gioco.linguaMotore == 'it');
 
-  final _rapportiR8 = <String>[];
+  final _rapportiR8 = <String Function()>[];
   Future<Affinita> _valutaTentativo(String parola, MisuraSoloR8? misura) async {
     final base = await _valutaBase(parola);
     if (!mounted || misura == null || _sessioneAffinita != null ||
@@ -680,9 +680,13 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     final recordPrima = precedente?.percentuale;
     final e = _p.prova(t, valutazione: a);
     if (misura != null) {
-      final riga = misura.rapporto(e.tipo == TipoEsito.valido && e.tentativo != null);
+      final valido = e.tipo == TipoEsito.valido && e.tentativo != null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        misura.tempo.stop();
+        misura.frameMs = misura.tempo.elapsedMilliseconds;
+      });
       setState(() {
-        _rapportiR8.add(riga);
+        _rapportiR8.add(() => misura.rapporto(valido));
         if (_rapportiR8.length > 8) _rapportiR8.removeAt(0);
       });
     }
@@ -1410,7 +1414,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
                         if (_rapportiR8.isNotEmpty)
                           IconButton(key: const Key('r8-solo'), tooltip: 'Tempi R9 Solo',
                             icon: const Icon(Icons.speed, color: kOroChiaro),
-                            onPressed: () => R8Locale.mostraSolo(context, _rapportiR8)),
+                            onPressed: () => R8Locale.mostraSolo(context, _rapportiR8.map((r) => r()).toList())),
                         if (_restano case final restano?)
                           RepaintBoundary(child: ValueListenableBuilder<int>(
                             valueListenable: restano,
