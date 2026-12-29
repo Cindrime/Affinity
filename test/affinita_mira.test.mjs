@@ -109,7 +109,10 @@ test("Affinità di Mira: i pezzi del server hanno gli stessi numeri del file del
     for (const [id, parole] of Object.entries(f.soluzioni)) {
       const righe = await righeEnigmaMira(env, l, id);
       assert.equal(typeof righe, "string", `${l} ${id}`);
-      for (const [w, v] of Object.entries(parole)) assert.equal(valoreMira(righe, w), v, `${l} ${id} ${w}`);
+      // la prima riga di una parola è quella che vale (valoreMira): una sola lettura per enigma, più qualche parola con valoreMira
+      const prime = new Map(); for (const r of righe.split("\n")) { const i = r.indexOf("\t"); if (i > 0 && !prime.has(r.slice(0, i))) prime.set(r.slice(0, i), Number(r.slice(i + 1))); }
+      let k = 0;
+      for (const w in parole) { if (prime.get(w) !== parole[w]) assert.equal(prime.get(w), parole[w], `${l} ${id} ${w}`); if (k++ % 200 === 0) assert.equal(valoreMira(righe, w), parole[w], `${l} ${id} ${w}`); }
       assert.equal(valoreMira(righe, "zzz-non-giudicata"), undefined);
     }
     assert.equal(await righeEnigmaMira(env, l, "enigma-senza-punteggi"), null);
