@@ -109,17 +109,31 @@ class Sasd {
 
   int get composti => _composti.length;
 
+  /// La lingua di questo motore, per le particelle («to whisper» = «whisper»).
+  String lingua = 'it';
+
   /// Come il gioco chiama la parola scritta, se la conosce: «liberoprofessionista» e «libero-professionista» →
   /// «libero professionista», «porta foglio» → «portafoglio». Null se non la conosce (non corregge i refusi).
   String? forma(String parola) {
     final s = normalizza(parola);
     if (_indicePercentuale(s) != null || _equivalenze.containsKey(senzaAccenti(s))) return s;
-    return mira?.chiaveNuova(s) ?? _composta(s);
+    return mira?.chiaveNuova(s) ?? _composta(s) ?? _verbale(s, lingua) ?? _verbale(senzaParticella(s, lingua), lingua);
+  }
+
+  /// «give up» così com'è, se il gioco conosce «give».
+  String? _verbale(String scritta, String l) {
+    final v = verboConParticella(scritta, l);
+    return v != null && _indicePercentuale(v) != null ? scritta : null;
   }
 
   String? _composta(String scritta) {
     final c = _composti[piana(scritta)];
     if (c != null) return c;
+    final solo = senzaParticella(scritta, lingua);
+    if (solo != normalizza(scritta)) {
+      final f = _indicePercentuale(solo) != null ? solo : mira?.chiaveNuova(solo) ?? _composti[piana(solo)];
+      if (f != null) return f;
+    }
     final unita = scritta.replaceAll(_segni, '');
     return unita != scritta && _indicePercentuale(unita) != null ? unita : null;
   }
@@ -431,13 +445,28 @@ class Sasd {
         return Riconosciuta(x, esatta: true, correttaDa: _mostraCorrezione(x, scritta));
       }
     }
-    if (iScritta != null) return Riconosciuta(scritta);
+    if (iScritta != null && !esatte.any((x) => senzaParticella(x, e.lingua) != x && piana(senzaParticella(x, e.lingua)) == chiave)) return Riconosciuta(scritta);
+    // «to whisper» per la soluzione «whisper», o il contrario
+    final solo = senzaParticella(scritta, e.lingua), conParticella = solo != scritta;
+    for (final x in esatte) {
+      if (senzaParticella(x, e.lingua) != x && piana(senzaParticella(x, e.lingua)) == piana(solo)) {
+        return Riconosciuta(x, esatta: true, correttaDa: scritta);
+      }
+    }
+    final daSolo = conParticella ? riconosci(e, solo) : null;
+    if (daSolo != null && daSolo.esatta && piana(daSolo.parola!) == piana(solo)) {
+      return Riconosciuta(daSolo.parola, esatta: true, correttaDa: scritta);
+    }
     final equivalente = _equivalenze[senzaAccenti(scritta)];
     // un'equivalenza dell'admin dà la percentuale di una parola conosciuta, mai la soluzione
     if (equivalente != null) return Riconosciuta(esatte.contains(equivalente) ? null : equivalente, equivalenza: true);
     // composto dell'elenco, comunque scritto; oppure parola del vocabolario scritta staccata («porta foglio»)
     final composta = _composta(scritta);
     if (composta != null) return Riconosciuta(composta, correttaDa: normalizza(composta) == scritta ? null : scritta);
+    // «to whispr»: il refuso si cerca nella parola senza particella
+    if (daSolo?.parola != null) return Riconosciuta(daSolo!.parola, esatta: daSolo.esatta, correttaDa: scritta, equivalenza: daSolo.equivalenza);
+    final verbale = _verbale(scritta, e.lingua);
+    if (verbale != null) return Riconosciuta(verbale);
     final t = chiave;
     if (t.length < 4 || t.length > 40) return Riconosciuta(null);
     final soglia = sogliaRefuso(t.length);
@@ -478,7 +507,7 @@ class Sasd {
 
   /// Voto di un composto: il suo nelle tabelle dell'enigma (chiave con lo spazio o attaccata), sennò il più alto fra
   /// i suoi pezzi. Stessa regola del server (eco/composti.js).
-  Affinita _valutaComposta(Enigma e, String voce, String? correttaDa) {
+  Affinita _valutaComposta(Enigma e, String voce, String? correttaDa, [List<String>? pezzi]) {
     final n = normalizza(voce), m = mira;
     if (m != null) {
       for (final k in {n, n.replaceAll(_segni, ''), n.replaceAll(' ', ''), voce}) {
@@ -488,7 +517,7 @@ class Sasd {
     final esatte = formeEsatte(e);
     Affinita? migliore;
     var mancanti = false;
-    for (final p in pezziComposto(voce)) {
+    for (final p in pezzi ?? pezziComposto(voce)) {
       if (!esatte.contains(p) && _indicePercentuale(p) == null) continue;
       final a = esatte.contains(p) ? Affinita(pezzoSoluzione, p) : valuta(e, p);
       if (a.esatta) { // forma della soluzione scritta senza accento
@@ -510,7 +539,7 @@ class Sasd {
 
   Affinita valuta(Enigma e, String tentativo) {
     final scritta = normalizza(tentativo);
-    final originale = tentativo.trim().toLowerCase().replaceAll('’', "'").replaceAll('`', "'").replaceAll(RegExp(r'[\s\-‐‑–]+'), ' ').trim();
+    final originale = latina(tentativo.trim().toLowerCase()).replaceAll('’', "'").replaceAll('`', "'").replaceAll(RegExp(r'[\s\-‐‑–]+'), ' ').trim();
     if (scritta.isEmpty || scritta != originale) return Affinita(null, originale);
     // Parole nuove di Mira (non nel vocabolario, es. «rucola»): punteggio di Mira se l'ha giudicata per questo
     // enigma, sennò quello della parola equivalente che il gioco conosce (rucola → insalata). Le equivalenze
@@ -532,7 +561,12 @@ class Sasd {
     final mostrata = r.equivalenza ? scritta : t;
     if (r.esatta) return Affinita(100, mostrata, esatta: true, correttaDa: r.correttaDa);
     final indice = _indicePercentuale(t);
-    if (indice == null) return _composti.containsKey(piana(t)) ? _valutaComposta(e, t, r.correttaDa) : Affinita(null, scritta);
+    if (indice == null) {
+      if (_composti.containsKey(piana(t))) return _valutaComposta(e, t, r.correttaDa);
+      if (_verbale(t, e.lingua) != null) return _valutaComposta(e, t, r.correttaDa, [verboConParticella(t, e.lingua)!]);
+      // parola nuova di Mira con la particella davanti: «la rucola»
+      return t != scritta && mira?.nuove.containsKey(t) == true ? valuta(e, t) : Affinita(null, scritta);
+    }
     // Lingue senza archivio di percentuali (en, es, pt, fr, de: dicembre 2026): si calcola dai vettori,
     // in base a quante parole del vocabolario sono più vicine alla soluzione del tentativo.
     // Punteggi di Mira (stessa regola in tutte le lingue, vedi [PunteggiMira]): una parola giudicata

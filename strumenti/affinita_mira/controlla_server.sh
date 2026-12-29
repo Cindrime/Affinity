@@ -72,3 +72,18 @@ try:
         print(l,'con legami',ok,'senza',vuoti,'tempo medio',round(sum(T)/max(1,len(T)),2),'s')
 except Exception as e: print('stime non leggibili:',repr(e))
 P
+
+# Parole composte (29/12/2026): elenco servito all'app in ogni lingua
+echo "== parole composte"
+for l in it en es pt fr de; do
+  curl -fsS "${BASE_COMPOSTI:-https://cindrime.eu}/api/composti/$l" -o "/tmp/composti-$l.json"
+  python3 - "$l" <<'P'
+import json, sys
+l = sys.argv[1]; j = json.load(open(f"/tmp/composti-{l}.json"))
+assert j["lingua"] == l and len(j["voci"]) > 5000, (l, len(j["voci"]))
+if l == "it": assert "libero professionista" in j["voci"]
+print(l, j["versione"], len(j["voci"]))
+P
+done
+V=$(python3 -c 'import json;print(json.load(open("/tmp/composti-it.json"))["versione"])')
+echo "stessa versione: $(curl -s -o /dev/null -w '%{http_code}' "${BASE_COMPOSTI:-https://cindrime.eu}/api/composti/it?v=$V") (atteso 204)"

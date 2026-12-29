@@ -5,6 +5,7 @@
 // equivalente («nuove» di Mira), sennò il più alto fra i suoi pezzi di almeno 3 lettere.
 // Interruttore «Parole composte» (funzioni.parole_composte): spento = si riconoscono solo le soluzioni composte.
 import { erroreRotta } from "./errore_rotta.js";
+import { senzaParticella, verboConParticella } from "./particelle.js";
 import { punteggiMira, regolaAccesa, righeEnigmaMira, valoreMira } from "./affinita_mira.js";
 
 export const CHIAVE_COMPOSTI = "funzioni.parole_composte";
@@ -46,7 +47,7 @@ async function risolvi(env, lingua, id, testo) {
   const giudicata = forme.find((x) => valoreMira(righe, x) !== undefined) ?? forme.find((x) => mira?.nuove?.[x]);
   if (giudicata) return { parola: giudicata };
   if (voce) return { parola: voce, pezzi: pezziDi(voce) };
-  return { parola: v.replace(/[\s'-]/g, "") }; // «porta foglio» = «portafoglio»; se non esiste resta sconosciuta
+  return { parola: v.replace(/[\s'-]/g, ""), ignota: true }; // «porta foglio» = «portafoglio»; se non esiste resta sconosciuta
 }
 
 /**
@@ -57,7 +58,16 @@ export async function percentualeTesto(env, lingua, id, testo, valuta, esatta = 
   const v = String(testo).normalize("NFC").trim().toLowerCase();
   if (!(await regolaAccesa(env, CHIAVE_COMPOSTI))) return valuta(v);
   const r = await risolvi(env, lingua, id, v);
-  if (!r.pezzi) return valuta(r.parola);
+  // «to whisper»: la frase intera non c'è, vale la parola senza la particella
+  const solo = r.ignota ? senzaParticella(pulisciComposto(v), lingua) : v;
+  if (r.ignota && solo !== pulisciComposto(v)) {
+    const x = esatta(solo) ? PEZZO_SOLUZIONE : await percentualeTesto(env, lingua, id, solo, valuta, esatta);
+    if (x != null) return x;
+  }
+  if (!r.pezzi) {
+    const x = await valuta(r.parola), verbo = x == null && r.ignota ? verboConParticella(pulisciComposto(v), lingua) : null;
+    return !verbo ? x : esatta(verbo) ? PEZZO_SOLUZIONE : valuta(verbo);
+  }
   let migliore = null;
   for (const p of r.pezzi) {
     const x = esatta(p) ? PEZZO_SOLUZIONE : await valuta(p);
@@ -68,7 +78,11 @@ export async function percentualeTesto(env, lingua, id, testo, valuta, esatta = 
 
 /** La parola è una voce dell'elenco (con l'interruttore acceso)? */
 export async function compostoNoto(env, lingua, testo) {
-  return await regolaAccesa(env, CHIAVE_COMPOSTI) && (await elencoComposti(env, lingua)).has(piana(testo));
+  if (!(await regolaAccesa(env, CHIAVE_COMPOSTI))) return false;
+  // con l'articolo o la particella basta la parola sola: chi chiama sa già che ha un voto
+  const v = pulisciComposto(testo), solo = senzaParticella(v, lingua);
+  const elenco = await elencoComposti(env, lingua);
+  return elenco.has(piana(v)) || !!verboConParticella(solo, lingua) || (solo !== v && (/^\p{L}+$/u.test(solo) || elenco.has(piana(solo))));
 }
 
 /** GET /api/composti/<lingua>?v=<versione che l'app ha già> → l'elenco, oppure 204 se è lo stesso. */
