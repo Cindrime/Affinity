@@ -1,3 +1,4 @@
+import { senzaParticella } from './particelle.js';
 import fileCatalogo from '../apps/gioco/assets/dati/enigmi.json' with { type: 'json' };
 import fileRevisione from './revisione_catalogo.json' with { type: 'json' };
 import {leggiRevisione} from './cataloghi_storici_5a.js';
@@ -47,13 +48,23 @@ const formeClassiche = new Set([...percorsi.solo, ...percorsi.classica].flatMap(
   const e = enigmi.get(id);
   return [e.parola, ...e.forme].map(normalizza);
 }));
-const testoRisposta = x => typeof x === 'string' ? x.trim().toLowerCase().normalize('NFC').replace(/[’`]/g, "'").replace(/\s+/g,' ') : '';
+const testoRisposta = x => typeof x === 'string' ? x.trim().toLowerCase().normalize('NFC').replace(/[’`]/g, "'").replace(/\s+/g,' ').replace(/[^\x00-\x7f]+/g, latina) : '';
 const conSeparatori = /[\s'‐‑–-]/;
-const unita = x => x.replace(/[\s'‐‑–-]/g, '');
+const unita = x => x.replace(/[\s.'‐‑–-]/g, '');
+// Lettere che nessuna delle sei tastiere ha, nei nomi propri («Søren», «Ibrahimović»): valgono la lettera semplice.
+const latina = x => x.replace(/[^\x00-\x7fàèéìòùáíóúçâêîôûãõñäöüßëïœæ]/g, c => ({ ø: 'o', ł: 'l', đ: 'd', ð: 'd', ı: 'i', þ: 'th' })[c] ?? c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
 const senzaSegni = x => testoRisposta(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
 // Nelle altre lingue (lingua diversa da 'it') vale anche senza accenti/umlaut: «Bruecke» no, ma «brucke» = «brücke».
 // In italiano resta esatta (papa ≠ papà).
 export function rispostaEsatta(forme, tentativo, lingua = 'it') {
+  if (confrontaRisposta(forme, tentativo, lingua)) return true;
+  // «to whisper» = «whisper», in un verso e nell'altro (particelle.js)
+  const t = testoRisposta(tentativo), solo = senzaParticella(t, lingua);
+  const nude = forme.map(x => senzaParticella(testoRisposta(x), lingua));
+  if (solo === t && nude.every((x, i) => x === testoRisposta(forme[i]))) return false;
+  return confrontaRisposta([...forme, ...nude], solo, lingua) || confrontaRisposta(nude, t, lingua);
+}
+function confrontaRisposta(forme, tentativo, lingua) {
   const t = testoRisposta(tentativo);
   if (t === '') return false;
   if (forme.some(x => testoRisposta(x) === t)) return true;

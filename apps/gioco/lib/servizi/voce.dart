@@ -30,7 +30,7 @@ class Voce {
     // «una luna di miele»: si prova anche senza l'articolo
     for (var i = 0; i < 2 && parole.length - i > 1; i++) {
       final c = composta?.call(parole.sublist(i).join(' '));
-      if (c != null && c.contains(RegExp('[ -]'))) return c;
+      if (c != null) return c;
     }
     return primaParola(testo);
   }

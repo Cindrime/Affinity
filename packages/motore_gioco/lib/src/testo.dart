@@ -15,18 +15,60 @@ final _separatori = RegExp(r"[\s'\-‐‑–]+");
 /// Senza accenti, spazi, trattini e apostrofi: «buco nero» = «buconero», «città» = «citta».
 String piana(String s) => senzaAccenti(normalizza(s)).replaceAll(_separatori, '');
 
+/// Articoli e particelle davanti a una parola sola: «to whisper» vale «whisper», «il mare» vale «mare», «se laver»
+/// vale «laver» (29/12/2026). Stesso elenco sul server: eco/particelle.js.
+final _particelle = {
+  'it': RegExp(r"^(?:(?:il|lo|la|i|gli|le|un|uno|una) |(?:l|un)' ?)"),
+  'en': RegExp(r'^(?:to|the|a|an) '),
+  'es': RegExp(r'^(?:el|la|los|las|un|una|se) '),
+  'pt': RegExp(r'^(?:o|a|os|as|um|uma|se) '),
+  'fr': RegExp(r"^(?:(?:le|la|les|un|une|des|se) |(?:l|s)' ?)"),
+  'de': RegExp(r'^(?:der|die|das|ein|eine|zu|sich) '),
+};
+
+/// La parola senza la particella davanti; uguale se non c'è (o se non resterebbe una parola).
+String senzaParticella(String s, String lingua) {
+  final n = normalizza(s);
+  var r = n.replaceFirst(_particelle[lingua] ?? _particelle['it']!, '');
+  if (lingua == 'pt') r = r.replaceFirst(RegExp(r' se$'), ''); // «lavar-se» = «lavar»
+  return r.length >= 2 ? r : n;
+}
+
+final _dietro = {
+  'en': RegExp(r'^(\S{2,}) (?:up|off|out|down|on|in|away|back|over|along|around|after|through|for|into|together|apart|ahead|by|about|across|forward|aside|upon|at|with|to)$'),
+  'it': RegExp(r'^(\S{2,}) (?:via|su|giù|giu|fuori|dentro|avanti|indietro|dietro|sopra|sotto|addosso|insieme)$'),
+  'de': RegExp(r'^(\S{2,}) (?:auf|ab|an|aus|ein|mit|vor|zu|weg|zurück|zuruck|los|hin|her|nach|um|durch|fest|vorbei|zusammen)$'),
+};
+
+/// Verbo e particella dietro: «give up», «andare via», «steh auf» → il verbo; null se la forma non è questa.
+/// Sono troppi per un elenco: valgono come il verbo. Stesso elenco sul server: eco/particelle.js.
+String? verboConParticella(String s, String lingua) => _dietro[lingua]?.firstMatch(normalizza(s))?.group(1);
+
 /// Le parole che formano un composto («luna di miele» → luna, miele), senza quelle di una o due lettere.
 List<String> pezziComposto(String s) => [for (final p in normalizza(s).split(_separatori)) if (p.length >= 3) p];
 
 /// Pulizia del testo scritto dal giocatore.
-String normalizza(String s) => s
-    .toLowerCase()
+String normalizza(String s) => latina(s.toLowerCase())
     .replaceAll('’', "'")
     .replaceAll('`', "'")
     // il trattino vale uno spazio: «self-service» = «self service» (29/12/2026)
     .replaceAll(_spazi, ' ')
     .replaceAll(RegExp(r"[^a-zàèéìòùáíóúçâêîôûãõñäöüßëïœæ' ]"), '')
     .trim();
+
+const _straniere = 'āăąåćčďđðēęěėğģıīįķłľļńňņøōőřśšşșťţțūůűųýÿźžżĺŕ';
+const _latine = 'aaaaccdddeeeeggiiiklllnnnooorsssstttuuuuyyzzzlr';
+
+/// Lettere che nessuna delle sei tastiere ha, nei nomi propri («Søren», «Čapek», «Ibrahimović»): valgono la lettera
+/// semplice. I punti delle iniziali non contano («J.R.R. Tolkien»).
+String latina(String s) {
+  final b = StringBuffer();
+  for (final c in s.replaceAll('.', '').split('')) {
+    final i = _straniere.indexOf(c);
+    b.write(i >= 0 ? _latine[i] : c == 'þ' ? 'th' : c);
+  }
+  return b.toString();
+}
 
 const _accentate = 'àèéìòùáíóúçâêîôûãõñäöüëïœæß';
 const _semplici = 'aeeiouaiouc' 'aeiouaonaoueioas';

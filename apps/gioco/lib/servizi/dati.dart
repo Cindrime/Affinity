@@ -833,7 +833,7 @@ class Gioco {
               await File('${fVet.path}.tmp').rename(fVet.path);
             }
           }
-          _motori[l] = m;
+          _motori[l] = m..lingua = l;
           return true;
         } catch (_) {
           return false;
