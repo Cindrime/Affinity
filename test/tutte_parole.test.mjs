@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
-import { cercaParola, parolaHttp, parteDi } from "../eco/parole.js";
+import { cercaParola, parolaHttp, parteDi } from "../eco/tutte_parole.js";
 import { compostoNoto, percentualeTesto, PEZZO_SOLUZIONE } from "../eco/composti.js";
 import { INTERRUTTORI } from "../eco/interruttori.js";
 
-// Tutte le parole (eco/parole.js, data/parole/<lingua>)
+// Tutte le parole (eco/tutte_parole.js, data/parole/<lingua>)
 const righe = ["gattaro\tgatto", "abracadabrante\t", "perchepiu\tmotivo\tperchépiù", "torreantica\ttorre\ttorre antica", "bicchere\tbicchiere\t\t~"];
 const parti = {};
 for (const r of righe) (parti[await parteDi(r.split("\t")[0], 4)] ??= []).push(r);

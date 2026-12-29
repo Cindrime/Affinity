@@ -1172,11 +1172,10 @@ class Gioco {
       Enigma(id: 'parola-$parola', parola: parola, indizi: const [], lingua: catalogo.lingua);
   }
 
-  // ── Tutte le parole (29/12/2026, eco/parole.js): le parole che il telefono non ha si chiedono al server, una volta
+  // ── Tutte le parole (29/12/2026, eco/tutte_parole.js): le parole che il telefono non ha si chiedono al server, una volta
   // sola. Senza rete, o se il server tarda, vale quello che sa il telefono. Interruttore «Tutte le parole».
   final _cercate = <String, Future<void>>{};
-  @visibleForTesting
-  static bool cercaNelleProve = false;
+  static bool cercaNelleProve = false; // solo per le prove, che hanno un server finto
 
   /// Da aspettare solo se `sasd.daCercare(parola)`: chiede al server se la parola esiste e a quale somiglia.
   Future<void> cercaParola(String parola, [Enigma? e]) async {

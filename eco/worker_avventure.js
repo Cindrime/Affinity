@@ -43,7 +43,7 @@ import { paginaCondivisione } from './condivisione.js';
 import { archivioHttp } from './archivio_affinita.js';
 import { miraHttp } from './affinita_mira.js';
 import { compostiHttp } from './composti.js';
-import { parolaHttp } from './parole.js';
+import { parolaHttp } from './tutte_parole.js';
 import principale, { Utenti as Account } from '../worker.js';
 import {salute} from './salute.js';
 import { progresso, registraTappa } from './avventure.js';

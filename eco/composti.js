@@ -6,7 +6,7 @@
 // Interruttore «Parole composte» (funzioni.parole_composte): spento = si riconoscono solo le soluzioni composte.
 import { erroreRotta } from "./errore_rotta.js";
 import { senzaParticella, verboConParticella } from "./particelle.js";
-import { cercaParola } from "./parole.js";
+import { cercaParola } from "./tutte_parole.js";
 import { punteggiMira, regolaAccesa, righeEnigmaMira, valoreMira } from "./affinita_mira.js";
 
 export const CHIAVE_COMPOSTI = "funzioni.parole_composte";

@@ -144,7 +144,7 @@ class Sasd {
   static final _segni = RegExp(r"[\s']");
 
   // ---- tutte le parole (29/12/2026, Andrei: «voglio tutte le parole del mondo nel server»)
-  /// Parole che il telefono non ha e che il server conosce (GET /api/parola/<lingua>/<parola>, eco/parole.js):
+  /// Parole che il telefono non ha e che il server conosce (GET /api/parola/<lingua>/<parola>, eco/tutte_parole.js):
   /// forma piana → (grafia, parola del gioco che le somiglia di più; '' = nessun legame, vale 0%).
   final Map<String, (String, String)> _dalServer = {};
 
@@ -592,7 +592,7 @@ class Sasd {
     if (somiglia != null) {
       if (m0?.giudicata(e.id, t) == true) return Affinita(m0!.applica(e.id, t, null), t, correttaDa: r.correttaDa);
       if (somiglia.isEmpty) return Affinita(0, t, correttaDa: r.correttaDa);
-      // la parola del gioco più simile è la soluzione: molto vicino, mai 100 (come eco/parole.js)
+      // la parola del gioco più simile è la soluzione: molto vicino, mai 100 (come eco/tutte_parole.js)
       final a = valuta(e, somiglia);
       return Affinita(a.esatta ? pezzoSoluzione : a.percentuale, t, correttaDa: r.correttaDa, motivo: a.motivo, legame: a.legame, datiMancanti: a.datiMancanti);
     }

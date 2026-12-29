@@ -7,7 +7,7 @@ Testi: FineWeb e FineWeb-2 (ODC-BY). Composti e nomi: Wikidata (CC0), da wikidat
 1. legge il testo, conta le parole e in quanti documenti stanno;
 2. addestra vettori con le sotto-parole (fastText, MIT) sullo stesso testo;
 3. per ogni parola che il gioco non ha cerca la piu' vicina fra le parole comuni del gioco.
-Scrive data/parole/<lingua>/p<n>.txt.gz, una riga per parola (formato in eco/parole.js).
+Scrive data/parole/<lingua>/p<n>.txt.gz, una riga per parola (formato in eco/tutte_parole.js).
 """
 import collections, gzip, hashlib, json, os, re, subprocess, sys, time, unicodedata, urllib.request
 import numpy as np
