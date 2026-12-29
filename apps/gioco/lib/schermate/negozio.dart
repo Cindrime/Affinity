@@ -4,6 +4,7 @@ import '../widget/movimento.dart' show SuperficieTattile, movimentoRidotto;
 import '../widget/piedistallo.dart';
 import '../widget/filigrana_premio.dart';
 import '../servizi/listino.dart';
+import '../servizi/modi.dart' show PremioModo;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../servizi/disponibilita_aethra.dart';
 import 'package:flutter/material.dart';
@@ -107,7 +108,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     if (_occupato || !g.videoDisponibile) return;
     setState(() => _occupato = true);
     final gioco = g;
-    final sessione = gioco.account.token;
+    final sessione = (gioco.account.token, gioco.account.codice);
     final premio = premioVideo;
     try {
       var visto = false;
@@ -116,13 +117,18 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       } catch (_) {
         // Anche un errore del lettore permette di riprovare.
       }
-      if (gioco.account.token != sessione) return;
+      if ((gioco.account.token, gioco.account.codice) != sessione) return;
       if (visto) {
-        await gioco.progressi.aggiungiMonete(premio, 'video');
-        if (!mounted || gioco.account.token != sessione) return;
-        Effetti.vibra(2);
-        Effetti.suono('moneta');
-        _avviso(tr('+{premioVideo} monete!', {'premioVideo': premio}));
+        final ricevuta = await PremioModo.riscuoti(gioco, 'video', premio);
+        if (!mounted || (gioco.account.token, gioco.account.codice) != sessione) return;
+        final accreditato = ricevuta.confermato;
+        if (accreditato != null && accreditato > 0) {
+          Effetti.vibra(2);
+          Effetti.suono('moneta');
+          _avviso(tr('+{premioVideo} monete!', {'premioVideo': accreditato}));
+        } else {
+          _avviso(ricevuta.testo());
+        }
       } else if (mounted) {
         _avviso(tr('Nessun video disponibile in questo momento, riprova tra poco.'));
       }
@@ -276,7 +282,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       await pr.salva();
       _avviso(tr('Cornice «{nome}» sbloccata', {'nome': c.nome}), sblocco: c.coloreRarita);
     } else {
-      _avviso(tr('Ti servono {monete} monete in più', {'monete': c.prezzo - pr.monete}));
+      _avviso(pr.avvisoSpesa(c.prezzo));
     }
   }
 
@@ -301,7 +307,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         await pr.salva();
         _avviso(tr('«{nome}» sbloccato', {'nome': x.nome}), sblocco: x.colore);
       } else {
-        _avviso(tr('Ti servono {monete} monete in più, o arriva al livello {soglia}', {'monete': prezzo - pr.monete, 'soglia': x.soglia}));
+        _avviso(pr.avvisoSpesa(prezzo, soglia: x.soglia));
       }
     } else {
       _avviso(x.comeFisso != null ? x.come : tr('{rarita}: si sblocca solo al livello {soglia}', {'rarita': x.raritaNome, 'soglia': x.soglia}));
@@ -338,7 +344,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       await pr.salva();
       _avviso(tr('Ritratto {nome} sbloccato', {'nome': r.nome}), sblocco: kViola);
     } else {
-      _avviso(tr('Ti servono {monete} monete in più', {'monete': r.prezzo - pr.monete}));
+      _avviso(pr.avvisoSpesa(r.prezzo));
     }
   }
 
@@ -348,7 +354,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     final nuovo = prezzo > 0 && !pr.posseduti.contains(id);
     if (nuovo) {
       if (!await pr.spendi(prezzo)) {
-        _avviso(tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
+        _avviso(pr.avvisoSpesa(prezzo));
         return;
       }
       pr.posseduti.add(id);
@@ -401,7 +407,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       return;
     }
     if (!await pr.spendi(prezzo, voce)) {
-      _avviso(tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
+      _avviso(pr.avvisoSpesa(prezzo));
       return;
     }
     pr.gettoni += gettoni;
@@ -418,7 +424,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   Future<void> _esploratore() async {
     if (pr.offerte.contains(_idEsploratore)) return;
     if (!await pr.spendi(_prezzoEsploratore, 'esploratore')) {
-      _avviso(tr('Ti servono {monete} monete in più', {'monete': _prezzoEsploratore - pr.monete}));
+      _avviso(pr.avvisoSpesa(_prezzoEsploratore));
       return;
     }
     pr.offerte.add(_idEsploratore);
@@ -450,7 +456,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       await pr.salva();
       _avviso(tr('Cornice «{nome}» sbloccata a {prezzo} monete', {'nome': c.nome, 'prezzo': prezzo}), sblocco: c.coloreRarita);
     } else {
-      _avviso(tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
+      _avviso(pr.avvisoSpesa(prezzo));
     }
   }
 

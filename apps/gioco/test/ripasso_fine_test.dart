@@ -55,6 +55,7 @@ void main() {
       await t.pump();
       expect(find.text(tr(totale == 2 ? 'Classifica del Daily: {su} giocatori oggi' : 'Classifica del Daily: {su} giocatore oggi', {'su': totale})), findsOneWidget);
       await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+      expect(find.text(tr('Ti è piaciuto questo enigma?')), findsNothing);
       for (final label in [tr('Mi piace'), tr('Non mi piace')]) {
         final voto = find.bySemanticsLabel(label);
         expect(voto, findsOneWidget);

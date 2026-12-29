@@ -42,7 +42,7 @@ test("Party • sei round con quattro telefoni, stesse azioni e classifica abbre
   const prima=await simula(false), dopo=await simula(true);
   assert.deepEqual(dopo.fasi,prima.fasi);
   assert.deepEqual(dopo.azioni,prima.azioni);
-  assert.equal(prima.pause,192);
+  assert.equal(prima.pause,188);
   assert.ok(dopo.pause < 135);
   t.diagnostic("Pause in secondi, senza risposte: "+prima.pause+" → "+dopo.pause);
   const manuale=await simula(true,{presentaSecondi:12,svelaSecondi:17,classificaSecondi:8});

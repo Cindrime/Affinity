@@ -49,12 +49,15 @@ void _avviso(BuildContext context, String t, {bool errore = false}) => ScaffoldM
 Future<void> giocaLampo(BuildContext context, Gioco g) async {
   const limite = Duration(seconds: 90), enigmi = 5;
   final m = Modi(g.progressi);
+  final sessione = (g.account.token, g.account.codice);
+  bool attiva() => sessione == (g.account.token, g.account.codice);
   var ancora = true;
-  while (ancora && context.mounted) {
-    var serie = 0, punti = 0, trovate = 0, giocate = 0, moneteLampo = 0, uscito = false;
+  while (ancora && context.mounted && attiva()) {
+    var serie = 0, punti = 0, trovate = 0, giocate = 0, uscito = false;
+    final ricevute = <Future<PremioModo>>[];
     while (giocate < enigmi && context.mounted) {
       final e = g.enigmaPerTe(spostamento: -40);
-      var bonus = 0, risolta = false;
+      var bonus = 0, risolta = false, terminata = false;
       final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
         builder: (_) => SchermataPartita(
           gioco: g,
@@ -65,15 +68,20 @@ Future<void> giocaLampo(BuildContext context, Gioco g) async {
           etichettaContinua: giocate + 1 < enigmi ? tr('Prossimo enigma') : tr('Vedi il risultato'),
           limite: limite,
           onFine: (p) {
+            if (terminata || !attiva()) return;
+            terminata = true;
             if (!p.risolta) return;
             risolta = true;
             bonus = ((limite.inSeconds - p.durata.inSeconds).clamp(0, 90) ~/ 3) + serie * 2;
-            g.progressi.guadagna('lampo', bonus);
-            moneteLampo += bonus;
+            if (bonus > 0) ricevute.add(PremioModo.riscuoti(g, 'lampo', bonus));
           },
         ),
       ));
-      if (!context.mounted) return;
+      if (!context.mounted || !attiva()) return;
+      if (!terminata) {
+        uscito = true;
+        break;
+      }
       giocate++;
       if (risolta) {
         trovate++;
@@ -89,7 +97,11 @@ Future<void> giocaLampo(BuildContext context, Gioco g) async {
     }
     if (!context.mounted || giocate == 0) return;
     final record = await m.fineSessioneLampo(punti);
-    if (!context.mounted) return;
+    // I punti dipendono dalla partita, il bonus dal saldo effettivo.
+    // Una ricevuta assente non rende spendibile la previsione.
+    final accrediti = await Future.wait(ricevute);
+    final moneteLampo = accrediti.fold<int>(0, (n, x) => n + (x.confermato ?? 0));
+    if (!context.mounted || !attiva()) return;
     ancora = await showDialog<bool>(
       context: context,
       builder: (c) => _FineLampo(gioco: g, punti: punti, trovate: trovate, giocate: giocate, record: record, moneteLampo: moneteLampo,
@@ -177,7 +189,13 @@ class _SchermataContrarioState extends State<SchermataContrario> {
       _errore = null;
       _scritto = '';
     });
+    final sessione = (g.account.token, g.account.codice);
     await Future<void>.delayed(const Duration(milliseconds: 80));
+    if (!mounted) return;
+    if (sessione != (g.account.token, g.account.codice)) {
+      setState(() => _pensa = false);
+      return;
+    }
     final indizi = [..._giri.map((x) => x.$1), w];
     final ipotesi = g.sasd.indovina(indizi, quanti: 3, comuni: 16000);
     final forme = g.sasd.formeEsatte(_e);
@@ -190,10 +208,13 @@ class _SchermataContrarioState extends State<SchermataContrario> {
     });
     if (trovata) {
       final premio = _difficile ? 60 - 8 * (_giri.length - 1) : 40 - 6 * (_giri.length - 1);
-      await g.progressi.guadagna('ipotesi', premio);
+      final enigma = _e, giri = _giri.length;
       Effetti.suono('trovata');
       Effetti.vibra(3);
-      if (mounted) _avviso(context, tr('Mira ha capito «{parola}» con {giri} indizi: +{premio} monete', {'parola': _e.parola, 'giri': _giri.length, 'premio': premio}));
+      final ricevuta = await PremioModo.riscuoti(g, 'ipotesi', premio);
+      if (!mounted || !_vinto || enigma != _e || sessione != (g.account.token, g.account.codice)) return;
+      _avviso(context, ricevuta.avviso((n) => tr('Mira ha capito «{parola}» con {giri} indizi: +{premio} monete',
+          {'parola': enigma.parola, 'giri': giri, 'premio': n})));
     } else if (_finita) {
       Effetti.suono('persa');
     } else {
@@ -326,13 +347,14 @@ class _TastoRivincitaState extends State<_TastoRivincita> {
   @override
   void initState() {
     super.initState();
-    if (widget.rivale.isNotEmpty) _ciclo = CicloMultiplayer(const Duration(seconds: 3), (_) => _controlla());
+    if (widget.rivale.isNotEmpty) _ciclo = CicloMultiplayer(const Duration(seconds: 3), _controlla);
   }
 
-  Future<void> _controlla() async {
-    final (j, errore) = await widget.g.account.accOnline('duello-inviti', const {});
-    if (!mounted) return;
-    _ciclo?.risposta(errore == null);
+  Future<void> _controlla(CicloMultiplayer t) async {
+    final risposta = await t.leggi(() => widget.g.account.accOnline('duello-inviti', const {}));
+    if (!mounted || !t.attivo || risposta == null) return;
+    final (j, errore) = risposta;
+    t.risposta(errore == null);
     final chiesta = (j?['inviti'] as List? ?? const []).whereType<Map>()
         .any((x) => x['da'].toString().toLowerCase() == widget.rivale.toLowerCase());
     if (errore == null && chiesta != _chiesta) setState(() => _chiesta = chiesta);
@@ -367,6 +389,11 @@ bool rimontaConfermata(Map? stato, String nick) {
   return passi.isNotEmpty && passi.last.io > passi.last.altro &&
       passi.any((p) => p.sorpasso && p.io > p.altro);
 }
+
+bool _rimonta(Map? stato, String nick) =>
+    AspettoRemoto.funzione('replay_sfide') &&
+    AspettoRemoto.funzione('vittorie_astrali') &&
+    rimontaConfermata(stato, nick);
 
 /// Scelta nel riepilogo di fine duello.
 enum _Fine { continua, lobby, rivincita }
@@ -516,17 +543,15 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
       return;
     }
     setState(() => _d = d);
-    var leggendo = false;
     // 15/12/2026 (telefono bollente): la ricerca dell'avversario chiede al server ogni 2 s (prima 1 s in
     // Classica), regola rete.secondi_ricerca
     final intervallo = Duration(seconds: AspettoRemoto.regola<int>('rete.secondi_ricerca', 2).clamp(1, 10));
     _attesa = CicloMultiplayer(intervallo, (t) async {
-      if (leggendo) return;
-      leggendo = true;
-      final (s, errore) = await account.accOnline('duello-stato', {'codice': d['codice']});
-      leggendo = false;
-      if (!mounted || !t.attivo || ricerca != _ricercaId || _cerca == null) return;
+      final risposta = await t.leggi(() => account.accOnline('duello-stato', {'codice': d['codice']}));
+      if (!mounted || !t.attivo || risposta == null || ricerca != _ricercaId || _cerca == null) return;
+      final (s, errore) = risposta;
       final x = s?['duello'];
+      t.risposta(x is Map);
       _rete(x is Map ? null : errore ?? tr('Duello temporaneamente non disponibile.'));
       if (x is Map && x['iniziato'] == true) {
         t.cancel();
@@ -590,15 +615,13 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
   void _attendiIngresso({String? invitato}) {
     final codice = _d!['codice'];
     final trascorsi = _secondi;
-    var leggendo = false;
     _attesa?.cancel();
     _attesa = CicloMultiplayer(const Duration(seconds: 2), (t) async {
-      if (!mounted || leggendo) return;
+      if (!mounted) return;
       if (invitato != null) setState(() => _secondi = trascorsi + t.secondi);
-      leggendo = true;
-      final (s, errore) = await g.account.accOnline('duello-stato', {'codice': codice});
-      leggendo = false;
-      if (!mounted || !t.attivo || _d?['codice'] != codice || ModalRoute.of(context)?.isActive == false) return;
+      final risposta = await t.leggi(() => g.account.accOnline('duello-stato', {'codice': codice}));
+      if (!mounted || !t.attivo || risposta == null || _d?['codice'] != codice || ModalRoute.of(context)?.isActive == false) return;
+      final (s, errore) = risposta;
       final stato = s?['duello'];
       t.risposta(stato is Map);
       _rete(stato is Map ? null : errore ?? tr('Duello temporaneamente non disponibile.'));
@@ -793,11 +816,26 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
     final classica = !widget.classificata && !amichevole && (d['invitato'] ?? '') == '';
     final chiave = SchermataDuello.chiaveRipresa(g);
     final sessione = g.account.token;
+    bool sessioneAttiva() => mounted && g.account.token == sessione;
+    bool puoConcludere() {
+      if (!mounted) return false;
+      if (sessioneAttiva()) return true;
+      // Anche una risposta 401 può cambiare account durante la partita.
+      // Al rientro la lobby deve accettare una nuova azione.
+      setState(() {
+        _inArena = false;
+        _daRicerca = false;
+        _amico = false;
+        _d = null;
+      });
+      _avviso(context, tr('Sessione scaduta: accedi di nuovo.'), errore: true);
+      return false;
+    }
     final riprendibile = g.account.registrato && d['creato'] != null;
     final base = {'codice':codice,'creato':d['creato'],'enigma':e.id,
       'classificata': widget.classificata && !amichevole, 'amichevole': amichevole, 'daRicerca': daRicerca};
     if (ripresa == null && riprendibile) await g.prefs.setString(chiave,jsonEncode(base));
-    if (!mounted || ModalRoute.of(context)?.isActive == false) return;
+    if (!puoConcludere() || ModalRoute.of(context)?.isActive == false) return;
     Commento? commentoFinale;
     List<Tentativo> tentativi = const [];
     Map<String,dynamic> stato = d;
@@ -808,18 +846,22 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
         gioco: g,
         enigma: e,
         modo: Modo.classic,
-        titolo: 'DUELLO · @${(d['avversario'] as Map?)?['nick'] ?? '…'}'.toUpperCase(),
+        titolo: tr('DUELLO · @{nick}', {'nick': (d['avversario'] as Map?)?['nick'] ?? '…'}).toUpperCase(),
         classica: classica,
         ripresaDuello: ripresa,
         chiaveBozzaDuello: riprendibile ? "duello:$codice:${d['creato']}" : null,
         salvaDuello: (p) {
-          if (riprendibile) g.prefs.setString(chiave,jsonEncode({...base,
+          if (riprendibile && sessioneAttiva()) g.prefs.setString(chiave,jsonEncode({...base,
             'indizi':p.indiziUsati,'extra':p.extraSvelati,'parole':[
               for (final t in p.tentativi) {'parola':t.parola,'affinita':t.percentuale},
             ]}));
         },
         duelloConcluso: _duelloConcluso,
-        sopra: _BarraDuello(gioco: g, codice: codice, iniziale: d, onEsito: (ultimo) {
+        sopra: _BarraDuello(gioco: g, codice: codice, iniziale: d, sessione: sessione,
+          onSessioneScaduta: () {
+            if (mounted) _duelloConcluso.value = true;
+          }, onEsito: (ultimo) {
+          if (!sessioneAttiva()) return;
           stato = ultimo; vincitore = ultimo['vincitore']?.toString();
           _duelloConcluso.value = true;
         }),
@@ -829,6 +871,9 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
           tentativi = p.tentativi;
           final dati = {'codice':codice,'best':p.migliore,'tentativi':p.tentativi.length,'risolta':p.risolta,if(p.risolta)'parola':t.parola};
           invii = invii.then((_) async {
+            // La coda può sopravvivere alla schermata o al cambio account.
+            if (!sessioneAttiva() || vincitore != null ||
+                (stato['vincitore'] ?? '').toString().isNotEmpty) return;
             final (j, _) = await g.account.accOnline('duello-mossa', dati);
             // Il controllo periodico può confermare l'esito mentre una mossa
             // precedente è ancora in volo. Non ripristinare lo stato parziale.
@@ -843,15 +888,17 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
       ),
     ));
     await invii;
+    if (!puoConcludere()) return;
     if (!risolta && vincitore == null && (stato['vincitore'] ?? '').toString().isEmpty) {
       if (riprendibile) {
         final salvato = SchermataDuello.salvato(g) ?? base;
         await g.prefs.setString(chiave,jsonEncode({...salvato,'resaInAttesa':true}));
+        if (!puoConcludere()) return;
       }
       final (j, _) = await g.account.accOnline('duello-mossa', {'codice': codice, 'arreso': true});
       if (j?['duello'] case final Map ultimo) stato = Map<String,dynamic>.from(ultimo);
     }
-    if (!mounted) return;
+    if (!puoConcludere()) return;
     final nome = (stato['avversario'] as Map?)?['nick']?.toString();
     final esito = (vincitore ?? stato['vincitore'] ?? '').toString();
     // Un risultato storico o una risposta di un'altra sessione non devono
@@ -868,7 +915,7 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
     }
     if (classica && g.vittorieClassiche < 10 && esito.isNotEmpty && esito.toLowerCase() == g.account.nickOnline.toLowerCase()) {
       await g.sincronizzaPercorso();
-      if (!mounted) return;
+      if (!puoConcludere()) return;
     }
     final sbloccoInHome = classica && g.scenaClassificataInAttesa != null;
     _inArena = false;
@@ -877,7 +924,9 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
     final nuovaRicerca = _daRicerca && esito.isNotEmpty && !_amichevole && !sbloccoInHome;
     _daRicerca = false;
     if (esito.isNotEmpty && esito != '-') {
-      unawaited(Effetti.suono(esito.toLowerCase() == g.account.nickOnline.toLowerCase() ? 'vittoria' : 'sconfitta'));
+      final vinto = esito.toLowerCase() == g.account.nickOnline.toLowerCase();
+      unawaited(Effetti.suono(!vinto ? 'sconfitta'
+          : _rimonta(stato, g.account.nickOnline) ? 'raro' : 'vittoria'));
     }
     final scelta = await _riepilogo(esito, stato: stato, soluzione: e.parola,
       nuovaRicerca:nuovaRicerca,
@@ -887,8 +936,9 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
         if (tentativi.isNotEmpty) CostellazioneFinale(tentativi: tentativi, spiega: (parola) => g.sasd.percentuali?.spiegaLegame(e.id, e.parola, parola)),
         if (commentoFinale case final c?) Text('${c.chi.nome} · ${Lingua.cita(c.frase)}', style: const TextStyle(color: kOroChiaro)),
       ]));
+    if (!sessioneAttiva()) return;
     if (riprendibile && esito.isNotEmpty) await g.prefs.remove(chiave);
-    if (!mounted) return;
+    if (!sessioneAttiva()) return;
     if (scelta == _Fine.rivincita && nome != null) {
       await _invita(nome, ritorno: codice, precedente: e.id);
     } else if (scelta == _Fine.continua && nuovaRicerca) {
@@ -933,13 +983,14 @@ class _SchermataDuelloState extends State<SchermataDuello> with ScenaMusica<Sche
               : (stato?['io']?['best'] as num? ?? 0) >= 80
                 ? voltoInScena(g.progressi.ritratto, Reazione3D.sorpresa, 38)
                 : null,
-          trionfo: AspettoRemoto.funzione('replay_sfide') && rimontaConfermata(stato, g.account.nickOnline)
+          trionfo: _rimonta(stato, g.account.nickOnline)
               ? const LuceTrionfo(Trionfo.rimonta) : null,
           attesa: esito.isEmpty,
           pareggio: esito == '-',
           vittoria: esito.isNotEmpty && esito != '-' && esito.toLowerCase() == g.account.nickOnline.toLowerCase(),
           titolo: esito.isEmpty ? tr('Risultato in attesa di conferma') : esito == '-' ? tr('Nessun vincitore') :
-            esito.toLowerCase() == g.account.nickOnline.toLowerCase() ? tr('Hai vinto il duello') : tr('Vince @{esito}', {'esito': esito}),
+            esito.toLowerCase() != g.account.nickOnline.toLowerCase() ? tr('Vince @{esito}', {'esito': esito})
+              : _rimonta(stato, g.account.nickOnline) ? tr('Vittoria in rimonta') : tr('Hai vinto il duello'),
           dettaglio: esito.isEmpty || soluzione == null ? null : Column(mainAxisSize: MainAxisSize.min, children: [
             const Divider(height: 12, color: Color(0x40585A89)),
             Text(tr('La soluzione'), style: const TextStyle(color: kSmorto, fontSize: 13)),
@@ -1111,7 +1162,10 @@ class _BarraDuello extends StatefulWidget {
   final String codice;
   final Map<String, dynamic> iniziale;
   final ValueChanged<Map<String,dynamic>> onEsito;
-  const _BarraDuello({required this.gioco, required this.codice, required this.iniziale, required this.onEsito});
+  final String? sessione;
+  final VoidCallback onSessioneScaduta;
+  const _BarraDuello({required this.gioco, required this.codice, required this.iniziale,
+    required this.onEsito, required this.sessione, required this.onSessioneScaduta});
   @override
   State<_BarraDuello> createState() => _BarraDuelloState();
 }
@@ -1125,7 +1179,7 @@ class _BarraDuelloState extends State<_BarraDuello> {
     super.initState();
     _d = widget.iniziale;
     _ritrattoPubblico();
-    _t = CicloMultiplayer(const Duration(seconds: 2), (_) => _leggi(), subito: true);
+    _t = CicloMultiplayer(const Duration(seconds: 2), _leggi, subito: true);
   }
 
   String? _busto, _nickRichiesto;
@@ -1159,30 +1213,37 @@ class _BarraDuelloState extends State<_BarraDuello> {
     d?['avversario']?['arreso'], d?['vincitore'],
   );
 
-  bool _legge = false;
-  Future<void> _leggi() async {
-    if (_legge) return;
-    _legge = true;
-    try {
-      final (j, errore) = await widget.gioco.account.accOnline('duello-stato', {'codice':widget.codice});
-      if (!mounted) return;
-      _t?.risposta(j?['duello'] is Map);
-      if (j?['duello'] is! Map) {
-        final avviso = errore ?? tr('Duello temporaneamente non disponibile.');
-        if (_erroreRete != avviso) setState(() => _erroreRete = avviso);
-        return;
-      }
-      final d = Map<String,dynamic>.from(j!['duello'] as Map);
-      // stessi dati di prima: niente ridisegno (la barra legge ogni 2 s per tutta la partita)
-      if (_erroreRete != null || _visibili(d) != _visibili(_d)) {
-        final cambiato = d['avversario']?['nick'] != _d?['avversario']?['nick'];
-        setState(() { _d = d; _erroreRete = null; if (cambiato) _busto=null; });
-        if (cambiato) _ritrattoPubblico();
-      }
-      if ((d['vincitore'] ?? '').toString().isNotEmpty) {
-        _t?.cancel(); widget.onEsito(d);
-      }
-    } finally { _legge = false; }
+  Future<void> _leggi(CicloMultiplayer t) async {
+    final account = widget.gioco.account;
+    final sessione = widget.sessione;
+    final codice = widget.codice;
+    final risposta = await t.leggi(() async {
+      if (account.token != sessione) return (null, null);
+      return await account.accOnline('duello-stato', {'codice': codice});
+    });
+    if (!mounted || !t.attivo || risposta == null) return;
+    if (account.token != sessione) {
+      t.cancel();
+      widget.onSessioneScaduta();
+      return;
+    }
+    final (j, errore) = risposta;
+    t.risposta(j?['duello'] is Map);
+    if (j?['duello'] is! Map) {
+      final avviso = errore ?? tr('Duello temporaneamente non disponibile.');
+      if (_erroreRete != avviso) setState(() => _erroreRete = avviso);
+      return;
+    }
+    final d = Map<String,dynamic>.from(j!['duello'] as Map);
+    // stessi dati di prima: niente ridisegno (la barra legge ogni 2 s per tutta la partita)
+    if (_erroreRete != null || _visibili(d) != _visibili(_d)) {
+      final cambiato = d['avversario']?['nick'] != _d?['avversario']?['nick'];
+      setState(() { _d = d; _erroreRete = null; if (cambiato) _busto=null; });
+      if (cambiato) _ritrattoPubblico();
+    }
+    if ((d['vincitore'] ?? '').toString().isNotEmpty) {
+      _t?.cancel(); widget.onEsito(d);
+    }
   }
 
   @override

@@ -17,7 +17,8 @@ import 'messaggio_servizio.dart';
 const kGoogleWebClientId = '35793393749-5t2tdcm9to478h8kn50vk8h9tlpoan8r.apps.googleusercontent.com';
 const kGoogleIosClientId = '35793393749-4i2ici3lrdvmfvk9urg3l8l2kncometa.apps.googleusercontent.com';
 
-typedef RicevutaEco = ({int monete, int accantonate, int recuperate, int daRecuperare});
+typedef RicevutaEco = ({int monete, int accantonate, int recuperate, int daRecuperare,
+    int xp, Future<int?>? livello});
 
 /// Account Allusive: registrazione, accesso, nickname e salvataggio dei progressi
 /// sul server di Allusive (rotte /api/acc/ del worker, Durable Object «Utenti»).
@@ -171,8 +172,28 @@ class Account {
   static const _maxCodaEco = 200;
   static const _riservaEco = 'affinity-coda-economia-riserva-v1';
 
+  String _rigaEco(String rotta, Map<String, dynamic> dati) =>
+      jsonEncode({'r': rotta, 'd': dati, 'profilo': codice, 'id': nuovaChiave()});
+
   Future<RicevutaEco?> _inviaEco(String rotta, Map<String, dynamic> dati) =>
-      _filaEco(jsonEncode({'r': rotta, 'd': dati, 'profilo': codice, 'id': nuovaChiave()}));
+      _filaEco(_rigaEco(rotta, dati));
+
+  /// Un rifiuto definitivo non sblocca il bene. Senza risposta conserviamo
+  /// la spesa offline solo se è rimasta in coda con la sua chiave originale.
+  Future<bool> addebita(String voce, int n) async {
+    if (!_profiloAttivo || !economiaAttiva || n <= 0 || progressi.monete < n) return false;
+    final sessione = (token, codice);
+    final riga = _rigaEco('movimento', {
+      'voce': 'spesa:$voce', 'monete': n, 'chiave': nuovaChiave(),
+    });
+    final esito = await _filaEco(riga);
+    if (!_profiloAttivo || sessione != (token, codice)) return false;
+    if (esito != null) return esito.monete == -n;
+    if (![_kCodaEco, _riservaEco].any((k) => _p.getStringList(k)?.contains(riga) == true)) return false;
+    progressi.monete = (progressi.monete - n).clamp(0, progressi.monete);
+    await progressi.salva();
+    return _profiloAttivo && sessione == (token, codice);
+  }
 
   // Le righe di vecchie versioni non hanno il campo profilo. Non inoltriamo
   // mai rotte arbitrarie, record corrotti o intestati a un altro account.
@@ -194,7 +215,10 @@ class Account {
   }
 
   Future<void> svuotaCodaEconomia() async {
+    final sessione = (token, codice);
     await _filaEco(null);
+    // Un esito recuperato può aver aggiunto un bonus livello alla fila.
+    if (_sessioneEco == sessione) await _turnoEco?.future;
   }
 
   Future<RicevutaEco?> _filaEco(String? nuova) async {
@@ -237,14 +261,40 @@ class Account {
           if (!corrente()) return null;
           final movimento = _leggiEco(riga);
           if (movimento != null) {
-            final (j, e) = await _chiama(movimento.$1, movimento.$2, recuperabile: true);
+            final spesa = movimento.$1 == 'movimento' &&
+                '${movimento.$2['voce']}'.startsWith('spesa:');
+            final (j, e) = await _chiama(movimento.$1, movimento.$2, recuperabile: true,
+                erroreHttp: spesa ? (stato, corpo) {
+                  // Il 402 restituisce il saldo come numero, senza XP e rating.
+                  final saldo = corpo['saldo'];
+                  if (corrente() && stato == 402 && saldo is int && saldo >= 0) {
+                    progressi.monete = saldo;
+                    unawaited(progressi.salva());
+                  }
+                } : null);
             if (!corrente() || _eSenzaRete(e)) return null;
             if (j != null) {
               applicaSaldo(j['saldo']);
-              if (riga == nuova && j['ok'] == true && j['duplicato'] != true &&
+              final duplicato = j['duplicato'] == true;
+              final saldo = j['saldo'];
+              final xp = duplicato ? j['xpOriginali'] : j['xp'];
+              final dopo = duplicato ? j['xpDopo'] : saldo is Map ? saldo['xp'] : null;
+              Future<int?>? premioLivello;
+              if (movimento.$1 == 'partita-esito' && j['ok'] == true &&
+                  xp is int && xp > 0 && dopo is int && dopo >= xp) {
+                final livello = Progressi.livelloDi(dopo);
+                if (livello > Progressi.livelloDi(dopo - xp)) {
+                  // Paga solo la soglia attraversata da questa partita.
+                  // La coda inserisce il bonus prima di togliere la partita.
+                  // Non attenderlo qui: passa nello stesso canale seriale.
+                  premioLivello = this.movimento('livello', Progressi.premioLivello(livello), rif: '$livello');
+                }
+              }
+              if (riga == nuova && j['ok'] == true && (spesa || j['duplicato'] != true) &&
                   j['monete'] is int) {
                 int quota(Object? n) => n is int && n > 0 ? n : 0;
-                ricevuta = (monete: j['monete'] as int, accantonate: quota(j['accantonate']),
+                ricevuta = (xp: quota(xp), livello: premioLivello,
+                    monete: j['monete'] as int, accantonate: quota(j['accantonate']),
                     recuperate: quota(j['recuperate']), daRecuperare: quota(j['daRecuperare']));
               }
             }
@@ -288,9 +338,10 @@ class Account {
   /// mandano indizi e accettano la risposta in quella lingua.
   /// Dal PC (sito su Windows, Mac, Linux) si dice al server che i dieci enigmi di Solo non servono
   /// (interruttore «funzioni.pc_senza_percorso»): senza, il server rifiutava duelli e tornei (18/12/2026).
-  Future<(Map<String, dynamic>?, String?)> _chiama(String rotta, Map<String, dynamic>? dati, {bool recuperabile = false}) =>
+  Future<(Map<String, dynamic>?, String?)> _chiama(String rotta, Map<String, dynamic>? dati, {bool recuperabile = false,
+          void Function(int, Map<String, dynamic>)? erroreHttp}) =>
       _richiesta('/api/acc/$rotta', dati == null ? null : {'lingua': Lingua.codice.value, if (Gioco.pcSenzaPercorso) 'pc': true, ...dati},
-          recuperabile: recuperabile);
+          recuperabile: recuperabile, erroreHttp: erroreHttp);
 
   /// Rotte dell'account (amici, sfide, inviti, lega…): /api/acc/...
   Future<(Map<String, dynamic>?, String?)> acc(String rotta, [Map<String, dynamic>? dati]) => _chiama(rotta, dati);

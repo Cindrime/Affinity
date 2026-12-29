@@ -2,7 +2,6 @@ import '../widget/carta_daily.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
 import '../servizi/modalita_settimana.dart';
 import '../widget/frase_giorno.dart';
-import '../servizi/modi.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../servizi/categorie_nomi.dart';
 import 'package:flutter/material.dart';
@@ -47,23 +46,12 @@ class _SchermataModalitaState extends State<SchermataModalita> {
     Enigma? e = enigma;
     while (e != null && mounted) {
       final corrente = e;
-      final partitePrima = g.progressi.partite, giaRisolto = g.progressi.risolti.contains(corrente.id);
       final avanti = await Navigator.of(context).push<bool>(MaterialPageRoute(
         builder: (_) => SchermataPartita(gioco: g, enigma: corrente, modo: modo, titolo: titolo, classica: classica, libera: classica, unoSolo: prossimo == null,
           etichettaUscita: widget.soloFocus ? tr('Solo Mode') : tr('Modalità')),
       ));
       if (!mounted) return;
-      // serie della Classica (dicembre 2026): conta solo le partite finite, uscire a metà non la rompe
-      if (classica && g.progressi.partite > partitePrima) {
-        final trovata = !giaRisolto && g.progressi.risolti.contains(corrente.id);
-        final (serie, bonus) = await Modi(g.progressi).registraClassica(trovata);
-        if (mounted && trovata) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(bonus > 0
-              ? tr('🔥 Serie di {serie} in Classica! +{bonus} monete', {'serie': serie, 'bonus': bonus})
-              : tr('🔥 Serie Classica: {serie} · bonus a {ogniSerieClassica}', {'serie': serie, 'ogniSerieClassica': (serie ~/ Modi.ogniSerieClassica + 1) * Modi.ogniSerieClassica}))));
-        }
-      }
-      if (mounted) setState(() {});
+      setState(() {});
       e = avanti == true && modo != Modo.daily ? prossimo?.call() : null;
     }
   }

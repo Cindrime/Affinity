@@ -71,11 +71,11 @@ test("Party • la stima del catalogo segue round, opzioni e turni di Storia", (
   const s = sala(2, "giallo");
   assert.deepEqual(leggi(s), [4, "circa 5 minuti"]);
   M.entra(s, { id: "g2", nome: "Demo2", chiave: "k2", ora: 2 });
-  assert.deepEqual(leggi(s), [7, "circa 10 minuti"]);
+  assert.deepEqual(leggi(s), [7, "circa 11 minuti"]);
   s.opzioni.sfide = false;
-  assert.deepEqual(leggi(s), [6, "circa 9 minuti"]);
-  assert.deepEqual(leggi(sala(4, "spettacolo")), [10, "circa 13 minuti"]);
-  assert.deepEqual(leggi(sala(10, "spettacolo")), [10, "circa 15 minuti"]);
+  assert.deepEqual(leggi(s), [6, "circa 10 minuti"]);
+  assert.deepEqual(leggi(sala(4, "spettacolo")), [10, "circa 14 minuti"]);
+  assert.deepEqual(leggi(sala(10, "spettacolo")), [10, "circa 16 minuti"]);
 });
 
 // Esegue i due ingressi reali della pagina con messaggi locali e senza rete.

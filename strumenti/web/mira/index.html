@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09091a">
+<title>Allusive Party · In scena con Mira</title>
+<link rel="icon" href="risorse/grafica/marchio/a_allusive.png">
+<link rel="stylesheet" href="sala.css">
+<script defer src="sala.js"></script>
+</head>
+<body>
+<header>
+ <img src="risorse/grafica/marchio/logo_scritta.png" alt="Allusive">
+ <span>Party</span>
+ <nav><button id="apri">25 serate</button><a href="flutter/" id="flutter" hidden>App Flutter ↗</a><button id="solo">Solo TV</button><button id="max" aria-label="Schermo intero" title="Schermo intero">⛶</button></nav>
+</header>
+<main>
+ <section>
+ <div class="pista">
+  <div id="schermi">
+   <div id="tv"><iframe title="Tabellone TV" allow="autoplay" src="schermo.html#tv"></iframe></div>
+   <div id="tel"><iframe title="Telefono simulato" src="schermo.html#tel"></iframe></div>
+  </div>
+ </div>
+ <div id="comandi">
+  <div class="info"><span class="live">Simulazione</span><strong id="titolo">Preparo la sala…</strong><span id="chi"></span></div>
+  <div class="tempo"><input id="linea" type="range" min="0" max="1" value="0" step="1" aria-label="Posizione nella partita"><span id="tempo">0:00</span></div>
+  <div id="azioni">
+   <div class="scelta"><select id="serata" aria-label="Serata"><option value="spettacolo">La notte dei talenti</option><option value="classica">Serata classica</option><option value="asta">L’asta delle parole</option></select></div>
+   <div class="trasporto"><button id="indietro" aria-label="Scena precedente">‹</button><button id="play" disabled>Inizia</button><button id="avanti" aria-label="Scena successiva">›</button></div>
+   <div class="scelta"><select id="scene" aria-label="Vai alla scena"></select></div>
+  </div>
+ </div>
+ </section>
+</main>
+<dialog id="catalogo">
+  <form method="dialog"><h1>Le serate</h1><button aria-label="Chiudi">✕</button></form>
+  <div class="filtri">
+    <select aria-label="Giocatori" id="quanti"></select>
+    <label><input id="missioni" type="checkbox" checked>Missioni</label>
+    <label><input id="sfide" type="checkbox" checked>Sfide</label>
+  </div>
+  <p>La scaletta e la durata stimata cambiano con il gruppo. Tre serate hanno una simulazione completa.</p>
+  <div id="programmi"></div>
+</dialog>
+</body></html>

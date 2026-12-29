@@ -84,7 +84,7 @@ class _BundleStudioState extends State<BundleStudio> {
     }
     if (!await _conferma(context, b.nome, tr('Dentro trovi:\n• {nomeOggettoStudio}', {'nomeOggettoStudio': b.righe(nomeOggettoStudio).join('\n• ')}), b.prezzo)) return;
     if (!await pr.spendi(b.prezzo, 'bundle')) {
-      if (mounted) _avviso(context, tr('Ti servono {monete} monete in più', {'monete': b.prezzo - pr.monete}));
+      if (mounted) _avviso(context, pr.avvisoSpesa(b.prezzo));
       return;
     }
     b.consegna(pr);
@@ -184,7 +184,7 @@ class _PremiInVenditaState extends State<PremiInVendita> {
     final pr = widget.pr, prezzo = x.prezzo!;
     if (!await _conferma(context, x.nome, tr('{tipo} {rarita}. Oppure vincilo giocando: {toLowerCase}.', {'tipo': _tipoNome(x.tipo), 'rarita': tr(x.rarita), 'toLowerCase': x.come.toLowerCase()}), prezzo)) return;
     if (!await pr.spendi(prezzo, 'premio')) {
-      if (mounted) _avviso(context, tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
+      if (mounted) _avviso(context, pr.avvisoSpesa(prezzo));
       return;
     }
     pr.posseduti.add(x.id);
@@ -247,7 +247,7 @@ class _SkinPersonaggiState extends State<SkinPersonaggi> {
     } else if (x.prezzo != null && x.inPeriodo()) {
       if (!await _conferma(context, x.nome, tr('Skin {rarita} per {personaggio}.', {'rarita': tr(x.rarita), 'personaggio': _nomePersonaggio(x.personaggio)}), x.prezzo!)) return;
       if (!await pr.spendi(x.prezzo!, 'skin')) {
-        if (mounted) _avviso(context, tr('Ti servono {monete} monete in più', {'monete': x.prezzo! - pr.monete}));
+        if (mounted) _avviso(context, pr.avvisoSpesa(x.prezzo!));
         return;
       }
       pr.posseduti.add(x.id);
@@ -311,41 +311,49 @@ class _SfondiStudioState extends State<SfondiStudio> {
   Future<void> _anteprima(PremioRemoto x) async {
     final tuo = x.vinto(pr), inUso = pr.sfondoProfilo == x.id;
     final compra = !tuo && x.prezzo != null && x.inPeriodo();
+    final immagine = Image.asset(x.immagine, fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const ColoredBox(
+          color: kInchiostro, child: Icon(Icons.image_not_supported_outlined, color: kSmorto),
+        ));
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => Dialog(
         backgroundColor: const Color(0xFF141832),
         insetPadding: const EdgeInsets.symmetric(horizontal: 34, vertical: 40),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: AspectRatio(
-                aspectRatio: 9 / 16,
-                child: x.video == null
-                    ? Image.asset(x.immagine, fit: BoxFit.cover)
-                    : SfondoAnimato(impronta: x.video, immagine: Image.asset(x.immagine, fit: BoxFit.cover)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(14),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .55),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: AspectRatio(
+                    aspectRatio: 9 / 16,
+                    child: x.video == null ? immagine : SfondoAnimato(impronta: x.video, immagine: immagine),
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            Text(x.nome, style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
-            Text('${x.raritaNome}${x.video != null ? ' · ${tr('animato')}' : ''}', style: TextStyle(color: x.colore, fontSize: 12.5)),
-            if (!tuo && !compra) Padding(padding: const EdgeInsets.only(top: 6), child: Text(x.come, textAlign: TextAlign.center, style: const TextStyle(color: kSmorto))),
-            const SizedBox(height: 12),
-            Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Chiudi'))),
-              if (tuo && !inUso) FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Usa nel profilo'))),
-              if (compra) FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Compra · {prezzo} monete', {'prezzo': x.prezzo}))),
+              const SizedBox(height: 10),
+              Text(x.nome, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
+              Text('${x.raritaNome}${x.video != null ? ' · ${tr('animato')}' : ''}', style: TextStyle(color: x.colore, fontSize: 12.5)),
+              if (!tuo && !compra) Padding(padding: const EdgeInsets.only(top: 6), child: Text(x.come, textAlign: TextAlign.center, style: const TextStyle(color: kSmorto))),
+              const SizedBox(height: 12),
+              SizedBox(width: double.infinity, child: Wrap(alignment: WrapAlignment.end, children: [
+                TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Chiudi'))),
+                if (tuo && !inUso) FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Usa nel profilo'), textAlign: TextAlign.center)),
+                if (compra) FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Compra · {prezzo} monete', {'prezzo': x.prezzo}), textAlign: TextAlign.center)),
+              ])),
             ]),
-          ]),
+          ),
         ),
       ),
     );
     if (ok != true || !mounted) return;
     if (compra) {
       if (!await pr.spendi(x.prezzo!, 'sfondo')) {
-        if (mounted) _avviso(context, tr('Ti servono {monete} monete in più', {'monete': x.prezzo! - pr.monete}));
+        if (mounted) _avviso(context, pr.avvisoSpesa(x.prezzo!));
         return;
       }
       pr.posseduti.add(x.id);

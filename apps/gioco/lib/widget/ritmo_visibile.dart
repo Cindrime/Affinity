@@ -4,7 +4,9 @@ import 'package:flutter/widgets.dart';
 /// Controlla dopo lo scorrimento, senza aggiungere un timer per ogni elemento.
 class RitmoVisibile extends StatefulWidget {
   final Widget child;
-  const RitmoVisibile({super.key, required this.child});
+  /// Per le risorse costose, verifica la posizione prima di attivarle.
+  final bool attendiLayout;
+  const RitmoVisibile({super.key, required this.child, this.attendiLayout = false});
 
   @override
   State<RitmoVisibile> createState() => _RitmoVisibileState();
@@ -12,7 +14,8 @@ class RitmoVisibile extends StatefulWidget {
 
 class _RitmoVisibileState extends State<RitmoVisibile> {
   final _posizioni = <ScrollPosition>{};
-  bool _visibile = true, _inAttesa = false;
+  late bool _visibile = !widget.attendiLayout;
+  bool _inAttesa = false;
 
   @override
   void didChangeDependencies() {
@@ -41,7 +44,9 @@ class _RitmoVisibileState extends State<RitmoVisibile> {
       if (!mounted) return;
       final box = context.findRenderObject();
       if (box is! RenderBox || !box.attached || !box.hasSize) return;
-      var rect = box.localToGlobal(Offset.zero) & box.size;
+      final view = View.of(context);
+      var rect = (box.localToGlobal(Offset.zero) & box.size)
+          .intersect(Offset.zero & (view.physicalSize / view.devicePixelRatio));
       for (final p in _posizioni) {
         final vista = p.context.notificationContext?.findRenderObject();
         if (vista is RenderBox && vista.attached && vista.hasSize) {

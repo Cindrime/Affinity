@@ -24,7 +24,7 @@ import '../servizi/svela_dati.dart';
 import '../tema.dart';
 import '../widget/tastiera.dart';
 import 'negozio.dart' show Intestazione;
-import 'minigiochi.dart' show moneteMinigioco;
+import 'minigiochi.dart' show EsitoMini, concludiMini;
 import 'partita.dart';
 import '../servizi/contenuti_lingua.dart';
 import '../servizi/lingua.dart';
@@ -206,8 +206,11 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
     SegnalibroStorie.scrivi(widget.gioco, 'mondo', {'tema': m.tema, 'livello': k, 'totale': m.livelli.length, 'enigma': m.tappe[k]});
   }
   Future<void> _gioca(Mondo m, int k) async {
+    if (ModalRoute.isCurrentOf(context) == false) return;
     final g = widget.gioco, e = m.livelli[k];
+    final sessione = (g.account.token, g.account.codice);
     final giaRisolto = (_stelle[m.tappe[k]] ?? 0) > 0;
+    final bossAperto = _bossAperto(m);
     _segna(m, k);
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => SchermataPartita(
@@ -219,7 +222,19 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
         etichettaUscita: tr('Percorso'),
         stelleDi: stelleDa, stelleConIndizi: stelleConIndizi,
         regolaStelle: regolaStelleAvventura,
+        // Letto dopo onFine dai migliori punteggi per tappa, anche in ripasso.
+        mondo: () {
+          final stelle = _stelleMondo(m);
+          final completo = m.tappe.every((id) => (_stelle[id] ?? 0) > 0);
+          return (
+            completato: !giaRisolto && completo,
+            stelle: stelle,
+            mancanti: _modi.forzieriAperti.contains(m.tema) ? -1 : math.max(0, stelleForziere - stelle),
+            apreBoss: !bossAperto && completo,
+          );
+        },
         onFine: (p) {
+          if (!mounted || sessione != (g.account.token, g.account.codice)) return;
           final s = stelleDa(p);
           if (s > (_stelle[m.tappe[k]] ?? 0)) {
             final prima = _stelle[m.tappe[k]] ?? 0;
@@ -250,12 +265,15 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
   Future<void> _apriForziere(Mondo m) async {
     final g = widget.gioco;
     if (_modi.forzieriAperti.contains(m.tema) || _stelleMondo(m) < stelleForziere) return;
+    final sessione = (g.account.token, g.account.codice);
     await _modi.apriForziere(m.tema);
-    await g.progressi.guadagna('avventura-forziere', premioForziere, rif: m.tema);
+    if (sessione != (g.account.token, g.account.codice)) return;
+    final premio = await PremioModo.riscuoti(g, 'avventura-forziere', premioForziere, rif: m.tema);
+    if (!mounted || sessione != (g.account.token, g.account.codice)) return;
+    setState(() {});
+    if (ModalRoute.of(context)?.isCurrent == false) return;
     Effetti.suono('trovata');
     Effetti.vibra(3);
-    if (!mounted) return;
-    setState(() {});
     await showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
@@ -263,7 +281,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
         scrollable: true,
         icon: const Center(child: ScrignoPremio3D(premio: Bottino.moneta, lato: 106)),
         title: Text(tr('Forziere di «{tema}»', {'tema': nomeTema(m.tema)}), style: serif(21), textAlign: TextAlign.center),
-        content: Text(tr('Hai preso tutte le 30 stelle del mondo.\n+{premioForziere} monete', {'premioForziere': premioForziere}), textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
+        content: Text(premio.avviso((n) => tr('Hai preso tutte le 30 stelle del mondo.\n+{premioForziere} monete', {'premioForziere': n})), textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
         actions: [
           if (haModello3D(percorsoRicompensa(Bottino.scrigno)))
             PulsanteModello3D(percorso: percorsoRicompensa(Bottino.scrigno)),
@@ -274,8 +292,9 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
   }
 
   Future<void> _giocaBoss(Mondo m) async {
+    if (ModalRoute.isCurrentOf(context) == false) return;
     final g = widget.gioco, e = bossDi(g, m);
-    final prima = _modi.stelleBoss(m.tema);
+    final sessione = (g.account.token, g.account.codice);
     var stelle = 0;
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => SchermataPartita(
@@ -291,11 +310,15 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
         onFine: (p) => stelle = stelleDa(p),
       ),
     ));
-    if (stelle > 0) {
+    if (stelle > 0 && sessione == (g.account.token, g.account.codice)) {
+      final prima = _modi.stelleBoss(m.tema);
       await _modi.salvaBoss(m.tema, stelle);
-      if (prima == 0) await g.progressi.guadagna('avventura-boss', premioBoss, rif: m.tema);
-      if (mounted && prima == 0) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Boss di «{tema}» battuto! +{premioBoss} monete', {'tema': nomeTema(m.tema), 'premioBoss': premioBoss}))));
+      if (sessione != (g.account.token, g.account.codice)) return;
+      if (prima == 0) {
+        final premio = await PremioModo.riscuoti(g, 'avventura-boss', premioBoss, rif: m.tema);
+        if (!mounted || sessione != (g.account.token, g.account.codice)) return;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(premio.avviso((n) =>
+            tr('Boss di «{tema}» battuto! +{premioBoss} monete', {'tema': nomeTema(m.tema), 'premioBoss': n})))));
       }
     }
     if (mounted) setState(() {});
@@ -985,24 +1008,31 @@ class _SchermataSvelaState extends State<SchermataSvela> {
   }
 
   bool _chiusura = false;
+  Future<EsitoMini>? _premio;
+  Future<EsitoMini> _incassa() => _premio ??= concludiMini(g, 'svela', _punti);
+
   Future<void> _avanti() async {
     if (!_risolta || _chiusura) return;
     if (_indice + 1 >= _parole.length) {
       _chiusura = true;
-      g.progressi.guadagna('minigioco', moneteMinigioco('svela', _punti));
-      if (_punti > (g.progressi.recordMini['svela'] ?? 0)) g.progressi.recordMini['svela'] = _punti;
-      await g.progressi.salva();
+      final esito = await _incassa();
       if (!mounted) return;
+      if (ModalRoute.isCurrentOf(context) == false) {
+        // Se nel frattempo è stato aperto il modello 3D, si potrà
+        // rivedere il risultato al ritorno senza incassare di nuovo.
+        _chiusura = false;
+        return;
+      }
       await showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
           backgroundColor: const Color(0xFF141832),
           title: Text(trN(_punti, '{n} punto', '{n} punti'), style: serif(24, color: kOro)),
-          content: Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco('svela', _punti), 'testo': MinigiocoDelGiorno.e('svela') ? tr(' (×2 oggi)') : ''}), style: const TextStyle(color: kTesto)),
+          content: Text(esito.premio.testo(suffisso: esito.doppio ? tr(' (×2 oggi)') : ''), style: const TextStyle(color: kTesto)),
           actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Chiudi'), style: TextStyle(color: kOroChiaro)))],
         ),
       );
-      if (mounted) Navigator.pop(context);
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) Navigator.pop(context);
       return;
     }
     setState(() {
@@ -1017,7 +1047,12 @@ class _SchermataSvelaState extends State<SchermataSvela> {
           Intestazione(gioco: g, titolo: tr('Svela')),
           StatoVuoto.informativo(arte: 'carta_svela', frase: tr('Catalogo non disponibile.')),
         ]))))
-      : Scaffold(
+      : PopScope(
+        // Anche la freccia Indietro conclude una serie già completata.
+        onPopInvokedWithResult: (uscito, _) {
+          if (uscito && !_chiusura && _risolta && _indice + 1 == _parole.length) _incassa();
+        },
+        child: Scaffold(
         body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano,
           child: SafeArea(
             child: Column(children: [
@@ -1103,7 +1138,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
             ]),
           ),
         ),
-      );
+      ));
 }
 
 /// L'indovinello sotto l'immagine di Svela: tutti i versi si vedono subito.

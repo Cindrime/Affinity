@@ -69,7 +69,8 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
     var avanti = true, giocate = 0;
     while (avanti && mounted) {
       final (e, offline) = _scegliEnigma(tema);
-      var monete = 0;
+      final sessione = (g.account.token, g.account.codice);
+      Future<PremioModo>? accredito;
       final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
         builder: (_) => SchermataPartita(
           gioco: g, enigma: e, modo: Modo.classic,
@@ -77,20 +78,23 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
           etichettaUscita: tr('Allenamento'),
           allenamentoOffline: offline,
           onFine: (p) {
+            if (!mounted || sessione != (g.account.token, g.account.codice)) return;
             _m.registraAllenamento(tema, trovata: p.risolta, indizi: p.indiziUsati);
             // offline la partita non dà premi: li dà l'allenamento
             if (offline) {
-              monete = premio(p);
-              if (monete > 0) g.progressi.guadagna('allenamento', monete);
+              final monete = premio(p);
+              if (monete > 0) accredito ??= PremioModo.riscuoti(g, 'allenamento', monete);
             }
           },
         ),
       ));
-      if (!mounted) return;
+      final ricevuta = await accredito;
+      if (!mounted || sessione != (g.account.token, g.account.codice)) return;
       giocate++;
       setState(() {});
-      if (monete > 0) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Allenamento: +{monete} monete', {'monete': monete}))));
+      if (ricevuta != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ricevuta.avviso((n) =>
+            tr('Allenamento: +{monete} monete', {'monete': n})))));
       }
       avanti = r == true && giocate < 50;
     }

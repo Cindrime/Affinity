@@ -26,10 +26,30 @@ import 'servizi/ritmo.dart';
 import 'tema.dart';
 import 'widget/avvio_allusive.dart';
 
+final _messaggi = GlobalKey<ScaffoldMessengerState>();
+bool _avvisoAudio = false;
+
+void _pausaAudio() {
+  final mostra = Effetti.sessione.ripresaManuale;
+  if (mostra == _avvisoAudio) return;
+  _avvisoAudio = mostra;
+  if (!mostra || (!Effetti.suoni && !Effetti.musica && !Effetti.voceMira)) return;
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!Effetti.sessione.ripresaManuale) return;
+    _messaggi.currentState?.showSnackBar(SnackBar(
+      persist: false,
+      content: Text(tr('Audio in pausa')),
+      action: SnackBarAction(label: tr('Riattiva audio'), onPressed: Effetti.sessione.riprendi),
+    ));
+  });
+  WidgetsBinding.instance.ensureVisualUpdate();
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Lingua.carica(); // dal telefono la prima volta, poi quella scelta in Impostazioni
   Diagnostica.avvia();
+  Effetti.sessione.addListener(_pausaAudio);
   Ritmo.avvia(); // sa quando l'app va in secondo piano (animazioni e richieste al server si fermano)
   AspettoRemoto.avvia(); // immagini e scritte cambiate dal pannello admin
   // interruttore admin «Protezione dal calore»: segue il manifesto del server a ogni aggiornamento
@@ -67,6 +87,7 @@ class AffinityApp extends StatelessWidget {
         valueListenable: Lingua.codice,
         builder: (_, __, ___) => MaterialApp(
         title: tr('Allusive'),
+        scaffoldMessengerKey: _messaggi,
         debugShowCheckedModeBanner: false,
         // lingue (dicembre 2026): i bottoni di sistema (copia, incolla, calendario) seguono la lingua del gioco
         locale: Lingua.locale,

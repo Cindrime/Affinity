@@ -1,6 +1,39 @@
 import 'catena_giorno.dart';
 import 'dati.dart';
 import 'lingua.dart';
+import 'listino.dart';
+
+/// La previsione resta separata dalla ricevuta anche se il tetto del
+/// giorno riduce il premio. Una risposta assente non equivale a zero.
+class PremioModo {
+  final int previsto;
+  final int? confermato;
+
+  const PremioModo(this.previsto, this.confermato);
+
+  static Future<PremioModo> riscuoti(Gioco g, String voce, int base, {String? rif}) async {
+    final previsto = Listino.premio(voce, base);
+    final confermato = await g.progressi.riscuotiPremio(voce, base,
+        rif: rif, saldoServer: g.account.registrato && g.account.economiaAttiva);
+    return PremioModo(previsto, confermato);
+  }
+
+  String testo({String suffisso = ''}) {
+    if (confermato == 0) return tr('Nessuna moneta accreditata');
+    final importo = confermato ?? previsto;
+    final premio = tr('+{punti} monete{testo}', {
+      'punti': importo,
+      'testo': importo == previsto ? suffisso : '',
+    });
+    return confermato == null ? "${tr('Stima')} · $premio" : premio;
+  }
+
+  /// Per gli avvisi che contengono già il contesto della ricompensa.
+  String avviso(String Function(int) frase) {
+    final n = confermato;
+    return n == null ? "${tr('Stima')} · ${frase(previsto)}" : frase(n);
+  }
+}
 
 /// Dati delle modalità migliorate (dicembre 2026), salvati in [Progressi.modi]
 /// insieme al resto dei progressi (telefono + account). Nessuno di questi dati
@@ -125,20 +158,57 @@ class Modi {
   int get recordClassica => (_sezione('classica')['record'] as num? ?? 0).toInt();
   static const bonusSerieClassica = 25, ogniSerieClassica = 5;
 
-  /// Registra una partita di Classica finita. Restituisce la serie dopo la partita e le monete
-  /// di bonus (ogni 5 parole trovate di fila).
-  Future<(int, int)> registraClassica(bool trovata) async {
+  // Stesse soglie del servizio Eco, voce classica-serie. Anche da ospite
+  // si può riscuotere una singola volta per giorno e per lunghezza della serie.
+  static const _tettoSerie = 100;
+
+  Map<String, int> _bonusDelGiorno(String data) {
+    final c = _sezione('classica'), pagati = c['bonus'];
+    if (c['giornoBonus'] != data || pagati is! Map) return {};
+    return {
+      for (final e in pagati.entries)
+        if (e.key is String && e.value is int && e.value > 0) e.key as String: e.value as int,
+    };
+  }
+
+  int _importoDisponibile(Map<String, int> pagati) {
+    final residuo = _tettoSerie - pagati.values.fold<int>(0, (a, b) => a + b);
+    if (residuo <= 0) return 0;
+    return Listino.premio('classica-serie', bonusSerieClassica).clamp(0, residuo).toInt();
+  }
+
+  int? get prossimaSogliaClassica {
+    final pagati = _bonusDelGiorno(oggi());
+    if (_importoDisponibile(pagati) == 0) return null;
+    var prossima = (serieClassica ~/ ogniSerieClassica + 1) * ogniSerieClassica;
+    while (pagati.containsKey('$prossima')) {
+      prossima += ogniSerieClassica;
+    }
+    return prossima;
+  }
+
+  /// Il bonus della serie è separato dagli XP e dalle monete della prima
+  /// soluzione. Se il server non conferma l'importo, non lo annunciamo.
+  Future<(int, int)> registraClassica(bool trovata, {bool saldoServer = false}) async {
     final c = _sezione('classica');
     final serie = trovata ? serieClassica + 1 : 0;
     c['serie'] = serie;
     if (serie > recordClassica) c['record'] = serie;
-    var bonus = 0;
     if (serie > 0 && serie % ogniSerieClassica == 0) {
-      bonus = bonusSerieClassica;
-      await p.guadagna('classica-serie', bonus, rif: '${oggi()}-$serie');
+      final data = oggi(), chiave = '$serie';
+      final pagati = _bonusDelGiorno(data);
+      final importo = _importoDisponibile(pagati);
+      if (importo > 0 && !pagati.containsKey(chiave)) {
+        // Riserva anche le soglie in attesa di conferma. Un nuovo invio
+        // dopo una disconnessione spetta alla coda, con lo stesso ID.
+        c['giornoBonus'] = data;
+        c['bonus'] = {...pagati, chiave: importo};
+        final bonus = await p.riscuotiSerieClassica(importo, '$data-$serie', saldoServer: saldoServer);
+        return (serie, bonus ?? 0);
+      }
     }
     await p.salva();
-    return (serie, bonus);
+    return (serie, 0);
   }
 
   // ------------------------------------------------------------ Categorie e Raccolta
@@ -201,15 +271,30 @@ class Modi {
   }
 
   /// Premio per una parola trovata in Infinito, entro il tetto del giorno. Restituisce le monete date.
-  Future<int> premiaInfinito() async {
+  Future<int> premiaInfinito({bool saldoServer = false}) async {
     final gia = premiInfinitoOggi;
     if (gia >= tettoInfinito) return 0;
     final n = premioInfinito.clamp(0, tettoInfinito - gia);
     final i = _sezione('infinito');
-    i['giorno'] = oggi();
-    i['monete'] = gia + n;
-    await p.guadagna('infinito', n);
-    return n;
+    final giorno = oggi();
+    if (!saldoServer) {
+      // Riserva subito la quota locale in caso di due chiusure ravvicinate.
+      i['giorno'] = giorno;
+      i['monete'] = gia + n;
+      await p.guadagna('infinito', n);
+      return n;
+    }
+    final pagato = await p.riscuotiPremio('infinito', n, saldoServer: true);
+    if (pagato == null || pagato <= 0 || !identical(p.modi['infinito'], i)) return 0;
+    // Il tetto è condiviso fra dispositivi. Conta solo le monete ricevute
+    // su questo profilo, senza portare al nuovo giorno un bonus di ieri.
+    if (giorno == oggi()) {
+      final prima = premiInfinitoOggi;
+      i['giorno'] = giorno;
+      i['monete'] = prima + pagato;
+      await p.salva();
+    }
+    return pagato;
   }
 }
 

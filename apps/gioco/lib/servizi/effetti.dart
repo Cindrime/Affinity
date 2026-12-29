@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'aspetto_remoto.dart';
 import 'musica_remota.dart';
 import 'ritmo.dart';
+import 'sessione_audio.dart';
 
 /// Idea 96 e 76: suoni, vibrazioni e musica ambient, ognuno disattivabile dal profilo.
 /// La musica dentro l'app ha due strati (calmo e caldo): più ti avvicini alla parola, più si sente quello caldo.
@@ -16,6 +17,28 @@ import 'ritmo.dart';
 class Effetti {
   static SharedPreferences? _p;
   static bool suoni = true, vibrazioni = true, musica = true;
+
+  // La prima apertura eredita l'eventuale silenzioso della vecchia versione.
+  static bool? _voceMira;
+  static bool get voceMira => _voceMira ?? suoni;
+  static final sessione = SessioneAudio()..addListener(_aggiornaUscita);
+  static bool _ultimaUscita = true;
+  static final _parlato = DissolvenzaVoce(() {
+    if (_sfumaVoce) unawaited(_regolaVolumi().catchError((Object _) {}));
+  });
+  static bool get _sfumaVoce => _musicaAccesa && musica && _visibile;
+
+  static Future<void> preparaMira() async {
+    if (!_prova) {
+      _osservaVisibilita();
+      await _contestoAudio();
+    }
+  }
+
+  static void iniziaMira(Object chi) =>
+      _parlato.inizia(chi, sfuma: _sfumaVoce);
+  static void terminaMira(Object chi) =>
+      _parlato.termina(chi, sfuma: _sfumaVoce);
 
   /// Nelle prove automatiche non c'è audio.
   static final bool _prova = !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
@@ -71,7 +94,7 @@ class Effetti {
   /// La musica suona: app davanti e giocatore presente. 15/12/2026 (telefono bollente): dopo
   /// `musica.pausa_riposo_secondi` (180) senza tocchi la musica si mette in pausa e riparte al primo tocco
   /// (prima i due lettori giravano anche col telefono dimenticato sul tavolo); 0 = mai.
-  static bool get _visibile => _inVista && !_riposoLungo;
+  static bool get _visibile => sessione.disponibile && !_riposoLungo;
   static bool _musicaAccesa = false, _sbloccoInPrimoPiano = false;
   static AppLifecycleListener? _ciclo;
 
@@ -84,11 +107,14 @@ class Effetti {
   static void carica(SharedPreferences p) {
     _p = p;
     suoni = p.getBool('affinity-suoni') ?? true;
+    _voceMira = p.getBool('affinity-voce-mira') ?? suoni;
+    if (!_prova) _osservaVisibilita();
     vibrazioni = p.getBool('affinity-vibrazioni') ?? true;
     musica = p.getBool('affinity-musica') ?? true; // accesa di default (13/12/2026, regola di Andrei: funzioni nuove accese)
   }
 
-  static Future<void> imposta({bool? suoni, bool? vibrazioni, bool? musica}) async {
+  static Future<void> imposta({bool? suoni, bool? vibrazioni, bool? musica, bool? voceMira}) async {
+    _voceMira = voceMira ?? Effetti.voceMira;
     if (suoni != null) {
       Effetti.suoni = suoni;
       if (!suoni) {
@@ -103,6 +129,7 @@ class Effetti {
       Effetti.musica = musica;
       musica ? await avviaMusica() : await fermaMusica();
     }
+    await _p?.setBool('affinity-voce-mira', Effetti.voceMira);
     await _p?.setBool('affinity-suoni', Effetti.suoni);
     await _p?.setBool('affinity-vibrazioni', Effetti.vibrazioni);
     await _p?.setBool('affinity-musica', Effetti.musica);
@@ -199,12 +226,12 @@ class Effetti {
 
   /// I tre timbri si preparano in parallelo senza aspettare la prima lettera.
   static Future<void> preparaTasti() async {
-    if (_preparati || !suoni || _prova || !_inVista) return;
+    if (_preparati || !suoni || _prova || !sessione.disponibile) return;
     _preparati = true;
     _osservaVisibilita();
     final generazione = _generazione;
     await _contestoAudio();
-    if (!suoni || !_inVista || generazione != _generazione) {
+    if (!suoni || !sessione.disponibile || generazione != _generazione) {
       _preparati = false;
       return;
     }
@@ -258,7 +285,7 @@ class Effetti {
   };
 
   static Future<void> _firmaGuida() async {
-    if (!suoni || _prova || !_inVista || _sbloccoInPrimoPiano ||
+    if (!suoni || _prova || !sessione.disponibile || _sbloccoInPrimoPiano ||
         (_ultimoEsito.isRunning && _ultimoEsito.elapsedMilliseconds < 2150) ||
         (_ultimaFirma.isRunning && _ultimaFirma.elapsedMilliseconds < 2800) ||
         _voci[4].occupata) return;
@@ -273,7 +300,7 @@ class Effetti {
 
   static Future<void> _esito(String nome, double livello) {
     if (nome == 'persa') _annullaEco();
-    if (!suoni || _prova || !_inVista) return Future.value();
+    if (!suoni || _prova || !sessione.disponibile) return Future.value();
     _ultimoEsito..reset()..start();
     _voci[3].ferma();
     if (musica && _musicaAccesa && _visibile && !_sbloccoInPrimoPiano) {
@@ -320,18 +347,19 @@ class Effetti {
     // Si può finire il caricamento quando l'app è già coperta. Il listener
     // vedrà solo i cambi successivi, quindi va letto anche lo stato iniziale.
     final stato = WidgetsBinding.instance.lifecycleState;
-    _inVista = stato == null || stato == AppLifecycleState.resumed;
+    if (!kIsWeb && Platform.isIOS) sessione.osservaIOS();
+    _visibilita(stato == null || stato == AppLifecycleState.resumed);
     _ciclo = AppLifecycleListener(
       onStateChange: (stato) => _visibilita(stato == AppLifecycleState.resumed),
     );
   }
 
   static Future<void> _riproduci(int canale, String file, double livello, {int? scadenzaMs}) async {
-    if (!suoni || _prova || !_inVista) return;
+    if (!suoni || _prova || !sessione.disponibile) return;
     _osservaVisibilita();
     final generazione = _generazione;
     await _contestoAudio();
-    if (!suoni || !_inVista || generazione != _generazione) return;
+    if (!suoni || !sessione.disponibile || generazione != _generazione) return;
     await _voci[canale].suona(file, livello, scadenzaMs: canale < 3 ? 120 : scadenzaMs);
   }
 
@@ -659,7 +687,16 @@ class Effetti {
   static void _visibilita(bool visibile) {
     if (_inVista == visibile) return;
     _inVista = visibile;
-    if (!visibile) {
+    if (!visibile) _annullaEco();
+    sessione.primoPiano(visibile);
+  }
+
+  static void _aggiornaUscita() {
+    final disponibile = sessione.disponibile;
+    if (_ultimaUscita == disponibile) return;
+    _ultimaUscita = disponibile;
+    if (!disponibile) {
+      _parlato.annulla();
       ++_transizione;
       _annullaEco();
       _fermaEffetti();
@@ -758,7 +795,7 @@ class Effetti {
     });
   }
 
-  static double get _gain => _sbloccoInPrimoPiano ? 0 : _sottofondo * _livelloPartita;
+  static double get _gain => _sbloccoInPrimoPiano ? 0 : _sottofondo * _livelloPartita * _parlato.livello;
 
   /// Volume dei brani del server: un po' più su quando sei vicino alla parola.
   static double _volumeRemoto() => _gain * (.55 * (1 + .15 * _mix)).clamp(0.0, 1.0);

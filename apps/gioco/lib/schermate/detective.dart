@@ -1,4 +1,5 @@
 import '../widget/scena_musica.dart';
+import '../servizi/modi.dart';
 import '../widget/modalita/campo_parola.dart';
 import '../widget/stato_vuoto.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
@@ -64,6 +65,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
   final List<(String, double)> _tentativi = [];
   final List<bool> _aiutato = [];
   bool _indizio = false, _iniziale = false, _premiato = false;
+  PremioModo? _accredito;
 
   /// Scelta su ogni indizio, chiave "capitolo-indice": true = tenuto, false = scartato.
   final Map<String, bool> _scelte = {};
@@ -494,6 +496,8 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
     _premiato = true;
     // L'utente può uscire o aprire il caso successivo mentre si salva.
     final gioco = g, caso = _caso!, premio = _monete;
+    final sessione = (gioco.account.token, gioco.account.codice);
+    _accredito = PremioModo(premio, null);
     final esito = <String, dynamic>{
       'tipo': 'detective',
       'titolo': _caso!.titolo,
@@ -506,9 +510,11 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
       'movente': _moventeGiusto,
     };
     await CopertineCasi.segnaConcluso(gioco, caso.id);
-    await gioco.progressi.aggiungiMonete(premio, 'detective');
+    if (sessione != (gioco.account.token, gioco.account.codice)) return;
+    final ricevuta = await PremioModo.riscuoti(gioco, 'detective', premio);
+    if (sessione != (gioco.account.token, gioco.account.codice)) return;
     gioco.feedback.aggiungi(esito);
-    if (mounted && _caso == caso && _fase == _Fase.esito) setState(() {});
+    if (mounted && _caso == caso && _fase == _Fase.esito) setState(() => _accredito = ricevuta);
   }
 
   @override
@@ -1054,7 +1060,10 @@ class _SchermataDetectiveState extends State<SchermataDetective> with ScenaMusic
             const SizedBox(height: 10),
             Text(tr('Indizi giudicati bene: {scelteGiuste} su {tuttiConScelta}', {'scelteGiuste': _scelteGiuste, 'tuttiConScelta': _tuttiConScelta.length}), style: const TextStyle(color: kSmorto)),
             const SizedBox(height: 8),
-            Monete(_monete, dimensione: 22),
+            if (_accredito?.confermato case final int n when n > 0)
+              Monete(n, dimensione: 22)
+            else if (_accredito != null)
+              Text(_accredito!.testo(), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
           ]),
         ),
         const SizedBox(height: 14),

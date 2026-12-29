@@ -7,7 +7,7 @@ import '../servizi/lingua.dart';
 import 'figure_celesti.dart';
 import 'regia_esito.dart';
 
-enum Impresa { ultimoSecondo, record, cometa, eclissi, rinascita }
+enum Impresa { ultimoSecondo, record, cometa, eclissi, rinascita, mondo }
 
 /// Confronto omogeneo con le vittorie locali sullo stesso enigma e nello
 /// stesso modo. Il primo elemento è l'esito appena salvato da Gioco.fine.
@@ -18,9 +18,13 @@ Impresa? impresaDi(Partita p, List<Map<String, dynamic>> storico,
   bool stessa(Map<String, dynamic> x) =>
       x['id'] == p.enigma.id &&
       x['m'] == p.modo.name &&
+      x['l'] == storico.first['l'] &&
+      x['libera'] == storico.first['libera'] &&
       x['r'] == true &&
       x['s'] is int;
-  if (storico.isNotEmpty && stessa(storico.first)) {
+  if (storico.isNotEmpty &&
+      (storico.first['l'] == null || storico.first['l'] == p.enigma.lingua) &&
+      stessa(storico.first)) {
     final prima = storico.skip(1).where(stessa);
     if (prima.isNotEmpty &&
         prima.every((x) => (x['s'] as int) > (storico.first['s'] as int)))
@@ -79,6 +83,19 @@ class _Impresa extends CustomPainter {
     for (final verso in [-1, 1]) {
       final o = centro + Offset(verso * s.width * .395, 0);
       switch (tipo) {
+        case Impresa.mondo:
+          // Due archi di cinque luci chiudono il sentiero dei dieci livelli.
+          final inizio = verso == 1 ? -math.pi / 2 : 1.5 * math.pi;
+          final angolo = verso * math.pi * 1.6;
+          c.drawArc(Rect.fromCircle(center: o, radius: r), inizio, angolo * t,
+              false, p..style = PaintingStyle.stroke);
+          for (var i = 0; i <= 4; i++) {
+            if (t >= i / 4) {
+              stella(o + Offset.fromDirection(inizio + angolo * i / 4, r),
+                  r * .34);
+            }
+          }
+          stella(o, r * .60 * t);
         case Impresa.ultimoSecondo:
           c.drawArc(Rect.fromCircle(center: o, radius: r), -math.pi / 2,
               2 * math.pi * t, false, p..style = PaintingStyle.stroke);
