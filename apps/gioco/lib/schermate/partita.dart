@@ -547,7 +547,7 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
   void _lettera(String lettera) {
     if (_p.finita) return;
     final testo = _input.value.testo;
-    _input.value = (testo: testo.length < 30 ? testo + lettera : testo, avviso: null, correzione: null, sconosciuta: null);
+    _input.value = (testo: testo.length < 40 ? testo + lettera : testo, avviso: null, correzione: null, sconosciuta: null);
     if (_suggerimenti.value.isNotEmpty) _suggerimenti.value = const [];
   }
 

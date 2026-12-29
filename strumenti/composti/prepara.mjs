@@ -23,6 +23,8 @@ function metti(l, testo) {
   if (!/[ '-]/.test(v) || v.length < 4 || v.length > 40) return;
   // solo le lettere della tastiera di quella lingua (le altre non si possono scrivere)
   if (!/^[\p{L}][\p{L}' -]*[\p{L}]$/u.test(v)) return;
+  // sigle del nazismo raccolte da Wikidata
+  if (l === "de" && /^(ss|sa|hj|nsdap|ns)[ -]/.test(v)) return;
   const k = piana(v);
   // attaccata è già una parola del gioco («week-end»): il gioco la riconosce da solo
   if (k.length < 4 || vocabolari[l].has(k)) return;

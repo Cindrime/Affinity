@@ -190,7 +190,7 @@ class _ScriviState extends State<_Scrivi> {
         const SizedBox(height: 8),
         Tastiera(
           onLettera: (l) => setState(() {
-            if (_t.length < 24) _t += l;
+            if (_t.length < 40) _t += l;
           }),
           onCancella: () => setState(() {
             if (_t.isNotEmpty) _t = _t.substring(0, _t.length - 1);
@@ -288,7 +288,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
   Future<void> _invia(String w) async {
     if (_fine || _valutando || _resta <= 0) return;
     _respinta = null;
-    final p = normalizza(w);
+    final p = g.sasd.forma(w) ?? normalizza(w);
     if (!g.sasd.conosce(p)) return setState(() => _msg = tr('Non conosco «{p}»', {'p': p}));
     if (_catena.any((x) => x.$1 == p)) return setState(() => _msg = tr('«{p}» è già nella catena', {'p': p}));
     final ultima = _catena.last.$1;
@@ -736,7 +736,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
 
   void _invia(String w) {
     if (_chiusa) return;
-    final p = normalizza(w);
+    final p = g.sasd.forma(w) ?? normalizza(w);
     if (!g.sasd.conosce(p)) return setState(() => _msg = tr('Non conosco «{p}»', {'p': p}));
     if (p == _a || p == _b) return setState(() => _msg = tr('Non vale usare le due parole!'));
     final sa = _sim(g, _a, p), sb = _sim(g, _b, p), v = math.min(sa, sb);

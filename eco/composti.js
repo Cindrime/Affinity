@@ -63,7 +63,7 @@ export async function percentualeTesto(env, lingua, id, testo, valuta, esatta = 
     const x = esatta(p) ? PEZZO_SOLUZIONE : await valuta(p);
     if (x != null && (migliore == null || x > migliore)) migliore = x;
   }
-  return migliore;
+  return migliore ?? 0; // composto conosciuto, nessun legame
 }
 
 /** La parola è una voce dell'elenco (con l'interruttore acceso)? */
