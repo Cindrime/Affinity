@@ -17,7 +17,7 @@
  ],
  "_leggimi_correzioni": "Correzioni di enigmi già importati (strumenti/mira_import/correzioni/): ogni file entra una volta, lo stato non cambia e ciò che l'admin ha già modificato resta suo.",
  "correzioni": [
-  "2026-12-29_campione.json"
+  "2026-12-29_campione.json", "2026-12-29_lettura_completa.json"
  ],
  "_leggimi_traduzioni": "Traduzioni di Mira degli enigmi già approvati (strumenti/mira_import/traduzioni/): ogni file entra una volta, le lingue si aggiungono all'enigma che resta approvato. Aggiungere qui il nome del file.",
  "traduzioni": [

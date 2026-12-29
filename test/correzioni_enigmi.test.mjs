@@ -38,13 +38,15 @@ test("correzioni: entrano una volta, stato e modifiche dell'admin restano", asyn
   assert.equal((await a.chiama("/api/enigmi-correggi", { corpo: [c] })).j?.corretti, undefined, "da fuori non si raggiunge");
 });
 
-test("il file delle correzioni combacia con gli enigmi importati e non crea bocciati", () => {
+test("i file delle correzioni combaciano con gli enigmi importati e non crea bocciati", () => {
   let n = 993; const M = {};
   for (let g = 1; g <= 8; g++) for (const e of leggi(`enigmi/2026-12-29_gruppo_${g}.json`)) M["aehtra-" + ++n] = e;
   assert.equal(n, 2545);
-  for (const c of leggi("correzioni/2026-12-29_campione.json")) {
+  for (const f of leggi("indice.json").correzioni) for (const c of leggi("correzioni/" + f)) {
     const r = correggi(M[c.id], c);
-    assert.ok(r.cambi, c.id + " " + (r.motivo || "nessun cambio"));
+    assert.ok(r.cambi, f + " " + c.id + " " + (r.motivo || "nessun cambio"));
+    for (const t of c.testi || []) assert.equal(r.enigma.lingue[t.lingua][t.campo][t.indice], t.dopo, f + " " + c.id);
+    M[c.id] = r.enigma;
     assert.notEqual(valuta(r.enigma).colore, "rosso", c.id);
   }
 });
