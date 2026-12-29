@@ -62,7 +62,7 @@ struct Statement {
      !s.length || !w.length || s.length>64 || w.length>64 || [s caseInsensitiveCompare:w]==NSOrderedSame)
     return fail(@"invalid");
   NSString *l=[lang isEqual:@"pt-BR"]?@"pt":lang;
-  NSString *dir=[NSBundle.mainBundle pathForResource:@"R8" ofType:@"bundle"];
+  NSString *dir=[NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"AllusiveModel"];
   if(!dir) return fail(@"missing_bundle");
   if(!_tokens){
     NSString *db=[dir stringByAppendingPathComponent:@"tokens.db"];

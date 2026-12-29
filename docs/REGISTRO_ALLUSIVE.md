@@ -396,3 +396,5 @@ Controlla il job precedente e distingue cache assente da server irraggiungibile.
 Verifica gli upload Apple prima di ogni decisione sul nuovo invio.
 
 Richiede riscontro Apple completo fino alla 2518 prima del recupero.
+
+Il primo archivio R9 è stato firmato, ma Apple non ha ricevuto la build. Codemagic ha confermato il confronto IT e pt-BR tra PyTorch e C++ su R9 reale. Il secondo archivio include una cartella esplicita di risorse Runner, verifica hash e destinatario prima di inviare. TestFlight resta da verificare.

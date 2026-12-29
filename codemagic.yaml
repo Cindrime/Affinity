@@ -86,8 +86,8 @@ workflows:
           sh r8/prepare.sh "$work/mobile-r9"
           xcrun clang++ -std=c++17 -O3 r8/ios/Classes/R8.cpp r8/fixture.cpp -framework Accelerate -lsqlite3 -o /tmp/r8-fixture
           /tmp/r8-fixture r8/ios/R8.bundle "$work/reference.txt"
-          python3 -m venv /tmp/r8-asc
-          /tmp/r8-asc/bin/pip install -q pyjwt cryptography
+          python3.12 -m venv /tmp/r8-asc
+          /tmp/r8-asc/bin/pip install -q pyjwt cryptography certifi
       - name: Chiave per scaricare aehtra_core
         script: |
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
@@ -166,6 +166,15 @@ workflows:
           gem list -i xcodeproj >/dev/null 2>&1 || gem install xcodeproj --no-document
           ruby ios_extra/aggiungi_widget.rb
           ruby ios_extra/aggiungi_lingue.rb
+          mv r8/ios/R8.bundle ios/AllusiveModel
+          ruby -rxcodeproj -e '
+            p = Xcodeproj::Project.open("ios/Runner.xcodeproj")
+            runner = p.targets.find { |t| t.name == "Runner" } or abort("Runner")
+            ref = p.main_group.new_reference("AllusiveModel")
+            ref.last_known_file_type = "folder"
+            runner.resources_build_phase.add_file_reference(ref, true)
+            p.save'
+          test -s ios/AllusiveModel/d.r8
           sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/g' ios/Runner.xcodeproj/project.pbxproj
           sed -i '' 's/CODE_SIGNING_ALLOWED = NO;//g; s/CODE_SIGNING_REQUIRED = NO;//g' ios/Runner.xcodeproj/project.pbxproj
       - name: Pacchetti, icona e schermata di avvio
@@ -233,14 +242,22 @@ workflows:
           if [ -n "$trovati" ]; then echo "Framework AppTrackingTransparency collegato da:$trovati"; exit 1; fi
           ls "$A/Frameworks" | grep -i -E "googlemobileads|usermessaging" && { echo "SDK Google Ads ancora nell'app"; exit 1; }
           echo "OK: nessun framework ATT, nessun SDK pubblicità"
+      - name: Verifica hash nella app firmata
+        working_directory: apps/gioco
+        script: |
+          set -e
+          /tmp/r8-asc/bin/python r8/check.py "$CM_BUILD_DIR/Allusive.xcarchive/Products/Applications/Runner.app/AllusiveModel"
+      - name: Verifica plugin e destinatario unico
+        working_directory: apps/gioco
+        script: |
+          set -e
+          grep -q AllusiveR8Plugin ios/Runner/GeneratedPluginRegistrant.m
+          test "${R8_UPLOAD:-}" = internal
+          /tmp/r8-asc/bin/python r8/asc.py preflight
       - name: Invio a App Store Connect (TestFlight)
         working_directory: apps/gioco
         script: |
           set -e
-          python3 r8/check.py "$CM_BUILD_DIR/Allusive.xcarchive/Products/Applications/Runner.app/R8.bundle"
-          grep -q AllusiveR8Plugin ios/Runner/GeneratedPluginRegistrant.m
-          test "${R8_UPLOAD:-}" = internal
-          /tmp/r8-asc/bin/python r8/asc.py preflight
           KID=$APP_STORE_CONNECT_KEY_IDENTIFIER
           sed "s/SQUADRA_APPLE/$APPLE_TEAM_ID/; s|PROFILO_APP|$PROFILO_APP|; s|PROFILO_WIDGET|$PROFILO_WIDGET|" ios_extra/ExportOptions-store.plist > /tmp/ExportOptions.plist
           /usr/libexec/PlistBuddy -c "Add :testFlightInternalTestingOnly bool true" /tmp/ExportOptions.plist
@@ -250,7 +267,9 @@ workflows:
             -authenticationKeyID "$KID" -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
           echo "Allusive $AFFINITY_VERSIONE ($AFFINITY_BUILD) inviata a App Store Connect"
           echo "$AFFINITY_BUILD" > "$CM_BUILD_DIR/numero_build.txt"
-          /tmp/r8-asc/bin/python r8/asc.py status
+      - name: Elaborazione Apple e conferma Andrei
+        working_directory: apps/gioco
+        script: /tmp/r8-asc/bin/python r8/asc.py status
       - name: Pulizia chiave
         script: rm -rf ~/private_keys
     artifacts:

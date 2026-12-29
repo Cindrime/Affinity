@@ -8,7 +8,6 @@ Pod::Spec.new do |s|
   s.source = { :path => '.' }
   s.source_files = 'Classes/**/*.{h,mm,cpp}'
   s.public_header_files = 'Classes/AllusiveR8Plugin.h'
-  s.resources = 'R8.bundle' if File.directory?(File.join(__dir__, 'R8.bundle'))
   s.dependency 'Flutter'
   s.platform = :ios, '14.0'
   s.frameworks = 'Accelerate'

@@ -6,6 +6,8 @@ import json
 import urllib.request
 import urllib.parse
 import jwt
+import ssl
+import certifi
 
 def require(condition, message):
     if not condition:
@@ -19,7 +21,7 @@ def read(endpoint, *, allow_page=False, **params):
                      os.environ["APP_STORE_CONNECT_PRIVATE_KEY"].strip()+"\n",
                      algorithm="ES256", headers={"kid":os.environ["APP_STORE_CONNECT_KEY_IDENTIFIER"]})
     request=urllib.request.Request(url,headers={"Authorization":"Bearer "+token})
-    with urllib.request.urlopen(request,timeout=30) as response:
+    with urllib.request.urlopen(request,timeout=30,context=ssl.create_default_context(cafile=certifi.where())) as response:
         body=json.load(response)
     require(allow_page or not body.get("links",{}).get("next"),"pagination")
     return body["data"]
