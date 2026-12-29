@@ -384,3 +384,5 @@ R9 Bekko + Harrier (0,499 / 0,685 / 0,745) precede R11 (0,499 / 0,678 / 0,740) s
 Controllo del primo passaggio Codemagic R9 fallito prima della firma. Il monitor riporta solo metadati e classi di errore consentite.
 
 Diagnosi CM tramite confronto del log privato con una lista chiusa di errori. Nessuna pubblicazione di URL o contenuto del log.
+
+Misura la durata del passaggio fallito e limita la lettura ai domini dei log CI.

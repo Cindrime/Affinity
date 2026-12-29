@@ -115,11 +115,16 @@ if __name__ == "__main__":
                         print('R8CHECK',k,a[k])
                 import urllib.parse, urllib.request
                 link=a.get('logUrl','')
+                if link.startswith('/') and not link.startswith('//'):link='https://api.codemagic.io'+link
                 parts=urllib.parse.urlsplit(link)
                 host=parts.hostname or ''
-                print("R8CHECK host",host if host in ("api.codemagic.io","codemagic.io","storage.googleapis.com") else "other")
+                print("R8CHECK host",".".join(host.split(".")[-2:]) if host else "empty")
+                try:
+                    from datetime import datetime
+                    print('R8CHECK seconds',round((datetime.fromisoformat(a["finishedAt"])-datetime.fromisoformat(a["startedAt"])).total_seconds(),2))
+                except Exception: pass
                 trace=""
-                if host in ('api.codemagic.io','codemagic.io','storage.googleapis.com') and parts.scheme=='https':
+                if (host=='codemagic.io' or host.endswith(('.codemagic.io','.amazonaws.com','.googleapis.com','.googleusercontent.com'))) and parts.scheme=='https':
                     class NoForward(urllib.request.HTTPRedirectHandler):
                         def redirect_request(self,*args):return None
                     hdr={'x-auth-token':os.environ['CM']} if host=='api.codemagic.io' else {}
