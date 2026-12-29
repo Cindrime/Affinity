@@ -79,6 +79,20 @@ if __name__ == "__main__":
     require(os.environ["RAMO"]=="codex/r8-ios-local", "branch")
     mode=os.environ["FASE"]
     _apple,_,app=inspect()
+    if mode=="verifica":
+        code,d=asc("GET",f"/v1/apps/{_apple}/buildUploads?limit=200")
+        require(code==200 and not d.get("links",{}).get("next"),"upload history incomplete")
+        for item in sorted(d['data'],key=lambda r:int(r['attributes']['cfBundleVersion']),reverse=True)[:2]:
+            a=item["attributes"]
+            state=a.get("state",{})
+            print("R8CHECK Apple upload",a["cfBundleVersion"],state.get("state") if isinstance(state,dict) else state)
+        code,b=cm("GET","/builds/6b34003eb2e748edcbf50874")
+        require(code==200,"CM status")
+        current=b.get("build",b)
+        require(current["appId"]==app,"app")
+        print("R8CHECK Mac",current["status"])
+        for j,step in enumerate(current["buildActions"]):
+            if j>=25:print("R8CHECK Mac step",j,step.get("status"))
     if mode=="prepara": prepare(app)
     if mode=="pulizia": cleanup(app)
 
