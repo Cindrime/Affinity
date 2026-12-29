@@ -49,3 +49,26 @@ for b in https://cindrime.eu https://affinity.sascau1607.workers.dev; do
     done
   done
 done
+echo "== stime (29/12: enigmi nuovi senza voti e parole mai giudicate, anche composte)"
+python3 - <<'P'
+import json,urllib.request,time,gzip,collections
+B='https://cindrime.eu'
+def leggi(u):
+    r=urllib.request.Request(B+u,headers={'user-agent':'curl/8','accept-encoding':'gzip'}); t=time.time()
+    with urllib.request.urlopen(r,timeout=60) as f: b=f.read(); b=gzip.decompress(b) if b[:2]==b'\x1f\x8b' else b
+    return json.loads(b),time.time()-t
+try:
+    d,_=leggi('/api/enigmi?approvati=1'); E=d if isinstance(d,list) else d.get('enigmi') or d.get('elenco') or []
+    E=sorted((e for e in E if str(e.get('id','')).startswith('aehtra-')),key=lambda e:-int(e['id'].split('-')[1])); print('approvati aehtra',len(E))
+    passo=max(1,len(E)//12)
+    for l in ['it','en','es','pt','fr','de']:
+        ok=vuoti=0; T=[]
+        for e in E[:4]+E[4::passo][:12]:
+            try: j,t=leggi(f"/api/affinita/mira/{l}/enigma/{e['id']}"); r=(j.get('righe') or '').split('\n')[1:]; T.append(t)
+            except Exception as x: r=[]
+            if r: ok+=1
+            else: vuoti+=1; print('   senza legami',l,e['id'],e.get('parola'))
+            if e in E[:2]: print('  ',l,e['id'],len(r),'legami,',sum(' ' in x for x in r),'con lo spazio, primi:',[x.replace('\t',' ') for x in r[:8]])
+        print(l,'con legami',ok,'senza',vuoti,'tempo medio',round(sum(T)/max(1,len(T)),2),'s')
+except Exception as e: print('stime non leggibili:',repr(e))
+P
