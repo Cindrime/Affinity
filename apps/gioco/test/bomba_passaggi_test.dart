@@ -173,7 +173,8 @@ void main() {
     await _tocca(t, find.text('Nuova bomba'));
     expect(find.textContaining('Enigmi esauriti'), findsOneWidget);
     await _tocca(t, find.text('Classifica'));
-    expect(find.text('-50'), findsOneWidget);
+    // Il totale e, sotto, la variazione del round.
+    expect(find.text('-50'), findsNWidgets(2));
     expect(find.text('0'), findsNWidgets(2));
     await t.pumpWidget(const SizedBox());
   });

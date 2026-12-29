@@ -96,7 +96,7 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Bomba sospesa nel dialogo e rivincita con un solo premio',
+  testWidgets('Bomba scade anche col dialogo aperto e rivincita con un solo premio',
       (t) async {
     final gioco = await apriVista(t, 'it', (g) => SchermataParty(gioco: g),
         (_) async => http.Response('{}', 503));
@@ -125,11 +125,12 @@ void main() {
     expect(find.text('Chiudere la serata?'), findsOneWidget);
     await t.pump(const Duration(seconds: 60));
     await premi('Continua');
-    expect(find.textContaining('La parola era'), findsNothing);
-    for (var i = 0; i < 3; i++) {
+    // La miccia ha una scadenza vera: aprire il dialogo non regala tempo.
+    expect(find.textContaining('La parola era'), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      await premi('Nuova bomba');
       await t.pump(const Duration(seconds: 55));
       await t.pumpAndSettle();
-      if (i < 2) await premi('Nuova bomba');
     }
     await premi('Classifica');
     await premi('Il podio!');
