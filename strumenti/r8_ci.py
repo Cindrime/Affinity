@@ -82,6 +82,15 @@ if __name__ == "__main__":
     if mode=="prepara": prepare(app)
     if mode=="pulizia": cleanup(app)
 
+    def no_upload():
+        code,d=asc('GET',f'/v1/apps/{_apple}/buildUploads?limit=200')
+        require(code==200 and not d.get("links",{}).get("next"),"upload history incomplete")
+        nums=[int(row["attributes"]["cfBundleVersion"]) for row in d["data"]]
+        print("R8CHECK latest upload", max(nums))
+        require(max(nums)==2518,"verify new upload")
+        code,d=asc('GET',f'/v1/builds?filter[app]={_apple}&sort=-uploadedDate&limit=1')
+        require(code==200 and d["data"][0]["attributes"]["version"]=="2518","verify latest build")
+
     if mode=="archivio":
         require(os.environ.get("SOLO_CONTROLLO")=="false","read-only")
         rows=once(app)
@@ -91,7 +100,10 @@ if __name__ == "__main__":
         require(code==200,"previous status")
         prior=body.get("build",body)
         require(prior["appId"]==app and prior["status"]=="failed","no duplicate")
-        require(not any(a.get("name","").startswith("Invio") and a.get("status") not in (None,"skipped","pending")
+        if previous=="6b33f8ebc6726c333b663638":
+            no_upload()
+        else:
+            require(not any(a.get("name","").startswith("Invio") and a.get("status") not in (None,"skipped","pending")
                         for a in prior["buildActions"]),"check upload")
         require(len(rows)==2,"missing transfer")
         code,body=cm("POST","/builds",{"appId":app,"workflowId":"allusive-testflight",
@@ -116,9 +128,4 @@ if __name__ == "__main__":
                 from datetime import datetime
                 print("R8CHECK seconds",round((datetime.fromisoformat(a["finishedAt"])-datetime.fromisoformat(a["startedAt"])).total_seconds(),2))
                 print("R8CHECK log",bool(a.get('logUrl')))
-        code,d=asc('GET',f'/v1/apps/{_apple}/buildUploads?limit=10&sort=-uploadedDate')
-        print("R8CHECK upload HTTP",code)
-        if code==200:
-            for row in d['data'][:3]:
-                attrs=row['attributes']
-                print('R8CHECK upload',attrs.get('cfBundleVersion'),attrs.get('state'),attrs.get('uploadedDate'))
+        if bid=="6b33f8ebc6726c333b663638": no_upload()

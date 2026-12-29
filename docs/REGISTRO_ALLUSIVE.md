@@ -394,3 +394,5 @@ Separa ricezione e verifica Mac dopo errore prima della firma e misura in Solo i
 Controlla il job precedente e distingue cache assente da server irraggiungibile.
 
 Verifica gli upload Apple prima di ogni decisione sul nuovo invio.
+
+Richiede riscontro Apple completo fino alla 2518 prima del recupero.
