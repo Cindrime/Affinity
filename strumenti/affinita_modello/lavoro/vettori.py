@@ -4,7 +4,7 @@ from transformers import AutoTokenizer,AutoModel
 from parole import parole
 k,p,n,ling,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4].split(','),sys.argv[5]
 D=__file__.rsplit('/',1)[0]+'/'
-m=json.load(open(D+'modelli.json'))[k]; P=parole()
+m=json.load(open(D+'modelli.json'))[k]; P=parole() if len(sys.argv)<7 else json.load(open(sys.argv[6]))
 N={'it':'italiano','en':'English','es':'español','pt':'português','fr':'français','de':'Deutsch'}
 T=[m['t'].format(w=w,n=N[l]) for l in ling for w in P[l]]
 a,b=len(T)*p//n,len(T)*(p+1)//n; T=T[a:b]
