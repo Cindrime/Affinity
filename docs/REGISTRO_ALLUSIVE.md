@@ -7,7 +7,7 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 
 ## Economia e risultati delle partite · 28/12/2026
 
-**Ramo** `codex/allusive-collezione-3d`, base `7be3c8d4`. App Flutter e logica del server in `eco/`. Nessuna modifica alle affinità, ai prezzi, alle soglie o alla formula dei premi. Nessun aggiornamento in produzione. Per applicare tutte le correzioni occorre distribuire anche il server.
+**Ramo** `allusive-collezione-3d`, base `7be3c8d4`. App Flutter e logica del server in `eco/`. Nessuna modifica alle affinità, ai prezzi, alle soglie o alla formula dei premi. Nessun aggiornamento in produzione. Per applicare tutte le correzioni occorre distribuire anche il server.
 
 **Confronto prima e dopo.** In 600 partite locali (450 vittorie, 150 rese, 180 prime soluzioni), i casi in cui la variazione mostrata differiva di un punto dalla differenza tra le due abilità visibili scendono da 158 a zero. Restano 9.123 XP e 4.351 monete finali partendo da 120. Due chiusure della stessa partita registrano una sola vittoria, un solo esito e una sola variazione. Le rivincite restano distinte. Altri 1.120 esiti verificano sette difficoltà, tentativi alle soglie, indizi, aiuti extra, stelle e punti della manche. Prova del riepilogo a 320 × 568 e 430 × 932 per vittoria con premio parziale, vittoria senza accredito e sconfitta.
 
@@ -21,7 +21,7 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 
 ## Stabilità e consumi prima della consegna · 28/12/2026
 
-Interventi in `apps/gioco` sul ramo `codex/allusive-collezione-3d`, a partire da `6dc57cad`. Nessun cambio al motore delle affinità, ai modelli 3D o ai materiali App Store.
+Interventi in `apps/gioco` sul ramo `allusive-collezione-3d`, a partire da `6dc57cad`. Nessun cambio al motore delle affinità, ai modelli 3D o ai materiali App Store.
 
 - **Grafica.** L’orologio comune salta i battiti che tutti i cicli avrebbero scartato. Con la base a 20 Hz e soli effetti a 10 e 5 Hz programma 10 risvegli al secondo. Un effetto senza limite riporta il timer alla frequenza piena. Le liste degli ascoltatori si copiano solo quando cambiano. Video del Profilo, stemmi, particelle e visore 3D tengono conto di visibilità, accessibilità e stato dell’app. Anche una chiusura durante l’avvio del video rilascia il lettore. Nello Shop le azioni dell’anteprima sfondo restano raggiungibili con testo al 150% a 320 × 568, 430 × 932 e 844 × 390.
 - **Rete.** Sospesi i cicli di aggiornamento di Home e tornei in background. Le letture di stato di duelli, stanze e tornei non si sovrappongono. Si scarta una risposta superata dalla pausa e si recupera lo stato al rientro. In caso di errori ripetuti i tornei rallentano le richieste. Una mossa in coda non segue il giocatore su un altro account. Una disconnessione temporanea conserva la ripresa della stanza. Un round già risolto resta sul tabellone in 2 contro 2 e Battaglia.
@@ -55,7 +55,7 @@ Superati 81 test Flutter su permessi, Osservatorio, Bacheca, dettagli, ricompens
 
 ## Otto interventi per l’aggiornamento · 28/12/2026
 
-Ramo `codex/allusive-collezione-3d`, base `1b2f85bd`. Integrazione in Flutter, plugin iOS locale e unione dei progressi in Eco. Affinità invariate.
+Ramo `allusive-collezione-3d`, base `1b2f85bd`. Integrazione in Flutter, plugin iOS locale e unione dei progressi in Eco. Affinità invariate.
 
 1. In Classica anche la vittoria su un enigma già incontrato allunga la serie. La resa la interrompe. Il premio di serie è separato dalla prima soluzione, con una riscossione per soglia e giorno e un tetto di 100 monete. Il saldo online richiede conferma. La sincronizzazione preserva record e soglie già impegnate.
 2. Condivisioni localizzate in sei lingue, con percorso Daily senza soluzione e marchio Allusive.
@@ -137,11 +137,9 @@ Lavoro nell'app Flutter sul ramo `allusive-collezione-3d` dopo `5b7d74dd`. Nessu
 
 ## Collezione 3D · 27/12/2026
 
-- **Integrata sul ramo `allusive-collezione-3d`** a partire da `e7b2d4a0`. La Bacheca apre il catalogo con 160 illustrazioni e relative sculture statiche. Collegamenti contestuali in Profilo, Negozio, Avventura, Svela dopo la soluzione, Prova di grado e Ruota. La consultazione non assegna premi e non cambia lo stato degli acquisti. Interruttore `funzioni.collezione_3d`.
 - **Modelli**. 160 sculture rifinite in Blender. Rigenerati da riferimenti isolati i cinque busti 0041, 0044, 0045, 0051 e 0053 e i trofei 0628, 0635, 0646 e 0675. Conservati gli ID e le illustrazioni di gioco. Il retro è una ricostruzione artistica. I GLB pesano insieme 118,92 MB prima del confezionamento e contengono 1.966.590 triangoli complessivi.
 
-- **Integrata sul ramo `codex/allusive-collezione-3d`** a partire da `e7b2d4a0`. Dal 28/12 il catalogo in Bacheca è riservato agli amministratori, con 160 illustrazioni e relative sculture statiche. Collegamenti contestuali in Profilo, Negozio, Avventura, Svela dopo la soluzione, Prova di grado e Ruota. La consultazione non assegna premi e non cambia lo stato degli acquisti. Interruttore `funzioni.collezione_3d`.
-- **Modelli**. 159 Pixal3D e un pinguino Meshy, rifiniti in Blender. Rigenerati da riferimenti isolati i cinque busti 0041, 0044, 0045, 0051 e 0053 e i trofei 0628, 0635, 0646 e 0675. Conservati gli ID e le illustrazioni di gioco. Il retro è una ricostruzione artistica. I GLB pesano insieme 118,92 MB prima del confezionamento e contengono 1.966.590 triangoli complessivi.
+- **Integrata sul ramo `allusive-collezione-3d`** a partire da `e7b2d4a0`. Dal 28/12 il catalogo in Bacheca è riservato agli amministratori, con 160 illustrazioni e relative sculture statiche. Collegamenti contestuali in Profilo, Negozio, Avventura, Svela dopo la soluzione, Prova di grado e Ruota. La consultazione non assegna premi e non cambia lo stato degli acquisti. Interruttore `funzioni.collezione_3d`.
 - **Visore**. Rotazione, zoom, confronto con il disegno e vista del rilievo. Si carica un modello alla volta, con ritorno all’illustrazione in caso di errore o protezione del dispositivo. Pagina locale generata da `apps/gioco/tool/visore_3d` con licenza Three.js incorporata. Testi nelle sei lingue.
 - **Verifiche**. Reimportazione in Blender e confronto delle impronte dei 160 file. Nessun bordo aperto o non manifold rilevato. Compilazione web release del gioco, 59 test Flutter mirati e prova degli interruttori superati. Apertura di ogni modello nel visore Flutter Web tramite ingresso di prova senza account. Da controllare su dispositivi fisici il comportamento delle WebView, il consumo e la dimensione installata. Nessuna build iOS o pubblicazione in produzione.
 
