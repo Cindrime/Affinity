@@ -114,7 +114,7 @@ if __name__ == "__main__":
                     if k in a and re.fullmatch('[0-9TZ:.-]+',str(a[k])):
                         print('R8CHECK',k,a[k])
                 import urllib.parse, urllib.request
-                link=a.get('logUrl','')
+                link=a.get('logUrl') or ''
                 if link.startswith('/') and not link.startswith('//'):link='https://api.codemagic.io'+link
                 parts=urllib.parse.urlsplit(link)
                 host=parts.hostname or ''
@@ -122,7 +122,7 @@ if __name__ == "__main__":
                 try:
                     from datetime import datetime
                     print('R8CHECK seconds',round((datetime.fromisoformat(a["finishedAt"])-datetime.fromisoformat(a["startedAt"])).total_seconds(),2))
-                except Exception: pass
+                except Exception: print("R8CHECK time", str(a["startedAt"])[:26],str(a["finishedAt"])[:26])
                 trace=""
                 if (host=='codemagic.io' or host.endswith(('.codemagic.io','.amazonaws.com','.googleapis.com','.googleusercontent.com'))) and parts.scheme=='https':
                     class NoForward(urllib.request.HTTPRedirectHandler):

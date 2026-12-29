@@ -386,3 +386,5 @@ Controllo del primo passaggio Codemagic R9 fallito prima della firma. Il monitor
 Diagnosi CM tramite confronto del log privato con una lista chiusa di errori. Nessuna pubblicazione di URL o contenuto del log.
 
 Misura la durata del passaggio fallito e limita la lettura ai domini dei log CI.
+
+Gestisce le azioni Codemagic senza log disponibile.
