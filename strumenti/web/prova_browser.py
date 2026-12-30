@@ -53,6 +53,14 @@ with sync_playwright() as pw:
                                "(KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")
             context = browser.new_context(**opzioni)
             segna_prova(context)
+            # Una riga nota permette di verificare la percentuale effettivamente mostrata dal web.
+            richieste = []
+            def affinita_enigma(route):
+                enigma = route.request.url.split("/enigma/")[1].split("?")[0]
+                richieste.append(enigma)
+                route.fulfill(json={"formato": 1, "versione": "prova", "lingua": "it", "id": enigma,
+                                    "scala": 1, "tetto": 100, "righe": "\nmare\t8700"})
+            context.route("**/api/affinita/mira/it/enigma/*", affinita_enigma)
             if telefono:
                 # Flutter riconosce l'iPhone da navigator.platform, che l'emulazione di Chromium lascia «Linux»
                 context.add_init_script("Object.defineProperty(Navigator.prototype, 'platform', {get: () => 'iPhone'})")
@@ -69,6 +77,8 @@ with sync_playwright() as pw:
             attendi_testo(page, "mare")
             page.keyboard.press("Enter")
             attendi_testo(page, "% di affinità")  # la percentuale del tentativo (testo cambiato con la grafica nuova)
+            attendi_testo(page, "87")
+            assert len(richieste) == 1, richieste
             page.get_by_role("button", name="Altro indizio").click()
             attendi_testo(page, "Indizio 2 di")
             # Dopo il clic l'indizio ha il focus. La tastiera su schermo rimane utilizzabile.
