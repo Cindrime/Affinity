@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../widget/scena_musica.dart';
 import '../widget/stato_vuoto.dart';
 import 'package:flutter/material.dart';
@@ -106,6 +108,7 @@ class _AllenamentoState extends State<Allenamento> with ScenaMusica<Allenamento>
   void initState() {
     super.initState();
     Effetti.preparaTasti();
+    if (kIsWeb) unawaited(widget.gioco.preparaLegamiDalServer(widget.enigma));
   }
 
   // ---- prima partita guidata
@@ -159,10 +162,18 @@ class _AllenamentoState extends State<Allenamento> with ScenaMusica<Allenamento>
   Future<void> invia() async {
     if (_finita || _cerca || parola.trim().isEmpty) return;
     final g = widget.gioco;
-    if (g.sasd.daCercare(parola.trim(), widget.enigma)) {
+    final tentativo = parola.trim();
+    if (kIsWeb || g.sasd.daCercare(tentativo, widget.enigma)) {
       _cerca = true;
-      await g.cercaParola(parola.trim(), widget.enigma);
-      _cerca = false;
+      try {
+        await Future.wait([
+          if (kIsWeb) g.preparaLegamiDalServer(widget.enigma, attesa: const Duration(milliseconds: 1500)),
+          if (g.sasd.daCercare(tentativo, widget.enigma)) g.cercaParola(tentativo, widget.enigma),
+        ]);
+      } finally {
+        _cerca = false;
+      }
+      if (parola.trim() != tentativo) return;
       if (!mounted || _finita || parola.trim().isEmpty) return;
     }
     final esito = partita.prova(parola.trim(), valutazione: valutaAllenamento(widget.gioco.sasd, widget.enigma, parola.trim()));
