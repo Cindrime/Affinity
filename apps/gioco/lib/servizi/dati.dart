@@ -1209,14 +1209,16 @@ class Gioco {
   }
 
   Future<Affinita> valutaEnigma(Enigma e, String t) async {
-    // legami dal server (tutti, anche i deboli): si chiedono all'inizio della partita (preparaLegamiDalServer) e qui
-    // non si aspettano MAI. 20/12/2026, Andrei: «perché ci mette così tanto per inserire le parole?»: prima ogni parola
-    // poteva aspettare il server fino a 2,5 s (e per gli enigmi senza legami sul server, come quelli del club, la
-    // richiesta ripartiva a ogni parola). Ora la parola si valuta subito con i dati del telefono; i legami arrivati dal
-    // server valgono dalla parola dopo.
     final letterale = Partita.rispostaConSegni(e, t);
     if (letterale != null) return letterale;
-    unawaited(preparaLegamiDalServer(e));
+    // Sul telefono resta il percorso immediato con i dati già scaricati. Il browser
+    // non ha quel file: se il primo tentativo precede il caricamento dell'enigma,
+    // condivide la richiesta partita all'apertura, con un limite per le reti lente.
+    if (kIsWeb) {
+      await preparaLegamiDalServer(e, attesa: const Duration(milliseconds: 1500));
+    } else {
+      unawaited(preparaLegamiDalServer(e));
+    }
     if (sasd.daCercare(t, e)) await cercaParola(t, e);
     final locale = sasd.valuta(e, t);
     if (sasd.percentuali == null || !locale.datiMancanti || !await caricaPercentuali(e.parola)) return locale;
@@ -1421,9 +1423,9 @@ class Gioco {
   Directory? _cartellaLegami(String l) => cartella == null ? null : Directory('${cartella!.path}/mira-enigmi-v1/$l');
 
   /// Chiede in sottofondo i legami dell'enigma. Il Future finisce quando sono arrivati (o al più dopo [attesa]),
-  /// ma nessuno lo aspetta durante il gioco: le parole si valutano subito con i dati del telefono.
+  /// senza interrompere il caricamento se il browser ha esaurito il tempo di attesa.
   Future<void> preparaLegamiDalServer(Enigma e, {Duration attesa = const Duration(seconds: 10)}) {
-    if (kIsWeb || Platform.environment.containsKey('FLUTTER_TEST')) return Future.value();
+    if (!kIsWeb && Platform.environment.containsKey('FLUTTER_TEST')) return Future.value();
     final l = linguaMotore, m = _motorePer(l);
     if (m == null || (m.mira?.dalServer(e.id) ?? false)) return Future.value();
     final chiave = '$l/${e.id}';
@@ -1437,7 +1439,7 @@ class Gioco {
     final m = _motorePer(l);
     if (m == null) return;
     final chiave = '$l/$id';
-    final d = _cartellaLegami(l);
+    final d = kIsWeb ? null : _cartellaLegami(l);
     final nome = base64Url.encode(utf8.encode(id));
     File? file(String v) => d == null ? null : File('${d.path}/$v-$nome.json');
     bool metti(Map j) {
@@ -1453,7 +1455,7 @@ class Gioco {
       return true;
     }
     // prima quelli già scaricati dal server per questo enigma (stessa versione): valgono subito, anche senza rete
-    final v = prefs.getString('mira.versione');
+    final v = kIsWeb ? null : prefs.getString('mira.versione');
     final fv = v == null ? null : file(v);
     try {
       if (fv != null && await fv.exists()) {
@@ -1461,7 +1463,7 @@ class Gioco {
         if (j is Map) metti(j);
       }
     } catch (_) {}
-    for (final s in [server, Server(base: kServerRiserva)]) {
+    for (final s in [server, if (!kIsWeb) Server(base: kServerRiserva)]) {
       try {
         final r = await s.get('/api/affinita/mira/$l/enigma/${Uri.encodeComponent(id)}', attesa: const Duration(seconds: 8));
         if (r.statusCode == 404) {
