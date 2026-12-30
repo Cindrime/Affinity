@@ -404,30 +404,98 @@ class Account {
   static const _kCoda = 'affinity-coda-v1';
   static String get _senzaRete => tr('Nessuna connessione con il server. Riprova tra poco.');
 
-  /// Idea 37: come [acc], ma se manca la rete la chiamata resta in coda (sul telefono) e parte appena torna la connessione.
-  /// Prima di ogni nuova chiamata prova a svuotare la coda.
-  Future<void> accInCoda(String rotta, Map<String, dynamic> dati) async {
-    await svuotaCoda();
-    final (_, e) = await _chiama(rotta, {...dati, 'quando': DateTime.now().toUtc().toIso8601String()});
-    if (_eSenzaRete(e)) {
-      final coda = _p.getStringList(_kCoda) ?? [];
-      coda.add(jsonEncode({'r': rotta, 'd': {...dati, 'quando': DateTime.now().toUtc().toIso8601String()}}));
-      await _p.setStringList(_kCoda, coda.length > 60 ? coda.sublist(coda.length - 60) : coda);
+  /// L'esito riguarda questa partita, mai il totale di settimana né la
+  /// ricevuta di un invio precedente. I server meno recenti non lo espongono.
+  Future<EsitoLega?> esitoLega(Map<String, dynamic> dati) async {
+    final j = await _inviaInCoda('lega-partita', dati);
+    if (j == null || j['ok'] != true || j['contata'] is! bool) return null;
+    final guadagno = j['guadagno'];
+    if (guadagno is! int || guadagno < 0) return null;
+    if (j['contata'] == false) {
+      return (guadagno: 0, posizionePrima: null, posizioneDopo: null);
     }
+    int? posizione(Object? n) => n is int && n > 0 ? n : null;
+    return (guadagno: guadagno, posizionePrima: posizione(j['posizionePrima']),
+        posizioneDopo: posizione(j['posizioneDopo']));
   }
 
-  /// Manda le chiamate rimaste in coda senza rete (si ferma alla prima che fallisce ancora per la rete).
+  Future<void> accInCoda(String rotta, Map<String, dynamic> dati) async {
+    await _inviaInCoda(rotta, dati);
+  }
+
+  Future<Map<String, dynamic>?> _inviaInCoda(String rotta, Map<String, dynamic> dati) =>
+      _filaRichieste(jsonEncode({'r': rotta, 'profilo': codice, 'id': nuovaChiave(),
+        'd': {'quando': DateTime.now().toUtc().toIso8601String(), ...dati}}));
+
   Future<int> svuotaCoda() async {
+    await _filaRichieste(null);
+    return _p.getStringList(_kCoda)?.length ?? 0;
+  }
+
+  (String?, String)? _sessioneCoda;
+  Completer<void>? _turnoCoda;
+
+  /// Salva prima di partire in rete. Ogni chiamata invia solo fino alla
+  /// propria riga, anche se la partita successiva finisce durante l'attesa.
+  Future<Map<String, dynamic>?> _filaRichieste(String? nuova) async {
+    if (!_profiloAttivo) return null;
+    final sessione = (token, codice);
+    bool corrente() => sessione == (token, codice) && _profiloAttivo;
     final coda = _p.getStringList(_kCoda) ?? [];
-    if (coda.isEmpty || token == null) return coda.length;
-    var i = 0;
-    for (; i < coda.length; i++) {
-      final m = jsonDecode(coda[i]) as Map<String, dynamic>;
-      final (_, e) = await _chiama(m['r'] as String, (m['d'] as Map).cast<String, dynamic>());
-      if (_eSenzaRete(e)) break;
+    if (nuova == null && coda.isEmpty) return null;
+    final precedente = _sessioneCoda == sessione ? _turnoCoda : null;
+    final turno = Completer<void>();
+    _sessioneCoda = sessione;
+    _turnoCoda = turno;
+    try {
+      if (nuova != null) {
+        coda.add(nuova);
+        if (!await _p.setStringList(_kCoda, coda)) {
+          Diagnostica.recuperoLocale('Richiesta non confermata dal dispositivo');
+        }
+      }
+      if (precedente != null) await precedente.future;
+      if (!corrente()) return null;
+
+      final attuali = _p.getStringList(_kCoda) ?? [];
+      final fine = attuali.lastIndexOf(coda.last);
+      for (final riga in attuali.take(fine + 1)) {
+        if (!corrente()) return null;
+        Object? m;
+        try {
+          m = jsonDecode(riga);
+        } on FormatException {
+          Diagnostica.recuperoLocale('Richiesta non leggibile ignorata');
+        }
+        Map<String, dynamic>? risposta;
+        if (m is Map && (m['profilo'] == null || m['profilo'] == codice) &&
+            const {'lega-partita', 'espansione-tappa', 'posta-cancellate'}.contains(m['r']) &&
+            m['d'] is Map<String, dynamic>) {
+          final rotta = m['r'] as String;
+          final (j, e) = await _chiama(rotta, m['d'], recuperabile: rotta == 'lega-partita');
+          if (!corrente()) return null;
+          if (_eSenzaRete(e)) {
+            final rimaste = _p.getStringList(_kCoda) ?? [];
+            if (rimaste.length > 60) await _p.setStringList(_kCoda, rimaste.sublist(rimaste.length - 60));
+            return null;
+          }
+          risposta = j;
+        }
+        final rimaste = _p.getStringList(_kCoda) ?? [];
+        if (rimaste.isEmpty || rimaste.first != riga) return null;
+        if (!await _p.setStringList(_kCoda, rimaste.sublist(1))) return null;
+        if (riga == nuova && corrente()) return risposta;
+      }
+    } catch (_) {
+      Diagnostica.recuperoLocale('Invio delle richieste in coda interrotto');
+    } finally {
+      if (identical(turno, _turnoCoda)) {
+        _turnoCoda = null;
+        _sessioneCoda = null;
+      }
+      turno.complete();
     }
-    await _p.setStringList(_kCoda, coda.sublist(i));
-    return coda.length - i;
+    return null;
   }
 
   /// Idea 97: chiede il codice per una password nuova (arriva per email).
@@ -735,6 +803,7 @@ class Account {
     if (!stessaSessione()) return;
     _riprendi(j['salvataggio']);
     _economia(j['economia']);
+    unawaited(svuotaCoda());
     await _ricorda();
     if (_p.containsKey('allusive-web-ripristino')) await _p.remove('allusive-web-ripristino');
     await progressi.salva();

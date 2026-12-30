@@ -35,6 +35,7 @@ import '../widget/condividi.dart';
 import '../widget/voto_enigma.dart';
 import '../widget/trionfo.dart';
 import '../servizi/lingua.dart';
+import '../servizi/posizione_lingua.dart';
 import '../servizi/notifiche.dart';
 import '../servizi/recensione.dart';
 import '../servizi/parere.dart';
@@ -229,6 +230,7 @@ class _Fine extends StatelessWidget {
               future: r.esitoServer,
               builder: (_, stato) => quadro(stato.data?.xp ?? 0, stato.data?.livello != null),
             ),
+          if (!senzaPremi && r.esitoLega != null) RisultatoLega(r.esitoLega!),
           const SizedBox(height: 6),
           if (percorsoSolo && p.risolta && AspettoRemoto.funzione('prologo_solo'))
             PrologoSolo.da(g)
@@ -537,6 +539,56 @@ class _StelleVittoria extends StatelessWidget {
               ripiego: i < stelle ? Icons.star_rounded : Icons.star_outline_rounded, colore: kOro),
         ),
     ])),
+  );
+}
+
+/// L'esito arriva con la risposta della partita. Nessuna seconda richiesta
+/// di classifica e nessun punto presunto se il telefono è offline.
+class RisultatoLega extends StatelessWidget {
+  final Future<EsitoLega?> ricevuta;
+  const RisultatoLega(this.ricevuta, {super.key});
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<EsitoLega?>(
+    future: ricevuta,
+    builder: (_, stato) {
+      final r = stato.data;
+      if (stato.connectionState != ConnectionState.done || r == null) {
+        return const SizedBox.shrink();
+      }
+      final prima = r.posizionePrima, dopo = r.posizioneDopo;
+      final sale = prima != null && dopo != null && dopo < prima;
+      final punti = r.guadagno == 0 ? tr('Nessun punto di Lega') :
+          tr('Lega · +{n} punti', {'n': r.guadagno});
+      String posto(int n) => etichettaPosizione(n, Lingua.codice.value);
+      return Semantics(
+        liveRegion: true, excludeSemantics: true,
+        label: [
+          punti,
+          if (dopo != null) tr('Posizione {n}', {'n': dopo}),
+          if (sale) trN(prima - dopo, 'Un posto guadagnato', '{n} posti guadagnati'),
+        ].join('. '),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 7),
+          child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10, runSpacing: 4, children: [
+              Text(punti, textAlign: TextAlign.center, style: TextStyle(
+                color: r.guadagno == 0 ? kSmorto : kOroChiaro, fontSize: 13, fontWeight: FontWeight.w700)),
+              if (dopo != null) Row(mainAxisSize: MainAxisSize.min, children: [
+                if (sale) ...[
+                  Text(posto(prima), style: const TextStyle(fontSize: 13, color: kSmorto)),
+                  const Padding(padding: EdgeInsets.symmetric(horizontal: 4),
+                    child: Icon(Icons.trending_up_rounded, size: 17, color: kCiano)),
+                ] else ...[
+                  const Icon(Icons.leaderboard_rounded, size: 15, color: kCiano),
+                  const SizedBox(width: 4),
+                ],
+                Text(posto(dopo), style: const TextStyle(color: kCiano, fontWeight: FontWeight.w800, fontSize: 14)),
+              ]),
+            ]),
+        ),
+      );
+    },
   );
 }
 

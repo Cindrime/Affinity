@@ -52,7 +52,7 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
     final d = _d;
     final membri = [for (final x in d?['membri'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final premi = [for (final x in d?['premi'] as List? ?? const []) (x as num).toInt()];
-    final fine = DateTime.tryParse('${d?['fine']}');
+    final fine = DateTime.tryParse('${d?['fine']}T00:00:00Z')?.add(const Duration(days: 1));
     final residuo = fine?.difference(DateTime.now());
     final giorni = residuo == null || residuo <= Duration.zero ? null : (residuo.inMilliseconds / Duration.millisecondsPerDay).ceil();
     final divisione = tr('${d?['divisione'] ?? 'Bronzo'}');
@@ -105,7 +105,8 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
 
                   child: Column(children: [
                     Text(tr('Divisione {divisione}', {'divisione': divisione}), style: serif(28, color: kAvorio), textAlign: TextAlign.center),
-                    Text(membri.isEmpty ? tr('Gioca una partita per entrare in una lega') : tr('Lega {lega} · sei {posizione}° su {membri}', {'lega': d['lega'], 'posizione': d['posizione'], 'membri': membri.length}),
+                    if (membri.isEmpty || ((d['posizione'] as num?) ?? 0) > 0)
+                      Text(membri.isEmpty ? tr('Gioca una partita per entrare in una lega') : tr('Lega {lega} · sei {posizione}° su {membri}', {'lega': d['lega'], 'posizione': d['posizione'], 'membri': membri.length}),
                         style: serif(18), textAlign: TextAlign.center),
                     const SizedBox(height: 4),
                     Text(
@@ -119,9 +120,31 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                         style: const TextStyle(color: kTesto, fontSize: 12.5)),
                     const SizedBox(height: 6),
                     Text(
-                        tr('Fino a 30 giocatori di livello simile. Partita trovata: da 60 punti (1 indizio) a 20; Daily +20. {testo}', {'testo': giorni == null ? '' : tr('Finisce tra {giorni} {testo}.', {'giorni': giorni, 'testo': trN(giorni, 'giorno', 'giorni')})}),
+                        [
+                          tr('Fino a 30 giocatori. Da 20 a 60 punti in base agli indizi, fino a 8 per i tentativi e 12 per la difficoltà. Daily +20.'),
+                          if (giorni != null) tr('Finisce tra {giorni} {testo}.', {'giorni': giorni, 'testo': trN(giorni, 'giorno', 'giorni')}),
+                        ].join(' '),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: kSmorto, fontSize: 12.5, height: 1.35)),
+                    TextButton.icon(
+                      icon: const Icon(Icons.info_outline_rounded, size: 16),
+                      label: Text(tr('Come si ottengono i punti?'), textAlign: TextAlign.center),
+                      onPressed: () => showDialog<void>(
+                        context: context,
+                        builder: (c) => AlertDialog(
+                          scrollable: true, backgroundColor: const Color(0xFF141832),
+                          title: Text(tr('Punti di Lega'), style: serif(21)),
+                          content: Text([
+                            tr('Un indizio vale 60 punti. Ogni indizio in più ne toglie 10.'),
+                            tr('Al primo tentativo ottieni 8 punti extra, al secondo o terzo 5, dal quarto al decimo 2.'),
+                            tr('La difficoltà vale da 0 a 12 punti extra. Il Daily risolto ne aggiunge 20.'),
+                            tr('Se perdi dopo almeno un tentativo e 3 secondi ottieni 2 punti. Una resa immediata non conta.'),
+                            tr('Contano fino a 40 partite al giorno. La stessa soluzione vale una volta alla settimana.'),
+                          ].join('\n\n'), style: const TextStyle(color: kTesto, height: 1.3, fontSize: 14)),
+                          actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Chiudi')))],
+                        ),
+                      ),
+                    ),
                     if (premi.isNotEmpty) ...[
                       const SizedBox(height: 10),
                       Text(tr('Premi'), style: serif(16, color: kOroChiaro)),

@@ -61,11 +61,15 @@ class ArchivioTelefono implements Archivio {
 /// manca la ricevuta, non che l'importo accreditato sia zero.
 typedef AccreditiPartita = ({int? partita, int? daily, int? livello, RicevutaEco? dettaglio});
 
+/// Punti ufficiali della singola partita e posizione nel gruppo settimanale.
+typedef EsitoLega = ({int guadagno, int? posizionePrima, int? posizioneDopo});
+
 /// Ricompensa di una partita.
 class Ricompensa {
   final int esperienza, monete, bonusDaily, bonusLivello, scudiUsati;
   final Future<AccreditiPartita>? conferma;
   final Future<RicevutaEco?>? esitoServer;
+  final Future<EsitoLega?>? esitoLega;
   final bool nuovoLivello;
 
   /// Salvaserie: la serie (di almeno `serie.minima` giorni) che con questo Daily è ripartita da 1
@@ -81,7 +85,7 @@ class Ricompensa {
   /// Vero se con questa partita si è sbloccata una prova di grado.
   final bool provaSbloccata;
   const Ricompensa(
-      {this.esperienza = 0, this.monete = 0, this.conferma, this.esitoServer,
+      {this.esperienza = 0, this.monete = 0, this.conferma, this.esitoServer, this.esitoLega,
       this.bonusDaily = 0,
       this.bonusLivello = 0,
       this.nuovoLivello = false,
@@ -587,15 +591,19 @@ class Progressi {
   final _registrazioni = Expando<Future<Ricompensa>>();
 
   Future<Ricompensa> registra(Partita p, {String? tema, String? difficolta, DateTime? oggiDaily,
-      bool saldoServer = false, Future<int?>? accreditoPartita, Future<RicevutaEco?>? dettaglioPartita}) =>
-      _registrazioni[p] ??= _registra(p, tema, difficolta, oggiDaily, saldoServer, accreditoPartita, dettaglioPartita);
+      bool saldoServer = false, Future<int?>? accreditoPartita, Future<RicevutaEco?>? dettaglioPartita,
+      Future<EsitoLega?> Function(int)? inviaLega}) =>
+      _registrazioni[p] ??= _registra(p, tema, difficolta, oggiDaily, saldoServer, accreditoPartita, dettaglioPartita, inviaLega);
 
   Future<Ricompensa> _registra(Partita p, String? tema, String? difficolta, DateTime? oggiDaily,
-      bool saldoServer, Future<int?>? accreditoPartita, Future<RicevutaEco?>? dettaglioPartita) async {
+      bool saldoServer, Future<int?>? accreditoPartita, Future<RicevutaEco?>? dettaglioPartita,
+      Future<EsitoLega?> Function(int)? inviaLega) async {
     partite++;
     var scudiUsati = 0, seriePersa = 0, daRecuperare = 0;
     final provaPrima = provaDisponibile;
     final deltaElo = aggiornaElo(p, difficolta ?? p.enigma.difficolta);
+    // Fissa l'abilità appena calcolata prima di qualsiasi attesa o partita successiva.
+    final esitoLega = inviaLega?.call(livelloOnesto);
     if (tema != null) {
       final x = perTema[tema] ?? [0, 0, 0];
       x[0]++;
@@ -682,6 +690,7 @@ class Progressi {
     return Ricompensa(
         conferma: saldoServer && accreditoPartita != null ? ricevute() : null,
         esitoServer: dettaglioPartita,
+        esitoLega: esitoLega,
         esperienza: esperienza, monete: m,
         bonusDaily: daily,
         bonusLivello: bonusLiv,
@@ -2150,7 +2159,9 @@ class Gioco {
 
   Future<Ricompensa> _fine(Partita p, bool avventura, bool libera) async {
     final sessione = (account.token, account.codice);
-    final secondi = p.durata.inSeconds;
+    final chiusura = DateTime.now();
+    final secondi = chiusura.difference(p.inizio).inSeconds;
+    final idPartita = '${p.enigma.id}-${p.inizio.microsecondsSinceEpoch}';
     if (p.modo == Modo.daily && AspettoRemoto.funzione('daily_ieri')) {
       // Un confronto personale resta sul dispositivo, separato per profilo.
       unawaited(ricordaPiste(prefs, Progressi.giorno(oggiDaily), p, catalogo));
@@ -2185,23 +2196,23 @@ class Gioco {
     Obiettivi.partita(progressi, p);
     Stagioni.partita(progressi, p);
     MissioniStagione.partita(this, p);
-    if (!avventura && account.registrato) {
-      // idea 33: la partita conta per la lega della settimana (il server controlla che sia credibile)
-      account.accInCoda('lega-partita', {
-        'risolta': p.risolta,
-        'indizi': p.indiziUsati,
-        'tentativi': p.tentativi.length,
-        'secondi': secondi,
-        'modo': p.modo.name,
-        'elo': progressi.livelloOnesto,
-        'grado': progressi.grado,
-        if (p.risolta) 'parola': p.enigma.parola,
-        'enigma': p.enigma.id,
-      });
-    }
+    Future<EsitoLega?> inviaLega(int elo) => account.esitoLega({
+      'partita': idPartita,
+      'quando': chiusura.toUtc().toIso8601String(),
+      'lingua': p.enigma.lingua,
+      'risolta': p.risolta,
+      'indizi': p.indiziUsati,
+      'tentativi': p.tentativi.length,
+      'secondi': secondi,
+      'modo': p.modo.name,
+      'elo': elo,
+      'grado': progressi.grado,
+      if (p.risolta) 'parola': p.enigma.parola,
+      'enigma': p.enigma.id,
+    });
     // economia sul server: le monete della partita le calcola il server, una volta per enigma (ID stabile della partita)
     final invio = account.economiaAttiva && account.registrato ? account.ricevutaPartita({
-      'partita': '${p.enigma.id}-${p.inizio.microsecondsSinceEpoch}',
+      'partita': idPartita,
       'enigma': p.enigma.id,
       'tentativi': p.tentativi.length.clamp(1, 500),
       'indizi': p.indiziUsati,
@@ -2211,7 +2222,8 @@ class Gioco {
     }) : null;
     final r = await progressi.registra(p, tema: temaDi(p.enigma), difficolta: difficoltaDi(p.enigma),
         oggiDaily: oggiDaily, saldoServer: invio != null, accreditoPartita: invio?.then((r) => r?.monete),
-        dettaglioPartita: invio);
+        dettaglioPartita: invio,
+        inviaLega: !avventura && account.registrato && sessione == (account.token, account.codice) ? inviaLega : null);
     if (sessione != (account.token, account.codice)) return r;
     // cornice della festa in corso (Natale, Capodanno…): tua per sempre giocando durante la festa
     if (CorniciSpeciali.dopoPartita(progressi).isNotEmpty) await progressi.salva();

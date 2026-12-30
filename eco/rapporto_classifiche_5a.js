@@ -1,14 +1,12 @@
 // Le leghe conservano i punti settimanali. Per il mese conserviamo i punti
 // delle singole partite per giorno, senza testo, nome o risposta del giocatore.
-export async function registraPunti(st,id,oggi,punti) {
+export async function registraPunti(tx,id,oggi,punti) {
   const k='punti5:'+id, mese=oggi.slice(0,7);
-  await st.transaction(async tx=>{
-    if(!await tx.get('inizio-punti5:v1')) await tx.put('inizio-punti5:v1',oggi);
-    const precedente=await tx.get(k);
-    const giorni=precedente?.mese===mese ? precedente.giorni : {};
-    (giorni[oggi]??=[]).push(punti);
-    await tx.put(k,{version:1,mese,giorni});
-  });
+  if(!await tx.get('inizio-punti5:v1')) await tx.put('inizio-punti5:v1',oggi);
+  const precedente=await tx.get(k);
+  const giorni=precedente?.mese===mese ? precedente.giorni : {};
+  (giorni[oggi]??=[]).push(punti);
+  await tx.put(k,{version:1,mese,giorni});
 }
 
 export async function rapportoClassifiche(st,sett,mese) {

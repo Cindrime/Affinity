@@ -5,6 +5,25 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 
+## Correzione delle classifiche · 30/12/2026
+
+**Flutter e Worker su `codex/allusive-collezione-3d`**. Distribuire il Worker prima del client per le ricevute a fine partita. Nessun ricalcolo retroattivo, nessuna distribuzione in produzione. Invariati formula Elo dei duelli, XP, monete e affinità.
+
+- **Lega, settimana e mese.** Vittoria da 60 a 20 punti secondo gli indizi. Il bonus per i tentativi è di 8 al primo, 5 dal secondo al terzo, 2 dal quarto al decimo, poi zero. La difficoltà verificata dal server aggiunge da 0 a 12, il Daily risolto altri 20. Una sconfitta con almeno un tentativo e tre secondi di gioco vale 2. Le rese immediate valgono zero e non consumano il limite di 40. Le versioni precedenti senza conteggio dei tentativi possono documentare l'impegno con un secondo indizio.
+- **Rete e app.** Coda ordinata per profilo, identificativo e data di fine conservati. Aggiornamento atomico dei punti e dell'abilità. Niente doppi accrediti al reinvio né trasferimenti a una settimana o un mese successivi. La fine partita mostra i punti confermati e la posizione nella Lega settimanale. Regole disponibili nelle sei lingue. La classifica aggiornata è disponibile alla lettura successiva.
+- **Duelli e premi.** Aggiornamento della cache sui risultati classificati e controllo delle assenze oltre 45 secondi anche senza un primo contatto. Posizioni e premi escludono account di prova, bloccati o eliminati. Ripresa dei premi settimanali, stagionali e INFINITY verificata anche dopo interruzioni e richieste concorrenti.
+- **Simulazioni locali.** Sei lingue, 20 partite al giorno per profilo per 42 giorni, 5.040 partite e 252 riscontri corretti. Su 1.200 duelli più 8 casi limite, le letture immediate obsolete scendono da 601 a zero. Abilità corretta in 40 chiusure Flutter su 40, prima zero. Daily separato con 1.200 risultati e altrettanti reinvii, nessuna discrepanza. Le 40 rese immediate passano da 80 punti a zero.
+- **Controlli.** 273 test Node e 101 test Flutter superati. Ulteriore esecuzione mirata di 16 test Flutter, compreso il caso della posizione zero. Analisi Dart senza errori o avvisi, tre segnalazioni informative su import già deprecati. Dati di prova, nessuna build iOS.
+
+## Verifica delle classifiche · 28/12/2026
+
+**Solo collaudo locale su `284acc9e`**. Nessuna correzione applicata in questo giro. Gli esiti seguenti riguardano il codice del ramo e profili di prova. Restano da verificare sulla versione distribuita.
+
+- **Classificata 1v1.** 24 profili e 1.200 duelli, di cui 840 soluzioni classificate, 120 rese, 120 abbandoni dopo un primo contatto e 120 Classiche. Saldi Elo e riepiloghi coerenti anche con 400 reinvii. Otto prove supplementari sulle soglie, sui limiti e su avversari di diversa abilità. Con la classifica già consultata, 601 letture immediate del vincitore su 1.200 hanno mostrato un valore precedente. Dopo la scadenza della cache tutti i 24 profili erano allineati. Nel caso isolato, classifica aggiornata a 15 secondi dalla lettura iniziale. Il primo giocatore abbinato che sparisce prima di comunicare la presenza può lasciare il duello aperto anche dopo 120 secondi.
+- **Abilità enigmi.** Su 40 chiusure di partita Flutter, 30 soluzioni e 10 rese, `Gioco.fine` in `lib/servizi/dati.dart` invia a `lega-partita` il valore precedente a `registra`. Riprodotto con il Worker locale impostando solo la durata a 12 secondi. Tutte le 40 richieste accettate e tutti i 40 valori pubblicati indietro di una partita. Con due account nascosti il riepilogo personale in tutti e quattro i filtri globali può indicare 5° su 5 per il 3° su 3 visibili.
+- **Lega, Settimana e Mese.** 5.040 partite in sei lingue, 20 per profilo al giorno per 42 giorni. I 252 riscontri giornalieri tornano. Nelle prove separate, il reinvio della stessa resa assegna altri 2 punti. Un esito vecchio può valere di nuovo nella settimana successiva. Le 40 rese immediate consumano il limite giornaliero e fruttano 80 punti. La schermata Rivela parla del punteggio della manche, senza esplicitare i 2 punti di Lega.
+- **Daily.** 1.200 esiti in 30 giorni e 1.200 reinvii. Ordinamento e parità coerenti, 60 risultati troppo rapidi esclusi.
+
 ## Economia e risultati delle partite · 28/12/2026
 
 **Ramo** `codex/allusive-collezione-3d`, base `7be3c8d4`. App Flutter e logica del server in `eco/`. Nessuna modifica alle affinità, ai prezzi, alle soglie o alla formula dei premi. Nessun aggiornamento in produzione. Per applicare tutte le correzioni occorre distribuire anche il server.

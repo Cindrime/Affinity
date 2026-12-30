@@ -1,3 +1,4 @@
+import * as Lega from "./eco/punti_lega.js";
 import {testoGioco} from "./eco/testi_approvati.js";
 import {sfidaGiorno} from "./eco/sfide_giorno_5a.js";
 import { pulisciListino } from "./eco/listino.js";
@@ -43,6 +44,7 @@ import {indicatori, paginaStato} from "./eco/stato_5a.js";
 import {fusoValido,filtraOrario} from './eco/silenzio.js';
 import {preferenze, destinatari} from "./eco/preferenze_5a.js";
 import {configStagione, premioStagione} from "./eco/premi_stagione.js";
+import {gruppiVisibili, premiatiMese} from "./eco/classifica_visibile.js";
 import {ritornoPush} from "./eco/ritorno_push.js";
 import {pulizia} from "./eco/pulizia_5a.js";
 import {verificaCodice} from "./eco/tentativi_recupero.js";
@@ -4099,19 +4101,24 @@ export class Utenti extends DurableObject {
   // true/false se il server conosce le risposte di quell'enigma; null se non può controllarlo (enigmi di club, personali…)
   // lingua: la lingua del giocatore (7/12/2026). Vale la risposta nella SUA lingua; senza traduzione, l'italiano.
   async rispostaGiusta(enigmaId, parola, lingua = "it") {
+    return (await this.verificaRisposta(enigmaId, parola, lingua)).valida;
+  }
+  // Usiamo la stessa lettura di Raccolta per verificare la parola e il
+  // livello della sfida. La difficoltà dichiarata dal telefono non fa fede.
+  async verificaRisposta(enigmaId, parola, lingua) {
     const p = EcoC.normalizza(parola);
-    if (!p) return false;
+    if (!p) return { valida: false };
     const cat = catalogoEditoriale.get(enigmaId) || enigmiV2.get(enigmaId);
-    let e = cat ? { parola: cat.parola, forme: cat.forme || [], lingue: cat.lingue, lingua: cat.lingua } : RISPOSTE[enigmaId] ? { parola: "", forme: RISPOSTE[enigmaId] } : null;
+    let e = cat ? { difficolta: cat.difficolta, parola: cat.parola, forme: cat.forme || [], lingue: cat.lingue, lingua: cat.lingua } : RISPOSTE[enigmaId] ? { parola: "", forme: RISPOSTE[enigmaId] } : null;
     if (!e && /^aehtra-\d+$/.test(enigmaId)) {
       const r = await this.ecoCx(null).rac("risposta?id=" + encodeURIComponent(enigmaId));
-      if (Array.isArray(r.forme) && r.forme.length) e = { parola: "", forme: r.forme, lingue: r.lingue, lingua: r.lingua };
+      if (Array.isArray(r.forme) && r.forme.length) e = { difficolta: r.difficolta, parola: "", forme: r.forme, lingue: r.lingue, lingua: r.lingua };
     }
-    if (!e) return null;
+    if (!e) return { valida: null };
     const v = inLingua(e, lingua);
     const forme = [v.parola, ...(v.forme || [])].filter(Boolean);
-    if (!forme.length) return null;
-    return rispostaEsatta(forme, parola, v === e ? baseDi(e) : lingua);
+    if (!forme.length) return { valida: null };
+    return { valida: rispostaEsatta(forme, parola, v === e ? baseDi(e) : lingua), difficolta: e.difficolta };
   }
   // Enigmi di Mira approvati, ognuno con le lingue che ha: entrano nei duelli (letti dalla Raccolta ogni 5 minuti).
   async poolV2() {
@@ -4303,7 +4310,7 @@ export class Utenti extends DurableObject {
     const email = String(v.email || "").toLowerCase();
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
-    const conId = ["punti5", "premi-daily", "daily-risolti", "posta-letta", "tentativi-recupero", "preferenze-push", "limiti5a", "rientro", "premio-inviato", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
+    const conId = ["lg-esiti", "punti5", "premi-daily", "daily-risolti", "posta-letta", "tentativi-recupero", "preferenze-push", "limiti5a", "rientro", "premio-inviato", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "dvis", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "pcanc", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello", "ec", "ecp"];
     for (const pre of conId) {
@@ -5223,8 +5230,15 @@ export class Utenti extends DurableObject {
       {
         const ora = Date.now(), altro = io === d.a ? d.b : d.a;
         io.visto = ora;
-        if (!d.vincitore && altro && !altro.bot && !altro.risolta && !altro.arreso && altro.visto && ora - altro.visto > 45000) { altro.arreso = true; altro.abbandonato = true; }
-        if (!d.vincitore && altro && altro.arreso && !io.arreso && !io.risolta && p !== "duello-mossa") {
+        // Il primo abbinato può non aver ancora inviato uno stato. L'attesa
+        // dell'invito o della rivincita non consuma il tempo del duello.
+        const ultimoContatto = Math.max(d.via ?? d.t, altro.visto ?? 0);
+        if (!d.vincitore && !altro.bot && !altro.risolta && !altro.arreso && ora - ultimoContatto > 45000) {
+          altro.arreso = true;
+          altro.abbandonato = true;
+        }
+        // La scadenza precede l'eventuale mossa ricevuta insieme al controllo.
+        if (!d.vincitore && altro.arreso && !io.arreso && !io.risolta && (altro.abbandonato || p !== "duello-mossa")) {
           d.vincitore = io.nick; d.motivo = altro.abbandonato ? "abbandono" : "resa";
           await this.premiaDuello(d, io.id, "L'avversario si è arreso nel duello: hai vinto!");
           await this.eloDuello(d, io.id);
@@ -5500,45 +5514,83 @@ export class Utenti extends DurableObject {
     if (p === "club" || p.startsWith("club-")) return await this.club(p, b, s, req.headers.get("accept-language"), soloLettura);
     // ---- idea 33: leghe settimanali da 30 giocatori di livello simile
     if (p === "lega-partita") {
-      const sett = settimana(), oggi = oggiRoma(), dk = "lgd:" + oggi + ":" + s.id, fatte = (await st.get(dk)) || 0;
-      const risolta = !!b.risolta, indizi = Math.floor(+b.indizi || 0), sec = Math.floor(+b.secondi || 0);
-      // anti-trucchi: tempi impossibili non contano, al massimo 40 partite al giorno
-      if (fatte >= 40 || !(indizi >= 1 && indizi <= 5) || (risolta && sec < 3) || sec > 86400) return J({ ok: true, contata: false });
-      // la stessa parola risolta conta una volta sola alla settimana (niente punti rigiocando lo stesso enigma)
-      if (risolta && b.parola) {
-        const rk = "lgr:" + sett + ":" + s.id + ":" + EcoC.normalizza(b.parola).slice(0, 40);
-        if (await st.get(rk)) return J({ ok: true, contata: false, motivo: "già risolta questa settimana" });
-        await st.put(rk, 1);
+      const ora = new Date(), sett = settimana(ora), oggi = oggiRoma(ora), mese = oggi.slice(0, 7);
+      const esclusa = motivo => ({ ok: true, contata: false, guadagno: 0, motivo });
+      const { risolta, indizi, secondi: sec, tentativi } = b;
+      const quando = b.quando == null ? ora : new Date(b.quando);
+      const rif = Lega.riferimento(b, oggi);
+      if (typeof risolta !== "boolean" || !Number.isInteger(indizi) || indizi < 1 || indizi > 5 ||
+          !Number.isInteger(sec) || sec < 0 || sec > 86400 || rif == null ||
+          (tentativi != null && (!Number.isSafeInteger(tentativi) || tentativi < (risolta ? 1 : 0))) ||
+          (risolta && (typeof b.parola !== "string" || !b.parola.trim() || b.parola.length > 160))) {
+        return J(esclusa("dati non validi"));
       }
-      // se l'app dice quale enigma era, la parola deve essere la sua risposta
-      const rispostaBadge = risolta && b.enigma ? await this.rispostaGiusta(String(b.enigma), b.parola, linguaValida(b.lingua)) : null;
-      if (rispostaBadge === false) return J({ ok: true, contata: false, motivo: "risposta non valida" });
-      if (rispostaBadge === true) await st.transaction(tx=>conta(tx,s.id,"lingua:"+linguaValida(b.lingua),{lingue:1}));
-      if (rispostaBadge === true && b.modo === "daily") await PremiDaily.segnaDailyRisolto(st, s.id, this.adesso());
-      await st.put(dk, fatte + 1);
-      const lk = await this.legaDi(s.id, sett, Math.max(400, Math.min(2600, +b.elo || 1000)));
-      const lg = await st.get(lk), m = lg.membri[s.id];
-      const guadagno = risolta ? Math.max(10, 60 - 10 * (indizi - 1)) + (b.modo === "daily" ? 20 : 0) : 2;
-      m.p += guadagno; m.g++;
-      await registraPunti(st,s.id,oggi,guadagno);
-      await st.put(lk, lg);
-      // classifica globale: punti della settimana e del mese, e il livello onesto più recente
-      const mese = oggi.slice(0, 7);
-      await st.put("pw:" + sett + ":" + s.id, ((await st.get("pw:" + sett + ":" + s.id)) || 0) + guadagno);
-      await st.put("pm:" + mese + ":" + s.id, ((await st.get("pm:" + mese + ":" + s.id)) || 0) + guadagno);
-      await st.put("el:" + s.id, Math.max(400, Math.min(2600, Math.round(+b.elo || 1000))));
-      invalida(st,"classifica");
-      if (b.grado === "INFINITY") await st.put("gi:" + s.id, true);
-      // idea 4: segnali di trucchi (risolto in pochissimi secondi con un solo indizio, o il tetto di 40 partite)
-      if ((risolta && sec < 8 && indizi === 1) || fatte + 1 >= 40) {
-        const fk = "fl:" + s.id, f = (await st.get(fk)) || { n: 0, motivi: [] };
-        f.n++; f.ultimo = new Date().toISOString();
-        f.motivi = [...f.motivi, fatte + 1 >= 40 ? "40 partite in un giorno" : "risolto in " + sec + " s con 1 indizio"].slice(-10);
-        await st.put(fk, f);
+      // La coda conserva la data di chiusura. Una partita vecchia non entra
+      // nella nuova stagione o nella nuova settimana dopo una riconnessione.
+      if (!Number.isFinite(+quando) || +quando > +ora + 300000 ||
+          settimana(quando) !== sett || oggiRoma(quando).slice(0, 7) !== mese) {
+        return J(esclusa("periodo non valido"));
       }
-      await this.clubPartita(s, guadagno, risolta, b.parola, b.modo);
-      if (risolta && b.parola && Math.random() < .5) await this.attivita(s.id, "ha trovato «" + String(b.parola).slice(0, 30) + "»" + (indizi === 1 ? " al primo indizio!" : " con " + indizi + " indizi"));
-      return J({ ok: true, contata: true, punti: m.p });
+      const lingua = linguaValida(b.lingua);
+      const verifica = risolta && b.enigma
+        ? await this.verificaRisposta(String(b.enigma), b.parola, lingua) : null;
+      const risposta = verifica?.valida;
+      if (risposta === false) return J(esclusa("risposta non valida"));
+      const difficolta = risposta === true ? verifica.difficolta : null;
+      const elo = Math.max(400, Math.min(2600, Math.round(+b.elo || 1000)));
+      const dk = "lgd:" + oggi + ":" + s.id, chiave = "lg-esiti:" + s.id;
+      const rk = risolta ? "lgr:" + sett + ":" + s.id + ":" + EcoC.normalizza(b.parola).slice(0, 40) : null;
+      const esito = await st.transaction(async tx => {
+        // Anche due invii simultanei devono aggiornare tutte le graduatorie una volta sola.
+        const registro = await tx.get(chiave);
+        const partite = registro?.sett === sett ? registro.partite : [];
+        if (rif && partite.includes(rif)) return esclusa("partita già registrata");
+        const fatte = (await tx.get(dk)) || 0;
+        // I vecchi client senza numero di tentativi possono documentare
+        // l'uso degli indizi. Con il client attuale serve una parola provata.
+        if (sec < 3 || (!risolta && (tentativi ?? (!b.partita && indizi > 1 ? 1 : 0)) === 0)) {
+          return esclusa("partita troppo breve o senza tentativi");
+        }
+        if (fatte >= 40) return esclusa("limite giornaliero");
+        if (rk && await tx.get(rk)) return esclusa("già risolta questa settimana");
+        const lk = await this.legaDi(s.id, sett, elo, tx);
+        const lg = await tx.get(lk), m = lg.membri[s.id];
+        const lista = await Lega.partecipanti(tx, lg);
+        const posizionePrima = m.g ? Lega.posizioneLega(lista, s.id) : null;
+        const guadagno = risolta ? Lega.puntiVittoria(indizi, tentativi, difficolta, b.modo === "daily") : 2;
+        m.p += guadagno;
+        m.g++;
+        const posizioneDopo = Lega.posizioneLega(lista, s.id);
+        await tx.put(lk, lg);
+        if (rk) await tx.put(rk, 1);
+        await tx.put(dk, fatte + 1);
+        await registraPunti(tx, s.id, oggi, guadagno);
+        for (const k of ["pw:" + sett + ":" + s.id, "pm:" + mese + ":" + s.id]) {
+          await tx.put(k, ((await tx.get(k)) || 0) + guadagno);
+        }
+        // Un risultato più vecchio ricevuto dopo un altro dispositivo
+        // aggiunge i suoi punti, ma non riporta indietro l'abilità.
+        const ultimo = registro?.ultimo || 0;
+        if (+quando >= ultimo) await tx.put("el:" + s.id, elo);
+        if (rif) partite.push(rif);
+        await tx.put(chiave, { sett, partite, ultimo: Math.max(ultimo, +quando) });
+        if (risposta === true) await conta(tx, s.id, "lingua:" + lingua, {lingue:1});
+        if (b.grado === "INFINITY") await tx.put("gi:" + s.id, true);
+        if ((risolta && sec < 8 && indizi === 1) || fatte + 1 >= 40) {
+          const fk = "fl:" + s.id, f = (await tx.get(fk)) || { n: 0, motivi: [] };
+          f.n++; f.ultimo = ora.toISOString();
+          f.motivi = [...f.motivi, fatte + 1 >= 40 ? "40 partite in un giorno" : "risolto in " + sec + " s con 1 indizio"].slice(-10);
+          await tx.put(fk, f);
+        }
+        return {ok: true, contata: true, punti: m.p, guadagno, posizionePrima, posizioneDopo};
+      });
+      if (!esito.contata) return J(esito);
+      invalida(st, "classifica");
+      for (const tipo of ["livello", "settimana", "mese"]) this.cache?.delete("cl-" + tipo);
+      if (risposta === true && b.modo === "daily") await PremiDaily.segnaDailyRisolto(st, s.id, this.adesso());
+      await this.clubPartita(s, esito.guadagno, risolta, b.parola, b.modo);
+      if (risolta && Math.random() < .5) await this.attivita(s.id, "ha trovato «" + b.parola.slice(0, 30) + "»" + (indizi === 1 ? " al primo indizio!" : " con " + indizi + " indizi"));
+      return J(esito);
     }
     // ---- classifica globale (idea 13) e tra amici (idea 5)
     if (p === "classifica") {
@@ -5570,32 +5622,30 @@ export class Utenti extends DurableObject {
       }
       const {regione,valori} = b.ambito === "regione" ? this.fasceGiocatori.seleziona(s.id,tutti) :
         {valori:amici ? tutti.filter((x) => amici.has(x[0])) : tutti};
-      const out = [], sigle = {};
+      const righe = [];
       const profili = tipo === "duelli" ? await Rivali.leggiRivali(st,{conArchiviati:true}) : [];
-      let gruppo;
-      for (let i = 0; i < valori.length && out.length < pagina.limite; i++) {
-        // I profili si rileggono a ogni richiesta per rispettare subito i blocchi.
-        // Una lettura multipla accetta al massimo 128 chiavi.
-        if (slot && i % 50 === 0) {
-          gruppo = await st.get(valori.slice(i,i+50).flatMap(([id])=>["u:"+id,"ucl:"+id]));
+      const rivali = new Map(profili.map(p => ["bot:" + p.id, Rivali.comeGiocatore(p)]));
+      let mia = null;
+      // Calcola la posizione personale e il totale anche oltre la pagina.
+      for await (const gruppo of gruppiVisibili(st, valori, { rivali })) {
+        for (const { id, profilo, valore } of gruppo) {
+          visibili++;
+          if (id === s.id) mia = { pos: visibili, valore };
+          if (visibili <= pagina.inizio || righe.length >= pagina.limite) continue;
+          righe.push({ id, profilo, pos: visibili, valore });
         }
-        const rivale = tipo === "duelli" && Rivali.profiloRivale(valori[i][0], profili);
-        if (rivale) {
-          if (visibili++ < pagina.inizio) continue;
-          out.push({...Rivali.comeGiocatore(rivale), pos:visibili, valore:valori[i][1], io:false, sigla:""});
-          continue;
-        }
-        const id = valori[i][0];
-        const u = gruppo ? gruppo.get("u:"+id) : await st.get("u:"+id);
-        if (!u || u.bloccato || u.prova) continue;
-        if (visibili++ < pagina.inizio) continue;
-        const cn = gruppo ? gruppo.get("ucl:"+id) : await st.get("ucl:"+id);
-        let sigla = "";
-        if (cn) { sigle[cn] = sigle[cn] ?? ((await st.get("cl:" + cn.toLowerCase())) || {}).sigla ?? cn.replace(/[^a-z0-9]/gi, "").slice(0, 3).toUpperCase(); sigla = sigle[cn]; }
-        out.push({ pos: visibili, nick: u.nick, valore: valori[i][1], io: valori[i][0] === s.id, sigla, lingua: u.lingua || "" });
       }
-      const mia = valori.findIndex((x) => x[0] === s.id);
-      return J({ tipo, ambito: regione ? "regione" : amici ? "amici" : "tutti", regione, classifica: out, mia: mia >= 0 ? { pos: mia + 1, valore: valori[mia][1] } : null, totale: valori.length });
+      // Carica i club soltanto per la pagina visibile (al massimo 100 righe).
+      const iscrizioni = righe.filter(({id}) => !rivali.has(id)).map(({id}) => "ucl:" + id);
+      const nomi = iscrizioni.length ? await st.get(iscrizioni) : new Map();
+      const chiaviClub = new Set([...nomi.values()].filter(Boolean).map(n => "cl:" + n.toLowerCase()));
+      const club = chiaviClub.size ? await st.get([...chiaviClub]) : new Map();
+      const out = righe.map(({id, profilo, pos, valore}) => {
+        const nome = nomi.get("ucl:" + id);
+        const sigla = nome ? club.get("cl:" + nome.toLowerCase())?.sigla ?? nome.replace(/[^a-z0-9]/gi, "").slice(0, 3).toUpperCase() : "";
+        return { pos, ...profilo, valore, io: id === s.id, sigla };
+      });
+      return J({ tipo, ambito: regione ? "regione" : amici ? "amici" : "tutti", regione, classifica: out, mia, totale: visibili });
     }
     // ---- torneo del weekend (idea 2): 5 enigmi uguali per tutti, sabato e domenica
     if (p === "serale" || p === "serale-esito") {
@@ -5786,9 +5836,9 @@ export class Utenti extends DurableObject {
       const fine = new Date(); fine.setUTCDate(fine.getUTCDate() + ((7 - (fine.getUTCDay() || 7)) % 7)); const giornoFine = fine.toISOString().slice(0, 10);
       const div = (await st.get("dv:" + s.id)) || 0;
       if (!lk) return J({ settimana: sett, fine: giornoFine, membri: [], premi: premiDivisione(div), divisione: DIVISIONI[div], livello: div });
-      const lg = await st.get(lk), out = [];
-      for (const [id, m] of Object.entries(lg.membri)) { const v = await st.get("u:" + id); out.push({ nick: v ? v.nick : "?", punti: m.p, partite: m.g, io: id === s.id }); }
-      out.sort((a, b) => b.punti - a.punti);
+      const lg = await st.get(lk);
+      const out = Lega.ordinaLega(await Lega.partecipanti(st, lg))
+        .map(({id, nick, m}) => ({ nick, punti: m.p, partite: m.g, io: id === s.id }));
       const ldiv = lg.div || 0, attivi = out.filter((x) => x.punti > 0).length, zone = zoneLega(attivi, ldiv);
       return J({ settimana: sett, fine: giornoFine, lega: lg.n, membri: out, posizione: out.findIndex((x) => x.io) + 1, premi: premiDivisione(ldiv),
         divisione: DIVISIONI[ldiv], livello: ldiv, salgono: zone.filter((z) => z.verso > 0).length, scendono: zone.filter((z) => z.verso < 0).length });
@@ -5893,8 +5943,8 @@ export class Utenti extends DurableObject {
     // il risultato dell'altro si vede solo dopo aver giocato (niente aiutini)
     return { id: sf.id, tipo: sf.tipo, enigma: sf.enigma, seme: sf.seme, avversario: v.nick || "?", lanciata: sf.da === io, creata: sf.creata, mio, suo: mio ? suo : (suo ? { fatto: true } : null), esito: !w ? null : w === "pari" ? "pari" : w === io ? "vinta" : "persa" };
   }
-  async legaDi(id, sett, elo) {
-    const st = this.ctx.storage, gia = await st.get("lgp:" + sett + ":" + id);
+  async legaDi(id, sett, elo, st = this.ctx.storage) {
+    const gia = await st.get("lgp:" + sett + ":" + id);
     if (gia) return gia;
     const div = (await st.get("dv:" + id)) || 0;
     const m = await st.list({ prefix: "lg:" + sett + ":" });
@@ -6170,6 +6220,8 @@ export class Utenti extends DurableObject {
       Object.assign(vincente, { ratingPrima: rv, ratingDopo: rv + delta });
       Object.assign(perdente, { ratingPrima: rp, ratingDopo: Math.max(100, rp - delta) });
       d.eloDelta = delta;
+      this.cache?.delete("cl-duelli");
+      invalida(st, "classifica");
       return;
     }
     // rating classificata nel registro: K = 32 nei primi 10 duelli classificati, poi 20; una sola volta per duello (chiave unica)
@@ -6187,6 +6239,8 @@ export class Utenti extends DurableObject {
       Object.assign(vincente, { ratingPrima: esito.primaV, ratingDopo: esito.r.vincitore });
       Object.assign(perdente, { ratingPrima: esito.primaP, ratingDopo: esito.r.perdente });
       d.eloDelta = esito.r.deltaVincitore;
+      this.cache?.delete("cl-duelli");
+      invalida(st, "classifica");
     }
   }
   // ================= CLUB (dicembre 2026): obiettivi, capo, livello, leghe, guerre, missioni, negozio e altro =================
@@ -6874,18 +6928,16 @@ export class Utenti extends DurableObject {
     d.setUTCDate(1); d.setUTCDate(0);
     const prima = d.toISOString().slice(0, 7);
     if (await st.get("sgChiusa:" + prima)) return;
-    await st.put("sgChiusa:" + prima, true);
-    const pre = "pm:" + prima + ":", valori = [];
-    for (const [k, v] of await st.list({ prefix: pre })) valori.push([k.slice(pre.length), v]);
-    valori.sort((a, b) => b[1] - a[1]);
     const cfg = await configStagione(st);
-    if (!cfg.attivo) return;
-    for (let i = 0; i < valori.length; i++) {
-      const premio = premioStagione(cfg, i);
-      if (!premio) break;
-      const { oggetto, monete, nome } = premio;
-      await this.regalo(valori[i][0], { monete, oggetto, messaggio: "Stagione " + prima + " finita: " + (i + 1) + "° posto. Titolo «" + nome + " di stagione»!" });
+    // Chiusura solo a consegna completata. La chiave individuale protegge
+    // sia la posta sia il saldo in caso di ripresa o richieste simultanee.
+    const premiati = cfg.attivo ? await premiatiMese(st, prima, cfg.finoA) : [];
+    for (let i = 0; i < premiati.length; i++) {
+      const { oggetto, monete, nome } = premioStagione(cfg, i);
+      await this.regalo(premiati[i], { chiave: "stagione:" + prima + ":" + premiati[i], monete, oggetto,
+        messaggio: "Stagione " + prima + " finita: " + (i + 1) + "° posto. Titolo «" + nome + " di stagione»!" });
     }
+    await st.put("sgChiusa:" + prima, true);
   }
   async chiudiMeseInfinity() {
     // grado INFINITY: a mese finito i primi 10 del mese tra i giocatori INFINITY prendono 500 monete, dall'11° al 20° 250 (una volta sola)
@@ -6893,29 +6945,28 @@ export class Utenti extends DurableObject {
     d.setUTCDate(1); d.setUTCDate(0);
     const prima = d.toISOString().slice(0, 7);
     if (await st.get("miChiuso:" + prima)) return;
+    const premiati = await premiatiMese(st, prima, 20, true);
+    for (let i = 0; i < premiati.length; i++)
+      await this.regalo(premiati[i], { chiave: "infinity:" + prima + ":" + premiati[i], monete: i < 10 ? 500 : 250,
+        messaggio: "Grado INFINITY: " + (i + 1) + "° posto nella classifica del mese. Premio mensile!" });
     await st.put("miChiuso:" + prima, true);
-    const pre = "pm:" + prima + ":", valori = [];
-    for (const [k, v] of await st.list({ prefix: pre })) { const id = k.slice(pre.length); if (await st.get("gi:" + id)) valori.push([id, v]); }
-    valori.sort((a, b) => b[1] - a[1]);
-    for (let i = 0; i < Math.min(20, valori.length); i++)
-      await this.regalo(valori[i][0], { monete: i < 10 ? 500 : 250, messaggio: "Grado INFINITY: " + (i + 1) + "° posto nella classifica del mese. Premio mensile!" });
   }
   async chiudiLeghe() {
     // a settimana finita i primi 3 di ogni lega ricevono il premio (una volta sola)
     const st = this.ctx.storage, prima = settimana(new Date(Date.now() - 7 * 86400000));
     if (await st.get("lgChiusa:" + prima)) return;
-    await st.put("lgChiusa:" + prima, true);
     const m = await st.list({ prefix: "lg:" + prima + ":" });
     for (const [, lg] of m) {
       const div = lg.div || 0, premi = premiDivisione(div);
-      const ord = Object.entries(lg.membri).filter(([, x]) => x.p > 0).sort((a, b) => b[1].p - a[1].p);
-      for (let i = 0; i < Math.min(3, ord.length); i++) await this.regalo(ord[i][0], { monete: premi[i], oggetto: ["coppa_lega_oro", "coppa_lega_argento", "coppa_lega_bronzo"][i], messaggio: (i + 1) + "° posto nella lega " + DIVISIONI[div] + " della settimana: complimenti!" });
+      const ord = Lega.ordinaLega(await Lega.partecipanti(st, lg)).filter(x => x.m.p > 0).map(x => [x.id, x.m]);
+      for (let i = 0; i < Math.min(3, ord.length); i++) await this.regalo(ord[i][0], { chiave: "lgpodio:" + prima + ":" + ord[i][0], monete: premi[i], oggetto: ["coppa_lega_oro", "coppa_lega_argento", "coppa_lega_bronzo"][i], messaggio: (i + 1) + "° posto nella lega " + DIVISIONI[div] + " della settimana: complimenti!" });
       for (const z of zoneLega(ord.length, div)) {
         const [id] = ord[z.i], nuova = div + z.verso;
         await st.put("dv:" + id, nuova);
         await this.regalo(id, { chiave: "lgdv:" + prima + ":" + id, messaggio: z.verso > 0 ? "Promosso! La prossima settimana giochi in lega " + DIVISIONI[nuova] + "." : "Questa settimana scendi in lega " + DIVISIONI[nuova] + ": la risalita parte da lunedì." });
       }
     }
+    await st.put("lgChiusa:" + prima, true);
   }
 }
 
