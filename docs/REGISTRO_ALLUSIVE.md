@@ -371,3 +371,9 @@ Il run 52833766730 ha confermato 2519 in beta e tre certificati di distribuzione
 Il run 52834157846 ha prodotto un archivio firmato e verificato senza modello. App esportata 322315389 byte, IPA 285175944 byte. Il controllo finale sullo storico degli upload è cambiato durante la build e ha fermato l'invio prima di altool. Riscontro in sola lettura.
 
 Il riscontro 52836146560 conferma che Xcode apre una richiesta AWAITING_UPLOAD già durante la firma cloud. La 2520 è rimasta senza binario. Per la 2521 il controllo distingue la prenotazione senza file da un upload in corso o completato, mantenendo il divieto di duplicare l'invio.
+
+### TestFlight interno confermato · 1.26.4 (2521)
+
+[Build GitHub Actions 52837409151](https://github.com/Cindrime/Affinity/actions/runs/52837409151) dal commit b31b36a9c su macOS 15 con Xcode 26. Controllati il plugin registrato, i pod e le risorse prima e dopo l'esportazione. 322313922 byte di file nell'app esportata, 285164972 byte nell'IPA. Verificate firma, identità, numero e autorizzazioni dell'app. Il 30 dicembre 2026 alle 21:28 UTC App Store Connect ha confermato VALID, IN_BETA_TESTING e l'associazione al gruppo interno Andrei. Nessun invio alla revisione App Store. Nessuna attivazione di R9 o R13 sul server.
+
+[Riscontro Apple 52843757309](https://github.com/Cindrime/Affinity/actions/runs/52843757309) su 150 combinazioni dispositivo e sistema. Download da 268887278 a 287845507 byte, installazione da 330572800 a 332029952 byte. L'upload completato è quello della 2521, distinto dalle richieste di firma prive di binario.
