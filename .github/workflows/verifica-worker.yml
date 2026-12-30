@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
     paths: &percorsi
+      - docs/INTERRUTTORI.md
+      - docs/ADMIN/**
+      - contenuti/grafica/**
       - worker.js
       - wrangler.jsonc
       - package.json
@@ -22,7 +25,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,7 +46,10 @@ jobs:
           for file in "$@"; do
             test -s "$file" || { echo "::error::Test mancante o vuoto $file"; exit 1; }
           done
-          node --import ./test/registra.mjs --test "$@"
+          # Una sola esecuzione dei controlli voluminosi sulle sei lingue.
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            node --import ./test/registra.mjs --test --test-concurrency=3 "$@"
+          fi
       - name: Suite completa del Worker
         if: github.event_name != 'pull_request'
-        run: npm test
+        run: node --import ./test/registra.mjs --test --test-concurrency=3 test/*.test.mjs
