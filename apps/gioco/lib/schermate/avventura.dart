@@ -284,8 +284,6 @@ class _SchermataAvventuraState extends State<SchermataAvventura> with ScenaMusic
         title: Text(tr('Forziere di «{tema}»', {'tema': nomeTema(m.tema)}), style: serif(21), textAlign: TextAlign.center),
         content: Text(premio.avviso((n) => tr('Hai preso tutte le 30 stelle del mondo.\n+{premioForziere} monete', {'premioForziere': n})), textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
         actions: [
-          if (haModello3D(percorsoRicompensa(Bottino.scrigno)))
-            PulsanteModello3D(percorso: percorsoRicompensa(Bottino.scrigno)),
           TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Grazie!'))),
         ],
       ),
@@ -1019,8 +1017,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
       final esito = await _incassa();
       if (!mounted) return;
       if (ModalRoute.isCurrentOf(context) == false) {
-        // Se nel frattempo è stato aperto il modello 3D, si potrà
-        // rivedere il risultato al ritorno senza incassare di nuovo.
+        // Al ritorno si può rivedere il risultato senza incassare di nuovo.
         _chiusura = false;
         return;
       }
@@ -1108,17 +1105,13 @@ class _SchermataSvelaState extends State<SchermataSvela> {
                 ]),
               ),
               ])),
-              // Niente anteprima (neppure per VoiceOver) prima della soluzione.
               if (_risolta)
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Row(children: [
-                    if (haModello3D(immaginiSvela[_immagine]!)) ...[
-                      PulsanteModello3D(percorso: immaginiSvela[_immagine]!),
-                      const SizedBox(width: 8),
-                    ],
-                    Expanded(child: PulsanteOro(_indice + 1 >= _parole.length ? tr('Fine') : tr('Prossima immagine'), onTap: _avanti)),
-                  ]),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: PulsanteOro(_indice + 1 >= _parole.length ? tr('Fine') : tr('Prossima immagine'), onTap: _avanti),
+                  ),
                 )
               else ...[
                 Padding(

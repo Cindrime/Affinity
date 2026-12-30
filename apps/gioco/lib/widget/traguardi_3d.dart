@@ -181,15 +181,13 @@ class _Accesso extends StatelessWidget {
                           icon: const Icon(Icons.chevron_right_rounded)),
                   ]),
                   const SizedBox(height: 14),
-                  Row(children: [
-                    PulsanteModello3D(percorso: immagine),
-                    const SizedBox(width: 8),
-                    Expanded(
-                        child: PulsanteScuro(
-                            icona: Icons.close,
-                            testo: tr('Chiudi'),
-                            onTap: () => Navigator.pop(c))),
-                  ]),
+                  SizedBox(
+                    width: double.infinity,
+                    child: PulsanteScuro(
+                        icona: Icons.close,
+                        testo: tr('Chiudi'),
+                        onTap: () => Navigator.pop(c)),
+                  ),
                 ]))),
           ),
         );

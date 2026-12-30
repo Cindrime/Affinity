@@ -5,9 +5,23 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `codex/allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 
+## Visore manuale solo nella Galleria amministrativa · 30/12/2026
+
+Nel client Flutter rimossi il cubetto dello Shop, gli accessi dai singoli oggetti e i relativi suggerimenti di accessibilità, inclusi profilo, trofei, Osservatorio, Ruota, Avventura, Svela, prova di grado e traguardi. Il dettaglio interattivo è privato della Galleria e richiede un account amministratore con sessione attiva. Le sculture decorative, le animazioni dei premi e le anteprime di acquisto restano. Nessun interruttore remoto modificato. La descrizione del comando amministrativo nel ramo si riferisce al nuovo client. Il codice installato sui dispositivi cambia solo con una nuova versione dell’app.
+
+Superati 97 test Flutter e un secondo gruppo mirato di 28 test in parte sovrapposti. Verificati la vetrina e l’anteprima di Sole d’oro a 320×568 e 430×932, saldo e inventario invariati dopo l’annullamento, navigazione riservata e scadenza della sessione. Analisi Dart senza errori o avvisi, 11 segnalazioni informative su import deprecati. Nessuna build iOS.
+
+## Worker in produzione · 30/12/2026
+
+Il Worker Cloudflare `affinity` serve il 100% del traffico con la versione 640 `818cf069-13fe-411c-9d1b-db3523c69ae4`, distribuzione `3fa9d4aa-11ca-4ada-a8de-fe337e571fca`. La versione precedente per un eventuale ripristino è `61e54207-9e01-47df-953d-51b64799d28e`. Nessun cambio a main. Per il prossimo rilascio del server includere le modifiche di `af47734f` per non perdere le correzioni delle classifiche.
+
+- La ricostruzione di `bcbb0998` ha lo stesso SHA-256 del JavaScript in produzione prima della modifica. Conteneva già le correzioni dell’economia. Applicata soltanto la differenza di `af47734f` rispetto a `284acc9e` per Worker ed eco. Conservate le modifiche di Mira e Party. Il JS distribuito, senza riferimento alla mappa sorgente, ha SHA-256 `e91998bc1d2d37b035690eaddd930b0469526f1c372b57b33d827997f57bc7c1`, verificato scaricandolo da Cloudflare.
+- Verificati tutti i 20 collegamenti, risorse statiche, classi e configurazione di esecuzione. Identiche le risposte HTTP 200 prima e dopo per sito, Party, parole composte italiane, interruttori pubblici e versione minima, anche sul dominio di riserva per la versione minima.
+- App Store Italia 1.26.3. Usato il codice di candidatura `94411707` con note di rilascio corrispondenti. Apple non espone lo SHA del binario. Superati 294 test Node sulla versione combinata. Compatibili le 2.352 soluzioni canoniche del catalogo della 1.26.3, 120 partite simulate in sei lingue sulle rotte di Lega ed economia e 240 reinvii. Nessuna partita scritta su account reali. Il client precedente continua a inviare l’abilità precedente e non descrive i nuovi bonus fino all’aggiornamento Flutter.
+
 ## Correzione delle classifiche · 30/12/2026
 
-**Flutter e Worker su `codex/allusive-collezione-3d`**. Distribuire il Worker prima del client per le ricevute a fine partita. Nessun ricalcolo retroattivo, nessuna distribuzione in produzione. Invariati formula Elo dei duelli, XP, monete e affinità.
+**Flutter e Worker su `codex/allusive-collezione-3d`**. Distribuire il Worker prima del client per le ricevute a fine partita. Nessun ricalcolo retroattivo. Per lo stato della distribuzione vedere la verifica del Worker qui sopra. Invariati formula Elo dei duelli, XP, monete e affinità.
 
 - **Lega, settimana e mese.** Vittoria da 60 a 20 punti secondo gli indizi. Il bonus per i tentativi è di 8 al primo, 5 dal secondo al terzo, 2 dal quarto al decimo, poi zero. La difficoltà verificata dal server aggiunge da 0 a 12, il Daily risolto altri 20. Una sconfitta con almeno un tentativo e tre secondi di gioco vale 2. Le rese immediate valgono zero e non consumano il limite di 40. Le versioni precedenti senza conteggio dei tentativi possono documentare l'impegno con un secondo indizio.
 - **Rete e app.** Coda ordinata per profilo, identificativo e data di fine conservati. Aggiornamento atomico dei punti e dell'abilità. Niente doppi accrediti al reinvio né trasferimenti a una settimana o un mese successivi. La fine partita mostra i punti confermati e la posizione nella Lega settimanale. Regole disponibili nelle sei lingue. La classifica aggiornata è disponibile alla lettura successiva.
@@ -64,7 +78,7 @@ Le schermate provengono dai widget Flutter. Il filmato usa i fotogrammi del viso
 
 ## Galleria riservata e duello localizzato · 28/12/2026
 
-Su richiesta del proprietario, solo un account amministratore con sessione attiva vede **Bacheca → Galleria 3D**, anche quando l’Osservatorio è disattivato. L’interruttore generale resta `funzioni.collezione_3d`. I giocatori possono ancora ruotare l’oggetto aperto dal gioco e vedere il proprio Osservatorio. I dettagli singoli non danno accesso al catalogo. I 160 GLB restano nella distribuzione. La limitazione riguarda l’interfaccia. Corretto anche il titolo del duello nelle sei lingue, che in precedenza rimaneva in italiano.
+Su richiesta del proprietario, solo un account amministratore con sessione attiva vede **Bacheca → Galleria 3D**, anche quando l’Osservatorio è disattivato. L’interruttore generale resta `funzioni.collezione_3d`. In questa prima revisione restava la rotazione dei singoli oggetti, rimossa nella revisione del 30/12. Resta disponibile l’Osservatorio. I 160 GLB restano nella distribuzione. La limitazione riguarda l’interfaccia. Corretto anche il titolo del duello nelle sei lingue, che in precedenza rimaneva in italiano.
 
 Superati 81 test Flutter su permessi, Osservatorio, Bacheca, dettagli, ricompense e duelli, oltre a 13 test Node del visore e degli interruttori. Test con account simulati, nessuna modifica in produzione o compilazione iOS.
 

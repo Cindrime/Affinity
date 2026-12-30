@@ -95,33 +95,44 @@ void main() {
     expect(haModello3D(path), isFalse);
     await tester.pumpWidget(MaterialApp(
         home: Scaffold(
-            body: Column(children: [
-      AccessoCollezione3D(account: await _amministratore()),
-      PulsanteModello3D(percorso: path),
-    ]))));
+            body: AccessoCollezione3D(account: await _amministratore()))));
     expect(find.text('Galleria 3D'), findsNothing);
     expect(find.byTooltip('Guarda in 3D'), findsNothing);
   });
 
-  testWidgets('Un singolo modello non permette di sfogliare il catalogo',
+  testWidgets('Anche con il 3D attivo il giocatore non ha accesso al visore',
       (tester) async {
+    final account = await _amministratore()
+      ..admin = false;
+    expect(haModello3D(modelli3D.first.immagine), isTrue);
+    for (final compatto in [true, false]) {
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body:
+                  AccessoCollezione3D(account: account, compatto: compatto))));
+      expect(find.byIcon(Icons.view_in_ar_outlined), findsNothing);
+      expect(find.text('Galleria 3D'), findsNothing);
+      expect(find.byType(Visore3D), findsNothing);
+    }
+  });
+
+  testWidgets('Il dettaglio interno perde accesso alla scadenza della sessione',
+      (tester) async {
+    final account = await _amministratore();
     GraficaVfx.simula(calore: 2);
-    final oggetto = modelli3D.first;
     await tester.pumpWidget(MaterialApp(
-        home: Scaffold(body: PulsanteModello3D(percorso: oggetto.immagine))));
-    await apriCollezione3D(tester.element(find.byType(PulsanteModello3D)),
-        percorso: 'assets/grafica/assente.webp');
+        home: Scaffold(body: AccessoCollezione3D(account: account))));
+    await tester.tap(find.text('Galleria 3D'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Guarda in 3D'), findsOneWidget);
-    await tester.tap(find.byTooltip('Guarda in 3D'));
+    await tester.tap(find.byKey(const ValueKey('scultura-0102')));
     await tester.pumpAndSettle();
-    expect(find.text(oggetto.nome), findsOneWidget);
+    expect(find.byTooltip('Modello successivo'), findsOneWidget);
+    account.token = null;
+    await tester.tap(find.byTooltip('Modello successivo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Catalogo non disponibile.'), findsOneWidget);
     expect(find.byTooltip('Modello successivo'), findsNothing);
-    expect(find.byTooltip('Modello precedente'), findsNothing);
-    expect(find.text('Galleria 3D'), findsNothing);
-    await tester.tap(find.byTooltip('Indietro'));
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Guarda in 3D'), findsOneWidget);
+    expect(find.byType(Visore3D), findsNothing);
   });
 
   testWidgets(
