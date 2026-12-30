@@ -2,6 +2,7 @@
 // flutter test --update-goldens test/foto_test.dart
 import 'dart:io';
 import 'package:affinity/main.dart';
+import 'package:affinity/schermate/intro.dart';
 import 'dart:math' as math;
 import 'package:affinity/schermate/admin.dart';
 import 'package:affinity/schermate/filo.dart';
@@ -72,90 +73,148 @@ void main() {
     await _font('Georgia', ['/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf']);
   });
 
-  testWidgets('foto del gioco', (tester) async {
-    tester.view.physicalSize = const Size(1290, 2796);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    PathProviderPlatform.instance = _Percorsi(Directory.systemTemp.createTempSync('gioco').path);
-    SharedPreferences.setMockInitialValues({
-      'affinity-progressi-v1':
-          '{"risolti":["a","b","c","d","e","f","g","h","i","j","k","l"],"punti":2650,"partite":16,"vittorie":12,"tentativi":61,"indizi":27,'
-              '"perfetti":2,"serie":3,"record":5,"monete":340,"nome":"Andrei","cornice":"corona","titolo":"Mente brillante",'
-              '"ritratto":"ritratto_studio_01","gettoni":4,"scudi":1,"accessoUltimo":"${Progressi.giorno(DateTime.now().subtract(const Duration(days: 1)))}","accessoSerie":3,"posseduti":["aurora","brillante","corona","ritratto_nova"],"ultime":["faro","bicchiere","ombrello","chiave","orologio","ponte","candela"]}',
-    });
-
-    Future<void> aspetta([int ms = 600]) async {
-      await tester.runAsync(() => Future<void>.delayed(Duration(milliseconds: ms)));
-      await tester.pump(const Duration(milliseconds: 950));
-    }
-
-    Future<void> immagini() async {
-      final ctx = tester.element(find.byType(Scaffold).first);
-      await tester.runAsync(() async {
-        await precacheImage(const AssetImage(kImgSfondo), ctx);
-        for (final a in ['carte', 'avventura', 'arena', 'castello', 'neurale', 'avatar', 'passaporto', 'trofei']) {
-          await precacheImage(AssetImage(kImgArte(a)), ctx);
-        }
-        await precacheImage(const AssetImage('assets/grafica/icona.png'), ctx);
-        await precacheImage(const AssetImage('assets/studio/logo.webp'), ctx);
-        for (final b in ['classica', 'party', 'impostore', 'telepatia', 'bomba', 'caos', 'finale', 'infinity']) {
-          await precacheImage(AssetImage('assets/studio/banner/$b.webp'), ctx);
-        }
-        for (var i = 1; i <= 30; i++) {
-          final n = i.toString().padLeft(2, '0');
-          for (final c in ['badge', 'medaglie', 'trofei', 'cornici', 'avatar']) {
-            await precacheImage(AssetImage('assets/studio/$c/$n.webp'), ctx);
-          }
-          if (i <= 12) await precacheImage(AssetImage('assets/studio/profilo/sp$n.webp'), ctx);
-        }
-        for (final p in ['nova', 'atlas', 'loki', 'nyx', 'echo', 'aehtra']) {
-          for (final x in ['base', 'parla', 'posa2']) {
-            await precacheImage(AssetImage(kImgPersonaggio(p, x)), ctx);
-          }
-        }
+  late WidgetTester tester;
+  late Gioco g;
+  void percorso(String nome, Future<void> Function() prova, {bool nuovo = false}) {
+    testWidgets('foto del gioco · $nome', (t) async {
+      tester = t;
+      tester.view.physicalSize = const Size(1290, 2796);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final dati = Directory.systemTemp.createTempSync('allusive-foto');
+      final precedente = PathProviderPlatform.instance;
+      PathProviderPlatform.instance = _Percorsi(dati.path);
+      addTearDown(() {
+        PathProviderPlatform.instance = precedente;
+        dati.deleteSync(recursive: true);
       });
-      await tester.pump();
-    }
+      // Il primo accesso richiede zero partite. Le altre foto usano il profilo avanzato.
+      SharedPreferences.setMockInitialValues({
+        if (!nuovo) ...{
+          'affinity-intro': true,
+          'affinity-tutorial': true,
+          'affinity-percorso-ospite-solo': 10,
+          'affinity-percorso-ospite-vittorie': 10,
+          'affinity-progressi-v1':
+              '{"risolti":["a","b","c","d","e","f","g","h","i","j","k","l"],"punti":2650,"partite":16,"vittorie":12,"tentativi":61,"indizi":27,'
+                  '"perfetti":2,"serie":3,"record":5,"monete":340,"nome":"Andrei","cornice":"corona","titolo":"Mente brillante",'
+                  '"ritratto":"ritratto_studio_01","gettoni":4,"scudi":1,"accessoUltimo":"${Progressi.giorno(DateTime.now().subtract(const Duration(days: 1)))}","accessoSerie":3,"posseduti":["aurora","brillante","corona","ritratto_nova"],"ultime":["faro","bicchiere","ombrello","chiave","orologio","ponte","candela"]}',
+        },
+      });
+      await tester.runAsync(() async { g = await Gioco.carica(); });
+      await prova();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(minutes: 2));
+      PaintingBinding.instance.imageCache.clear();
+    });
+  }
 
-    Future<void> foto(String nome) => expectLater(find.byType(MaterialApp), matchesGoldenFile('foto/$nome.png'));
+  Future<void> aspetta([int ms = 600]) async {
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(Duration(milliseconds: ms)));
+    await tester.pump(const Duration(milliseconds: 950));
+  }
 
-    late Gioco g;
-    await tester.runAsync(() async => g = await Gioco.carica());
+  Future<void> immagini() async {
+    final ctx = tester.element(find.byType(Scaffold).first);
+    await tester.runAsync(() async {
+      await precacheImage(const AssetImage(kImgSfondo), ctx);
+      for (final a in ['carte', 'avventura', 'arena', 'castello', 'neurale', 'avatar', 'passaporto', 'trofei']) {
+        await precacheImage(AssetImage(kImgArte(a)), ctx);
+      }
+      await precacheImage(const AssetImage('assets/grafica/icona.png'), ctx);
+      await precacheImage(const AssetImage('assets/studio/logo.webp'), ctx);
+      for (final b in ['classica', 'party', 'impostore', 'telepatia', 'bomba', 'caos', 'finale', 'infinity']) {
+        await precacheImage(AssetImage('assets/studio/banner/$b.webp'), ctx);
+      }
+      for (var i = 1; i <= 30; i++) {
+        final n = i.toString().padLeft(2, '0');
+        for (final c in ['badge', 'medaglie', 'trofei', 'cornici', 'avatar']) {
+          await precacheImage(AssetImage('assets/studio/$c/$n.webp'), ctx);
+        }
+        if (i <= 12) await precacheImage(AssetImage('assets/studio/profilo/sp$n.webp'), ctx);
+      }
+      for (final p in ['nova', 'atlas', 'loki', 'nyx', 'echo', 'aehtra']) {
+        for (final x in ['base', 'parla', 'posa2']) {
+          await precacheImage(AssetImage(kImgPersonaggio(p, x)), ctx);
+        }
+      }
+    });
+    await tester.pump();
+  }
+
+  Future<void> foto(String nome) => expectLater(find.byType(MaterialApp), matchesGoldenFile('foto/$nome.png'));
+
+  final verticale = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+  Future<void> tocca(Finder comando) async {
+    expect(comando, findsOneWidget);
+    await Scrollable.ensureVisible(tester.element(comando), alignment: .5);
+    await tester.pump();
+    expect(comando.hitTestable(), findsOneWidget);
+    await tester.tap(comando);
+    await tester.pump();
+  }
+
+  Future<void> indietro() async {
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await aspetta(150);
+  }
+
+  Future<void> benvenuto() async {
     await tester.pumpWidget(AffinityApp(gioco: Future.value(g)));
     await tester.pump();
     await immagini();
     await aspetta();
-    await foto('00_intro');
-    for (final l in 'bicchiere'.split('')) {
-      await tester.tap(find.text(l).last);
-      await tester.pump();
-    }
-    await tester.tap(find.text('Invia'));
-    await tester.pump(const Duration(seconds: 1));
-    await foto('00b_intro_prova');
-    await tester.tap(find.text('Continua'));
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Entra come ospite'), findsOneWidget);
+  }
+
+  Future<void> entra() async {
+    await tocca(find.text('Entra come ospite'));
     await aspetta();
+    await aspetta(150);
+  }
+
+  Future<void> home() async {
+    await benvenuto();
+    await entra();
+    expect(find.byType(SchermataIntro), findsNothing);
+    expect(find.byKey(const ValueKey('menu-home')), findsOneWidget);
+  }
+
+  percorso('primo accesso', () async {
+    await benvenuto();
     await foto('0_benvenuto');
 
-    await tester.tap(find.text('Crea account').first);
+    await tocca(find.text('Crea account'));
     await tester.pump(const Duration(seconds: 1));
     await tester.enterText(find.byType(TextField).at(1), 'andrei@esempio.it');
     await tester.enterText(find.byType(TextField).at(2), 'parolasegreta');
     await tester.enterText(find.byType(TextField).at(0), 'andrei');
     await tester.pump(const Duration(seconds: 1));
     await foto('0_crea_account');
-    await tester.tap(find.byIcon(Icons.arrow_back).first);
+    await tocca(find.byIcon(Icons.arrow_back));
     await tester.pump(const Duration(seconds: 1));
-
-    await g.prefs.setInt('affinity-percorso-ospite-solo', 10);
-    await g.prefs.setInt('affinity-percorso-ospite-vittorie', 10);
-    await tester.tap(find.text('Entra come ospite'));
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
-    await immagini();
+    await entra();
+    expect(find.byType(SchermataIntro), findsOneWidget);
+    final soluzione = SchermataIntro.scegliEnigma(g).parola;
+    await foto('00_intro');
+    for (final l in soluzione.split('')) {
+      await tester.tap(find.text(l).hitTestable().last);
+      await tester.pump();
+    }
+    await tester.tap(find.text('Invia').hitTestable().last);
     await aspetta();
+    expect(find.text('Continua'), findsOneWidget);
+    await foto('00b_intro_prova');
+    await tocca(find.text('Continua'));
+    await aspetta();
+    await aspetta(150);
+    expect(g.prefs.getBool('affinity-intro'), isTrue);
+    expect(find.byKey(const ValueKey('menu-home')), findsOneWidget);
+  }, nuovo: true);
+
+  percorso('Home e Posta', () async {
+    await home();
     await foto('1_home');
     await tester.tap(find.byKey(const ValueKey('menu-home')));
     await tester.pump();
@@ -165,43 +224,52 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     await foto('1a_posta');
-    await tester.tap(find.text('Ritira').first);
+    await tocca(find.text('Ritira'));
     await tester.pump(const Duration(seconds: 1));
     await foto('1a_posta_ritirato');
     await tester.tap(find.byIcon(Icons.arrow_back).first);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     await aspetta();
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
+    await tester.tap(find.byKey(const ValueKey('home-oggi')));
+    await aspetta();
+    await aspetta(150);
+    final oggi = find.byKey(const ValueKey('pagina-oggi'));
+    expect(oggi, findsOneWidget);
+    await tester.drag(oggi, const Offset(0, -700));
     await aspetta();
     await foto('1b_missioni');
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
+    await tester.drag(oggi, const Offset(0, -700));
     await aspetta();
     await foto('1c_sezioni');
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1400));
+    await tester.drag(oggi, const Offset(0, 1400));
     await aspetta();
+    await indietro();
+  });
 
-    await tester.pump(const Duration(seconds: 6));
-    await tester.pump(const Duration(milliseconds: 400));
+  percorso('negozio', () async {
+    await home();
     await tester.tap(find.byTooltip('Shop'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     await immagini();
     await aspetta();
     await foto('5_negozio');
-    await tester.tap(find.text('Aspetto'));
+    await tocca(find.text('Aspetto'));
     await aspetta();
-    await tester.scrollUntilVisible(find.text('Cornici avatar'), 300, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -120));
+    await tester.scrollUntilVisible(find.text('Cornici avatar'), 300, scrollable: verticale);
+    await tester.drag(verticale, const Offset(0, -120));
     await aspetta();
     await foto('5b_cornici');
-    await tester.scrollUntilVisible(find.text('Cornici Studio'), 300, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -80));
+    await tester.scrollUntilVisible(find.text('Cornici Studio'), 300, scrollable: verticale);
+    await tester.drag(verticale, const Offset(0, -80));
     await aspetta();
     await foto('5c_cornici_studio');
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
+    await indietro();
+  });
+
+  percorso('profilo e trofei', () async {
+    await home();
     await tester.tap(find.byKey(const ValueKey('menu-home')));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -219,18 +287,18 @@ void main() {
     await tester.ensureVisible(find.text('Collezione'));
     await tester.tap(find.text('Collezione'));
     await aspetta();
-    await tester.scrollUntilVisible(find.text('Personalizza profilo'), 300, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -260));
+    await tester.scrollUntilVisible(find.text('Personalizza profilo'), 300, scrollable: verticale);
+    await tester.drag(verticale, const Offset(0, -260));
     await aspetta();
     await foto('6b_personalizza');
-    await tester.scrollUntilVisible(find.text('badge, medaglie e trofei'), -200, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
+    await tester.scrollUntilVisible(find.text('badge, medaglie e trofei'), -200, scrollable: verticale);
     await tester.pump();
     await tester.tap(find.text('badge, medaglie e trofei'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     await aspetta();
     await foto('6c_bacheca');
-    await tester.tap(find.text('Trofei'));
+    await tocca(find.text('Trofei'));
     await tester.pump(const Duration(seconds: 1));
     await aspetta();
     await foto('6d_bacheca_trofei');
@@ -245,10 +313,10 @@ void main() {
     await tester.tap(find.byIcon(Icons.arrow_back).last);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
+    await indietro();
+  });
 
+  percorso('pannello admin', () async {
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: temaAffinity,
@@ -347,27 +415,21 @@ void main() {
       ),
     ));
     await aspetta();
-    Future<void> apriAdmin(String nome, {String? gruppo}) async {
-      final indietro = find.byIcon(Icons.arrow_back_rounded);
-      if (Navigator.of(tester.element(indietro.first)).canPop()) {
-        await tester.tap(indietro.first);
-        await tester.pump();
-        await aspetta();
+    Future<void> apriAdmin(String nome) async {
+      final cerca = find.byType(TextField);
+      if (tester.widget<SchermataAdmin>(find.byType(SchermataAdmin)).dettaglio) {
+        await indietro();
       }
-      if (gruppo != null && find.text(nome).hitTestable().evaluate().isEmpty) {
-        final titolo = find.text(gruppo);
-        await tester.ensureVisible(titolo);
-        if (find.text(nome).evaluate().isEmpty) {
-          await tester.tap(titolo);
-          await tester.pump();
-          await aspetta();
-        }
-      }
-      final voce = find.text(nome);
-      await tester.ensureVisible(voce);
-      await tester.tap(voce);
+      await tester.scrollUntilVisible(cerca, 250, scrollable: verticale);
+      await tester.enterText(cerca, nome);
+      FocusManager.instance.primaryFocus?.unfocus();
       await tester.pump();
+      final voce = find.widgetWithText(ListTile, nome);
+      await tester.scrollUntilVisible(voce, 200, scrollable: verticale);
+      await tocca(voce);
       await aspetta();
+      expect(tester.widget<SchermataAdmin>(find.byType(SchermataAdmin)).dettaglio, isTrue);
+      expect(find.text(nome), findsWidgets);
     }
     await apriAdmin('Enigmi');
     await foto('7_admin_enigmi');
@@ -375,15 +437,17 @@ void main() {
     await foto('7a_admin_catalogo');
     await apriAdmin('Segnalati');
     await foto('7b_admin_segnalati');
-    await apriAdmin('Pagella', gruppo: 'Numeri e qualità');
+    await apriAdmin('Pagella');
     await foto('7d_admin_pagella');
-    await apriAdmin('Numeri', gruppo: 'Numeri e qualità');
+    await apriAdmin('Numeri');
     await foto('7c_admin_numeri');
-    await apriAdmin('Giocatori e regali', gruppo: 'Giocatori');
+    await apriAdmin('Giocatori e regali');
     await foto('8_admin_regali');
+  });
 
+  percorso('modalità e sfide', () async {
     await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
+      key: UniqueKey(), debugShowCheckedModeBanner: false,
       theme: temaAffinity,
       home: SchermataProva(gioco: g, esitiProva: [true, null, null]),
     ));
@@ -586,7 +650,7 @@ void main() {
       }
     }
     await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
+      key: UniqueKey(), debugShowCheckedModeBanner: false,
       theme: temaAffinity,
       home: SchermataMappa(gioco: g, prova: {'soglia': 5, 'settimana': {'trovate': 63, 'obiettivo': 100}, 'parole': mondo}),
     ));
@@ -597,10 +661,12 @@ void main() {
     final filo = Filo.crea(g.catalogo.base, g.temaDi, {}, rnd: math.Random(5))!;
     filo.registra(true);
     filo.registra(false);
-    await tester.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: temaAffinity, home: SchermataFilo(gioco: g, filo: filo)));
+    await tester.pumpWidget(MaterialApp(key: UniqueKey(), debugShowCheckedModeBanner: false, theme: temaAffinity, home: SchermataFilo(gioco: g, filo: filo)));
     await aspetta();
     await foto('10_filo');
+  });
 
+  percorso('partita classica', () async {
     final candela = g.catalogo.base.firstWhere((e) => e.parola == 'candela');
     await tester.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: temaAffinity, home: SchermataPartita(gioco: g, enigma: candela, modo: Modo.classic)));
     await immagini();
