@@ -369,3 +369,5 @@ Passano 53 test Flutter su Linux. Verificato il controllo di esclusione sul bund
 Il run 52833766730 ha confermato 2519 in beta e tre certificati di distribuzione. Codemagic ha rifiutato il nuovo Mac con HTTP 402 (billing). Prova alternativa su GitHub macOS con firma automatica, controlli delle autorizzazioni e distribuzione solo interna. Nessuna revoca di certificati.
 
 Il run 52834157846 ha prodotto un archivio firmato e verificato senza modello. App esportata 322315389 byte, IPA 285175944 byte. Il controllo finale sullo storico degli upload è cambiato durante la build e ha fermato l'invio prima di altool. Riscontro in sola lettura.
+
+Il riscontro 52836146560 conferma che Xcode apre una richiesta AWAITING_UPLOAD già durante la firma cloud. La 2520 è rimasta senza binario. Per la 2521 il controllo distingue la prenotazione senza file da un upload in corso o completato, mantenendo il divieto di duplicare l'invio.

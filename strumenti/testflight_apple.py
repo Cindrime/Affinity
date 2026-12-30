@@ -4,6 +4,7 @@ import sys
 import time
 import json
 import urllib.request
+import urllib.error
 import urllib.parse
 import jwt
 import ssl
@@ -24,7 +25,7 @@ def read(endpoint, *, allow_page=False, **params):
     with urllib.request.urlopen(request,timeout=30,context=ssl.create_default_context(cafile=certifi.where())) as response:
         body=json.load(response)
     require(allow_page or not body.get("links",{}).get("next"),"pagination")
-    return body["data"]
+    return body.get("included",[]) if params.get("include") else body["data"]
 
 def audience(app, allow_same=False):
     groups=read("betaGroups",**{"filter[app]":app,"limit":200})
@@ -75,7 +76,17 @@ if __name__=="__main__":
         # Non sovrascrivere una build assegnata da un altro ramo.
         uploads=read(f"apps/{app}/buildUploads", limit=200)
         prev=max(int(u["attributes"]["cfBundleVersion"]) for u in uploads)
-        require(prev==2519, "ultimo upload diverso da 2519")
+        number=int(os.environ["CANDIDATA"])
+        require(prev in (number-1,number), "verificare ultimo upload")
+        # La firma cloud apre già una pratica durante export, prima dell'invio del file.
+        for u in uploads:
+            a=u["attributes"]
+            if int(a["cfBundleVersion"])==number:
+                state=a["state"]
+                require((state.get("state") if isinstance(state,dict) else state)=="AWAITING_UPLOAD"
+                        and not a.get("uploadedDate") and a["cfBundleShortVersionString"]=="1.26.4",
+                        "caricamento già avviato")
+        require(not read("builds",**{"filter[app]":app,"filter[version]":number}), "build già presente")
         devices=read("devices", allow_page=True, limit=1, **{"filter[platform]":"IOS","filter[status]":"ENABLED"})
         print("TESTFLIGHT Dispositivo sviluppo disponibile",bool(devices))
         with open(os.environ["GITHUB_ENV"],"a") as out:
@@ -93,10 +104,15 @@ if __name__=="__main__":
             num=row["attributes"]["version"]
             detail=read(f"builds/{bid}/buildBetaDetail")["attributes"]
             print("TESTFLIGHT build",num,row["attributes"]["processingState"],detail["internalBuildState"],"Andrei",any(b["id"]==bid for b in groupbuilds))
-            if num=="2519":continue
-            for b in read(f"builds/{bid}/buildBundles",limit=100):
+            if int(num)<2520:continue
+            bundles=read("builds",include="buildBundles",**{"filter[app]":app,"filter[version]":num})
+            for b in bundles:
                 if b["attributes"].get("bundleType")!="APP":continue
-                sizes=[r["attributes"] for r in read("buildBundles/"+b["id"]+"/buildBundleFileSizes",limit=200,allow_page=True)]
+                try:
+                    sizes=[r["attributes"] for r in read("buildBundles/"+b["id"]+"/buildBundleFileSizes",limit=200,allow_page=True)]
+                except urllib.error.HTTPError as ex:
+                    print("TESTFLIGHT dimensioni non disponibili",ex.code)
+                    continue
                 for field in ("downloadBytes","installBytes"):
                     ns=[x[field] for x in sizes if x.get(field)]
                     if ns: print("TESTFLIGHT",num,field,len(ns),min(ns),max(ns))

@@ -46,6 +46,7 @@ jobs:
   ios:
     if: ${{ inputs.ios && github.ref == 'refs/heads/codex/testflight-senza-modello' && !inputs.pubblicita && !inputs.tracciamento }}
     timeout-minutes: 85
+    env: { CANDIDATA: "2521" }
     concurrency: build-firmata-ios
     # Dal 28/4/2026 l'App Store accetta solo app compilate con Xcode 26 (SDK iOS 26)
     runs-on: ${{ inputs.mac || 'macos-15-intel' }}
@@ -58,7 +59,7 @@ jobs:
             apps/gioco
             packages
             strumenti
-      - name: Controllo build 2520 e destinatario interno
+      - name: Controllo build interna e destinatario interno
         working-directory: .
         env:
           APP_STORE_CONNECT_KEY_IDENTIFIER: '${{ secrets.ASC_KEY_ID }}'
@@ -95,7 +96,7 @@ jobs:
           mkdir -p ~/private_keys
           printf '%s\n' "$P8" > ~/private_keys/AuthKey_$KID.p8
       - uses: subosito/flutter-action@v2
-        with: { channel: stable }
+        with: { channel: stable, flutter-version: "3.50.4" }
       - name: Build senza pubblicità (niente AdMob né framework ATT)
         if: ${{ !inputs.pubblicita && !inputs.tracciamento }}
         run: |
@@ -158,7 +159,7 @@ jobs:
           set -e
           base=$(sed -n 's/^version: .*+//p' pubspec.yaml)
           V=$(sed -n 's/^version: *\([^+]*\)+.*/\1/p' pubspec.yaml)
-          BUILD=2520
+          BUILD="$CANDIDATA"
           echo "AFFINITY_VERSIONE=$V" >> "$GITHUB_ENV"
           echo "AFFINITY_BUILD=$BUILD" >> "$GITHUB_ENV"
           rm -rf ios/AllusiveWidget && cp -R ios_extra/AllusiveWidget ios/AllusiveWidget
@@ -238,7 +239,7 @@ jobs:
           for item in com.apple.developer.applesignin com.apple.security.application-groups com.apple.developer.associated-domains aps-environment; do
             /usr/libexec/PlistBuddy -c "Print :$item" "$RUNNER_TEMP/entitlements.plist" >/dev/null
           done
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$A/Info.plist")" = 2520
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$A/Info.plist")" = "$CANDIDATA"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$A/Info.plist")" = com.affinityla.affinity
           stat -f 'IPA byte %z' "$IPA"
           echo "IPA=$IPA" >> "$GITHUB_ENV"
