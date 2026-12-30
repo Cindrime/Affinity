@@ -122,20 +122,47 @@ export function unisciStime(mira, stime) {
 }
 const uniti = new WeakMap(); // ASSETS → Map(chiave → stringa unita), solo gli ultimi enigmi giocati
 const MAX_UNITI = 24; // ~60-100 KB l'uno
-/** Stringa dei punteggi di un enigma ("\nparola\tcentesimi…"): voti di Mira più le stime; null se non c'è niente. */
+// Il binding interno fornisce solo le stime di gioco, senza cronologia o benchmark.
+async function stimeDesktopR15(env, lingua, soluzione) {
+  if (!env?.ALLUSIVE_R15 || !(await regolaAccesa(env, "funzioni.affinita_r15"))) return null;
+  let timer;
+  try {
+    const righe = await Promise.race([
+      env.ALLUSIVE_R15.righe(lingua, soluzione),
+      new Promise(resolve => { timer = setTimeout(() => resolve(null), 1200); })
+    ]);
+    return typeof righe === "string" && righe ? righe : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 export async function righeEnigmaMira(env, lingua, id) {
   const mira = await righeSoloMira(env, lingua, id);
-  if (!LINGUE_MIRA.includes(lingua) || typeof id !== 'string' || !env?.ASSETS || !(await regolaAccesa(env, CHIAVE_STIME))) return mira;
-  const k = lingua + ':' + id;
-  if (!uniti.has(env.ASSETS)) uniti.set(env.ASSETS, new Map());
-  const m = uniti.get(env.ASSETS);
-  if (m.has(k)) { const v = m.get(k); m.delete(k); m.set(k, v); return v; }
+  if (!LINGUE_MIRA.includes(lingua) || typeof id !== "string" || !env?.ASSETS || !(await regolaAccesa(env, CHIAVE_STIME))) return mira;
   const sol = await soluzioneDi(env, lingua, id);
   if (!sol) return mira;
   const n = parteMira(sol);
-  const p = await inCache(env, 's:' + lingua + ':' + n, async () => (await leggiAsset(env, '/data/affinita/stima/' + lingua + '/p' + n + '.json.gz')) || {});
-  const s = p && Object.prototype.hasOwnProperty.call(p, sol) ? unisciStime(mira, p[sol]) : mira;
-  if (p) { m.set(k, s); if (m.size > MAX_UNITI) m.delete(m.keys().next().value); }
+  const [p, r15] = await Promise.all([
+    inCache(env, "s:" + lingua + ":" + n, async () => await leggiAsset(env, "/data/affinita/stima/" + lingua + "/p" + n + ".json.gz") || {}),
+    stimeDesktopR15(env, lingua, sol)
+  ]);
+  const statiche = p && Object.prototype.hasOwnProperty.call(p, sol) ? p[sol] : null;
+  if (r15) return unisciStime(unisciStime(mira, r15), statiche);
+  if (!statiche) return mira;
+  const k = lingua + ":" + id + ":" + sol;
+  if (!uniti.has(env.ASSETS)) uniti.set(env.ASSETS, new Map());
+  const m = uniti.get(env.ASSETS);
+  if (m.has(k)) {
+    const v = m.get(k);
+    m.delete(k);
+    m.set(k, v);
+    return v;
+  }
+  const s = unisciStime(mira, statiche);
+  m.set(k, s);
+  if (m.size > MAX_UNITI) m.delete(m.keys().next().value);
   return s;
 }
 const soluzioni = new WeakMap(); // ASSETS → Map(id → { t, v: { lingua: soluzione } }), solo in memoria

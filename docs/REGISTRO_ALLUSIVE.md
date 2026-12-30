@@ -5,6 +5,12 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 
+## Affinità R15 dal PC · 30 dicembre 2026
+
+Richiesta del proprietario. Il server usa le nuove stime per lingua e soluzione nelle righe online degli enigmi. Ordine di precedenza da Mira a R15 alle stime statiche. Interruttore «Affinità R15 dal PC» sotto Affinità stimate. Il servizio privato restituisce solo parole singole e centesimi. Esclusi cronologia, soluzioni e benchmark dalla risposta al gioco. In assenza del servizio, con errore o dopo 1,2 secondi il server usa le tabelle precedenti.
+
+Modifica del Worker distribuita il 30 dicembre sulla versione attiva, mantenendo asset e collegamenti. Verificati il dominio principale del gioco e quello di riserva per tre enigmi italiani, compresa la precedenza dei voti di Mira e l'aggiunta di una stima mancante. Verificati separatamente disattivazione, indisponibilità e voto zero. Nessuna nuova build iOS. Non verificato su iPhone fisico. Il client può trattenere in memoria i dati già caricati fino al riavvio.
+
 ## Visore manuale solo nella Galleria amministrativa · 30/12/2026
 
 Nel client Flutter rimossi il cubetto dello Shop, gli accessi dai singoli oggetti e i relativi suggerimenti di accessibilità, inclusi profilo, trofei, Osservatorio, Ruota, Avventura, Svela, prova di grado e traguardi. Il dettaglio interattivo è privato della Galleria e richiede un account amministratore con sessione attiva. Le sculture decorative, le animazioni dei premi e le anteprime di acquisto restano. Nessun interruttore remoto modificato. La descrizione del comando amministrativo nel ramo si riferisce al nuovo client. Il codice installato sui dispositivi cambia solo con una nuova versione dell’app.
