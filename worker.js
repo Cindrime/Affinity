@@ -4134,7 +4134,7 @@ export class Utenti extends DurableObject {
     const v = inLingua(e, lingua);
     const forme = [v.parola, ...(v.forme || [])].filter(Boolean);
     if (!forme.length) return { valida: null };
-    return { valida: rispostaEsatta(forme, parola, v === e ? baseDi(e) : lingua), difficolta: e.difficolta };
+    return { valida: rispostaEsatta(forme, parola, v === e ? baseDi(e) : lingua), difficolta: e.difficolta, enigma: e };
   }
   // Enigmi di Mira approvati, ognuno con le lingue che ha: entrano nei duelli (letti dalla Raccolta ogni 5 minuti).
   async poolV2() {
@@ -4334,8 +4334,10 @@ export class Utenti extends DurableObject {
       for (const [k] of await st.list({ prefix: pre + ":" + id + ":" })) via.add(k);
     }
     // chiavi «prefisso:giorno/settimana:id» (classifiche settimanali e mensili, leghe, contatori del giorno)
-    for (const pre of ["pw:", "pm:", "lgd:", "lgp:", "lgr:", "lgdv:", "bgn:", "rgm:", "weekend:", "aeg:", "qualifica:", "tpg:", "vg:", "pgn:", "ecg:"])
+    for (const pre of ["pw:", "pm:", "lgd:", "lgp:", "lge:", "lgdv:", "bgn:", "rgm:", "weekend:", "aeg:", "qualifica:", "tpg:", "vg:", "pgn:", "ecg:"])
       for (const [k] of await st.list({ prefix: pre })) if (k.endsWith(":" + id)) via.add(k);
+    // In lgr:<settimana>:<id>:<parola> l'ultimo campo è la parola.
+    for (const [k] of await st.list({ prefix: "lgr:" })) if (k.split(":")[2] === id) via.add(k);
     if (email) { via.add("e:" + email); via.add("rc:" + email); via.add("f:rc-" + email); }
     if (v.email && v.email !== email) via.add("rc:" + v.email);
     if (v.nick) via.add("n:" + v.nick);
@@ -5555,7 +5557,9 @@ export class Utenti extends DurableObject {
       const difficolta = risposta === true ? verifica.difficolta : null;
       const elo = Math.max(400, Math.min(2600, Math.round(+b.elo || 1000)));
       const dk = "lgd:" + oggi + ":" + s.id, chiave = "lg-esiti:" + s.id;
-      const rk = risolta ? "lgr:" + sett + ":" + s.id + ":" + EcoC.normalizza(b.parola).slice(0, 40) : null;
+      const prefisso = "lgr:" + sett + ":" + s.id + ":";
+      const rk = risolta ? prefisso + EcoC.normalizza(b.parola).slice(0, 40) : null;
+      const ek = "lge:" + sett + ":" + s.id;
       const esito = await st.transaction(async tx => {
         // Anche due invii simultanei devono aggiornare tutte le graduatorie una volta sola.
         const registro = await tx.get(chiave);
@@ -5569,6 +5573,27 @@ export class Utenti extends DurableObject {
         }
         if (fatte >= 40) return esclusa("limite giornaliero");
         if (rk && await tx.get(rk)) return esclusa("già risolta questa settimana");
+        if (risposta === true) {
+          // La stessa soluzione può arrivare in un'altra lingua o grafia.
+          // Conserviamo la regola per parola e, solo per gli enigmi verificati,
+          // anche l'ID. Al massimo 40 partite al giorno per questa settimana.
+          const id = String(b.enigma);
+          let risolti = await tx.get(ek);
+          if (!risolti) {
+            // Il Worker precedente salvava solo la parola inviata dall'app.
+            // Recuperiamo una volta le chiavi della settimana già in corso.
+            const vecchie = await tx.list({ prefix: prefisso });
+            risolti = { ids: [], precedenti: [...vecchie.keys()].map(k => k.slice(prefisso.length).replaceAll(" ", "")) };
+          }
+          if (risolti.ids.includes(id)) return esclusa("già risolta questa settimana");
+          if (risolti.precedenti.length && LINGUE_ENIGMA.some(l => {
+            const v = inLingua(verifica.enigma, l);
+            const parola = v.parola || v.forme?.[0];
+            return parola && risolti.precedenti.includes(EcoC.normalizza(parola).slice(0, 40).replaceAll(" ", ""));
+          })) return esclusa("già risolta questa settimana");
+          risolti.ids.push(id);
+          await tx.put(ek, risolti);
+        }
         const lk = await this.legaDi(s.id, sett, elo, tx);
         const lg = await tx.get(lk), m = lg.membri[s.id];
         const lista = await Lega.partecipanti(tx, lg);

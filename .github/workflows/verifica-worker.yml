@@ -2,17 +2,48 @@ name: Verifica Worker
 on:
   push:
     branches: [main]
-    paths: ['worker.js', 'eco/**', 'test/**', '.github/workflows/verifica-worker.yml']
+    paths: &percorsi
+      - worker.js
+      - wrangler.jsonc
+      - package.json
+      - eco/**
+      - test/**
+      - party/**
+      - musica/**
+      - data/**
+      - apps/gioco/assets/dati/**
+      - .github/workflows/verifica-worker.yml
+  pull_request:
+    branches: [main]
+    paths: *percorsi
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   test:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm test
+      # I nomi espliciti fanno fallire il controllo anche se una fusione
+      # elimina per errore un intero file di test insieme alla funzione.
+      - name: Compatibilità fra classifiche, economia, dizionario e Party TV
+        run: |
+          set -- \
+            test/worker_release.test.mjs test/punti_lega.test.mjs \
+            test/duello_classifica_immediata.test.mjs test/classifica_visibile.test.mjs \
+            test/economia_ripassi.test.mjs test/composti.test.mjs \
+            test/tutte_parole.test.mjs test/affinita_mira.test.mjs test/affinita_r15.test.mjs \
+            test/party_scalette.test.mjs test/party_palco.test.mjs
+          for file in "$@"; do
+            test -s "$file" || { echo "::error::Test mancante o vuoto $file"; exit 1; }
+          done
+          node --import ./test/registra.mjs --test "$@"
+      - name: Suite completa del Worker
+        if: github.event_name != 'pull_request'
+        run: npm test
