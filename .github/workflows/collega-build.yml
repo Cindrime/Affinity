@@ -28,17 +28,16 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Collega
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /strumenti/testflight_apple.py
+          persist-credentials: false
+      - name: Riscontro in sola lettura
+        if: inputs.modo == 'stato'
         env:
-          KID: '${{ secrets.ASC_KEY_ID }}'
-          ISS: '${{ secrets.ASC_ISSUER_ID }}'
-          P8: '${{ secrets.ASC_KEY_P8 }}'
-          BUILD: '${{ inputs.build }}'
-          VERSIONE: '${{ inputs.versione }}'
-          MODO: '${{ inputs.modo }}'
+          APP_STORE_CONNECT_KEY_IDENTIFIER: '${{ secrets.ASC_KEY_ID }}'
+          APP_STORE_CONNECT_ISSUER_ID: '${{ secrets.ASC_ISSUER_ID }}'
+          APP_STORE_CONNECT_PRIVATE_KEY: '${{ secrets.ASC_KEY_P8 }}'
         run: |
-          set -e
-          pip install -q pyjwt cryptography requests
-          [ -n "$VERSIONE" ] || VERSIONE=$(sed -n 's/^version: *\([^+]*\)+.*/\1/p' apps/gioco/pubspec.yaml)
-          export VERSIONE
-          if [ "$MODO" = collega ]; then python3 .github/collega_build.py; else python3 .github/asc_revisione.py; fi
+          pip install -q pyjwt cryptography certifi
+          python3 strumenti/testflight_apple.py riscontro

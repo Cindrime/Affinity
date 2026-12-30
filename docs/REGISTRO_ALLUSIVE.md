@@ -367,3 +367,5 @@ Su richiesta di Andrei, ramo codex/testflight-senza-modello dalla versione corre
 Passano 53 test Flutter su Linux. Verificato il controllo di esclusione sul bundle di risorse e con un file e.r8 di prova. Per la firma interna Codemagic riusa la configurazione esistente, controlla il commit e verifica l'assenza del plugin e dei pesi prima dell'invio. Nessuna modifica ai tester o alla versione pubblica. Lo stato su TestFlight richiede ancora il riscontro Apple.
 
 Il run 52833766730 ha confermato 2519 in beta e tre certificati di distribuzione. Codemagic ha rifiutato il nuovo Mac con HTTP 402 (billing). Prova alternativa su GitHub macOS con firma automatica, controlli delle autorizzazioni e distribuzione solo interna. Nessuna revoca di certificati.
+
+Il run 52834157846 ha prodotto un archivio firmato e verificato senza modello. App esportata 322315389 byte, IPA 285175944 byte. Il controllo finale sullo storico degli upload è cambiato durante la build e ha fermato l'invio prima di altool. Riscontro in sola lettura.

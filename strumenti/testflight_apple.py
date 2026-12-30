@@ -80,3 +80,23 @@ if __name__=="__main__":
         print("TESTFLIGHT Dispositivo sviluppo disponibile",bool(devices))
         with open(os.environ["GITHUB_ENV"],"a") as out:
             print("IOS_DEVICE="+str(int(bool(devices))),file=out)
+    elif sys.argv[1]=="riscontro":
+        uploads=read(f"apps/{app}/buildUploads",limit=200)
+        for u in sorted(uploads,key=lambda x:int(x["attributes"]["cfBundleVersion"]),reverse=True)[:3]:
+            a=u["attributes"]
+            state=a.get('state')
+            print("TESTFLIGHT upload",a.get("cfBundleShortVersionString"),a["cfBundleVersion"],state.get("state") if isinstance(state,dict) else state,a.get('createdDate'),a.get('uploadedDate'))
+        builds=read("builds",allow_page=True,limit=3,sort="-uploadedDate",**{"filter[app]":app})
+        groupbuilds=read(f"betaGroups/{group}/builds",allow_page=True,limit=200)
+        for row in builds[:2]:
+            bid=row["id"]
+            num=row["attributes"]["version"]
+            detail=read(f"builds/{bid}/buildBetaDetail")["attributes"]
+            print("TESTFLIGHT build",num,row["attributes"]["processingState"],detail["internalBuildState"],"Andrei",any(b["id"]==bid for b in groupbuilds))
+            if num=="2519":continue
+            for b in read(f"builds/{bid}/buildBundles",limit=100):
+                if b["attributes"].get("bundleType")!="APP":continue
+                sizes=[r["attributes"] for r in read("buildBundles/"+b["id"]+"/buildBundleFileSizes",limit=200,allow_page=True)]
+                for field in ("downloadBytes","installBytes"):
+                    ns=[x[field] for x in sizes if x.get(field)]
+                    if ns: print("TESTFLIGHT",num,field,len(ns),min(ns),max(ns))
