@@ -5,6 +5,10 @@ Questo registro distingue i lavori conclusi, le scelte già discusse e le propos
 **Precedente revisione del gioco verificata** · [249e64aa](https://github.com/Cindrime/Affinity/commit/249e64aa42bd26653dd51848440dcbc083880862) su `allusive-consolidamento`, con base `4494cb4d`. I risultati qui sotto riguardano il ramo. La pubblicazione in produzione va verificata separatamente.
 
 
+## Prove delle schermate di Allusive · 30 dicembre 2026
+
+Su richiesta del proprietario, esaminati i nove errori della [galleria Flutter](https://github.com/Cindrime/Affinity/actions/runs/52843472393/job/163582739454). Nelle due Home la prova abilita la chat nel contesto di test e apre il ritratto di Mira tramite l'etichetta accessibile. Per le cinque sezioni del Club controlla la voce selezionata della barra attuale. Per ShopMonete simula i guadagni attivi e distingue Plus dalla chat. Il ritorno al Club dall'accesso scorre fino al pulsante prima di verificarne la raggiungibilità. Nessuna modifica alle impostazioni degli utenti o alla disponibilità reale dei servizi. Da verificare in formato normale e compatto.
+
 ## Affinità R15 nel browser · 30 dicembre 2026
 
 Il proprietario chiede lo stesso collegamento di iOS nel gioco web. Il client Flutter chiedeva le righe per enigma solo su piattaforme native. Ora anche il browser usa il servizio del proprio dominio in it, en, es, pt, fr e de. Conserva le righe in memoria per lingua ed enigma. La prima valutazione web può attendere la richiesta in corso fino a 1,5 secondi. Poi rimane disponibile il motore locale. Invariati il percorso nativo e la precedenza dei voti di Mira.
