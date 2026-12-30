@@ -3,9 +3,9 @@
 Questa pagina raccoglie le risposte da copiare in App Store Connect e in Google Play Console.
 Le pagine legali si generano con `python3 strumenti/legale/genera.py` (dati del titolare in `strumenti/legale/dati.json`).
 
-## Stato (8/12/2026)
-- Pronti: pagine legali online su https://cindrime.eu/legale/privacy.html, termini.html, supporto.html (6 lingue, titolare Andrei Marian Sascau, Staranzano GO; supporto@cindrime.eu inoltra alla sua email). I link della scheda e dell'app (`kSitoLegale`) puntano già lì.
-- Mancano: i segreti Apple (arrivano quando Apple conferma l'account sviluppatore) e il contatto per i revisori (`metadata/review_information/`).
+## Stato della scheda iOS · 30 dicembre 2026
+
+Il pacchetto [Stellare](stellare/README.md) è collegato al workflow manuale del candidato. La verifica locale è indipendente dai segreti Apple. Per un trasferimento servono `ASC_KEY_ID`, `ASC_ISSUER_ID` e `ASC_KEY_P8` configurati in Actions. Controllare le informazioni per i revisori direttamente in App Store Connect. Le pagine legali di riferimento sono [privacy](https://cindrime.eu/legale/privacy.html), [termini](https://cindrime.eu/legale/termini.html) e [supporto](https://cindrime.eu/legale/supporto.html).
 
 ## 1. Segreti e identificativi (una volta sola)
 

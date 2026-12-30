@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:affinity/tema.dart';
 import 'package:affinity/servizi/dati.dart';
 import 'package:affinity/servizi/disponibilita_aethra.dart';
+import 'package:affinity/servizi/pubblicita.dart' show RegolePubblicita;
 import 'package:motore_gioco/motore_gioco.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -328,6 +329,18 @@ void main() {
       } else {
         await tester.runAsync(() async { g = await Gioco.carica(); });
       }
+      // Attiva solo nel caso interessato i servizi che la schermata deve mostrare.
+      if (voce.key == 'SchermataHome' || voce.key == 'HomeClassica') {
+        final prima = serviziSurrexi.value;
+        addTearDown(() { serviziSurrexi.value = prima; });
+        serviziSurrexi.value = const ServiziSurrexi(chat: 'monete');
+      }
+      if (voce.key == 'ShopMonete') {
+        final regole = g.pubblicita.regole;
+        final prima = regole.value;
+        addTearDown(() { regole.value = prima; });
+        regole.value = const RegolePubblicita(guadagni: true, video: false);
+      }
       await tester.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: temaAffinity,
         builder: audit ? (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(compatta ? 1.3 : 1)),
@@ -341,28 +354,30 @@ void main() {
         'ClubMembri': 'Membri', 'ClubAttivita': 'Attività', 'ClubNegozio': 'Negozio',
         'ClubClassifica': 'Classifica', 'ClubGestione': 'Gestione',
         'HomeClassica': 'Classica', 'ShopAspetto': 'Aspetto', 'Esito': 'Mostra esito',
-        'ShopMonete': aethraDisponibile ? 'Monete e Plus' : 'Monete', 'ProfiloStatistiche': 'Statistiche', 'ProfiloCollezione': 'Collezione'};
+        'ShopMonete': plusDisponibile ? 'Monete e Plus' : 'Monete', 'ProfiloStatistiche': 'Statistiche', 'ProfiloCollezione': 'Collezione'};
       if (azioni[voce.key] case final etichetta?) {
-        final pulsante = voce.key == 'ShopMonete'
-            ? find.widgetWithText(ChoiceChip, etichetta)
-            : find.text(etichetta).first;
+        final club = voce.key.startsWith('Club');
+        final pulsante = club
+            ? find.descendant(of: find.byType(LinguetteCelesti), matching: find.text(etichetta))
+            : voce.key == 'ShopMonete'
+                ? find.widgetWithText(ChoiceChip, etichetta)
+                : find.text(etichetta).first;
         if (voce.key == 'PartyPrimoRound') {
           await tester.scrollUntilVisible(find.text(etichetta),300,
               scrollable:find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
         }
-        if (voce.key.startsWith('Club')) {
-          await tester.scrollUntilVisible(find.text(etichetta), 120,
-            scrollable: find.byWidgetPredicate(
-              (w) => w is Scrollable && w.axisDirection == AxisDirection.right).first);
+        if (club || voce.key == 'ShopMonete') {
+          expect(pulsante, findsOneWidget);
           await Scrollable.ensureVisible(tester.element(pulsante), alignment: .5);
-          await tester.pump(const Duration(milliseconds: 300));
+          await tester.pump();
         } else {
           await tester.ensureVisible(pulsante);
         }
         await tester.tap(pulsante);
-        if (voce.key.startsWith('Club')) {
+        if (club) {
           await tester.pump(const Duration(milliseconds: 400));
-          expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, etichetta)).selected, isTrue);
+          final barra = tester.widget<LinguetteCelesti>(find.widgetWithText(LinguetteCelesti, etichetta));
+          expect(barra.voci[barra.scelta], etichetta);
         }
         await tester.pump();
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 350)));
@@ -531,8 +546,9 @@ void main() {
       }
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('galleria/${compatta ? '320' : '390'}/${voce.key}.png'));
       if (voce.key == 'SchermataHome' || voce.key == 'HomeClassica') {
-        expect(find.text('Mira'), findsOneWidget);
-        await tester.tap(find.text('Mira'));
+        final mira = find.bySemanticsLabel('Parla con Mira');
+        expect(mira, findsOneWidget);
+        await tester.tap(mira);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 600));
         expect(find.byType(SchermataParlaAethra), findsOneWidget);
@@ -806,6 +822,8 @@ void main() {
     await apri(SchermataClub(gioco:g));
     await tocca('Accedi o crea account');
     expect(find.byType(SchermataBenvenuto),findsOneWidget);
+    await tester.ensureVisible(find.text('Torna al gioco'));
+    await tester.pump();
     await tocca('Torna al gioco');
     expect(find.byType(SchermataClub),findsOneWidget);
     await tester.pumpWidget(const SizedBox());
