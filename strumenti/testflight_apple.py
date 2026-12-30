@@ -71,3 +71,12 @@ if __name__=="__main__":
     group=audience(app, allow_same=True)
     if sys.argv[1]=="status":
         verify(app,group,os.environ["AFFINITY_BUILD"],os.environ["AFFINITY_VERSIONE"])
+    elif sys.argv[1]=="candidato":
+        # Non sovrascrivere una build assegnata da un altro ramo.
+        uploads=read(f"apps/{app}/buildUploads", limit=200)
+        prev=max(int(u["attributes"]["cfBundleVersion"]) for u in uploads)
+        require(prev==2519, "ultimo upload diverso da 2519")
+        devices=read("devices", allow_page=True, limit=1, **{"filter[platform]":"IOS","filter[status]":"ENABLED"})
+        print("TESTFLIGHT Dispositivo sviluppo disponibile",bool(devices))
+        with open(os.environ["GITHUB_ENV"],"a") as out:
+            print("IOS_DEVICE="+str(int(bool(devices))),file=out)
