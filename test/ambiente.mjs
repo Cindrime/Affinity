@@ -26,8 +26,12 @@ export function storage() {
       const giro = coda.then(async () => {
         const buf = new Map(), via = new Set();
         const vista = () => { const m = new Map(mem); for (const k of via) m.delete(k); for (const [k, v] of buf) m.set(k, v); return m; };
+        const leggi = k => via.has(k) ? undefined : clona(buf.has(k) ? buf.get(k) : mem.get(k));
         const txn = {
-          get: async (k) => (via.has(k) ? undefined : buf.has(k) ? clona(buf.get(k)) : clona(mem.get(k))),
+          // Anche la get multipla nella transazione vede le proprie scritture.
+          get: async k => Array.isArray(k)
+            ? new Map(k.map(a => [a, leggi(a)]).filter(([,v]) => v !== undefined))
+            : leggi(k),
           put: async (k, v) => { const e = k && typeof k === "object" ? Object.entries(k) : [[k, v]]; for (const [a, b] of e) { via.delete(a); buf.set(a, clona(b)); } },
           delete: async (k) => { for (const a of Array.isArray(k) ? k : [k]) { buf.delete(a); via.add(a); } },
           list: async (o) => lista(vista(), o),

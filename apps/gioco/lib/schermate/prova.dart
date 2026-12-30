@@ -1,7 +1,6 @@
 import '../widget/scultura_3d.dart';
 import '../widget/home/sala_celeste.dart' show DidascaliaCeleste;
 import '../widget/collezione.dart' show kImgEmblema;
-import '../widget/collezione_3d.dart';
 import 'package:flutter/material.dart';
 import '../servizi/effetti.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -177,7 +176,6 @@ class _SchermataProvaState extends State<SchermataProva> {
                 Positioned.fill(child: RegiaEsito(child: LuceTrionfo(
                   _a == Progressi.gradi.last.$2 ? Trionfo.infinity : Trionfo.grado,
                 ))),
-              if (_superata) PositionedDirectional(bottom: 0, end: 0, child: PulsanteModello3D(percorso: emblema)),
             ])),
             const SizedBox(height: 6),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [

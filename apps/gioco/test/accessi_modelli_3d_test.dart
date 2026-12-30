@@ -7,7 +7,7 @@ import 'package:affinity/servizi/grafica_nuova.dart';
 import 'package:affinity/servizi/premi.dart';
 import 'package:affinity/tema.dart';
 import 'package:affinity/widget/collezione.dart';
-import 'package:affinity/widget/collezione_3d.dart';
+import 'package:affinity/widget/scultura_3d.dart';
 import 'package:affinity/widget/tastiera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +38,13 @@ class _ProvaSvela extends Fake implements Gioco {
       t == e.parola ? Affinita(100, t, esatta: true) : Affinita(2, t);
 }
 
+void verificaSenzaVisore() {
+  expect(find.byIcon(Icons.view_in_ar_outlined), findsNothing);
+  expect(find.byTooltip('Guarda in 3D'), findsNothing);
+  expect(find.text('Guarda in 3D'), findsNothing);
+  expect(find.text('Galleria 3D'), findsNothing);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(GraficaNuova.carica);
@@ -58,10 +65,9 @@ void main() {
         theme: temaAffinity,
         home: SchermataSvela(gioco: g),
       ));
-      final pulsante = find.byType(PulsanteModello3D);
-      expect(pulsante, findsNothing);
+      verificaSenzaVisore();
       for (final parola in ['mare', 'faro']) {
-        expect(pulsante, findsNothing);
+        verificaSenzaVisore();
         final tastiera = t.widget<Tastiera>(find.byType(Tastiera));
         parola.split('').forEach(tastiera.onLettera);
         tastiera.onInvio();
@@ -78,20 +84,16 @@ void main() {
         expect(dissolvenza, findsNothing);
       }
       expect(find.text('Fine'), findsOneWidget);
-      if (attivo) {
-        expect(t.widget<PulsanteModello3D>(pulsante).percorso,
-            immaginiSvela['faro']);
-        expect(t.getSize(pulsante).shortestSide, greaterThanOrEqualTo(44));
-      } else {
-        expect(pulsante, findsNothing);
-      }
+      verificaSenzaVisore();
       expect(g.progressi.monete, saldo);
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 2));
     });
   }
 
-  testWidgets('Bacheca propone il trofeo solo quando è vinto', (t) async {
+  testWidgets(
+      'Bacheca mostra il premio senza accesso al visore, anche dopo la vittoria',
+      (t) async {
     t.view.physicalSize = const Size(320, 568);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -104,41 +106,49 @@ void main() {
       expect(premio.vinto(p), vinto);
       mostraPremio(t.element(find.byType(Scaffold)), p, premio);
       await t.pumpAndSettle();
-      final modello = find.byType(PulsanteModello3D);
-      if (vinto) {
-        expect(t.widget<PulsanteModello3D>(modello).percorso, premio.immagine);
-      } else {
-        expect(modello, findsNothing);
-      }
+      expect(find.text(premio.nome), findsOneWidget);
+      verificaSenzaVisore();
       await t.tap(find.text('Chiudi'));
       await t.pumpAndSettle();
       expect(find.byType(Dialog), findsNothing);
     }
   });
 
-  testWidgets('Nella vetrina il 3D segue l’orbe senza acquistarlo', (t) async {
-    final g = await apriVista(t, 'it', (g) => SchermataNegozio(gioco: g),
-        (_) async => http.Response('{}', 200));
-    final p = g.progressi;
-    final iniziali = (p.monete, p.skin, Set<String>.of(p.posseduti));
-    final orbi = SkinOrbe.tutte.where((o) => o.id != 'classico').toList();
-    final modello = find.byType(PulsanteModello3D);
-    expect(t.widget<PulsanteModello3D>(modello).percorso, orbi.first.immagine);
-    await t.tap(find.byTooltip('Avanti').first);
-    await t.pumpAndSettle();
-    expect(t.widget<PulsanteModello3D>(modello).percorso, orbi[1].immagine);
-    await t.tap(modello);
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 600));
-    expect(find.byType(SchermataNegozio), findsNothing);
-    await t.binding.handlePopRoute();
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 600));
-    expect(find.byType(SchermataNegozio), findsOneWidget);
-    expect(p.monete, iniziali.$1);
-    expect(p.skin, iniziali.$2);
-    expect(p.posseduti, iniziali.$3);
-    await t.pumpWidget(const SizedBox());
-    await t.pump(const Duration(seconds: 5));
-  });
+  for (final taglia in const [Size(320, 568), Size(430, 932)]) {
+    testWidgets(
+        'Shop e anteprima di Sole d’oro senza cubetto né acquisto involontario a $taglia',
+        (t) async {
+      final g = await apriVista(t, 'it', (g) => SchermataNegozio(gioco: g),
+          (_) async => http.Response('{}', 200));
+      t.view.physicalSize = taglia;
+      await t.pumpAndSettle();
+      final p = g.progressi;
+      final iniziali = (p.monete, p.skin, Set<String>.of(p.posseduti));
+      final orbi = SkinOrbe.tutte.where((o) => o.id != 'classico').toList();
+      final scena = find.byType(Scultura3D);
+      for (final orbe in orbi) {
+        expect(t.widget<Scultura3D>(scena).percorso, orbe.immagine);
+        verificaSenzaVisore();
+        if (orbe.id == 'orbe_sole') break;
+        await t.tap(find.byTooltip('Avanti').first);
+        await t.pumpAndSettle();
+      }
+      expect(find.text("Sole d'oro"), findsOneWidget);
+      final acquisto = find.text('Acquista · 650');
+      await t.ensureVisible(acquisto);
+      await t.pumpAndSettle();
+      await t.tap(acquisto);
+      await t.pumpAndSettle();
+      expect(find.text("Orbe Sole d'oro"), findsOneWidget);
+      verificaSenzaVisore();
+      await t.tap(find.text('Chiudi anteprima'));
+      await t.pumpAndSettle();
+      expect(find.byType(SchermataNegozio), findsOneWidget);
+      expect(p.monete, iniziali.$1);
+      expect(p.skin, iniziali.$2);
+      expect(p.posseduti, iniziali.$3);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 5));
+    });
+  }
 }

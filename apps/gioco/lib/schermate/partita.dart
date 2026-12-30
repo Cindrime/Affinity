@@ -775,6 +775,10 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     if (pagina.pistaAllenamento != null && !pagina.percorsoSolo && _p.risolta) {
       await gioco.archiviaRivincitaSolo(_p.enigma.id);
     }
+    if (sessione != (gioco.account.token, gioco.account.codice)) {
+      if (mounted) await _chiudi(false);
+      return;
+    }
     final r = pagina.pistaAllenamento != null || pagina.allenamentoOffline ? const Ricompensa() :
         await gioco.fine(_p, avventura: pagina.avventura, libera: pagina.libera);
     // Il catalogo può riproporre una parola già risolta. Conta l'esito di
@@ -1126,7 +1130,10 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     final duello = widget.duelloConcluso != null;
     final ok = await _conferma(duello ? tr('Abbandonare il duello?') : tr('Rivelare la parola?'),
       duello ? tr('Con la resa concedi il duello all’avversario. Vedrai la soluzione quando il server confermerà il risultato.')
-             : tr('La parola verrà rivelata e la partita non darà punti.'), duello ? tr('Abbandona') : tr('Rivela'));
+             : widget.gioco.account.registrato && !widget.avventura && !widget.allenamentoOffline &&
+                   widget.pistaAllenamento == null && _p.tentativi.isNotEmpty
+                 ? tr('Riveli la soluzione e perdi la partita. Dopo almeno un tentativo e 3 secondi puoi ottenere 2 punti di Lega.')
+                 : tr('La parola verrà rivelata e la partita non darà punti.'), duello ? tr('Abbandona') : tr('Rivela'));
     if (ok && mounted && !_uscendo && !_p.finita) {
       setState(_p.arrenditi);
       await _concludi();

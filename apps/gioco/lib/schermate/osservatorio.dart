@@ -9,7 +9,6 @@ import '../servizi/premi.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
 import '../widget/collezione.dart';
-import '../widget/collezione_3d.dart';
 import '../widget/figure_celesti.dart';
 import '../widget/movimento.dart';
 import '../widget/scultura_3d.dart';
@@ -195,13 +194,10 @@ class _OsservatorioState extends State<Osservatorio> {
         dimension: lato,
         child: CustomPaint(
           painter: _Meridiano(sala.grado, sala.temi.length),
-          child: Semantics(
-            button: true,
-            label: tr('Guarda in 3D'),
+          child: ExcludeSemantics(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => apriCollezione3D(context, percorso: x.percorso),
-              onHorizontalDragEnd: (d) {
+              onHorizontalDragEnd: sala.oggetti.length < 2 ? null : (d) {
                 final v = d.primaryVelocity ?? 0;
                 if (v.abs() > 95) _cambia(indice + (v < 0 ? 1 : -1));
               },
@@ -320,15 +316,18 @@ class _OsservatorioState extends State<Osservatorio> {
           child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(children: [
-                  IconButton(
+                Stack(alignment: Alignment.center, children: [
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: IconButton(
                       tooltip: tr('Indietro'),
                       icon: const Icon(Icons.arrow_back, color: kOroChiaro),
                       onPressed: () => Navigator.maybePop(context)),
-                  Expanded(
+                  ),
+                  Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 52),
                       child: Text(tr('Osservatorio'),
                           style: serif(23), textAlign: TextAlign.center)),
-                  PulsanteModello3D(percorso: x.percorso)
                 ]),
                 if (sala.nick != null)
                   Text('@${sala.nick}', style: serif(20, color: kAvorio))

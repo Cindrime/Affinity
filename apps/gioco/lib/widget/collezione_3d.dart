@@ -16,19 +16,8 @@ bool haModello3D(String percorso) =>
 String _nome(Modello3D m) =>
     m.famiglia == 'Serie' ? tr('{n} giorni', {'n': m.nome}) : tr(m.nome);
 
-/// I collegamenti dei giocatori possono aprire solo l'oggetto indicato.
-/// Una risorsa mancante non deve mai rimandare al catalogo completo.
-Future<void> apriCollezione3D(BuildContext context,
-    {required String percorso}) async {
-  if (!_attiva) return;
-  final singolo = modelloPerImmagine(percorso);
-  if (singolo == null) return;
-  await Navigator.of(context).push<void>(MaterialPageRoute(
-    settings: const RouteSettings(name: '/modello-3d'),
-    builder: (_) => _Dettaglio(modello: singolo),
-  ));
-}
-
+/// Il visore interattivo è uno strumento interno della Bacheca.
+/// Le sculture decorative nel gioco non sono accessi alla Galleria.
 bool galleriaInternaAttiva(Account account) =>
     _attiva && account.admin && (account.token?.isNotEmpty ?? false);
 
@@ -88,25 +77,6 @@ class AccessoCollezione3D extends StatelessWidget {
       ),
     );
   }
-}
-
-class PulsanteModello3D extends StatelessWidget {
-  const PulsanteModello3D({super.key, required this.percorso});
-  final String percorso;
-  @override
-  Widget build(BuildContext context) => !haModello3D(percorso)
-      ? const SizedBox.shrink()
-      : SizedBox.square(
-          dimension: 44,
-          child: IconButton(
-            tooltip: tr('Guarda in 3D'),
-            onPressed: () => apriCollezione3D(context, percorso: percorso),
-            icon: const Icon(Icons.view_in_ar_outlined,
-                color: kOroChiaro, size: 22),
-            style: IconButton.styleFrom(
-                backgroundColor: const Color(0xd9151631),
-                side: const BorderSide(color: Color(0x80e9c88d))),
-          ));
 }
 
 class _Galleria extends StatefulWidget {
@@ -266,8 +236,8 @@ class _Arte extends StatelessWidget {
 
 class _Dettaglio extends StatefulWidget {
   const _Dettaglio(
-      {required this.modello, this.elenco = const [], this.account});
-  final Account? account;
+      {required this.modello, required this.elenco, required this.account});
+  final Account account;
   final List<Modello3D> elenco;
   final Modello3D modello;
   @override
@@ -278,15 +248,16 @@ class _DettaglioState extends State<_Dettaglio> {
   late Modello3D _modello = widget.modello;
   Timer? _sfoglio;
 
-  bool get _sfogliabile {
-    final account = widget.account;
-    return account != null &&
-        widget.elenco.length > 1 &&
-        galleriaInternaAttiva(account);
-  }
+  bool get _sfogliabile =>
+      widget.elenco.length > 1 && galleriaInternaAttiva(widget.account);
 
   void _cambia(int delta) {
-    if (!_sfogliabile) return;
+    if (!galleriaInternaAttiva(widget.account)) {
+      // La sessione potrebbe essere scaduta mentre il dettaglio era aperto.
+      setState(() {});
+      return;
+    }
+    if (widget.elenco.length < 2) return;
     final lista = widget.elenco;
     _modello = lista[(lista.indexOf(_modello) + delta) % lista.length];
     // L'illustrazione e il titolo cambiano subito. Non creare una WebView
@@ -413,6 +384,11 @@ class _DettaglioState extends State<_Dettaglio> {
 
   @override
   Widget build(BuildContext context) {
+    if (!galleriaInternaAttiva(widget.account)) {
+      return Scaffold(
+          body: SafeArea(
+              child: _Testata(titolo: tr('Catalogo non disponibile.'))));
+    }
     final m = _modello;
     return Scaffold(
         body: Cosmo(

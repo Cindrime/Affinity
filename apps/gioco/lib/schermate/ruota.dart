@@ -6,7 +6,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart' show rootBundle;
 import '../servizi/grafica_nuova.dart';
 import '../widget/icona_ricompensa.dart';
-import '../widget/collezione_3d.dart';
 import 'package:flutter/material.dart';
 import '../servizi/giri_ruota.dart';
 import '../servizi/dati.dart';
@@ -314,8 +313,6 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                             ),
                           ),
                         ),
-                        if (!_gira)
-                          const PositionedDirectional(top: 0, end: 0, child: PulsanteModello3D(percorso: _immagineRuota)),
                         AnimatedBuilder(animation: _c,
                           child: const CustomPaint(size: Size(40, 50), painter: _PuntaRuota()),
                           builder: (context, child) {

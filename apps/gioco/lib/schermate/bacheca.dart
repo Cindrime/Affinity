@@ -161,29 +161,17 @@ class _InMostra extends StatelessWidget {
     final lato = (MediaQuery.sizeOf(context).width * .29).clamp(86.0, 124.0);
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 14, 12, 0),
-      child: Semantics(
-        button: true, label: nome, hint: tr('Guarda in 3D'),
-        child: GestureDetector(
-          onTap: () => apriCollezione3D(context, percorso: percorso),
-          behavior: HitTestBehavior.opaque,
-          child: ExcludeSemantics(child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: tecaPremio(true, colore),
-            child: Row(children: [
-              LustroPremio(colore: colore, child: SizedBox.square(
-                dimension: lato,
-                child: Scultura3D(percorso: percorso, alternativa: Image.asset(percorso, fit: BoxFit.contain)),
-              )),
-              const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(nome, style: serif(19, color: kOroChiaro)),
-                const SizedBox(height: 4),
-                Text(tr('Guarda in 3D'), style: const TextStyle(color: kCiano, fontSize: 13)),
-              ])),
-              const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
-            ]),
-          )),
-        ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: tecaPremio(true, colore),
+        child: Row(children: [
+          ExcludeSemantics(child: LustroPremio(colore: colore, child: SizedBox.square(
+            dimension: lato,
+            child: Scultura3D(percorso: percorso, alternativa: Image.asset(percorso, fit: BoxFit.contain)),
+          ))),
+          const SizedBox(width: 12),
+          Expanded(child: Text(nome, style: serif(19, color: kOroChiaro))),
+        ]),
       ),
     );
   }
@@ -232,16 +220,8 @@ Widget _ombra(Widget img) => Opacity(
       ),
     );
 
-/// Nel dettaglio di un premio ancora in ombra resta solo il comando di chiusura.
-Widget _azioniPremio(BuildContext context, String immagine, bool vinto) {
-  final chiudi = PulsanteScuro(icona: Icons.close, testo: tr('Chiudi'), onTap: () => Navigator.pop(context));
-  if (!vinto || !haModello3D(immagine)) return chiudi;
-  return Row(children: [
-    PulsanteModello3D(percorso: immagine),
-    const SizedBox(width: 8),
-    Expanded(child: chiudi),
-  ]);
-}
+Widget _chiudiPremio(BuildContext context) =>
+    PulsanteScuro(icona: Icons.close, testo: tr('Chiudi'), onTap: () => Navigator.pop(context));
 
 /// Tessera di un premio della grafica nuova (badge a livelli, medaglie, coppe, trofei).
 class _TesseraNuova extends StatelessWidget {
@@ -273,7 +253,7 @@ class _TesseraNuova extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(vinto ? tr('Vinto') : tr('Non ancora vinto'), style: TextStyle(color: vinto ? kCiano : kSmorto, fontSize: 13)),
                 const SizedBox(height: 12),
-                _azioniPremio(c, t.immagine, vinto),
+                _chiudiPremio(c),
               ])),
             ),
           ),
@@ -401,7 +381,7 @@ void mostraPremio(BuildContext context, Progressi p, PremioStudio x) {
           else
             Text('${x.valore(p).clamp(0, x.soglia)} / ${x.soglia}', style: const TextStyle(color: kSmorto, fontSize: 13)),
           const SizedBox(height: 12),
-          _azioniPremio(c, x.immagine, vinto),
+          _chiudiPremio(c),
         ])),
       ),
     ),

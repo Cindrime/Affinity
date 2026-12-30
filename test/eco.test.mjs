@@ -1837,6 +1837,7 @@ test("lega a divisioni: a fine settimana i primi 5 salgono e gli ultimi 5 scendo
   const prima = sett(new Date(Date.now() - 7 * 86400000));
   const membri = {};
   for (let i = 0; i < 12; i++) membri["p" + i] = { p: 1000 - i * 10, g: 5, elo: 1000 };
+  for (const id of Object.keys(membri)) await ut.put("u:" + id, {id, nick:id});
   await ut.put("lg:" + prima + ":0001", { n: 1, div: 1, membri });
   const r = await a.chiama("/api/acc/lega", { token: io.token, corpo: {} });
   assert.equal(r.status, 200);

@@ -569,7 +569,7 @@ export async function rotte(rac, pth, req, token, ora) {
     }
     case "risposta": {
       const v = testoRiservato(testoGioco(await st.get(chiaveQ(u.searchParams.get("id") || ""))));
-      return R(v ? { forme: [v.parola, ...(Array.isArray(v.forme) ? v.forme : [])], ...(v.lingua ? { lingua: v.lingua } : {}), ...(v.lingue ? { lingue: v.lingue } : {}) } : { forme: [] });
+      return R(v ? { difficolta: v.difficolta || "normal", forme: [v.parola, ...(Array.isArray(v.forme) ? v.forme : [])], ...(v.lingua ? { lingua: v.lingua } : {}), ...(v.lingue ? { lingue: v.lingue } : {}) } : { forme: [] });
     }
     // Duelli in più lingue: enigmi approvati, ognuno con le lingue che ha (25/12/2026; prima solo quelli completi in 6).
     // Chi sceglie l'enigma guarda le lingue dei giocatori (eco/duelli_vari.js).

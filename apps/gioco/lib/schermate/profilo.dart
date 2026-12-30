@@ -13,7 +13,7 @@ import '../widget/icona_ricompensa.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
-import '../widget/movimento.dart' show movimentoRidotto, SuperficieTattile;
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../widget/avatar.dart';
 import '../widget/collezione.dart';
 import '../widget/collezione_3d.dart';
@@ -259,8 +259,6 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                             child: Stemma(dati: cl['stemma'] as Map?, dimensione: 40, animato: !fermo && (cl['acquisti'] as List).contains('stemma_animato'))),
                     ]),
                   )),
-                  Positioned(right: latoAstro * .17, top: latoAstro * .13,
-                    child: PulsanteModello3D(percorso: Ritratto.per(pr.ritratto).immagine)),
                   Positioned(right: latoAstro * .17, bottom: latoAstro * .13, child: IconButton(
                     tooltip: tr('Personalizza profilo'),
                     onPressed: () => setState(() => _scheda = 2),
@@ -365,8 +363,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 _sezione(tr('Statistiche')),
                 const SizedBox(height: 12),
                 Row(children: [
-                  Expanded(child: _Capsula(figlio: Monete(pr.monete, dimensione: 16), etichetta: tr('monete'),
-                      immagine3D: percorsoRicompensa(Bottino.moneta))),
+                  Expanded(child: _Capsula(figlio: Monete(pr.monete, dimensione: 16), etichetta: tr('monete'))),
                   const SizedBox(width: 8),
                   Expanded(child: _Capsula(figlio: Text('${pr.perfetti}', style: serif(18, spacing: 0)), etichetta: tr('perfetti'))),
                   const SizedBox(width: 8),
@@ -377,7 +374,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       const SizedBox(width: 4),
                     ],
                     Text('${pr.recordSerie}', style: serif(18, spacing: 0)),
-                  ]), etichetta: tr('record serie'), immagine3D: fiammella)),
+                  ]), etichetta: tr('record serie'))),
                 ]),
                 const SizedBox(height: 8),
                 Row(children: [
@@ -387,7 +384,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                         const SizedBox(width: 6),
                         Text('${pr.gettoni}', style: serif(18, spacing: 0)),
                       ]),
-                      etichetta: tr('gettoni indizio'), immagine3D: percorsoRicompensa(Bottino.gettone))),
+                      etichetta: tr('gettoni indizio'))),
                   const SizedBox(width: 8),
                   Expanded(child: _Capsula(
                       figlio: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -395,7 +392,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                         const SizedBox(width: 6),
                         Text('${pr.scudi}', style: serif(18, spacing: 0)),
                       ]),
-                      etichetta: tr('scudi serie'), immagine3D: percorsoRicompensa(Bottino.scudo))),
+                      etichetta: tr('scudi serie'))),
                   const SizedBox(width: 8),
                   Expanded(child: _Capsula(
                       figlio: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -601,13 +598,9 @@ class _AvatarDiProfiloState extends State<AvatarDiProfilo> {
 class _Capsula extends StatelessWidget {
   final Widget figlio;
   final String etichetta;
-  final String? immagine3D;
-  const _Capsula({required this.figlio, required this.etichetta, this.immagine3D});
+  const _Capsula({required this.figlio, required this.etichetta});
   @override
-  Widget build(BuildContext context) {
-    final percorso = immagine3D;
-    final disponibile = percorso != null && haModello3D(percorso);
-    final tessera = Container(
+  Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
@@ -619,28 +612,11 @@ class _Capsula extends StatelessWidget {
           border: Border.all(color: kOro.withValues(alpha: .28)),
         ),
         child: Column(children: [
-          FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
-            figlio,
-            if (disponibile) ...[
-              const SizedBox(width: 4),
-              const Icon(Icons.view_in_ar_outlined, size: 14, color: kOroChiaro),
-            ],
-          ])),
+          FittedBox(fit: BoxFit.scaleDown, child: figlio),
           const SizedBox(height: 3),
           ParoleIntere(etichetta, righe: 2, stile: const TextStyle(color: kSmorto, fontSize: 12)),
         ]),
       );
-    if (!disponibile) return tessera;
-    // È selezionabile tutta la tessera, non soltanto il piccolo simbolo 3D.
-    return Semantics(
-      button: true, hint: tr('Guarda in 3D'),
-      child: SuperficieTattile(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => apriCollezione3D(context, percorso: percorso),
-        child: tessera,
-      ),
-    );
-  }
 }
 
 class _CartaTrofeo extends StatelessWidget {
@@ -650,8 +626,8 @@ class _CartaTrofeo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final disegno = Image.asset(t.immagine, fit: BoxFit.contain);
-    final apribile = vinto && haModello3D(t.immagine);
-    final carta = Container(
+    final miniatura = vinto && haModello3D(t.immagine);
+    return Container(
         padding: const EdgeInsets.all(8),
         decoration: tecaPremio(vinto, kOro),
         child: Column(children: [
@@ -662,7 +638,7 @@ class _CartaTrofeo extends StatelessWidget {
                 colorFilter: vinto
                     ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
                     : const ColorFilter.matrix([.33, .33, .33, 0, 0, .33, .33, .33, 0, 0, .33, .33, .33, 0, 0, 0, 0, 0, 1, 0]),
-                child: apribile ? Miniatura3D(percorso: t.immagine, alternativa: disegno) : disegno,
+                child: miniatura ? Miniatura3D(percorso: t.immagine, alternativa: disegno) : disegno,
               ),
             ),
           ),
@@ -674,14 +650,6 @@ class _CartaTrofeo extends StatelessWidget {
               style: TextStyle(color: vinto ? kOro : const Color(0xFFA39DC6), fontSize: Scala.minima, height: 1.2)),
         ]),
       );
-    if (!apribile) return carta;
-    return Semantics(
-      button: true, hint: tr('Guarda in 3D'),
-      child: SuperficieTattile(
-        onTap: () => apriCollezione3D(context, percorso: t.immagine),
-        borderRadius: BorderRadius.circular(16), child: carta,
-      ),
-    );
   }
 }
 
