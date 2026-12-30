@@ -17,13 +17,21 @@ on:
       ios:
         description: 'iPhone: build firmata e invio a TestFlight'
         type: boolean
-        default: true
+        default: false
       android:
         description: 'Android: file .aab firmato (e invio al test chiuso se c''è il service account)'
         type: boolean
         default: false
       scheda:
-        description: 'Aggiorna anche testi e screenshot della scheda App Store (fastlane deliver)'
+        description: 'Aggiorna testi, schermate e video Stellare nella bozza iOS'
+        type: boolean
+        default: false
+      solo_video:
+        description: 'Carica o riprendi solo le anteprime video Stellare'
+        type: boolean
+        default: false
+      verifica_scheda:
+        description: 'Solo verifica locale dei materiali, senza invii o build'
         type: boolean
         default: false
       traccia_play:
@@ -44,7 +52,7 @@ permissions:
   contents: read
 jobs:
   ios:
-    if: ${{ inputs.ios }}
+    if: ${{ inputs.ios && !inputs.verifica_scheda }}
     # Dal 28/4/2026 l'App Store accetta solo app compilate con Xcode 26 (SDK iOS 26)
     runs-on: ${{ inputs.mac || 'macos-15-intel' }}
     defaults: { run: { working-directory: apps/gioco } }
@@ -246,32 +254,74 @@ jobs:
         run: rm -rf ~/private_keys "$RUNNER_TEMP/firma"
 
   scheda:
-    if: ${{ inputs.scheda }}
+    if: ${{ inputs.scheda || inputs.verifica_scheda || inputs.solo_video }}
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: allusive-scheda-ios
+      cancel-in-progress: false
     defaults: { run: { working-directory: apps/gioco/app_store } }
     steps:
       - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
-        with: { ruby-version: '3.3' }
-      - name: Testi e screenshot della scheda (fastlane deliver, MIT)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Verifica Stellare e prepara le otto localizzazioni senza credenziali
         env:
-          KID: '${{ secrets.ASC_KEY_ID }}'
-          ISS: '${{ secrets.ASC_ISSUER_ID }}'
-          P8: '${{ secrets.ASC_KEY_P8 }}'
+          COMPLETA: ${{ inputs.scheda }}
+          FILMATI: ${{ inputs.solo_video }}
         run: |
-          gem install fastlane --no-document
-          printf '%s\n' "$P8" > "$RUNNER_TEMP/chiave.p8"
-          jq -n --arg k "$KID" --arg i "$ISS" --rawfile p "$RUNNER_TEMP/chiave.p8" '{key_id:$k, issuer_id:$i, key:$p, in_house:false}' > "$RUNNER_TEMP/api.json"
-          # lingue in più (solo per le parole chiave dei paesi): stessi screenshot della lingua madre
-          for c in en-GB:en-US es-MX:es-ES; do n=${c%%:*}; o=${c##*:}; if [ -d "screenshots/$o" ] && [ ! -d "screenshots/$n" ]; then cp -r "screenshots/$o" "screenshots/$n"; fi; done
-          scr=""; [ -d screenshots ] && scr="--screenshots_path screenshots --overwrite_screenshots true" || scr="--skip_screenshots true"
-          fastlane deliver --api_key_path "$RUNNER_TEMP/api.json" --app_identifier com.affinityla.affinity \
-            --metadata_path metadata $scr --skip_binary_upload true --force true \
-            --run_precheck_before_submit false --submit_for_review false
-          rm -f "$RUNNER_TEMP/chiave.p8" "$RUNNER_TEMP/api.json"
+          set -euo pipefail
+          if [[ "$COMPLETA" = true && "$FILMATI" = true ]]; then
+            echo "::error::Scegli scheda oppure solo_video."
+            exit 1
+          fi
+          python3 -B -m unittest discover -s ../tool/store -p 'test_*.py'
+          versione=$(python3 -B ../tool/store/prepara_scheda.py --destinazione "$RUNNER_TEMP/stellare")
+          echo "VERSIONE=$versione" >> "$GITHUB_ENV"
+          python3 -B ../tool/store/carica_video.py --directory stellare/anteprime --version "$versione"
+          echo "Stellare $versione · 60 JPEG, 6 MP4 e 8 localizzazioni verificati localmente." >> "$GITHUB_STEP_SUMMARY"
+      - uses: ruby/setup-ruby@v1
+        if: ${{ inputs.scheda && !inputs.verifica_scheda }}
+        with: { ruby-version: '3.3' }
+      - name: Installa gli strumenti prima di leggere le credenziali
+        if: ${{ !inputs.verifica_scheda }}
+        env:
+          COMPLETA: ${{ inputs.scheda }}
+        run: |
+          python3 -m pip install 'requests>=2.32,<3' 'PyJWT[crypto]>=2.10,<3'
+          if [[ "$COMPLETA" = true ]]; then gem install fastlane --no-document; fi
+      - name: Controlla la bozza iOS e carica solo i materiali selezionati
+        if: ${{ !inputs.verifica_scheda }}
+        env:
+          COMPLETA: ${{ inputs.scheda }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          FASTLANE_SKIP_UPDATE_CHECK: 'true'
+          FASTLANE_OPT_OUT_USAGE: 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          video=(python3 -B ../tool/store/carica_video.py --directory stellare/anteprime --version "$VERSIONE")
+          "${video[@]}" --check-apple
+          if [[ "$COMPLETA" = true ]]; then
+            chiave=$(mktemp --suffix=.json "$RUNNER_TEMP/asc.XXXXXXXX")
+            trap 'rm -f -- "$chiave"' EXIT
+            jq -n '{key_id:env.KID, issuer_id:env.ISS, key:env.P8, in_house:false}' > "$chiave"
+            fastlane deliver --api_key_path "$chiave" --app_identifier com.affinityla.affinity \
+              --platform ios --app_version "$VERSIONE" --metadata_path metadata \
+              --screenshots_path "$RUNNER_TEMP/stellare" --overwrite_screenshots true \
+              --skip_binary_upload true --force true --run_precheck_before_submit false \
+              --submit_for_review false
+            echo 'Testi e schermate trasferiti. Sesta schermata dedicata al duello.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          "${video[@]}" --upload
+          echo "Controlla anteprime e fotogrammi di copertina su App Store Connect. Nessun invio in revisione." >> "$GITHUB_STEP_SUMMARY"
 
   android:
-    if: ${{ inputs.android }}
+    if: ${{ inputs.android && !inputs.verifica_scheda }}
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: apps/gioco } }
     steps:

@@ -25,11 +25,11 @@ Ogni lingua ha dieci JPEG verticali sRGB da 1320 × 2868 per iPhone da 6,9″ e 
 | **09 · Party** | **10 · Daily** |
 | [![Party](screenshots/it/09_party.jpg)](screenshots/it/09_party.jpg) | [![Daily](screenshots/it/10_daily.jpg)](screenshots/it/10_daily.jpg) |
 
-## Passaggio a Claude
+## Caricamento della scheda
 
-- Usare la versione aggiornata della cartella in questo commit. Se si integrano i commit singoli su una base precedente, rispettare la sequenza `a1d3c052`, `907db298`, `e209411c` e questa revisione dei materiali. Includere il plugin iOS locale e il modulo Eco del worker. Il file 06 deve essere `06_duello.jpg` in ogni lingua, senza la vecchia sesta schermata. I contenuti precedenti restano separati. Questa cartella non avvia il caricamento.
-- Da questa cartella eseguire `shasum -a 256 -c SHA256SUMS`. Ci sono 66 file da verificare. In App Store Connect scegliere la lingua, l’anteprima MP4 e la serie 01–10 corrispondente. Controllare il poster prima della conferma. Un buon punto di partenza è il fotogramma a 10,5 secondi, dopo l’arrivo delle stelle.
-- Per usare il caricatore del progetto dopo approvazione, sostituire la serie completa per ciascuna lingua in `apps/gioco/app_store/screenshots/<locale>/` e l’MP4 in `apps/gioco/app_store/anteprime/<locale>.mp4`. Non sovrapporre due serie con nomi diversi. Verificare che il caricatore selezioni questi contenuti e non una variante stagionale.
+- Il workflow [pubblica-store](../../../../.github/workflows/pubblica-store.yml) legge direttamente questa cartella. Per le istruzioni vedere [Pubblicazione](../PUBBLICAZIONE.md#screenshot-e-video-di-anteprima). I materiali en-US valgono anche per en-GB e quelli es-ES per es-MX. I testi sono distinti per tutte e otto le localizzazioni.
+- Da questa cartella eseguire `shasum -a 256 -c SHA256SUMS`. Per una verifica offline completa usare `verifica_scheda`. Le immagini passano in una cartella nuova a ogni esecuzione. Il file 06 deve essere `06_duello.jpg`.
+- Solo con una bozza modificabile e le credenziali Apple configurate si possono usare `scheda` o `solo_video`. Le anteprime diverse vengono mantenute. Se sono già tre e manca il nuovo filmato, oppure se Apple ha rifiutato una prenotazione, controllare manualmente prima di riprovare. Dopo la conversione il nuovo video passa al primo posto. Verificare la copertina su Apple, ad esempio al secondo 10,5 dopo l’arrivo delle stelle.
 - Controllare la corrispondenza con la build iPhone effettiva, con gli interruttori, i requisiti d’accesso e le eventuali funzioni a pagamento. Collaudare su iPhone l’aggiornamento della versione distribuita, i ripristini StoreKit, la musica con la voce di Mira, la chiamata e lo scollegamento delle cuffie. Questa consegna non include una compilazione iOS né l’invio ad Apple.
 
 ## Origine dei contenuti

@@ -21,8 +21,8 @@ Poi, nel pannello admin, accendere i pagamenti (`cfg:pagamenti.attivi`) e **anch
 
 ## 2. App Store Connect
 
-- **Nome, sottotitolo, descrizione, parole chiave, testo promozionale, URL privacy e supporto**: `app_store/metadata/<lingua>/` (6 lingue). Si caricano col workflow `pubblica-store` con «scheda» acceso, oppure a mano.
-- **Screenshot** iPhone 6,9" (1320×2868), 10 per lingua: `app_store/screenshots/<lingua>/`. Si rifanno come spiegato in [celestial/README.md](celestial/README.md).
+- I testi sono in `app_store/metadata/<lingua>/` per otto localizzazioni. Le sei serie di immagini e video sono in [Stellare](stellare/README.md).
+- Ogni serie comprende dieci screenshot iPhone da 1320 × 2868 e un video con il forziere. La sesta schermata mostra il duello 1 contro 1.
 - **Categoria**: Giochi → Parole (secondaria: Rompicapo).
 - **Prezzo**: gratis. **Disponibilità**: tutti i paesi (oppure solo Italia per partire, vedi sotto).
 - **Acquisti in-app**: `app_store/prodotti_in_app.json`. All'uscita solo i 4 pacchetti di monete.
@@ -76,9 +76,14 @@ Categoria Gioco; violenza, paura, sesso, linguaggio volgare, droghe: No. Interaz
 
 ## Screenshot e video di anteprima
 
-- Screenshot: `app_store/screenshots/<lingua>/` (10 per lingua, 1320×2868, iPhone 6,9"). Li carica il job «scheda» di pubblica-store.
-- Video di anteprima (App Preview): `app_store/anteprime/natale/<lingua>.mp4` fino all'Epifania (Home che passa al tema di Natale), poi `app_store/anteprime/<lingua>.mp4` (886×1920, 30 fps, 27-28 s, audio muto). Fastlane non carica i video: in App Store Connect → versione → lingua → «Anteprime e screenshot dell'app» → iPhone 6,9" → trascina il file della lingua (uno per lingua).
-- Screenshot: per rifarli vedi [celestial/README.md](celestial/README.md). Per il video: `AFFINITY_LINGUA=xx flutter test --update-goldens tool/store/foto_store_test.dart` con `AFFINITY_VIDEO=1` e poi `python3 tool/store/video_store.py`.
+Nel workflow manuale `pubblica-store` selezionare il ramo con le modifiche. Lasciare disattivate le build iOS e Android per operare solo sulla scheda.
+
+1. Con `verifica_scheda` si controllano offline le 66 impronte, la presenza dei testi e la preparazione delle otto serie. Questa opzione ha precedenza sugli invii e sulle build.
+2. Prima di caricare preparare in App Store Connect la bozza iOS corrispondente alla versione di `pubspec.yaml`, con tutte le localizzazioni. Verificare che siano conservati gli originali delle schermate che si intende sostituire.
+3. Per aggiornare la bozza scegliere solo `scheda`. Dopo la verifica della bozza, Fastlane sostituisce le schermate e aggiorna i testi. Lo script Python carica le anteprime e controlla la conversione. Nessun invio in revisione.
+4. Per riprendere i soli filmati scegliere solo `solo_video`. Controllare su Apple il risultato in ogni lingua, compresi ordine e fotogramma di copertina. Le modifiche già trasferite ad Apple possono restare in bozza anche in caso di interruzione.
+
+Dettagli e rigenerazione in [Stellare](stellare/README.md). Le vecchie cartelle stagionali non sono usate dal workflow.
 
 ## Da ricontrollare prima dell'invio
 - Confrontare le lingue dichiarate nelle schede con quelle dei casi Detective disponibili.
