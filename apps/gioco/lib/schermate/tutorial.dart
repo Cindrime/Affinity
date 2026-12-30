@@ -66,12 +66,19 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
             'Ultima cosa: nel Party giocate in tanti sullo stesso telefono, nelle Stanze sfidi gli altri online. Buon divertimento!'),
       };
 
+  bool _valutando = false;
   Future<void> _invia() async {
+    if (_valutando) return;
     final w = _scritto.trim();
     if (w.isEmpty) return;
-    if (g.sasd.daCercare(w, _e)) await g.cercaParola(w, _e);
-    if (!mounted) return;
-    final a = g.sasd.valuta(_e, w);
+    _valutando = true;
+    final Affinita a;
+    try {
+      a = await g.valutaEnigma(_e, w);
+    } finally {
+      _valutando = false;
+    }
+    if (!mounted || _scritto.trim() != w || _trovata) return;
     if (a.percentuale == null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()

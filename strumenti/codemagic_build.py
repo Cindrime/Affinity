@@ -225,4 +225,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if os.environ.get("RAMO") == "codex/testflight-senza-modello":
+        from testflight_interno import run
+        run()
+    else:
+        main()

@@ -325,12 +325,19 @@ class _SchermataCatenaState extends State<SchermataCatena> {
     if (g.sasd.valuta(g.perParola(ultima), p).esatta || g.sasd.valuta(g.perParola(p), ultima).esatta) {
       return setState(() => _msg = tr('«{p}» è già nella catena', {'p': p}));
     }
-    // Subito con i dati del telefono: con 60 secondi non si aspetta la rete.
+    // Catena conserva la regola del massimo nei due versi, vettori compresi.
     var s = legameLibero(g, ultima, p);
-    if (s == null) {
+    if (g.r9Disponibile || s == null) {
       _valutando = true;
       final partita = _catena;
-      s = (await g.valutaEnigma(g.perParola(ultima), p)).percentuale;
+      final voti = await Future.wait([
+        g.valutaEnigma(g.perParola(ultima), p),
+        if (g.r9Disponibile) g.valutaEnigma(g.perParola(p), ultima),
+      ]);
+      for (final voto in voti) {
+        final v = voto.percentuale;
+        if (v != null && (s == null || v > s)) s = v;
+      }
       if (!identical(_catena, partita)) return;
       _valutando = false;
       if (!mounted || _fine || _resta <= 0) return;
@@ -778,7 +785,12 @@ class _SchermataPonteState extends State<SchermataPonte> {
     final p = g.sasd.forma(w) ?? normalizza(w);
     if (!g.sasd.conosce(p)) return setState(() => _msg = tr('Non conosco «{p}»', {'p': p}));
     if (p == _a || p == _b) return setState(() => _msg = tr('Non vale usare le due parole!'));
-    final sa = _sim(g, _a, p), sb = _sim(g, _b, p), v = math.min(sa, sb);
+    final coppia = (_a, _b);
+    _cerca = true;
+    final (sa, sb) = await _votiPonte(p);
+    _cerca = false;
+    if (!mounted || _chiusa || coppia != (_a, _b)) return;
+    final v = math.min(sa, sb);
     _tentativi++;
     if (_mio == null || v > _migliore) {
       _mio = (p, sa, sb);
@@ -789,6 +801,12 @@ class _SchermataPonteState extends State<SchermataPonte> {
   }
 
   /// Il ponte di Mira e quanto vale: se lo raggiungi o lo superi, +10 punti.
+  Future<(double,double)> _votiPonte(String p) async {
+    if (!g.r9Disponibile) return (_sim(g, _a, p), _sim(g, _b, p));
+    final voti = await Future.wait([for (final w in [_a, _b]) g.valutaEnigma(g.perParola(w), p)]);
+    return (voti.first.percentuale ?? 0.0, voti.last.percentuale ?? 0.0);
+  }
+
   double _ponteAehtra = 0;
   double _valorePonte(String x) => math.min(_sim(g, _a, x), _sim(g, _b, x));
 
@@ -815,14 +833,18 @@ class _SchermataPonteState extends State<SchermataPonte> {
     return tr('Ti mancava {migliore} per arrivarci.', {'migliore': _pct(_ponteAehtra - _migliore)});
   }
 
-  void _chiudi() {
-    if (_chiusa || _tentativi == 0) return;
+  Future<void> _chiudi() async {
+    if (_chiusa || _cerca || _tentativi == 0) return;
+    _cerca = true;
+    final x = _ponteDiSurrexi();
+    final valori = x == null ? null : await _votiPonte(x);
+    _cerca = false;
+    if (!mounted || _chiusa) return;
     setState(() {
       _chiusa = true;
       _punti += (_migliore * 1.5).round();
-      _aehtra = _ponteDiSurrexi();
-      final x = _aehtra;
-      _mira = x == null ? null : (x, _sim(g, _a, x), _sim(g, _b, x));
+      _aehtra = x;
+      _mira = x == null || valori == null ? null : (x, valori.$1, valori.$2);
       _ponteAehtra = _mira == null ? 0 : math.min(_mira!.$2, _mira!.$3);
       if (_bonusPonte) _punti += 10;
     });

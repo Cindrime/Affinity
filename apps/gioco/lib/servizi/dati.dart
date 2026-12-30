@@ -964,11 +964,18 @@ class Gioco {
   final SharedPreferences prefs;
   final Regista regista = Regista();
   bool affinitaPrivataAttiva = false;
+  static const versioneR9 = 'r9-ed-8079056ea689-v1';
+  bool r9Disponibile = false;
+  final _r9InCorso = <(String, String, String, String), Future<double?>>{};
 
   Future<void> aggiornaAffinitaPrivata() async {
     try {
       final r = await server.get('/api/affinita/disponibilita', attesa: const Duration(seconds: 5));
-      if (r.statusCode == 200) affinitaPrivataAttiva = (jsonDecode(r.body) as Map)['privata'] == true;
+      if (r.statusCode == 200) {
+        final stato = jsonDecode(r.body) as Map;
+        affinitaPrivataAttiva = stato['privata'] == true;
+        r9Disponibile = stato['r9'] == versioneR9;
+      }
     } catch (_) {}
   }
 
@@ -1199,6 +1206,42 @@ class Gioco {
     }).timeout(const Duration(milliseconds: 1500), onTimeout: () {});
   }
 
+  // Unicamente affinità: esito esatto, correzioni, premi e classifiche restano al gioco.
+  Future<Affinita> completaR9(Enigma e, Affinita base) async {
+    final l = linguaMotore, w = base.parola;
+    if (!r9Disponibile || e.lingua != l || base.esatta ||
+        (base.percentuale == null && !base.datiMancanti) ||
+        !AspettoRemoto.funzione('affinita_dal_server') ||
+        !AspettoRemoto.funzione('affinita_mira')) return base;
+    final r = sasd.riconosci(e, w);
+    bool coperta() => sasd.mira?.giudicata(e.id, w) == true;
+    if (r.esatta || r.equivalenza || r.parola != w ||
+        sasd.mira?.chiaveNuova(w) != null || coperta()) return base;
+    final chiave = (l, e.id, e.parola, w);
+    final punteggio = await _r9InCorso.putIfAbsent(chiave, () async {
+      try {
+        final libera = e.id.startsWith('parola-') || e.id == 'intro-spiaggia';
+        final res = await server.post('/api/affinita/r9', {
+          'versione': versioneR9, 'lingua': l, 'parola': w,
+          if (libera) 'libera': e.parola else 'enigma': e.id,
+        }, attesa: const Duration(milliseconds: 2800)).timeout(const Duration(milliseconds: 2800));
+        if (res.statusCode != 200) return null;
+        final j = jsonDecode(res.body);
+        if (j is! Map || j['versione'] != versioneR9) return null;
+        final c = j['centesimi'];
+        return c is int && c >= 0 && c < 10000 ? c / 100 : null;
+      } catch (_) {
+        return null;
+      } finally {
+        _r9InCorso.remove(chiave);
+      }
+    });
+    if (l != linguaMotore || !r9Disponibile) return base;
+    if (coperta()) return sasd.valuta(e, w);
+    if (punteggio == null) return base;
+    return Affinita(punteggio, w, correttaDa: base.correttaDa);
+  }
+
   Future<Affinita> valutaEnigma(Enigma e, String t) async {
     // legami dal server (tutti, anche i deboli): si chiedono all'inizio della partita (preparaLegamiDalServer) e qui
     // non si aspettano MAI. 20/12/2026, Andrei: «perché ci mette così tanto per inserire le parole?»: prima ogni parola
@@ -1210,8 +1253,9 @@ class Gioco {
     unawaited(preparaLegamiDalServer(e));
     if (sasd.daCercare(t, e)) await cercaParola(t, e);
     final locale = sasd.valuta(e, t);
-    if (sasd.percentuali == null || !locale.datiMancanti || !await caricaPercentuali(e.parola)) return locale;
-    return sasd.valuta(e, t);
+    final base = sasd.percentuali != null && locale.datiMancanti && await caricaPercentuali(e.parola)
+        ? sasd.valuta(e, t) : locale;
+    return completaR9(e, base);
   }
 
   final _caricamentiPercentuali = <String, Future<bool>>{};

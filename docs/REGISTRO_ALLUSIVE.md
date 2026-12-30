@@ -359,3 +359,9 @@ Richiesta di Andrei: «Voglio tutte le parole del mondo nel server. Nessuna escl
 - **Senza rete.** L'app aspetta al massimo un secondo e mezzo, poi vale ciò che sa il telefono.
 - **Interruttore.** «Tutte le parole» (`funzioni.tutte_le_parole`), acceso.
 - **Prove.** [Server](../test/tutte_parole.test.mjs), [motore](../packages/motore_gioco/test/tutte_le_parole_test.dart), [partita dalla tastiera](../apps/gioco/test/tutte_le_parole_app_test.dart), [server vero](../strumenti/verifica_server/parole_vivo.mjs).
+
+## 30 dicembre 2026 · TestFlight senza modello incorporato
+
+Su richiesta di Andrei, ramo codex/testflight-senza-modello dalla versione corrente di main (bcbb099) con i cambiamenti del solo client Flutter di bb47a44. La 2519 conteneva il modello nativo. Per la candidata 2520 restano il motore ordinario, i dati di gioco e il collegamento facoltativo per R9 solo se il server annuncia la versione attesa. Nessuna pubblicazione del server. Non viene eseguito R13 sul telefono.
+
+Passano 53 test Flutter su Linux. Verificato il controllo di esclusione sul bundle di risorse e con un file e.r8 di prova. Per la firma interna Codemagic riusa la configurazione esistente, controlla il commit e verifica l'assenza del plugin e dei pesi prima dell'invio. Nessuna modifica ai tester o alla versione pubblica. Lo stato su TestFlight richiede ancora il riscontro Apple.

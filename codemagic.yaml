@@ -25,6 +25,15 @@ workflows:
       cache_paths:
         - $HOME/.pub-cache
     scripts:
+      - name: Controllo sorgenti e firma interna
+        script: |
+          set -eu
+          test "$CM_BRANCH" = codex/testflight-senza-modello
+          test "$(git rev-parse HEAD)" = "$ALLUSIVE_COMMIT"
+          test ! -d apps/gioco/r8
+          python3.12 -m venv /tmp/asc
+          /tmp/asc/bin/pip install -q pyjwt cryptography certifi
+          /tmp/asc/bin/python strumenti/testflight_apple.py preflight
       - name: Chiave per scaricare aehtra_core
         script: |
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
@@ -90,6 +99,7 @@ workflows:
           [ "$ultimo_tf" -gt "$ultimo" ] 2>/dev/null && ultimo=$ultimo_tf
           BUILD=$(( ultimo + 1 ))
           [ "$BUILD" -lt 2500 ] && BUILD=2500
+          test "$BUILD" = 2520
           echo "Versione $V, build $BUILD (ultima su App Store Connect: $ultimo)"
           echo "AFFINITY_VERSIONE=$V" >> $CM_ENV
           echo "AFFINITY_BUILD=$BUILD" >> $CM_ENV
@@ -170,18 +180,26 @@ workflows:
           if [ -n "$trovati" ]; then echo "Framework AppTrackingTransparency collegato da:$trovati"; exit 1; fi
           ls "$A/Frameworks" | grep -i -E "googlemobileads|usermessaging" && { echo "SDK Google Ads ancora nell'app"; exit 1; }
           echo "OK: nessun framework ATT, nessun SDK pubblicità"
+      - name: Verifica assenza modello e destinatario interno
+        script: |
+          set -eu
+          python3 strumenti/senza_modello.py "$CM_BUILD_DIR/Allusive.xcarchive/Products/Applications/Runner.app" apps/gioco/ios/Runner/GeneratedPluginRegistrant.m apps/gioco/ios/Podfile.lock
+          /tmp/asc/bin/python strumenti/testflight_apple.py preflight
       - name: Invio a App Store Connect (TestFlight)
         working_directory: apps/gioco
         script: |
           set -e
           KID=$APP_STORE_CONNECT_KEY_IDENTIFIER
           sed "s/SQUADRA_APPLE/$APPLE_TEAM_ID/; s|PROFILO_APP|$PROFILO_APP|; s|PROFILO_WIDGET|$PROFILO_WIDGET|" ios_extra/ExportOptions-store.plist > /tmp/ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Add :testFlightInternalTestingOnly bool true" /tmp/ExportOptions.plist
           xcodebuild -exportArchive -archivePath "$CM_BUILD_DIR/Allusive.xcarchive" \
             -exportOptionsPlist /tmp/ExportOptions.plist -exportPath "$CM_BUILD_DIR/export" \
             -authenticationKeyPath ~/private_keys/AuthKey_$KID.p8 \
             -authenticationKeyID "$KID" -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
           echo "Allusive $AFFINITY_VERSIONE ($AFFINITY_BUILD) inviata a App Store Connect"
           echo "$AFFINITY_BUILD" > "$CM_BUILD_DIR/numero_build.txt"
+      - name: Verifica disponibilità interna
+        script: /tmp/asc/bin/python strumenti/testflight_apple.py status
       - name: Pulizia chiave
         script: rm -rf ~/private_keys
     artifacts:

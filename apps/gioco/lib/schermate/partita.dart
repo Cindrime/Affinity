@@ -598,7 +598,9 @@ class _SchermataPartitaState extends State<SchermataPartita> with ScenaMusica<Sc
     final g = widget.gioco;
     if (widget.allenamentoOffline || widget.pistaAllenamento != null) {
       if (g.sasd.daCercare(parola, widget.enigma)) await g.cercaParola(parola, widget.enigma);
-      return Partita.rispostaConSegni(widget.enigma, parola) ?? g.sasd.valuta(widget.enigma, parola);
+      final base = Partita.rispostaConSegni(widget.enigma, parola) ?? g.sasd.valuta(widget.enigma, parola);
+      if (widget.allenamentoOffline) return base;
+      return g.completaR9(widget.enigma, base);
     }
     // La taratura privata del server conosce solo le parole italiane: nelle altre lingue decide il motore della lingua.
     if (!g.affinitaPrivataAttiva || !g.account.registrato || Lingua.codice.value != 'it' || g.linguaMotore != 'it' ||

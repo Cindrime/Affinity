@@ -165,7 +165,12 @@ class _AllenamentoState extends State<Allenamento> with ScenaMusica<Allenamento>
       _cerca = false;
       if (!mounted || _finita || parola.trim().isEmpty) return;
     }
-    final esito = partita.prova(parola.trim(), valutazione: valutaAllenamento(widget.gioco.sasd, widget.enigma, parola.trim()));
+    final testo = parola.trim();
+    _cerca = true;
+    final voto = await g.completaR9(widget.enigma, valutaAllenamento(g.sasd, widget.enigma, testo));
+    _cerca = false;
+    if (!mounted || _finita || testo != parola.trim()) return;
+    final esito = partita.prova(testo, valutazione: voto);
     if (esito.tipo == TipoEsito.risolto) {
       Effetti.vibraSoluzione();
       Effetti.suono('trovata');
